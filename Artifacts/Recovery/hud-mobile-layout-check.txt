@@ -1,0 +1,19 @@
+PASS Compact minimap is visible
+PASS Angled camera renders city detail into the minimap
+PASS Angled map projection round-trips the same ground position
+PASS All four generated marker sprites are loaded and crew counts match the live roster
+PASS All three rail controls receive pointer input
+PASS Plus control zooms the live camera in
+PASS Minus control restores the previous zoom
+PASS Locate control centers the world and minimap on the selected crew
+PASS Three selected members show distinct profiles and Crew / Find is in the squad header
+PASS Squad, news, minimap and orders fit the 960x540 viewport
+PASS All three Home objective titles fit at the small preview size
+PASS Attack button is reachable in the small preview
+PASS Attack targeting guidance goes to the order strip without creating city news
+PASS Patrol point A guidance appears immediately above the buttons
+PASS Choosing the first patrol point changes the prompt to point B
+PASS Choosing the second point requests confirmation in the order strip
+PASS Right drag after recenter pans gameplay and minimap together without issuing a crew order
+PASS Panning keeps terrain and markers aligned while reusing the terrain render
+RESULT 18 passed, 0 failed

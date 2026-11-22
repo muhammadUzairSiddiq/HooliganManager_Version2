@@ -1,0 +1,23 @@
+[
+  {
+    "key": "primary_ui",
+    "original": "C:\\Users\\User\\AppData\\Local\\Temp\\codex-clipboard-f0dddaf3-374f-4383-9361-5e0f56d8a59f.png",
+    "copy": "Docs\\Recovery\\Sources\\November_18_References\\primary_ui.png",
+    "sha256": "a55c77d0165299ac86718d668c1c71da57355e832c9fe2b18ddd849fc2be24a1",
+    "authority": "user-supplied visual reference, not implemented gameplay"
+  },
+  {
+    "key": "matchday_ui",
+    "original": "C:\\Users\\User\\AppData\\Local\\Temp\\codex-clipboard-c1c6b46f-3074-470e-998f-5e3e01a5516d.png",
+    "copy": "Docs\\Recovery\\Sources\\November_18_References\\matchday_ui.png",
+    "sha256": "ef5b1dcd163b5d6952023808ee86ca6285f4fec5ef404b83a5df3acb3567a534",
+    "authority": "user-supplied visual reference, not implemented gameplay"
+  },
+  {
+    "key": "police_hq",
+    "original": "C:\\Users\\User\\AppData\\Local\\Temp\\codex-clipboard-9f7d13be-53c7-4598-9cd8-8c0420135194.png",
+    "copy": "Docs\\Recovery\\Sources\\November_18_References\\police_hq.png",
+    "sha256": "f748d3df845ab595d4fdfb1ffc34cee6bda2aceee7e51fcc16d5cc5eeb41e550",
+    "authority": "user-supplied visual reference, not implemented gameplay"
+  }
+]

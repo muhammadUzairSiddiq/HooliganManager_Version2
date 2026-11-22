@@ -30,10 +30,10 @@ MonoBehaviour:
   - 0.95
   - 1.05
   - 1.15
-  explorationHeight: 42
+  explorationHeight: 32
   combatHeight: 24
-  cameraPitch: 45
-  cameraFov: 48
+  cameraPitch: 42
+  cameraFov: 42
   focusFights: 0
   captureSeconds: 8
   recoveryCost: 200
@@ -42,6 +42,6 @@ MonoBehaviour:
   maxPowerPackages: 3
   packageStrength: 1.5
   targetFps: 60
-  renderScale: 0.8
-  shadowDistance: 35
+  renderScale: 0.9
+  shadowDistance: 61
   maxPedestrians: 16

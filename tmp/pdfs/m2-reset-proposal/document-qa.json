@@ -1,0 +1,9 @@
+{
+  "pdf_sha256": "4c1f1065240e2f493a3c9362aca116824a81c32dc93932d7d63c3a8b740c6c71",
+  "pages": 13,
+  "13_sections_on_13_pages": true,
+  "all_page_numbers": true,
+  "all_renders_present": true,
+  "visual_qa": "All 13 rendered pages inspected: consistent headers, legible tables, no clipped paragraphs/overlaps, all three reference images present.",
+  "game_validation": "No new game test/build/device run; planning artifacts only."
+}

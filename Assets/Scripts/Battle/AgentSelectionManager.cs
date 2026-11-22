@@ -394,7 +394,7 @@ public class AgentSelectionManager : MonoBehaviour
 
     public void CommandSelectedAttack()
     {
-        ArmCommand(TargetCommand.Attack, "ATTACK READY - TAP A RIVAL GROUP; FIGHTING INCREASES POLICE PRESSURE");
+        ArmCommand(TargetCommand.Attack, "Attack · Tap a rival group.");
     }
 
     public void CommandSelectedAttackTarget(EnemyController target)
@@ -482,10 +482,10 @@ public class AgentSelectionManager : MonoBehaviour
 
     public void ArmMoveCommand()
     {
-        ArmCommand(TargetCommand.Move, "MOVE READY - TAP A STREET");
+        ArmCommand(TargetCommand.Move, "Move · Tap a street.");
     }
 
-    public void ArmGuardCommand() => ArmCommand(TargetCommand.Guard, "GUARD READY - TAP AN AREA; DEFEND NEARBY AND RETURN");
+    public void ArmGuardCommand() => ArmCommand(TargetCommand.Guard, "Guard · Tap a position to defend.");
     public void ArmPatrolCommand() => ArmCommand(TargetCommand.Patrol, "PATROL READY - TAP THE OTHER END OF THE ROUTE; AUTO-DEFEND AND RESUME");
     public void ArmScoutCommand()=>ArmCommand(TargetCommand.Scout,"SCOUT READY - tap a street to inspect; arrival earns local intel");
     public void CommandSelectedStop()
@@ -534,8 +534,8 @@ public class AgentSelectionManager : MonoBehaviour
         if(message.Contains("BLOCKED")||message.StartsWith("SELECT ")||message.StartsWith("NO AVAILABLE"))GameFeedback.Emit(GameFeedbackEvent.CommandBlocked);
         else if(message.Contains("CONFIRMED")||message.StartsWith("REGROUPING")||message.StartsWith("SAFE TRANSPORT"))
             GameFeedback.Emit(message.StartsWith("MOVE ")?GameFeedbackEvent.MoveAccepted:GameFeedbackEvent.CommandAccepted);
-        BattleUIController.instance?.ShowAlert(message, 1.6f);
-        CityGameplay.Instance?.PostEvent(message);
+        if (!ModernCityHud.PublishOrderFeedback(message))
+            BattleUIController.instance?.ShowAlert(message, 1.6f);
     }
 
     public void ApplyJoystickToSelected(Vector2 dir)

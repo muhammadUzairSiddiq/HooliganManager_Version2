@@ -1,0 +1,30 @@
+PASS Compact minimap is visible
+PASS Angled camera renders city detail into the minimap
+PASS Angled map projection round-trips the same ground position
+PASS All four generated marker sprites are loaded and crew counts match the live roster
+PASS Live map shows 50+ unit avatars and larger numeric badges
+PASS All three rail controls receive pointer input
+PASS Plus control zooms the live camera in
+PASS Minus control restores the previous zoom
+PASS Locate control centers the world and minimap on the selected crew
+PASS Three selected members show distinct profiles and Crew / Find is in the squad header
+PASS Squad title and Crew control fit without ellipses
+PASS Squad, news, minimap and orders fit the 960x540 viewport
+PASS Four objective titles fit at the small preview size
+PASS Expanded objectives and news share a left edge with the smaller, wider squad panel
+PASS All six live top-bar fields have reference icons and both brand and menu are clickable
+PASS The loaded atlas assigns sixteen distinct portrait crops, including separate Ash and Snake faces
+PASS A 120-row selection scrolls to its final member with fewer than ten instantiated cards
+PASS The normal gameplay camera has its color grade and the minimap keeps its lightweight pass
+PASS Closer main-camera profile is live at height 32.0, pitch 42.0, FOV 42.0
+PASS Home and rival ground fills share the live minimap footprint and have no raised walls
+PASS Attack button is reachable in the small preview
+PASS Attack targeting guidance goes to the order strip without creating city news
+PASS Patrol point A guidance appears immediately above the buttons
+PASS Choosing the first patrol point changes the prompt to point B
+PASS Choosing the second point requests confirmation in the order strip
+PASS Right drag after recenter pans gameplay and minimap together without issuing a crew order
+PASS Panning keeps terrain and markers aligned while reusing the terrain render
+PASS Top-bar menu opens management and exposes Pause
+PASS Crew opens the real roster with the same generated portraits
+RESULT 29 passed, 0 failed

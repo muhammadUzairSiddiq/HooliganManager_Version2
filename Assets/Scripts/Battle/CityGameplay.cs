@@ -152,8 +152,7 @@ public sealed class CityGameplay : MonoBehaviour
         operations.AttachHud(frame);
         if(HomeMode&&!PoliceCityMode.Active&&!GetComponent<HomeTerritorySystem>())gameObject.AddComponent<HomeTerritorySystem>();
         if(!PoliceCityMode.Active)gameObject.AddComponent<ModernCityHud>().Initialize(frame,GetComponent<CityMissionHUD>());
-        if(!GetComponent<FocusedWorldPresentation>())gameObject.AddComponent<FocusedWorldPresentation>();
-        PostEvent(HomeMode ? "HOME TERRITORY · select crew and work on your next Home goal." : "Away trip started. Move from the arrival point and secure the district.");
+        PostEvent(HomeMode ? "The crew is at Home Territory." : "The crew has arrived for the away trip.");
         while(BattleManager.instance.PlayerAgents.Count==0)yield return null;
         CameraPanTouchOnly.Instance?.CenterOnSelection();
         float wait=8f;
@@ -455,15 +454,19 @@ public sealed class CityGameplay : MonoBehaviour
     {
         cameraPanel=LandscapeUI.Panel("CameraSettings",frame,970,300,350,500,true).gameObject;
         LandscapeUI.Text("Heading",cameraPanel.transform,"TACTICAL CAMERA",22,14,270,36,24,null,true);
-        float fov=PlayerPrefs.GetFloat("CityCameraFov",65),height=PlayerPrefs.GetFloat("CityCameraHeight",65),pitch=PlayerPrefs.GetFloat("CityCameraPitch",65),yaw=PlayerPrefs.GetFloat("CityCameraYaw",45);
-        SliderRow(cameraPanel.transform,"FIELD OF VIEW",65,45,85,fov,v=>{fov=v;Apply();});
+        var tuning=GameplayTuning.Current;
+        float fov=PlayerPrefs.GetFloat("CityCameraFov",tuning.cameraFov),
+            height=PlayerPrefs.GetFloat("CityCameraHeight",tuning.explorationHeight),
+            pitch=PlayerPrefs.GetFloat("CityCameraPitch",tuning.cameraPitch),
+            yaw=PlayerPrefs.GetFloat("CityCameraYaw",CameraPanTouchOnly.CityDefaultYaw);
+        SliderRow(cameraPanel.transform,"FIELD OF VIEW",65,40,85,fov,v=>{fov=v;Apply();});
         SliderRow(cameraPanel.transform,"HEIGHT",135,18,120,height,v=>{height=v;Apply();});
         SliderRow(cameraPanel.transform,"ANGLE",205,38,85,pitch,v=>{pitch=v;Apply();});
         SliderRow(cameraPanel.transform,"360 ROTATE",275,0,360,yaw,v=>{yaw=v;Apply();});
         LandscapeUI.Button("ResetCamera",cameraPanel.transform,"RESET",20,365,145,48).onClick.AddListener(()=>
         {
             var tune=GameplayTuning.Current;
-            fov=tune.cameraFov; height=tune.explorationHeight; pitch=tune.cameraPitch; yaw=45f;
+            fov=tune.cameraFov; height=tune.explorationHeight; pitch=tune.cameraPitch; yaw=CameraPanTouchOnly.CityDefaultYaw;
             Apply();
             SetSlider("FIELD OF VIEW", fov);
             SetSlider("HEIGHT", height);

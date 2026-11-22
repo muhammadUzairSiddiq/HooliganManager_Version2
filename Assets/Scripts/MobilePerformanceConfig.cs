@@ -40,7 +40,7 @@ public static class MobilePerformanceConfig
                 var mobile = Object.Instantiate(source);
                 mobile.renderScale = lowMemory?.7f:GameplayTuning.Current.renderScale;
                 mobile.msaaSampleCount = lowMemory?1:2;
-                mobile.shadowDistance = GameplayTuning.Current.shadowDistance;
+                mobile.shadowDistance = lowMemory ? Mathf.Min(48, GameplayTuning.Current.shadowDistance) : GameplayTuning.Current.shadowDistance;
                 mobile.shadowCascadeCount = 1;
                 QualitySettings.renderPipeline = mobile;
             }

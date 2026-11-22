@@ -20,6 +20,16 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
     public bool AutomaticMatchdaysEnabled { get; set; } = true;
     public const float FirstMatchdayDelay = 100f;
     const float IntervalBetweenMatchdays = 160f;
+    public float SecondsUntilAutomaticMatchday
+    {
+        get
+        {
+            var data = GameManager.Data;
+            if (!AutomaticMatchdaysEnabled || HasStarted || data == null) return -1f;
+            float delay = data.MatchdayLastClosedDay == 0 ? FirstMatchdayDelay : IntervalBetweenMatchdays;
+            return Mathf.Max(0, delay - data.HomeMatchdayWait);
+        }
+    }
     const float AftermathDuration = 30f;
     public float ElapsedSeconds=>GameManager.Data?.MatchdayElapsedSeconds??0f;
     public float PhaseSeconds=>phaseClock;

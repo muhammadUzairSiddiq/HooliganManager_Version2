@@ -36,7 +36,7 @@ public sealed class UnitAffiliationMarker : MonoBehaviour
             ring = go.AddComponent<LineRenderer>();
             ring.useWorldSpace = false;
             ring.loop = true;
-            ring.positionCount = 4;
+            ring.positionCount = 40;
             ring.numCornerVertices = 2;
         }
         ZoneVolumeFactory.ApplyDoubleSidedMaterial(ring, baseColor);

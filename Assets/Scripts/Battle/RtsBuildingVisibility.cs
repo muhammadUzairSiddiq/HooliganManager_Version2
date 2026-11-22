@@ -105,7 +105,7 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
         {
             if(!renderer||!renderer.enabled||!renderer.gameObject.activeInHierarchy)continue;
             var bounds=renderer.bounds;
-            if(bounds.SqrDistance(position)>radius*radius&&bounds.SqrDistance(nearCenter)>radius*radius)continue;
+            if(bounds.SqrDistance(position)>radius*radius&&bounds.SqrDistance(nearCenter)>radius*radius&&!OccludesSelected(bounds,camera))continue;
             if(!cameraHidden.ContainsKey(renderer))
                 cameraHidden.Add(renderer,renderer==revealed?previousHidden:renderer.forceRenderingOff);
             renderer.forceRenderingOff=true;
@@ -118,12 +118,25 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
             {
                 float exitRadius=radius+.2f;
                 var bounds=renderer.bounds;
-                if(bounds.SqrDistance(position)<=exitRadius*exitRadius||bounds.SqrDistance(nearCenter)<=exitRadius*exitRadius)continue;
+                if(bounds.SqrDistance(position)<=exitRadius*exitRadius||bounds.SqrDistance(nearCenter)<=exitRadius*exitRadius||OccludesSelected(bounds,camera))continue;
             }
             if(renderer)renderer.forceRenderingOff=renderer==revealed||entry.Value;
             restored.Add(renderer);
         }
         foreach(var renderer in restored)cameraHidden.Remove(renderer);
+    }
+    static bool OccludesSelected(Bounds bounds,Camera camera)
+    {
+        var selection=AgentSelectionManager.instance;if(!selection)return false;
+        foreach(var actor in selection.SelectedAgents)
+        {
+            if(!actor||!actor.IsAlive||!actor.gameObject.activeInHierarchy)continue;
+            var point=actor.transform.position+Vector3.up*1.4f;var screen=camera.WorldToViewportPoint(point);
+            if(screen.z<=0||screen.x<0||screen.x>1||screen.y<0||screen.y>1)continue;
+            var delta=point-camera.transform.position;float distance=delta.magnitude;
+            if(bounds.IntersectRay(new Ray(camera.transform.position,delta.normalized),out float hit)&&hit<distance-1)return true;
+        }
+        return false;
     }
     void OnDisable(){RestoreAll();}
     void OnDestroy(){RestoreAll();if(Instance==this)Instance=null;}

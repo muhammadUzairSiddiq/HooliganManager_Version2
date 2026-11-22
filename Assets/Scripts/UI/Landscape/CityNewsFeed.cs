@@ -30,13 +30,19 @@ public sealed class CityNewsFeed:MonoBehaviour
     public int VisibleRowCount=>rows.Count;
     public int UnreadCount=>unread;
     public IReadOnlyList<CityNewsRecord> Entries=>data?.CityNews;
+    public bool ExpandedInRail => expanded;
+    const int Width = ReferenceHudSkin.RailWidth;
+    const int HeaderHeight = ReferenceHudSkin.HeaderHeight;
+    const int ExpandedHeight = ReferenceHudSkin.NewsHeight;
+    const int MessageWidth = Width - 111;
     RectTransform panel;
     Button header;
-    TextMeshProUGUI headerLabel;
+    TextMeshProUGUI headerLabel, toggleLabel;
     GameObject body;
     ScrollRect scroll;
     PlayerData data;
     readonly List<Row> rows=new List<Row>(MaximumEntries);
+    readonly List<CityNewsRecord> visibleHistory = new(MaximumEntries);
     readonly HashSet<int> casualties=new HashSet<int>();
     readonly Queue<int> casualtyOrder=new Queue<int>();
     readonly Vector3[] corners=new Vector3[4];
@@ -44,7 +50,7 @@ public sealed class CityNewsFeed:MonoBehaviour
     bool expanded,dirty,savePending,scrollLatest;
     float nextRefresh,nextSave;
     int unread;
-    sealed class Row{public GameObject root;public TextMeshProUGUI stamp,text;public Image stripe;}
+    sealed class Row{public GameObject root;public TextMeshProUGUI clock,text;public RawImage icon;}
 
     public static CityNewsFeed Ensure()
     {
@@ -139,44 +145,87 @@ public sealed class CityNewsFeed:MonoBehaviour
         LandscapeUI.ConfigureLandscapeScaler(canvasObject.GetComponent<CanvasScaler>());
         var safe=LandscapeUI.Rect("SafeArea",canvas.transform,0,0,1600,900);LandscapeUI.Stretch(safe);
         var frame=LandscapeUI.Rect("Landscape",safe,0,0,1600,900);var viewport=safe.gameObject.AddComponent<LandscapeViewport>();viewport.frame=frame;viewport.Fit();
-        panel=LandscapeUI.Rect("NewsFeed",frame,0,0,410,312);panel.anchorMin=panel.anchorMax=Vector2.one;panel.pivot=Vector2.one;
-        // A bottom-right anchor keeps the toggle hitbox stationary when folded.
-        panel.anchorMin=panel.anchorMax=new Vector2(1,0);panel.pivot=new Vector2(1,0);panel.anchoredPosition=new Vector2(-18,18);
-        header=LandscapeUI.Button("NewsToggle",panel,"NEWS FEED · HIDE",0,256,410,56,"dark");
+        var card = LandscapeUI.Panel("NewsFeed",frame,ReferenceHudSkin.RailX,ReferenceHudSkin.NewsTop,Width,ExpandedHeight,true);
+        panel = card.rectTransform;
+        ReferenceHudSkin.RailFrame(card);
+        ReferenceHudSkin.Header(panel, HeaderHeight);
+        header=LandscapeUI.Button("NewsToggle",panel,"EVENT FEED",4,1,Width-8,HeaderHeight-2);
+        ((Image)header.targetGraphic).color=Color.clear;
         TutorialAnchor.Tag(header,"city.news");
-        var headerRect=header.GetComponent<RectTransform>();headerRect.anchorMin=Vector2.zero;headerRect.anchorMax=new Vector2(1,0);headerRect.pivot=new Vector2(.5f,0);headerRect.anchoredPosition=Vector2.zero;headerRect.sizeDelta=new Vector2(0,56);
-        header.onClick.AddListener(Toggle);headerLabel=header.GetComponentInChildren<TextMeshProUGUI>();headerLabel.fontSize=18;
-        body=LandscapeUI.Panel("NewsBody",panel,0,0,410,250,true).gameObject;var bodyRect=body.GetComponent<RectTransform>();bodyRect.anchorMin=bodyRect.anchorMax=Vector2.zero;bodyRect.pivot=Vector2.zero;bodyRect.anchoredPosition=new Vector2(0,62);
-        scroll=LandscapeUI.Scroll("NewsHistory",body.transform,8,8,394,234);scroll.content.GetComponent<VerticalLayoutGroup>().spacing=6;
+        header.onClick.AddListener(Toggle);
+        headerLabel=header.GetComponentInChildren<TextMeshProUGUI>();
+        LandscapeUI.Place(headerLabel.rectTransform, 8, 0, Width-64, HeaderHeight-2);
+        headerLabel.alignment=TextAlignmentOptions.Left;
+        headerLabel.fontSizeMin=18;headerLabel.fontSizeMax=23;
+        ReferenceHudSkin.Type(headerLabel);
+        toggleLabel=LandscapeUI.Text("ToggleMark",header.transform,"−",Width-48,0,32,HeaderHeight-2,24,
+            LandscapeUI.Muted,true,TextAlignmentOptions.Center);
+        body=LandscapeUI.Rect("NewsBody",panel,6,HeaderHeight+5,Width-12,ExpandedHeight-HeaderHeight-12).gameObject;
+        scroll=LandscapeUI.Scroll("NewsHistory",body.transform,0,0,Width-12,ExpandedHeight-HeaderHeight-12);
+        var layout=scroll.content.GetComponent<VerticalLayoutGroup>();
+        layout.padding=new RectOffset(3,3,0,2);layout.spacing=4;
+        layout.childControlHeight=true;
+        scroll.movementType=ScrollRect.MovementType.Clamped;
         body.AddComponent<UiWorldTapBlocker>();header.gameObject.AddComponent<UiWorldTapBlocker>();
     }
     void Render()
     {
-        dirty=false;body.SetActive(expanded);panel.sizeDelta=new Vector2(410,expanded?312:56);
+        dirty=false;body.SetActive(expanded);panel.sizeDelta=new Vector2(Width,expanded?ExpandedHeight:HeaderHeight);
         bool atLatest=scrollLatest||scroll.verticalNormalizedPosition<=.025f||rows.Count==0;var savedPosition=scroll.content.anchoredPosition;
-        var history=data?.CityNews;int count=history?.Count??0;
+        visibleHistory.Clear();
+        var history=data?.CityNews;
+        if(history!=null)
+            foreach(var entry in history)
+                if(!IsOldOrderPrompt(entry.message))visibleHistory.Add(entry);
+        int count=visibleHistory.Count;
         while(rows.Count<count)rows.Add(CreateRow());
         for(int i=0;i<rows.Count;i++)
         {
-            var row=rows[i];row.root.SetActive(i<count);if(i>=count)continue;var entry=history[i];
+            var row=rows[i];row.root.SetActive(i<count);if(i>=count)continue;var entry=visibleHistory[i];
             string message=entry.message;row.text.text=message;row.text.richText=false;
-            float height=Mathf.Clamp(row.text.GetPreferredValues(message,358,0).y+32,68,112);row.root.GetComponent<LayoutElement>().preferredHeight=height;
-            row.stamp.text=entry.place+" · "+(entry.clockSeconds/60).ToString("00")+":"+(entry.clockSeconds%60).ToString("00")+" · "+entry.channel.ToString().ToUpperInvariant()+(entry.repeats>1?" ×"+entry.repeats:"");
-            var color=entry.critical?new Color(1,.36f,.29f):entry.channel==CityNewsChannel.Police?new Color(.38f,.66f,1):entry.channel==CityNewsChannel.Raid?LandscapeUI.Gold:LandscapeUI.Green;
-            row.stripe.color=color;row.stamp.color=color;
-            var textRect=row.text.rectTransform;textRect.anchorMin=Vector2.zero;textRect.anchorMax=Vector2.one;textRect.offsetMin=new Vector2(12,6);textRect.offsetMax=new Vector2(-12,-29);
+            float height=Mathf.Clamp(row.text.GetPreferredValues(message,MessageWidth,0).y+14,59,195);
+            var layout=row.root.GetComponent<LayoutElement>();
+            layout.minHeight=60;
+            layout.preferredHeight=height;
+            row.clock.text=$"{entry.clockSeconds/60:00}:{entry.clockSeconds%60:00}";
+            int glyph = entry.channel switch { CityNewsChannel.Police => 8, CityNewsChannel.Raid => 9,
+                CityNewsChannel.Crew => 10, CityNewsChannel.Arrival => 10, CityNewsChannel.Mission => 6,
+                CityNewsChannel.Economy => 1, _ => 3 };
+            ReferenceHudSkin.SetStatusIcon(row.icon, glyph);
+            var textRect=row.text.rectTransform;textRect.anchorMin=Vector2.zero;textRect.anchorMax=Vector2.one;textRect.offsetMin=new Vector2(42,5);textRect.offsetMax=new Vector2(-63,-6);
         }
         if(expanded&&atLatest){unread=0;scrollLatest=false;Canvas.ForceUpdateCanvases();scroll.verticalNormalizedPosition=0;}
         else scroll.content.anchoredPosition=savedPosition;
-        headerLabel.text="NEWS FEED"+(unread>0?" · "+unread+" NEW":"")+(expanded?" · HIDE":" · SHOW");
+        headerLabel.text="EVENT FEED"+(unread>0?"  ·  "+unread+" NEW":"");
+        toggleLabel.text=expanded?"−":"+";
     }
     Row CreateRow()
     {
-        var image=LandscapeUI.Panel("NewsEntry",scroll.content,0,0,378,92);image.color=new Color(.05f,.08f,.10f,.96f);image.raycastTarget=false;
-        LandscapeUI.LayoutSize(image.gameObject,378,92);
-        var stripe=LandscapeUI.Image("Priority",image.transform,0,3,3,86,null,LandscapeUI.Green);
-        var stamp=LandscapeUI.Text("Stamp",image.transform,"",12,5,354,21,14,LandscapeUI.Muted,true);stamp.richText=false;
-        var text=LandscapeUI.Text("Message",image.transform,"",12,29,354,57,18,LandscapeUI.White,false);
-        return new Row{root=image.gameObject,stamp=stamp,text=text,stripe=stripe};
+        var image=LandscapeUI.Image("NewsEntry",scroll.content,0,0,Width-18,66,null,new Color32(5,17,27,255));
+        LandscapeUI.LayoutSize(image.gameObject,Width-18,66);
+        LandscapeUI.Image("RowSeparator",image.transform,0,0,Width-18,1,null,new Color32(40,59,72,255));
+        var clock=LandscapeUI.Text("Timestamp",image.transform,"",Width-75,6,48,23,16,LandscapeUI.Muted,false,TextAlignmentOptions.Right);
+        var text=LandscapeUI.Text("Message",image.transform,"",42,6,MessageWidth,54,19,LandscapeUI.White,false);
+        ReferenceHudSkin.Type(clock);
+        ReferenceHudSkin.Type(text);
+        text.enableAutoSizing=false;
+        text.alignment=TextAlignmentOptions.TopLeft;
+        var icon=ReferenceHudSkin.StatusIcon(image.transform, 10, 2, 7, 38);
+        return new Row{root=image.gameObject,clock=clock,text=text,icon=icon};
+    }
+
+    static bool IsOldOrderPrompt(string message)
+    {
+        return message.StartsWith("ATTACK READY",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("MOVE READY",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("SCOUT READY",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("GUARD READY",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("PATROL READY",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("TAP A RIVAL GROUP TO ATTACK",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("SELECT A CREW MEMBER FIRST",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("PATROL · tap point",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("GUARD · drag an area",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("HOME TERRITORY · select crew",StringComparison.OrdinalIgnoreCase) ||
+            message.StartsWith("Away trip started. Move from the arrival point",StringComparison.OrdinalIgnoreCase);
     }
 }

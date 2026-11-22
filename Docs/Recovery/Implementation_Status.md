@@ -1,3 +1,157 @@
+# M2 city materials and post-processing - 22 November 2026
+
+The world camera now uses a richer daylight grade with revised contrast,
+exposure and color, a subtle vignette, HDR bloom on supported configurations,
+and SMAA in the editor. The extended shadow range covers more of the city at
+the normal gameplay zoom. The mobile configuration uses a higher render
+scale on its standard tier and retains lower settings on low-memory devices.
+The minimap keeps its separate camera and lightweight render settings.
+
+Runtime shared materials add asphalt grain, stone paths, generated lawn
+texture and subtle masonry to the existing city assets. They retain the
+authored road markings, facade colors and windows. The material pass works
+with world-space texture coordinates and leaves movement and collision
+geometry intact.
+
+The final Unity Play Mode run passed 32 of 32 checks with an isolated save.
+The shader was supported and active on 1,713 city meshes, including residential
+facades. The test verified HDR bloom on the world camera and captured Home,
+the stadium approach and a residential street. See `Artifacts/Recovery/city-look-check.txt`
+and `Artifacts/Recovery/city-look-district-1600x900.png`. The captures use the
+current city meshes and still differ from the reference scene. HDR support
+and frame timing on specific Android and iOS devices remain unverified.
+
+# M2 reference HUD alignment and crew portraits - 22 November 2026
+
+The latest supplied Home view controls the HUD proportions. Objectives and
+Event Feed are taller with matching left edges, distinct heading strips,
+icons and dividers. Selected Squad is shorter, slightly wider, and still
+scrolls vertically. The top bar uses icons cropped from the supplied reference
+and live cash, business income, crew capacity, reputation, morale, police
+heat and Matchday timing. The brand opens Home and the menu exposes Pause.
+
+Image generation produced the 16 distinct portraits in
+`Assets/Resources/M2Presentation/CrewFaces.png`. Ash and Snake have separate
+assigned faces. The squad card and full Crew roster share those assignments.
+Portraits reuse the atlas after all 16 have been assigned.
+
+The earlier camera and territory pass remains in this capture. Gameplay
+starts at a height of 32 with a 42-degree pitch and field of view. It uses a
+main-camera URP grade, with HDR bloom in the desktop editor, and an independent
+lightweight minimap pass. Home and rival territory use a flat filled footprint
+with an outlined boundary. Minimap group icons and counts are larger.
+
+The 960x540 Unity Home run passed 29 of 29 checks with an isolated save. It
+verified the reference icons and live top-bar controls, unclipped headings,
+distinct portraits, a synthetic 120-row roster scroll, order guidance,
+camera-to-map sync and territory geometry. Evidence is in
+`Artifacts/Recovery/reference-hud-alignment-check.txt`. The side-by-side image
+`Artifacts/Recovery/reference-hud-alignment.png` includes the reference HUD
+overlaid on the live capture. The two views have different aspect ratios.
+Exact visual parity and physical device performance remain unverified.
+
+# M2 small-screen HUD and camera sync - 22 November 2026
+
+The compact minimap follows the real gameplay camera after Locate and during
+camera drags. An angled terrain patch is cached and cropped between refreshes.
+Live markers, map taps and territorial overlays use the same viewport
+projection. The map is larger, the city background is dimmed and partially
+transparent, and rival territories have a strong edge and a translucent fill.
+The world rival box uses the live territory radius and fades above the ground.
+
+The squad card sits at bottom left, with Crew / Find in its header and a
+scrolling row of individual portraits, health and stamina. It uses the generated
+captain portrait, crops from the project's existing squad portrait art and
+falls back to the character registry for other members. Generated navy and
+satin button surfaces are in `Assets/Resources/M2Presentation`. The objectives,
+news and command bar use live text and real click targets. Map Details is removed;
+location labels are on by default. RTS input guidance and order confirmation
+appear above the command buttons without creating a city news record.
+
+Unity compiled the final runtime and editor code. The isolated 960x540 Home
+check passed 18 of 18 assertions, including three distinct crew profiles, no
+truncated Home objective titles, immediate Attack and Patrol A/B prompts,
+unchanged news counts during targeting, actual right drag after Locate, map
+projection alignment and terrain cache reuse. See
+`Artifacts/Recovery/hud-mobile-layout-check.txt` and
+`Artifacts/Recovery/hud-mobile-layout-960x540.png`. The 960x540 capture is editor
+evidence. Device touch behavior, frame timing and exact reference parity
+remain unverified.
+
+# M2 compact minimap - 22 November 2026
+
+Gameplay now uses a rounded compact minimap with a dimmed, angled render of
+the live city. Its overlays use world positions for Home and rival areas,
+group headcounts, police, stadium and selected crew. The right rail has zoom
+and crew locate controls. Tapping the city map recenters the world camera.
+Crew, rival, police and stadium marker art was generated for this project.
+
+Fixed CS0103 in the editor bridge by completing MinimapReferenceCheck.
+Runtime and editor script assemblies compiled with zero errors. An isolated
+Unity Home session passed 8 of 8 checks covering compact visibility, rendered
+city detail, projection, generated assets, roster count, pointer hits, zoom
+and crew location. Evidence is in `Artifacts/Recovery/minimap-reference-check.txt`
+and `Artifacts/Recovery/minimap-reference-1280x720.png`. The screenshot shows
+the current project's city and layout. Exact visual parity and on-device
+legibility and performance remain unverified.
+
+# M2 reference presentation development - 21 November 2026
+
+Latest compact-panel native smoke completed6/0: actual wheel zoom, right-drag,
+left-drag, drag-release without crew orders, and squad/map presence. Captured
+reference-layout-world.png shows the real portrait, aligned ticks, channel icons,
+icon command bar and traffic-spline map. This is functional smoke evidence only;
+the screenshot still differs materially from the reference in environment, world
+labels/territory styling and panel skin. The owner has not accepted visual parity.
+Final title-size correction compiles separately; no device check is claimed.
+
+Follow-up screenshot correction: camera targeting no longer blocks wheel/right-
+drag; direct Guard uses a tapped post. A disposable native smoke run passed4/0
+for squad/map presence and actual mouse wheel/right-drag. Its first screenshot
+caught clipped resized labels and missing CanvasRenderer dependencies on custom
+tick/news/map graphics; those were fixed and the4/0 native run repeated. The
+owner still rejected the design. Compact panel proportions, individually aligned
+objective rows, portrait cropping, command icons and actual traffic-spline map
+streets were subsequently revised. These are not yet client-accepted parity.
+SquadCaptain.png was successfully generated and integrated as roster artwork,
+not a replacement3D character. Two later built-in panel-art generation attempts
+failed with connection errors; no panel asset is claimed. Runtime/editor source
+compiles with zero errors and31 existing runtime warnings. Final native input/
+visual repeat is tracked in reference-layout-check.txt; device acceptance open.
+
+Compile correction: Unity's cached Assembly-CSharp response omitted the separate
+ReferenceM2Presentation script. Its runtime-only class now lives alongside
+ModernCityHud in the already-imported HUD source; the original helper file is a
+comment-only compatibility placeholder. Standalone runtime/editor compilation
+after this correction passes with zero errors and31 existing runtime warnings.
+A native asset refresh was requested; native/device validation remains separate.
+
+Owner approved M2 implementation and confirmed playable Police for M3. New
+reference-oriented HUD/menu source and generated menu art are implemented. Read
+`M2_Reference_Implementation.md` for touched systems, asset provenance and gaps.
+Final runtime/editor standalone compilation passed zero errors,31 existing
+runtime warnings, including the selected-crew building-occlusion change. Native
+redesign fixture did not produce a completed result during this pass; RUNNING is
+not acceptance evidence. No device or release-build validation was performed.
+The presentation is an initial implementation, not verified pixel parity or a
+complete functional M2 delivery. Historical reports retain their fixture limits.
+
+# Milestone 2 planning review - 21 November 2026
+
+The latest supplied client exchange narrows the desired product to firm growth,
+recruitment, Home defence, meaningful Matchday/Away play and law-and-order Police.
+`Milestone_2_Reset_Proposal.md` and its 13-page PDF record a proposed M2 boundary,
+reference hierarchy, concrete controls, player loop, QA gates and four client
+decisions. Playable Police remains recommended for M3 per the original allocation
+unless explicitly brought forward through a revised agreement. This is a proposal,
+not a new client signoff or authorization to remove old saves/features.
+
+This review changed planning documents only. No new runtime changes, game tests,
+device checks or build were performed. Existing reports retain their dates and
+fixture limits; ordinary end-to-end/device acceptance remains required. All 13
+PDF pages were rendered and visually inspected. See the document QA record under
+`tmp/pdfs/m2-reset-proposal/document-qa.json`.
+
 # Release versioning and tutorial refresh - 12 November 2026
 
 Unity release Player builds reserve the next patch version and numeric

@@ -1,0 +1,60 @@
+{
+  "pdf": "D:\\Holligan Manager Version 2\\HooliganManager_Version2\\output\\pdf\\Hooligan_Manager_Milestone_2_Recovery_Proposal.pdf",
+  "pages": 13,
+  "sha256": "4c1f1065240e2f493a3c9362aca116824a81c32dc93932d7d63c3a8b740c6c71",
+  "source_sha256": "b3242f495dadd07919b8a13d9b24c613f5d6799d87b351a2b42af5f695650efc",
+  "reference_images": [
+    {
+      "key": "primary_ui",
+      "original": "C:\\Users\\User\\AppData\\Local\\Temp\\codex-clipboard-f0dddaf3-374f-4383-9361-5e0f56d8a59f.png",
+      "copy": "Docs\\Recovery\\Sources\\November_18_References\\primary_ui.png",
+      "sha256": "a55c77d0165299ac86718d668c1c71da57355e832c9fe2b18ddd849fc2be24a1",
+      "authority": "user-supplied visual reference, not implemented gameplay"
+    },
+    {
+      "key": "matchday_ui",
+      "original": "C:\\Users\\User\\AppData\\Local\\Temp\\codex-clipboard-c1c6b46f-3074-470e-998f-5e3e01a5516d.png",
+      "copy": "Docs\\Recovery\\Sources\\November_18_References\\matchday_ui.png",
+      "sha256": "ef5b1dcd163b5d6952023808ee86ca6285f4fec5ef404b83a5df3acb3567a534",
+      "authority": "user-supplied visual reference, not implemented gameplay"
+    },
+    {
+      "key": "police_hq",
+      "original": "C:\\Users\\User\\AppData\\Local\\Temp\\codex-clipboard-9f7d13be-53c7-4598-9cd8-8c0420135194.png",
+      "copy": "Docs\\Recovery\\Sources\\November_18_References\\police_hq.png",
+      "sha256": "f748d3df845ab595d4fdfb1ffc34cee6bda2aceee7e51fcc16d5cc5eeb41e550",
+      "authority": "user-supplied visual reference, not implemented gameplay"
+    }
+  ],
+  "page_text_lengths": [
+    2115,
+    2394,
+    2573,
+    2907,
+    3145,
+    2925,
+    2723,
+    2788,
+    2975,
+    2951,
+    3408,
+    751,
+    2123
+  ],
+  "section_titles": [
+    "1. The recommendation",
+    "2. What changed, and what is already clear",
+    "3. The bounded Milestone 2 offer",
+    "4. Exact mobile interaction proposal",
+    "5. UI and minimap: approve hierarchy before reskinning everything",
+    "6. What the player actually does during Matchday",
+    "7. Connected progression with a simpler economy",
+    "8. Police mode: preserve the vision and set the delivery boundary",
+    "9. Test the experience before the next client build",
+    "10. Delivery sequence and change control",
+    "11. Only the decisions that still need the client",
+    "12. Reference board and source limits",
+    "13. Police headquarters reference and evidence register"
+  ],
+  "status": "PROPOSAL - NO NEW GAME VERIFICATION"
+}

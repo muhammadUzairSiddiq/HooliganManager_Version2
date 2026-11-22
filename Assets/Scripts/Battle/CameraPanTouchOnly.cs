@@ -19,6 +19,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 /// </summary>
 public class CameraPanTouchOnly : MonoBehaviour
 {
+    public const float CityDefaultYaw = 38f;
     public static CameraPanTouchOnly Instance { get; private set; }
 
     [Header("Isometric Lock")]
@@ -91,21 +92,36 @@ public class CameraPanTouchOnly : MonoBehaviour
         if (_camera == null) _camera = Camera.main;
         if (gameObject.scene.name == "Gameplay")
         {
-            if (!PlayerPrefs.HasKey("HM.CameraProfile.v7"))
-            {
-                PlayerPrefs.SetFloat("CityCameraHeight", GameplayTuning.Current.explorationHeight);
-                PlayerPrefs.SetFloat("CityCameraPitch", GameplayTuning.Current.cameraPitch);
-                PlayerPrefs.SetFloat("CityCameraFov", GameplayTuning.Current.cameraFov);
-                PlayerPrefs.SetInt("HM.CameraProfile.v7", 1);
-            }
+            ApplyCityCameraDefaults();
             camMinHeight=18; camMaxHeight=180; defaultHeight=GameplayTuning.Current.explorationHeight;
-            isometricEuler=new Vector3(PlayerPrefs.GetFloat("CityCameraPitch",GameplayTuning.Current.cameraPitch),PlayerPrefs.GetFloat("CityCameraYaw",45),0);
+            isometricEuler=new Vector3(PlayerPrefs.GetFloat("CityCameraPitch",GameplayTuning.Current.cameraPitch),PlayerPrefs.GetFloat("CityCameraYaw",CityDefaultYaw),0);
             panMinX=-1000; panMaxX=1450; panMinZ=-600; panMaxZ=450;
             _camera.fieldOfView=PlayerPrefs.GetFloat("CityCameraFov",GameplayTuning.Current.cameraFov);
             _camera.nearClipPlane=.3f; _camera.farClipPlane=2500;
             _camera.useOcclusionCulling=false;
         }
         _smoothTime = moveSmoothTime;
+    }
+
+    static void ApplyCityCameraDefaults()
+    {
+        const string version = "HM.CameraProfile.v8";
+        if (PlayerPrefs.HasKey(version)) return;
+        var tuning = GameplayTuning.Current;
+        float height = PlayerPrefs.GetFloat("CityCameraHeight", 42);
+        float pitch = PlayerPrefs.GetFloat("CityCameraPitch", 45);
+        float fov = PlayerPrefs.GetFloat("CityCameraFov", 48);
+        if (!PlayerPrefs.HasKey("HM.CameraProfile.v7") ||
+            Mathf.Approximately(height, 42) && (Mathf.Approximately(pitch, 45) || Mathf.Approximately(pitch, 48)) &&
+            Mathf.Approximately(fov, 48))
+        {
+            PlayerPrefs.SetFloat("CityCameraHeight", tuning.explorationHeight);
+            PlayerPrefs.SetFloat("CityCameraPitch", tuning.cameraPitch);
+            PlayerPrefs.SetFloat("CityCameraFov", tuning.cameraFov);
+            if (Mathf.Approximately(PlayerPrefs.GetFloat("CityCameraYaw", 45), 45))
+                PlayerPrefs.SetFloat("CityCameraYaw", CityDefaultYaw);
+        }
+        PlayerPrefs.SetInt(version, 1);
     }
 
     void OnDestroy()
@@ -140,8 +156,12 @@ public class CameraPanTouchOnly : MonoBehaviour
         CenterCameraButton.EnsureExists();
         LockIsometric();
 
-        // Soft start height for mobile readability.
-        if (!_camera.orthographic && transform.position.y > camMaxHeight * 0.9f)
+        if (gameObject.scene.name == "Gameplay")
+        {
+            transform.rotation = Quaternion.Euler(isometricEuler);
+            ForceHeight(PlayerPrefs.GetFloat("CityCameraHeight", defaultHeight));
+        }
+        else if (!_camera.orthographic && transform.position.y > camMaxHeight * 0.9f)
             ForceHeight(defaultHeight);
     }
 
@@ -169,11 +189,11 @@ public class CameraPanTouchOnly : MonoBehaviour
     void Update()
     {
         // Fullscreen town map owns input — do not move the main camera.
-        if (LiveMiniMap.IsExpanded || AgentSelectionManager.BlocksWorldTap() || Time.timeScale == 0 || RtsGestureController.BlocksCamera) return;
+        if (LiveMiniMap.IsExpanded || AgentSelectionManager.BlocksWorldTap() || Time.timeScale == 0) return;
 
         if (lockRotationEveryFrame) LockIsometric();
 
-        HandleTouch();
+        if(!RtsGestureController.BlocksCamera||Touch.activeTouches.Count>1)HandleTouch();
         HandleEditorInput();
         if(IsFollowingMember)MoveFocus(CrewTrackingSystem.WorldPosition(_followedMember));
         else if (_followSelection && TryGetSelectionCentroid(out var followed)) MoveFocus(followed);
@@ -313,7 +333,7 @@ public class CameraPanTouchOnly : MonoBehaviour
             var position = mouse.position.ReadValue();
             if (mouse.leftButton.wasPressedThisFrame)
             {
-                _mouseGesture = !IsPointerOverUI(position);
+                _mouseGesture = !RtsGestureController.BlocksCamera&&!IsPointerOverUI(position);
                 _mouseDragged = false;
                 _mouseStart = position;
             }
@@ -562,7 +582,7 @@ public class CameraPanTouchOnly : MonoBehaviour
         Vector3 focus=FocusFromTarget();
         isometricEuler.x=Mathf.Clamp(pitch,38,85);
         isometricEuler.y=Mathf.Repeat(yaw,360);
-        _camera.fieldOfView=Mathf.Clamp(fov,45,85);
+        _camera.fieldOfView=Mathf.Clamp(fov,40,85);
         transform.rotation=Quaternion.Euler(isometricEuler);
         float h=Mathf.Clamp(height,18,180);
         _targetPosition=focus-transform.forward*(h/Mathf.Max(.1f,transform.forward.y*-1));

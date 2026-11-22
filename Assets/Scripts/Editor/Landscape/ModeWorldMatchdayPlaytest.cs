@@ -560,7 +560,7 @@ public static class ModeWorldMatchdayPlaytest
         crew[1].CommandArea(city.Home,false);
         int homeOrder=crew[1].OrderRevision;
         selection.DeselectAll();selection.Select(crew[0]);
-        var quick=frame.Find("QuickOrders/Guard")?.GetComponent<Button>();
+        var quick=frame.Find("ReferenceCommands/Command2")?.GetComponent<Button>();
         yield return Until(()=>Hit(quick,out _),6);
         Check(Click(quick)&&RtsGestureController.Instance.Mode==RtsGestureController.InputMode.GuardArea,
             "Selected crew can arm the real RTS Guard command directly from the HUD");

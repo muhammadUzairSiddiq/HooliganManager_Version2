@@ -44,7 +44,8 @@ public sealed class FirstSessionGuide:MonoBehaviour
         Outline desired=null;
         if(TryLesson(GameManager.Data,out var lesson))
         {
-            var target=frame.Find(lesson.target);if(target&&target.GetComponent<Graphic>())desired=target.GetComponent<Outline>()??target.gameObject.AddComponent<Outline>();
+            string path=lesson.target=="CrewAccess"?"SelectionCoach/CrewAccess":lesson.target;
+            var target=frame.Find(path);if(target&&target.GetComponent<Graphic>())desired=target.GetComponent<Outline>()??target.gameObject.AddComponent<Outline>();
             if(previousStep>0&&previousStep<5&&lesson.step>previousStep)GameFeedback.Emit(GameFeedbackEvent.TaskComplete,AgentSelectionManager.LastPicked?AgentSelectionManager.LastPicked.transform.position:(Vector3?)null);
             previousStep=lesson.step;UpdateStreet(lesson.step==2);
         }

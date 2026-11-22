@@ -1,0 +1,6 @@
+PASS Dedicated portrait and named squad card exist
+PASS Map uses strategic street layer instead of rendered city details
+PASS Mouse wheel changes actual camera height
+PASS Right mouse drag pans actual camera
+RESULT 4 passed, 0 failed
+Isolated editor smoke check, injected mouse wheel and right-drag; not device or full campaign acceptance.

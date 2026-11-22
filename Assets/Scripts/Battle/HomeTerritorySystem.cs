@@ -51,7 +51,6 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     float travel,saveClock;
     readonly GameObject[] facilities=new GameObject[3];
     readonly MeshRenderer[][] facilityRenderers=new MeshRenderer[3][];
-    readonly Vector3[] borderPoints=new Vector3[4];
     readonly Vector3[] primaryAnchors=new Vector3[3];
     readonly TextMeshPro[] plotLabels=new TextMeshPro[3];
     static readonly string[] PlotNames={"HQ","SUPPLY YARD","TRAINING"};
@@ -59,10 +58,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     Vector3 workScale;
     TextMeshPro sign,workLabel;
     Bounds reservedBounds;
-    LineRenderer homeBorder;
-    Transform homeTint;
-    Material homeTintMaterial;
-    Mesh homeTintMesh;
+    ReferenceTerritoryWash terrain;
     GameObject scaffold;
     ParticleSystem workDust;
     Material dustMaterial;
@@ -87,13 +83,11 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         return site==0?$"Level {next}: individual recruitment costs £{300-(next-1)*25}; permanent Home planning and care.":site==1?$"Level {next}: {next*2} supplies every two minutes. Matchday pub restock costs 1 supply.":$"Level {next}: roster gains +5 maximum HP and +1 strength once for this upgrade.";
     }
     void Awake(){Instance=this;Ensure(GameManager.Data);}
-    void OnDestroy(){if(Instance==this)Instance=null;if(homeTintMaterial)Destroy(homeTintMaterial);if(homeTintMesh)Destroy(homeTintMesh);if(dustMaterial)Destroy(dustMaterial);if(scaffoldMaterial)Destroy(scaffoldMaterial);}
+    void OnDestroy(){if(Instance==this)Instance=null;if(dustMaterial)Destroy(dustMaterial);if(scaffoldMaterial)Destroy(scaffoldMaterial);}
     void Start()
     {
         var city=CityGameplay.Instance;if(!CityGameplay.HomeMode||!city){enabled=false;return;}
         var zone=new GameObject("HOME TERRITORY - permanent base");zone.transform.SetParent(transform);zone.transform.position=city.Home;
-        homeBorder=ZoneVolumeFactory.BuildFlatCircle(zone.transform,"Home boundary",31,.24f,new Color(.1f,1f,.64f,.95f),true,4);
-        homeBorder.transform.localRotation=Quaternion.identity;homeBorder.useWorldSpace=true;homeBorder.alignment=LineAlignment.View;
         sign=ZoneLabelUtil.Create(zone.transform,"HOME TERRITORY",6,9);
         sign.GetComponent<ZoneLabelBillboard>().enabled=false;sign.transform.localPosition=new Vector3(0,5,22);sign.fontSize=15f;
         for(int i=0;i<3;i++)
@@ -115,7 +109,9 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         }
         reservedBounds=new Bounds(city.Home+new Vector3(0,0,8),new Vector3(42,1,30));
         foreach(var site in Sites)reservedBounds.Encapsulate(new Bounds(site+Vector3.forward*3,new Vector3(8,1,12)));
-        BuildHomeTint(zone.transform);RefreshFootprint(true);
+        terrain=ReferenceTerritoryWash.Attach(zone,ReferenceTerritoryWash.HomeColor);
+        RefreshFootprint(true);
+        terrain.SetFootprint(WorldBounds);
         StartCoroutine(ResumeWhenReady());
     }
     IEnumerator ResumeWhenReady()
@@ -287,15 +283,6 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         }
         return found;
     }
-    void BuildHomeTint(Transform parent)
-    {
-        var go=new GameObject("Home owned ground tint",typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(parent,false);homeTint=go.transform;
-        homeTintMesh=new Mesh{name="Home area XZ surface"};
-        homeTintMesh.vertices=new[]{new Vector3(-.5f,0,-.5f),new Vector3(-.5f,0,.5f),new Vector3(.5f,0,.5f),new Vector3(.5f,0,-.5f)};
-        homeTintMesh.triangles=new[]{0,1,2,0,2,3};homeTintMesh.RecalculateNormals();homeTintMesh.RecalculateBounds();go.GetComponent<MeshFilter>().sharedMesh=homeTintMesh;
-        homeTintMaterial=TransparentMaterial("Home subtle ownership",new Color(.07f,.8f,.35f,.055f));
-        var renderer=go.GetComponent<MeshRenderer>();renderer.sharedMaterial=homeTintMaterial;renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;renderer.allowOcclusionWhenDynamic=false;
-    }
     static Material TransparentMaterial(string name,Color color,bool particles=false)
     {
         var shader=particles?(Shader.Find("Universal Render Pipeline/Particles/Unlit")??Shader.Find("Sprites/Default")):(Shader.Find("Universal Render Pipeline/Unlit")??Shader.Find("Sprites/Default"));
@@ -322,13 +309,11 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     }
     void LateUpdate()
     {
-        if(!CityGameplay.HomeMode||!homeBorder)return;
+        if(!CityGameplay.HomeMode||!terrain)return;
         if(Time.unscaledTime>=nextFootprint){nextFootprint=Time.unscaledTime+.15f;RefreshFootprint(false);}
         float blend=1-Mathf.Exp(-3*Time.deltaTime);
         WorldBounds=new Bounds(Vector3.Lerp(WorldBounds.center,TargetBounds.center,blend),Vector3.Lerp(WorldBounds.size,TargetBounds.size,blend));
-        var min=WorldBounds.min;var max=WorldBounds.max;float y=WorldBounds.center.y+.12f;
-        borderPoints[0]=new Vector3(min.x,y,min.z);borderPoints[1]=new Vector3(min.x,y,max.z);borderPoints[2]=new Vector3(max.x,y,max.z);borderPoints[3]=new Vector3(max.x,y,min.z);homeBorder.SetPositions(borderPoints);
-        if(homeTint){homeTint.position=new Vector3(WorldBounds.center.x,WorldBounds.center.y-.025f,WorldBounds.center.z);homeTint.localScale=new Vector3(WorldBounds.size.x,1,WorldBounds.size.z);}
+        terrain.SetFootprint(WorldBounds);
         if(sign)sign.transform.position=new Vector3(WorldBounds.center.x,WorldBounds.center.y+5.5f,WorldBounds.max.z-1);
     }
     void BuildScaffold(Vector3 point,float width)

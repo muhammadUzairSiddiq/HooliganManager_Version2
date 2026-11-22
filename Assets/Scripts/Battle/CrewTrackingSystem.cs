@@ -26,6 +26,7 @@ public sealed class CrewTrackingSystem:MonoBehaviour
         public Vector3 Destination,Origin;
         public string From="",To="";
         internal LineRenderer Line;
+        internal LineRenderer DestinationPin;
     }
     readonly Dictionary<AgentController,RouteRecord> records=new Dictionary<AgentController,RouteRecord>();
     readonly List<AgentController> removed=new List<AgentController>();
@@ -36,6 +37,7 @@ public sealed class CrewTrackingSystem:MonoBehaviour
     RectTransform trackingBar;
     TextMeshProUGUI trackingText;
     Material routeMaterial;
+    Material pinMaterial;
     float nextRefresh,nextRoster;
     public static void Ensure(){if(!Instance)new GameObject("Crew world routes and tracking").AddComponent<CrewTrackingSystem>();}
     void Awake(){Instance=this;}
@@ -46,6 +48,7 @@ public sealed class CrewTrackingSystem:MonoBehaviour
         foreach(var button in edges)if(button)Destroy(button.gameObject);
         if(trackingBar)Destroy(trackingBar.gameObject);
         if(routeMaterial)Destroy(routeMaterial);
+        if(pinMaterial)Destroy(pinMaterial);
     }
     public static void FocusMember(AgentController member)
     {
@@ -136,10 +139,19 @@ public sealed class CrewTrackingSystem:MonoBehaviour
             for(int i=1;i<row.Count;i++)row.Metres+=Vector3.Distance(row.Corners[i-1],row.Corners[i]);
         }
         bool show=valid&&row.Count>1&&row.Metres>1f&&!LiveMiniMap.IsExpanded;
-        if(!show){if(row.Line)row.Line.enabled=false;return;}
+        if(!show){if(row.Line)row.Line.enabled=false;if(row.DestinationPin)row.DestinationPin.enabled=false;return;}
         if(!row.Line)row.Line=CreateLine(actor);
         row.Line.enabled=true;row.Line.positionCount=row.Count;
         for(int i=0;i<row.Count;i++)row.Line.SetPosition(i,row.Corners[i]+Vector3.up*.28f);
+        if(!row.DestinationPin)
+        {
+            var pin=new GameObject("Navigation destination pin");pin.transform.SetParent(row.Line.transform,false);row.DestinationPin=pin.AddComponent<LineRenderer>();
+            if(!pinMaterial)pinMaterial=new Material(Shader.Find("Sprites/Default"));row.DestinationPin.sharedMaterial=pinMaterial;row.DestinationPin.useWorldSpace=true;row.DestinationPin.widthMultiplier=.18f;row.DestinationPin.positionCount=27;
+            row.DestinationPin.startColor=row.DestinationPin.endColor=new Color(.5f,1,.12f);
+        }
+        row.DestinationPin.enabled=true;var p=row.Destination+Vector3.up*.3f;
+        row.DestinationPin.SetPosition(0,p);row.DestinationPin.SetPosition(1,p+Vector3.up*2);
+        for(int i=0;i<25;i++){float a=i/24f*Mathf.PI*2;row.DestinationPin.SetPosition(i+2,p+new Vector3(Mathf.Cos(a)*.65f,2.6f+Mathf.Sin(a)*.65f,0));}
         VisibleRouteCount++;
     }
     LineRenderer CreateLine(AgentController member)
@@ -148,9 +160,12 @@ public sealed class CrewTrackingSystem:MonoBehaviour
         {
             var source=Resources.Load<Material>("Presentation/CrewRoute");
             routeMaterial=source?new Material(source):new Material(Shader.Find("Sprites/Default")??Shader.Find("Universal Render Pipeline/Unlit"));
+            var dots=new Texture2D(32,4,TextureFormat.RGBA32,false);dots.wrapMode=TextureWrapMode.Repeat;dots.filterMode=FilterMode.Point;
+            for(int y=0;y<4;y++)for(int x=0;x<32;x++)dots.SetPixel(x,y,x<17?Color.white:Color.clear);dots.Apply();routeMaterial.mainTexture=dots;routeMaterial.mainTextureScale=new Vector2(.6f,1);
         }
         var host=new GameObject(member.Data.AgentName+" actual remaining route");host.transform.SetParent(transform,false);
         var line=host.AddComponent<LineRenderer>();line.sharedMaterial=routeMaterial;line.useWorldSpace=true;line.alignment=LineAlignment.View;
+        line.textureMode=LineTextureMode.Tile;
         line.startWidth=.32f;line.endWidth=.22f;line.numCornerVertices=2;line.numCapVertices=2;
         var color=MemberColor(member);line.startColor=color;line.endColor=new Color(color.r,color.g,color.b,.55f);
         line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;line.receiveShadows=false;

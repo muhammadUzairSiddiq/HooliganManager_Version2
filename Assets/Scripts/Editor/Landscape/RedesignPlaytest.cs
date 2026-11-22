@@ -80,7 +80,7 @@ public static class RedesignPlaytest
         Check(hud.CurrentInstruction.Contains("Press CREW"),"The opening explains which button selects the first crew");
         var frame=UnityEngine.Object.FindFirstObjectByType<LandscapeBattleHUD>().frame;
         foreach(var name in new[]{"Move","Attack","Guard","Patrol","Retreat"})Check(!frame.Find("BattleHUD/"+name).gameObject.activeInHierarchy,name+" is absent from a permanent command row");
-        Check(!ModernCityHud.InspectWorld,"City opens with optional map annotations hidden");
+        Check(ModernCityHud.InspectWorld&&!GameObject.Find("MapDetails"),"City labels are on by default without a map-details toggle");
         Check(!home.BeginBuild(0),"Construction requires the player's selected crew");
         var brick=BattleManager.instance.PlayerAgents[0];var dex=BattleManager.instance.PlayerAgents[1];
         selection.Select(brick);selection.CommandSelectedMoveTo(city.Home+Vector3.right*4);selection.CommandSelectedMoveTo(city.Home+Vector3.forward*4);selection.Select(dex);selection.Deselect(dex);

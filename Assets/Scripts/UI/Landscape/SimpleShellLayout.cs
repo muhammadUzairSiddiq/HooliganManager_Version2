@@ -38,12 +38,21 @@ public static class SimpleShellLayout
         if (!modePanel) return false;
         RefreshModes();
         modePanel.SetActive(true);
+        var role=modePanel.transform.Find("RoleChoices");if(role)role.gameObject.SetActive(true);
+        var firm=modePanel.transform.Find("HooliganChoices");if(firm)firm.gameObject.SetActive(false);
         modePanel.transform.SetAsLastSibling();
         return true;
     }
 
     static void BuildTitle(LandscapeFrontEnd shell)
     {
+        var texture=Resources.Load<Texture2D>("M2Presentation/MainMenuBackground");
+        if(texture&&!shell.transform.Find("ReferenceMenuArtwork"))
+        {
+            var art=LandscapeUI.Rect("ReferenceMenuArtwork",shell.transform,0,0,1600,900);
+            LandscapeUI.Stretch(art);art.SetAsFirstSibling();
+            var image=art.gameObject.AddComponent<RawImage>();image.texture=texture;image.raycastTarget=false;
+        }
         var overlay = shell.transform.Find("SimpleTitle");
         if (overlay) overlay.gameObject.SetActive(false);
         foreach (var name in new[] { "MenuShade", "Accent", "Edition", "TitleArtwork", "Tagline", "NewGame", "Settings", "Credits", "Exit", "Version", "CityCaption", "CityCaptionBody" })
@@ -91,7 +100,31 @@ public static class SimpleShellLayout
         }
         LandscapeUI.Stretch(modes);LandscapeUI.Stretch(dim.rectTransform);
         RefreshModes();
+        BuildRoleScreens(modes);
         if(openWhenReady){openWhenReady=false;ShowModes();}
+    }
+
+    static void BuildRoleScreens(RectTransform modes)
+    {
+        var firm=LandscapeUI.Rect("HooliganChoices",modes,0,0,1600,900);
+        foreach(var name in new[]{"HomeTerritory","HomeModeHint","AwayTrip","AwayModeRequirement","NewFirm","BackToTitle"})
+        {var child=modes.Find(name);if(child)child.SetParent(firm,false);}
+        foreach(var name in new[]{"PlayPolice","PoliceModeHint","ModeTitle"}){var child=modes.Find(name);if(child)child.gameObject.SetActive(false);}
+        LandscapeUI.Text("Heading",firm,"HOOLIGAN MODE",250,128,1100,70,40,LandscapeUI.White,true,TextAlignmentOptions.Center);
+        var home=firm.Find("HomeTerritory") as RectTransform;if(home)LandscapeUI.Place(home,230,320,540,220);
+        var away=firm.Find("AwayTrip") as RectTransform;if(away)LandscapeUI.Place(away,830,320,540,220);
+        var hint=firm.Find("HomeModeHint") as RectTransform;if(hint)LandscapeUI.Place(hint,230,554,540,60);
+        var requirement=firm.Find("AwayModeRequirement") as RectTransform;if(requirement)LandscapeUI.Place(requirement,830,554,540,60);
+        var roles=LandscapeUI.Rect("RoleChoices",modes,0,0,1600,900);
+        LandscapeUI.Text("Heading",roles,"CHOOSE YOUR SIDE",250,128,1100,70,40,LandscapeUI.White,true,TextAlignmentOptions.Center);
+        var hooligan=LandscapeUI.Button("Hooligan",roles,"HOOLIGAN MODE",230,320,540,220,"green");
+        hooligan.onClick.AddListener(()=>{roles.gameObject.SetActive(false);firm.gameObject.SetActive(true);RefreshModes();});
+        var police=LandscapeUI.Button("Police",roles,"POLICE MODE · MILESTONE 3",830,320,540,220);police.interactable=false;
+        LandscapeUI.Text("Description",roles,"Build your firm. Recruit. Defend Home. Lead Away trips.",230,554,540,70,21,LandscapeUI.Muted);
+        LandscapeUI.Text("PoliceDescription",roles,"Playable Police is reserved for Milestone 3.",830,554,540,70,21,LandscapeUI.Muted);
+        LandscapeUI.Button("Back",roles,"BACK",650,720,300,58).onClick.AddListener(()=>modePanel.SetActive(false));
+        LandscapeUI.Button("BackToRoles",firm,"CHOOSE SIDE",650,640,300,48).onClick.AddListener(()=>{firm.gameObject.SetActive(false);roles.gameObject.SetActive(true);});
+        firm.gameObject.SetActive(false);
     }
 
     static void AlignMenuColumn(Transform root)

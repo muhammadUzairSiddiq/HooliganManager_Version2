@@ -22,12 +22,17 @@ public class LiveMiniMap : MonoBehaviour
     public float followSmooth = 8f;
     public float panSpeed = 0.085f;
     public int textureSize = 512;
+    float compactZoom=115;
+    const float CompactPatchScale = 1.55f;
+    const float CompactRefreshInterval = 2.5f;
+    public int CompactTerrainRenderCount { get; private set; }
+    Sprite roundedMap;
 
     private Camera _miniCam;
     private RenderTexture _rt;
     readonly Vector3[] renderFrameCorners=new Vector3[4];
     private RawImage _raw;
-    private RectTransform _iconLayer;
+    private RectTransform _iconLayer, _labelLayer;
     private RectTransform _frame;
     private RectTransform _borderRt;
     private RectTransform _feedRt;
@@ -75,6 +80,8 @@ public class LiveMiniMap : MonoBehaviour
     bool mapPointerMoved,rerouteMode;
 
     public Camera MapCamera=>_miniCam;
+    public int CountedHomeMembers{get{int count=0;foreach(var g in referenceGroups)if(g.home)count+=g.count;return count;}}
+    public bool GeneratedMarkersReady => crewArtwork && policeArtwork && rivalArtwork && stadiumArtwork;
     public RectTransform MapFrame=>_frame;
     public Vector2Int RenderTargetSize=>_rt?new Vector2Int(_rt.width,_rt.height):Vector2Int.zero;
     public RectTransform CompactTapTarget=>_frame;
@@ -227,6 +234,7 @@ public class LiveMiniMap : MonoBehaviour
         public float size;
         public string label;
         public AgentController member;
+        public int count;
     }
 
     public static void EnsureExists()
@@ -250,6 +258,7 @@ public class LiveMiniMap : MonoBehaviour
         BuildSprites();
         BuildCamera();
         BuildUi();
+        if(gameObject.scene.name=="Gameplay")BuildReferenceChrome();
     }
 
     private void DisableLegacyMinimap()
@@ -284,6 +293,8 @@ public class LiveMiniMap : MonoBehaviour
         _miniCam.useOcclusionCulling=false;
         _miniCam.depth = -50f;
         _miniCam.cullingMask = ~(1 << 5);
+        if (gameObject.scene.name == "Gameplay")
+            _miniCam.cullingMask &= ~LayerMask.GetMask("Agent");
         _miniCam.enabled = false;
         var cameraData=camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
         cameraData.renderShadows=false;cameraData.renderPostProcessing=false;
@@ -303,7 +314,7 @@ public class LiveMiniMap : MonoBehaviour
                 renderer.renderingMode==UnityEngine.Rendering.Universal.RenderingMode.Forward&&renderer.rendererFeatures.Count==0)
             {cameraData.SetRenderer(i);break;}
         }
-        camGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        camGo.transform.rotation = Quaternion.Euler(gameObject.scene.name=="Gameplay"?60:90,gameObject.scene.name=="Gameplay"?45:0,0);
     }
 
     private void BuildUi()
@@ -330,9 +341,9 @@ public class LiveMiniMap : MonoBehaviour
         // Gameplay: leave bottom-right margin; stack CAMERA / RECENTRE under the map.
         if (gameObject.scene.name == "Gameplay")
         {
-            _compactSize = new Vector2(220f, 220f);
+            _compactSize = new Vector2(330f, 220f);
             // Aligns with camera buttons stacked under the map (bottom margin ~22).
-            _compactPos = new Vector2(24f, -600f);
+            _compactPos = new Vector2(-18f, 18f);
         }
         else
         {
@@ -361,7 +372,7 @@ public class LiveMiniMap : MonoBehaviour
         _borderRt.anchoredPosition = _compactPos;
         _borderRt.sizeDelta = _compactSize + new Vector2(8f, 8f);
         var borderImg = borderGo.GetComponent<Image>();
-        borderImg.sprite = LandscapeTheme.Current ? LandscapeTheme.Current.panel : _uiSprite;
+        borderImg.sprite = null;
         borderImg.type = Image.Type.Sliced;
         borderImg.color=new Color(.025f,.08f,.10f,.98f);
         borderImg.raycastTarget = false;
@@ -422,6 +433,14 @@ public class LiveMiniMap : MonoBehaviour
         var iconsGo = new GameObject("Icons", typeof(RectTransform));
         iconsGo.transform.SetParent(frameGo.transform, false);
         _iconLayer = iconsGo.GetComponent<RectTransform>();
+        _labelLayer = LandscapeUI.Rect("Marker labels", _iconLayer, 0, 0, 0, 0);
+        Stretch(_labelLayer);
+        if(gameObject.scene.name=="Gameplay")
+        {
+            var heading=LandscapeUI.Text("MapHeading",_frame,"MINIMAP                         N",8,5,294,23,14,LandscapeUI.White,true);
+            var plus=LandscapeUI.Button("MapZoomIn",_frame,"+",270,36,32,32);plus.onClick.AddListener(()=>{AgentSelectionManager.ConsumeUiPointer();compactZoom=Mathf.Clamp(compactZoom*.8f,30,220);});
+            var minus=LandscapeUI.Button("MapZoomOut",_frame,"-",270,74,32,32);minus.onClick.AddListener(()=>{AgentSelectionManager.ConsumeUiPointer();compactZoom=Mathf.Clamp(compactZoom*1.25f,30,220);});
+        }
         Stretch(_iconLayer);
 
         // Close — always last sibling, high on screen, with real sprite.
@@ -543,6 +562,7 @@ public class LiveMiniMap : MonoBehaviour
 
     private void Expand()
     {
+        if(gameObject.scene.name=="Gameplay")return;
         if(_expanded)return;
         AgentSelectionManager.ConsumeUiPointer();
         CityUiSheets.Open(this,Collapse);
@@ -605,7 +625,7 @@ public class LiveMiniMap : MonoBehaviour
         RenderMapWhenDue();RefreshIcons();tacticalOverlay?.RefreshSnapshot();
     }
 
-    private Vector2 CompactAnchor => gameObject.scene.name == "Gameplay" ? new Vector2(0,1) : new Vector2(1,1);
+    private Vector2 CompactAnchor => gameObject.scene.name == "Gameplay" ? new Vector2(1,0) : new Vector2(1,1);
 
     private void Collapse()
     {
@@ -667,7 +687,7 @@ public class LiveMiniMap : MonoBehaviour
 
     static void BuildNeonEdges(RectTransform parent)
     {
-        Color glow=new Color(.10f,1f,.92f,.95f);
+        Color glow=new Color(.35f,.43f,.32f,.95f);
         Edge("NeonTop",new Vector2(0,1),new Vector2(1,1),new Vector2(0,-2),new Vector2(0,4));
         Edge("NeonBottom",new Vector2(0,0),new Vector2(1,0),new Vector2(0,2),new Vector2(0,4));
         Edge("NeonLeft",new Vector2(0,0),new Vector2(0,1),new Vector2(2,0),new Vector2(4,0));
@@ -677,7 +697,7 @@ public class LiveMiniMap : MonoBehaviour
             var go=new GameObject(name,typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
             var rt=go.GetComponent<RectTransform>();rt.anchorMin=min;rt.anchorMax=max;rt.pivot=new Vector2(.5f,.5f);rt.anchoredPosition=pos;rt.sizeDelta=size;
             var image=go.GetComponent<Image>();image.color=glow;image.raycastTarget=false;
-            var outline=image.gameObject.AddComponent<Outline>();outline.effectColor=new Color(.1f,1f,.92f,.38f);outline.effectDistance=new Vector2(3,-3);
+            var outline=image.gameObject.AddComponent<Outline>();outline.effectColor=new Color(.34f,.42f,.31f,.5f);outline.effectDistance=new Vector2(3,-3);
         }
     }
 
@@ -761,7 +781,14 @@ public class LiveMiniMap : MonoBehaviour
     {
         // The feed's child catcher owns pointer clicks, so the parent Button
         // never receives a normal tap. Route that real input explicitly.
-        if(!_expanded){if(!mapPointerMoved)Expand();return;}
+        if (!_expanded)
+        {
+            if (!mapPointerMoved && TryMapScreenPoint(screen, out var location))
+            {
+                CameraPanTouchOnly.Instance?.FocusOn(location);
+            }
+            return;
+        }
         if(_expanded&&!mapPointerMoved&&TryMapScreenPoint(screen,out var world))TryIssueMapMove(world);
     }
 
@@ -807,7 +834,13 @@ public class LiveMiniMap : MonoBehaviour
     {
         if(!_frame||!_miniCam)return;
         int width,height;
-        if(!_expanded){width=height=Application.isMobilePlatform?384:Mathf.Clamp(textureSize,256,512);}
+        if (!_expanded)
+        {
+            width = Application.isMobilePlatform ? 448 : Mathf.Clamp(textureSize, 256, 640);
+            height = gameObject.scene.name == "Gameplay"
+                ? Mathf.Max(128, Mathf.RoundToInt(width * _frame.rect.height / _frame.rect.width))
+                : width;
+        }
         else
         {
             // The expanded map gets its own bounded, aspect-matched feed.
@@ -884,6 +917,103 @@ public class LiveMiniMap : MonoBehaviour
         _miniCam.transform.position = new Vector3(_panFocus.x, cameraHeight, _panFocus.z);
     }
 
+    public IReadOnlyList<GangArea> RivalAreas=>_gangAreas;
+    sealed class ReferenceGroup{public string team;public Vector3 sum;public int count;public AgentController member;public bool police,home;}
+    readonly List<ReferenceGroup> referenceGroups=new List<ReferenceGroup>();
+    Sprite crewArtwork, policeArtwork, rivalArtwork, stadiumArtwork, groupGlyph;
+    void RefreshReferenceGroups()
+    {
+        referenceGroups.Clear();
+        void Add(string team,Vector3 position,AgentController member,bool police,bool home)
+        {
+            ReferenceGroup found=null;foreach(var group in referenceGroups)if(group.team==team&&(group.sum/group.count-position).sqrMagnitude<14*14){found=group;break;}
+            if(found==null){found=new ReferenceGroup{team=team,police=police,home=home};referenceGroups.Add(found);}
+            found.sum+=position;found.count++;if(member&&(found.member==null||member.IsSelected))found.member=member;
+        }
+        foreach(var actor in BattleManager.instance.PlayerAgents)if(actor&&actor.IsAlive&&actor.gameObject.activeInHierarchy&&!PolicePatrolVehicle.IsMounted(actor))Add("CREW",actor.transform.position,actor,PoliceCityMode.Active,true);
+        foreach(var actor in BattleManager.instance.EnemyAgents)if(actor&&actor.IsAlive&&actor.gameObject.activeInHierarchy&&!actor.IsHomeMatchdaySupporter)
+            Add(actor.firmName??"RIVAL",actor.transform.position,null,actor.firmName=="POLICE"||actor.MatchdayRole==MatchdayUnitRole.Police,false);
+        var city = CityGameplay.Instance;
+        if (city && city.Locations != null && city.Locations.Length > 5)
+            _marks.Add(new Mark { world = city.Locations[5], sprite = stadiumArtwork ? stadiumArtwork : _objectiveSprite, color = Color.white, size = 39 });
+        if(LivePoliceSystem.Instance)
+        {
+            foreach(var car in LivePoliceSystem.Instance.ActivePatrolCars)
+                if(car)_marks.Add(new Mark{world=car.transform.position,sprite=policeArtwork?policeArtwork:_policeSprite,color=policeArtwork?Color.white:new Color(.25f,.55f,1),size=32});
+        }
+        // Player symbols draw above the nearby opposition when groups cross.
+        for (int pass = 0; pass < 2; pass++)
+        foreach (var group in referenceGroups)
+        {
+            if (group.home != (pass == 1)) continue;
+            var art = group.police ? policeArtwork : group.home ? crewArtwork : rivalArtwork;
+            var fallback = group.police ? new Color(.25f,.55f,1) : group.home ? new Color(.35f,1,.1f) : new Color(1,.15f,.1f);
+            _marks.Add(new Mark
+            {
+                world = group.sum / group.count,
+                sprite = art ? art : group.police ? _policeSprite : groupGlyph,
+                color = art ? Color.white : fallback,
+                size = group.police ? 34 : group.home ? 54 : 50,
+                count = group.count,
+                member = group.member
+            });
+        }
+    }
+    Sprite LoadMarker(string resource)
+    {var t=Resources.Load<Texture2D>(resource);return t?Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),100):null;}
+    void BuildReferenceChrome()
+    {
+        crewArtwork=LoadMarker("M2Presentation/MinimapCrew");policeArtwork=LoadMarker("M2Presentation/MinimapPolice");rivalArtwork=LoadMarker("M2Presentation/MinimapRivals");
+        stadiumArtwork = LoadMarker("M2Presentation/MinimapStadium");
+        var texture=new Texture2D(64,64,TextureFormat.RGBA32,false);texture.filterMode=FilterMode.Bilinear;texture.wrapMode=TextureWrapMode.Clamp;
+        for(int y=0;y<64;y++)for(int x=0;x<64;x++)
+        {float dx=Mathf.Max(Mathf.Max(12-x,x-51),0),dy=Mathf.Max(Mathf.Max(12-y,y-51),0);texture.SetPixel(x,y,new Color(1,1,1,Mathf.Clamp01(12.5f-Mathf.Sqrt(dx*dx+dy*dy))));}texture.Apply();
+        roundedMap=Sprite.Create(texture,new Rect(0,0,64,64),Vector2.one*.5f,100,0,SpriteMeshType.FullRect,new Vector4(16,16,16,16));
+        _borderRt.sizeDelta=new Vector2(420,296);_borderRt.anchoredPosition=new Vector2(-14,14);
+        var border=_borderRt.GetComponent<Image>();border.sprite=roundedMap;border.type=Image.Type.Sliced;border.color=new Color(.035f,.075f,.10f,.98f);
+        foreach(Transform child in _borderRt)child.gameObject.SetActive(false);
+        var outline=_borderRt.GetComponent<Outline>();if(!outline)outline=_borderRt.gameObject.AddComponent<Outline>();outline.effectColor=new Color(.65f,.69f,.65f,.9f);outline.effectDistance=new Vector2(1,-1);
+        _compactSize=new Vector2(342,232);_compactPos=new Vector2(-76,28);_frame.sizeDelta=_compactSize;_frame.anchoredPosition=_compactPos;
+        var mask=_frame.GetComponent<Image>();mask.sprite=roundedMap;mask.type=Image.Type.Sliced;
+        foreach(var name in new[]{"MapHeading","MapZoomIn","MapZoomOut"}){var old=_frame.Find(name);if(old)old.gameObject.SetActive(false);}
+        LandscapeUI.Text("ReferenceTitle",_borderRt,"MINIMAP",16,8,230,32,25,Color.white,true);
+        LandscapeUI.Text("North",_borderRt,"N",325,8,34,32,23,Color.white,true);
+        void Control(string name, MinimapControlGlyph.Symbol symbol, float y, UnityEngine.Events.UnityAction action)
+        {
+            var button = LandscapeUI.Button(name, _borderRt, "", 365, y, 49, 49);
+            var hit = (Image)button.targetGraphic;
+            hit.sprite = null;
+            hit.type = Image.Type.Simple;
+            hit.color = Color.clear;
+            var icon = LandscapeUI.Rect("Symbol", button.transform, 5, 5, 39, 39).gameObject.AddComponent<MinimapControlGlyph>();
+            icon.Icon = symbol;
+            icon.raycastTarget = false;
+            button.onClick.AddListener(() =>
+            {
+                AgentSelectionManager.ConsumeUiPointer();
+                action();
+            });
+        }
+        Control("ZoomIn", MinimapControlGlyph.Symbol.Plus, 48, () => compactZoom = Mathf.Clamp(compactZoom * .8f, 35, 240));
+        Control("ZoomOut", MinimapControlGlyph.Symbol.Minus, 107, () => compactZoom = Mathf.Clamp(compactZoom * 1.25f, 35, 240));
+        Control("LocateSelected", MinimapControlGlyph.Symbol.Locate, 166, () =>
+        {
+            var member = AgentSelectionManager.LastPicked;
+            if (member && member.IsSelected && member.IsAlive)
+                CrewTrackingSystem.FocusMember(member);
+            else
+                CameraPanTouchOnly.Instance?.FocusOn(GetPlayerFocus());
+        });
+        _raw.color = new Color(.83f, .86f, .90f, .72f);
+        _washRt.GetComponent<Image>().color = new Color(.02f, .035f, .05f, .24f);
+        tacticalOverlay.transform.SetSiblingIndex(_washRt.GetSiblingIndex());
+        _washRt.SetSiblingIndex(1);
+        var glyph=new Texture2D(64,64,TextureFormat.RGBA32,false);
+        var centres = new[] { new Vector2(16, 43), new Vector2(48, 43), new Vector2(32, 31) };
+        for(int y=0;y<64;y++)for(int x=0;x<64;x++)
+        {bool ink=false;foreach(var centre in centres){var p=new Vector2(x,y)-centre;ink|=p.sqrMagnitude<42||(Mathf.Abs(p.x)<8&&p.y is < -8 and > -23);}glyph.SetPixel(x,y,ink?Color.white:Color.clear);}glyph.Apply();groupGlyph=Sprite.Create(glyph,new Rect(0,0,64,64),Vector2.one*.5f,100);
+    }
+
     private void LateUpdate()
     {
         if (_miniCam == null) return;
@@ -918,6 +1048,11 @@ public class LiveMiniMap : MonoBehaviour
     {
         if (_miniCam == null||!_raw) return;
         if (!_expanded && !_compactVisible) return;
+        if(gameObject.scene.name=="Gameplay")
+        {
+            RenderCompactPatch();
+            return;
+        }
         // Render a padded patch at a bounded rate. Between renders, crop that
         // same patch in UV space so terrain and labels follow input together.
         // This avoids a second full city render on every drag frame.
@@ -940,6 +1075,41 @@ public class LiveMiniMap : MonoBehaviour
             .5f+(pos.z-renderedFocus.z)/(2*renderedHalfHeight)-scale*.5f,scale,scale);
     }
 
+    // The display camera follows the actual gameplay camera each frame. Shift a
+    // larger cached 3D render under that projection, even while the city view pans.
+    void RenderCompactPatch()
+    {
+        float halfHeight = _miniCam.orthographicSize;
+        float aspect = _miniCam.aspect;
+        var position = _miniCam.transform.position;
+        var drift = position - renderedFocus;
+        float scale = renderedHalfHeight > 0 ? halfHeight / renderedHalfHeight : 1;
+        float x = renderedHalfHeight > 0 ? Vector3.Dot(drift, _miniCam.transform.right) / (2 * renderedHalfHeight * aspect) : 0;
+        float y = renderedHalfHeight > 0 ? Vector3.Dot(drift, _miniCam.transform.up) / (2 * renderedHalfHeight) : 0;
+        float margin = .5f - scale * .5f;
+        bool needsPatch = renderedHalfHeight <= 0 || Mathf.Abs(renderedAspect - aspect) > .001f ||
+            Mathf.Abs(x) > margin || Mathf.Abs(y) > margin || scale < .46f;
+        if (needsPatch || Time.unscaledTime >= _nextMapRender)
+        {
+            renderedFocus = position;
+            renderedHalfHeight = halfHeight * CompactPatchScale;
+            renderedAspect = aspect;
+            _miniCam.orthographicSize = renderedHalfHeight;
+            try
+            {
+                renderedWorldToClip = _miniCam.projectionMatrix * _miniCam.worldToCameraMatrix;
+                _miniCam.Render();
+                CompactTerrainRenderCount++;
+            }
+            finally { _miniCam.orthographicSize = halfHeight; }
+            _nextMapRender = Time.unscaledTime + CompactRefreshInterval;
+            scale = 1 / CompactPatchScale;
+            x = y = 0;
+        }
+        var crop = new Rect(.5f + x - scale * .5f, .5f + y - scale * .5f, scale, scale);
+        if (_raw.uvRect != crop) _raw.uvRect = crop;
+    }
+
     private void UpdatePinchZoom()
     {
         if (!_expanded || Touch.activeTouches.Count < 2)
@@ -956,10 +1126,16 @@ public class LiveMiniMap : MonoBehaviour
 
     private void UpdateCameraFollow()
     {
-        Vector3 focus = Camera.main ? CityActivityStreaming.GroundFocus(Camera.main) : GetPlayerFocus();
+        var main = Camera.main;
+        Vector3 focus = main ? CityActivityStreaming.GroundFocus(main) : GetPlayerFocus();
+        if (gameObject.scene.name == "Gameplay")
+        {
+            _miniCam.orthographicSize = compactZoom;
+            _miniCam.transform.position = focus - _miniCam.transform.forward * (cameraHeight / Mathf.Max(.1f, -_miniCam.transform.forward.y));
+            return;
+        }
         // The map must contain the camera's street footprint, including when
         // the player zooms out. A fixed close-up crop hid the entire outline.
-        var main=Camera.main;
         if(main)
         {
             float extent=orthographicSize;
@@ -973,7 +1149,7 @@ public class LiveMiniMap : MonoBehaviour
             }
             _miniCam.orthographicSize=Mathf.Clamp(extent*1.12f,orthographicSize,480f);
         }
-        Vector3 target = new Vector3(focus.x, cameraHeight, focus.z);
+        Vector3 target = focus-_miniCam.transform.forward*(cameraHeight/Mathf.Max(.1f,-_miniCam.transform.forward.y));
         _miniCam.transform.position = Vector3.Lerp(
             _miniCam.transform.position, target, 1f - Mathf.Exp(-followSmooth * Time.deltaTime));
     }
@@ -1022,6 +1198,7 @@ public class LiveMiniMap : MonoBehaviour
         float blink = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f));
         RefreshSceneMarkerCache();
         _marks.Clear();
+        if(gameObject.scene.name=="Gameplay"&&!_expanded){RefreshReferenceGroups();LayoutCachedMarks();return;}
 
         foreach (var a in BattleManager.instance.PlayerAgents)
         {
@@ -1241,7 +1418,7 @@ public class LiveMiniMap : MonoBehaviour
         img.sprite = m.sprite;
         img.color = m.color;
         img.enabled = true;
-        img.raycastTarget=_expanded&&m.member;
+        img.raycastTarget=m.member;
         var target=img.GetComponent<TacticalMapMemberTarget>();
         if(m.member&&!target)target=img.gameObject.AddComponent<TacticalMapMemberTarget>();
         if(target)target.Bind(this,m.member);
@@ -1249,6 +1426,26 @@ public class LiveMiniMap : MonoBehaviour
         rt.sizeDelta = new Vector2(m.size, m.size);
         rt.anchorMin = rt.anchorMax = new Vector2(nx, ny);
         rt.anchoredPosition = Vector2.zero;
+        if(m.count>0)
+        {
+            var count=GetLabel();
+            count.SetText("{0}",m.count);
+            count.fontSize=22;
+            count.fontSizeMin=18;
+            count.color=Color.white;
+            count.outlineWidth=.13f;
+            var host=(RectTransform)count.transform.parent;
+            host.sizeDelta=new Vector2(m.count >= 100 ? 46 : 33,25);
+            host.anchorMin=host.anchorMax=new Vector2(nx,ny);
+            host.anchoredPosition=new Vector2(m.size*.31f,-m.size*.32f);
+            var plate=host.GetComponentInChildren<Image>();
+            if(plate)
+            {
+                plate.color=m.member ? new Color(.034f,.15f,.076f,.97f) : new Color(.05f,.049f,.062f,.96f);
+                plate.raycastTarget=false;
+            }
+            host.gameObject.SetActive(true);
+        }
 
         if (!string.IsNullOrEmpty(m.label) && _expanded&&(m.member||Layer("LABELS"))&&_labelUsed<32)
         {
@@ -1289,6 +1486,7 @@ public class LiveMiniMap : MonoBehaviour
         }
         var go = new GameObject("Icon", typeof(RectTransform), typeof(Image));
         go.transform.SetParent(_iconLayer, false);
+        go.transform.SetSiblingIndex(_labelLayer.GetSiblingIndex());
         go.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
         var imgNew = go.GetComponent<Image>();
         imgNew.raycastTarget = false;
@@ -1306,7 +1504,7 @@ public class LiveMiniMap : MonoBehaviour
             return t;
         }
         var go = new GameObject("Label", typeof(RectTransform));
-        go.transform.SetParent(_iconLayer, false);
+        go.transform.SetParent(_labelLayer, false);
         var plateGo = new GameObject("Plate", typeof(RectTransform), typeof(Image));
         plateGo.transform.SetParent(go.transform, false);
         var plate = plateGo.GetComponent<Image>();
@@ -1426,6 +1624,12 @@ public class LiveMiniMap : MonoBehaviour
             FreezeMainGame(false);
 
         if (Instance == this) Instance = null;
+        if (roundedMap) { Destroy(roundedMap.texture); Destroy(roundedMap); }
+        if (groupGlyph) { Destroy(groupGlyph.texture); Destroy(groupGlyph); }
+        if (crewArtwork) Destroy(crewArtwork);
+        if (policeArtwork) Destroy(policeArtwork);
+        if (rivalArtwork) Destroy(rivalArtwork);
+        if (stadiumArtwork) Destroy(stadiumArtwork);
         if (_miniCam != null) _miniCam.targetTexture = null;
         if (_rt != null)
         {
@@ -1466,6 +1670,94 @@ public class MiniMapDragCatcher : MonoBehaviour, IPointerDownHandler, IDragHandl
 }
 
 /// <summary>Keeps the runtime tactical map clear of notches and rounded display corners.</summary>
+[RequireComponent(typeof(CanvasRenderer))]
+public sealed class ReferenceStreetMap:MaskableGraphic
+{
+    LiveMiniMap owner;readonly List<Bounds> roads=new List<Bounds>();readonly List<Vector3[]> lanes=new List<Vector3[]>();float next;bool scanned;
+    public void Initialize(LiveMiniMap map){owner=map;raycastTarget=false;}
+    void Update()
+    {
+        if(!owner)return;
+        if(!scanned&&CityGameplay.Instance&&BattleManager.instance&&BattleManager.instance.BattleActive)
+        {
+            scanned=true;
+            var network=Object.FindFirstObjectByType<ITHappy.SplineConnector>();
+            if(network&&network.Splines!=null)foreach(var lane in network.Splines)
+            {if(lane.length<8||lanes.Count>=1500)continue;var points=new Vector3[9];for(int i=0;i<9;i++)points[i]=ITHappy.MathExtension.EvaluateCuibic(lane.p0,lane.p1,lane.p2,lane.p3,i/8f);lanes.Add(points);}
+            foreach(var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {var n=r.name.ToLowerInvariant();if((n.Contains("road")||n.Contains("street"))&&!n.Contains("sign")&&!n.Contains("column")&&r.bounds.size.x>2&&r.bounds.size.z>2&&roads.Count<2500)roads.Add(r.bounds);}
+        }
+        if(Time.unscaledTime>=next){next=Time.unscaledTime+.2f;SetVerticesDirty();}
+    }
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();if(!owner||!owner.MapCamera)return;
+        if(lanes.Count>0)
+        {
+            var rect=rectTransform.rect;
+            foreach(var lane in lanes)for(int j=1;j<lane.Length;j++)
+            {
+                var a=TacticalMapProjection.WorldToMap(owner.MapCamera,lane[j-1]);var b=TacticalMapProjection.WorldToMap(owner.MapCamera,lane[j]);
+                if(Mathf.Max(a.x,b.x)<0||Mathf.Min(a.x,b.x)>1||Mathf.Max(a.y,b.y)<0||Mathf.Min(a.y,b.y)>1)continue;
+                var p=new Vector2(rect.xMin+a.x*rect.width,rect.yMin+a.y*rect.height);var q=new Vector2(rect.xMin+b.x*rect.width,rect.yMin+b.y*rect.height);
+                ReferenceObjectiveTick.Stroke(vh,p,q,new Color(.29f,.36f,.36f,.85f),1.6f);
+            }
+            return;
+        }
+        foreach(var b in roads)
+        {
+            var a=TacticalMapProjection.WorldToMap(owner.MapCamera,b.min);var c=TacticalMapProjection.WorldToMap(owner.MapCamera,b.max);
+            if(a.x>1||c.x<0||a.y>1||c.y<0)continue;
+            var r=rectTransform.rect;int i=vh.currentVertCount;var color=new Color(.22f,.28f,.29f,.8f);
+            float x0=r.xMin+Mathf.Clamp01(a.x)*r.width,x1=r.xMin+Mathf.Clamp01(c.x)*r.width,y0=r.yMin+Mathf.Clamp01(a.y)*r.height,y1=r.yMin+Mathf.Clamp01(c.y)*r.height;
+            vh.AddVert(new Vector3(x0,y0),color,Vector2.zero);vh.AddVert(new Vector3(x0,y1),color,Vector2.zero);vh.AddVert(new Vector3(x1,y1),color,Vector2.zero);vh.AddVert(new Vector3(x1,y0),color,Vector2.zero);vh.AddTriangle(i,i+1,i+2);vh.AddTriangle(i,i+2,i+3);
+        }
+    }
+}
+
+[RequireComponent(typeof(CanvasRenderer))]
+public sealed class MinimapControlGlyph : MaskableGraphic
+{
+    public enum Symbol { Plus, Minus, Locate }
+    public Symbol Icon;
+
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();
+        var center = rectTransform.rect.center;
+        const int sides = 28;
+        var border = new Color(.61f, .68f, .7f);
+        vh.AddVert(center, new Color(.02f, .035f, .05f), Vector2.zero);
+        for (int i = 0; i < sides; i++)
+            vh.AddVert(Point(i, 16), new Color(.02f, .035f, .05f), Vector2.zero);
+        for (int i = 0; i < sides; i++)
+        {
+            int next = (i + 1) % sides;
+            vh.AddTriangle(0, i + 1, next + 1);
+            ReferenceObjectiveTick.Stroke(vh, Point(i, 16), Point(next, 16), border, 1.5f);
+            if (Icon == Symbol.Locate)
+                ReferenceObjectiveTick.Stroke(vh, Point(i, 6), Point(next, 6), Color.white, 1.7f);
+        }
+        if (Icon == Symbol.Locate)
+        {
+            foreach (var direction in new[] { Vector2.up, Vector2.right, Vector2.down, Vector2.left })
+                ReferenceObjectiveTick.Stroke(vh, center + direction * 7, center + direction * 11, Color.white, 2);
+        }
+        else
+        {
+            ReferenceObjectiveTick.Stroke(vh, center + Vector2.left * 8, center + Vector2.right * 8, Color.white, 2.6f);
+            if (Icon == Symbol.Plus)
+                ReferenceObjectiveTick.Stroke(vh, center + Vector2.down * 8, center + Vector2.up * 8, Color.white, 2.6f);
+        }
+
+        Vector2 Point(int index, float radius)
+        {
+            float angle = index * (2 * Mathf.PI / sides);
+            return center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+        }
+    }
+}
+
 public sealed class MiniMapSafeArea : MonoBehaviour
 {
     private Rect _lastSafeArea;

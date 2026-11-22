@@ -28,7 +28,7 @@ public sealed class RtsOrderVisual : MonoBehaviour
         var accepted=members.Where(a=>a&&a.TryCommandMoveTo(point)).ToList();if(accepted.Count==0)return 0;
         var visual=new GameObject("Scout objective").AddComponent<RtsOrderVisual>();visual.crew=accepted;visual.scouting=true;visual.destination=point;
         Pin(visual.transform,point,"SCOUT",Color.cyan);
-        CityGameplay.Instance?.PostEvent("SCOUT · reach the marker for local intel");
+        ModernCityHud.PublishOrderFeedback("Scout · Reach the marker to gather local intel.");
         return accepted.Count;
     }
     public static GameObject Pin(Transform parent,Vector3 point,string label,Color colour)

@@ -170,7 +170,7 @@ public static class ProductionStrategyPlaytest
         Check(visibility.TryRevealAt(touch)&&render.forceRenderingOff&&fixture.GetComponent<Collider>().enabled,"An explicit building touch hides its rendering while retaining collision");
         Check(roads.Select((r,i)=>r&&r.enabled==roadStates[i].Item1&&r.forceRenderingOff==roadStates[i].Item2).All(v=>v),"The reveal leaves every sampled road and railway renderer unchanged");
         visibility.RestoreAll();UnityEngine.Object.Destroy(fixture);
-        Check(!ModernCityHud.InspectWorld&&UnityEngine.Object.FindObjectsByType<SiteOutlineVisibility>(FindObjectsSortMode.None).All(s=>s.GetComponentsInChildren<LineRenderer>().All(l=>!l.enabled)),"Ordinary site footprints are hidden by default instead of dumping circles across the city");
+        Check(ModernCityHud.InspectWorld&&UnityEngine.Object.FindObjectsByType<SiteOutlineVisibility>(FindObjectsSortMode.None).Where(site=>!site.Emphasized).All(s=>s.GetComponentsInChildren<LineRenderer>().All(l=>!l.enabled)),"City labels are on while ordinary site outlines stay hidden");
 
         // Five people must be allocated between stadium, two pub staff, a stall and escort.
         var match=MatchdayStrategySystem.Instance;var stadium=StadiumMatchdayActivity.Instance;

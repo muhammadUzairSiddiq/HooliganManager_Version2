@@ -15,11 +15,13 @@ public class GangArea : MonoBehaviour
     private Color _color;
     private TextMeshPro _label;
     private GangScreenChoice _choice;
+    private ReferenceTerritoryWash footprint;
     private bool _dismissed;
 
     public string GangName => _gangName;
     public Color ZoneColor => _color;
     public float Radius => _radius;
+    public Bounds GroundBounds => new Bounds(transform.position, new Vector3(_radius * 2, 0, _radius * 2));
     float initialRadius;
     public void SetGrowth(int ticks)
     {
@@ -28,6 +30,7 @@ public class GangArea : MonoBehaviour
         _detectRadius=Mathf.Max(_detectRadius,_radius*1.7f);
         var ring=transform.Find("ZoneRing");
         if(ring)ring.localScale=Vector3.one*(_radius/Mathf.Max(.1f,initialRadius));
+        if (footprint) footprint.SetFootprint(GroundBounds);
     }
     public float DetectRadius => _detectRadius;
 
@@ -39,7 +42,10 @@ public class GangArea : MonoBehaviour
         _color = CrewKit.RivalColor(SanitizeGangColor(color),gangName);
 
         transform.position = GroundedCenter(center);
-        ZoneVolumeFactory.Create(transform, _color, radius, height: 2.6f);
+        if (gameObject.scene.name == "Gameplay")
+            footprint = ReferenceTerritoryWash.Attach(gameObject, ReferenceTerritoryWash.RivalColor);
+        else
+            ZoneVolumeFactory.Create(transform, _color, radius, height: 2.6f);
         _label = ZoneLabelUtil.Create(transform, _gangName.ToUpperInvariant() + "\n<size=68%>RIVAL TURF</size>", 4.4f, 8.2f);
         _choice = gameObject.AddComponent<GangScreenChoice>();
         MiniMapIconFactory.Register(transform, MiniMapIconFactory.Kind.Gang, _gangName);
@@ -68,7 +74,7 @@ public class GangArea : MonoBehaviour
             _label.transform.rotation = Camera.main.transform.rotation;
 
         if (_choice == null || BattleManager.instance == null || string.IsNullOrEmpty(_gangName)) return;
-        if(ModernCityHud.Instance&&!ModernCityHud.InspectWorld){_choice.Hide();return;}
+        if(ModernCityHud.Instance){_choice.Hide();return;}
         bool offer = CrewInside().Count > 0 && !AlreadyFighting();
         if (!offer)
         {

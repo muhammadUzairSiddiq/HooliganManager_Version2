@@ -30,6 +30,7 @@ public class TerritoryControlPoint : MonoBehaviour
     public bool IsCaptured => _isCaptured;
     TMPro.TextMeshPro statusLabel;
     LineRenderer zoneRing, progressRing, zoneGlow;
+    ReferenceTerritoryWash territoryFootprint;
     int lastPercent = -1;
     float rivalOccupation;
     AgentController[] captureCrew;
@@ -50,8 +51,16 @@ public class TerritoryControlPoint : MonoBehaviour
         _isCaptured = GameManager.Data?.CityCapturedZones?.Contains(SaveKey)==true||CityGameplay.HomeMode&&GameManager.Data?.CityCapturedZones?.Contains(zoneName)==true;
         statusLabel = ZoneLabelUtil.Create(transform, zoneName, 4.4f, 7.6f);
         MiniMapIconFactory.Register(transform, MiniMapIconFactory.Kind.Turf, zoneName);
-        zoneGlow=BuildRing("TerritoryGlow",detectionRadius+.18f,.78f);
-        zoneRing=BuildRing("TerritoryBoundary",detectionRadius,.42f);
+        if (gameObject.scene.name == "Gameplay")
+        {
+            territoryFootprint = ReferenceTerritoryWash.Attach(gameObject, CurrentTerritoryColor);
+            territoryFootprint.SetFootprint(new Bounds(transform.position, new Vector3(2 * detectionRadius, 0, 2 * detectionRadius)));
+        }
+        else
+        {
+            zoneGlow=BuildRing("TerritoryGlow",detectionRadius+.18f,.78f);
+            zoneRing=BuildRing("TerritoryBoundary",detectionRadius,.42f);
+        }
         progressRing=BuildRing("CaptureProgress",detectionRadius-.48f,.62f);
         UpdateLabel();
     }
@@ -74,7 +83,8 @@ public class TerritoryControlPoint : MonoBehaviour
         statusLabel.text = line;
         statusLabel.color = Color.white;
 
-        Color stateColor = _isCaptured ? new Color(.18f, 1f, .42f, 1f) : _enemyUnits.Count > 0 ? new Color(1f, .18f, .12f, 1f) : new Color(1f, .72f, .12f, 1f);
+        Color stateColor = CurrentTerritoryColor;
+        if (territoryFootprint) territoryFootprint.SetTint(stateColor);
         if (zoneGlow)
         {
             float pulse=.15f+Mathf.PingPong(Time.time*.22f,.14f);
@@ -99,6 +109,10 @@ public class TerritoryControlPoint : MonoBehaviour
         if(zoneRing)zoneRing.enabled=details;
         if(progressRing)progressRing.enabled=_captureProgress>0&&_playerUnits.Count>0&&!_isCaptured;
     }
+
+    Color CurrentTerritoryColor => _isCaptured ? ReferenceTerritoryWash.HomeColor :
+        _enemyUnits.Count > 0 || !string.IsNullOrEmpty(owningFaction) ? ReferenceTerritoryWash.RivalColor :
+        new Color(1f, .72f, .22f);
 
     LineRenderer BuildRing(string name, float radius, float width)
     {

@@ -11,16 +11,13 @@ public static class TacticalMapProjection
     public static Vector2 WorldToMap(Camera camera,Vector3 point)
     {
         if(!camera)return Vector2.one*.5f;
-        float height=Mathf.Max(.01f,camera.orthographicSize)*2f;
-        return new Vector2(.5f+(point.x-camera.transform.position.x)/(height*Mathf.Max(.01f,camera.aspect)),
-            .5f+(point.z-camera.transform.position.z)/height);
+        var p=camera.WorldToViewportPoint(point);return new Vector2(p.x,p.y);
     }
     public static Vector3 MapToWorld(Camera camera,Vector2 point,float y=0)
     {
         if(!camera)return new Vector3(0,y,0);
-        float height=Mathf.Max(.01f,camera.orthographicSize)*2f;
-        return new Vector3(camera.transform.position.x+(point.x-.5f)*height*Mathf.Max(.01f,camera.aspect),y,
-            camera.transform.position.z+(point.y-.5f)*height);
+        var ray=camera.ViewportPointToRay(new Vector3(point.x,point.y,0));
+        return new Plane(Vector3.up,new Vector3(0,y,0)).Raycast(ray,out float distance)?ray.GetPoint(distance):camera.transform.position;
     }
 }
 
@@ -147,7 +144,7 @@ public sealed class TacticalMapMemberTarget:MonoBehaviour,IPointerClickHandler,I
     public void OnPointerClick(PointerEventData data)
     {
         AgentSelectionManager.ConsumeUiPointer();
-        if(LiveMiniMap.IsExpanded&&actor&&!dragged){owner.ToggleMapMember(actor);data.Use();}
+        if(actor&&!dragged){owner.ToggleMapMember(actor);data.Use();}
     }
 }
 
@@ -246,7 +243,15 @@ public sealed class TacticalMapOverlay:MaskableGraphic
     {
         mesh.Clear();if(!owner||!owner.MapCamera)return;
         var home=HomeTerritorySystem.Instance;
-        if(home&&CityGameplay.HomeMode&&!PoliceCityMode.Active)BoundsBox(mesh,home.WorldBounds,new Color(.12f,1,.48f,.95f),true);
+        if(home&&CityGameplay.HomeMode&&!PoliceCityMode.Active)BoundsBox(mesh,home.WorldBounds,ReferenceTerritoryWash.HomeColor,true);
+        if (!LiveMiniMap.IsExpanded)
+        {
+            foreach (var area in owner.RivalAreas)
+            {
+                if (!area || !area.gameObject.activeInHierarchy) continue;
+                BoundsBox(mesh, area.GroundBounds, ReferenceTerritoryWash.RivalColor, false, .24f);
+            }
+        }
         if(LiveMiniMap.IsExpanded&&owner.IsLayerVisible("AREAS"))
         foreach(var territory in owner.Territories)
         {
@@ -267,14 +272,21 @@ public sealed class TacticalMapOverlay:MaskableGraphic
         var plane=new Plane(Vector3.up,Vector3.zero);var points=cameraCorners;
         for(int i=0;i<4;i++)
         {var ray=main.ViewportPointToRay(new Vector3(i==1||i==2?1:0,i>=2?1:0,0));if(!plane.Raycast(ray,out var distance))return;points[i]=Point(ray.GetPoint(distance));}
-        for(int i=0;i<4;i++)Line(mesh,points[i],points[(i+1)%4],new Color(1,1,1,.85f),1.5f);
+        for(int i=0;i<4;i++)Line(mesh,points[i],points[(i+1)%4],new Color(1,1,1,.48f),1.2f);
     }
-    void BoundsBox(VertexHelper mesh,Bounds bounds,Color color,bool home)
+    void BoundsBox(VertexHelper mesh,Bounds bounds,Color color,bool home,float fillAlpha=0)
     {
         var a=Point(new Vector3(bounds.min.x,0,bounds.min.z));var b=Point(new Vector3(bounds.max.x,0,bounds.min.z));
         var c=Point(new Vector3(bounds.max.x,0,bounds.max.z));var d=Point(new Vector3(bounds.min.x,0,bounds.max.z));
-        if(home){var tint=color;tint.a=.09f;Quad(mesh,a,b,c,d,tint);}
-        Line(mesh,a,b,color,home?3:1.5f);Line(mesh,b,c,color,home?3:1.5f);Line(mesh,c,d,color,home?3:1.5f);Line(mesh,d,a,color,home?3:1.5f);
+        if(home||fillAlpha>0){var tint=color;tint.a=home?.18f:fillAlpha;Quad(mesh,a,b,c,d,tint);}
+        bool strong = home || fillAlpha > 0;
+        if (strong) DrawEdges(new Color(.03f,.035f,.04f,.85f), 6.5f);
+        DrawEdges(color, strong ? 3.3f : 1.5f);
+        void DrawEdges(Color ink, float width)
+        {
+            Line(mesh,a,b,ink,width); Line(mesh,b,c,ink,width);
+            Line(mesh,c,d,ink,width); Line(mesh,d,a,ink,width);
+        }
     }
     static void Box(VertexHelper mesh,Vector2 center,Vector2 size,Color color)
     {var half=size*.5f;Quad(mesh,center-half,center+new Vector2(half.x,-half.y),center+half,center+new Vector2(-half.x,half.y),color);}

@@ -5,6 +5,7 @@ using TMPro;
 /// <summary>Landscape uGUI primitives. Coordinates are measured from the top left of a 1600 x 900 frame.</summary>
 public static class LandscapeUI
 {
+    static Sprite tacticalPanel;
     public static readonly Color Ink = new Color32(9, 15, 20, 255);
     public static readonly Color PanelColor = new Color32(18, 27, 34, 255);
     public static readonly Color Muted = new Color32(155, 173, 181, 255);
@@ -54,7 +55,10 @@ public static class LandscapeUI
     }
     public static Image Panel(string name, Transform p, float x, float y, float w, float h, bool block = false)
     {
-        var i = Image(name, p, x, y, w, h, LandscapeTheme.Current?.panel, Color.white);
+        if(!tacticalPanel)
+        {var texture=Resources.Load<Texture2D>("M2Presentation/TacticalPanel");if(texture)tacticalPanel=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect,new Vector4(24,24,24,24));}
+        var i = Image(name, p, x, y, w, h, null, new Color(.035f,.065f,.075f,.94f));
+        if(tacticalPanel){i.sprite=tacticalPanel;i.type=UnityEngine.UI.Image.Type.Sliced;i.color=Color.white;}
         if (!i.sprite) i.color = PanelColor;
         i.raycastTarget = block;
         var outline=i.gameObject.AddComponent<Outline>();
@@ -101,7 +105,7 @@ public static class LandscapeUI
     static Image ButtonImage(string name, Transform p, string label, float x, float y, float w, float h, string style)
     {
         var theme = LandscapeTheme.Current;
-        var sprite = theme == null ? null : style == "red" ? theme.redButton : style == "green" ? theme.greenButton : style == "outline" ? theme.outlineButton : theme.darkButton;
+        Sprite sprite = null;
         var i = Image(name, p, x, y, w, h, sprite, sprite ? Color.white : PanelColor);
         i.raycastTarget = true;
         i.gameObject.AddComponent<RectMask2D>();

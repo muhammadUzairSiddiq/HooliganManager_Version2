@@ -1,12 +1,12 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Battle visual cleanup for solid city rendering + clean lighting.
-/// Removes post-processing / PSX / motion-blur look, disables bad occlusion
-/// culling holes, and applies opaque building / road / sidewalk textures.
+/// Cleans up old effects and sets up lighting and the gameplay camera's color grade.
 /// </summary>
 public static class CityAtmosphere
 {
@@ -41,7 +41,12 @@ public static class CityAtmosphere
 
     public static void ReapplyEnvironmentTextures()
     {
-        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Gameplay") return;
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Gameplay")
+        {
+            var camera = Camera.main;
+            if (camera && camera.TryGetComponent(out CityGameplayGrade grade)) grade.ApplySurfaceMaterials();
+            return;
+        }
         BuildMaterialsIfNeeded();
         SolidifyEnvironment();
     }
@@ -51,7 +56,7 @@ public static class CityAtmosphere
         // Kill every Volume in loaded scenes (Global Volume + URP default leftovers).
         foreach (var vol in Object.FindObjectsByType<Volume>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (vol == null || vol.GetComponent<ModalPresentation>()) continue;
+            if (vol == null || vol.GetComponent<ModalPresentation>() || vol.GetComponent<CityGameplayGrade>()) continue;
             vol.weight = 0f;
             vol.enabled = false;
             vol.gameObject.SetActive(false);
@@ -82,6 +87,13 @@ public static class CityAtmosphere
         RenderSettings.ambientIntensity = 1f;
         RenderSettings.reflectionIntensity = 0.35f;
         RenderSettings.fog = false;
+        bool gameplay = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Gameplay";
+        if (gameplay)
+        {
+            RenderSettings.ambientSkyColor = new Color(.61f, .69f, .79f);
+            RenderSettings.ambientEquatorColor = new Color(.46f, .48f, .52f);
+            RenderSettings.ambientGroundColor = new Color(.27f, .24f, .21f);
+        }
 
         // Ensure a readable main directional light exists / is sane.
         var sun = RenderSettings.sun;
@@ -100,12 +112,12 @@ public static class CityAtmosphere
         if (sun != null)
         {
             sun.shadows = LightShadows.Soft;
-            sun.intensity = Mathf.Clamp(sun.intensity, 0.85f, 1.35f);
-            sun.color = Color.Lerp(sun.color, new Color(1f, 0.96f, 0.88f), 0.35f);
+            sun.intensity = Mathf.Clamp(sun.intensity, gameplay ? 1.12f : .85f, 1.35f);
+            sun.color = gameplay ? new Color(1f, .955f, .885f) : Color.Lerp(sun.color, new Color(1f, .96f, .88f), .35f);
             RenderSettings.sun = sun;
         }
 
-        if (QualitySettings.shadowDistance > 45f)
+        if (!gameplay && QualitySettings.shadowDistance > 45f)
             QualitySettings.shadowDistance = 45f;
         QualitySettings.shadowCascades = Mathf.Min(QualitySettings.shadowCascades, 2);
     }
@@ -121,19 +133,26 @@ public static class CityAtmosphere
             // Bad occlusion data makes buildings vanish / look hollow.
             cam.useOcclusionCulling = false;
 
-            if (cam.CompareTag("MainCamera") || cam == Camera.main)
+            bool main = cam.CompareTag("MainCamera") || cam == Camera.main;
+            bool tacticalView = main && cam.gameObject.scene.name == "Gameplay";
+            if (main)
             {
                 cam.nearClipPlane = Mathf.Max(cam.nearClipPlane, 1.5f);
                 cam.farClipPlane = Mathf.Max(cam.farClipPlane, 400f);
-                cam.allowHDR = false;
-                cam.allowMSAA = true;
+                cam.allowHDR = tacticalView && CityGameplayGrade.SupportsHdrHighlights;
+                cam.allowMSAA = !tacticalView;
             }
 
+            if (tacticalView && !cam.GetComponent<CityGameplayGrade>())
+                cam.gameObject.AddComponent<CityGameplayGrade>();
             if (cam.TryGetComponent(out UniversalAdditionalCameraData urp))
             {
-                urp.renderPostProcessing = false;
+                urp.renderPostProcessing = tacticalView;
+                if (tacticalView) urp.volumeLayerMask |= 1 << cam.gameObject.layer;
                 urp.renderShadows = true;
-                urp.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+                urp.antialiasing = tacticalView && !Application.isMobilePlatform
+                    ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : AntialiasingMode.FastApproximateAntialiasing;
+                if (tacticalView) urp.antialiasingQuality = AntialiasingQuality.Medium;
             }
         }
 
@@ -433,5 +452,136 @@ public static class CityAtmosphere
         tex.wrapMode = TextureWrapMode.Repeat;
         tex.Apply(true);
         return tex;
+    }
+}
+
+/// <summary>Owns a scene-local URP grade on the main tactical camera.</summary>
+public sealed class CityGameplayGrade : MonoBehaviour
+{
+    enum Surface { Street, Park, Lawn, Facade }
+    readonly Dictionary<(Material, Surface), Material> surfaceMaterials = new();
+    readonly Dictionary<MeshRenderer, Material[]> authoredMaterials = new();
+    Volume volume;
+    VolumeProfile profile;
+    bool appliedSurfaces;
+
+    public int DetailedSurfaceCount => authoredMaterials.Count;
+    public static bool SupportsHdrHighlights => !Application.isMobilePlatform ||
+        SystemInfo.systemMemorySize > 4096 &&
+        SystemInfo.IsFormatSupported(GraphicsFormat.B10G11R11_UFloatPack32, GraphicsFormatUsage.Render);
+
+    void Awake()
+    {
+        volume = gameObject.AddComponent<Volume>();
+        volume.isGlobal = true;
+        volume.priority = 30;
+        profile = ScriptableObject.CreateInstance<VolumeProfile>();
+        profile.name = "City daylight";
+        volume.profile = profile;
+
+        var color = profile.Add<ColorAdjustments>(true);
+        color.postExposure.Override(.10f);
+        color.contrast.Override(16);
+        color.saturation.Override(-11);
+        color.colorFilter.Override(new Color(1f, .993f, .975f));
+        var vignette = profile.Add<Vignette>(true);
+        vignette.intensity.Override(.09f);
+        vignette.smoothness.Override(.52f);
+        if (SupportsHdrHighlights)
+        {
+            profile.Add<Tonemapping>(true).mode.Override(TonemappingMode.Neutral);
+            var bloom = profile.Add<Bloom>(true);
+            bloom.threshold.Override(1.12f);
+            bloom.intensity.Override(.17f);
+            bloom.scatter.Override(.48f);
+            bloom.downscale.Override(Application.isMobilePlatform ? BloomDownscaleMode.Quarter : BloomDownscaleMode.Half);
+            bloom.highQualityFiltering.Override(false);
+            bloom.maxIterations.Override(2);
+        }
+    }
+
+    public void ApplySurfaceMaterials()
+    {
+        if (appliedSurfaces) return;
+        var shader = Resources.Load<Shader>("CityTextures/CitySurfaceDetail");
+        var asphalt = Resources.Load<Texture2D>("CityTextures/road_asphalt");
+        var concrete = Resources.Load<Texture2D>("CityTextures/sidewalk_concrete");
+        var grass = Resources.Load<Texture2D>("CityTextures/park_grass");
+        if (!shader || !shader.isSupported || !asphalt || !concrete || !grass) return;
+        appliedSurfaces = true;
+
+        foreach (var renderer in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (renderer.gameObject.scene != gameObject.scene || !TryGetSurface(renderer.transform, out var surface)) continue;
+            var originals = renderer.sharedMaterials;
+            var detailed = (Material[])originals.Clone();
+            bool changed = false;
+            for (int slot = 0; slot < originals.Length; slot++)
+            {
+                var source = originals[slot];
+                if (!source || source.renderQueue >= (int)RenderQueue.Transparent ||
+                    source.IsKeywordEnabled("_ALPHATEST_ON") || !source.HasProperty("_BaseMap") ||
+                    !source.GetTexture("_BaseMap")) continue;
+                if (!surfaceMaterials.TryGetValue((source, surface), out var material))
+                {
+                    material = new Material(shader) { name = $"Detailed {surface} · {source.name}", enableInstancing = true };
+                    material.SetTexture("_BaseMap", source.GetTexture("_BaseMap"));
+                    material.SetTextureScale("_BaseMap", source.GetTextureScale("_BaseMap"));
+                    material.SetTextureOffset("_BaseMap", source.GetTextureOffset("_BaseMap"));
+                    if (source.HasProperty("_BaseColor")) material.SetColor("_BaseColor", source.GetColor("_BaseColor"));
+                    if (source.HasProperty("_Cull")) material.SetFloat("_Cull", source.GetFloat("_Cull"));
+                    material.SetTexture("_AsphaltMap", asphalt);
+                    material.SetTexture("_PavingMap", concrete);
+                    material.SetTexture("_GrassMap", grass);
+                    material.SetFloat("_SurfaceType", (float)surface);
+                    surfaceMaterials.Add((source, surface), material);
+                }
+                detailed[slot] = material;
+                changed = true;
+            }
+
+            if (!changed) continue;
+            authoredMaterials.Add(renderer, originals);
+            renderer.sharedMaterials = detailed;
+        }
+    }
+
+    static bool TryGetSurface(Transform part, out Surface surface)
+    {
+        surface = Surface.Street;
+        var parent = part.parent;
+        if (parent && parent.name == "Road" && parent.parent && parent.parent.name == "Traffic") return true;
+        if (!parent || parent.name != "Demonstration") return false;
+        var name = part.name;
+        if (name.StartsWith("asphalt_", System.StringComparison.Ordinal) ||
+            name.StartsWith("tram_railway_", System.StringComparison.Ordinal)) return true;
+        if (name.StartsWith("park_road_", System.StringComparison.Ordinal))
+        {
+            surface = Surface.Park;
+            return true;
+        }
+        if (name.StartsWith("grass_", System.StringComparison.Ordinal))
+        {
+            surface = Surface.Lawn;
+            return true;
+        }
+        if (name.StartsWith("residental_building_", System.StringComparison.Ordinal) ||
+            name.StartsWith("elite_residental_building_", System.StringComparison.Ordinal) ||
+            name.StartsWith("bar_", System.StringComparison.Ordinal) ||
+            name.StartsWith("barbershop_", System.StringComparison.Ordinal))
+        {
+            surface = Surface.Facade;
+            return true;
+        }
+        return false;
+    }
+
+    void OnDestroy()
+    {
+        foreach (var pair in authoredMaterials)
+            if (pair.Key) pair.Key.sharedMaterials = pair.Value;
+        foreach (var material in surfaceMaterials.Values)
+            if (material) Destroy(material);
+        if (profile) Destroy(profile);
     }
 }

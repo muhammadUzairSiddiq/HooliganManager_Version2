@@ -24,7 +24,7 @@ public static class CityArrivalSequence
         try
         {
             float pitch=PlayerPrefs.GetFloat("CityCameraPitch",GameplayTuning.Current.cameraPitch);
-            float yaw=PlayerPrefs.GetFloat("CityCameraYaw",45);
+            float yaw=PlayerPrefs.GetFloat("CityCameraYaw",CameraPanTouchOnly.CityDefaultYaw);
             var rotation=Quaternion.Euler(pitch,yaw,0);
             var forward=rotation*Vector3.forward;
             for(int shot=0;shot<2 && !skip;shot++)
@@ -48,7 +48,7 @@ public static class CityArrivalSequence
             if(controller)
             {
                 controller.enabled=true;
-                controller.ConfigureCity(PlayerPrefs.GetFloat("CityCameraFov",GameplayTuning.Current.cameraFov),PlayerPrefs.GetFloat("CityCameraHeight",GameplayTuning.Current.explorationHeight),PlayerPrefs.GetFloat("CityCameraPitch",GameplayTuning.Current.cameraPitch),PlayerPrefs.GetFloat("CityCameraYaw",45));
+                controller.ConfigureCity(PlayerPrefs.GetFloat("CityCameraFov",GameplayTuning.Current.cameraFov),PlayerPrefs.GetFloat("CityCameraHeight",GameplayTuning.Current.explorationHeight),PlayerPrefs.GetFloat("CityCameraPitch",GameplayTuning.Current.cameraPitch),PlayerPrefs.GetFloat("CityCameraYaw",CameraPanTouchOnly.CityDefaultYaw));
                 controller.CenterOnSelection();
             }
         }

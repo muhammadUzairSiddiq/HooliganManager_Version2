@@ -92,5 +92,5 @@ public sealed class SiteOutlineVisibility:MonoBehaviour
     public bool Emphasized;
     LineRenderer[] lines;
     void Awake(){lines=GetComponentsInChildren<LineRenderer>();}
-    void LateUpdate(){bool show=Emphasized||ModernCityHud.Instance&&ModernCityHud.InspectWorld;foreach(var line in lines)if(line)line.enabled=show;}
+    void LateUpdate(){foreach(var line in lines)if(line)line.enabled=Emphasized;}
 }

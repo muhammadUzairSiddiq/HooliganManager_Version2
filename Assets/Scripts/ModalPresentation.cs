@@ -129,7 +129,10 @@ public sealed class ModalPresentation : MonoBehaviour
         volume.weight = open ? 1 : 0;
         if (!worldCamera) worldCamera = Camera.main;
         if (worldCamera && worldCamera.TryGetComponent<UniversalAdditionalCameraData>(out var data))
-        { data.renderPostProcessing = open; data.volumeLayerMask |= 1 << gameObject.layer; }
+        {
+            data.renderPostProcessing = open || worldCamera.GetComponent<CityGameplayGrade>();
+            data.volumeLayerMask |= 1 << gameObject.layer;
+        }
     }
     void OnDestroy()
     {

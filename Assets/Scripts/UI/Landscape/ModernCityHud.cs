@@ -22,15 +22,18 @@ public sealed class ModernCityHud : MonoBehaviour
             !(stadium.IsAftermath&&data.MatchdayIncidentResolved&&data.LastAwayStockMission>1&&data.MatchdayTravelCredit==0);
     }
     RectTransform frame,body;
-    GameObject orders,sheet,selectionCard,matchdayStrip,quickOrders;
-    TextMeshProUGUI goal,phase,selectionText,hint,resources,title,matchdayHeadline;
-    Button go,orderButton;
+    GameObject orders,sheet,selectionCard,matchdayStrip;
+    TextMeshProUGUI goal,phase,resources,title,matchdayHeadline;
+    Button go;
+    ReferenceM2Presentation presentation;
+    float feedbackUntil;
+    string orderFeedback;
     CityMissionHUD legacy;
     float next;
     readonly List<AgentController>[] savedGroups={new List<AgentController>(),new List<AgentController>(),new List<AgentController>()};
     public void Initialize(RectTransform root,CityMissionHUD previous)
     {
-        Instance=this;frame=root;legacy=previous;
+        Instance=this;frame=root;legacy=previous;InspectWorld=true;
         foreach(var name in new[]{"CurrentObjective","Manage","LeftHudToggle","StatusStrip","CommandRail","ManagementDrawer"})
             if(root.Find(name))root.Find(name).gameObject.SetActive(false);
         var hud=root.Find("BattleHUD");
@@ -53,21 +56,18 @@ public sealed class ModernCityHud : MonoBehaviour
         matchdayHeadline=Text(live,"Headline","",16,5,525,42,17,LandscapeUI.Gold);
         Button(live,"View","VIEW",549,4,126,46,()=>StadiumMatchdayControl.Instance?.FocusAndOpen());
         matchdayStrip.SetActive(false);
-        selectionCard=Panel("SelectionCoach",315,780,850,96).gameObject;
-        selectionText=Text(selectionCard.transform,"Selection","",18,10,398,27,20);
-        TutorialAnchor.Tag(Button(selectionCard.transform,"DeselectAll","DESELECT ALL",424,18,206,58,()=>AgentSelectionManager.instance?.DeselectAll()),"firm.deselectAll");
-        hint=Text(selectionCard.transform,"Hint","Tap a street to move. Tap crew to add or remove them.",18,42,398,42,17,LandscapeUI.Muted);
-        orderButton=TutorialAnchor.Tag(Button(selectionCard.transform,"Orders","ORDERS",640,18,188,58,ToggleOrders),"firm.orders");
-        var shortcuts=Panel("QuickOrders",647,727,518,50);
-        quickOrders=shortcuts.gameObject;
-        Button(shortcuts,"Attack","ATTACK",6,3,160,44,()=>QuickOrder(()=>AgentSelectionManager.instance?.CommandSelectedAttack()));
-        Button(shortcuts,"Guard","GUARD",179,3,160,44,()=>QuickOrder(()=>RtsGestureController.Instance?.BeginGuard()));
-        Button(shortcuts,"Regroup","REGROUP",352,3,160,44,()=>QuickOrder(()=>AgentSelectionManager.instance?.CommandSelectedRetreat()));
-        Button(root,"CrewAccess","CREW / FIND",18,102,190,56,OpenCrew);
-        Button(root,"MapDetails","MAP DETAILS",18,170,190,48,()=>{InspectWorld=!InspectWorld;CityGameplay.Instance?.PostEvent(InspectWorld?"Map detail labels enabled. Tap MAP DETAILS again to reduce annotations.":"Focused city view restored.");});
+        selectionCard=Panel("SelectionCoach",ReferenceHudSkin.RailX,ReferenceHudSkin.SquadTop,
+            ReferenceHudSkin.RailWidth,432).gameObject;
+        var crewButton=Button(selectionCard.transform,"CrewAccess","CREW / FIND",178,6,146,42,OpenCrew);
+        TutorialAnchor.Tag(crewButton,"firm.crew");
+        TutorialAnchor.Tag(Button(selectionCard.transform,"DeselectAll","DESELECT",10,187,150,40,()=>AgentSelectionManager.instance?.DeselectAll()),"firm.deselectAll");
+        TutorialAnchor.Tag(Button(selectionCard.transform,"Orders","ORDERS",174,187,150,40,ToggleOrders),"firm.orders");
         TutorialAnchor.Tag(top.Find("Base").GetComponent<Button>(),"firm.home");
-        TutorialAnchor.Tag(root.Find("CrewAccess").GetComponent<Button>(),"firm.crew");
-        BuildOrders();CrewTrackingSystem.Ensure();FirstSessionGuide.Ensure(this,root);Refresh();
+        BuildOrders();
+        CrewTrackingSystem.Ensure();
+        FirstSessionGuide.Ensure(this,root);
+        presentation=ReferenceM2Presentation.Apply(root, QuickOrder);
+        Refresh();
     }
     void OnDestroy(){if(Instance==this){Instance=null;InspectWorld=false;}}
     RectTransform Panel(string name,float x,float y,float w,float h)=>LandscapeUI.Panel(name,frame,x,y,w,h,true).rectTransform;
@@ -82,7 +82,7 @@ public sealed class ModernCityHud : MonoBehaviour
         ApplyTutorialVisibility();
         resources.text=$"£{d.Money:N0} · {d.CitySupplies} SUPPLY · HEAT {d.PoliceHeat}/10";
         var step=CampaignMissions.Steps(d).FirstOrDefault(s=>!s.Complete);
-        phase.text=CityGameplay.HomeMode?"HOME OBJECTIVE":CampaignMissions.Active(d).title;
+        phase.text=CityGameplay.HomeMode?"OBJECTIVES":CampaignMissions.Active(d).title;
         goal.text=!RecoveryProgression.OrientationComplete(d)?RecoveryProgression.OrientationHint(d):
             HomeTerritorySystem.Instance&&HomeTerritorySystem.Instance.IsBuilding?HomeTerritorySystem.Instance.Status:
             string.IsNullOrEmpty(step.id)?"Your district is secure. Plan your next operation.":step.title;
@@ -108,37 +108,61 @@ public sealed class ModernCityHud : MonoBehaviour
         go.GetComponentInChildren<TextMeshProUGUI>().text=matchday?"SHOW STADIUM":awayReady?"PLAN AWAY":extractionReady?"EXTRACT":
             FirstSessionGuide.TryLesson(d,out var hintLesson)?hintLesson.button:"SHOW ME";
         goal.fontSize=FirstSessionGuide.TryLesson(d,out _)?18:21;
-        var selection=AgentSelectionManager.instance?.SelectedAgents;
-        int count=selection?.Count(a=>a&&a.IsAlive)??0;
-        quickOrders.SetActive(count>0&&!GuidedCityTutorial.BlocksInput&&!SheetOpen&&!OrdersOpen);
-        selectionText.text=count==0?"SELECT YOUR CREW":count==1?selection.First(a=>a&&a.IsAlive).Data.AgentName.ToUpperInvariant()+" SELECTED":count+" CREW SELECTED";
+        presentation?.Refresh(d, goal.text, GetOrderInstruction());
+    }
+
+    string GetOrderInstruction()
+    {
+        var selection = AgentSelectionManager.instance;
+        if (!selection || !selection.SelectedAgents.Any(actor => actor && actor.IsAlive))
+            return "Select a crew member to give orders.";
+        if (Time.unscaledTime < feedbackUntil) return orderFeedback;
         var gestures=RtsGestureController.Instance;
-        hint.text=gestures&&gestures.Mode==RtsGestureController.InputMode.GuardArea?"GUARD: drag the area to protect, or tap a post. Cancel with ORDERS.":
-            gestures&&gestures.Mode==RtsGestureController.InputMode.PatrolA?"PATROL: tap the first point of your route.":
-            gestures&&gestures.Mode==RtsGestureController.InputMode.PatrolB?"PATROL: tap the second point, then confirm the route.":
-            AgentSelectionManager.instance?.PendingCommand==AgentSelectionManager.TargetCommand.Attack?"ATTACK: tap the rival you want this group to engage.":
-            AgentSelectionManager.instance?.PendingCommand==AgentSelectionManager.TargetCommand.Scout?"SCOUT: tap the street you want to inspect. Crew earns intel on arrival.":
-            count==0?"Tap a green member. CREW / FIND locates anyone. Drag ground to pan.":"Tap a street to move along the coloured route. CREW / FIND focuses or follows a named member.";
-        orderButton.interactable=count>0;orderButton.GetComponentInChildren<TextMeshProUGUI>().text=OrdersOpen?"CLOSE ORDERS":"ORDERS";
+        if (gestures)
+        {
+            switch (gestures.Mode)
+            {
+                case RtsGestureController.InputMode.GuardArea: return "Guard · Tap a post or drag over an area.";
+                case RtsGestureController.InputMode.PatrolA: return "Patrol · Tap the first route point (A).";
+                case RtsGestureController.InputMode.PatrolB: return "Patrol · Tap the second route point (B).";
+                case RtsGestureController.InputMode.PatrolReady: return "Patrol · Confirm the route or cancel.";
+                case RtsGestureController.InputMode.BoxSelect: return "Drag a box around the crew you want to select.";
+            }
+        }
+        return selection.PendingCommand switch
+        {
+            AgentSelectionManager.TargetCommand.Attack => "Attack · Tap a rival group.",
+            AgentSelectionManager.TargetCommand.Guard => "Guard · Tap a position to defend.",
+            AgentSelectionManager.TargetCommand.Scout => "Scout · Tap a street to inspect.",
+            _ => "Tap a street to move, or choose an order below."
+        };
+    }
+
+    public static bool PublishOrderFeedback(string message)
+    {
+        if (!Instance || PoliceCityMode.Active) return false;
+        Instance.orderFeedback = message;
+        Instance.feedbackUntil = Time.unscaledTime + 2.8f;
+        Instance.presentation?.SetOrderInstruction(message);
+        return true;
     }
     public void ApplyTutorialVisibility()
     {
         if(!frame)return;
         bool teaching=GuidedCityTutorial.BlocksInput;
         Visible("Journey",!teaching);
-        if(teaching){matchdayStrip.SetActive(false);quickOrders.SetActive(false);}
-        Visible("CrewAccess",GuidedCityTutorial.AllowsFeature("crew"));
-        Visible("MapDetails",GuidedCityTutorial.AllowsFeature("map"));
-        Visible("SelectionCoach",GuidedCityTutorial.AllowsFeature("orders")||GuidedCityTutorial.AllowsFeature("selection"));
+        if(teaching)matchdayStrip.SetActive(false);
+        bool crewAllowed=GuidedCityTutorial.AllowsFeature("crew");
+        Visible("SelectionCoach/CrewAccess",crewAllowed);
+        Visible("SelectionCoach",crewAllowed||GuidedCityTutorial.AllowsFeature("orders")||GuidedCityTutorial.AllowsFeature("selection"));
         // The existing top buttons retain their real hitboxes during teaching.
         var top=frame.Find("CityTop");
         if(top)
         {
             var image=top.GetComponent<Image>();if(image)image.enabled=!teaching;
             var outline=top.GetComponent<Outline>();if(outline)outline.enabled=!teaching;
-            foreach(string name in new[]{"Place","Sub","Pause"})Visible("CityTop/"+name,!teaching);
+            Visible("CityTop/StatusFields",!teaching);
             Visible("CityTop/Base",GuidedCityTutorial.AllowsFeature("home"));
-            Visible("CityTop/Resources",!teaching);
             Visible("CityTop/Manage",!teaching);
         }
         void Visible(string path,bool show){var t=frame.Find(path);if(t&&t.gameObject.activeSelf!=show)t.gameObject.SetActive(show);}
@@ -183,6 +207,10 @@ public sealed class ModernCityHud : MonoBehaviour
     public void OpenManagement()
     {
         Sheet("YOUR FIRM · CHOOSE A PURPOSE");
+        Row("PAUSE GAME","Resume or change your session settings.","PAUSE",()=>{
+            CloseSheet();
+            BattleUIController.instance?.pauseButton?.onClick.Invoke();
+        });
         if(CityGameplay.HomeMode)Row("HOME TERRITORY","Build permanent facilities, recruit, train and recover.","ENTER HOME",OpenHome);
         else Row("AWAY FIELD COMMAND","Home remains saved. Complete this district's goals and regroup at ARRIVAL to extract.","JOURNAL",()=>{CloseSheet();legacy.OpenJourney();});
         if(HomeTerritorySystem.Built(GameManager.Data,0)||!CityGameplay.HomeMode)
@@ -222,12 +250,15 @@ public sealed class ModernCityHud : MonoBehaviour
     public void OpenCrew()
     {
         Sheet("CREW · SELECT, FIND OR FOLLOW");
+        presentation?.UpdatePortraitAssignments();
         foreach(var member in BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive))
         {
             var actor=member;
             var row=LandscapeUI.Panel("CrewRow",body,0,0,750,116,true);LandscapeUI.LayoutSize(row.gameObject,750,116);
-            Text(row.transform,"Name",actor.Data.AgentName,16,9,480,28,21,CrewTrackingSystem.MemberColor(actor));
-            Text(row.transform,"Journey",$"{actor.CurrentHp:0} HP · "+CrewTrackingSystem.Describe(actor),16,42,380,60,16,LandscapeUI.Muted);
+            var face = LandscapeUI.Rect("CrewFace", row.transform, 10, 10, 92, 94).gameObject.AddComponent<RawImage>();
+            presentation?.SetPortrait(face, actor.Data);
+            Text(row.transform,"Name",actor.Data.AgentName,114,9,398,28,21,CrewTrackingSystem.MemberColor(actor));
+            Text(row.transform,"Journey",$"{actor.CurrentHp:0} HP · "+CrewTrackingSystem.Describe(actor),114,42,279,60,16,LandscapeUI.Muted);
             TutorialAnchor.Tag(Button(row.transform,"Action",actor.IsSelected?"DESELECT":"SELECT",550,9,180,42,()=>{
                 var data=GameManager.Data;bool selectionLearned=data.LearnedSelection,splitLearned=data.LearnedSplitSelection;
                 AgentSelectionManager.instance.ToggleSelect(actor);
@@ -274,5 +305,691 @@ public sealed class ModernCityHud : MonoBehaviour
         Row("4 · EARN, TRADE OR LOOT","Control shops for repeated trade, buy/sell supplies locally, or loot once for cash plus heat and disrupted income. Invest while crew works on site to raise future yield.","BUSINESSES",()=>{CloseSheet();CityBusinessSystem.Instance?.OpenLedger();});
         Row("5 · HOME TO AWAY","Matchday runs while you build Home. Guard the stadium approach to protect fans and earn more Away fare credit.","SHOW STADIUM",()=>{CloseSheet();StadiumMatchdayControl.Instance?.Focus();});
         Row("REPLAY GUIDED TUTORIAL","Paused, focused lessons. Skip any part. Existing buildings, cash and campaign progress stay saved.","REPLAY",()=>{CloseSheet();GuidedCityTutorial.Replay(false);});
+    }
+}
+
+
+/// <summary>Reference hierarchy over the live RTS backend. No baked HUD or map imagery.</summary>
+public sealed class ReferenceM2Presentation : MonoBehaviour
+{
+    const int PanelWidth = ReferenceHudSkin.RailWidth;
+    const int SquadWidth = ReferenceHudSkin.SquadWidth;
+    const float CrewRowHeight = 62;
+    const float CrewRowStep = 66;
+    TextMeshProUGUI squadTitle, emptyCrew, instruction;
+    Texture2D profileAtlas;
+    ReferenceStatusBar statusBar;
+    RectTransform squadPanel, portraits, commandDock;
+    ScrollRect crewScroll;
+    Button deselect, orders;
+    readonly List<CrewTile> tiles = new();
+    readonly List<AgentController> selected = new();
+    readonly Dictionary<AgentData, int> profileSlots = new();
+    readonly ReferenceObjectiveTick[] ticks = new ReferenceObjectiveTick[4];
+    readonly TextMeshProUGUI[] taskTitles = new TextMeshProUGUI[4];
+    readonly TextMeshProUGUI[] taskProgress = new TextMeshProUGUI[4];
+
+    public static ReferenceM2Presentation Apply(RectTransform frame, Action<Action> order)
+    {
+        var presentation = frame.gameObject.AddComponent<ReferenceM2Presentation>();
+        presentation.Build(frame, order);
+        return presentation;
+    }
+
+    void Build(RectTransform frame, Action<Action> order)
+    {
+        profileAtlas = Resources.Load<Texture2D>("M2Presentation/CrewFaces");
+        var top = (RectTransform)frame.Find("CityTop");
+        statusBar = new ReferenceStatusBar(top);
+
+        var objective = (RectTransform)frame.Find("Journey");
+        LandscapeUI.Place(objective, ReferenceHudSkin.RailX, ReferenceHudSkin.ObjectiveTop, PanelWidth, ReferenceHudSkin.ObjectiveHeight);
+        ReferenceHudSkin.RailFrame(objective.GetComponent<Image>());
+        ReferenceHudSkin.Header(objective, ReferenceHudSkin.HeaderHeight);
+        var stage = objective.Find("Stage").GetComponent<TextMeshProUGUI>();
+        LandscapeUI.Place(stage.rectTransform, 12, 4, PanelWidth - 24, 31);
+        stage.fontSizeMin = 17;
+        stage.fontSizeMax = 23;
+        stage.color = LandscapeUI.White;
+        ReferenceHudSkin.Type(stage);
+        objective.Find("Goal").gameObject.SetActive(false);
+        for (int i = 0; i < taskTitles.Length; i++)
+        {
+            float y = 44 + i * 40;
+            var slot = LandscapeUI.Rect("ObjectiveRow" + i, objective, 8, y, PanelWidth - 16, 38);
+            var box = LandscapeUI.Rect("ObjectiveCheck" + i, slot, 5, 9, 20, 20);
+            ticks[i] = box.gameObject.AddComponent<ReferenceObjectiveTick>();
+            ticks[i].raycastTarget = false;
+            taskTitles[i] = LandscapeUI.Text("ObjectiveTitle" + i, slot, "", 34, 0, PanelWidth - 54, 38, 20, LandscapeUI.White);
+            taskTitles[i].fontSizeMin = 16;
+            ReferenceHudSkin.Type(taskTitles[i]);
+            taskProgress[i] = LandscapeUI.Text("ObjectiveProgress" + i, slot, "", PanelWidth - 70, 0, 52, 38, 18,
+                LandscapeUI.White, true, TextAlignmentOptions.Right);
+            ReferenceHudSkin.Type(taskProgress[i]);
+        }
+        PlaceButton(objective.Find("Next").GetComponent<Button>(), 8, 202, PanelWidth - 16, 33, 19);
+        var matchday = (RectTransform)frame.Find("LiveMatchday");
+        LandscapeUI.Place(matchday, PanelWidth + 26, 70, 690, 48);
+        LandscapeUI.Place((RectTransform)matchday.Find("Headline"), 12, 4, 500, 40);
+        PlaceButton(matchday.Find("View").GetComponent<Button>(), 545, 4, 135, 40, 20);
+
+        var squad = squadPanel = (RectTransform)frame.Find("SelectionCoach");
+        squad.anchorMin = Vector2.zero;
+        squad.anchorMax = Vector2.up;
+        squad.offsetMin = new Vector2(ReferenceHudSkin.RailX, 14);
+        squad.offsetMax = new Vector2(ReferenceHudSkin.RailX + SquadWidth, -ReferenceHudSkin.SquadTop);
+        ReferenceHudSkin.RailFrame(squad.GetComponent<Image>());
+        ReferenceHudSkin.Header(squad, 47);
+        squadTitle = LandscapeUI.Text("Selection", squad, "SELECTED SQUAD", 11, 6, 222, 34, 19, LandscapeUI.White, true);
+        ReferenceHudSkin.Type(squadTitle);
+        LandscapeUI.FitBoxed(squadTitle, 15);
+        emptyCrew = LandscapeUI.Text("NoCrew", squad, "Tap a member or open Crew / Find.", 12, 57, SquadWidth - 24, 80, 20, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
+        ReferenceHudSkin.Type(emptyCrew);
+        crewScroll = LandscapeUI.Scroll("SelectedMembers", squad, 8, 49, SquadWidth - 16, 198, grid: true);
+        var scroller = (RectTransform)crewScroll.transform;
+        LandscapeUI.Stretch(scroller);
+        scroller.offsetMin = new Vector2(8, 47);
+        scroller.offsetMax = new Vector2(-8, -49);
+        crewScroll.scrollSensitivity = 46;
+        portraits = crewScroll.content;
+        portraits.GetComponent<ContentSizeFitter>().enabled = false;
+        var track = (RectTransform)crewScroll.verticalScrollbar.transform;
+        track.anchorMin = Vector2.right;
+        track.anchorMax = Vector2.one;
+        track.offsetMin = new Vector2(-12, 3);
+        track.offsetMax = new Vector2(-2, -3);
+        crewScroll.onValueChanged.AddListener(_ => RebindVisibleRows());
+        deselect = squad.Find("DeselectAll").GetComponent<Button>();
+        orders = squad.Find("Orders").GetComponent<Button>();
+        PlaceButton(deselect, 0, 0, 137, 36, 18);
+        PlaceButton(orders, 0, 0, 137, 36, 18);
+        AnchorToBottom((RectTransform)deselect.transform, Vector2.zero, new Vector2(8, 7));
+        AnchorToBottom((RectTransform)orders.transform, Vector2.zero, new Vector2(SquadWidth - 145, 7));
+        var crewButton=squad.Find("CrewAccess").GetComponent<Button>();
+        PlaceButton(crewButton, SquadWidth - 67, 3, 59, 40, 16);
+        var crewCaption = crewButton.GetComponentInChildren<TextMeshProUGUI>();
+        crewCaption.text = "CREW";
+        ReferenceHudSkin.Type(crewCaption);
+
+        commandDock = LandscapeUI.Rect("ReferenceCommands", frame, 0, 0, 744, 113);
+        AnchorToBottom(commandDock, new Vector2(.5f, 0), new Vector2(-37, 14));
+        var instructionCard = LandscapeUI.Panel("OrderFeedback", commandDock, 0, 0, 744, 37, true);
+        ReferenceHudSkin.Card(instructionCard);
+        instruction = LandscapeUI.Text("OrderInstruction", instructionCard.transform, "", 10, 0, 724, 37, 21,
+            LandscapeUI.White, true, TextAlignmentOptions.Center);
+        instruction.fontSizeMin = 17;
+        string[] labels = { "MOVE", "ATTACK", "GUARD", "PATROL", "RETREAT", "STOP" };
+        Action[] actions =
+        {
+            () => AgentSelectionManager.instance?.ArmMoveCommand(),
+            () => AgentSelectionManager.instance?.CommandSelectedAttack(),
+            () =>
+            {
+                if (AgentSelectionManager.instance?.SelectedAgents.Count > 0) RtsGestureController.Instance?.BeginGuard();
+                else ModernCityHud.PublishOrderFeedback("Select a crew member before choosing Guard.");
+            },
+            () =>
+            {
+                if (AgentSelectionManager.instance?.SelectedAgents.Count > 0) RtsGestureController.Instance?.BeginPatrol();
+                else ModernCityHud.PublishOrderFeedback("Select a crew member before choosing Patrol.");
+            },
+            () => AgentSelectionManager.instance?.CommandSelectedRetreat(),
+            () => AgentSelectionManager.instance?.CommandSelectedStop()
+        };
+        Color[] colors =
+        {
+            new Color32(43, 112, 56, 255), new Color32(148, 46, 39, 255),
+            new Color32(146, 108, 38, 255), new Color32(44, 82, 141, 255),
+            new Color32(95, 69, 129, 255), new Color32(55, 68, 76, 255)
+        };
+        for (int i = 0; i < labels.Length; i++)
+        {
+            int index = i;
+            var button = LandscapeUI.Button("Command" + i, commandDock, labels[i], i * 125, 44, 119, 69);
+            ReferenceHudSkin.Command(button, colors[i]);
+            var label = button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
+            LandscapeUI.Place(label.rectTransform, 4, 39, 111, 26);
+            label.fontSizeMin = 16;
+            label.fontSizeMax = 21;
+            var icon = LandscapeUI.Rect("OrderIcon", button.transform, 43.5f, 5, 32, 32)
+                .gameObject.AddComponent<ReferenceCommandGlyph>();
+            icon.Command = i;
+            icon.raycastTarget = false;
+            button.onClick.AddListener(() =>
+            {
+                AgentSelectionManager.ConsumeUiPointer();
+                order(actions[index]);
+            });
+        }
+    }
+
+    static void AnchorToBottom(RectTransform rect, Vector2 anchor, Vector2 position)
+    {
+        rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+        rect.anchoredPosition = position;
+    }
+
+    static void PlaceButton(Button button, float x, float y, float width, float height, float size)
+    {
+        LandscapeUI.Place((RectTransform)button.transform, x, y, width, height);
+        var text = button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
+        LandscapeUI.Place(text.rectTransform, 5, 1, width - 10, height - 2);
+        text.fontSizeMin = size * .8f;
+        text.fontSizeMax = size;
+        ReferenceHudSkin.Type(text);
+    }
+
+    public void SetOrderInstruction(string message) => instruction.text = message;
+
+    public void Refresh(PlayerData data, string currentObjective, string feedback)
+    {
+        statusBar.Refresh(data);
+        RefreshObjectives(data, currentObjective);
+        RefreshCrew();
+        commandDock.gameObject.SetActive(!GuidedCityTutorial.BlocksInput &&
+            !ModernCityHud.Instance.SheetOpen && !ModernCityHud.Instance.OrdersOpen &&
+            !GamePopup.AnyOpen && !GameFeedback.SettingsOpen);
+        SetOrderInstruction(feedback);
+    }
+
+    void RefreshObjectives(PlayerData data, string currentObjective)
+    {
+        var all = CampaignMissions.Steps(data).ToArray();
+        int active = Array.FindIndex(all, step => !step.Complete);
+        bool showInstruction = active < 0 || !string.Equals(all[active].title, currentObjective, StringComparison.Ordinal);
+        int offset = active >= 0 ? Mathf.Max(0, active - 1) : Mathf.Max(0, all.Length - 2);
+        for (int i = 0; i < ticks.Length; i++)
+        {
+            int index = offset + i - (showInstruction ? 1 : 0);
+            bool custom = showInstruction && i == 0;
+            bool hasStep = !custom && index >= 0 && index < all.Length;
+            ticks[i].gameObject.SetActive(custom || hasStep);
+            ticks[i].SetComplete(hasStep && all[index].Complete);
+            taskTitles[i].text = custom ? currentObjective : hasStep ? CompactGoal(all[index]) : "";
+            taskTitles[i].color = custom || (hasStep && index == active) ? Color.white : LandscapeUI.Muted;
+            bool counter = hasStep && all[index].target > 1;
+            taskProgress[i].text = counter ? $"{Mathf.Min(all[index].progress, all[index].target)}/{all[index].target}" : "";
+            taskTitles[i].rectTransform.sizeDelta = new Vector2(PanelWidth - (counter ? 99 : 54), 38);
+        }
+    }
+
+    static string CompactGoal(CampaignMissions.Step step)
+    {
+        if (!CityGameplay.HomeMode) return step.title;
+        return step.id switch
+        {
+            "orientation" => "Learn crew controls",
+            "homebuild" => "Build headquarters",
+            "scout" => "Scout the district",
+            "crew" => "Keep 3 healthy crew",
+            "business" => "Control a local business",
+            "income" => "Earn your first income",
+            "duties" => "Split Guard and Patrol",
+            "matchday" => "Complete Matchday",
+            "territory" => "Secure a Home area",
+            "defence" => "Defend headquarters",
+            _ => step.title
+        };
+    }
+
+    void RefreshCrew()
+    {
+        selected.Clear();
+        var selection = AgentSelectionManager.instance;
+        if (selection)
+            foreach (var member in selection.SelectedAgents)
+                if (member && member.IsAlive) selected.Add(member);
+
+        squadTitle.text = $"SELECTED SQUAD ({selected.Count})";
+        emptyCrew.gameObject.SetActive(selected.Count == 0);
+        deselect.interactable = orders.interactable = selected.Count > 0;
+
+        float newsBottom = ReferenceHudSkin.NewsTop +
+            (CityNewsFeed.Instance && !CityNewsFeed.Instance.ExpandedInRail ? ReferenceHudSkin.HeaderHeight : ReferenceHudSkin.NewsHeight);
+        var top = new Vector2(ReferenceHudSkin.RailX + SquadWidth, -newsBottom - ReferenceHudSkin.RailGap);
+        if (squadPanel.offsetMax != top) squadPanel.offsetMax = top;
+
+        UpdatePortraitAssignments();
+
+        portraits.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, selected.Count * CrewRowStep);
+        float maxScroll = Mathf.Max(0, portraits.rect.height - crewScroll.viewport.rect.height);
+        if (portraits.anchoredPosition.y > maxScroll)
+            portraits.anchoredPosition = new Vector2(0, maxScroll);
+        RebindVisibleRows();
+    }
+
+    void RebindVisibleRows()
+    {
+        if (!crewScroll || !portraits) return;
+        int first = Mathf.Clamp(Mathf.FloorToInt(portraits.anchoredPosition.y / CrewRowStep), 0, selected.Count);
+        int needed = Mathf.Min(selected.Count - first, Mathf.CeilToInt(crewScroll.viewport.rect.height / CrewRowStep) + 1);
+        while (tiles.Count < needed) tiles.Add(new CrewTile(portraits, tiles.Count));
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            var tile = tiles[i];
+            tile.Rect.gameObject.SetActive(i < needed);
+            if (i >= needed) continue;
+            int index = first + i;
+            var actor = selected[index];
+            tile.Rect.anchoredPosition = new Vector2(1, -index * CrewRowStep);
+            tile.Bind(actor, profileAtlas, FaceCrop(actor.Data));
+        }
+    }
+
+    Rect FaceCrop(AgentData member)
+    {
+        int face = profileSlots.TryGetValue(member, out int slot) ? slot : 0;
+        return new Rect(face % 4 * .25f + .004f, (3 - face / 4) * .25f + .025f, .242f, .219f);
+    }
+
+    public void SetPortrait(RawImage image, AgentData member)
+    {
+        image.texture = profileAtlas;
+        image.uvRect = FaceCrop(member);
+        image.raycastTarget = false;
+        image.enabled = profileAtlas;
+    }
+
+    public void UpdatePortraitAssignments()
+    {
+        var roster = GameManager.Data.RecruitedAgents;
+        profileSlots.Clear();
+        ushort used = 0;
+        foreach (var member in roster)
+        {
+            if (member == null || string.IsNullOrWhiteSpace(member.AgentName)) continue;
+            int slot = member.AgentName.Trim().ToUpperInvariant() switch
+            { "BRICK" => 0, "DEX" => 1, "ASH" => 2, "SNAKE" => 3, _ => -1 };
+            if (slot < 0 || (used & (1 << slot)) != 0) continue;
+            used |= (ushort)(1 << slot);
+            profileSlots[member] = slot;
+        }
+        int next = 4;
+        foreach (var member in roster)
+        {
+            if (member == null || profileSlots.ContainsKey(member)) continue;
+            if (used != ushort.MaxValue)
+            {
+                while ((used & (1 << next)) != 0) next = (next + 1) % 16;
+                used |= (ushort)(1 << next);
+            }
+            profileSlots[member] = next;
+            next = (next + 1) % 16;
+        }
+    }
+
+    sealed class CrewTile
+    {
+        public RectTransform Rect { get; }
+        const float MeterWidth = SquadWidth - 111;
+        readonly Image portrait, health, stamina;
+        readonly RawImage profile;
+        readonly TextMeshProUGUI initial, name, hp, energy;
+        AgentController actor;
+
+        public CrewTile(RectTransform parent, int index)
+        {
+            var image = LandscapeUI.Panel("SelectedMember" + index, parent, 1, 0, SquadWidth - 32, CrewRowHeight, true);
+            image.color = new Color32(6, 19, 28, 255);
+            image.GetComponent<Outline>().effectColor = new Color(.33f, .42f, .49f, .66f);
+            Rect = image.rectTransform;
+            var button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            LandscapeUI.Colors(button);
+            button.onClick.AddListener(() =>
+            {
+                AgentSelectionManager.ConsumeUiPointer();
+                if (actor) CrewTrackingSystem.FocusMember(actor);
+            });
+            portrait = LandscapeUI.Image("MemberPortrait", Rect, 4, 3, 64, 56, null, Color.white, true);
+            profile = LandscapeUI.Rect("MemberProfile", Rect, 4, 3, 64, 56).gameObject.AddComponent<RawImage>();
+            profile.raycastTarget = false;
+            initial = LandscapeUI.Text("Initial", Rect, "", 4, 3, 64, 56, 28, LandscapeUI.Muted, true,
+                TextAlignmentOptions.Center);
+            name = LandscapeUI.Text("MemberName", Rect, "", 77, 1, MeterWidth, 19, 19, Color.white, true);
+            ReferenceHudSkin.Type(name);
+            LandscapeUI.FitBoxed(name, 16);
+            hp = LandscapeUI.Text("HealthStatus", Rect, "", 77, 19, MeterWidth, 14, 14, LandscapeUI.White);
+            ReferenceHudSkin.Type(hp);
+            energy = LandscapeUI.Text("StaminaStatus", Rect, "", 77, 39, MeterWidth, 14, 14, LandscapeUI.White);
+            ReferenceHudSkin.Type(energy);
+            health = Meter("Health", 33, new Color(.36f,.88f,.23f));
+            stamina = Meter("Stamina", 54, new Color(.95f,.75f,.21f));
+        }
+
+        Image Meter(string label, float y, Color color)
+        {
+            var track = LandscapeUI.Image(label, Rect, 77, y, MeterWidth - 10, 4, null, new Color(.18f, .23f, .25f));
+            return LandscapeUI.Image(label + "Fill", track.transform, 0, 0, MeterWidth - 10, 4, null, color);
+        }
+
+        public void Bind(AgentController member, Texture2D profileImage, Rect profileCrop)
+        {
+            if (actor != member)
+            {
+                actor = member;
+                var registry = BattleManager.instance.portraitRegistry;
+                portrait.sprite = registry ? registry.GetPortrait(member.modelPrefab) ??
+                    registry.GetPortraitByIndex(member.Data.PortraitIndex) : null;
+                profile.texture = profileImage;
+                profile.uvRect = profileCrop;
+                profile.enabled = profileImage;
+                portrait.enabled = !profileImage && portrait.sprite;
+                name.text = member.Data.AgentName;
+                initial.text = string.IsNullOrWhiteSpace(name.text) ? "?" : name.text.Substring(0, 1).ToUpperInvariant();
+                initial.enabled = !profileImage && !portrait.sprite;
+            }
+            float staminaRatio = Mathf.Clamp01(member.Data.Stamina / Mathf.Max(1, member.Data.MaxStamina));
+            hp.SetText("Health   {0:0}/{1:0}", member.CurrentHp, member.Data.MaxHp);
+            energy.SetText("Stamina   {0:0}%", 100 * staminaRatio);
+            health.rectTransform.sizeDelta = new Vector2((MeterWidth - 10) * Mathf.Clamp01(member.CurrentHp / Mathf.Max(1, member.Data.MaxHp)), 4);
+            stamina.rectTransform.sizeDelta = new Vector2((MeterWidth - 10) * staminaRatio, 4);
+        }
+    }
+}
+
+sealed class ReferenceStatusBar
+{
+    static readonly Color Ink = new Color32(3, 16, 25, 255);
+    static readonly Color Rule = new Color32(33, 50, 62, 255);
+    static readonly Color Amber = new Color32(255, 183, 49, 255);
+    readonly TextMeshProUGUI cash, income, crew, reputation, morale, heat, matchday;
+    readonly Image heatFill;
+
+    public ReferenceStatusBar(RectTransform top)
+    {
+        LandscapeUI.Place(top, 12, 8, 1576, 67);
+        top.anchorMax = Vector2.one;
+        top.sizeDelta = new Vector2(-24, 67);
+        top.GetComponent<Image>().color = Ink;
+        top.GetComponent<Outline>().effectColor = new Color32(111, 131, 142, 255);
+        foreach (var name in new[] { "Place", "Sub", "Resources", "Pause" })
+            top.Find(name).gameObject.SetActive(false);
+
+        var brand = top.Find("Base").GetComponent<Button>();
+        StyleButton(brand, 0, .194f);
+        ReferenceHudSkin.StatusIcon(brand.transform, 0, 10, 11, 46);
+        Label(brand.transform, "GameTitle", "HOOLIGAN MANAGER", 61, 0, 234, 67, 23, Color.white, true);
+
+        var status = LandscapeUI.Rect("StatusFields", top, 0, 0, 0, 0);
+        LandscapeUI.Stretch(status);
+        status.SetAsFirstSibling();
+        var funds = Cell(status, "Cash", .194f, .326f, 1);
+        cash = Label(funds, "Balance", "", 54, 6, 140, 30, 23, Color.white, true);
+        income = Label(funds, "Income", "", 54, 34, 140, 25, 17, LandscapeUI.Green, true);
+        crew = Field(status, "Crew", .326f, .422f, 2, Color.white, 94);
+        reputation = Field(status, "Reputation", .422f, .546f, 3, Color.white, 128);
+        morale = Field(status, "Morale", .546f, .652f, 4, Amber, 108);
+
+        var police = Cell(status, "PoliceHeat", .652f, .800f, 5);
+        Label(police, "Title", "Police Heat", 51, 4, 109, 29, 20, Color.white, true);
+        heat = Label(police, "Value", "", 168, 4, 53, 29, 19, Color.white, true);
+        heat.alignment = TextAlignmentOptions.Right;
+        var track = LandscapeUI.Image("HeatTrack", police, 52, 41, 162, 11, null, new Color32(36, 51, 64, 255));
+        heatFill = LandscapeUI.Image("HeatFill", track.transform, 0, 0, 0, 11, null, Amber);
+        for (int i = 1; i < 5; i++)
+            LandscapeUI.Image("MeterDivision" + i, track.transform, i * 32.4f - 1, 0, 2, 11, null, Ink);
+
+        var fixture = Cell(status, "Matchday", .800f, .94f, 6);
+        Label(fixture, "Title", "Matchday", 51, 4, 140, 29, 20, Color.white, true);
+        matchday = Label(fixture, "Value", "", 51, 31, 160, 28, 18, Amber, true);
+
+        var menu = top.Find("Manage").GetComponent<Button>();
+        StyleButton(menu, .94f, 1);
+        var menuIcon = ReferenceHudSkin.StatusIcon(menu.transform, 7, 0, 0, 46).rectTransform;
+        menuIcon.anchorMin = menuIcon.anchorMax = menuIcon.pivot = Vector2.one * .5f;
+        menuIcon.anchoredPosition = Vector2.zero;
+    }
+
+    static RectTransform Cell(RectTransform parent, string name, float from, float to, int icon)
+    {
+        var cell = LandscapeUI.Rect(name, parent, 0, 0, 0, 0);
+        StretchCell(cell, from, to);
+        LandscapeUI.Image("Separator", cell, 0, 8, 1.5f, 51, null, Rule);
+        ReferenceHudSkin.StatusIcon(cell, icon, 8, 12, 43);
+        return cell;
+    }
+
+    static TextMeshProUGUI Field(RectTransform parent, string name, float from, float to, int icon, Color valueColor, float width)
+    {
+        var cell = Cell(parent, name, from, to, icon);
+        Label(cell, "Title", name, 51, 4, width, 29, 20, Color.white, true);
+        return Label(cell, "Value", "", 51, 31, width, 28, 19, valueColor, true);
+    }
+
+    static TextMeshProUGUI Label(Transform parent, string name, string value, float x,float y,float w,float h,float size,Color color,bool bold)
+    {
+        var label = LandscapeUI.Text(name, parent, value, x, y, w, h, size, color, bold);
+        label.fontSizeMin = size * .8f;
+        ReferenceHudSkin.Type(label);
+        LandscapeUI.FitBoxed(label, size * .8f);
+        return label;
+    }
+
+    static void StyleButton(Button button, float from, float to)
+    {
+        StretchCell((RectTransform)button.transform, from, to);
+        ((Image)button.targetGraphic).color = Color.clear;
+        button.transform.Find("Label").gameObject.SetActive(false);
+    }
+
+    static void StretchCell(RectTransform cell, float from, float to)
+    {
+        cell.anchorMin = new Vector2(from, 0);
+        cell.anchorMax = new Vector2(to, 1);
+        cell.offsetMin = cell.offsetMax = Vector2.zero;
+    }
+
+    public void Refresh(PlayerData data)
+    {
+        cash.text = $"£{data.Money:N0}";
+        int trade = 0;
+        if (data.CityBusinesses != null)
+            foreach (var business in data.CityBusinesses)
+                if (business != null && business.controlled && business.disruptionSeconds <= 0 &&
+                    CityBusinessLedger.TryResolveDefinition(business.id, out var definition))
+                    trade += CityBusinessLedger.Yield(data, definition,
+                        StadiumMatchdayActivity.IsMatchdayActive && CityBusinessLedger.IsHomeId(business.id));
+        income.text = $"+£{trade:N0} / {CityBusinessLedger.IncomeInterval:0}s";
+        var battle = BattleManager.instance;
+        crew.text = battle ? $"{battle.PlayerAgents.Count(member => member && member.IsAlive)} / {battle.maxPlayerAgents}" : "—";
+        reputation.text = data.Reputation.ToString("N0");
+        morale.text = $"{Mathf.Clamp(data.FanMorale, 0, 100)}%";
+        heat.text = $"{data.PoliceHeat} / 10";
+        heatFill.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp01(data.PoliceHeat / 10f) * 162);
+        heatFill.color = data.PoliceHeat >= 7 ? new Color32(230, 72, 49, 255) : Amber;
+        var stadium = StadiumMatchdayActivity.Instance;
+        if (stadium && stadium.HasStarted)
+            matchday.text = stadium.IsAftermath ? "AFTERMATH" : "TODAY";
+        else if (stadium && CityGameplay.HomeMode && stadium.SecondsUntilAutomaticMatchday >= 0)
+        {
+            int seconds = Mathf.CeilToInt(stadium.SecondsUntilAutomaticMatchday);
+            matchday.text = $"IN {seconds / 60}:{seconds % 60:00}";
+        }
+        else
+            matchday.text = $"DAY {Mathf.Max(1, data.MatchDay)}";
+    }
+}
+
+public static class ReferenceHudSkin
+{
+    public const int RailX = 14;
+    public const int RailWidth = 265;
+    public const int SquadWidth = 308;
+    public const int RailGap = 5;
+    public const int ObjectiveTop = 84;
+    public const int ObjectiveHeight = 244;
+    public const int HeaderHeight = 38;
+    public const int NewsTop = ObjectiveTop + ObjectiveHeight + RailGap;
+    public const int NewsHeight = 243;
+    public const int SquadTop = NewsTop + NewsHeight + RailGap;
+    static Sprite round, railFrame;
+    static Texture2D cardArt, commandArt, statusIcons;
+    static TMP_FontAsset hudFont;
+
+    public static void Type(TextMeshProUGUI text)
+    {
+        if (!hudFont) hudFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        if (hudFont) text.font = hudFont;
+    }
+
+    public static RawImage StatusIcon(Transform parent, int index, float x, float y, float size)
+    {
+        if (!statusIcons) statusIcons = Resources.Load<Texture2D>("M2Presentation/ReferenceStatusIcons");
+        var icon = LandscapeUI.Rect("Icon", parent, x, y, size, size).gameObject.AddComponent<RawImage>();
+        icon.texture = statusIcons;
+        SetStatusIcon(icon, index);
+        icon.raycastTarget = false;
+        icon.enabled = statusIcons;
+        return icon;
+    }
+
+    public static void SetStatusIcon(RawImage icon, int index)
+        => icon.uvRect = new Rect(index / 11f, 0, 1 / 11f, 1);
+
+    public static void RailFrame(Image image)
+    {
+        if (!railFrame)
+        {
+            var texture = Resources.Load<Texture2D>("M2Presentation/ReferenceRailFrame");
+            if (texture) railFrame = Sprite.Create(texture, new Rect(0,0,texture.width,texture.height),
+                Vector2.one * .5f, 100, 0, SpriteMeshType.FullRect, Vector4.one * 7);
+        }
+        image.sprite = railFrame;
+        image.type = railFrame ? Image.Type.Sliced : Image.Type.Simple;
+        image.pixelsPerUnitMultiplier = .67f;
+        image.color = railFrame ? Color.white : new Color32(6,19,32,255);
+        var outline = image.GetComponent<Outline>();
+        if (outline) outline.enabled = false;
+    }
+    static Sprite Rounded
+    {
+        get
+        {
+            if (round) return round;
+            const int size = 40;
+            const float radius = 8f;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.name = "HUD rounded mask";
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = Mathf.Max(Mathf.Abs(x + .5f - size / 2f) - (size / 2f - radius), 0);
+                float dy = Mathf.Max(Mathf.Abs(y + .5f - size / 2f) - (size / 2f - radius), 0);
+                pixels[y * size + x] = new Color(1, 1, 1, Mathf.Clamp01(radius + .5f - Mathf.Sqrt(dx * dx + dy * dy)));
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            round = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, 100,
+                0, SpriteMeshType.FullRect, Vector4.one * 10);
+            return round;
+        }
+    }
+
+    public static void Card(Image image)
+    {
+        cardArt ??= Resources.Load<Texture2D>("M2Presentation/HudCardSurface");
+        Skin(image, cardArt, Color.white, new Color(.035f, .065f, .09f, .99f), new Color(.60f, .70f, .73f, .94f));
+    }
+
+    public static void Header(RectTransform card, float height)
+    {
+        var header = LandscapeUI.Image("HeaderSurface", card, 2, 2, card.rect.width - 4, height - 2,
+            null, new Color32(12,24,36,255));
+        header.transform.SetAsFirstSibling();
+        var rule = LandscapeUI.Image("HeaderRule", card, 2, height, card.rect.width - 4, 1.5f,
+            null, new Color32(84,102,113,255));
+        rule.transform.SetSiblingIndex(1);
+    }
+
+    public static void Command(Button button, Color color)
+    {
+        commandArt ??= Resources.Load<Texture2D>("M2Presentation/CommandSurface");
+        var surface = Skin((Image)button.targetGraphic, commandArt, color, color, new Color(.70f, .75f, .72f, .72f));
+        if (surface) button.targetGraphic = surface;
+        var polish = button.GetComponent<LandscapeButtonPolish>();
+        if (polish) polish.enabled = false;
+    }
+
+    static RawImage Skin(Image image, Texture2D material, Color tint, Color fallback, Color edge)
+    {
+        image.sprite = Rounded;
+        image.type = Image.Type.Sliced;
+        image.color = material ? Color.white : fallback;
+        var outline = image.GetComponent<Outline>();
+        if (!outline) outline = image.gameObject.AddComponent<Outline>();
+        outline.effectColor = edge;
+        outline.effectDistance = new Vector2(1, -1);
+        if (!material) return null;
+        var mask = image.gameObject.AddComponent<Mask>();
+        mask.showMaskGraphic = false;
+        var surface = LandscapeUI.Rect("Surface", image.transform, 0, 0, 0, 0).gameObject.AddComponent<RawImage>();
+        LandscapeUI.Stretch(surface.rectTransform);
+        surface.texture = material;
+        surface.color = tint;
+        surface.raycastTarget = false;
+        // Cover the hidden mask with a visible edge that responds to the same corners.
+        var rim = LandscapeUI.Image("Rim", image.transform, 0, 0, 0, 0, Rounded, edge);
+        LandscapeUI.Stretch(rim.rectTransform);
+        rim.type = Image.Type.Sliced;
+        rim.fillCenter = false;
+        rim.pixelsPerUnitMultiplier = 5;
+        rim.transform.SetAsFirstSibling();
+        surface.transform.SetAsFirstSibling();
+        return surface;
+    }
+}
+
+
+[RequireComponent(typeof(CanvasRenderer))]
+public sealed class ReferenceObjectiveTick:MaskableGraphic
+{
+    bool complete;
+    public void SetComplete(bool value){if(complete==value)return;complete=value;SetVerticesDirty();}
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();
+        var rect=rectTransform.rect;
+        var color=complete?new Color(.38f, .94f, .50f):LandscapeUI.Muted;
+        var min=rect.min+Vector2.one*1.4f;
+        var max=rect.max-Vector2.one*1.4f;
+        var upperLeft=new Vector2(min.x,max.y);
+        var lowerRight=new Vector2(max.x,min.y);
+        Stroke(vh,min,upperLeft,color,1.8f);
+        Stroke(vh,upperLeft,max,color,1.8f);
+        Stroke(vh,max,lowerRight,color,1.8f);
+        Stroke(vh,lowerRight,min,color,1.8f);
+        if(complete)
+        {
+            var corner=rect.min+new Vector2(7,5);
+            Stroke(vh,rect.min+new Vector2(4,8),corner,color,2.6f);
+            Stroke(vh,corner,rect.min+new Vector2(14,14),color,2.6f);
+        }
+    }
+    public static void Stroke(VertexHelper vh,Vector2 a,Vector2 b,Color c,float width)
+    {var n=new Vector2(-(b-a).y,(b-a).x).normalized*width*.5f;int i=vh.currentVertCount;vh.AddVert(a+n,c,Vector2.zero);vh.AddVert(b+n,c,Vector2.zero);vh.AddVert(b-n,c,Vector2.zero);vh.AddVert(a-n,c,Vector2.zero);vh.AddTriangle(i,i+1,i+2);vh.AddTriangle(i,i+2,i+3);}
+}
+
+[RequireComponent(typeof(CanvasRenderer))]
+public sealed class ReferenceCommandGlyph:MaskableGraphic
+{
+    public int Command;
+    protected override void OnPopulateMesh(VertexHelper vh)
+    {
+        vh.Clear();var o=rectTransform.rect.min;var c=new Color(.87f,.91f,.74f);
+        void L(float ax,float ay,float bx,float by)=>ReferenceObjectiveTick.Stroke(vh,o+new Vector2(ax,ay),o+new Vector2(bx,by),c,2.6f);
+        if(Command==0)
+        {
+            L(16,3,7,15); L(7,15,6,22); L(6,22,10,28); L(10,28,16,30);
+            L(16,30,22,28); L(22,28,26,22); L(26,22,25,15); L(25,15,16,3);
+            L(13,21,16,24); L(16,24,19,21); L(19,21,16,18); L(16,18,13,21);
+        }
+        else if(Command==1){L(4,4,28,28);L(4,28,28,4);L(4,11,11,4);L(21,4,28,11);}
+        else if(Command==2){L(5,28,27,28);L(5,28,7,11);L(27,28,25,11);L(7,11,16,3);L(25,11,16,3);}
+        else if(Command==3){L(4,8,4,25);L(4,25,12,25);L(12,25,12,8);L(20,8,20,25);L(20,25,28,25);L(28,25,28,8);L(12,17,20,17);L(4,8,12,8);L(20,8,28,8);}
+        else if(Command==5){L(6,6,26,6);L(26,6,26,26);L(26,26,6,26);L(6,26,6,6);}
+        else{L(5,18,27,18);L(27,18,27,6);L(5,18,14,27);L(5,18,14,9);}
     }
 }

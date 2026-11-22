@@ -17,8 +17,8 @@ public sealed class GameplayTuning : ScriptableObject
     [Header("Camera")]
     [Range(18, 100)] public float explorationHeight = 32;
     [Range(18, 80)] public float combatHeight = 24;
-    [Range(45, 80)] public float cameraPitch = 54;
-    [Range(40, 85)] public float cameraFov = 54;
+    [Range(38, 85)] public float cameraPitch = 42;
+    [Range(40, 85)] public float cameraFov = 42;
     public bool focusFights = true;
     [Header("Territory and recovery")]
     [Min(1)] public float captureSeconds = 8;

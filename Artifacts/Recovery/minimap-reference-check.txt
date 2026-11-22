@@ -1,0 +1,9 @@
+PASS Compact minimap is visible
+PASS Angled camera renders city detail into the minimap
+PASS Angled map projection round-trips the same ground position
+PASS All four generated marker sprites are loaded and crew counts match the live roster
+PASS All three rail controls receive pointer input
+PASS Plus control zooms the live camera in
+PASS Minus control restores the previous zoom
+PASS Locate control centers the map on the selected crew
+RESULT 8 passed, 0 failed

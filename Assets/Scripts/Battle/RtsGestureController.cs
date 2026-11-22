@@ -13,7 +13,7 @@ public sealed class RtsGestureController : MonoBehaviour
     public enum InputMode { Camera, BoxSelect, GuardArea, PatrolA, PatrolB, PatrolReady, Menu }
     public static RtsGestureController Instance { get; private set; }
     public InputMode Mode { get; private set; }
-    public static bool BlocksCamera => Instance && (Instance.Mode != InputMode.Camera || Instance.releaseFrame == Time.frameCount);
+    public static bool BlocksCamera => Instance && (Instance.Mode==InputMode.BoxSelect||Instance.Mode==InputMode.GuardArea||Instance.Mode==InputMode.Menu||Instance.Mode==InputMode.PatrolReady||Instance.releaseFrame==Time.frameCount);
     AgentSelectionManager selection;
     Camera view;
     Vector2 start, current;
@@ -128,6 +128,7 @@ public sealed class RtsGestureController : MonoBehaviour
                 if (Vector3.Distance(routeA, point) < 3f) { Hint("Choose point B farther away"); return false; }
                 routeB = point; Mode = InputMode.PatrolReady; Anchor(point);
                 RtsOrderVisual.Pin(routePreview.transform,point,"B",Color.cyan);
+                Hint("Patrol · Confirm the route or cancel.");
                 WorldChoiceBar.Present(anchor, "PATROL A → B", Cancel,
                     ("START PATROL", LandscapeUI.Green, StartPatrol), ("CANCEL", LandscapeUI.PanelColor, Cancel));
             }
@@ -220,7 +221,11 @@ public sealed class RtsGestureController : MonoBehaviour
         GUI.DrawTexture(new Rect(r.x,r.y,r.width,2),Texture2D.whiteTexture); GUI.DrawTexture(new Rect(r.x,r.yMax-2,r.width,2),Texture2D.whiteTexture);
         GUI.DrawTexture(new Rect(r.x,r.y,2,r.height),Texture2D.whiteTexture); GUI.DrawTexture(new Rect(r.xMax-2,r.y,2,r.height),Texture2D.whiteTexture); GUI.color = old;
     }
-    static void Hint(string message) { CityGameplay.Instance?.PostEvent(message); BattleUIController.instance?.ShowAlert(message, 2f); }
+    static void Hint(string message)
+    {
+        if (!ModernCityHud.PublishOrderFeedback(message))
+            BattleUIController.instance?.ShowAlert(message, 2f);
+    }
 }
 
 public sealed class RtsDutyBoundary : MonoBehaviour

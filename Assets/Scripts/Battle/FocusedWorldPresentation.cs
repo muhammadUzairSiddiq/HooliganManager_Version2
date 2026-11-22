@@ -13,7 +13,8 @@ public sealed class FocusedWorldPresentation : MonoBehaviour
         if(rings.Count==0)
         foreach(var zone in FindObjectsByType<GangArea>(FindObjectsSortMode.None))
         {var ring=zone.transform.Find("ZoneRing");if(ring)rings.Add(ring.gameObject);}
-        foreach(var ring in rings)ring.SetActive(ModernCityHud.InspectWorld);
+        // Rival areas already have a visible ownership box in Gameplay.
+        foreach(var ring in rings)ring.SetActive(false);
     }
     void OnDisable(){foreach(var ring in rings)if(ring)ring.SetActive(true);}
 }

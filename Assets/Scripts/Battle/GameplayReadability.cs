@@ -34,7 +34,8 @@ public static class GameplayReadability
         if (cam.gameObject.scene.name == "Gameplay")
         {
             CameraPanTouchOnly.Instance?.ConfigureCity(PlayerPrefs.GetFloat("CityCameraFov",GameplayTuning.Current.cameraFov),
-                PlayerPrefs.GetFloat("CityCameraHeight",GameplayTuning.Current.explorationHeight),PlayerPrefs.GetFloat("CityCameraPitch",GameplayTuning.Current.cameraPitch));
+                PlayerPrefs.GetFloat("CityCameraHeight",GameplayTuning.Current.explorationHeight),PlayerPrefs.GetFloat("CityCameraPitch",GameplayTuning.Current.cameraPitch),
+                PlayerPrefs.GetFloat("CityCameraYaw",CameraPanTouchOnly.CityDefaultYaw));
             CameraPanTouchOnly.Instance?.CenterOnSelection();
             return;
         }

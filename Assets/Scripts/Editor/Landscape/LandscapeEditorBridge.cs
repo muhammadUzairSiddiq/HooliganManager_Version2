@@ -29,6 +29,9 @@ public static class LandscapeEditorBridge
             if (command=="recovery-checks") RecoveryChecks.Run();
             else if(command=="ads-checks") AdsChecks.Run();
             else if(command=="redesign-playtest") RedesignPlaytest.Begin();
+            else if(command=="reference-layout-check") ReferenceLayoutCheck.Begin();
+            else if(command=="minimap-reference-check") MinimapReferenceCheck.Begin();
+            else if(command=="city-look-check") MinimapReferenceCheck.Begin(true);
             else if(command=="police-career-playtest") PoliceCityPlaytest.Begin();
             else if(command=="police-vehicle-playtest") PoliceVehiclePlaytest.Begin();
             else if(command=="commerce-playtest") CommercePlaytest.Begin();
@@ -237,6 +240,481 @@ public static class LandscapeEditorBridge
         catch(Exception e) { File.WriteAllText(OutputPath,e.ToString()); Debug.LogException(e); }
     }
     static string PathOf(Transform t) => t.parent ? PathOf(t.parent)+"/"+t.name : t.name;
+}
+#endif
+
+#if UNITY_EDITOR
+[InitializeOnLoad]
+public static class ReferenceLayoutCheck
+{
+    const string Key="HM.ReferenceLayoutCheck",Report="Artifacts/Recovery/reference-layout-check.txt";
+    static int stage,orderBeforeDrag;static double until,next;static Vector3 start;static UnityEngine.InputSystem.Mouse mouse;
+    static readonly System.Collections.Generic.List<string> rows=new System.Collections.Generic.List<string>();
+    static ReferenceLayoutCheck(){if(SessionState.GetBool(Key,false))SaveDataInLocal.EditorSaveOverride=Path.GetFullPath("Artifacts/Recovery/reference-layout-save.json");EditorApplication.update+=Tick;EditorApplication.playModeStateChanged+=Changed;}
+    public static void Begin()
+    {
+        if(EditorApplication.isPlaying)throw new InvalidOperationException("Start check from edit mode.");
+        SessionState.SetString(Key+".old",SaveDataInLocal.EditorSaveOverride??"");SaveDataInLocal.EditorSaveOverride=Path.GetFullPath("Artifacts/Recovery/reference-layout-save.json");
+        var d=new PlayerData{PlayerName="Reference layout check",RecoveryVersion=1,RecoveryGuidedStart=false,FirstSessionCoachHidden=true,Money=5000};
+        foreach(var name in new[]{"Brick","Dex","Ash"})d.RecruitedAgents.Add(new AgentData(name));SaveDataInLocal.DataSave(d);
+        File.WriteAllText(Report,"RUNNING");SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;
+    }
+    static void Changed(PlayModeStateChange s)
+    {
+        if(!SessionState.GetBool(Key,false))return;
+        if(s==PlayModeStateChange.EnteredPlayMode){stage=0;rows.Clear();until=EditorApplication.timeSinceStartup+180;CityGameplay.HomeMode=true;LandscapeSceneBuilder.SetGameViewSize("1280x720");UnityEngine.SceneManagement.SceneManager.LoadScene("Gameplay");}
+        if(s==PlayModeStateChange.EnteredEditMode){SaveDataInLocal.EditorSaveOverride=SessionState.GetString(Key+".old","");SessionState.SetBool(Key,false);}
+    }
+    static void Check(bool ok,string s){rows.Add((ok?"PASS ":"FAIL ")+s);File.WriteAllLines(Report,rows);}
+    static void Finish(){rows.Add($"RESULT {rows.Count(s=>s.StartsWith("PASS "))} passed, {rows.Count(s=>s.StartsWith("FAIL "))} failed");rows.Add("Isolated editor smoke check, injected mouse wheel and right-drag; not device or full campaign acceptance.");File.WriteAllLines(Report,rows);if(mouse!=null)UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState());EditorApplication.isPlaying=false;}
+    static void Tick()
+    {
+        if(!SessionState.GetBool(Key,false)||!EditorApplication.isPlaying)return;
+        if(EditorApplication.timeSinceStartup>until){Check(false,"Scene/input watchdog");Finish();return;}
+        if(!ModernCityHud.Instance||!BattleManager.instance||!BattleManager.instance.BattleActive||!CameraPanTouchOnly.Instance)return;
+        if(EditorApplication.timeSinceStartup<next)return;
+        next=EditorApplication.timeSinceStartup+1;
+        try
+        {
+            var camera=Camera.main;var selection=AgentSelectionManager.instance;
+            if(stage==0)
+            {
+                selection.SelectAll(false);RtsGestureController.Instance.Cancel();
+                Check(GameObject.Find("SelectedMembers")&&GameObject.Find("CrewAccess"),"Portrait roster and crew access share the squad card");
+                Check(LiveMiniMap.Instance && LiveMiniMap.Instance.MapCamera.cullingMask != 0,"Minimap camera renders city geometry");
+                mouse=UnityEngine.InputSystem.Mouse.current;if(mouse==null){Check(false,"Mouse unavailable");Finish();return;}
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState{position=new Vector2(Screen.width*.6f,Screen.height*.55f)});
+            }
+            else if(stage==1){start=camera.transform.position;UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState{position=new Vector2(Screen.width*.6f,Screen.height*.55f),scroll=new Vector2(0,120)});}
+            else if(stage==2){Check(Mathf.Abs(camera.transform.position.y-start.y)>.05f,"Mouse wheel changes actual camera height");start=camera.transform.position;UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState{position=new Vector2(Screen.width*.6f,Screen.height*.55f),buttons=2});}
+            else if(stage==3){UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState{position=new Vector2(Screen.width*.6f+100,Screen.height*.55f),delta=new Vector2(100,0),buttons=2});}
+            else if(stage==4){Check(Vector3.Distance(camera.transform.position,start)>.1f,"Right mouse drag pans actual camera");UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState());ScreenCapture.CaptureScreenshot("Artifacts/Recovery/reference-layout-world.png");}
+            else if(stage==5){start=camera.transform.position;orderBeforeDrag=BattleManager.instance.PlayerAgents[0].OrderRevision;UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState{position=new Vector2(Screen.width*.6f,Screen.height*.55f),buttons=1});next=EditorApplication.timeSinceStartup+.12;}
+            else if(stage==6){UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState{position=new Vector2(Screen.width*.6f+100,Screen.height*.55f),delta=new Vector2(100,0),buttons=1});next=EditorApplication.timeSinceStartup+.12;}
+            else if(stage==7){UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,new UnityEngine.InputSystem.LowLevel.MouseState{position=new Vector2(Screen.width*.6f+100,Screen.height*.55f)});}
+            else if(stage==8){Check(Vector3.Distance(camera.transform.position,start)>.1f,"Left mouse drag pans actual camera");Check(BattleManager.instance.PlayerAgents[0].OrderRevision==orderBeforeDrag,"Releasing a camera drag does not order crew to move");ScreenCapture.CaptureScreenshot("Artifacts/Recovery/reference-layout-world.png");}
+            else if(stage==9){Finish();return;}
+            stage++;
+        }
+        catch(Exception e){Check(false,e.ToString());Finish();}
+    }
+}
+
+[InitializeOnLoad]
+public static class MinimapReferenceCheck
+{
+    const string Key = "HM.MinimapReferenceCheck";
+    const string Folder = "Artifacts/Recovery/";
+    static bool CityLook => SessionState.GetBool(Key + ".cityLook", false);
+    static string Report => Folder + (CityLook ? "city-look-check.txt" : "reference-hud-alignment-check.txt");
+    static string Save => Folder + (CityLook ? "city-look-save.json" : "reference-hud-alignment-save.json");
+    static readonly System.Collections.Generic.List<string> Results = new();
+    static double deadline, next;
+    static int stage;
+    static float initialZoom;
+    static AgentController member;
+    static Vector3 focusBeforeDrag;
+    static int renderCountBeforeDrag;
+    static int orderBeforeDrag;
+    static int newsBeforeCommands;
+
+    static MinimapReferenceCheck()
+    {
+        if (SessionState.GetBool(Key, false))
+            SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Save);
+        EditorApplication.update += Tick;
+        EditorApplication.playModeStateChanged += OnPlayModeChanged;
+    }
+
+    public static void Begin(bool cityLook = false)
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Start the minimap check from edit mode.");
+        Directory.CreateDirectory(Folder);
+        SessionState.SetBool(Key + ".cityLook", cityLook);
+        SessionState.SetString(Key + ".previousSave", SaveDataInLocal.EditorSaveOverride ?? "");
+        SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Save);
+        var data = new PlayerData
+        {
+            PlayerName = "Minimap reference check", RecoveryVersion = 1,
+            RecoveryGuidedStart = false, FirstSessionCoachHidden = true, Money = 5000
+        };
+        data.RecruitedAgents.Add(new AgentData("Brick", 0));
+        data.RecruitedAgents.Add(new AgentData("Dex", 1));
+        data.RecruitedAgents.Add(new AgentData("Ash", 2));
+        SaveDataInLocal.DataSave(data);
+        File.WriteAllText(Report, "RUNNING");
+        SessionState.SetBool(Key, true);
+        EditorApplication.isPlaying = true;
+    }
+
+    static void OnPlayModeChanged(PlayModeStateChange change)
+    {
+        if (!SessionState.GetBool(Key, false)) return;
+        if (change == PlayModeStateChange.EnteredPlayMode)
+        {
+            Results.Clear();
+            stage = 0;
+            next = 0;
+            deadline = EditorApplication.timeSinceStartup + 120;
+            CityGameplay.HomeMode = true;
+            LandscapeSceneBuilder.SetGameViewSize("960x540");
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Gameplay");
+        }
+        if (change == PlayModeStateChange.EnteredEditMode)
+        {
+            SaveDataInLocal.EditorSaveOverride = SessionState.GetString(Key + ".previousSave", "");
+            SessionState.SetBool(Key, false);
+            SessionState.SetBool(Key + ".cityLook", false);
+        }
+    }
+
+    static void Check(bool passed, string description)
+    {
+        Results.Add((passed ? "PASS " : "FAIL ") + description);
+        File.WriteAllLines(Report, Results);
+    }
+
+    static void Finish()
+    {
+        Results.Add($"RESULT {Results.Count(row => row.StartsWith("PASS "))} passed, {Results.Count(row => row.StartsWith("FAIL "))} failed");
+        File.WriteAllLines(Report, Results);
+        EditorApplication.isPlaying = false;
+    }
+
+    static void Tick()
+    {
+        if (!SessionState.GetBool(Key, false) || !EditorApplication.isPlaying) return;
+        double now = EditorApplication.timeSinceStartup;
+        if (now > deadline)
+        {
+            Check(false, "Timed out waiting for Gameplay and its minimap");
+            Finish();
+            return;
+        }
+        var map = LiveMiniMap.Instance;
+        var battle = BattleManager.instance;
+        if (!map || !map.MapFrame || !map.MapCamera || !battle || !battle.BattleActive || now < next) return;
+        next = now + 2;
+        try
+        {
+            var camera = map.MapCamera;
+            var controls = map.MapFrame.parent.Find("Border");
+            switch (stage++)
+            {
+                case 0:
+                    member = battle.PlayerAgents.First(actor => actor && actor.IsAlive);
+                    AgentSelectionManager.instance.SelectAll(false);
+                    break;
+                case 1:
+                    Check(map.MapFrame.gameObject.activeInHierarchy && !LiveMiniMap.IsExpanded,
+                        "Compact minimap is visible");
+                    Check(Vector3.Dot(camera.transform.forward, Vector3.down) is > .5f and < .99f && HasCityDetail(camera.targetTexture),
+                        "Angled camera renders city detail into the minimap");
+                    var groundPoint = new Vector3(member.transform.position.x, 0, member.transform.position.z);
+                    Check(Vector3.Distance(groundPoint, map.MapToWorld(map.WorldToMap(groundPoint))) < .1f,
+                        "Angled map projection round-trips the same ground position");
+                    Check(map.GeneratedMarkersReady && map.CountedHomeMembers == battle.PlayerAgents.Count(actor => actor && actor.IsAlive),
+                        "All four generated marker sprites are loaded and crew counts match the live roster");
+                    Check(map.MapFrame.GetComponentsInChildren<UnityEngine.UI.Image>().Any(image =>
+                        image.name == "Icon" && image.rectTransform.rect.width >= 50) &&
+                        map.MapFrame.GetComponentsInChildren<TMPro.TextMeshProUGUI>().Any(label => label.fontSize >= 22 && int.TryParse(label.text, out _)),
+                        "Live map shows 50+ unit avatars and larger numeric badges");
+                    Check(new[] { "ZoomIn", "ZoomOut", "LocateSelected" }.All(name => ControlReceivesPointer(controls.Find(name))),
+                        "All three rail controls receive pointer input");
+                    initialZoom = camera.orthographicSize;
+                    controls.Find("ZoomIn").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    break;
+                case 2:
+                    Check(camera.orthographicSize < initialZoom, "Plus control zooms the live camera in");
+                    controls.Find("ZoomOut").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    break;
+                case 3:
+                    Check(Mathf.Approximately(camera.orthographicSize, initialZoom), "Minus control restores the previous zoom");
+                    controls.Find("LocateSelected").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    break;
+                case 4:
+                    var located = AgentSelectionManager.LastPicked;
+                    Check(located && Vector2.Distance(map.WorldToMap(located.transform.position), Vector2.one * .5f) < .15f,
+                        "Locate control centers the world and minimap on the selected crew");
+                    var squad = GameObject.Find("SelectionCoach").transform;
+                    var cards = squad.GetComponentsInChildren<UnityEngine.UI.RawImage>()
+                        .Where(image => image.name == "MemberProfile" && image.enabled && image.texture).ToArray();
+                    Check(cards.Length == 3 && cards.Select(card => (card.texture, card.uvRect)).Distinct().Count() == 3 &&
+                        squad.Find("CrewAccess") && !GameObject.Find("MapDetails"),
+                        "Three selected members show distinct profiles and Crew / Find is in the squad header");
+                    Check(!squad.Find("Selection").GetComponent<TMPro.TextMeshProUGUI>().isTextTruncated &&
+                        !squad.Find("CrewAccess/Label").GetComponent<TMPro.TextMeshProUGUI>().isTextTruncated,
+                        "Squad title and Crew control fit without ellipses");
+                    Check(FitsScreen((RectTransform)squad) && FitsScreen(CityNewsFeed.Instance.PanelBounds) &&
+                        FitsScreen(map.MapFrame) && FitsScreen((RectTransform)GameObject.Find("ReferenceCommands").transform),
+                        $"Squad, news, minimap and orders fit the {Screen.width}x{Screen.height} viewport");
+                    var journey = GameObject.Find("Journey");
+                    var objectives = journey.GetComponentsInChildren<TMPro.TextMeshProUGUI>()
+                        .Where(label => label.name.StartsWith("ObjectiveTitle")).ToArray();
+                    Check(objectives.Length == 4 && objectives.All(label => !label.isTextTruncated),
+                        "Four objective titles fit at the small preview size");
+                    var objectiveBounds = GuidedCityTutorial.ScreenRect((RectTransform)journey.transform);
+                    var newsBounds = GuidedCityTutorial.ScreenRect(CityNewsFeed.Instance.PanelBounds);
+                    var squadBounds = GuidedCityTutorial.ScreenRect((RectTransform)squad);
+                    Check(Mathf.Abs(objectiveBounds.xMin - newsBounds.xMin) < 1 && Mathf.Abs(newsBounds.xMin - squadBounds.xMin) < 1 &&
+                        squadBounds.width > newsBounds.width && squadBounds.height < 200 &&
+                        Mathf.Abs(objectiveBounds.yMin - newsBounds.yMax) < 5 && Mathf.Abs(newsBounds.yMin - squadBounds.yMax) < 5,
+                        "Expanded objectives and news share a left edge with the smaller, wider squad panel");
+                    var topBar = GameObject.Find("CityTop").transform;
+                    Check(new[] { "Cash", "Crew", "Reputation", "Morale", "PoliceHeat", "Matchday" }.All(name =>
+                        topBar.Find("StatusFields/" + name + "/Icon")?.GetComponent<UnityEngine.UI.RawImage>().texture) &&
+                        ControlReceivesPointer(topBar.Find("Manage")) && ControlReceivesPointer(topBar.Find("Base")),
+                        "All six live top-bar fields have reference icons and both brand and menu are clickable");
+                    CheckPortraitAtlas(squad);
+                    CheckLongRoster(squad, battle.PlayerAgents.Where(actor => actor && actor.IsAlive).ToArray());
+                    var main = Camera.main;
+                    var mainData = main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                    var mapData = camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                    Check(main.GetComponent<CityGameplayGrade>() && mainData.renderPostProcessing && !mapData.renderPostProcessing,
+                        "The normal gameplay camera has its color grade and the minimap keeps its lightweight pass");
+                    Check(Mathf.Abs(main.transform.eulerAngles.x - 42) < 1 && Mathf.Abs(main.fieldOfView - 42) < 1 &&
+                        Mathf.Abs(main.transform.position.y - 32) < 2,
+                        $"Closer main-camera profile is live at height {main.transform.position.y:0.0}, pitch {main.transform.eulerAngles.x:0.0}, FOV {main.fieldOfView:0.0}");
+                    var homeMesh = HomeTerritorySystem.Instance.GetComponentInChildren<ReferenceTerritoryWash>();
+                    var rivalMeshes = UnityEngine.Object.FindObjectsByType<GangArea>(FindObjectsSortMode.None);
+                    Check(homeMesh && GeometryMatches(homeMesh, HomeTerritorySystem.Instance.WorldBounds) &&
+                        rivalMeshes.Length > 0 && rivalMeshes.All(rival =>
+                            GeometryMatches(rival.GetComponentInChildren<ReferenceTerritoryWash>(), rival.GroundBounds)),
+                        "Home and rival ground fills share the live minimap footprint and have no raised walls");
+                    ScreenCapture.CaptureScreenshot(Folder + (CityLook ? "city-look-home-960x540.png" : "reference-hud-live-960x540.png"));
+                    if (CityLook)
+                    {
+                        var grade = main.GetComponent<CityGameplayGrade>();
+                        var shader = Resources.Load<Shader>("CityTextures/CitySurfaceDetail");
+                        var detailedFacade = UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)
+                            .Any(renderer => renderer.name.StartsWith("residental_building_") &&
+                                renderer.sharedMaterials.Any(material => material && material.shader == shader));
+                        Check(grade && grade.DetailedSurfaceCount > 200 && shader && shader.isSupported &&
+                            !ShaderUtil.ShaderHasError(shader) && detailedFacade,
+                            $"The detail shader renders ground and façades on {(grade ? grade.DetailedSurfaceCount : 0)} actual city meshes");
+                        var volume = main.GetComponent<UnityEngine.Rendering.Volume>();
+                        Check(volume && volume.profile.TryGet<UnityEngine.Rendering.Universal.Bloom>(out var bloom) &&
+                            bloom.IsActive() && bloom.maxIterations.value == 2 && main.allowHDR && !camera.allowHDR,
+                            "Selective HDR bloom runs on the main camera while the minimap keeps its low-cost settings");
+                    }
+                    break;
+                case 5:
+                    var commandBar = GameObject.Find("ReferenceCommands").transform;
+                    newsBeforeCommands = CityNewsFeed.Instance.EntryCount;
+                    var attack = commandBar.Find("Command1");
+                    Check(ControlReceivesPointer(attack), "Attack button is reachable in the small preview");
+                    attack.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    var feedback = commandBar.Find("OrderFeedback/OrderInstruction").GetComponent<TMPro.TextMeshProUGUI>();
+                    Check(feedback.text.Contains("Tap a rival group") && CityNewsFeed.Instance.EntryCount == newsBeforeCommands,
+                        "Attack targeting guidance goes to the order strip without creating city news");
+                    commandBar.Find("Command3").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    Check(feedback.text.Contains("point A") && CityNewsFeed.Instance.EntryCount == newsBeforeCommands,
+                        "Patrol point A guidance appears immediately above the buttons");
+                    var pointA = member.transform.position;
+                    RtsGestureController.Instance.AcceptTargetPoint(pointA);
+                    Check(feedback.text.Contains("point B") && CityNewsFeed.Instance.EntryCount == newsBeforeCommands,
+                        "Choosing the first patrol point changes the prompt to point B");
+                    RtsGestureController.Instance.AcceptTargetPoint(pointA + Vector3.right * 8);
+                    Check(feedback.text.Contains("Confirm the route") && CityNewsFeed.Instance.EntryCount == newsBeforeCommands,
+                        "Choosing the second point requests confirmation in the order strip");
+                    RtsGestureController.Instance.Cancel();
+                    controls.Find("LocateSelected").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    next = now + .7;
+                    break;
+                case 6:
+                    focusBeforeDrag = CityActivityStreaming.GroundFocus(Camera.main);
+                    orderBeforeDrag = member.OrderRevision;
+                    renderCountBeforeDrag = map.CompactTerrainRenderCount;
+                    QueueMouse(.51f, 0, 2);
+                    next = now + .09;
+                    break;
+                case 7:
+                    QueueMouse(.61f, Screen.width * .10f, 2);
+                    next = now + .09;
+                    break;
+                case 8:
+                    QueueMouse(.61f, 0, 0);
+                    next = now + .35;
+                    break;
+                case 9:
+                    var focus = CityActivityStreaming.GroundFocus(Camera.main);
+                    var uv = map.WorldToMap(focus);
+                    Check(Vector3.Distance(focusBeforeDrag, focus) > 1 && Vector2.Distance(uv, Vector2.one * .5f) < .01f &&
+                        member.OrderRevision == orderBeforeDrag,
+                        "Right drag after recenter pans gameplay and minimap together without issuing a crew order");
+                    Check(map.TryProjectDisplayedTerrain(focus, out var displayed) && Vector2.Distance(displayed, uv) < .01f &&
+                        map.CompactTerrainRenderCount - renderCountBeforeDrag <= 1,
+                        "Panning keeps terrain and markers aligned while reusing the terrain render");
+                    break;
+                case 10:
+                    CameraPanTouchOnly.Instance.FocusOn(CityGameplay.Instance.Locations[5]);
+                    break;
+                case 11:
+                    ScreenCapture.CaptureScreenshot(Folder + (CityLook ? "city-look-stadium-960x540.png" : "reference-hud-matchday-960x540.png"));
+                    break;
+                case 12:
+                    var menu = GameObject.Find("CityTop").transform.Find("Manage").GetComponent<UnityEngine.UI.Button>();
+                    menu.onClick.Invoke();
+                    Check(ModernCityHud.Instance.SheetOpen && GameObject.Find("FocusedSheet").GetComponentsInChildren<TMPro.TextMeshProUGUI>()
+                        .Any(label => label.text == "PAUSE GAME"), "Top-bar menu opens management and exposes Pause");
+                    ModernCityHud.Instance.CloseSheet();
+                    var access = GameObject.Find("SelectionCoach").transform.Find("CrewAccess").GetComponent<UnityEngine.UI.Button>();
+                    access.onClick.Invoke();
+                    Check(ModernCityHud.Instance.SheetOpen && GameObject.Find("FocusedSheet").GetComponentsInChildren<UnityEngine.UI.RawImage>()
+                        .Count(image => image.name == "CrewFace" && image.texture) == battle.PlayerAgents.Count(agent => agent && agent.IsAlive),
+                        "Crew opens the real roster with the same generated portraits");
+                    ModernCityHud.Instance.CloseSheet();
+                    break;
+                case 13:
+                    if (!CityLook)
+                    {
+                        Finish();
+                        return;
+                    }
+                    LandscapeSceneBuilder.SetGameViewSize("1600x900");
+                    // Residential block near the tram line, with walls, roofs, crossings and parked traffic in frame.
+                    CameraPanTouchOnly.Instance.FocusOn(new Vector3(397.5f, 0, 57f));
+                    break;
+                case 14:
+                    Check(Screen.width == 1600 && Screen.height == 900, "City detail is captured at 1600 × 900");
+                    ScreenCapture.CaptureScreenshot(Folder + "city-look-district-1600x900.png");
+                    break;
+                default:
+                    Finish();
+                    break;
+            }
+        }
+        catch (Exception error)
+        {
+            Check(false, error.ToString());
+            Finish();
+        }
+    }
+
+    static bool GeometryMatches(ReferenceTerritoryWash surface, Bounds expected)
+    {
+        if (!surface) return false;
+        var rendered = surface.GetComponent<MeshRenderer>().bounds;
+        return Mathf.Abs(rendered.size.x - expected.size.x) < .1f &&
+            Mathf.Abs(rendered.size.z - expected.size.z) < .1f && rendered.size.y < .1f &&
+            !surface.GetComponent<Collider>();
+    }
+
+    static void CheckPortraitAtlas(Transform squad)
+    {
+        var view = squad.GetComponentInParent<ReferenceM2Presentation>();
+        var roster = GameManager.Data.RecruitedAgents;
+        int before = roster.Count;
+        var probe = new GameObject("Portrait verification").AddComponent<UnityEngine.UI.RawImage>();
+        try
+        {
+            var snake = new AgentData("Snake", 0);
+            roster.Add(snake);
+            while (roster.Count < 16) roster.Add(new AgentData("Portrait " + roster.Count));
+            view.UpdatePortraitAssignments();
+            var crops = new System.Collections.Generic.HashSet<Rect>();
+            foreach (var agent in roster.Take(16))
+            {
+                view.SetPortrait(probe, agent);
+                crops.Add(probe.uvRect);
+            }
+            view.SetPortrait(probe, roster.First(agent => agent.AgentName == "Ash"));
+            var ash = probe.uvRect;
+            view.SetPortrait(probe, snake);
+            Check(probe.texture && crops.Count == 16 && probe.uvRect != ash,
+                "The loaded atlas assigns sixteen distinct portrait crops, including separate Ash and Snake faces");
+        }
+        finally
+        {
+            roster.RemoveRange(before, roster.Count - before);
+            view.UpdatePortraitAssignments();
+            UnityEngine.Object.Destroy(probe.gameObject);
+        }
+    }
+
+    static void CheckLongRoster(Transform squad, AgentController[] realCrew)
+    {
+        const System.Reflection.BindingFlags fields = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var selection = AgentSelectionManager.instance;
+        var list = (System.Collections.Generic.List<AgentController>)typeof(AgentSelectionManager)
+            .GetField("_selected", fields).GetValue(selection);
+        var view = squad.GetComponentInParent<ReferenceM2Presentation>();
+        var refresh = typeof(ReferenceM2Presentation).GetMethod("RefreshCrew", fields);
+        var before = list.ToArray();
+        var scroll = squad.Find("SelectedMembers").GetComponent<UnityEngine.UI.ScrollRect>();
+        try
+        {
+            list.Clear();
+            for (int i = 0; i < 119; i++) list.Add(realCrew[0]);
+            list.Add(realCrew[^1]);
+            refresh.Invoke(view, null);
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = 0;
+            scroll.onValueChanged.Invoke(scroll.normalizedPosition);
+            bool reachedEnd = squad.GetComponentsInChildren<TMPro.TextMeshProUGUI>()
+                .Any(label => label.name == "MemberName" && label.text == realCrew[^1].Data.AgentName);
+            Check(scroll.vertical && !scroll.horizontal && reachedEnd && scroll.content.childCount < 10,
+                "A 120-row selection scrolls to its final member with fewer than ten instantiated cards");
+        }
+        finally
+        {
+            list.Clear();
+            list.AddRange(before);
+            refresh.Invoke(view, null);
+            scroll.verticalNormalizedPosition = 1;
+            scroll.onValueChanged.Invoke(scroll.normalizedPosition);
+        }
+    }
+
+    static bool HasCityDetail(RenderTexture target)
+    {
+        if (!target) return false;
+        var previous = RenderTexture.active;
+        var pixels = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+        try
+        {
+            RenderTexture.active = target;
+            pixels.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            return pixels.GetPixels32().Distinct().Take(21).Count() == 21;
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            UnityEngine.Object.Destroy(pixels);
+        }
+    }
+
+    static bool ControlReceivesPointer(Transform control)
+    {
+        var events = UnityEngine.EventSystems.EventSystem.current;
+        if (!control || !events) return false;
+        var pointer = new UnityEngine.EventSystems.PointerEventData(events)
+        {
+            position = GuidedCityTutorial.ScreenRect((RectTransform)control).center
+        };
+        var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+        events.RaycastAll(pointer, hits);
+        return hits.Count > 0 && hits[0].gameObject.GetComponentInParent<UnityEngine.UI.Button>() == control.GetComponent<UnityEngine.UI.Button>();
+    }
+
+    static bool FitsScreen(RectTransform rect)
+    {
+        if (!rect) return false;
+        var bounds = GuidedCityTutorial.ScreenRect(rect);
+        return bounds.xMin >= -1 && bounds.yMin >= -1 && bounds.xMax <= Screen.width + 1 && bounds.yMax <= Screen.height + 1;
+    }
+
+    static void QueueMouse(float x, float delta, ushort buttons)
+    {
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        if (mouse == null) throw new InvalidOperationException("Mouse input is unavailable.");
+        UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, new UnityEngine.InputSystem.LowLevel.MouseState
+        {
+            position = new Vector2(Screen.width * x, Screen.height * .63f),
+            delta = new Vector2(delta, 0), buttons = buttons
+        });
+    }
 }
 #endif
 

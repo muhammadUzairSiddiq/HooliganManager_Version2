@@ -1,3 +1,12 @@
+LATEST OWNER APPROVAL - 21 NOVEMBER 2026: M2 REFERENCE PRESENTATION
+Implement Milestone_2_Reset_Proposal.md. Playable Police remains M3.
+Replace old UI with reference hierarchy: objectives/news left, fixed non-expanding
+minimap bottom-right, selected squad left, commands bottom-centre. Mode screen
+has Hooligan and unavailable M3 Police; Hooligan opens separate Home/Away cards.
+Use generated menu art, live gameplay/map controls, soft ownership washes and
+reference-like camera framing. Preserve saves and actual RTS semantics. Do not
+claim exact visual match, full functionality or release readiness without checks.
+
 LATEST OWNER CORRECTION - 12 NOVEMBER 2026: AUTOMATIC MATCHDAY AND RTS
 Prioritize direct RTS squad control and a readable living city. Matchday runs
 alongside Home without an explicit start, paid setup or objective quota.
