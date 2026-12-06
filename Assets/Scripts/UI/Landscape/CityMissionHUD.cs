@@ -15,12 +15,11 @@ public sealed class CityMissionHUD : MonoBehaviour
     RectTransform statusStrip;
     readonly RectTransform[] statusCells = new RectTransform[9];
     float lastStatusWidth;
-    Button captureButton, retreatButton, missionButton, talkButton, actionsButton, guardButton, patrolButton;
+    Button retreatButton, missionButton, talkButton, actionsButton, guardButton, patrolButton;
     GameObject moveGo, attackGo, authoredRetreat;
     GameplayHudSideToggle sideToggle;
     float nextRefresh;
     string lastState;
-    const float CaptureRadius = 14f;
     static Sprite[] statusIcons;
     TextMeshProUGUI advisor, situation, feedAlert;
     Image heatFill, feedAlertPlate;
@@ -137,7 +136,7 @@ public sealed class CityMissionHUD : MonoBehaviour
         objectives = LandscapeUI.Text("NextSteps", command, "", 16, 140, 268, 82, 16, LandscapeUI.White);
         LandscapeUI.Button("GuideNext", command, "SHOW NEXT TASK", 16, 232, 268, 42).onClick.AddListener(GuideNext);
         advisor = LandscapeUI.Text("Advisor", command, "", 16, 290, 268, 94, 16, LandscapeUI.White);
-        LandscapeUI.Button("Development", command, "PLAN & BUILD", 16, 394, 268, 42).onClick.AddListener(() => CityDevelopmentSystem.Instance?.OpenBoard());
+        LandscapeUI.Button("Development", command, "HEADQUARTERS", 16, 394, 268, 42).onClick.AddListener(() => CityGameplay.Instance?.OpenLocation(0));
         LandscapeUI.Text("FeedTitle", command, "LIVE FEED", 16, 448, 268, 20, 16, LandscapeUI.Gold, true);
         feedAlertPlate = LandscapeUI.Panel("FeedAlert", command, 16, 470, 268, 30, false);
         feedAlertPlate.color = new Color(0.05f, 0.16f, 0.1f, 0.95f);
@@ -163,8 +162,6 @@ public sealed class CityMissionHUD : MonoBehaviour
 
         talkButton=LandscapeUI.Button("Talk",hud?hud:frame,"TALK",645,812,130,54,"dark");
         talkButton.gameObject.SetActive(false);
-        captureButton = LandscapeUI.Button("Capture", hud ? hud : frame, "CAPTURE", 785, 812, 130, 54, "green");
-        captureButton.gameObject.SetActive(false);
         actionsButton=LandscapeUI.Button("Actions",hud?hud:frame,"ACTIONS",925,812,130,54,"outline");
         actionsButton.gameObject.SetActive(false);
         guardButton = LandscapeUI.Button("Guard", hud ? hud : frame, "GUARD", 645, 812, 130, 54, "dark");
@@ -449,7 +446,7 @@ public sealed class CityMissionHUD : MonoBehaviour
             (matchday ? $"{matchday.CurrentPhase} · {matchday.ActiveConflictCount} flashpoints" : "District operations active");
         advisor.text = d.PoliceHeat >= 7 ? "HIGH HEAT\nObserve police or organize stewards before starting another confrontation." :
             CityOperationsSystem.Instance?.RunningCount > 0 ? "CREW AT WORK\nYou can plan upgrades or assign a different member while this task runs." :
-            "PLAN YOUR NEXT MOVE\nSelect a crew member, then open a task. Build your network to earn supplies and income.";
+            "PLAN YOUR NEXT MOVE\nSelect a crew member, then choose a task. Take optional supply runs to prepare for upcoming matches.";
 
         var state = string.Join("|", CampaignMissions.Steps(d).Select(s=>$"{s.id}:{s.progress}"));
         if (missionPanel.activeSelf && state != lastState) RefreshMissions();
@@ -522,19 +519,15 @@ public sealed class CityMissionHUD : MonoBehaviour
 
     void Guide(CampaignMissions.Step step)
     {
-        CityGameplay.Instance?.PostEvent(step.title+" - "+step.body);
         if(step.id=="orientation")BattleUIController.instance?.ShowAlert(RecoveryProgression.OrientationHint(GameManager.Data),4f);
-        else if(step.id=="business"||step.id=="income")CityBusinessSystem.Instance?.FocusFirst();
-        else if(step.id=="duties")BattleUIController.instance?.ShowAlert("Select a group and choose GUARD. Select another group and choose PATROL.",4f);
         else if(step.id=="matchday")StadiumMatchdayActivity.Instance?.OpenBriefing();
-        else if(step.id=="crew")CityGameplay.Instance?.OpenLocation(0);
-        else if(step.id=="training")CityGameplay.Instance?.OpenLocation(3);
-        else if(step.id=="morale")CityGameplay.Instance?.OpenLocation(1);
+        else if(step.id=="homebuild"||step.id=="crew"||step.id=="training"||step.id=="defence")
+        {
+            CloseSheets();
+            if(ModernCityHud.Instance)ModernCityHud.Instance.OpenHome();
+            else CityGameplay.Instance?.OpenLocation(step.id=="training"?3:0);
+        }
         else if(step.id=="extraction")AwayExtractionSystem.Instance?.RequestExtraction();
-        else if(step.id=="defence")CityGameplay.Instance?.OpenLocation(0);
-        else if(step.id=="territory")CityGameplay.Instance?.CaptureNearest();
-        else if(step.id=="extort"||step.id=="tax"||step.id=="sabotage")CityActionSystem.Instance?.OpenActions();
-        else if(step.id=="taxi")CityActionSystem.Instance?.FocusNearestTaxi();
         else BattleUIController.instance?.ShowAlert(step.title+"  "+step.progress+"/"+step.target,2.4f);
     }
 
@@ -543,7 +536,7 @@ public sealed class CityMissionHUD : MonoBehaviour
         if(ModernCityHud.Instance)
         {
             foreach(var item in new[]{moveGo,attackGo,authoredRetreat})if(item)item.SetActive(false);
-            foreach(var button in new[]{guardButton,patrolButton,talkButton,captureButton,actionsButton,retreatButton})SetCommandVisible(button,false);
+            foreach(var button in new[]{guardButton,patrolButton,talkButton,actionsButton,retreatButton})SetCommandVisible(button,false);
             return;
         }
         bool selected = AgentSelectionManager.instance && AgentSelectionManager.instance.SelectedAgents.Any(a => a && a.IsAlive);
@@ -553,7 +546,6 @@ public sealed class CityMissionHUD : MonoBehaviour
         SetCommandVisible(guardButton, selected);
         SetCommandVisible(patrolButton, selected);
         SetCommandVisible(talkButton, false);
-        SetCommandVisible(captureButton, selected && HasNearbyCapturePoint(AgentSelectionManager.instance.SelectedAgents,CaptureRadius));
         SetCommandVisible(actionsButton, false);
         SetCommandVisible(retreatButton, false);
     }
@@ -568,25 +560,6 @@ public sealed class CityMissionHUD : MonoBehaviour
     public void OpenJourney(){OpenJournal();}
     public void GuideCurrentStep(){GuideNext();}
     public void OpenTripPlanner(){OpenAwayPlanner();}
-
-    static bool HasNearbyCapturePoint(System.Collections.Generic.IEnumerable<AgentController> selected, float radius)
-    {
-        if (selected == null) return false;
-        float r2 = radius * radius;
-        var points = FindObjectsByType<TerritoryControlPoint>(FindObjectsSortMode.None);
-        foreach (var agent in selected)
-        {
-            if (!agent || !agent.IsAlive) continue;
-            foreach (var point in points)
-            {
-                if (!point || !point.gameObject.activeInHierarchy || point.IsCaptured) continue;
-                Vector3 d = point.transform.position - agent.transform.position;
-                d.y = 0;
-                if (d.sqrMagnitude <= r2) return true;
-            }
-        }
-        return false;
-    }
 
     void BuildLeftPanelToggle(Transform hud, params GameObject[] extraTargets)
     {
@@ -646,22 +619,19 @@ public sealed class CityMissionHUD : MonoBehaviour
         currentGoal.alignment=TextAlignmentOptions.MidlineLeft;
         LandscapeUI.Button("Guide",goal,"GUIDE",762,16,150,50).onClick.AddListener(GuideNext);
         LandscapeUI.Button("Manage",frame,"MANAGE",400,18,184,50).onClick.AddListener(()=>ToggleManagement());
-        captureButton.onClick.AddListener(()=>CityGameplay.Instance?.CaptureNearest());
 
-        var drawer=LandscapeUI.Panel("ManagementDrawer",frame,0,0,510,718,true).rectTransform;
+        var drawer=LandscapeUI.Panel("ManagementDrawer",frame,0,0,510,614,true).rectTransform;
         drawer.anchorMin=drawer.anchorMax=drawer.pivot=new Vector2(1,1);
         drawer.anchoredPosition=new Vector2(-16,-104);
         managementDrawer=drawer.gameObject;
         LandscapeUI.Text("Title",drawer,"MANAGE YOUR FIRM",20,18,330,36,24,LandscapeUI.White,true);
         LandscapeUI.Button("Close",drawer,"CLOSE",370,16,120,44).onClick.AddListener(()=>managementDrawer.SetActive(false));
-        string[] names={"HEADQUARTERS","MISSION JOURNAL","BUSINESSES & INCOME","CITY OPERATIONS","MATCHDAY","DEVELOP NETWORK","DISTRICT LOCATIONS","INTELLIGENCE","TACTICAL CAMERA","STRATEGIC MAP",CityGameplay.HomeMode?"AWAY TRIPS":"EXTRACT / RETURN HOME"};
+        string[] names={CityGameplay.HomeMode?"HEADQUARTERS":"ARRIVAL","MISSION JOURNAL","CREW PREPARATION","MATCHDAY","DISTRICT LOCATIONS","INTELLIGENCE","TACTICAL CAMERA","STRATEGIC MAP",CityGameplay.HomeMode?"AWAY TRIPS":"EXTRACT / RETURN HOME"};
         System.Action[] actions={
             ()=>CityGameplay.Instance?.OpenLocation(0),
             ()=>{OpenJournal();},
-            ()=>CityBusinessSystem.Instance?.OpenLedger(),
             ()=>CityOperationsSystem.Instance?.OpenBoard(),
             ()=>StadiumMatchdayActivity.Instance?.OpenBriefing(),
-            ()=>CityDevelopmentSystem.Instance?.OpenBoard(),
             ()=>CityGameplay.Instance?.ToggleDestinations(),
             ()=>CityGameplay.Instance?.ShowIntelReport(),
             ()=>CityGameplay.Instance?.ToggleCameraSettings(),
@@ -673,7 +643,7 @@ public sealed class CityMissionHUD : MonoBehaviour
             int index=i;
             LandscapeUI.Button("Manage"+i,drawer,names[i],20,76+i*52,470,46).onClick.AddListener(()=>{managementDrawer.SetActive(false);actions[index]();});
         }
-        LandscapeUI.Text("Hint",drawer,"Details open here. The city and your other groups keep running.",20,656,470,42,16,LandscapeUI.Muted);
+        LandscapeUI.Text("Hint",drawer,"Details open here. The city and your other groups keep running.",20,552,470,42,16,LandscapeUI.Muted);
         managementDrawer.SetActive(false);
     }
 

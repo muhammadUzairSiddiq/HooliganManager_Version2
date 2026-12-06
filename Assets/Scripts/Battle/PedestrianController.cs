@@ -58,7 +58,6 @@ public class PedestrianController : MonoBehaviour
                 if (!_animator) _animator = spawnedCharacter.AddComponent<Animator>();
                 _animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
                 _animator.Rebind();
-                StartCoroutine(General.InvokeMethod(()=>_animator.Play("Walking"), 1));
                 
                 // Add the anim controller wrapper
                 _animController = new AgentAnimController(_animator);
@@ -99,7 +98,7 @@ public class PedestrianController : MonoBehaviour
             // Match the real velocity: stationary people must not tread in place.
             float normSpeed = Mathf.Clamp01(speed / Mathf.Max(.1f, walkSpeed)) * .5f;
             // We pass false for isFighting so it uses Idle instead of BattleIdle when standing still
-            _animController.Tick(normSpeed, _streetFight || _conversationPaused);
+            _animController.Tick(normSpeed, _streetFight);
         }
         else if (_animator != null)
         {

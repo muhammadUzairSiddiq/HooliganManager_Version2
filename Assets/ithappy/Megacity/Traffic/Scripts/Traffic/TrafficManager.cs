@@ -138,7 +138,8 @@ namespace ITHappy
         {
             if(m_OriginalIncidentSpeeds==null||!m_CarData.IsCreated||!m_CarTransform.IsCreated||m_RCarsData==null)return;
             var incidents=CityRoadIncidentSystem.Instance;
-            if((!incidents||incidents.ActiveIncidents.Count==0)&&!m_HasIncidentRestrictions)return;
+            bool checkpoints=MatchdayCheckpointNetwork.Instance&&MatchdayCheckpointNetwork.Instance.LiveCount>0;
+            if((!incidents||incidents.ActiveIncidents.Count==0)&&!checkpoints&&!m_HasIncidentRestrictions)return;
             bool changed=false,restricted=false;
             for(int i=0;i<m_CarData.Length;i++)
             {

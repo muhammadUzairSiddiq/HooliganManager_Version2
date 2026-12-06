@@ -1,0 +1,11 @@
+Gang_Guy_SHANON / FactionCloth_Ch38_body: clothing mask 46153 pixels, lower kit 51551 pixels. Skin and face excluded.
+Gang_Guy_Ninja / FactionCloth_Ch24_Body: clothing mask 47699 pixels, lower kit 65361 pixels. Skin and face excluded.
+Gang_Guy_Olivia / FactionCloth_Ch11_body: clothing mask 54097 pixels, lower kit 74330 pixels. Skin and face excluded.
+Local_Guy_James / FactionCloth_Ch06_body: clothing mask 40118 pixels, lower kit 69297 pixels. Skin and face excluded.
+local_Guy_Megan / FactionCloth_Ch22_body: clothing mask 38727 pixels, lower kit 58947 pixels. Skin and face excluded.
+Local_Guy_Remy / FactionCloth_Bodymat: clothing mask 11989 pixels, lower kit 3262 pixels. Skin and face excluded.
+Local_Guy_Remy / FactionCloth_Bottommat: clothing mask 90 pixels, lower kit 190994 pixels. Skin and face excluded.
+Local_Guy_Remy / FactionCloth_Topmat: clothing mask 152717 pixels, lower kit 32139 pixels. Skin and face excluded.
+Swat / FactionCloth_Soldier_body1: clothing mask 58739 pixels, lower kit 78032 pixels. Skin and face excluded.
+Swat / FactionCloth_Soldier_head6: clothing mask 15286 pixels, lower kit 0 pixels. Skin and face excluded.
+SUCCESS: role colours are applied using material properties and UV masks; no geometry or animation changes.

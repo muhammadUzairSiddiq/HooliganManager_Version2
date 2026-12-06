@@ -11,6 +11,12 @@ public sealed class MatchdayStreetState
     public float tradeSeconds;
     [System.Runtime.Serialization.OptionalField] public bool automatic, guardResolved, guarded;
     [System.Runtime.Serialization.OptionalField] public float guardSeconds;
+    // Barrier stand-offs: rival fans stopped by crew on Guard/Patrol, or barriers they pushed over.
+    [System.Runtime.Serialization.OptionalField] public int barriersHeld, barriersBroken;
+    // Rival raids (MatchdayRaidDirector): the core Matchday result.
+    [System.Runtime.Serialization.OptionalField] public int raidsRepelled, raidsLost;
+    // The rival firm sent to the stadium approach when it was left unguarded (shown in the full-time result).
+    [System.Runtime.Serialization.OptionalField] public string reinforcedBy;
     public List<MatchdayDetention> detentions = new List<MatchdayDetention>();
 }
 
@@ -46,9 +52,12 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
         public AgentController member;
         public float contact;
         public int supporterLife;
+        public PoliceIntervention stop;
+        public GameObject choice;
+        public bool awaitingChoice;
         public Vector3 Point => member ? member.transform.position : supporter.transform.position;
         public bool Valid => member ? member.IsAlive && !member.IsActivityLocked :
-            supporter && supporter.LifeRevision==supporterLife && supporter.IsAlive && supporter.isHostile && supporter.gameObject.activeInHierarchy;
+            supporter && supporter.LifeRevision==supporterLife && supporter.IsAlive && (stop || supporter.isHostile) && supporter.gameObject.activeInHierarchy;
     }
 
     MatchdayStreetState State => GameManager.Data?.MatchdayStreet;
@@ -57,7 +66,14 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
     public bool GuardAvailable => Automatic && owner.HasStarted && !owner.IsAftermath && !State.guardResolved &&
         owner.ElapsedSeconds >= GuardOpensAt && owner.ElapsedSeconds < GuardClosesAt;
     public Vector3 GuardPoint => Gates && Gates.Ready ? Gates.QueuePoint : owner.StadiumApproach;
-    public string LiveHeadline => owner.IsAftermath ? "FULL TIME · FANS HEADING HOME" :
+    public int AwayCredit => State==null?0:100+(State.guarded?150:0)+(State.pubTrading?50:0)+Mathf.Min(100,State.barriersHeld*25);
+    /// <summary>Full-time scorecard shown in the aftermath panel of an automatic Matchday.</summary>
+    public string Scorecard => State==null?"FULL TIME":
+        $"FULL TIME\nRAIDS REPELLED {State.raidsRepelled} · LOST {State.raidsLost}\n"+
+        $"CORDONS HELD {State.barriersHeld} · BROKEN {State.barriersBroken} · £{AwayCredit} AWAY CREDIT"+
+        (string.IsNullOrEmpty(State.reinforcedBy)?(State.guarded?"\nHOME FANS PROTECTED":""):$"\n{State.reinforcedBy.ToUpperInvariant()} REINFORCED · APPROACH UNGUARDED");
+    public string LiveHeadline => owner.IsAftermath ? $"FULL TIME · RAIDS REPELLED {State.raidsRepelled} · LOST {State.raidsLost} · CORDONS {State.barriersHeld} HELD / {State.barriersBroken} BROKEN" :
+        MatchdayBarrierLife.RivalsAtBarriers ? "RIVALS AT THE BARRIERS · SEND A PATROL" :
         GuardAvailable ? (State.guardSeconds>0 ? "GUARDING HOME FANS" : "GUARD THE STADIUM APPROACH") :
         State.guarded ? "HOME FANS PROTECTED" : State.guardResolved ? "RIVALS REINFORCED" :
         owner.ElapsedSeconds<GuardOpensAt ? "FANS ARRIVING" : "MATCH IN PROGRESS";
@@ -84,7 +100,8 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
             int roads = CityRoadIncidentSystem.Instance
                 ? CityRoadIncidentSystem.Instance.ActiveIncidents.Count(road => road.IsMatchdayCordon) : 0;
             if (owner.IsAftermath)
-                return $"AFTERMATH | {ObjectivesCompleted}/{ObjectiveCount} OBJECTIVES | BOOKINGS: CREW {State.crewBooked}, HOME {State.homeBooked}, AWAY {State.rivalBooked}";
+                return Automatic ? Scorecard :
+                    $"AFTERMATH | {ObjectivesCompleted}/{ObjectiveCount} OBJECTIVES | CORDONS {State.barriersHeld} HELD / {State.barriersBroken} BROKEN | BOOKINGS: CREW {State.crewBooked}, HOME {State.homeBooked}, AWAY {State.rivalBooked}";
             return $"{ObjectivesCompleted}/{ObjectiveCount} OBJECTIVES (2 NEEDED) | {roads} CLOSURES | {State.crewBooked} CREW BOOKED";
         }
     }
@@ -207,8 +224,10 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
             }
             bool guarding=BattleManager.instance.PlayerAgents.Any(crew=>crew&&crew.IsAlive&&!crew.IsActivityLocked&&
                 crew.CurrentOrder==AgentController.StandingOrder.Guard&&
-                CityBusinessSystem.HorizontalDistance(crew.transform.position,GuardPoint)<12);
-            State.guardSeconds=guarding?State.guardSeconds+.65f:0;
+                // A guard fighting off a threat near the post still counts as holding it.
+                CityBusinessSystem.HorizontalDistance(crew.transform.position,GuardPoint)<(crew.CurrentState==AgentController.State.AutoAttacking?24:12));
+            // Brief absences decay the hold instead of wiping it.
+            State.guardSeconds=guarding?State.guardSeconds+.65f:Mathf.Max(0,State.guardSeconds-.65f);
             if(State.guardSeconds>=GuardHoldSeconds)ResolveGuard(true);
         }
         if(!State.pubTrading&&HomeTerritorySystem.Built(GameManager.Data,1)&&owner.ElapsedSeconds>=110&&
@@ -237,6 +256,7 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
             var firm=RivalGrowthSystem.ReinforceFromMatchday(GameManager.Data);
             if(!string.IsNullOrEmpty(firm))
             {
+                State.reinforcedBy=firm;
                 owner.SendRivalReinforcements(firm);
                 BattleManager.instance?.ReinforceLivingRivals();
                 CityGameplay.Instance?.PostEvent($"{firm.ToUpperInvariant()} · reinforcements are marching to the stadium.");
@@ -247,6 +267,12 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
 
     public void ViewLiveMatch()
     {
+        if(owner.IsAftermath)
+        {
+            StadiumMatchdayControl.Instance?.Focus();
+            StadiumMatchdayControl.Instance?.ShowScorecard();
+            return;
+        }
         if(!GuardAvailable)
         {
             if(owner.ElapsedSeconds<GuardOpensAt)
@@ -305,11 +331,14 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
         if(Automatic)
         {
             data.MatchdayIncidentResolved=true;
-            int credit=100+(State.guarded?150:0)+(State.pubTrading?50:0);
+            int credit=AwayCredit;
             data.MatchdayTravelCredit=Mathf.Max(data.MatchdayTravelCredit,credit);
             CampaignMissions.RecordAction(data,"matchday","day-"+data.MatchDay);
-            CityGameplay.Instance?.PostEvent($"FULL TIME · £{credit} Away fare credit from Matchday.");
+            CityGameplay.Instance?.PostEvent($"FULL TIME · raids repelled {State.raidsRepelled}/{MatchdayRaidDirector.Waves + 1} · £{credit} Away fare credit · {State.barriersHeld} cordons held"+
+                $" · {State.barriersBroken} broken"+
+                (string.IsNullOrEmpty(State.reinforcedBy)?".":$" · {State.reinforcedBy.ToUpperInvariant()} grew stronger (approach unguarded)."));
             GameManager.Save();
+            StadiumMatchdayControl.Instance?.ShowScorecard();
             CityGameplay.Instance?.CheckCampaignCompletion(false);
             return;
         }
@@ -457,6 +486,11 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
         {
             var officer = pair.Key;
             var pursuit = pair.Value;
+            if (!pursuit.stop && pursuit.member && PoliceIntervention.HoldsCrew(pursuit.member))
+            {
+                EndPursuit(officer);
+                continue;
+            }
             if (!officer || !officer.IsAlive || !officer.gameObject.activeInHierarchy || !pursuit.Valid ||
                 CityBusinessSystem.HorizontalDistance(officer.transform.position, pursuit.Point) > 34)
             {
@@ -465,6 +499,12 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
             }
             if (Vector3.Distance(officer.transform.position, pursuit.Point) <= 3.2f)
             {
+                if (!pursuit.stop) StopLocalFight(pursuit);
+                if (pursuit.member)
+                {
+                    if (!pursuit.awaitingChoice) ShowArrestChoice(officer, pursuit);
+                    continue;
+                }
                 pursuit.contact += .65f;
                 if (pursuit.contact < 1.9f) continue;
                 if (pursuit.member) DetainCrew(pursuit.member, officer.transform.position);
@@ -482,6 +522,7 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
             }
             else
             {
+                if (!pursuit.stop && Vector3.Distance(officer.transform.position, pursuit.Point) <= 8) StopLocalFight(pursuit);
                 pursuit.contact = 0;
                 if (!officer.TryBeginEscort(pursuit.Point, true)) EndPursuit(officer);
             }
@@ -519,6 +560,11 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
 
     void EndPursuit(EnemyController officer)
     {
+        if (pursuits.TryGetValue(officer, out var pursuit))
+        {
+            if (pursuit.choice) Destroy(pursuit.choice);
+            if (pursuit.stop) pursuit.stop.Depart(null, officer ? new[] { officer } : Array.Empty<EnemyController>());
+        }
         pursuits.Remove(officer);
         if (!officer) return;
         officer.EndEscort();
@@ -526,6 +572,41 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
         officer.HoldFire(true);
         var nav=officer.GetComponent<UnityEngine.AI.NavMeshAgent>();
         if(nav&&nav.enabled&&nav.isOnNavMesh)nav.isStopped=false;
+    }
+
+    void StopLocalFight(Pursuit pursuit)
+    {
+        var crew = BattleManager.instance.PlayerAgents.Where(member => member && member.IsAlive && !member.IsActivityLocked &&
+            Vector3.ProjectOnPlane(member.transform.position - pursuit.Point, Vector3.up).sqrMagnitude <= 22 * 22).ToArray();
+        pursuit.stop = PoliceIntervention.Begin(transform, pursuit.Point, crew);
+        Report("POLICE INTERVENTION · Both sides stopped fighting.");
+    }
+
+    void ShowArrestChoice(EnemyController officer, Pursuit pursuit)
+    {
+        pursuit.awaitingChoice = true; officer.EndEscort(); officer.HoldFire(true);
+        pursuit.choice = new GameObject("Police response · " + pursuit.member.Data.AgentName);
+        pursuit.choice.transform.position = pursuit.Point;
+        var bar = pursuit.choice.AddComponent<WorldChoiceBar>(); bar.PriorityInteraction = true;
+        void Present()
+        {
+            WorldChoiceBar.Present(pursuit.choice.transform, "POLICE · " + pursuit.member.Data.AgentName.ToUpperInvariant(), false,
+                ("COOPERATE", new Color(.12f, .38f, .85f), (Action)(() =>
+                {
+                    if (pursuit.member && pursuit.member.IsAlive) DetainCrew(pursuit.member, officer.transform.position);
+                    EndPursuit(officer); GameManager.Save();
+                })),
+                ("PAY £100", LandscapeUI.Gold, (Action)(() =>
+                {
+                    if (GameManager.Data.Money < BailCost) { Report("Police payment needs £100."); Present(); return; }
+                    GameManager.Data.Money -= BailCost;
+                    GameManager.Data.PoliceHeat = Mathf.Max(0, GameManager.Data.PoliceHeat - 1);
+                    Report("POLICE PAYMENT ACCEPTED · Wait for the officers to leave before fighting.");
+                    EndPursuit(officer); GameManager.Save();
+                })));
+        }
+        var bubble = WorldInteractBubble.Create(pursuit.choice.transform); bubble.PriorityInteraction = true;
+        bubble.Show("POLICE · RESPOND", Present); Present();
     }
 
     void DetainCrew(AgentController actor, Vector3 face)

@@ -1,0 +1,24 @@
+PASS Unlocked Away mode receives its real menu click
+PASS Native planner launches the Riverside trip
+PASS Riverside trip departs and charges the fare once
+PASS Riverside lists WIN THE AWAY END as a chapter step
+PASS Extraction waits for the Away Matchday
+PASS Away Matchday starts by itself on arrival with a named home firm (GREEN STREET BOYS #2, Mad Dog Riley)
+PASS The away end is penned by police crowd barriers (4)
+PASS The home firm ambushes the travellers on the walk to the ground
+Ambush: result=1 money=6977 rep=12
+PASS The ambush resolves (beaten or escaped)
+PASS Travellers at the away end count at kick-off (5)
+Away diagnostics: timeScale=4 suppressed=False battle=True popup=False policeStops=0 crewAlive=5 director=True enabled=True scene=Gameplay
+Away Matchday: elapsed=250 launched=2 pushesHeld=2 lost=0 ambush=1 atKickoff=5 card=FULL TIME · STADIUM AWAY END / AMBUSH BEATEN · PUSHES HELD 2 · LOST 0 / 5 AT KICK-OFF · 5 TRAVELLERS STANDING
+PASS Both pushes on the away end resolve before full time
+PASS Members guarding the away end hold at least one push
+PASS Full time posts the Away scorecard with EXTRACT
+PASS WIN THE AWAY END completes the chapter step
+PASS Extraction unlocks after the Away Matchday
+PASS Away Matchday result survives native save
+PASS Extraction after the Away Matchday clears Riverside, sends supplies Home and unlocks North End
+PASS No runtime errors during mode/world checks: 
+RESULT 18 passed, 0 failed
+Isolated editor campaign. Readiness and prerequisite chapter steps are seeded only in disposable data. Native Unity UI, road queues, police contact, supporter gate flow, Away fare, extraction and mode isolation. Crew are positioned on the baked NavMesh for focused interactions. No natural chapter completion or device certification.
+UTC 2026-12-05T10:50:55.6719568Z

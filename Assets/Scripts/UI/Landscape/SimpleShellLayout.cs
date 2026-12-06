@@ -22,7 +22,7 @@ public static class SimpleShellLayout
         awayMode.interactable=unlocked;
         awayMode.GetComponentInChildren<TextMeshProUGUI>().text=unlocked?"AWAY · RIVAL DISTRICTS":"AWAY · LOCKED";
         var progress=CampaignMissions.Progress(GameManager.Data,1);
-        if(awayRequirement)awayRequirement.text=unlocked?"Choose travellers. Your Home territory stays saved.":!GameManager.HasSaveData()?"Start in Home territory to unlock Away.":$"Secure Home territory to unlock · {progress.complete}/{progress.total} goals";
+        if(awayRequirement)awayRequirement.text=unlocked?"Choose travellers and Home reserves.":!GameManager.HasSaveData()?"Start in Home Territory to unlock Away.":$"Defend headquarters to unlock · {progress.complete}/{progress.total} goals";
     }
 
     public static void Apply(LandscapeFrontEnd shell)

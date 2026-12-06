@@ -46,28 +46,40 @@ public sealed class TutorialSpotlight : MonoBehaviour
         self.ripple.GetComponent<TutorialVeil>().raycastTarget=false;
         self.hand=MakeHand(self.frame,"AnimatedTapHand");self.otherHand=MakeHand(self.frame,"SecondPinchHand");
         self.hand.gameObject.SetActive(false);self.otherHand.gameObject.SetActive(false);self.ripple.gameObject.SetActive(false);
-        self.title=LandscapeUI.Text("Title",self.frame,"",200,24,1200,48,36,LandscapeUI.White,true,TextAlignmentOptions.Center);
-        self.copy=LandscapeUI.Text("OneAction",self.frame,"",200,78,1200,38,25,LandscapeUI.White,false,TextAlignmentOptions.Center);
-        self.progress=LandscapeUI.Text("Progress",self.frame,"",600,120,400,24,16,LandscapeUI.Gold,true,TextAlignmentOptions.Center);
-        self.previous=LandscapeUI.Button("Previous",self.frame,"BACK",28,800,190,64);
+        // One docked coach card holds every word and control of the guide, in the HUD's tactical
+        // panel style, so nothing floats over the top bar, objectives, squad card or command bar.
+        self.card=LandscapeUI.Panel("CoachCard",self.frame,0,0,CardWidth,CardHeight,true).rectTransform;
+        var accent=LandscapeUI.Image("CoachAccent",self.card,0,0,CardWidth,4,null,LandscapeUI.Gold).rectTransform;
+        accent.anchorMin=new Vector2(0,1);accent.anchorMax=new Vector2(1,1);accent.pivot=new Vector2(.5f,1);
+        accent.offsetMin=new Vector2(14,-4);accent.offsetMax=new Vector2(-14,0);
+        self.progress=LandscapeUI.Text("Progress",self.card,"",CardWidth-150,16,130,26,17,LandscapeUI.Gold,true,TextAlignmentOptions.Right);
+        self.title=LandscapeUI.Text("Title",self.card,"",22,12,CardWidth-190,40,30,LandscapeUI.White,true,TextAlignmentOptions.Left);
+        self.copy=LandscapeUI.Text("OneAction",self.card,"",22,56,CardWidth-44,58,21,new Color(.86f,.91f,.93f),false,TextAlignmentOptions.TopLeft);
+        self.copy.fontSizeMin=16;
+        self.previous=LandscapeUI.Button("Previous",self.card,"BACK",18,CardHeight-66,150,50,"dark");
         self.previous.onClick.AddListener(()=>{AgentSelectionManager.ConsumeUiPointer();self.Previous?.Invoke();});
-        self.skip=LandscapeUI.Button("SkipPart",self.frame,"SKIP PART",650,800,300,64);
+        self.skip=LandscapeUI.Button("SkipPart",self.card,"SKIP PART",(CardWidth-170)*.5f,CardHeight-66,170,50,"dark");
         self.skip.onClick.AddListener(()=>{AgentSelectionManager.ConsumeUiPointer();self.Skipped?.Invoke();});
-        self.next=LandscapeUI.Button("Continue",self.frame,"NEXT",1382,800,190,64);
+        self.next=LandscapeUI.Button("Continue",self.card,"NEXT",CardWidth-168,CardHeight-66,150,50,"green");
         self.next.onClick.AddListener(()=>{AgentSelectionManager.ConsumeUiPointer();self.Next?.Invoke();});
-        ColourButton(self.previous,new Color(.10f,.40f,.72f));
-        ColourButton(self.skip,new Color(.88f,.49f,.10f));
-        ColourButton(self.next,new Color(.08f,.58f,.36f));
+        StyleButton(self.previous,new Color(.16f,.22f,.27f),LandscapeUI.White);
+        StyleButton(self.skip,new Color(0,0,0,0),new Color(.75f,.8f,.83f));
+        StyleButton(self.next,new Color(.09f,.6f,.36f),LandscapeUI.White);
         return self;
     }
-    static void ColourButton(Button button,Color colour)
+    const float CardWidth=560,CardHeight=196;
+    RectTransform card;
+    static void StyleButton(Button button,Color fillColour,Color labelColour)
     {
-        // Retain the game's metal rim, with a readable coloured centre and feedback.
-        var fill=LandscapeUI.Image("Colour",button.transform,10,9,1,1,null,colour);
+        // Flat fill inside the game's rim; SKIP stays a quiet text button so NEXT reads as the main action.
+        var fill=LandscapeUI.Image("Colour",button.transform,8,7,1,1,null,fillColour);
         var rt=fill.rectTransform;rt.anchorMin=Vector2.zero;rt.anchorMax=Vector2.one;
-        rt.offsetMin=new Vector2(10,9);rt.offsetMax=new Vector2(-10,-9);
+        rt.offsetMin=new Vector2(8,7);rt.offsetMax=new Vector2(-8,-7);
         rt.SetAsFirstSibling();button.targetGraphic=fill;
-        var colours=button.colors;colours.disabledColor=new Color(.45f,.52f,.60f,.65f);button.colors=colours;
+        if(fillColour.a<.01f){var rim=button.GetComponent<Image>();if(rim)rim.color=new Color(1,1,1,0);fill.raycastTarget=true;}
+        var label=button.GetComponentInChildren<TextMeshProUGUI>();
+        if(label){label.color=labelColour;label.fontSize=20;label.fontSizeMax=20;label.fontSizeMin=14;label.fontStyle=FontStyles.Bold;}
+        var colours=button.colors;colours.disabledColor=new Color(.45f,.52f,.60f,.45f);button.colors=colours;
     }
     static RectTransform MakeHand(Transform parent,string name)
     {
@@ -89,13 +101,32 @@ public sealed class TutorialSpotlight : MonoBehaviour
         var a=ToFrame(screenRect.min);var b=ToFrame(screenRect.max);
         target=Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(a.y,b.y),Mathf.Max(a.x,b.x),Mathf.Max(a.y,b.y));
         bool visible=hasTarget&&screenRect.width>1;
-        // Keep navigation still within a lesson and clear of low HUD targets.
-        if(!navigationPlaced&&visible){navigationAtTop=target.yMin<160;navigationPlaced=true;}
-        float navY=navigationPlaced&&navigationAtTop?176:frame.rect.height-190;
-        LandscapeUI.Place((RectTransform)previous.transform,28,navY,190,64);
-        LandscapeUI.Place((RectTransform)skip.transform,(frame.rect.width-260)*.5f,navY,260,64);
-        LandscapeUI.Place((RectTransform)next.transform,frame.rect.width-218,navY,190,64);
-        TargetScreenRect=visible&&!waiting?screenRect:default;
+        // The card docks in the clear middle band (below the top bar/objective strip, above the
+        // command bar and squad card), centred between the left panels and the minimap. Within a
+        // lesson it stays still; it uses the lower slot only when the target is in the upper one.
+        if(!navigationPlaced){navigationAtTop=!visible||!Overlaps(SideX(),SideTop(),CardHeight);navigationPlaced=visible;}
+        // While the crew is walking the player must watch the street: a slim one-line strip, no buttons.
+        bool compact=waiting&&!canContinue&&!visible;
+        bool longWait=compact&&text!=null&&text.StartsWith("Need more time");
+        float h=compact?CompactHeight:CardHeight;
+        float x=navigationAtTop||compact?SideX():(frame.rect.width-CardWidth)*.5f;
+        float top=navigationAtTop||compact?SideTop():LowCentreTop();
+        LandscapeUI.Place(card,x,top,CardWidth,h);
+        copy.gameObject.SetActive(!compact);previous.gameObject.SetActive(!compact);next.gameObject.SetActive(!compact);
+        skip.gameObject.SetActive(!compact||longWait);
+        if(compact)
+        {
+            title.text=heading+"  <size=70%><color=#C9D4D8>"+text+"</color></size>";
+            LandscapeUI.Place(title.rectTransform,18,10,CardWidth-(longWait?200:120),44);
+            LandscapeUI.Place(progress.rectTransform,CardWidth-(longWait?190:110),18,longWait?60:90,26);
+            LandscapeUI.Place((RectTransform)skip.transform,CardWidth-128,7,118,50);
+        }
+        else
+        {
+            LandscapeUI.Place(title.rectTransform,22,12,CardWidth-150,40);
+            LandscapeUI.Place(progress.rectTransform,CardWidth-120,16,100,26);
+            LandscapeUI.Place((RectTransform)skip.transform,(CardWidth-150)*.5f,CardHeight-66,150,50);
+        }        TargetScreenRect=visible&&!waiting?screenRect:default;
         hit.gameObject.SetActive(visible&&!waiting&&!passThrough);hand.gameObject.SetActive(visible&&!waiting);
         veil.PassThroughScreenRect=visible&&!waiting&&passThrough?screenRect:default;
         otherHand.gameObject.SetActive(visible&&!waiting&&(Gesture==TutorialGesture.PinchIn||Gesture==TutorialGesture.PinchOut));
@@ -123,15 +154,19 @@ public sealed class TutorialSpotlight : MonoBehaviour
         veil.color=new Color(0,0,0,waiting?.18f:.58f);veil.SetVerticesDirty();
         var circleCenter=RectTransformUtility.WorldToScreenPoint(null,vr.TransformPoint(center));
         CircleScreenRect=visible?new Rect(circleCenter-Vector2.one*radius*vr.lossyScale.x,Vector2.one*radius*2*vr.lossyScale.x):default;
-        float headingWidth=Mathf.Min(1100,frame.rect.width-80),headingX=(frame.rect.width-headingWidth)*.5f;
-        if(visible&&target.yMax>frame.rect.height-180)
-        {
-            headingWidth=Mathf.Min(660,frame.rect.width*.45f);
-            headingX=target.center.x<frame.rect.width*.5f?frame.rect.width-headingWidth-30:30;
-        }
-        LandscapeUI.Place(title.rectTransform,headingX,24,headingWidth,48);
-        LandscapeUI.Place(copy.rectTransform,headingX,78,headingWidth,38);
-        LandscapeUI.Place(progress.rectTransform,headingX,120,headingWidth,24);
+    }
+    // Frame units (1600x900 reference). Docked right, under the top bar and the centred police
+    // banner (ends near 230) and above the minimap (starts near 600). The fallback slot is low
+    // centre, above the command bar (starts near 770) and between the squad card and minimap.
+    const float CompactHeight=64;
+    float SideX()=>frame.rect.width-CardWidth-24;
+    float SideTop()=>Mathf.Max(240,frame.rect.height*.27f);
+    float LowCentreTop()=>frame.rect.height-CardHeight-150;
+    bool Overlaps(float left,float top,float height)
+    {
+        // target is in bottom-up frame units; the card slot is top-down.
+        float slotTop=frame.rect.height-top,slotBottom=slotTop-height,right=left+CardWidth;
+        return target.xMax>left-16&&target.xMin<right+16&&target.yMax>slotBottom-16&&target.yMin<slotTop+16;
     }
     Vector2 ToFrame(Vector2 point){RectTransformUtility.ScreenPointToLocalPointInRectangle(frame,point,null,out var local);return local-frame.rect.min;}
     public void ClickTarget(){if(!Waiting)Accepted?.Invoke();}

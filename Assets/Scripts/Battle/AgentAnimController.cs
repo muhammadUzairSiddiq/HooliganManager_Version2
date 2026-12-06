@@ -1,271 +1,305 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Code-driven animation helper for battle agents (PlayerAgent and EnemyAgent).
-///
-/// DESIGN:
-///   All state transitions are issued from code via CrossFadeInFixedTime / Play.
-///   The Animator Controller is used purely as a clip library (no parameters,
-///   no transitions needed in the asset itself).
-///
-/// HOW TO USE:
-///   1. Construct once in Initialise():
-///        _anim = new AgentAnimController(animator);
-///
-///   2. Call Tick() every Update frame with the agent's movement speed:
-///        _anim.Tick(navMeshAgent.velocity.magnitude);
-///      → Automatically crossfades Idle ↔ Run based on threshold.
-///
-///   3. Fire one-shot events as game logic dictates:
-///        _anim.PlayAttack();  // random punch variant
-///        _anim.PlayHit();     // hit-react pause
-///        _anim.PlayDie();     // random death fall (terminal)
-///
-///   4. Optional – force an immediate state (e.g. victory screen):
-///        _anim.PlayImmediate(AgentAnimParams.States.HappyIdle);
-///
-/// LOCK SYSTEM:
-///   One-shot animations (attack, hit, die) set a time-based lock that
-///   prevents Tick() from overriding them before the clip finishes.
-///   Attack and hit locks expire automatically. Die is permanent (terminal).
-/// </summary>
-public class AgentAnimController
+/// <summary>Drives code-owned locomotion and contextual animation without delegating damage to animation events.</summary>
+public sealed class AgentAnimController
 {
-    // ── Animator reference ────────────────────────────────────────────────
-    private readonly Animator _anim;
-
-    // ── Run style — randomised once at construction ───────────────────────
-    private readonly int _runVariant; // index into s_RunStates
-
-    // ── One-shot lock — Tick() does nothing while locked ─────────────────
-    private float _lockUntil;
-    float attackUntil;
-    private bool  IsLocked => Time.time < _lockUntil;
-
-    // ── Current state tracking — avoids redundant CrossFade calls ─────────
-    private string _currentState = string.Empty;
-    SupporterGestureAnimation taskAnimation;
-    readonly AgentController crewOwner;
-    readonly EnemyController enemyOwner;
-    float nextTaskProbe;
-
-    // ── Crossfade durations (seconds) ─────────────────────────────────────
-    private const float FadeToIdle   = 0.20f;
-    private const float FadeToRun    = 0.12f;
-    private const float FadeToAttack = 0.05f;
-    private const float FadeToDie    = 0.10f;
-
-    // ── One-shot lock durations (seconds) ─────────────────────────────────
-    /// <summary>
-    /// How long Tick() is suppressed after an attack starts.
-    /// Should be slightly shorter than the shortest punch clip so the
-    /// transition back to idle feels responsive.
-    /// </summary>
-    public float AttackLockDuration = 0.42f;
-
-    /// <summary>
-    /// How long Tick() is suppressed after a hit reaction.
-    /// Gives a brief visible hitch without disrupting the flow.
-    /// </summary>
-    public float HitLockDuration = 0.25f;
-
-    // ── Speed thresholds for idle ↔ walk ↔ run decision ────────────────
-    // Speed is expected as a 0–1 normalised value (actual / chaseSpeed).
-    // Below IdleThreshold  → BattleIdle (standing still)
-    // Below WalkThreshold  → Run clip at 0.45x speed (looks like casual walk)
-    // Above WalkThreshold  → Run clip at 1.0x speed (full sprint)
-    private const float IdleThreshold = 0.05f;
-    private const float WalkThreshold = 0.55f;
-    private const float WalkAnimSpeed = 0.45f;   // slowed run = casual patrol walk
-
-    // ── State name tables (indices match AgentAnimParams.States docs) ──────
-    private static readonly string[] s_AttackStates =
+    static readonly string[] Strikes =
     {
-        AgentAnimParams.States.RightPunching,   // 0
-        AgentAnimParams.States.LeftPunching,    // 1
-        AgentAnimParams.States.RightCross,      // 2
-        AgentAnimParams.States.RightHook,       // 3
+        "Punching", "Cross Punch", "Punch Combo", "Quad Punch", "Kicking", "Mma Kick", "Mma Kick 2",
+        AgentAnimParams.States.RightPunching, AgentAnimParams.States.LeftPunching,
+        AgentAnimParams.States.RightCross, AgentAnimParams.States.RightHook
     };
-
-    private static readonly string[] s_DieStates =
+    static readonly string[] Reactions = { "Hit To Body", "Rib Hit", "Head Hit" };
+    static readonly string[] Falls =
     {
-        AgentAnimParams.States.DeathFallBack,    // 0
-        AgentAnimParams.States.DeathFallForward, // 1
+        "Dying", "Dying Backwards", "Falling Back Death", "Shoulder Hit And Fall",
+        AgentAnimParams.States.DeathFallBack, AgentAnimParams.States.DeathFallForward
     };
-
-    private static readonly string[] s_RunStates =
+    static readonly string[] Cheers =
     {
-        AgentAnimParams.States.Running,    // 0 — arms-out brawler sprint
-        AgentAnimParams.States.UnarmedRun, // 1 — upright sprint
+        "Cheering", "Clapping", "Taunt", "Taunt Gesture", "Rallying", "Standing Clap",
+        "Victory", "Excited", "Happy Hand Gesture", "Cheering (1)", "Standing Fist Pump"
     };
+    static readonly string[] Downtime = { "Disappointed", "Disappoint", "Task Talk", AgentAnimParams.States.Idle };
 
-    // ─────────────────────────────────────────────────────────────────────
+    readonly Animator animator;
+    readonly AgentController crew;
+    readonly EnemyController enemy;
+    readonly CharacterVisualProfile legacyProfile;
+    readonly CharacterMotionSet motions;
+    readonly CityCharacterVisibility visibility;
+    readonly List<string> attacks = new(8);
+    readonly List<string> hits = new(3);
+    readonly List<string> deaths = new(4);
+    readonly List<string> cheers = new(10);
+    readonly List<string> downtime = new(4);
+    readonly string runState, walkState;
+    SupporterGestureAnimation gesture;
+    string state, lastAttack, lastReaction, idleGesture;
+    float visualLockedUntil, attackLockedUntil, contactAt, reactUntil;
+    float nextGesture, nextTaskProbe, speedBlend, deathSeconds;
+    bool terminal, delayedReaction, heavyReaction;
+    int locomotion;
+    readonly bool police;
+    // Stride matching: authored ground speed of the walk/run clips (model-local units/s, baked by
+    // StrideSpeedBaker) against the body's measured world speed keeps planted feet from skating.
+    readonly float walkGround, runGround;
+    Vector3 lastPosition;
+    float lastSampleTime;
+    bool hasLastPosition;
+    float worldSpeed;
+    /// <summary>Test switch: false restores the old normalised-speed playback (used for before/after measurement).</summary>
+    public static bool StrideMatching = true;
+    /// <summary>Multiplier on the baked stride reference (calibration; 1 = as measured).</summary>
+    public static float StrideScale = 1f;
+    /// <summary>Smoothed horizontal world speed of this body (m/s), measured from its motion.</summary>
+    public float WorldSpeed => worldSpeed;
+    /// <summary>Current walk/run playback rate relative to the clip's authored stride (1 = feet planted).</summary>
+    public float LocomotionRate => locomotion == 0 || !animator ? 0f : animator.speed;
 
-    /// <summary>
-    /// Create a controller for the given Animator.
-    /// Run style is randomised here so each spawned agent uses a different
-    /// run clip for the entire battle, avoiding a crowd that looks identical.
-    /// </summary>
-    public AgentAnimController(Animator animator)
+    public AgentAnimController(Animator target)
     {
-        _anim       = animator;
-        crewOwner=animator?animator.GetComponentInParent<AgentController>():null;
-        enemyOwner=animator?animator.GetComponentInParent<EnemyController>():null;
-        taskAnimation=animator?animator.GetComponentInParent<SupporterGestureAnimation>():null;
-        _runVariant = Random.Range(0, s_RunStates.Length);
-        if (_anim) { _anim.applyRootMotion = false; _anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms; _anim.speed = 1; }
-
-        // Snap to idle immediately — no blend on first frame.
+        animator = target;
+        if (!animator || !animator.runtimeAnimatorController) return;
+        crew = animator.GetComponentInParent<AgentController>();
+        enemy = animator.GetComponentInParent<EnemyController>();
+        gesture = animator.GetComponentInParent<SupporterGestureAnimation>();
+        legacyProfile = animator.GetComponent<CharacterVisualProfile>();
+        motions = animator.GetComponent<CharacterMotionSet>();
+        police = (enemy && enemy.firmName == "POLICE") || (crew && GameManager.IsPolicePlayer);
+        runState = police && Has("Police Run") && Random.value < .65f ? "Police Run" :
+            Has(AgentAnimParams.States.Running) ? AgentAnimParams.States.Running : AgentAnimParams.States.UnarmedRun;
+        walkState = Has(AgentAnimParams.States.Walking) ? AgentAnimParams.States.Walking : "Walking 2";
+        if (motions && motions.TryGet(walkState, out var walkMotion)) walkGround = walkMotion.groundSpeed;
+        if (motions && motions.TryGet(runState, out var runMotion)) runGround = runMotion.groundSpeed;
+        int start = motions ? 0 : 7, end = motions ? 7 : Strikes.Length;
+        for (int i = start; i < end; i++) if (Has(Strikes[i])) attacks.Add(Strikes[i]);
+        Collect(Reactions, hits);
+        Collect(Falls, deaths, motions ? 0 : 4, motions ? 4 : Falls.Length);
+        Collect(Cheers, cheers);
+        Collect(Downtime, downtime);
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.CullCompletely;
+        animator.speed = 1f;
+        visibility = CityCharacterVisibility.Attach(animator);
         PlayImmediate(AgentAnimParams.States.Idle);
     }
 
-    // ═════════════════════════════════════════════════════════════════════
-    // PUBLIC API
-    // ═════════════════════════════════════════════════════════════════════
+    public bool CanStartAttack => Time.time >= attackLockedUntil && Time.time >= visualLockedUntil && !terminal;
+    public float DeathSeconds => deathSeconds > 0 ? deathSeconds : legacyProfile ? legacyProfile.deathSeconds : 2f;
+    bool Ready => animator && animator.isActiveAndEnabled && animator.runtimeAnimatorController;
 
-    // ── Per-frame driver ──────────────────────────────────────────────────
+    bool Has(string name) => !string.IsNullOrEmpty(name) && animator.HasState(0, Animator.StringToHash(name));
 
-    /// <summary>
-    /// Call every Update frame with the agent's current movement speed
-    /// (e.g. <c>NavMeshAgent.velocity.magnitude</c>).
-    /// Crossfades between BattleIdle and the agent's assigned run clip.
-    /// Does nothing while a one-shot animation is locked.
-    /// </summary>
+    void Collect(string[] names, List<string> results, int start = 0, int end = int.MaxValue)
+    {
+        for (int i = start; i < Mathf.Min(end, names.Length); i++)
+            if (Has(names[i])) results.Add(names[i]);
+    }
+
+    static string Choose(List<string> options, string previous)
+    {
+        if (options.Count == 0) return null;
+        int index = Random.Range(0, options.Count);
+        if (options.Count > 1 && options[index] == previous)
+            index = (index + Random.Range(1, options.Count)) % options.Count;
+        return options[index];
+    }
+
     public void Tick(float speed, bool isFighting = false)
     {
-        if (IsLocked) return;
-        speed = Mathf.Clamp(speed,0f,1.6f);
-
-        bool runOrder=crewOwner&&CrewMovementPreference.RunOnTap;
-        if (speed > WalkThreshold && (isFighting||runOrder))
+        if (terminal || !Ready) return;
+        MeasureWorldSpeed();
+        if (delayedReaction && Time.time >= contactAt)
         {
-            // Full combat sprint
-            if (_anim != null) _anim.speed = Mathf.Clamp(speed,.8f,1.35f);
-            SmoothCrossFade(s_RunStates[_runVariant], GameplayTuning.Current.animationBlend);
+            delayedReaction = false;
+            React(heavyReaction);
+            heavyReaction = false;
         }
-        else if (speed > IdleThreshold)
+
+        // Cancelling a strike to move should feel immediate. Hit reactions on a
+        // moving agent use a short blend and do not stop its navigation.
+        // A hit reaction plays out even if navigation is still moving the body; walk/run must not pop over it.
+        if (Time.time < visualLockedUntil && (speed < .28f || Time.time < reactUntil)) return;
+        speedBlend = Mathf.Lerp(speedBlend, Mathf.Clamp(speed, 0, 1.6f), 1 - Mathf.Exp(-18 * Time.deltaTime));
+        bool moving = speedBlend > (locomotion == 0 ? .085f : .045f);
+        bool run = speedBlend > (locomotion == 2 ? .54f : .67f);
+        float scale = Mathf.Max(.01f, animator.transform.lossyScale.x);
+        float walkRef = walkGround * scale * StrideScale, runRef = (runGround > 0 ? runGround : walkGround * 2.4f) * scale * StrideScale;
+        bool strideMatched = StrideMatching && walkGround > 0;
+        if (moving && strideMatched)
         {
-            // Casual patrol — use the dedicated walk clip
-            if (_anim != null) _anim.speed = Mathf.Clamp(speed/.52f,.75f,1.25f);
-            SmoothCrossFade(AgentAnimParams.States.Walking, GameplayTuning.Current.animationBlend);
+            // Pick the gait the body's real speed is closest to, so a slow body never plays a slowed run.
+            float split = Mathf.Sqrt(walkRef * runRef);
+            run = worldSpeed > split * (locomotion == 2 ? .9f : 1.1f);
+        }
+        if (moving && run)
+        {
+            locomotion = 2;
+            float rate = strideMatched ? Mathf.Clamp(worldSpeed / runRef, .45f, 1.6f) : Mathf.Clamp(speedBlend, .78f, 1.37f);
+            animator.speed = Mathf.Lerp(animator.speed, rate, strideMatched ? .5f : .28f);
+            CrossFade(runState, .14f);
+        }
+        else if (moving)
+        {
+            locomotion = 1;
+            float rate = strideMatched ? Mathf.Clamp(worldSpeed / walkRef, .28f, 2f) : Mathf.Clamp(speedBlend / .45f, .72f, 1.25f);
+            animator.speed = Mathf.Lerp(animator.speed, rate, strideMatched ? .5f : .28f);
+            CrossFade(walkState, .16f);
         }
         else
         {
-            if (_anim != null) _anim.speed = 1f;
-            string idleState = isFighting ? AgentAnimParams.States.BattleIdle : AgentAnimParams.States.Idle;
-            var officer=enemyOwner;
-            if(!isFighting&&officer&&officer.firmName=="POLICE"&&_anim.HasState(0,Animator.StringToHash("Police Watch")))idleState="Police Watch";
-            if(_anim&&!isFighting)
-            {
-                if(!taskAnimation&&Time.time>=nextTaskProbe){nextTaskProbe=Time.time+1f;taskAnimation=_anim.GetComponentInParent<SupporterGestureAnimation>();}
-                string requested=taskAnimation?taskAnimation.RequestedState:null;
-                if(!string.IsNullOrEmpty(requested)&&_anim.HasState(0,Animator.StringToHash(requested)))idleState=requested;
-            }
-            SmoothCrossFade(idleState, FadeToIdle);
+            locomotion = 0;
+            animator.speed = 1;
+            CrossFade(IdleState(isFighting), .18f);
         }
     }
 
-    // ── One-shot events ───────────────────────────────────────────────────
-
-    /// <summary>
-    /// Crossfades to a random punch animation and locks Tick() for
-    /// <see cref="AttackLockDuration"/> seconds so the clip plays fully
-    /// before idle/run resumes.
-    /// </summary>
-    public void PlayAttack()
+    void MeasureWorldSpeed()
     {
-        if(Time.time<attackUntil)return;
-        int variant=Random.Range(0,s_AttackStates.Length);
-        var profile=_anim?_anim.GetComponent<CharacterVisualProfile>():null;
-        float duration=profile&&profile.attackSeconds!=null&&profile.attackSeconds.Length>variant?profile.attackSeconds[variant]:AttackLockDuration;
-        if (_anim) _anim.speed = 1;
-        attackUntil=Time.time+duration;Lock(duration);
-        ForceCrossFade(s_AttackStates[variant], FadeToAttack);
+        // Tick is skipped on some frames (held, reacting); measure over the real elapsed time.
+        float dt = Time.time - lastSampleTime;
+        if (dt <= 0f) return;
+        lastSampleTime = Time.time;
+        var position = animator.transform.position;
+        if (hasLastPosition && dt < .5f)
+        {
+            var delta = position - lastPosition; delta.y = 0;
+            // Teleports (warps, pooled respawns) must not read as a sprint.
+            float instant = Mathf.Min(delta.magnitude / dt, 12f);
+            if (delta.sqrMagnitude > 25f) instant = worldSpeed;
+            worldSpeed = Mathf.Lerp(worldSpeed, instant, 1 - Mathf.Exp(-14f * dt));
+        }
+        lastPosition = position;
+        hasLastPosition = true;
     }
 
-    /// <summary>
-    /// Briefly suppresses Tick() to give a visible hit hitch.
-    /// Replace the body with a dedicated hit-react CrossFade if you add
-    /// a hit-reaction clip to the controller in the future.
-    /// </summary>
-    public void PlayHit()
+    string IdleState(bool fighting)
     {
-        attackUntil=0;
-        string state=Random.value>.5f?"Head Hit":"Hit To Body";
-        Lock(.32f);
-        ForceCrossFade(_anim&&_anim.HasState(0,Animator.StringToHash(state))?state:AgentAnimParams.States.ReadyIdle, 0.04f);
+        if (fighting && Has(AgentAnimParams.States.BattleIdle)) return AgentAnimParams.States.BattleIdle;
+        if (police && Has("Police Watch")) return "Police Watch";
+        if (!gesture && Time.time >= nextTaskProbe)
+        {
+            nextTaskProbe = Time.time + 1;
+            gesture = animator.GetComponentInParent<SupporterGestureAnimation>();
+        }
+        string requested = gesture ? gesture.RequestedState : null;
+        bool cheering = requested == "Task Chant";
+        bool supporter = enemy && enemy.IsAmbientMatchdayUnit && !enemy.isHostile;
+        if ((cheering || supporter) && !police)
+        {
+            if (Time.time >= nextGesture)
+            {
+                nextGesture = Time.time + Random.Range(2.2f, 5.0f);
+                var options = cheering && Random.value > .26f ? cheers : downtime;
+                idleGesture = Choose(options, idleGesture);
+            }
+            if (!string.IsNullOrEmpty(idleGesture)) return idleGesture;
+        }
+        if (Has(requested)) return requested;
+        return AgentAnimParams.States.Idle;
     }
 
-    public void PlayKnockdown()
+    /// <summary>Returns the contact delay in game seconds, even if this actor is offscreen.</summary>
+    public float PlayAttack()
     {
-        Lock(0.85f);
-        ForceCrossFade(s_DieStates[Random.Range(0, s_DieStates.Length)], 0.06f);
+        float delay = GameplayTuning.Current.impactDelay;
+        if (!CanStartAttack) return delay;
+        string strike = Choose(attacks, lastAttack);
+        if (strike == null) return delay;
+        lastAttack = strike;
+        float length = .70f, rate = 1f, contactFraction = 0f;
+        if (motions && motions.TryGet(strike, out var motion))
+        {
+            length = motion.seconds;
+            contactFraction = motion.contact;
+            rate = Mathf.Clamp(length / .89f, 1f, 1.65f);
+        }
+        else if (legacyProfile && legacyProfile.attackSeconds != null)
+        {
+            int index = System.Array.IndexOf(Strikes, strike) - 7;
+            if (index >= 0 && index < legacyProfile.attackSeconds.Length) length = legacyProfile.attackSeconds[index];
+        }
+        float played = length / rate;
+        if (contactFraction > 0)
+            delay = Mathf.Clamp(played * contactFraction, .08f, Mathf.Max(.09f, played - .06f));
+        contactAt = Time.time + delay;
+        visualLockedUntil = Time.time + Mathf.Max(delay + .07f, played - .10f);
+        attackLockedUntil = visualLockedUntil + Random.Range(.025f, .12f);
+        if (Ready)
+        {
+            animator.speed = rate;
+            CrossFade(strike, .065f, restart: true);
+        }
+        return delay;
     }
 
-    /// <summary>
-    /// Crossfades to a random death animation and permanently locks all
-    /// future Tick() calls (death is terminal — the agent will never move again).
-    /// </summary>
+    /// <summary>Plays the hit reaction on the attacker's contact frame. Returns true when it interrupted this actor's own swing (the caller cancels that swing's damage).</summary>
+    public bool PlayHit() => React(false);
+    public bool PlayKnockdown() => React(true);
+
+    bool React(bool strong)
+    {
+        if (terminal) return false;
+        float untilContact = contactAt - Time.time;
+        // Only a punch about to land (<0.12 s) trades blows; otherwise the hit interrupts the swing.
+        if (untilContact > 0 && untilContact <= .12f)
+        {
+            delayedReaction = true;
+            heavyReaction |= strong;
+            return false;
+        }
+        bool interrupted = untilContact > .12f;
+        delayedReaction = false;
+        contactAt = 0;
+        string reaction = strong && motions && Has("Shoulder Hit And Fall") ? "Shoulder Hit And Fall" : Choose(hits, lastReaction);
+        if (reaction == null) reaction = AgentAnimParams.States.ReadyIdle;
+        lastReaction = reaction;
+        visualLockedUntil = reactUntil = Time.time + (strong ? .53f : .29f);
+        // A staggered fighter cannot swing straight back through its own reaction.
+        attackLockedUntil = Mathf.Max(attackLockedUntil, visualLockedUntil + .08f);
+        if (Ready)
+        {
+            animator.speed = strong ? 1.32f : 1f;
+            CrossFade(reaction, .06f, restart: true);
+        }
+        return interrupted;
+    }
+
+    public void CancelAction()
+    {
+        visualLockedUntil = attackLockedUntil = contactAt = reactUntil = 0;
+        delayedReaction = heavyReaction = false;
+    }
+
     public void PlayDie()
     {
-        if(_anim){_anim.enabled=true;_anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;_anim.speed=1;}
-        _lockUntil = float.MaxValue; // terminal lock — never released
-        ForceCrossFade(s_DieStates[Random.Range(0, s_DieStates.Length)], FadeToDie);
-    }
-    public float DeathSeconds { get {var profile=_anim?_anim.GetComponent<CharacterVisualProfile>():null;return profile?profile.deathSeconds:2f;} }
-
-    // ── Direct play (bypasses lock and current-state guard) ───────────────
-
-    /// <summary>
-    /// Immediately jumps to <paramref name="stateName"/> with no crossfade blend.
-    /// Use on spawn or for cut-scene states (e.g. <c>AgentAnimParams.States.HappyIdle</c>).
-    /// Does NOT set a lock — Tick() will resume on the next frame.
-    /// </summary>
-    public void PlayImmediate(string stateName)
-    {
-        if (_anim == null) return;
-        _currentState = stateName;
-        _anim.Play(stateName, 0, 0f);
+        terminal = true;
+        var fall = Choose(deaths, null) ?? AgentAnimParams.States.DeathFallBack;
+        if (motions && motions.TryGet(fall, out var motion))
+            deathSeconds = Mathf.Clamp(motion.seconds, .6f, 4f);
+        if (visibility) visibility.PreserveVisibleFall();
+        if (Ready)
+        {
+            animator.speed = 1;
+            CrossFade(fall, .09f, restart: true);
+        }
     }
 
-    /// <summary>
-    /// Crossfade to any state by name, with a custom blend duration.
-    /// Bypasses the one-shot lock and the current-state guard.
-    /// </summary>
-    public void CrossFadeTo(string stateName, float fadeDuration = 0.15f)
+    public void PlayImmediate(string name)
     {
-        if (_anim == null) return;
-        _currentState = stateName;
-        _anim.CrossFadeInFixedTime(stateName, fadeDuration, 0);
+        if (!Ready || !Has(name)) return;
+        state = name;
+        animator.Play(Animator.StringToHash(name), 0, 0);
     }
 
-    // ═════════════════════════════════════════════════════════════════════
-    // INTERNALS
-    // ═════════════════════════════════════════════════════════════════════
+    public void CrossFadeTo(string name, float fadeDuration = .15f) => CrossFade(name, fadeDuration, restart: true);
 
-    /// <summary>Lock Tick() for <paramref name="duration"/> seconds.</summary>
-    private void Lock(float duration)
-        => _lockUntil = Mathf.Max(_lockUntil, Time.time + duration);
-
-    /// <summary>
-    /// Crossfade only when the target state differs from the current one.
-    /// Used by Tick() to avoid spamming CrossFadeInFixedTime every frame.
-    /// </summary>
-    private void SmoothCrossFade(string stateName, float duration)
+    void CrossFade(string name, float duration, bool restart = false)
     {
-        if (_anim == null || _currentState == stateName) return;
-        _currentState = stateName;
-        _anim.CrossFadeInFixedTime(stateName, duration, 0);
-    }
-
-    /// <summary>
-    /// Crossfade unconditionally — used by one-shot events so they always
-    /// interrupt whatever is currently playing.
-    /// </summary>
-    private void ForceCrossFade(string stateName, float duration)
-    {
-        if (_anim == null) return;
-        _currentState = stateName;
-        _anim.CrossFadeInFixedTime(stateName, duration, 0);
+        if (!Ready || (!restart && state == name) || !Has(name)) return;
+        state = name;
+        animator.CrossFadeInFixedTime(Animator.StringToHash(name), duration, 0, 0);
     }
 }

@@ -402,6 +402,8 @@ public class AgentSelectionManager : MonoBehaviour
         var crew = _selected.Where(a => a && a.IsAlive && !a.IsActivityLocked && a.gameObject.activeInHierarchy).ToList();
         if (crew.Count == 0) { NotifyCommand("NO AVAILABLE SELECTED CREW"); return; }
         if (!target || !target.IsAlive || target.IsHomeMatchdaySupporter) { NotifyCommand("CHOOSE A LIVING RIVAL OR HOSTILE OFFICER"); return; }
+        crew.RemoveAll(member => PoliceIntervention.BlocksCombat(member, target));
+        if (crew.Count == 0) { NotifyCommand("POLICE INTERVENTION - RESPOND TO THE OFFICERS FIRST"); return; }
         if (target.firmName == "POLICE" && !target.isHostile) { NotifyCommand("POLICE ARE NOT HOSTILE - USE THEIR INTERACTION BUBBLE"); return; }
         if (target.firmName != "POLICE" && BattleManager.instance) BattleManager.instance.AttackGang(target.firmName, crew);
         else foreach (var agent in crew) agent.CommandAttackTarget(target);

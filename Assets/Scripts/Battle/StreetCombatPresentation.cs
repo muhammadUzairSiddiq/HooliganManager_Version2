@@ -48,9 +48,12 @@ public sealed class StreetCombatPresentation : MonoBehaviour
         var self = Ensure();
         while (self.bodies.Count >= 16) { var oldest=self.bodies.Dequeue(); if(oldest)Destroy(oldest); }
         var body=new GameObject("Fallen supporter");body.transform.SetParent(self.transform);
+        var detail = source.GetComponentInChildren<LODGroup>(true);
+        var levels = detail ? detail.GetLODs() : System.Array.Empty<LOD>();
+        var bodySkins = levels.Length > 0 ? new HashSet<Renderer>(levels[0].renderers) : null;
         foreach(var skin in source.GetComponentsInChildren<SkinnedMeshRenderer>())
         {
-            if (!skin.enabled || !skin.sharedMesh || skin.name.Contains("LOD1")) continue;
+            if (!skin.sharedMesh || bodySkins != null && !bodySkins.Contains(skin) || bodySkins == null && (!skin.enabled || skin.name.Contains("LOD1"))) continue;
             var go=new GameObject("Resting pose",typeof(MeshFilter),typeof(MeshRenderer));go.transform.SetParent(body.transform);
             go.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
             // Freeze world-space vertices once; FBX/root scale is not applied twice.

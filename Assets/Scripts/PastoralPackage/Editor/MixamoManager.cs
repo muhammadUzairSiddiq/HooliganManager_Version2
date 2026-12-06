@@ -271,6 +271,9 @@ public class MixamoBonePurgePostprocessor : AssetPostprocessor
     // ── 1. Rename bone Transform names in the imported hierarchy ──────────────
     void OnPostprocessModel(GameObject go)
     {
+        // Mecanim retargeting uses the supplied Avatar. Renaming these bones
+        // after Unity builds that Avatar leaves its humanoid mapping stale.
+        if (assetPath.StartsWith("Assets/NEW ANIMATIONS & Characters/", System.StringComparison.OrdinalIgnoreCase)) return;
         int renamed = FixBoneTransforms(go.transform);
         if (renamed > 0)
             Debug.Log($"[MixamoBonePurge] Renamed {renamed} bone(s) in {assetPath}");
@@ -293,6 +296,7 @@ public class MixamoBonePurgePostprocessor : AssetPostprocessor
     // ── 2. Rename bone path strings inside animation curves ───────────────────
     void OnPostprocessAnimation(GameObject go, AnimationClip clip)
     {
+        if (assetPath.StartsWith("Assets/NEW ANIMATIONS & Characters/", System.StringComparison.OrdinalIgnoreCase)) return;
         var bindings = AnimationUtility.GetCurveBindings(clip);
 
         for (int i = 0; i < bindings.Length; i++)

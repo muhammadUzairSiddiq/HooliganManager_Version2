@@ -51,7 +51,17 @@ public static class RecoveryRulesHarness
             RecoveryProgression.RecordOrder(d,"GUARD");RecoveryProgression.RecordOrder(d,"PATROL");
             Check(RecoveryProgression.DutiesComplete(d),"Guard and patrol learning persists independently of selection");
             var steps=CampaignMissions.Steps(d,1);
-            Check(steps.Length==11&&!steps.Any(s=>s.id=="extort"||s.id=="taxi"||s.id=="sabotage"),"Home has eleven connected goals including base construction; extortion, taxi and sabotage are optional");
+            Check(steps.Select(s=>s.id).SequenceEqual(new[]{"orientation","homebuild","crew","training","matchday","defence"}),
+                "Home goals focus on HQ construction, crew, training, Matchday and defence");
+            var homeGoals=Fresh();homeGoals.RecoveryGuidedStart=false;
+            HomeTerritorySystem.Ensure(homeGoals);homeGoals.HomeBuildings.Find(b=>b.site==0).level=1;
+            homeGoals.HomeTrainingLevel=1;
+            CampaignMissions.RecordAction(homeGoals,"matchday","day-1");
+            Check(!CampaignMissions.TryComplete(homeGoals,out _),"Home stays locked until HQ defence is complete");
+            homeGoals.HomeDefenceCompleted=true;
+            Check(CampaignMissions.TryComplete(homeGoals,out var homeDone)&&homeDone.number==1&&CampaignMissions.HomeCleared(homeGoals)&&
+                CampaignMissions.TerritoryCount(homeGoals,1)==0&&homeGoals.BusinessIncomeEarned==0,
+                "HQ defence unlocks Away without completing an operation, capturing territory or earning business income");
             CityBusinessLedger.Ensure(d);int records=d.CityBusinesses.Count;CityBusinessLedger.Ensure(d);
             Check(records==6&&d.CityBusinesses.Count==6,"Business initialization is idempotent and supplies six distinct archetypes");
             Check(CityBusinessLedger.Control(d,"burger")&&!CityBusinessLedger.Control(d,"burger"),"Control changes ownership once");
@@ -78,7 +88,10 @@ public static class RecoveryRulesHarness
             Check(CityBusinessLedger.Tick(pressured,90,false)==0,"Contested business does not generate new income");
             int unchanged=d.Money;
             Check(!CityBusinessLedger.Control(d,"missing")&&!CityBusinessLedger.Loot(d,"missing")&&d.Money==unchanged,"Unknown business IDs cannot create rewards");
-            Check(!MatchdayStrategySystem.CanStart(Fresh(),out _),"Matchday cannot auto-start before teaching and preparation");
+            var shortCrew=Fresh();
+            shortCrew.RecruitedAgents.RemoveRange(1,2);
+            Check(!MatchdayStrategySystem.CanStart(shortCrew,out _),"Manual Matchday requires at least two available members");
+            Check(MatchdayStrategySystem.CanStart(Fresh(),out _),"Balanced manual Matchday needs no prep purchases");
             d.TransportPrepared=true;d.StadiumAccessPrepared=true;
             Check(MatchdayStrategySystem.CanStart(d,out _),"Prepared viable crew can choose to start matchday");
             var home=Fresh();home.CurrentLevel=2;home.CampaignResourceMission=1;home.CityIntel=4;home.CitySupplies=3;home.TransportPrepared=true;home.StadiumAccessPrepared=true;
@@ -97,11 +110,12 @@ public static class RecoveryRulesHarness
             foreach(int mission in new[]{2,3,4,5})
             {
                 var chapter=CampaignMissions.Steps(away,mission);
-                Check(chapter.Length>=6&&chapter.Length<=7&&chapter.Last().id=="extraction"&&!chapter.Any(s=>new[]{"extort","taxi","sabotage","rep","intel"}.Contains(s.id)),"Chapter "+mission+" has a reachable connected core and an extraction goal");
+                Check(chapter.Select(s=>s.id).SequenceEqual(new[]{"rivals","extraction"}),"Chapter "+mission+" requires rival encounters and extraction only");
             }
             Check(!CampaignMissions.ReadyForExtraction(away),"A district cannot extract before its objectives are ready");
-            foreach(var step in CampaignMissions.Steps(away))if(step.operation.HasValue)CampaignMissions.CompleteOperation(away,step.operation.Value);
-            CampaignMissions.RecordRival(away,"First Firm");CampaignMissions.RecordRival(away,"Second Firm");CampaignMissions.RecordTerritory(away,"River Route");
+            CampaignMissions.RecordRival(away,"First Firm");CampaignMissions.RecordRival(away,"First Firm");
+            Check(!CampaignMissions.ReadyForExtraction(away),"One firm cannot count twice towards the Away objective");
+            CampaignMissions.RecordRival(away,"Second Firm");
             Check(CampaignMissions.ReadyForExtraction(away)&&!CampaignMissions.TryComplete(away,out _),"District readiness does not award success until physical extraction is recorded");
             int rewardCash=away.Money;CampaignMissions.RecordAction(away,"extraction","departed");
             Check(CampaignMissions.TryComplete(away,out var missionDone)&&missionDone.number==2&&away.CurrentLevel==3&&away.Money==rewardCash+5200,"Riverside extraction advances once and pays the chapter reward");

@@ -128,5 +128,6 @@ public static class SquadCare
         foreach (var a in d.RecruitedAgents) if (a != null) a.Strength += t.packageStrength;
         GameManager.Save(); GameAudio.Play("recovery"); return true;
     }
-    static void Result(bool ok) => GamePopup.Instance.Show(ok ? "SQUAD UPDATED" : "PACKAGE UNAVAILABLE", ok ? "Your squad is ready. Changes saved." : "Check your cash, squad condition and upgrade limit.");
+    // A short timed note instead of a second screen to dismiss.
+    static void Result(bool ok) => GamePopup.Instance.ShowTimed(ok ? "SQUAD UPDATED" : "PACKAGE UNAVAILABLE", ok ? "Your squad is ready." : "Check your cash, squad condition and upgrade limit.", ok ? 1.2f : 2f);
 }

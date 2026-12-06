@@ -75,7 +75,46 @@ public sealed class StadiumMatchdayControl : MonoBehaviour
     public void TagChoice(Button button,int index)
     {if(index<choiceIds.Length)TutorialAnchor.Tag(button,choiceIds[index]);}
     void Choices(string title,string[] ids,params (string label,Color color,Action action)[] options)
-    {choiceIds=ids;WorldChoiceBar.Present(transform,title,options);}
+    {
+        choiceIds=ids;ScorecardOpen=false;
+        var bar=GetComponent<WorldChoiceBar>();if(!bar)bar=gameObject.AddComponent<WorldChoiceBar>();
+        bar.PriorityInteraction=false;bar.WideTitle=nextWide;nextWide=0;
+        WorldChoiceBar.Present(transform,title,options);
+    }
+    /// <summary>Aftermath panel of an automatic Matchday: raids, cordons held/broken, credit, then continue.</summary>
+    public void ShowScorecard()
+    {
+        var street=owner?owner.StreetOperations:null;
+        ScorecardSkip=!owner?"no owner":!owner.IsAftermath?"not aftermath":!street?"no street":!street.IsCurrent?"street not current":
+            !CityGameplay.HomeMode?"not home":PoliceCityMode.Active?"police mode":null;
+        if(ScorecardSkip!=null)return;
+        LastScorecard=street.Scorecard;ScorecardShows++;
+        var data=GameManager.Data;
+        bool away=data.MatchdayIncidentResolved&&CampaignMissions.HomeCleared(data)&&data.CurrentLevel>1&&!CampaignMissions.Completed(data,CampaignMissions.MissionCount);
+        // Automatic Matchdays roll the calendar on by themselves, so CONTINUE only closes the card.
+        nextWide=560f;
+        if(away)
+            Choices(street.Scorecard,new[]{"world.matchday.away","world.matchday.scorecard"},
+                ("PLAN AWAY",LandscapeUI.Green,()=>owner.CloseMatchday(true)),
+                ("CONTINUE",LandscapeUI.PanelColor,CloseScorecard));
+        else
+            Choices(street.Scorecard,new[]{"world.matchday.scorecard"},
+                ("CONTINUE",LandscapeUI.Green,CloseScorecard));
+        // Full time is a priority card: it stays on screen even while the camera is away from the stadium.
+        var bar=GetComponent<WorldChoiceBar>();if(bar)bar.PriorityInteraction=true;
+        ScorecardOpen=true;
+    }
+    float nextWide;
+    public bool ScorecardOpen{get;private set;}
+    public string LastScorecard{get;private set;}
+    public string ScorecardSkip{get;private set;}
+    public int ScorecardShows{get;private set;}
+    public void CloseScorecard()
+    {
+        var bar=GetComponent<WorldChoiceBar>();
+        if(ScorecardOpen&&bar)bar.CloseIfOpen();
+        ScorecardOpen=false;
+    }
     public void Activate()
     {
         if(!owner||!CityGameplay.HomeMode||PoliceCityMode.Active)return;
@@ -83,6 +122,7 @@ public sealed class StadiumMatchdayControl : MonoBehaviour
         var street=owner.StreetOperations;
         if(owner.AutomaticMatchdaysEnabled)
         {
+            if(owner.IsAftermath&&street&&street.Automatic){Focus();ShowScorecard();return;}
             if(street&&street.Automatic)street.ViewLiveMatch();
             else Focus();
             return;

@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// The single source of truth for the five-part city campaign. The nine small
-/// operations are mission steps, never a second competing progression system.
+/// The five-part firm campaign. Local city operations are optional preparation.
 /// </summary>
 public static class CampaignMissions
 {
@@ -40,11 +39,11 @@ public static class CampaignMissions
 
     static readonly Mission[] Missions =
     {
-        new Mission(1,"FORTIFY THE HOME END","HOME","Build the firm from the ground up, connect every local service, secure turf and survive the rival push.",4000),
-        new Mission(2,"RIVERSIDE FIRST CONTACT","Riverside","Run a complete away-day plan, establish one foothold and break the local rival network.",5200),
-        new Mission(3,"NORTH END PRESSURE","North End","Operate under heavier policing, stock deeper reserves and clear a tougher district.",6800),
-        new Mission(4,"EAST DOCKS LOCKDOWN","East Docks","Coordinate multiple teams, control the docks and keep the supporter network together.",8500),
-        new Mission(5,"OLD TOWN FINAL","Old Town","Use every system at full pressure, take three strategic areas and defeat the strongest firms.",12000)
+        new Mission(1,"TAKE BACK OUR END","HOME","Rival crews run your district. Build HQ, take their street corners for income, grow the firm, and hold your ground when Matchday raids come.",4000),
+        new Mission(2,"RIVERSIDE FIRST CONTACT","Riverside","Their ground now. Take one of their corners, beat their firms and get every traveller back to the arrival point.",5200),
+        new Mission(3,"NORTH END PRESSURE","North End","Heavy police. Take a corner, pick fights you can win, and regroup before the vans arrive.",6800),
+        new Mission(4,"EAST DOCKS LOCKDOWN","East Docks","Split the crew: hold two of their corners while others face the firms, then keep the route home open.",8500),
+        new Mission(5,"OLD TOWN FINAL","Old Town","The biggest firm in the league. Take two of their corners, beat four firms, bring everyone home.",12000)
     };
 
     static readonly CityOperationType[] Operations =
@@ -148,35 +147,32 @@ public static class CampaignMissions
     {
         Ensure(d);if(d==null)return Array.Empty<Step>();if(mission<=0)mission=ContextMission(d);
         if (mission == 1) return HomeSteps(d);
-        var steps=new List<Step>(8);
-        var core = mission switch
+        int rivalTarget = mission == 2 ? 2 : mission == 5 ? 4 : 3;
+        int cornerTarget = mission >= 4 ? 2 : 1;
+        return new[]
         {
-            2 => new[] {CityOperationType.ScoutDistrict, CityOperationType.GatherSupplies, CityOperationType.PrepareTransport},
-            3 => new[] {CityOperationType.ScoutDistrict, CityOperationType.ObservePolice, CityOperationType.GatherSupplies, CityOperationType.PrepareTransport},
-            4 => new[] {CityOperationType.ScoutDistrict, CityOperationType.GatherSupplies, CityOperationType.CommunityEvent, CityOperationType.PrepareTransport},
-            _ => new[] {CityOperationType.ScoutDistrict, CityOperationType.ObservePolice, CityOperationType.GatherSupplies, CityOperationType.PrepareTransport}
+            new Step("turf", cornerTarget > 1 ? $"TAKE {cornerTarget} OF THEIR CORNERS" : "TAKE ONE OF THEIR CORNERS",
+                "Red-labelled corners are held by a local crew. Attack with enough members, then stand on the corner until it is yours.",
+                Math.Min(TerritoryCount(d,mission), cornerTarget), cornerTarget),
+            new Step("rivals", "FACE THE RIVAL FIRMS",
+                "Pick your engagements. Use separate groups to guard the route back or retreat when a crew needs to recover.",
+                RivalCount(d,mission), rivalTarget),
+            new Step("awaymatchday", "WIN THE AWAY END",
+                AwayMatchdayDirector.Instance ? AwayMatchdayDirector.Instance.Instruction :
+                    "Matchday away: walk to the away end before kick-off, beat their ambush, then GUARD the end against their pushes.",
+                Math.Min(ActionCount(d,mission,"awaymatchday"),1), 1),
+            new Step("extraction", "BRING THE TRAVELLERS HOME",
+                "Choose EXTRACT at ARRIVAL. Bring all surviving travellers to the clear departure zone and hold for 8 seconds.",
+                ActionCount(d,mission,"extraction"), 1)
         };
-        foreach(var op in core)
-        {
-            JobCopy(Get(mission).destination,op,out string title,out string body);
-            steps.Add(new Step(OperationKey(mission,op),title,body,d.CompletedCampaignSteps.Contains(OperationKey(mission,op))?1:0,1,op));
-        }
-        int rivals=RivalCount(d,mission), territory=TerritoryCount(d,mission);
-        int rivalTarget=mission==2?2:mission==5?4:3;
-        int territoryTarget=mission==2?1:mission==5?3:2;
-        steps.Add(new Step("rivals", mission==5?"DISMANTLE THE OLD TOWN COMMAND":"BREAK THE LOCAL RIVAL NETWORK",
-            "Scout before committing. Split the crew to clear firms while protecting your retreat route.",rivals,rivalTarget));
-        steps.Add(new Step("territory","SECURE THE DISTRICT ROUTE",
-            "Clear and hold the marked areas. Other activities and civilian crimes are optional.",territory,territoryTarget));
-        steps.Add(new Step("extraction","BRING THE TRAVELLERS HOME",
-            "When the district goals are complete, choose EXTRACT at the arrival point. Bring all surviving travellers to the clear departure zone and hold for 8 seconds.",ActionCount(d,mission,"extraction"),1));
-        return steps.ToArray();
     }
 
     public static int MinimumAwayCrew(int mission) => mission >= 4 ? 4 : 3;
     public static int LivingTravellers(PlayerData d) => d?.RecruitedAgents?.Count(a=>a!=null&&a.IsAlive&&
         (d.ActiveAwayAgentIds??d.SelectedAwayAgentIds)?.Contains(a.AgentId)==true)??0;
     public static int HomeReserves(PlayerData d) => (d?.RecruitedAgents?.Count(a=>a!=null&&a.IsAlive)??0)-LivingTravellers(d);
+    public static bool ReadyForHomeDefence(PlayerData d) => d!=null&&!d.HomeDefenceCompleted&&
+        Steps(d,1).All(s=>s.id=="defence"||s.Complete);
     public static bool ReadyForExtraction(PlayerData d) => d!=null&&!CityGameplay.HomeMode&&
         Steps(d).Where(s=>s.id!="extraction").All(s=>s.Complete);
 
@@ -185,20 +181,19 @@ public static class CampaignMissions
 
     static Step[] HomeSteps(PlayerData d)
     {
-        bool scout = d.CompletedCampaignSteps.Contains(OperationKey(1, CityOperationType.ScoutDistrict));
         int crew = d.RecruitedAgents?.Count(a => a != null && a.IsAlive) ?? 0;
-        int businesses = d.CityBusinesses?.Count(b => b != null && b.controlled&&CityBusinessLedger.IsHomeId(b.id)) ?? 0;
+        bool trained = d.HomeTrainingLevel > 0 || HomeTerritorySystem.Built(d,2);
+        int corners = StreetTurfDirector.OwnedCount(d, 1);
         return new[] {
             new Step("orientation", "LEARN DIRECT CREW CONTROL", RecoveryProgression.OrientationHint(d), RecoveryProgression.OrientationComplete(d) ? 1 : 0, 1),
-            new Step("homebuild", "ESTABLISH YOUR HOME HEADQUARTERS", "Open HOME. Select crew and BUILD the free headquarters inside the highlighted territory. Other facilities develop your permanent base.", HomeTerritorySystem.Built(d,0)?1:0,1),
-            new Step("scout", "SCOUT YOUR HOME DISTRICT", "Send a member to the lookout. Use intel to prepare safely.", scout ? 1 : 0, 1, CityOperationType.ScoutDistrict),
-            new Step("crew", "KEEP A VIABLE CREW", "Keep three healthy members so you can split assignments. Recruit or recover at HQ.", crew, 3),
-            new Step("business", "CONTROL A LOCAL BUSINESS", "Open a named food shop and send selected crew to hold it. Leave a defender if rivals approach.", businesses, 1),
-            new Step("income", "EARN YOUR FIRST BUSINESS INCOME", "Keep a business controlled and trading until its next income tick.", d.BusinessIncomeEarned > 0 ? 1 : 0, 1),
-            new Step("duties", "GUARD AND PATROL WITH SEPARATE GROUPS", "Use GUARD at a venue, then select another group and assign PATROL on a street.", RecoveryProgression.DutiesComplete(d) ? 1 : 0, 1),
-            new Step("matchday", "PLAY THROUGH MATCHDAY", "The city starts Matchday automatically. Keep building Home, or send a guard when the stadium calls for help.", ActionCount(d, 1, "matchday"), 1),
-            new Step("territory", "SECURE A HOME AREA", "Clear rival pressure and hold one control ring.", TerritoryCount(d, 1), 1),
-            new Step("defence", "DEFEND HEADQUARTERS", "Return prepared and defeat the organized rival push to unlock Riverside.", d.HomeDefenceCompleted ? 1 : 0, 1)
+            new Step("homebuild", "ESTABLISH YOUR HOME HEADQUARTERS", "Open HOME and assign selected crew to build the free headquarters.", HomeTerritorySystem.Built(d,0)?1:0,1),
+            new Step("turf", "TAKE A STREET CORNER", "A rival crew holds each red-labelled corner. Send enough members to beat them, then stand on the corner. Each corner pays £" + StreetTurfDirector.Income + " a minute.", Math.Min(TerritoryCount(d, 1), 1), 1),
+            new Step("crew", "GROW THE FIRM TO 6", "Spend corner income on recruits at HQ. More members means you can guard HQ, hold corners and fight at once.", Math.Min(crew, 6), 6),
+            new Step("training", "TRAIN YOUR CREW", "Build the training ground: every member gains health and strength.", trained ? 1 : 0, 1),
+            new Step("matchday", "SURVIVE YOUR FIRST MATCHDAY", "Matchday starts by itself. Rival raids hit your HQ, pub and fan route: get crew there before they arrive.", Math.Min(ActionCount(d, 1, "matchday"), 1), 1),
+            new Step("hold", "HOLD 2 CORNERS", "Rivals come back for corners you leave empty. Put a member on GUARD or PATROL at each one you want to keep.", Math.Min(corners, 2), 2),
+            new Step("repel", "REPEL 3 RAIDS", "Beat raiding crews before they wreck the target. Raids come every Matchday.", Math.Min(ActionCount(d, 1, "repel"), 3), 3),
+            new Step("defence", "DEFEND HEADQUARTERS", "The rival firms make their big push on your HQ. Hold it to unlock Riverside.", d.HomeDefenceCompleted ? 1 : 0, 1)
         };
     }
     public static bool TryComplete(PlayerData d,out Mission completed)

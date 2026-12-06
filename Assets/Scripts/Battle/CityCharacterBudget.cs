@@ -6,6 +6,12 @@ using UnityEngine.Rendering;
 public static class CityCharacterBudget
 {
     static readonly Dictionary<CharacterPortraitRegistry,int> smallest=new Dictionary<CharacterPortraitRegistry,int>();
+    public static int PickIdentity(CharacterPortraitRegistry registry, string identity)
+    {
+        uint hash=2166136261;
+        foreach(char c in identity??"Crew")hash=(hash^c)*16777619;
+        return (int)(hash%(uint)registry.entries.Count);
+    }
     public static int Pick(CharacterPortraitRegistry registry)
     {
         // Offline LOD variants retain variety without instantiating a high-poly rig.
@@ -31,5 +37,60 @@ public static class CityCharacterBudget
             r.updateWhenOffscreen=false;r.quality=SkinQuality.Bone2;
             if(Application.isMobilePlatform){r.shadowCastingMode=ShadowCastingMode.Off;r.receiveShadows=false;}
         }
+    }
+
+    public static float TravelPace(float remaining, bool allowRun)
+    {
+        return allowRun ? Mathf.Lerp(.46f, 1f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(3, 8, remaining))) : .46f;
+    }
+}
+
+/// <summary>Skips skinning for actors outside the world camera while leaving their RTS state active.</summary>
+public sealed class CityCharacterVisibility : MonoBehaviour
+{
+    Animator animator;
+    SkinnedMeshRenderer[] skins;
+    bool visible = true;
+    bool holdFall;
+    int nextCheck;
+
+    public static CityCharacterVisibility Attach(Animator target)
+    {
+        if (target.gameObject.scene.name != "Gameplay") return null;
+        var budget = target.GetComponent<CityCharacterVisibility>();
+        if (!budget)
+        {
+            budget = target.gameObject.AddComponent<CityCharacterVisibility>();
+            budget.animator = target;
+            budget.skins = target.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        }
+        budget.holdFall = false;
+        budget.SetVisible(true);
+        budget.nextCheck = Time.frameCount + Mathf.Abs(target.GetInstanceID() % 7);
+        return budget;
+    }
+
+    public void PreserveVisibleFall()
+    {
+        holdFall = true;
+        if (CityActivityStreaming.InView(transform.position + Vector3.up, .08f))
+        {
+            SetVisible(true);
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (holdFall || Time.frameCount < nextCheck) return;
+        nextCheck = Time.frameCount + 5;
+        SetVisible(CityActivityStreaming.InView(transform.position + Vector3.up, visible ? .19f : .13f));
+    }
+
+    void SetVisible(bool value)
+    {
+        visible = value;
+        foreach (var skin in skins)
+            if (skin && skin.forceRenderingOff == value) skin.forceRenderingOff = !value;
     }
 }

@@ -14,8 +14,9 @@ public sealed class RtsOrderVisual : MonoBehaviour
     {
         var visual=new GameObject("Patrol A-B").AddComponent<RtsOrderVisual>();visual.crew=members.ToList();visual.routeStart=a;visual.routeEnd=b;
         Pin(visual.transform,a,"A",Color.cyan);Pin(visual.transform,b,"B",Color.cyan);
-        var route=RtsDutyBoundary.MakeLine("Patrol route");route.transform.SetParent(visual.transform);route.loop=false;route.positionCount=2;route.alignment=LineAlignment.View;
-        route.startColor=route.endColor=Color.cyan;route.SetPositions(new[]{a+Vector3.up*.2f,b+Vector3.up*.2f});
+        var route=RtsDutyBoundary.MakeLine("Patrol route");route.transform.SetParent(visual.transform);route.loop=false;route.positionCount=2;
+        route.transform.rotation=Quaternion.Euler(90,0,0);route.alignment=LineAlignment.TransformZ; // flat on the street
+        route.startColor=route.endColor=new Color(0,1,1,.85f);route.SetPositions(new[]{a+Vector3.up*.12f,b+Vector3.up*.12f});
         return visual;
     }
     public static void Attack(EnemyController target,IEnumerable<AgentController> members)
@@ -35,10 +36,8 @@ public sealed class RtsOrderVisual : MonoBehaviour
     {
         var pin=new GameObject(label+" marker");pin.transform.SetParent(parent);pin.transform.position=point;
         ZoneVolumeFactory.BuildFlatCircle(pin.transform,"Boundary",1.4f,.14f,colour,true,4);
-        var pole=GameObject.CreatePrimitive(PrimitiveType.Cylinder);pole.transform.SetParent(pin.transform,false);pole.transform.localPosition=Vector3.up*1.2f;pole.transform.localScale=new Vector3(.2f,1.2f,.2f);
-        Destroy(pole.GetComponent<Collider>());
-        var shader=Shader.Find("Universal Render Pipeline/Unlit");var material=new Material(shader){color=colour};pole.GetComponent<Renderer>().sharedMaterial=material;
-        pole.AddComponent<OrderPinMaterial>();
+        // Floating diamond (shared mesh/material) instead of a cylinder pole.
+        CrewTrackingSystem.Diamond(pin.transform,colour,1.5f).transform.localScale=Vector3.one*1.25f;
         var caption=ZoneLabelUtil.Create(pin.transform,label,.5f,6f);
         caption.fontSize=12f;
         caption.color=colour;

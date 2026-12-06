@@ -186,10 +186,49 @@ public class CameraPanTouchOnly : MonoBehaviour
         }
     }
 
+    /// <summary>Last frame a mouse-wheel zoom changed the target (fixtures read this).</summary>
+    public int LastWheelZoomFrame { get; private set; } = -1;
+    bool _wheelGliding;
+
+    /// <summary>
+    /// Mouse wheel zoom runs before the world-input gate: the guided tutorial, management boards and
+    /// pause all block world taps, and used to block the wheel with them. Only the expanded town map,
+    /// a centre sheet/popup, or a scroll list/control under the pointer keep the wheel.
+    /// </summary>
+    void HandleWheel()
+    {
+#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
+        var mouse = Mouse.current;
+        if (mouse == null || LiveMiniMap.IsExpanded || HudModalFocus.CentreModalOpen) return;
+        float scroll = mouse.scroll.ReadValue().y;
+        if (Mathf.Abs(scroll) <= 0.01f || IsPointerOverScrollableUI(mouse.position.ReadValue())) return;
+        // Windows reports ~120 per notch (legacy scroll setting) or ~1 (Unity 6 uniform setting).
+        float notches = Mathf.Abs(scroll) >= 20f ? scroll / 120f : scroll;
+        Zoom(Mathf.Clamp(notches, -3f, 3f) * ZoomStep(0.6f, 0.14f));
+        LastWheelZoomFrame = Time.frameCount;
+        _wheelGliding = true;
+#endif
+    }
+
     void Update()
     {
+        HandleWheel();
         // Fullscreen town map owns input — do not move the main camera.
-        if (LiveMiniMap.IsExpanded || AgentSelectionManager.BlocksWorldTap() || Time.timeScale == 0) return;
+        if (LiveMiniMap.IsExpanded || AgentSelectionManager.BlocksWorldTap() || Time.timeScale == 0)
+        {
+            // A wheel zoom still glides (in real time, so it also works while paused).
+            if (_wheelGliding && !LiveMiniMap.IsExpanded)
+            {
+                var target = transform.position; target.y = Mathf.Clamp(_targetPosition.y, camMinHeight, camMaxHeight);
+                target.x = _targetPosition.x; target.z = _targetPosition.z;
+                transform.position = Vector3.SmoothDamp(transform.position, target, ref _velocity, moveSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+                if (_camera != null && _camera.orthographic)
+                    _camera.orthographicSize = Mathf.SmoothDamp(_camera.orthographicSize, _targetOrthoSize, ref _orthoVelocity, moveSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+                if ((transform.position - target).sqrMagnitude < .0025f) _wheelGliding = false;
+            }
+            return;
+        }
+        _wheelGliding = false;
 
         if (lockRotationEveryFrame) LockIsometric();
 
@@ -316,8 +355,8 @@ public class CameraPanTouchOnly : MonoBehaviour
                 Vector3 right = transform.right; right.y = 0; right.Normalize();
                 PanBy((right * move.x + fwd * move.z) * keyboardPanSpeed * Time.deltaTime * ZoomFactor());
             }
-            if (keyboard.upArrowKey.isPressed) Zoom(scrollZoomSpeed * Time.deltaTime);
-            if (keyboard.downArrowKey.isPressed) Zoom(-scrollZoomSpeed * Time.deltaTime);
+            if (keyboard.upArrowKey.isPressed) Zoom(ZoomStep(1f, 0.35f) * Time.deltaTime);
+            if (keyboard.downArrowKey.isPressed) Zoom(-ZoomStep(1f, 0.35f) * Time.deltaTime);
             if (keyboard.spaceKey.wasPressedThisFrame)
             {
                 _smoothTime = recenterSmoothTime;
@@ -346,9 +385,8 @@ public class CameraPanTouchOnly : MonoBehaviour
             {
                 _mouseGesture = false;
             }
+            // Mouse wheel zoom is handled in HandleWheel (before the world-input gate).
             if (IsPointerOverUI(position)) return;
-            float scroll = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(scroll) > 0.01f) Zoom(scroll * scrollZoomSpeed * 0.01f);
 
             // Editor: middle-mouse / right-mouse drag pan
             if (mouse.rightButton.isPressed || mouse.middleButton.isPressed)
@@ -406,14 +444,26 @@ public class CameraPanTouchOnly : MonoBehaviour
         ClampXZ();
     }
 
+    /// <summary>
+    /// One zoom step. The city camera spans 18-180 m of height, so a fixed step (4.8 m) was
+    /// ~4% at play height and read as "the wheel does nothing". Perspective steps scale with
+    /// the current height (never below the authored fixed step); ortho keeps the fixed step.
+    /// </summary>
+    private float ZoomStep(float fixedScale, float heightFraction)
+    {
+        float fixedStep = scrollZoomSpeed * fixedScale;
+        if (_camera != null && _camera.orthographic) return fixedStep;
+        return Mathf.Max(fixedStep, _targetPosition.y * heightFraction);
+    }
+
     public void ZoomIn()
     {
-        Zoom(scrollZoomSpeed * 0.9f);
+        Zoom(ZoomStep(0.9f, 0.2f));
     }
 
     public void ZoomOut()
     {
-        Zoom(-scrollZoomSpeed * 0.9f);
+        Zoom(-ZoomStep(0.9f, 0.2f));
     }
 
     public void RotateCamera(float degrees = 45f)
@@ -659,5 +709,40 @@ public class CameraPanTouchOnly : MonoBehaviour
         var results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
         es.RaycastAll(eventData, results);
         return results.Count > 0;
+    }
+
+    /// <summary>Diagnostics for fixtures: why the wheel would or would not zoom at this screen point.</summary>
+    public static string DescribeWheelGate(Vector2 screenPos)
+    {
+        var parts = new System.Collections.Generic.List<string>
+        {
+            "mouse=" + (Mouse.current != null), "expanded=" + LiveMiniMap.IsExpanded, "modal=" + HudModalFocus.CentreModalOpen,
+            "scroll=" + (Mouse.current != null ? Mouse.current.scroll.ReadValue().y.ToString("0.0") : "-")
+        };
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        if (es != null)
+        {
+            var results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+            es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = screenPos }, results);
+            foreach (var hit in results)
+                if (hit.gameObject)
+                    parts.Add(hit.gameObject.name + (hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() ? "[scroll]" : "") +
+                              (hit.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>() ? "[control]" : ""));
+        }
+        return string.Join(" ", parts);
+    }
+
+    /// <summary>True only when a scroll list or an interactive control is under the pointer.</summary>
+    private static bool IsPointerOverScrollableUI(Vector2 screenPos)
+    {
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        if (es == null) return false;
+        var eventData = new UnityEngine.EventSystems.PointerEventData(es) { position = screenPos };
+        var results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+        es.RaycastAll(eventData, results);
+        foreach (var hit in results)
+            if (hit.gameObject && (hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() ||
+                                   hit.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>())) return true;
+        return false;
     }
 }

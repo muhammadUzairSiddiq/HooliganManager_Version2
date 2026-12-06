@@ -9,11 +9,13 @@ public sealed class GameplayTuning : ScriptableObject
     [Range(.5f, 3f)] public float characterScale = 2.25f;
     [Min(.7f)] public float attackInterval = 1.35f;
     [Range(.05f, .6f)] public float impactDelay = .28f;
-    [Min(.1f)] public float playerDamageMultiplier = .85f;
+    [Min(.1f)] public float playerDamageMultiplier = 1f;
     [Min(1)] public float turnSpeed = 420;
     [Range(.05f, .5f)] public float animationBlend = .18f;
-    public float[] enemyHealth = { .85f, .95f, 1.05f, 1.15f, 1.25f };
-    public float[] enemyDamage = { .75f, .85f, .95f, 1.05f, 1.15f };
+    [Tooltip("Punching distance as a fraction of character scale (characters are ~1.8 m x characterScale tall).")]
+    [Range(.3f, 1.2f)] public float meleeReach = .7f;
+    public float[] enemyHealth = { .75f, .95f, 1.05f, 1.15f, 1.25f };
+    public float[] enemyDamage = { .65f, .85f, .95f, 1.05f, 1.15f };
     [Header("Camera")]
     [Range(18, 100)] public float explorationHeight = 32;
     [Range(18, 80)] public float combatHeight = 24;
@@ -33,5 +35,7 @@ public sealed class GameplayTuning : ScriptableObject
     [Range(10, 100)] public float shadowDistance = 35;
     [Range(2, 20)] public int maxPedestrians = 6;
     public float LevelValue(float[] values, int level) => values == null || values.Length == 0 ? 1 : Mathf.Max(.1f, values[Mathf.Clamp(level - 1, 0, values.Length - 1)]);
+    /// <summary>Fighters stand at arm's length for their size instead of inside each other.</summary>
+    public static float MeleeRange(float baseRange) => Mathf.Max(baseRange, Current.meleeReach * Current.characterScale);
     public static void ScaleModel(Transform model) { if (model) model.localScale = Vector3.one * Current.characterScale * (model.GetComponent<CharacterVisualProfile>()?.baseScale ?? 1f); }
 }

@@ -5,7 +5,9 @@ PASS Repeated movement is recorded once per teaching step; split lesson still re
 PASS Clearing the entire selection does not fake individual split control
 PASS Additive selection followed by removing one member completes the control lesson
 PASS Guard and patrol learning persists independently of selection
-PASS Home has eleven connected goals including base construction; extortion, taxi and sabotage are optional
+PASS Home goals focus on HQ construction, crew, training, Matchday and defence
+PASS Home stays locked until HQ defence is complete
+PASS HQ defence unlocks Away without completing an operation, capturing territory or earning business income
 PASS Business initialization is idempotent and supplies six distinct archetypes
 PASS Control changes ownership once
 PASS Income is not paid before its simulation interval
@@ -22,7 +24,8 @@ PASS Pizza and pub have explicit matchday demand bonuses
 PASS Income is consistent across different update chunk sizes
 PASS Contested business does not generate new income
 PASS Unknown business IDs cannot create rewards
-PASS Matchday cannot auto-start before teaching and preparation
+PASS Manual Matchday requires at least two available members
+PASS Balanced manual Matchday needs no prep purchases
 PASS Prepared viable crew can choose to start matchday
 PASS Unlocking an Away chapter does not reset Home resources while still at Home
 PASS Away starts with its own operation resource context
@@ -31,13 +34,14 @@ PASS Different strategic actions retain distinct descriptive captions
 PASS Button captions preserve visible loot rewards and heat consequences
 PASS Away active crew excludes a nondeployed Home reserve
 PASS Launch requirements grow from three to four actual travellers
-PASS Chapter 2 has a reachable connected core and an extraction goal
-PASS Chapter 3 has a reachable connected core and an extraction goal
-PASS Chapter 4 has a reachable connected core and an extraction goal
-PASS Chapter 5 has a reachable connected core and an extraction goal
+PASS Chapter 2 requires rival encounters and extraction only
+PASS Chapter 3 requires rival encounters and extraction only
+PASS Chapter 4 requires rival encounters and extraction only
+PASS Chapter 5 requires rival encounters and extraction only
 PASS A district cannot extract before its objectives are ready
+PASS One firm cannot count twice towards the Away objective
 PASS District readiness does not award success until physical extraction is recorded
 PASS Riverside extraction advances once and pays the chapter reward
 PASS Rechecking a finished Away chapter cannot replay its reward
 PASS Stadium and pub responses have distinct visible opportunity windows
-RESULT 42 passed, 0 failed. Rules only; no Unity scene, save serializer or device execution.
+RESULT 46 passed, 0 failed. Rules only; no Unity scene, save serializer or device execution.

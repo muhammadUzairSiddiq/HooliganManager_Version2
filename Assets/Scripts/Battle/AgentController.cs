@@ -75,6 +75,7 @@ public class AgentController : MonoBehaviour
     // ── Internal ──────────────────────────────────────────────────────────
     private NavMeshAgent      _nav;
     private AgentAnimController _anim;      // ← code-driven animation helper
+    float nextPursuitRefresh;
     private EnemyController   _target;
     bool defendingWithoutOrder;
     Vector3 defenceOrigin;
@@ -113,9 +114,9 @@ public class AgentController : MonoBehaviour
         // Nav agent
         _nav                  = GetComponent<NavMeshAgent>();
         _nav.speed            = CurrentTravelSpeed;
-        _nav.stoppingDistance = data.AttackRange * 0.9f;
+        _nav.stoppingDistance = GameplayTuning.MeleeRange(data.AttackRange) * 0.9f;
         _nav.angularSpeed     = GameplayTuning.Current.turnSpeed;
-        _nav.acceleration     = 20f;
+        _nav.acceleration     = 13f;
 
         // Animator — auto-find if not assigned in Inspector
         if (animator == null)
@@ -150,7 +151,9 @@ public class AgentController : MonoBehaviour
 
     private void setup(CharacterPortraitRegistry visualRegistry = null)
     {
-        var registry = visualRegistry != null ? visualRegistry : BattleManager.instance.portraitRegistry;
+        var roles = RoleCharacterModels.Current;
+        var registry = visualRegistry ? visualRegistry : gameObject.scene.name == "Gameplay" && roles && roles.gangs ?
+            roles.gangs : BattleManager.instance.portraitRegistry;
 
         // Pick a random model prefab from the portrait registry.
         // Falls back to no visual model if the registry is not configured.
@@ -161,6 +164,8 @@ public class AgentController : MonoBehaviour
         }
 
         int index = Mathf.Clamp(Data != null ? Data.PortraitIndex : Random.Range(0, registry.entries.Count), 0, registry.entries.Count - 1);
+        if (roles && (registry == roles.gangs || registry == roles.police) && Data != null)
+            index = CityCharacterBudget.PickIdentity(registry, Data.AgentName);
         var entry = registry.entries[index];
         GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
         if (characterPrefab == null) return;
@@ -177,6 +182,7 @@ public class AgentController : MonoBehaviour
         animator = spawnedCharacter.GetComponent<Animator>();
         if (!animator) animator=spawnedCharacter.AddComponent<Animator>();
         animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
+        animator.Rebind();
 
         // Set rendering layer to match the agent so they receive the same lighting.
         SkinnedMeshRenderer[] skinnedMeshRenderers = spawnedCharacter.transform
@@ -241,10 +247,21 @@ public class AgentController : MonoBehaviour
         _cinematicIdle = locked;
         if (locked)
         {
-            _nav.ResetPath();
+            StopCombatForPolice(true);
+        }
+    }
+
+    public void StopCombatForPolice(bool stopMovement)
+    {
+        _target = null; _pendingTarget = null; _impactPending = false;
+        _anim?.CancelAction();
+        if (stopMovement || CurrentState == State.AutoAttacking)
+        {
+            if (_nav && _nav.enabled && _nav.isOnNavMesh && _nav.hasPath) _nav.ResetPath();
             SetState(State.Idle);
         }
     }
+    bool heldByPolice;
 
     /// <summary>Temporarily assigns this member to a non-combat city operation.</summary>
     public void SetActivityLocked(bool locked, Vector3 facePoint)
@@ -300,6 +317,8 @@ public class AgentController : MonoBehaviour
         if (!_nav.CalculatePath(destination.position, path) || path.status != NavMeshPathStatus.PathComplete) return;
         _moveTarget = destination.position;
         _target = null;
+        _impactPending = false;
+        _anim?.CancelAction();
         BeginAssignment();
         SetState(State.MovingToPoint);
         _nav.SetDestination(destination.position);
@@ -310,6 +329,25 @@ public class AgentController : MonoBehaviour
     {
         TryCommandMoveTo(point);
     }
+
+    /// <summary>
+    /// Ends a plain move order that has stalled close to its work site (for example jammed by idle
+    /// crew standing on the destination). Same transition as a normal arrival; OrderRevision is
+    /// unchanged, so work that watches the revision continues.
+    /// </summary>
+    public bool SettleNear(Vector3 point, float radius)
+    {
+        if (!IsAlive || CurrentState != State.MovingToPoint || CurrentOrder != StandingOrder.None || _activityLocked || _jobHold) return false;
+        var offset = transform.position - point; offset.y = 0;
+        if (offset.sqrMagnitude > radius * radius) return false;
+        if (_nav && _nav.enabled && _nav.isOnNavMesh) _nav.ResetPath();
+        SetState(State.Idle);
+        EndAssignment();
+        return true;
+    }
+
+    /// <summary>Current NavMesh speed in metres per second (0 without an active agent).</summary>
+    public float NavSpeed => _nav && _nav.enabled ? _nav.velocity.magnitude : 0f;
 
     public bool TryCommandMoveTo(Vector3 point)
     {
@@ -355,6 +393,9 @@ public class AgentController : MonoBehaviour
         if (!_nav.SetPath(_commandPath)){LastOrderFailure="navigation could not accept the route";return false;}
         _moveTarget = destination.position;
         _target = null;
+        _pendingTarget = null;
+        _impactPending = false;
+        _anim?.CancelAction();
         BeginAssignment();
         SetState(State.MovingToPoint);
         return true;
@@ -425,7 +466,7 @@ public class AgentController : MonoBehaviour
 
     bool IsDutyThreat(EnemyController enemy)
     {
-        return enemy && enemy.IsAlive && enemy.gameObject.activeInHierarchy && !enemy.IsHomeMatchdaySupporter && !RivalSettlement.IsSettled(enemy.firmName)
+        return enemy && !PoliceIntervention.BlocksCombat(this, enemy) && enemy.IsAlive && enemy.gameObject.activeInHierarchy && !enemy.IsHomeMatchdaySupporter && !RivalSettlement.IsSettled(enemy.firmName)
             && (enemy.firmName != "POLICE" || enemy.isHostile)
             && DistanceFromDuty(enemy.transform.position) <= (rectangularGuard && CurrentOrder == StandingOrder.Guard ? 3f : DefenceRadius)
             && Vector3.Distance(transform.position, enemy.transform.position) <= (rectangularGuard && CurrentOrder == StandingOrder.Guard ? GuardRegion.size.magnitude + 3f : DefenceRadius);
@@ -465,10 +506,55 @@ public class AgentController : MonoBehaviour
         }
     }
 
+    // ── Duty watchdog ─────────────────────────────────────────────────────
+    // A standing order must never die silently. Previously one failed re-route
+    // (crowd on the point, police hold, activity lock) left a patroller idle forever
+    // and a guard standing wherever its last fight ended.
+    float _dutyRetryAt, _dutyStuckFor;
+    const float SelfDefenceRadius = 4.5f;
+
+    void KeepDutyAlive()
+    {
+        _dutyRetryAt = Time.time + 1f;
+        if (_activityLocked || _cinematicIdle) return;
+        if (CurrentOrder == StandingOrder.Patrol)
+        {
+            var leg = _patrolReturning ? _orderStart : _orderEnd;
+            if (CityBusinessSystem.HorizontalDistance(transform.position, leg) < 1.5f) _patrolReturning = !_patrolReturning;
+            ResumeDuty();
+            if (CurrentState == State.Idle) _dutyRetryAt = Time.time + 2.5f;
+        }
+        else if (CurrentOrder == StandingOrder.Guard && DistanceFromDuty(transform.position) > 2.5f)
+        {
+            _patrolReturning = false;
+            ResumeDuty();
+        }
+    }
+
+    /// <summary>Crowds can occupy a patrol end or guard post; accept a nearby stop rather than stalling the loop.</summary>
+    bool DutyLegBlocked()
+    {
+        if (_dutyStuckFor < 2.5f) return false;
+        if (CurrentOrder == StandingOrder.Patrol) return true;
+        return CurrentOrder == StandingOrder.Guard && _nav.remainingDistance < 4f;
+    }
+
+    /// <summary>An idle member with no order fights a hostile rival standing right next to them.</summary>
+    void DefendSelfWhenIdle()
+    {
+        if (_activityLocked || _cinematicIdle || PoliceIntervention.HoldsCrew(this)) return;
+        var close = FindNearestEnemy();
+        if (!close || RivalSettlement.IsSettled(close.firmName) || close.firmName == "POLICE" && !close.isHostile) return;
+        if (Vector3.Distance(transform.position, close.transform.position) > SelfDefenceRadius) return;
+        EngageForDefence(close);
+        BattleManager.instance?.AlertNearbyCrew(this, close);
+    }
+
     /// <summary>Switch to aggressive auto-attack mode.</summary>
     public void CommandAttack()
     {
-        if (!IsAlive) return;
+        if (!IsAlive || !gameObject.activeInHierarchy) return;
+        if (PoliceIntervention.BlocksCombat(this, null)) { ModernCityHud.PublishOrderFeedback("Police intervention · respond to the officers first."); return; }
         if (_jobHold) EndJob();
         if (_activityLocked) return;
         OrderRevision++;
@@ -482,6 +568,7 @@ public class AgentController : MonoBehaviour
     public void CommandAttackTarget(EnemyController target)
     {
         if (!IsAlive) return;
+        if (PoliceIntervention.BlocksCombat(this, target)) { ModernCityHud.PublishOrderFeedback("Police intervention · wait for the officers to leave."); return; }
         if (_jobHold) EndJob();
         if (_activityLocked) return;
         OrderRevision++;
@@ -513,8 +600,8 @@ public class AgentController : MonoBehaviour
 
     public void TakeDamage(float amount, EnemyController attacker = null)
     {
-        if(GuidedCityTutorial.CombatSuppressed||MatchdayStreetOperations.IsDetained(this))return;
-        if (!IsAlive) return;
+        if(GuidedCityTutorial.CombatSuppressed||MatchdayStreetOperations.IsDetained(this)||PoliceIntervention.BlocksCombat(attacker,this))return;
+        if (!IsAlive || !gameObject.activeInHierarchy) return;
         float guard = Data != null ? Mathf.Clamp(Data.Intelligence, 0, 8) * 0.03f : 0f;
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
         CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * Mathf.Clamp(FightPace, 0.2f, 1f));
@@ -525,8 +612,10 @@ public class AgentController : MonoBehaviour
         if (CurrentHp <= 0) { Die(); return; }
 
         _hitsTaken++;
-        if (_hitsTaken % 4 == 0) _anim?.PlayKnockdown();
-        else _anim?.PlayHit();
+        // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.
+        bool interrupted = _anim != null && (_hitsTaken % 4 == 0 ? _anim.PlayKnockdown() : _anim.PlayHit());
+        if (interrupted) _impactPending = false;
+        if (attacker) Recoil(attacker.transform.position);
         if (!_injuryReported && CurrentHp <= Data.MaxHp * .3f) { _injuryReported = true; InjuryNotifications.Report(Data); }
 
         // Defend idle members and standing duties, but let an explicit MOVE or
@@ -549,8 +638,11 @@ public class AgentController : MonoBehaviour
         SetState(State.Dead);
         if (Data != null) Data.CurrentHp = 0;
 
-        _nav.ResetPath();
-        _nav.enabled = false;
+        if (_nav)
+        {
+            if (_nav.isActiveAndEnabled && _nav.isOnNavMesh) _nav.ResetPath();
+            _nav.enabled = false;
+        }
 
         _anim?.PlayDie();
         StartCoroutine(DeathSequence());
@@ -569,6 +661,17 @@ public class AgentController : MonoBehaviour
     void Update()
     {
         if (!IsAlive) return;
+        if (PoliceIntervention.HoldsCrew(this))
+        {
+            if (!heldByPolice) StopCombatForPolice(true);
+            heldByPolice = true; _anim?.Tick(0); return;
+        }
+        if (heldByPolice)
+        {
+            heldByPolice = false;
+            if (CurrentOrder != StandingOrder.None && !_activityLocked && !_cinematicIdle) ResumeDuty();
+        }
+        if (CurrentState == State.AutoAttacking && PoliceIntervention.BlocksCombat(this, _target)) StopCombatForPolice(true);
         if(GuidedCityTutorial.CombatSuppressed&&CurrentState==State.AutoAttacking)
         {
             _target=null;_pendingTarget=null;_impactPending=false;
@@ -586,6 +689,7 @@ public class AgentController : MonoBehaviour
 
         _attackTimer += Time.deltaTime;
         _scanTimer   += Time.deltaTime;
+        if (_impactPending && Time.time >= impactAt) AnimEvent_DealDamage();
 
         // Periodic enemy scan — only refresh target when the current one is gone.
         // Overwriting every tick cleared CommandAttackTarget and dropped agents to Idle.
@@ -596,11 +700,15 @@ public class AgentController : MonoBehaviour
                 ScanDutyThreats();
             else if (CurrentState == State.AutoAttacking && !defendingWithoutOrder && (_target == null || !_target.IsAlive))
                 _target = FindNearestEnemy();
+            else if (CurrentOrder == StandingOrder.None && CurrentState == State.Idle && !_jobHold)
+                DefendSelfWhenIdle();
         }
 
         // Drive animation — AgentAnimController handles idle vs run crossfade.
-        if(_nav&&(CurrentState==State.MovingToPoint||CurrentState==State.Retreating))_nav.speed=CurrentTravelSpeed*(CrewMovementPreference.RunOnTap?1f:.52f);
-        else if(_nav&&CurrentState==State.AutoAttacking)_nav.speed=CurrentTravelSpeed;
+        if (_nav && (CurrentState==State.MovingToPoint || CurrentState==State.Retreating))
+            _nav.speed = CurrentTravelSpeed * CityCharacterBudget.TravelPace(_nav.remainingDistance, CrewMovementPreference.RunOnTap);
+        else if (_nav && CurrentState == State.AutoAttacking)
+            _nav.speed = CurrentTravelSpeed * CityCharacterBudget.TravelPace(_target ? DistanceTo(_target.transform) : 0, true);
         float speed = _nav.enabled ? _nav.velocity.magnitude : 0f;
         _anim?.Tick(speed / Mathf.Max(.1f, Data.Speed*CrewMovementPreference.SpeedMultiplier), CurrentState == State.AutoAttacking);
         if(speed>.4f&&Time.time>=_nextFootstep&&CityActivityStreaming.InView(transform.position,.02f))
@@ -615,11 +723,15 @@ public class AgentController : MonoBehaviour
                 // Don't spam ResetPath every frame — it freezes agents in place.
                 if (_nav.hasPath || _nav.pathPending)
                     _nav.ResetPath();
+                if (CurrentOrder != StandingOrder.None && !_jobHold && Time.time >= _dutyRetryAt) KeepDutyAlive();
                 break;
 
             case State.MovingToPoint:
-                if (!_nav.pathPending && _nav.remainingDistance <= _nav.stoppingDistance + .1f)
+                if (CurrentOrder != StandingOrder.None && !_nav.pathPending && _nav.velocity.sqrMagnitude < .01f) _dutyStuckFor += Time.deltaTime;
+                else _dutyStuckFor = 0;
+                if (!_nav.pathPending && (_nav.remainingDistance <= (CurrentOrder == StandingOrder.Patrol ? 1.2f : _nav.stoppingDistance + .1f) || DutyLegBlocked()))
                 {
+                    _dutyStuckFor = 0;
                     SetState(State.Idle);
                     if (CurrentOrder == StandingOrder.Patrol && (_orderEnd - _orderStart).sqrMagnitude > 1f)
                     {
@@ -659,14 +771,19 @@ public class AgentController : MonoBehaviour
                     if (_target == null) { SetState(State.Idle); EndAssignment(); break; }
                 }
                 float dist = DistanceTo(_target.transform);
-                if (dist > Data.AttackRange)
+                if (dist > GameplayTuning.MeleeRange(Data.AttackRange))
                 {
-                    _nav.stoppingDistance = Data.AttackRange * .9f;
-                    _nav.SetDestination(_target.transform.position);
+                    _nav.stoppingDistance = GameplayTuning.MeleeRange(Data.AttackRange) * .9f;
+                    if (!_nav.pathPending && (!_nav.hasPath || Time.time >= nextPursuitRefresh &&
+                        (_nav.destination - _target.transform.position).sqrMagnitude > .36f))
+                    {
+                        nextPursuitRefresh = Time.time + .18f;
+                        _nav.SetDestination(_target.transform.position);
+                    }
                 }
                 else
                 {
-                    _nav.ResetPath();
+                    if (_nav.hasPath || _nav.pathPending) _nav.ResetPath();
                     FaceTarget(_target.transform.position);
                     TryAttack();
                 }
@@ -677,35 +794,32 @@ public class AgentController : MonoBehaviour
     // ── Attack ────────────────────────────────────────────────────────────
     private void TryAttack()
     {
+        if (PoliceIntervention.BlocksCombat(this, _target)) return;
         if(GuidedCityTutorial.CombatSuppressed)return;
-        if (_attackTimer < attackInterval) return;
+        if (_attackTimer < attackInterval || _impactPending || _anim != null && !_anim.CanStartAttack) return;
+        // Turn to the opponent first: no punches thrown sideways into the air.
+        if (_target && !Facing(_target.transform.position)) return;
         _attackTimer = 0;
 
-        // AgentAnimController picks a random punch variant and locks Tick()
-        // for AttackLockDuration seconds so the clip plays fully.
-        _anim?.PlayAttack();
-
+        float contactDelay = _anim?.PlayAttack() ?? GameplayTuning.Current.impactDelay;
         _pendingTarget = _target;
         _pendingTargetLife = _pendingTarget ? _pendingTarget.LifeRevision : 0;
         _impactPending = true;
-        StartCoroutine(ImpactAfterDelay());
+        impactAt = Time.time + contactDelay;
     }
     EnemyController _pendingTarget;
     int _pendingTargetLife;
     bool _impactPending;
-    IEnumerator ImpactAfterDelay()
-    {
-        yield return new WaitForSeconds(GameplayTuning.Current.impactDelay);
-        AnimEvent_DealDamage();
-    }
+    float impactAt;
     public void AnimEvent_DealDamage()
     {
+        if (PoliceIntervention.BlocksCombat(this, _pendingTarget)) { _impactPending = false; return; }
         if(GuidedCityTutorial.CombatSuppressed){_impactPending=false;return;}
-        if (!_impactPending) return;
+        if (!_impactPending || Time.time + .001f < impactAt) return;
         _impactPending = false;
         if (!IsAlive || _cinematicIdle || CurrentState != State.AutoAttacking || !_pendingTarget || !_pendingTarget.IsAlive) return;
         if(!_pendingTarget.gameObject.activeInHierarchy||_pendingTarget.LifeRevision!=_pendingTargetLife)return;
-        if (DistanceTo(_pendingTarget.transform) > Data.AttackRange + .35f) return;
+        if (DistanceTo(_pendingTarget.transform) > GameplayTuning.MeleeRange(Data.AttackRange) + .35f) return;
         float staminaCap = Data != null && Data.MaxStamina > 1f ? Data.MaxStamina : 100f;
         float tired = Data != null && Data.Stamina / staminaCap < 0.35f ? 0.75f : 1f;
         _pendingTarget.TakeDamage(Mathf.Max(1, (Data.Strength + Random.Range(-1f, 1f)) * GameplayTuning.Current.playerDamageMultiplier * _strengthMultiplier * tired), this);
@@ -749,11 +863,36 @@ public class AgentController : MonoBehaviour
     }
 
     // ── Utility ───────────────────────────────────────────────────────────
-    private EnemyController FindNearestEnemy() =>
-        BattleManager.instance?.GetNearestEnemy(transform.position);
+    private EnemyController FindNearestEnemy()
+    {
+        EnemyController closest = null; float best = float.MaxValue;
+        if (!BattleManager.instance) return null;
+        foreach (var enemy in BattleManager.instance.EnemyAgents)
+        {
+            if (!enemy || !enemy.IsAlive || !enemy.gameObject.activeInHierarchy || !enemy.isHostile || enemy.IsHomeMatchdaySupporter || PoliceIntervention.BlocksCombat(this, enemy)) continue;
+            float distance = (enemy.transform.position - transform.position).sqrMagnitude;
+            if (distance < best) { best = distance; closest = enemy; }
+        }
+        return closest;
+    }
 
     private float DistanceTo(Transform other) =>
         Vector3.Distance(transform.position, other.position);
+
+    /// <summary>True once the body points within 35 degrees of the target.</summary>
+    bool Facing(Vector3 targetPos)
+    {
+        Vector3 dir = targetPos - transform.position; dir.y = 0;
+        return dir.sqrMagnitude < .01f || Vector3.Angle(transform.forward, dir) < 35f;
+    }
+
+    /// <summary>Turn most of the way toward the hitter and lose momentum, so the reaction reads as recoiling from the blow.</summary>
+    void Recoil(Vector3 from)
+    {
+        Vector3 dir = from - transform.position; dir.y = 0;
+        if (dir.sqrMagnitude > .001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), .7f);
+        if (_nav && _nav.enabled && _nav.isOnNavMesh) _nav.velocity *= .2f;
+    }
 
     private void FaceTarget(Vector3 targetPos)
     {
@@ -897,15 +1036,26 @@ public class AgentController : MonoBehaviour
 
 public static class CrewKit
 {
+    public static readonly Color HomeColor = new Color(.12f, .85f, .25f);
+    public static readonly Color PoliceColor = new Color(.15f, .35f, .95f);
+    static readonly Dictionary<string, Color> rivalKits = new Dictionary<string, Color>();
     public static Color RivalColor(Color color,string firm)
     {
+        firm = string.IsNullOrEmpty(firm) ? "Rival" : firm;
+        if (rivalKits.TryGetValue(firm, out var assigned)) return assigned;
         Color.RGBToHSV(color,out var hue,out var saturation,out var value);
-        if((hue>.20f&&hue<.47f)||(hue>.53f&&hue<.70f)||saturation<.25f)
+        bool duplicate = rivalKits.Values.Any(other => Vector4.Distance(other, color) < .32f);
+        if((hue>.20f&&hue<.47f)||(hue>.53f&&hue<.70f)||saturation<.25f||duplicate)
         {
-            uint hash=2166136261;foreach(char c in firm??"Rival")hash=(hash^c)*16777619;
-            float[] hues={.0f,.075f,.13f,.78f,.9f};color=Color.HSVToRGB(hues[hash%(uint)hues.Length],.78f,.85f);
+            uint hash=2166136261;foreach(char c in firm)hash=(hash^c)*16777619;
+            float[] hues={.0f,.075f,.13f,.78f,.9f};
+            for (int offset = 0; offset < hues.Length; offset++)
+            {
+                color=Color.HSVToRGB(hues[(hash+(uint)offset)%(uint)hues.Length],.86f,.95f);
+                if (!rivalKits.Values.Any(other => Vector4.Distance(other, color) < .32f)) break;
+            }
         }
-        color.a=1;return color;
+        color.a=1;rivalKits[firm]=color;return color;
     }
     static readonly MaterialPropertyBlock kitBlock=new MaterialPropertyBlock();
     static Material plainShirt;
@@ -918,8 +1068,8 @@ public static class CrewKit
     {
         if (!model) return;
         var enemy=model.GetComponentInParent<EnemyController>();
-        if(model.GetComponentInParent<AgentController>())color=new Color(.025f,.32f,.12f);
-        else if(enemy&&enemy.firmName!="POLICE")color=enemy.IsHomeMatchdaySupporter?new Color(.38f,.88f,.14f):RivalColor(color,enemy.firmName);
+        if(model.GetComponentInParent<AgentController>())color=GameManager.IsPolicePlayer?PoliceColor:HomeColor;
+        else if(enemy)color=enemy.firmName=="POLICE"?PoliceColor:enemy.IsHomeMatchdaySupporter?HomeColor:RivalColor(color,enemy.firmName);
         foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
         {
             bool importedClothing=false;
@@ -928,6 +1078,8 @@ public static class CrewKit
             {
                 if(!slots[slot]||!slots[slot].name.StartsWith("FactionCloth"))continue;
                 kitBlock.Clear();kitBlock.SetColor("_BaseColor",color);kitBlock.SetColor("_Color",color);
+                // Dark shorts/trousers keep the legs readable at RTS zoom (mask G channel).
+                kitBlock.SetFloat("_LowerKit",1f);kitBlock.SetColor("_LowerColor",LowerKit(color));
                 renderer.SetPropertyBlock(kitBlock,slot);importedClothing=true;
             }
             if(importedClothing)continue;
@@ -951,6 +1103,18 @@ public static class CrewKit
             kitBlock.Clear();kitBlock.SetColor("_BaseColor",color);kitBlock.SetColor("_Color",color);
             renderer.SetPropertyBlock(kitBlock);
         }
+    }
+
+    /// <summary>A dark lower kit with a hint of the firm colour (navy for police).</summary>
+    static Color LowerKit(Color firm)
+    {
+        // Mid-tone firm colour, not near-black: near-black trousers vanished on asphalt at RTS zoom,
+        // and white/grey ones on pavement. A saturated mid tone contrasts with both by hue.
+        var mid=firm*.62f;mid.a=1f;
+        float luminance=.2126f*mid.r+.7152f*mid.g+.0722f*mid.b;
+        if(luminance<.16f)mid=Color.Lerp(mid,firm,.5f);
+        if(luminance>.42f)mid*=.42f/luminance;
+        mid.a=1f;return mid;
     }
 
     static bool IsShirt(string name)

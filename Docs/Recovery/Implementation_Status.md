@@ -1,3 +1,360 @@
+# Matchday checkpoints, police car, minimap closures, legs and foot sliding - 05 December 2026 (late night)
+
+**Police checkpoints (`MatchdayCheckpointNetwork`, new).** Owner: police stood doing nothing on
+Home Matchday; wanted 10x road blockage, police holding crowds, and activity only where the
+camera is. A Home Matchday now plans up to 48 road checkpoints across the city (was a 6-cordon
+cap), spaced >=38 m, none within 45 m of HQ. Each is data until `CityActivityStreaming.Interested`
+(camera footprint + predicted focus, so fast and slow pans both work) covers it; then it spawns a
+road closure, a pavement crowd line with a gate, a parked police car with beacons, 3 officers and
+a 4-7 strong home or away group. Loop: group walks up -> officers face it and step in to push it
+back -> gate opens and the group walks through, or officers send it back (away groups and every
+third home group). Live checkpoints stop traffic (`TrafficSpeedMultiplier`, `TrafficManager`).
+Out of range the bodies and props despawn and the loop clock keeps running. Checkpoint officers
+are excluded from cordon auto-dispatch. Officers spawn as essential bodies; fans as essential.
+
+**Police car (`PolicePatrolVehicle.CreatePatrolModel`, `PoliceVehicleArt`).** Matchday/police vehicles
+built through `CreatePatrolModel` (checkpoint car, cordon response, police-mode patrol) use the city
+`Police Car New` model via `Resources/Vehicles/PoliceCar.prefab` (bridge `police-car-variant`),
+oriented from its long axis and scaled to 1.9 x 1.8 m x characterScale (7.7 m). The legacy
+`policeCarPrefab` (VW van) is unchanged for `LivePoliceSystem`/`PoliceManager`/`BattleManager` cars.
+
+**Minimap (`LiveMiniMap`).** Every live cordon and every planned checkpoint draws a red/white
+barricade marker under the people markers (`RoadblockMarks`).
+
+**Legs (`FactionCharacter.shader`, `CrewKit.LowerKit`).** New real-gameplay capture
+(`SupporterLegCapture`: real camera rig at 110/60/32 m, zoomed crops, per-renderer rows in
+`Artifacts/Recovery/SupporterLegs/`). Findings: at 110 m and 60 m every supporter draws the Far LOD
+(screen height 0.03-0.06 < 0.077); both LOD meshes keep legs and every part reports visible and
+enabled. The vanishing was contrast: pale shins and white/grey shorts disappeared on pavement and
+the earlier near-black lower kit disappeared on asphalt. Fix: mid-tone firm-coloured lower kit and a
+constant-pixel-width dark outline pass (`FactionOutline`, 1.6 px at 1080p) on the faction shader.
+After-captures show legs readable at 32 and 60 m. The outline is an extra draw of each faction-shader
+mesh; its mobile cost was not measured.
+
+**Foot sliding (`AgentAnimController`, `CharacterMotionSet.groundSpeed`, `StrideSpeedBaker`).** Walk/run
+playback was set from normalised speed, never stride. Bridge `bake-stride-speeds` measures each
+model's planted-foot speed vs hips per locomotion clip (all 7 models, walk ~1.5, run ~5.5 local u/s;
+`Artifacts/Recovery/stride-speeds.txt`). Runtime measures the body's world speed and plays walk/run
+at actual/authored (walk 0.28-2x, run 0.45-1.6x) and picks the gait nearest the real speed.
+`FootSlipProbe` (on-screen movers only; off-screen animators are culled): planted-foot/body speed
+**2.62-2.72 old -> 0.46-0.49 stride-matched** (10-36 movers per run). A x0.8/x1.25 sweep gave
+0.54/0.47, so the ~0.47 residual is the metric's floor (foot roll, foot swap), not a calibration error.
+
+**Evidence (Unity 6000.0.80f1 editor, isolated save).** Runtime and editor csc 0 errors.
+`automatic-matchday-playtest` final run **61 passed, 0 failed** (UTC 2026-12-05T17:52:59): 48 planned,
+dormant out of range; a far checkpoint went live with 3 officers and 6 fans, held them at the line,
+released/turned back, despawned when the camera left; car 7.7 m vs officer 4.1 m; 49 minimap closure
+markers; foot slip 2.62 -> 0.72 (that run's stride-matched window caught only 1 on-screen mover;
+the two previous runs measured 0.46 over 10 and 0.49 over 36). Earlier runs this pass had flaky
+patrol-start rows and one IOException 1224 on the isolated save file; both passed in the final run.
+Not verified: phone/tablet performance with 48 checkpoints, the outline pass and the larger car;
+natural play by hand; the police FIGHT/PAY prompts near checkpoints are the existing intervention
+system and were not changed. No Android/iOS device check.
+
+# Hotfix: HQ build stalls, mouse wheel barely zooms - 05 December 2026 (night)
+
+**Build (`HomeTerritorySystem`, `AgentController.SettleNear`).** Reported: "build won't
+work, nothing builds"; screenshot showed the HQ objective stuck on "crew travelling" with
+the builder labelled `TO HOME · 8m`. Cause: recruits spawn on the HQ plot and stand idle;
+the builder's final metres were blocked, so it stayed `MovingToPoint` outside the 7 m work
+radius and the job cancelled after 120 s. A builder within 15 m that has stalled
+(< 0.35 m/s after 1.5 s of travel) now settles as an arrival (same transition as a normal
+arrival, order revision unchanged), and idle crew within 15 m count as present. While
+travelling, the objective and world label show the remaining distance.
+
+**Mouse wheel (`CameraPanTouchOnly`).** The Gameplay camera spans 18-180 m height but a
+notch moved a fixed 4.8 m (~4% at play height), so it looked dead. Wheel notches now move
+14% of the current height (never below the old step); minimap +/- 20%, arrow keys 35%/s.
+Orthographic cameras keep the fixed step.
+
+**Evidence (Unity 6000.0.80f1 editor, isolated saves).** Runtime csc 0 errors.
+`home-visual-playtest` **28 passed, 0 failed** (UTC 2026-12-05T17:04:30), with a new
+jam-setup row (2 idle crew parked within 3 m of the HQ plot); in that run the builder still
+reached 0.2 m, so the stalled-arrival path itself was not exercised. `automatic-matchday-playtest`
+**48 passed, 3 failed**: wheel zoom-in 180.0->129.9 m on two notches (was 180->171.2) PASS;
+FAIL wheel-while-paused (the injected scroll read 0.0, so no input reached the camera; cause not
+found); FAIL x2 patrol start beside the cordon ("member is held by a local activity"), the
+check previously reported flaky. No hand check of wheel feel. No device check.
+
+# M2 strategy pass 2: corner warnings, guard bonus, rival leaders, fewer popups - 05 December 2026 (evening)
+
+**Street corners (`StreetTurfDirector`).** A retake is now announced 30 s ahead ("WORD ON THE
+STREET · Big Tel's DOCKERS want CHURCH STREET back · 30s"), with the corner label counting
+down, so the player has time to move people. A corner with a member within 12 m pays
+£90/min instead of £60 (label: GUARDED). Holding all three Home corners makes retake crews
+4 strong instead of 3 and pays a one-off district bonus (+£300, +5 rep; recorded as campaign
+action `district`, so once per save). Retakes and warnings pause during Matchday.
+
+**HUD (`ModernCityHud`).** The most urgent corner threat replaces the top line of the
+objectives panel (above onboarding hints), and SHOW ME jumps to that corner. The cash
+cell's green line shows `+£X/min` from held corners (guard bonus included) next to supplies.
+
+**Story (`RivalVoice`, new).** Each rival firm has a stable named leader; corner news reads
+as a feud (warning, capture taunt, retake beaten, corner lost). No screens are added.
+
+**Fewer popups.** Results go to the feed plus a world marker instead of a modal:
+recruitment confirmed (`RecruitPackagePanel`), recovery complete and mid-mission HQ secured
+(`CityGameplay`), sabotage complete (`CityActionSystem`), territory won
+(`TerritoryControlPoint`). The squad-support result (`SquadCare`) is a 1.2-2 s timed note.
+Mission/campaign-complete cards and real choices (police fight/bribe, operation approach)
+stay. Rule recorded in `Assets/HOOLIGAN.md` §4.
+
+**Evidence (Unity 6000.0.80f1 editor, isolated save).** Runtime and editor assemblies compile
+offline with 0 errors. `guided-tutorial-playtest` 163/0 (the parallel session's 7-step
+tutorial run, with the corner/HUD/recruit/SquadCare changes on disk). `automatic-matchday-playtest`
+reached the end with every executed check passing, including the new rows: "Corner income:
+90/min (base 60, guard bonus 30)" PASS; "Retake warning: warned=True lead=30s alert='GREEN
+STREET BOYS hit BARBER CORNER in 30s · GUARD IT'" PASS; guarded retake beaten PASS; empty
+corner lost PASS; raids, barriers, patrol, wheel, scorecard and calendar PASS. That run
+was cut by a parallel recompile during Play Mode; the full rerun (parallel session's batch,
+report UTC 2026-12-05T10:55:16) is **51 passed, 0 failed** with the same corner rows.
+Not verified: district bonus (needs all three corners in one run), the removed popups in
+natural play, balance of the new numbers by hand. No Android/iOS device check.
+
+# M2 strategy pass: Home street war, Matchday raids, Away tasks, balance - 05 December 2026 (later)
+
+Design is in `Assets/HOOLIGAN.md` §4: Home = GROW, Matchday = DEFEND, Away = ATTACK, with
+one task list per mode and outcomes that feed the others.
+
+**Home street war (`StreetTurfDirector`, new).** Once HQ is built, three district corners
+are held by rival crews (3-4, 70 hp / 5.5 dmg). Crew beat them, then stand on the corner
+6 s to take it: +£150, +3 reputation, +£60 per minute while held. Rivals send a 3-man crew
+to retake a held corner every 150-230 s (not during Matchday); a member within 12 m beats
+it (+£50), an empty corner is lost (-2 reputation, income stops) and must be retaken.
+Ownership saves in `CityCapturedZones` as `M{mission}:{name}` and counts for campaign
+territory and district upgrades. Away uses the same corners (80 hp / 6.5 dmg, +£250, no
+retakes). SHOW ME frames the next corner.
+
+**Matchday raids (`MatchdayRaidDirector`, `MatchdayDuties`).** Three waves (25/95/165 s;
+4/6/8 raiders; final wave splits across two targets) hit HQ, pub or fan route with a world
+marker, minimap icon and HUD duty. Repelled +£150 +2 rep +3 morale and a campaign
+`repel` action; lost HQ -£200, fan route -4 rep -8 morale, pub -£100 -5 morale. Police
+breaking up a fight resolves it (held if crew stood at the target). A stalled march now
+re-routes, then restarts nearer the target when off-screen. Unguarded stadium approach
+records the reinforced firm (`reinforcedBy`) in the full-time result.
+
+**Campaign tasks.** Home (9): controls, HQ, take a corner, grow to 6, train, survive a
+Matchday, hold 2 corners, repel 3 raids, defend HQ. Away: take their corners (1/1/2/2),
+face firms, extract. `MilestoneChecks` updated to the new step ids.
+
+**Balance (tunable defaults).** Fresh firm 5 members (was 3). Crew damage x1.0 (was
+0.85). Level-1 rival health x0.75 (was 0.85), damage x0.65 (was 0.75).
+
+**UI.** `HudModalFocus`: while a centre sheet/popup is open, objectives, squad card,
+event feed and minimap hide (they were drawn over the BUILD sheet). Mouse wheel zoom
+normalises 120-per-notch and 1-per-notch wheels and only yields to lists/controls under
+the pointer (a full-screen HUD layer swallowed it). Wheel zoom is not exercised by a
+fixture; check it by hand.
+
+**Evidence (Unity 6000.0.80f1 editor, isolated saves).** Runtime/editor csc 0 errors.
+`rts-controls-playtest` 107/0, `guided-tutorial-playtest` 182/0, `road-incident-playtest`
+20/0. `automatic-matchday-playtest`: 34/2 before the last fixes; the two failures were
+fixture faults (duplicate HQ entry; cash check ignored a simultaneous HQ loss). In the
+rerun the turf checks passed in Play Mode: corners appear, crew take one (+£150), income
+pays, a guarded corner beats the retake, an empty one is lost; undefended fan-route raid
+lost (morale 68->60). `tactical-map-playtest` failures (31/18) are pre-existing: the
+Gameplay minimap no longer expands.
+
+**Character legs (reported legless rivals): fixed.** `CharacterLegAudit` (bridge
+`character-leg-audit`) showed every model keeps legs with feet at y≈0, and a runtime probe
+in the Matchday fixture confirmed feet on the ground in play (`rival-closeup*.png`). The
+cause was the kit: the faction paint coloured only the shirt, so white/grey shorts,
+trousers and socks plus bare legs vanished against pale lawn/pavement at RTS zoom. The
+clothing mask builder (`NewCharacterKitBuilder`, bridge `character-faction-materials`)
+now writes a G channel for hips/thigh/shin clothing (skin-tone texels excluded) and
+`FactionCharacter.shader` paints it a dark firm-tinted lower kit (`_LowerKit` set per
+actor by `CrewKit.PaintShirt`; plain civilians unchanged). Before/after renders:
+`Artifacts/Recovery/CharacterLegs/*_painted_*.png`.
+
+**Fight sync.** Characters are ~4 m tall (scale 2.25) but fought 1 m apart, so bodies
+interpenetrated. `GameplayTuning.MeleeRange` = 0.7 x characterScale (~1.6 m). Hit
+reactions play on the attacker's contact frame; a victim mid-swing is interrupted and
+that swing deals no damage unless it lands within 0.12 s (a trade). Victims turn toward
+the hitter and lose momentum; attackers must face within 35° before swinging; a reaction
+cannot be overridden by locomotion. Not yet regression-tested.
+
+**Mouse wheel: fixed.** Zoom runs before the world-input gate (tutorial, boards and pause
+used to swallow it), normalises 120/1-per-notch wheels, yields only to lists/controls under
+the pointer, and glides in real time while paused. `WheelChecks` drives real Input System
+wheel events (input routed to the Game view for the unattended run): 180->171.2 in play,
+171.2->180 while paused, both PASS.
+
+**Latest evidence:** `automatic-matchday-playtest` **48 passed, 0 failed** (report UTC
+2026-12-05T08:42; turf, raids, wheel, legs probe, barriers and patrol; the parallel session
+hardened the patrol-start block after a flaky 46/2). With the fight
+changes, the parallel session reports `guided-tutorial-playtest` 182/0 and
+`rts-controls-playtest` 107/0.
+
+Remaining: tune
+corner/raid numbers by hand; no Android/iOS device validation has been done.
+
+# M2 tutorial card, route visuals, Away Matchday, live barriers - 05 December 2026 (late)
+
+**Tutorial (7 steps).** SELECT ALL, MOVE, GUARD, PLACE THE GUARD, PATROL (guide picks one
+member), POINT B (point A pre-set), START PATROL (result carries the Matchday purpose).
+`GuidedCityTutorial.Version` = 4. All words and BACK / SKIP / NEXT now live in one docked
+coach card (`TutorialSpotlight`) on the right, clear of the top bar, objectives, squad card,
+command bar and minimap; it uses a low-centre slot only when the target is on the right, and
+shrinks to a one-line strip while the crew walks. `guided-tutorial-playtest.txt` **163/0**.
+
+**Route visuals.** Routes are soft round dots lying flat on the street that drift toward the
+destination (`CrewTrackingSystem`); the destination is a flat ground ring plus a bobbing
+diamond in the member's colour. Patrol A/B pins use the same diamond (`RtsOrderVisual`).
+Seen in tutorial screenshots; no dedicated close-up check.
+
+**Away Matchday (new).** `AwayMatchdayDirector` + `PlayerData.AwayMatchday`; new Away step
+"WIN THE AWAY END" between "rivals" and "extraction" (extraction waits for it). Timeline and
+rewards in `Assets/HOOLIGAN.md` §4. `away-matchday-playtest.txt` (bridge `away-matchday-playtest`,
+five 100 hp members, menu → planner → real Riverside trip → Away Matchday → extraction):
+**18/0** — named firm and leader, away end penned by 4 police barriers, ambush beaten, 5 at
+kick-off, both pushes held, scorecard with EXTRACT, step complete, save round-trip, extraction
+clears Riverside and unlocks North End. Balance: an earlier tougher setting (90 hp / 7.5 dmg,
+bigger groups) left 2 of 5 standing and once wiped the crew; now 80 hp / 6.5 dmg (bible Away
+values), ambush 1+mission, pushes 2+mission/2+wave; last run ended with 5 of 5 standing.
+Only Riverside was run; North End / East Docks / Old Town are untested.
+
+**Live barriers.** `automatic-matchday-playtest.txt` **51/0** (includes the parallel session's
+corner/retake checks): a rival pushes a barrier over, an officer carries it back and stands it
+up, a patrolling member stops the next push. Screenshots `matchday-barrier-toppled/carried/restored.png`
+are framed wide, so the toppled state is hard to see in the image itself.
+
+Not done: Android/iOS device validation; natural full-campaign play and balance; client review.
+`matchday-street-playtest` (old full mode fixture) still fails early in postponed shop-raid /
+menu-backdrop checks and was not repaired.
+
+# M2 aftermath scorecard and Matchday props - 05 December 2026 (afternoon)
+
+**Aftermath panel.** An automatic Matchday now opens a full-time scorecard at the stadium
+(`StadiumMatchdayControl.ShowScorecard`): raids repelled/lost, cordons held/broken, Away
+credit and the reinforced firm, with CONTINUE (or PLAN AWAY when unlocked). The HUD strip
+reads `FULL TIME · ... CORDONS x HELD / y BROKEN`; its VIEW button focuses the stadium and
+reopens the card. The card closes when the calendar rolls to the next day.
+`WorldChoiceBar` gained an opt-in wide multi-line title with a dark backing.
+
+**Props (Blender, headless).** `Tools/Blender/build_matchday_props.py` now builds 13 props:
+the 3 police barriers plus water barrier, police tape, traffic cone, burger van, merch stall,
+programme kiosk, bunting, floodlight, stadium sign and wheelie bin (24-528 triangles each,
+listed in `Artifacts/Props/prop-triangles.txt`; renders in `Artifacts/Props/*.png`).
+`MatchdayDressing` places 13 of them on walkable ground around the stadium approach during
+a live Matchday (1,746 triangles in total, static-batched, shadows on large props only, no
+colliders); every road cordon also gets cones, tape and a floodlight. Club-coloured parts
+follow the firm's colours. `HooliganPropsImporter` imports the folder readable, compressed,
+without colliders or animation. The props were authored here, not downloaded.
+
+Evidence (Unity 6000.0.80f1 editor, isolated save): latest `automatic-matchday-playtest.txt`
+**48 passed, 0 failed**, after the parallel session's wheel-zoom fix and a patrol-start
+fixture fix (settle two frames after the warp, release stale police stops, retry for 3 s).
+An earlier run was 46/2. All new checks pass (dressing placed and within budget, cordon props
+present, scorecard text with held/broken, card on screen with CONTINUE, VIEW reopens it,
+card closes on the next day). The 2 failures are mouse-wheel zoom checks being written by a
+parallel session at the same time, not this pass. Screenshots: `matchday-aftermath-scorecard.png`,
+`matchday-cordon-ingame.png`, `matchday-dressing-ingame.png`. The test fixture now picks a
+walkable patrol direction and the healthiest pub defenders (earlier failures there were
+random cordon geometry and crew already hurt by a random HQ raid).
+After the parallel session repaired its files (fight-sync changes included), the 10-step
+`guided-tutorial-playtest.txt` passed **182/0** (Home steps Select All through Matchday,
+plus the Police walkthrough) and `Artifacts/CityQA/rts-controls-playtest.txt` passed **107/0**.
+A first tutorial attempt had aborted at load on those then-uncompiled files.
+Still open: the tutorial has 10 steps against the plan's "about 7"; the parallel session's
+mouse-wheel checks; a natural full-campaign play-through and balance; the Away Matchday pass;
+Android/iOS device validation; client review. No device check.
+
+# M2 Matchday backbone pass: short guide, live duties, police barriers - 05 December 2026
+
+Project bible added at `Assets/HOOLIGAN.md` (vision, reference game, M2 acceptance list,
+gameplay story, command purposes, system map, client direction log). Read it first.
+
+**Tutorial.** The Home guide is now 10 one-tap steps (was 32): Select All, Move, Guard,
+place guard, pick one member, Patrol, point A, point B, confirm, Matchday stadium. It uses
+the real bottom command bar (`rts.cmd0-5` anchors) instead of the ORDERS sheet. Each
+result explains the command's Matchday purpose. Guide version is 3, so players who had
+not finished restart at step 1; completed saves are unaffected. No free HQ or recruit.
+
+**HUD.** SELECT ALL now sits beside DESELECT on the squad card (client request). The
+duplicate ORDERS button is hidden; the command bar carries every agreed order.
+
+**RTS duties (`AgentController`).** A duty watchdog retries a failed patrol leg or guard
+return every 1-2.5 s, so a standing order can no longer silently die after one failed
+re-route. Patrol legs accept arrival within 1.2 m, and a leg blocked by a crowd for 2.5 s
+flips to the other end. Guards return to their post after any fight. Idle members with no
+order now engage a hostile rival within 4.5 m and alert nearby crew.
+
+**Barriers (`MatchdayBarrierLife`, `CordonBarrier`).** Blender-built props
+(`Tools/Blender/build_matchday_props.py` -> `Assets/Resources/HooliganProps/`:
+PoliceRoadblock, PoliceCrowdBarrier, PoliceBarrierStack) replace the procedural box mesh,
+with the old mesh as fallback. At each Matchday cordon a barrier stack is unloaded,
+officers carry each barrier to its slot and it tips upright. Rival supporters are sent to
+push barriers over; crew on GUARD or PATROL within 9 m stops them ("cordon held"); police
+re-erect toppled barriers. Off-screen cordons snap to their state. Held cordons add up to
+£100 Away fare credit (`barriersHeld`, `barriersBroken` optional save fields).
+
+Evidence: runtime and editor assemblies compiled with Unity 6000.0.80f1 csc, 0 errors
+(31 pre-existing runtime warnings). Blender 5.3 exported the three FBX files and a
+workbench preview render was inspected. `GuidedTutorialPlaytest` was updated to the
+10-step flow but **has not been run**. No Play Mode, scene, FBX-import-in-Unity or device
+check has been performed for this pass.
+
+Remaining: open Unity to import the FBX files and generate their `.meta` files; run the
+guided tutorial and RTS regression playtests; watch a live Matchday to tune breaker
+timing, carry height and the carried-barrier scale; surface held/broken cordons in the
+aftermath panel (currently only in the full-time event message); Away Matchday pass.
+
+# Supplied characters, firm scope and police stops - 26 November 2026
+
+The new role registries are installed, including legacy registry references.
+Crew and rivals use Shanon, Ninja and Olivia; locals use James, Megan and Remy;
+police use SWAT. The spectator library was rebuilt in place with 160 poses from
+the new local rigs. Original source FBXs are preserved. Generated reduced meshes,
+standalone Avatars, compressed diffuse textures and clothing masks are under
+`Assets/Generated/NewRoleCharacters`. The import pipeline excludes these supplied
+humanoids from the old bone-name postprocessor; its renaming had left three
+valid-looking Avatars unable to animate their actual skeletons.
+
+Home crew clothing is green, rival kits are differentiated and police are blue.
+Clothing masks preserve exposed skin, faces and authored texture detail. Seven
+new strike variants, hit/fall reactions, new walk/run and varied crowd gestures
+use a shared controller with clip contact timing. Legacy idle and additional
+cheers remain fallbacks. Near destinations slow to walking; long orders run.
+Reduced near/distance meshes and offscreen skinning culling retain live RTS
+logic. These changes do not establish an Android frame rate.
+
+Local police stops now clear queued strikes and both sides' targets, protect
+the stopped group from arriving attackers and keep a priority world decision
+visible. A split member receives an individual stop. Resistance enables combat
+with the response officers only. Departure preserves the ceasefire until the
+vehicle/officers leave. Matchday stops offer Cooperate or Pay before booking.
+
+Current evidence: runtime/editor compilation has zero errors (31 existing runtime
+warnings); standalone rules passed 46/46; native supplied-rig, deformation and
+live-spawn checks passed 186/186; native police checks passed 23/23, including
+the twelve-crew/eight-downed/sixteen-rival scenario and actual Matchday pursuit
+callbacks. Reports are `Artifacts/Recovery/new-character-checks.txt`,
+`police-intervention-checks.txt`, `new-character-import.txt`,
+`new-supporter-crowd.txt` and `rules-checks.txt`. Screenshots accompany the reports.
+The broader RTS regression passed 107/107, covering selection, guard/patrol,
+movement, police bribe departure, building/road visibility, new crowd poses,
+fallen bodies and bounded actor pooling. Corpse generation now bakes one detail
+level, avoiding duplicate near/far meshes. The final police rerun also verifies
+that manual attack orders cannot restart a stopped fight or add police heat.
+The compact Android package is currently building; no final APK size is claimed.
+
+The subsequent patrol audit also removed the ordinary Gameplay officer's direct
+combat shortcut. An officer now identifies a local fighting member and requests
+the same ceasefire/choice flow. A foot patrol already on scene opens its buttons
+immediately while a backup van approaches. The 23-check run exercises the actual
+officer scan. Legacy arena policing stays separate. The native campaign rules
+check passed 37 assertions in Edit Mode; its live-scene section was not run there.
+The completed earlier APK measured 110.8 MB; the final patrol-corrected package
+still requires rebuilding and verification.
+The patrol fixture also verifies that clearing the involved group does not start
+a search for unrelated distant crew. Those officers withdraw visibly instead.
+
+Home/Away goals now focus on firm recruitment, training, HQ defence, Matchday,
+rival encounters and extraction. Business ownership/income and territory
+takeovers are postponed while their saved data and earned unlocks are retained.
+Playable Police remains M3. No physical-device validation or release certification
+has been performed. See `New_Characters_And_Police_Stop.md` for maintenance notes.
+
 # M2 city materials and post-processing - 22 November 2026
 
 The world camera now uses a richer daylight grade with revised contrast,

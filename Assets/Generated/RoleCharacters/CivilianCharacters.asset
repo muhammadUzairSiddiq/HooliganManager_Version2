@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: CivilianCharacters
   m_EditorClassIdentifier: 
   entries:
-  - modelPrefab: {fileID: 2280588606478889135, guid: a5c4380a7a5090a429081eddbce16e4f, type: 3}
-    optimizedModelPrefab: {fileID: 2280588606478889135, guid: a5c4380a7a5090a429081eddbce16e4f, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/CivilianCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 1371559944761273665, guid: 036ce4039ea69504cbcae1575ed27b5c, type: 3}
+    optimizedModelPrefab: {fileID: 1371559944761273665, guid: 036ce4039ea69504cbcae1575ed27b5c, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Local Guy James.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 3b0306de92b6dce49928c8a2a9cced97, type: 3}

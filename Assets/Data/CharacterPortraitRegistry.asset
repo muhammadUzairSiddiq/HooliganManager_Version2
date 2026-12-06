@@ -13,48 +13,48 @@ MonoBehaviour:
   m_Name: CharacterPortraitRegistry
   m_EditorClassIdentifier: Assembly-CSharp::CharacterPortraitRegistry
   entries:
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 6729630152449337275, guid: 98cc1ea0b1dbec9429b0ee12d0105d2e, type: 3}
+    optimizedModelPrefab: {fileID: 6729630152449337275, guid: 98cc1ea0b1dbec9429b0ee12d0105d2e, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy SHANON.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 2945144878432735998, guid: db8feecf1a1f80d43bafa64f6f25010c, type: 3}
+    optimizedModelPrefab: {fileID: 2945144878432735998, guid: db8feecf1a1f80d43bafa64f6f25010c, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy Ninja.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 9205843859005769658, guid: caca148fb0853c1438941cd6d93ca63c, type: 3}
+    optimizedModelPrefab: {fileID: 9205843859005769658, guid: caca148fb0853c1438941cd6d93ca63c, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy Olivia.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 6729630152449337275, guid: 98cc1ea0b1dbec9429b0ee12d0105d2e, type: 3}
+    optimizedModelPrefab: {fileID: 6729630152449337275, guid: 98cc1ea0b1dbec9429b0ee12d0105d2e, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy SHANON.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 2945144878432735998, guid: db8feecf1a1f80d43bafa64f6f25010c, type: 3}
+    optimizedModelPrefab: {fileID: 2945144878432735998, guid: db8feecf1a1f80d43bafa64f6f25010c, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy Ninja.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 9205843859005769658, guid: caca148fb0853c1438941cd6d93ca63c, type: 3}
+    optimizedModelPrefab: {fileID: 9205843859005769658, guid: caca148fb0853c1438941cd6d93ca63c, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy Olivia.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 6729630152449337275, guid: 98cc1ea0b1dbec9429b0ee12d0105d2e, type: 3}
+    optimizedModelPrefab: {fileID: 6729630152449337275, guid: 98cc1ea0b1dbec9429b0ee12d0105d2e, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy SHANON.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 2945144878432735998, guid: db8feecf1a1f80d43bafa64f6f25010c, type: 3}
+    optimizedModelPrefab: {fileID: 2945144878432735998, guid: db8feecf1a1f80d43bafa64f6f25010c, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy Ninja.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}
-  - modelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    optimizedModelPrefab: {fileID: 9070269314297794182, guid: 1397d5bb2ec49e84c9a3464e65a61da8, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/GangCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 9205843859005769658, guid: caca148fb0853c1438941cd6d93ca63c, type: 3}
+    optimizedModelPrefab: {fileID: 9205843859005769658, guid: caca148fb0853c1438941cd6d93ca63c, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Gang Guy Olivia.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 9decd82196326e541a59e1bfc8f84694, type: 3}

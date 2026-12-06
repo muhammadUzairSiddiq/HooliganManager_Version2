@@ -1,0 +1,197 @@
+PASS All three role registries installed.
+PASS Three supplied gangs, three locals and one SWAT role.
+PASS New prefab: Gang_Guy_SHANON
+PASS Valid humanoid rig: Gang_Guy_SHANON
+PASS Shared new animation controller: Gang_Guy_SHANON
+PASS Reduced meshes: Gang_Guy_SHANON near=6770, far=2496
+PASS Bounded skinning: Gang_Guy_SHANON
+PASS Gang_Guy_SHANON animated Idle
+PASS Gang_Guy_SHANON animated Walking
+PASS Gang_Guy_SHANON animated Running
+PASS Gang_Guy_SHANON animated Punching
+PASS Gang_Guy_SHANON animated Cross Punch
+PASS Gang_Guy_SHANON animated Punch Combo
+PASS Gang_Guy_SHANON animated Quad Punch
+PASS Gang_Guy_SHANON animated Kicking
+PASS Gang_Guy_SHANON animated Mma Kick
+PASS Gang_Guy_SHANON animated Mma Kick 2
+PASS Gang_Guy_SHANON animated Hit To Body
+PASS Gang_Guy_SHANON animated Rib Hit
+PASS Gang_Guy_SHANON animated Dying
+PASS Gang_Guy_SHANON animated Dying Backwards
+PASS Gang_Guy_SHANON animated Falling Back Death
+PASS Gang_Guy_SHANON animated Clapping
+PASS Gang_Guy_SHANON animated Taunt
+PASS Gang_Guy_SHANON animated Taunt Gesture
+PASS Gang_Guy_SHANON animated Cheering
+PASS Strike contact metadata: Gang_Guy_SHANON
+PASS New prefab: Gang_Guy_Ninja
+PASS Valid humanoid rig: Gang_Guy_Ninja
+PASS Shared new animation controller: Gang_Guy_Ninja
+PASS Reduced meshes: Gang_Guy_Ninja near=6599, far=1549
+PASS Bounded skinning: Gang_Guy_Ninja
+PASS Gang_Guy_Ninja animated Idle
+PASS Gang_Guy_Ninja animated Walking
+PASS Gang_Guy_Ninja animated Running
+PASS Gang_Guy_Ninja animated Punching
+PASS Gang_Guy_Ninja animated Cross Punch
+PASS Gang_Guy_Ninja animated Punch Combo
+PASS Gang_Guy_Ninja animated Quad Punch
+PASS Gang_Guy_Ninja animated Kicking
+PASS Gang_Guy_Ninja animated Mma Kick
+PASS Gang_Guy_Ninja animated Mma Kick 2
+PASS Gang_Guy_Ninja animated Hit To Body
+PASS Gang_Guy_Ninja animated Rib Hit
+PASS Gang_Guy_Ninja animated Dying
+PASS Gang_Guy_Ninja animated Dying Backwards
+PASS Gang_Guy_Ninja animated Falling Back Death
+PASS Gang_Guy_Ninja animated Clapping
+PASS Gang_Guy_Ninja animated Taunt
+PASS Gang_Guy_Ninja animated Taunt Gesture
+PASS Gang_Guy_Ninja animated Cheering
+PASS Strike contact metadata: Gang_Guy_Ninja
+PASS New prefab: Gang_Guy_Olivia
+PASS Valid humanoid rig: Gang_Guy_Olivia
+PASS Shared new animation controller: Gang_Guy_Olivia
+PASS Reduced meshes: Gang_Guy_Olivia near=6600, far=1550
+PASS Bounded skinning: Gang_Guy_Olivia
+PASS Gang_Guy_Olivia animated Idle
+PASS Gang_Guy_Olivia animated Walking
+PASS Gang_Guy_Olivia animated Running
+PASS Gang_Guy_Olivia animated Punching
+PASS Gang_Guy_Olivia animated Cross Punch
+PASS Gang_Guy_Olivia animated Punch Combo
+PASS Gang_Guy_Olivia animated Quad Punch
+PASS Gang_Guy_Olivia animated Kicking
+PASS Gang_Guy_Olivia animated Mma Kick
+PASS Gang_Guy_Olivia animated Mma Kick 2
+PASS Gang_Guy_Olivia animated Hit To Body
+PASS Gang_Guy_Olivia animated Rib Hit
+PASS Gang_Guy_Olivia animated Dying
+PASS Gang_Guy_Olivia animated Dying Backwards
+PASS Gang_Guy_Olivia animated Falling Back Death
+PASS Gang_Guy_Olivia animated Clapping
+PASS Gang_Guy_Olivia animated Taunt
+PASS Gang_Guy_Olivia animated Taunt Gesture
+PASS Gang_Guy_Olivia animated Cheering
+PASS Strike contact metadata: Gang_Guy_Olivia
+PASS New prefab: Local_Guy_James
+PASS Valid humanoid rig: Local_Guy_James
+PASS Shared new animation controller: Local_Guy_James
+PASS Reduced meshes: Local_Guy_James near=6600, far=2192
+PASS Bounded skinning: Local_Guy_James
+PASS Local_Guy_James animated Idle
+PASS Local_Guy_James animated Walking
+PASS Local_Guy_James animated Running
+PASS Local_Guy_James animated Punching
+PASS Local_Guy_James animated Cross Punch
+PASS Local_Guy_James animated Punch Combo
+PASS Local_Guy_James animated Quad Punch
+PASS Local_Guy_James animated Kicking
+PASS Local_Guy_James animated Mma Kick
+PASS Local_Guy_James animated Mma Kick 2
+PASS Local_Guy_James animated Hit To Body
+PASS Local_Guy_James animated Rib Hit
+PASS Local_Guy_James animated Dying
+PASS Local_Guy_James animated Dying Backwards
+PASS Local_Guy_James animated Falling Back Death
+PASS Local_Guy_James animated Clapping
+PASS Local_Guy_James animated Taunt
+PASS Local_Guy_James animated Taunt Gesture
+PASS Local_Guy_James animated Cheering
+PASS Strike contact metadata: Local_Guy_James
+PASS New prefab: local_Guy_Megan
+PASS Valid humanoid rig: local_Guy_Megan
+PASS Shared new animation controller: local_Guy_Megan
+PASS Reduced meshes: local_Guy_Megan near=6733, far=2788
+PASS Bounded skinning: local_Guy_Megan
+PASS local_Guy_Megan animated Idle
+PASS local_Guy_Megan animated Walking
+PASS local_Guy_Megan animated Running
+PASS local_Guy_Megan animated Punching
+PASS local_Guy_Megan animated Cross Punch
+PASS local_Guy_Megan animated Punch Combo
+PASS local_Guy_Megan animated Quad Punch
+PASS local_Guy_Megan animated Kicking
+PASS local_Guy_Megan animated Mma Kick
+PASS local_Guy_Megan animated Mma Kick 2
+PASS local_Guy_Megan animated Hit To Body
+PASS local_Guy_Megan animated Rib Hit
+PASS local_Guy_Megan animated Dying
+PASS local_Guy_Megan animated Dying Backwards
+PASS local_Guy_Megan animated Falling Back Death
+PASS local_Guy_Megan animated Clapping
+PASS local_Guy_Megan animated Taunt
+PASS local_Guy_Megan animated Taunt Gesture
+PASS local_Guy_Megan animated Cheering
+PASS Strike contact metadata: local_Guy_Megan
+PASS New prefab: Local_Guy_Remy
+PASS Valid humanoid rig: Local_Guy_Remy
+PASS Shared new animation controller: Local_Guy_Remy
+PASS Reduced meshes: Local_Guy_Remy near=6685, far=1960
+PASS Bounded skinning: Local_Guy_Remy
+PASS Local_Guy_Remy animated Idle
+PASS Local_Guy_Remy animated Walking
+PASS Local_Guy_Remy animated Running
+PASS Local_Guy_Remy animated Punching
+PASS Local_Guy_Remy animated Cross Punch
+PASS Local_Guy_Remy animated Punch Combo
+PASS Local_Guy_Remy animated Quad Punch
+PASS Local_Guy_Remy animated Kicking
+PASS Local_Guy_Remy animated Mma Kick
+PASS Local_Guy_Remy animated Mma Kick 2
+PASS Local_Guy_Remy animated Hit To Body
+PASS Local_Guy_Remy animated Rib Hit
+PASS Local_Guy_Remy animated Dying
+PASS Local_Guy_Remy animated Dying Backwards
+PASS Local_Guy_Remy animated Falling Back Death
+PASS Local_Guy_Remy animated Clapping
+PASS Local_Guy_Remy animated Taunt
+PASS Local_Guy_Remy animated Taunt Gesture
+PASS Local_Guy_Remy animated Cheering
+PASS Strike contact metadata: Local_Guy_Remy
+PASS New prefab: Swat
+PASS Valid humanoid rig: Swat
+PASS Shared new animation controller: Swat
+PASS Reduced meshes: Swat near=6598, far=1549
+PASS Bounded skinning: Swat
+PASS Swat animated Idle
+PASS Swat animated Walking
+PASS Swat animated Running
+PASS Swat animated Punching
+PASS Swat animated Cross Punch
+PASS Swat animated Punch Combo
+PASS Swat animated Quad Punch
+PASS Swat animated Kicking
+PASS Swat animated Mma Kick
+PASS Swat animated Mma Kick 2
+PASS Swat animated Hit To Body
+PASS Swat animated Rib Hit
+PASS Swat animated Dying
+PASS Swat animated Dying Backwards
+PASS Swat animated Falling Back Death
+PASS Swat animated Clapping
+PASS Swat animated Taunt
+PASS Swat animated Taunt Gesture
+PASS Swat animated Cheering
+PASS Strike contact metadata: Swat
+PASS Six live crew use supplied gang prefabs.
+PASS Crew keep stable, varied supplied appearances.
+PASS Every Home crew member has green clothing using material properties only.
+PASS All live crew, rivals, police and pedestrians use the new controller. Actors=54
+PASS All spawned actors retain new humanoid animation metadata.
+SPAWN Green Street Boys count=9 models=Gang_Guy_SHANON_Avatar,Gang_Guy_Olivia_Avatar,Gang_Guy_Ninja_Avatar
+SPAWN East End Crew count=9 models=Gang_Guy_Olivia_Avatar,Gang_Guy_Ninja_Avatar
+SPAWN West Lions count=9 models=Gang_Guy_Olivia_Avatar,Gang_Guy_SHANON_Avatar,Gang_Guy_Ninja_Avatar
+SPAWN Northside Boys count=9 models=Gang_Guy_Ninja_Avatar,Gang_Guy_SHANON_Avatar,Gang_Guy_Olivia_Avatar
+SPAWN CREW count=6 models=Gang_Guy_Olivia_Avatar,Gang_Guy_Ninja_Avatar
+SPAWN South City Firm count=9 models=Gang_Guy_Ninja_Avatar,Gang_Guy_Olivia_Avatar,Gang_Guy_SHANON_Avatar
+SPAWN LOCAL count=3 models=Local_Guy_Remy_Avatar,local_Guy_Megan_Avatar,Local_Guy_James_Avatar
+PASS Near orders walk; long orders run.
+PASS New rig accepts a reachable long RTS order.
+PASS Actual travel with new running animation: moved=7.9m, peak=4.1m/s
+PASS Every interactive character has independent visual culling.
+QA scope: isolated initial Home spawns and real locomotion. Combat regression follows separately.
+RESULT 186 passed, 0 failed
+Isolated Unity editor rig, spawn, navigation and animation check. No Android FPS or device certification.
+2026-11-25T20:13:17.0557879Z

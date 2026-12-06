@@ -121,9 +121,33 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
         }
         return vehicle;
     }
+    /// <summary>
+    /// Police car length in world metres, matched to the enlarged characters (owner report: the van looked
+    /// smaller than the people). A real car is ~2.4x a person's height long; characters are ~1.8 m x characterScale.
+    /// Kept a little under that so it still fits the authored road lanes.
+    /// </summary>
+    internal static float PoliceCarLength=>Mathf.Clamp(1.8f*GameplayTuning.Current.characterScale*1.9f,5.2f,10f);
+    static GameObject policeCar;
+    static bool policeCarLoaded;
+
     internal static Bounds CreatePatrolModel(GameObject prefab,Transform host)
     {
-        var model=Instantiate(prefab,host);model.name="Patrol van model";model.transform.localPosition=Vector3.zero;model.transform.localRotation=Quaternion.Euler(0,-90,0);
+        // Prefer the city-style police car (Resources/Vehicles/PoliceCar, published by PoliceVehicleArt).
+        if(!policeCarLoaded){policeCarLoaded=true;policeCar=Resources.Load<GameObject>("Vehicles/PoliceCar");}
+        bool car=policeCar;
+        if(car)prefab=policeCar;
+        var model=Instantiate(prefab,host);model.name=car?"Police car model":"Patrol van model";model.transform.localPosition=Vector3.zero;model.transform.localRotation=car?Quaternion.identity:Quaternion.Euler(0,-90,0);
+        if(car)
+        {
+            // Point the car's long axis along the host's forward, whichever axis the model was authored on.
+            var probe=model.GetComponentsInChildren<Renderer>();
+            if(probe.Length>0)
+            {
+                var local=new Bounds(host.InverseTransformPoint(probe[0].bounds.center),Vector3.zero);
+                foreach(var r in probe){var b=r.bounds;local.Encapsulate(host.InverseTransformPoint(b.min));local.Encapsulate(host.InverseTransformPoint(b.max));}
+                if(local.size.x>local.size.z)model.transform.localRotation=Quaternion.Euler(0,90,0);
+            }
+        }
         foreach(var behaviour in model.GetComponentsInChildren<MonoBehaviour>())behaviour.enabled=false;
         foreach(var collider in model.GetComponentsInChildren<Collider>())collider.enabled=false;
         foreach(var body in model.GetComponentsInChildren<Rigidbody>()){body.isKinematic=true;body.useGravity=false;}
@@ -131,7 +155,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
         if(renderers.Length>0)
         {
             var bounds=renderers[0].bounds;foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
-            float span=Mathf.Max(bounds.size.x,bounds.size.z);if(span>.1f)model.transform.localScale*=5.2f/span;
+            float span=Mathf.Max(bounds.size.x,bounds.size.z);if(span>.1f)model.transform.localScale*=(car?PoliceCarLength:5.2f)/span;
             bounds=renderers[0].bounds;foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
             model.transform.position+=new Vector3(host.position.x-bounds.center.x,host.position.y-bounds.min.y+.08f,host.position.z-bounds.center.z);
             return new Bounds(host.position+Vector3.up*(bounds.extents.y+.08f),bounds.size);

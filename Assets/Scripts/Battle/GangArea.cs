@@ -261,9 +261,12 @@ public sealed class RecruitmentPin : MonoBehaviour
 /// <summary>Same camera-facing title and buttons used when the crew meets a rival.</summary>
 public sealed class WorldChoiceBar : MonoBehaviour
 {
+    public bool PriorityInteraction;
+    /// <summary>When above zero, the title is a wide multi-line card of this width with a dark backing.</summary>
+    public float WideTitle;
     public static void DismissCurrent(){if(activeChoice)activeChoice.Close();}
     static WorldChoiceBar activeChoice;
-    RectTransform _frame, _title, _close;
+    RectTransform _frame, _title, _close, _backing;
     readonly List<RectTransform> _buttons = new List<RectTransform>();
     bool _open;
     bool _allowClose = true;
@@ -301,6 +304,16 @@ public sealed class WorldChoiceBar : MonoBehaviour
         Clear();
         _frame = WorldButtonLayer.ChoiceFrame();
         if (!_frame) return;
+        if (WideTitle > 0f)
+        {
+            // A multi-line card (e.g. the full-time scorecard) gets a dark backing so it reads over the city.
+            var backing = new GameObject("ChoiceBacking", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            backing.transform.SetParent(_frame, false);
+            var image = backing.GetComponent<UnityEngine.UI.Image>();
+            image.color = new Color(0.06f, 0.08f, 0.1f, 0.9f);
+            image.raycastTarget = false;
+            _backing = backing.GetComponent<RectTransform>();
+        }
         var titleGo = new GameObject("ChoiceTitle", typeof(RectTransform));
         titleGo.transform.SetParent(_frame, false);
         var text = titleGo.AddComponent<TextMeshProUGUI>();
@@ -353,12 +366,25 @@ public sealed class WorldChoiceBar : MonoBehaviour
         Vector3 projected = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 3.2f);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(_frame, projected, null, out var local);
         float x = local.x - _frame.rect.xMin;
+        if (PriorityInteraction && projected.z > 0) x = Mathf.Clamp(x, 620f, _frame.rect.width - 350f);
         float y = Mathf.Clamp(_frame.rect.yMax - local.y,285f,_frame.rect.height-155f);
         bool visible = (!AgentSelectionManager.BlocksWorldTap()||GuidedCityTutorial.AllowsWorldChoice) && projected.z > 0.1f && x > 80f && x < _frame.rect.width - 80f && y > 110f && y < _frame.rect.height - 70f;
         SetOn(visible);
         if (!visible) return;
         float row = 156f * _buttons.Count + 8f * Mathf.Max(0, _buttons.Count - 1);
         float start = Mathf.Clamp(x - (row + 56f) * 0.5f, 12f, Mathf.Max(12f, _frame.rect.width - row - 68f));
+        if (WideTitle > 0f)
+        {
+            float width = Mathf.Max(row + 56f, WideTitle), height = 104f;
+            float left = Mathf.Clamp(start + (row + 56f - width) * 0.5f, 12f, Mathf.Max(12f, _frame.rect.width - width - 12f));
+            if (_backing) LandscapeUI.Place(_backing, left - 8f, y - height - 40f, width + 16f, height + 76f);
+            if (_title) LandscapeUI.Place(_title, left, y - height - 32f, width, height);
+            for (int i = 0; i < _buttons.Count; i++)
+                LandscapeUI.Place(_buttons[i], start + i * 164f, y - 24f, 156f, 48f);
+            if (_close) LandscapeUI.Place(_close, start + row + 8f, y - 24f, 48f, 48f);
+            WorldButtonLayer.CoverChoice(new Rect(left - 8f, y - height - 40f, width + 16f, height + 76f));
+            return;
+        }
         if (_title) LandscapeUI.Place(_title, start, y - 86f, row + 56f, 54f);
         for (int i = 0; i < _buttons.Count; i++)
             LandscapeUI.Place(_buttons[i], start + i * 164f, y - 24f, 156f, 48f);
@@ -368,6 +394,7 @@ public sealed class WorldChoiceBar : MonoBehaviour
 
     public void Hide() { _open = false; _onClose = null; SetOn(false); }
 
+    public void CloseIfOpen() { if (_open) Close(); }
     void Close()
     {
         _open = false;
@@ -380,6 +407,7 @@ public sealed class WorldChoiceBar : MonoBehaviour
     void SetOn(bool on)
     {
         if (_title) _title.gameObject.SetActive(on && _open);
+        if (_backing) _backing.gameObject.SetActive(on && _open);
         if (_close) _close.gameObject.SetActive(on && _open);
         foreach (var button in _buttons) if (button) button.gameObject.SetActive(on && _open);
     }
@@ -387,10 +415,11 @@ public sealed class WorldChoiceBar : MonoBehaviour
     void Clear()
     {
         if (_title) Destroy(_title.gameObject);
+        if (_backing) Destroy(_backing.gameObject);
         if (_close) Destroy(_close.gameObject);
         foreach (var button in _buttons) if (button) Destroy(button.gameObject);
         _buttons.Clear();
-        _title = _close = null;
+        _title = _close = _backing = null;
     }
 
     void OnDestroy() { Clear(); }
@@ -512,6 +541,7 @@ public sealed class WorldChoiceButton : MonoBehaviour
 [DefaultExecutionOrder(-20)]
 public sealed class WorldInteractBubble : MonoBehaviour
 {
+    public bool PriorityInteraction;
     public bool IsLive { get; private set; }
     Action _onTap;
     Transform _ball;
@@ -584,9 +614,14 @@ public sealed class WorldInteractBubble : MonoBehaviour
         var p=Camera.main.WorldToScreenPoint(transform.position);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(_frame,p,null,out var local);
         float x=local.x-_frame.rect.xMin,y=_frame.rect.yMax-local.y;
+        if (PriorityInteraction && p.z > 0)
+        {
+            x = Mathf.Clamp(x, 435f, _frame.rect.width - 350f);
+            y = Mathf.Clamp(y, 230f, _frame.rect.height - 180f);
+        }
         bool chosen=transform.parent&&transform.parent.GetComponent<WorldChoiceBar>()?.IsOpen==true;
-        bool visible=(!ModernCityHud.Instance||ModernCityHud.InspectWorld)&&!chosen&&!AgentSelectionManager.BlocksWorldTap()&&p.z>0&&x>110&&x<_frame.rect.width-110&&y>195&&y<_frame.rect.height-130;
-        visible=visible&&!WorldButtonLayer.CoversCrew(new Rect(x-92,y-24,184,48))&&WorldAnnotationBudget.Reserve(Camera.main,transform.position,190,52);
+        bool visible=(PriorityInteraction||!ModernCityHud.Instance||ModernCityHud.InspectWorld)&&!chosen&&!AgentSelectionManager.BlocksWorldTap()&&p.z>0&&x>110&&x<_frame.rect.width-110&&y>195&&y<_frame.rect.height-130;
+        visible=visible&&(PriorityInteraction||!WorldButtonLayer.CoversCrew(new Rect(x-92,y-24,184,48))&&WorldAnnotationBudget.Reserve(Camera.main,transform.position,190,52));
         _pin.gameObject.SetActive(visible);
         if(visible)LandscapeUI.Place(_pin,x-92,y-24,184,48);
     }

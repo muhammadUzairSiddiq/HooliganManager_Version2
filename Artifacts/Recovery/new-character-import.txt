@@ -1,0 +1,55 @@
+CLIP Walking: 1.03 seconds, humanoid, loop=True, strike at 0.00
+CLIP Running: 0.63 seconds, humanoid, loop=True, strike at 0.00
+CLIP Punching: 1.00 seconds, humanoid, loop=False, strike at 0.34
+CLIP Cross Punch: 2.00 seconds, humanoid, loop=False, strike at 0.30
+CLIP Punch Combo: 2.20 seconds, humanoid, loop=False, strike at 0.23
+CLIP Quad Punch: 2.17 seconds, humanoid, loop=False, strike at 0.19
+CLIP Kicking: 2.20 seconds, humanoid, loop=False, strike at 0.40
+CLIP Mma Kick: 1.60 seconds, humanoid, loop=False, strike at 0.46
+CLIP Mma Kick 2: 1.67 seconds, humanoid, loop=False, strike at 0.45
+CLIP Hit To Body: 1.33 seconds, humanoid, loop=False, strike at 0.00
+CLIP Rib Hit: 1.00 seconds, humanoid, loop=False, strike at 0.00
+CLIP Shoulder Hit And Fall: 3.10 seconds, humanoid, loop=False, strike at 0.00
+CLIP Dying: 4.67 seconds, humanoid, loop=False, strike at 0.00
+CLIP Dying Backwards: 4.60 seconds, humanoid, loop=False, strike at 0.00
+CLIP Falling Back Death: 2.60 seconds, humanoid, loop=False, strike at 0.00
+CLIP Clapping: 1.17 seconds, humanoid, loop=True, strike at 0.00
+CLIP Taunt: 1.63 seconds, humanoid, loop=True, strike at 0.00
+CLIP Taunt Gesture: 1.97 seconds, humanoid, loop=True, strike at 0.00
+CLIP Disappointed: 4.20 seconds, humanoid, loop=False, strike at 0.00
+CLIP Cheering: 2.90 seconds, humanoid, loop=True, strike at 0.00
+CLIP Police Run: 0.50 seconds, humanoid, loop=True, strike at 0.00
+CLIP Disappoint: 13.33 seconds, humanoid, loop=False, strike at 0.00
+CLIP Fence Entry: 7.30 seconds, humanoid, loop=False, strike at 0.00
+CLIP Bouncing Fight Idle: 2.97 seconds, humanoid, loop=True, strike at 0.00
+CLIP Walking 2: 1.10 seconds, humanoid, loop=True, strike at 0.00
+CLIP Unarmed Run Forward: 0.70 seconds, humanoid, loop=True, strike at 0.00
+CLIP Head Hit: 1.43 seconds, humanoid, loop=False, strike at 0.00
+CLIP Rallying: 6.20 seconds, humanoid, loop=True, strike at 0.00
+CLIP Standing Fist Pump: 1.30 seconds, humanoid, loop=True, strike at 0.00
+CLIP Happy Hand Gesture: 2.93 seconds, humanoid, loop=True, strike at 0.00
+CLIP Cheering 2: 2.90 seconds, humanoid, loop=True, strike at 0.00
+TEXTURE Gang_Guy_SHANON / Ch38_1001_Diffuse.png: 1024px atlas with Android ASTC compression.
+TEXTURE Gang_Guy_SHANON / Ch38_1002_Diffuse.png: 512px atlas with Android ASTC compression.
+MODEL Gang Guy SHANON: 48,146 original -> 6,770 near / 2,496 distance triangles
+TEXTURE Gang_Guy_Ninja / Ch24_1001_Diffuse.png: 1024px atlas with Android ASTC compression.
+MODEL Gang Guy Ninja: 24,780 original -> 6,599 near / 1,549 distance triangles
+TEXTURE Gang_Guy_Olivia / Ch11_1002_Diffuse.png: 512px atlas with Android ASTC compression.
+TEXTURE Gang_Guy_Olivia / Ch11_1001_Diffuse.png: 1024px atlas with Android ASTC compression.
+MODEL Gang Guy Olivia: 52,666 original -> 6,600 near / 1,550 distance triangles
+TEXTURE Local_Guy_James / Ch06_1001_Diffuse.png: 1024px atlas with Android ASTC compression.
+TEXTURE Local_Guy_James / Ch06_1002_Diffuse.png: 512px atlas with Android ASTC compression.
+MODEL Local Guy James: 53,876 original -> 6,600 near / 2,192 distance triangles
+TEXTURE local_Guy_Megan / Ch22_1001_Diffuse.png: 1024px atlas with Android ASTC compression.
+TEXTURE local_Guy_Megan / Ch22_1002_Diffuse.png: 512px atlas with Android ASTC compression.
+MODEL local Guy Megan: 54,961 original -> 6,733 near / 2,788 distance triangles
+TEXTURE Local_Guy_Remy / Remy_Shoes_Diffuse.png: 512px atlas with Android ASTC compression.
+TEXTURE Local_Guy_Remy / Remy_Top_Diffuse.png: 512px atlas with Android ASTC compression.
+TEXTURE Local_Guy_Remy / Remy_Bottom_Diffuse.png: 512px atlas with Android ASTC compression.
+TEXTURE Local_Guy_Remy / Remy_Hair_Diffuse.png: 512px atlas with Android ASTC compression.
+TEXTURE Local_Guy_Remy / Remy_Body_Diffuse.png: 1024px atlas with Android ASTC compression.
+MODEL Local Guy Remy: 35,196 original -> 6,685 near / 1,960 distance triangles
+TEXTURE Swat / Soldier_Body_diffuse.png: 1024px atlas with Android ASTC compression.
+TEXTURE Swat / Soldier_head_diffuse.png: 512px atlas with Android ASTC compression.
+MODEL Swat: 19,450 original -> 6,598 near / 1,549 distance triangles
+SUCCESS · Three gang rigs, three local rigs and one police rig.

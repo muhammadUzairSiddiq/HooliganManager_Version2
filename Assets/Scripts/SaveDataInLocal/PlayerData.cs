@@ -5,6 +5,7 @@ public class PlayerData
 {
     [System.Runtime.Serialization.OptionalField] public List<RoadIncidentSave> CityRoadIncidents;
     [System.Runtime.Serialization.OptionalField] public MatchdayStreetState MatchdayStreet;
+    [System.Runtime.Serialization.OptionalField] public AwayMatchdayState AwayMatchday;
     [System.Runtime.Serialization.OptionalField] public float HomeMatchdayWait;
     [System.Runtime.Serialization.OptionalField] public int MatchdayTravelCredit;
     [System.Runtime.Serialization.OptionalField] public int LastAwayStockMission;

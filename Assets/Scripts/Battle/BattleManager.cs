@@ -287,6 +287,7 @@ public class BattleManager : MonoBehaviour
 
     private void SpawnAmbientControlPoints()
     {
+        if (gameObject.scene.name == "Gameplay") return;
         var existing = FindObjectsByType<TerritoryControlPoint>(FindObjectsSortMode.None);
         if (existing != null && existing.Length > 0) return;
 
@@ -985,8 +986,8 @@ public class BattleManager : MonoBehaviour
             {
                 ec.patrolRadius = policePatrolRadius;
                 ec.detectionRadius = policeDetectionRadius;
-                ec.Initialise(enemyHp, enemyDmg, enemySpeed, attackRange, registry.officerTypes);
                 ec.firmName = "POLICE";
+                ec.Initialise(enemyHp, enemyDmg, enemySpeed, attackRange, registry.officerTypes);
                 ec.isHostile = false;
                 ec.transform.forward = spawnPoint != null ? spawnPoint.forward : Vector3.forward;
                 _enemyAgents.Add(ec);
@@ -1142,10 +1143,10 @@ public class BattleManager : MonoBehaviour
 
     /// <summary>A matchday pocket: real fighters the player can meet without moving the camera.</summary>
     public EnemyController SpawnMatchdayFighter(Vector3 pos, string firm, Color color, float hp, float dmg,
-                                                 MatchdayUnitRole role, string groupName = null, bool essential = false)
+                                                 MatchdayUnitRole role, string groupName = null, bool essential = false, bool always = false)
     {
         if (enemyAgentPrefab == null || string.IsNullOrEmpty(firm)) return null;
-        if (!CityActivityStreaming.TryReserveBody(pos,essential)) return null;
+        if (!CityActivityStreaming.TryReserveBody(pos,essential,always)) return null;
         var sourceNav=enemyAgentPrefab.GetComponent<NavMeshAgent>();
         var spawnFilter=new NavMeshQueryFilter{agentTypeID=sourceNav?sourceNav.agentTypeID:0,areaMask=sourceNav?sourceNav.areaMask:NavMesh.AllAreas};
         if(!NavMesh.SamplePosition(pos,out NavMeshHit hit,10f,spawnFilter)){CityActivityStreaming.ReleaseBody();return null;}
@@ -2005,6 +2006,8 @@ public class BattleManager : MonoBehaviour
                 if (a != null && a.IsAlive && !a.IsActivityLocked) squad.Add(a);
         }
         if (squad.Count == 0) return;
+        squad.RemoveAll(member => gangMembers.All(enemy => PoliceIntervention.BlocksCombat(member, enemy)));
+        if (squad.Count == 0) { ModernCityHud.PublishOrderFeedback("Police intervention · respond to the officers before fighting rivals."); return; }
         RivalSettlement.Break(gangName);
         bool alreadyFighting = false;
         foreach (var enemy in gangMembers)

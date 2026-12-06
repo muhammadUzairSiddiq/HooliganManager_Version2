@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// <summary>Saved first-run teaching. The spotlight forwards only its exact approved target to real game commands.</summary>
 public sealed class GuidedCityTutorial : MonoBehaviour
 {
-    public const int Version=2;
+    public const int Version=4;
     public static GuidedCityTutorial Instance {get;private set;}
     public static bool BlocksInput=>Instance&&Instance.active;
     public static bool CombatSuppressed=>BlocksInput||Instance&&Instance.Eligible();
@@ -19,7 +19,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
 #endif
     sealed class Lesson
     {
-        public int part;public string title,text,id;
+        public int part;public string title,text,id,result;
         public Action enter,action;public Func<bool> complete,underway;
         public Func<Vector3> point;public Func<Rect> screen;public bool wait,autoComplete;
         public TutorialGesture gesture;
@@ -33,7 +33,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     int index=-1,rosterBefore;
     int reviewReturn=-1;
     bool reviewWasResult;
-    AgentController first,second;
+    AgentController first,second,patroller;
     Vector3 street,patrolA,patrolB;
     AgentController[] moving;
     int[] revisions;
@@ -45,6 +45,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     bool showingResult,patrolVisitedA;
     float resultAt;
     string resultText;
+    public string CurrentResult=>resultText??"";
     public bool ShowingResult=>showingResult;
     public int LessonCount=>lessons.Count;
     public Button ActualTarget=>target;
@@ -56,7 +57,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     public string CurrentTitle=>current?.title??"";
     public TutorialGesture CurrentGesture=>current?.gesture??TutorialGesture.Tap;
     public static bool AllowsFeature(string feature)=>!BlocksInput||Instance.revealed.Contains(feature);
-    public static bool AllowsWorldChoice=>BlocksInput&&(Instance.current?.id=="rts.patrolConfirm"||Instance.current?.id=="rts.choiceCancel"||Instance.current?.id=="world.matchday"||Instance.current?.id?.StartsWith("world.matchday.")==true);
+    public static bool AllowsWorldChoice=>BlocksInput&&(Instance.current?.id=="rts.patrolConfirm"||Instance.current?.id=="world.matchday"||Instance.current?.id?.StartsWith("world.matchday.")==true);
     public Rect AllowedScreenRect=>view?view.TargetScreenRect:default;
     public static void Ensure()
     {if(!Instance)new GameObject("Guided city tutorial").AddComponent<GuidedCityTutorial>();}
@@ -211,6 +212,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
             ModernCityHud.Instance?.CloseSheet();Focus(second?(first.transform.position+second.transform.position)*.5f:first.transform.position);
         }
         else if(current.wait)resultText="Complete. See the result, then tap NEXT.";
+        if(!string.IsNullOrEmpty(current.result))resultText=current.result;
     }
     void PanLesson(Vector2 from,Vector2 to)
     {
@@ -250,7 +252,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     void RevealFeature(string id)
     {
         if(string.IsNullOrEmpty(id))return;
-        if(id=="firm.crew"||id.StartsWith("firm.member")||id=="firm.deselectAll"){revealed.Add("crew");revealed.Add("selection");}
+        if(id=="firm.crew"||id.StartsWith("firm.member")||id=="firm.deselectAll"||id=="firm.selectAll"){revealed.Add("crew");revealed.Add("selection");}
         if(id=="firm.deselectAll")revealed.Add("selection");
         if(id.StartsWith("firm.order")||id.StartsWith("rts."))revealed.Add("orders");
         if(id=="firm.home"||id.StartsWith("firm.build")||id=="firm.recruit"){revealed.Add("home");revealed.Add("resources");}
@@ -269,7 +271,6 @@ public sealed class GuidedCityTutorial : MonoBehaviour
         else if(id.StartsWith("firm.order")&&id!="firm.orders"&&hud&&!hud.OrdersOpen)hud.ToggleOrders();
         else if(id.StartsWith("world.matchday.")&&!TutorialAnchor.Find(id)&&StadiumMatchdayControl.Instance)
         {if(id.StartsWith("world.matchday.plan"))StadiumMatchdayControl.Instance.ShowPlans();else StadiumMatchdayControl.Instance.Activate();}
-        else if(id=="rts.choiceCancel"&&!TutorialAnchor.Find(id))CityGameplay.Instance?.CaptureNearest();
         ModernCityHud.Instance?.ApplyTutorialVisibility();
     }
     void Advance()
@@ -323,8 +324,8 @@ public sealed class GuidedCityTutorial : MonoBehaviour
         if(GamePopup.AnyOpen)GamePopup.Instance.Hide();
         WorldChoiceBar.DismissCurrent();RtsGestureController.Instance?.Cancel();AgentSelectionManager.instance?.CancelTargeting();
     }
-    void Add(int part,string title,string text,string id=null,Action enter=null,Action action=null,Func<bool> complete=null,bool wait=false,Func<Vector3> point=null,bool auto=false,Func<bool> underway=null,TutorialGesture gesture=TutorialGesture.Tap,Func<Rect> screen=null)
-    {lessons.Add(new Lesson{part=part,title=title,text=text,id=id,enter=enter,action=action,complete=complete,wait=wait,point=point,autoComplete=auto,underway=underway,gesture=gesture,screen=screen});}
+    void Add(int part,string title,string text,string id=null,Action enter=null,Action action=null,Func<bool> complete=null,bool wait=false,Func<Vector3> point=null,bool auto=false,Func<bool> underway=null,TutorialGesture gesture=TutorialGesture.Tap,Func<Rect> screen=null,string result=null)
+    {lessons.Add(new Lesson{part=part,title=title,text=text,id=id,enter=enter,action=action,complete=complete,wait=wait,point=point,autoComplete=auto,underway=underway,gesture=gesture,screen=screen,result=result});}
     void Focus(Vector3 p)=>CameraPanTouchOnly.Instance?.TutorialFocus(p);
     void PickStreet(int turn=0,bool road=false,Vector3? vehicleOrigin=null)
     {
@@ -377,39 +378,25 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     }
     void BuildFirm()
     {
-        var hud=ModernCityHud.Instance;var s=AgentSelectionManager.instance;var d=GameManager.Data;
-        Add(1,"YOUR CREW","Tap CREW / FIND.","firm.crew",()=>{CloseSheets();s.DeselectAll();Focus(first.transform.position);});
-        Add(1,"SELECT A MEMBER","Tap the real SELECT button.","firm.member."+first.Data.AgentId,complete:()=>first.IsSelected);
-        Add(1,"FIND YOUR MEMBER","Double-tap to select and focus.",enter:()=>{CloseSheets();Focus(first.transform.position);},action:()=>s.SelectAndFocus(first),complete:()=>first.IsSelected,point:()=>first.transform.position,gesture:TutorialGesture.DoubleTap);
-        Add(2,"LOOK AROUND","Drag one finger.",enter:CloseSheets,gesture:TutorialGesture.Pan,screen:GestureRect);
-        Add(2,"ZOOM IN","Spread two fingers.",gesture:TutorialGesture.PinchOut,screen:GestureRect);
-        Add(2,"ZOOM OUT","Pinch two fingers together.",gesture:TutorialGesture.PinchIn,screen:GestureRect);
-        Add(2,"MOVE","Tap this street. Watch your member arrive.",enter:()=>PickStreet(),action:MoveStreet,complete:Arrived,wait:true,point:()=>street);
-        Add(3,"MAKE A GROUP","Tap CREW / FIND.","firm.crew",CloseSheets);
-        Add(3,"ADD A MEMBER","Tap SELECT for another member.",second?"firm.member."+second.Data.AgentId:null,complete:()=>!second||s.SelectedAgents.Count>=2);
-        Add(4,"REMOVE ONE MEMBER","Tap DESELECT. The other stays selected.","firm.member."+first.Data.AgentId,enter:hud.OpenCrew,complete:()=>!first.IsSelected&&s.SelectedAgents.Count>0);
-        Add(4,"DESELECT ALL","Clear selection. Orders keep running.","firm.deselectAll",enter:CloseSheets,complete:()=>s.SelectedAgents.Count==0);
-        Add(4,"TAKE CONTROL AGAIN","Tap this member.",enter:()=>Focus(first.transform.position),action:()=>s.ToggleSelect(first),complete:()=>first.IsSelected,point:()=>first.transform.position);
-        Add(5,"BUILD YOUR HOME","Tap HOME.","firm.home",()=>{CloseSheets();Focus(CityGameplay.Instance.Home);});
-        Add(5,"HEADQUARTERS","Build your crew's base.","firm.build0",complete:()=>HomeTerritorySystem.Built(d,0),wait:true,auto:true,underway:()=>HomeTerritorySystem.Instance.IsBuilding&&HomeTerritorySystem.Instance.ActiveSite==0);
-        Add(8,"MEMBER COMMANDS","Tap ORDERS.","firm.orders",CloseSheets);
-        Add(8,"GUARD","Choose GUARD, then a post.","firm.order2");
-        Add(8,"PLACE YOUR GUARD","Tap here. Watch your member take position.",enter:()=>PickStreet(),action:()=>{RtsGestureController.Instance.AcceptTargetPoint(street);RememberMoving();},complete:Arrived,wait:true,point:()=>street);
-        Add(8,"PATROL","Tap ORDERS.","firm.orders");
-        Add(8,"PATROL ROUTE","Choose PATROL.","firm.order3");
-        Add(8,"FIRST PATROL POINT","Tap the first end of the route.",enter:()=>{PickStreet();patrolA=street;},action:()=>RtsGestureController.Instance.AcceptTargetPoint(patrolA),complete:()=>RtsGestureController.Instance.Mode==RtsGestureController.InputMode.PatrolB,point:()=>patrolA);
-        Add(8,"SECOND PATROL POINT","Tap the other end.",enter:()=>{PickStreet(1);patrolB=street;},action:()=>RtsGestureController.Instance.AcceptTargetPoint(patrolB),complete:()=>RtsGestureController.Instance.Mode==RtsGestureController.InputMode.PatrolReady,point:()=>patrolB);
-        Add(8,"START PATROL","Confirm. Watch both points being reached.","rts.patrolConfirm",complete:PatrolWalked,wait:true);
-        Add(8,"STOP","Cancel this member's current job.","firm.order7",complete:()=>s.LastAcceptedOrderCount>0);
-        Add(8,"SCOUT","Choose SCOUT, then a street.","firm.order5");
-        Add(8,"SCOUT THIS STREET","Watch your member reach the intel marker.",enter:()=>PickStreet(),action:()=>{s.CommandSelectedGround(street);RememberMoving();},complete:Arrived,wait:true,point:()=>street);
-        Add(9,"REGROUP","Return selected crew to Home.","firm.order4",complete:Arrived,wait:true);
-        Add(9,"GROW YOUR ROSTER","Tap HOME.","firm.home",enter:()=>{CloseSheets();Focus(CityGameplay.Instance.Home);});
-        Add(9,"RECRUIT ONE","Add one real member to your crew.","firm.recruit",()=>rosterBefore=d.RecruitedAgents.Count,complete:()=>d.MobileTutorialRecruitDone||d.RecruitedAgents.Count>rosterBefore,auto:true);
-        Add(10,"STADIUM","Tap STADIUM. Fans arrive automatically on Matchday.","world.matchday",()=>{CloseSheets();StadiumMatchdayControl.Instance.FocusTutorial();});
-        Add(11,"YOUR MINIMAP","Tap for the whole city and real crew routes.","city.map",enter:CloseSheets,action:()=>LiveMiniMap.Instance?.OpenTacticalMap(),complete:()=>LiveMiniMap.IsExpanded,screen:()=>LiveMiniMap.Instance?ScreenRect(LiveMiniMap.Instance.CompactTapTarget):default);
-        Add(11,"YOUR CITY AT A GLANCE","Dots are crew. Lines are routes. Close the map.","city.mapClose",complete:()=>!LiveMiniMap.IsExpanded);
-        Add(11,"CITY NEWS","Tap for injuries and events. Secure Home to unlock Away.","city.news",enter:()=>{CloseSheets();LiveMiniMap.Instance?.CloseTacticalMap();});
+        // Seven one-tap steps on the real HUD. Each result says why the command matters on Matchday.
+        var s=AgentSelectionManager.instance;
+        patroller=second?second:first;
+        Add(1,"YOUR FIRM","Tap SELECT ALL to take control of your whole crew.","firm.selectAll",
+            ()=>{CloseSheets();s.DeselectAll();Focus(first.transform.position);},complete:()=>s.SelectedAgents.Count>0,
+            result:"Whole crew selected. Selection stays until you change it.");
+        Add(2,"MOVE","Tap this street. Your crew runs there.",enter:()=>PickStreet(),action:MoveStreet,complete:Arrived,wait:true,point:()=>street,
+            result:"Long orders run, short ones walk. Tap any street to move.");
+        Add(3,"GUARD","Tap GUARD.","rts.cmd2",CloseSheets);
+        Add(3,"PLACE THE GUARD","Tap here. Guards hold this post.",enter:()=>PickStreet(),action:()=>{RtsGestureController.Instance.AcceptTargetPoint(street);RememberMoving();},complete:Arrived,wait:true,point:()=>street,
+            result:"Guards fight anyone who comes close, then return to their post. Use them on HQ and the stadium approach.");
+        // One member is picked for the patrol so the others keep guarding (tapping any member does the same).
+        Add(4,"PATROL","One member is picked. Tap PATROL.","rts.cmd3",()=>{CloseSheets();s.DeselectAll();s.ToggleSelect(patroller);Focus(patroller.transform.position);});
+        // Point A is placed for the player; they choose the far end.
+        Add(4,"POINT B","Point A is set. Tap the other end of the route.",
+            enter:()=>{PickStreet();patrolA=street;RtsGestureController.Instance.AcceptTargetPoint(patrolA);PickStreet(1);patrolB=street;},
+            action:()=>RtsGestureController.Instance.AcceptTargetPoint(patrolB),complete:()=>RtsGestureController.Instance.Mode==RtsGestureController.InputMode.PatrolReady,point:()=>patrolB);
+        Add(4,"START PATROL","Confirm the route.","rts.patrolConfirm",complete:()=>patroller.CurrentOrder==AgentController.StandingOrder.Patrol,
+            result:"Patrols loop A to B until you change them. On Matchday, patrol the police cordons and guard HQ and the stadium approach. The stadium pin shows where Matchday happens.");
     }
     void RememberMoving()
     {
@@ -424,9 +411,9 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     }
     void AddMapAndNews(int part)
     {
-        Add(part,"YOUR MINIMAP","Tap for the whole city and real crew routes.","city.map",enter:CloseSheets,action:()=>LiveMiniMap.Instance?.OpenTacticalMap(),complete:()=>LiveMiniMap.IsExpanded,screen:()=>LiveMiniMap.Instance?ScreenRect(LiveMiniMap.Instance.CompactTapTarget):default);
-        Add(part,"YOUR CITY AT A GLANCE","Dots are crew. Lines are routes. Close the map.","city.mapClose",complete:()=>!LiveMiniMap.IsExpanded);
-        Add(part,"CITY NEWS","Tap for named injuries and events.","city.news",enter:()=>{CloseSheets();LiveMiniMap.Instance?.CloseTacticalMap();});
+        Add(part,"READ YOUR MINIMAP","Tap + to zoom. Green marks your crew. Red marks rival firms.","city.mapZoom",enter:CloseSheets);
+        Add(part,"FIND YOUR CREW","Tap the target icon to bring your crew into view.","city.mapLocate");
+        Add(part,"CITY NEWS","Tap for injuries and city events.","city.news",enter:CloseSheets);
     }
     void BuildMatchdayStart()
     {

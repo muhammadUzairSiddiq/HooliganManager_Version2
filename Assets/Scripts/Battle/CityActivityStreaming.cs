@@ -14,6 +14,10 @@ public sealed class CityActivityStreaming : MonoBehaviour
     Vector3 lastFocus, predictedFocus;
     float footprint=65f, nextAudit;
     public float PreloadRadius=>footprint+55f;
+    /// <summary>Camera ground focus, its predicted position under the current pan, and the view footprint radius.</summary>
+    public static Vector3 Focus=>Instance?Instance.lastFocus:Vector3.zero;
+    public static Vector3 PredictedFocus=>Instance?Instance.predictedFocus:Vector3.zero;
+    public static float Footprint=>Instance?Instance.footprint:60f;
     int spawnFrame=-1, spawnedThisFrame;
     public static void Ensure()
     {
@@ -62,13 +66,14 @@ public sealed class CityActivityStreaming : MonoBehaviour
             if(a&&a.IsAlive&&(a.transform.position-position).sqrMagnitude<32f*32f)return true;
         return false;
     }
-    public static bool TryReserveBody(Vector3 position,bool essential=false)
+    /// <param name="always">Core gameplay actors (Matchday raids) spawn wherever they are needed, within a small hard cap.</param>
+    public static bool TryReserveBody(Vector3 position,bool essential=false,bool always=false)
     {
-        if(!Interested(position))return false;
+        if(!always&&!Interested(position))return false;
         var self=Instance;
         if(self.spawnFrame!=Time.frameCount){self.spawnFrame=Time.frameCount;self.spawnedThisFrame=0;}
-        int limit=essential?BodyBudget:BodyBudget-8;
-        if(self.LiveAmbientBodies>=limit||self.spawnedThisFrame>=(Application.isMobilePlatform?8:16))return false;
+        int limit=always?BodyBudget+12:essential?BodyBudget:BodyBudget-8;
+        if(self.LiveAmbientBodies>=limit||!always&&self.spawnedThisFrame>=(Application.isMobilePlatform?8:16))return false;
         self.spawnedThisFrame++;self.LiveAmbientBodies++;
         return true;
     }

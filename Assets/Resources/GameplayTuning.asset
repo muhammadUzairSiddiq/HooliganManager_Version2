@@ -15,17 +15,17 @@ MonoBehaviour:
   characterScale: 2.25
   attackInterval: 0.75
   impactDelay: 0.28
-  playerDamageMultiplier: 0.85
+  playerDamageMultiplier: 1
   turnSpeed: 420
   animationBlend: 0.18
   enemyHealth:
-  - 0.85
+  - 0.75
   - 0.95
   - 1.05
   - 1.15
   - 1.25
   enemyDamage:
-  - 0.75
+  - 0.65
   - 0.85
   - 0.95
   - 1.05

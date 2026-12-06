@@ -1,0 +1,63 @@
+Result: Succeeded
+Errors: 0
+Warnings: 38
+Build pipeline bytes: 1296827556
+Duration: 00:14:24.4596000
+UTC: 2026-11-25T22:35:52.8349100Z
+Version: 0.3.9
+Android version code: 12
+Physical device validation: not performed
+
+APK file: Artifacts/Builds/Hooligan-Core-Android.apk
+APK on disk: 110,747,760 bytes (110.7 MB, 105.6 MiB)
+150 MB goal: met
+Previous client APK: 257,533,088 bytes
+Size saved: 146,785,328 bytes (57.0 %)
+
+Largest APK entries (compressed bytes)
+    62,203,642  assets/bin/Data/data.unity3d
+    22,740,526  lib/arm64-v8a/libil2cpp.so
+    10,085,439  lib/arm64-v8a/libunity.so
+     3,746,544  assets/bin/Data/Managed/Metadata/global-metadata.dat
+     3,524,546  classes.dex
+     3,257,500  classes2.dex
+     2,821,568  assets/bin/Data/resources.resource
+       798,246  assets/bin/Data/Resources/unity default resources
+       567,576  resources.arsc
+       406,563  lib/arm64-v8a/libc++_shared.so
+       126,076  assets/bin/Data/Managed/Resources/mscorlib.dll-resources.dat
+       101,845  lib/arm64-v8a/lib_burst_generated.so
+
+Largest Unity source asset groups (bytes before APK compression)
+     6,498,164  Assets/Scenes/GameplayNavigation.asset
+     4,194,608  Assets/ithappy/Megacity/Skyboxes/Skybox_Textures/Skybox_5.png
+     2,798,196  Assets/UI/Updated UI/bg_town_clean.png
+     2,681,520  Assets/Models/police-car-belgian-vw-transporter/VW_transporter.fbx
+     2,511,472  Assets/UI/Updated UI/hooligan-manager-sprites/panels/blank_trimmed/panel_dark_blank.png
+     2,462,332  Assets/UI/Updated UI/hooligan-manager-sprites/panels/blank_trimmed/panel_character_card_blank.png
+     2,045,396  Assets/ithappy/Megacity/Meshes/Buildings/Government/airport_001.fbx
+     1,580,956  Assets/Resources/Audio/Presentation/UrbanTheme.ogg
+     1,303,696  Assets/ithappy/Megacity/Meshes/Buildings/Government/cosmodrome_001.fbx
+     1,271,016  Assets/ithappy/Megacity/Meshes/Leisure/music_scene_001.fbx
+     1,250,872  Built-in Texture2D: Splash Screen Unity Logo
+     1,250,864  Assets/Resources/CityPresentation/CityLoading_Riverside.png
+     1,250,860  Assets/Resources/M2Presentation/MainMenuBackground.png
+     1,250,860  Assets/Resources/CityPresentation/CityLoading_Docks.png
+     1,250,860  Assets/Resources/CityPresentation/CityLoading_NorthEnd.png
+     1,250,852  Assets/Resources/CityPresentation/CityLoading.png
+     1,238,576  Assets/ithappy/Megacity/Meshes/Leisure/roller_coaster_001.fbx
+     1,098,308  Assets/ithappy/Megacity/Meshes/Leisure/aquapark_001.fbx
+     1,068,140  Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset
+       978,492  Assets/ithappy/Megacity/Meshes/Leisure/roller_coaster_002.fbx
+       947,864  Assets/ithappy/Megacity/Meshes/Leisure/stadium_001.fbx
+       922,216  Assets/UI/GameplayShots/city_angle.png
+       922,208  Assets/UI/GameplayShots/city_iso.png
+       922,208  Assets/UI/GameplayShots/city_top.png
+       793,876  Assets/UI/Updated UI/ChatGPT Image Sep 12, 2026, 06_42_40 PM (6).png
+       789,964  Assets/UI/Updated UI/ChatGPT Image Sep 12, 2026, 06_42_34 PM (1).png
+       788,972  Assets/UI/Updated UI/ChatGPT Image Sep 12, 2026, 06_42_36 PM (4).png
+       784,700  Assets/ithappy/Megacity/Meshes/Buildings/Government/railway_station_001.fbx
+       760,784  Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader
+       703,960  Assets/UI/Updated UI/hooligan-manager-sprites/backgrounds/BG2.png
+       702,460  Assets/Sprites/Recruit Fan/recruitoptions.png
+       702,148  Assets/Sprites/Plan Away Trip/tripview.png

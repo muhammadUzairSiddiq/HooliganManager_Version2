@@ -15,7 +15,7 @@ public static class MilestoneChecks
     {
         var rows=new List<string>();
         void Check(bool value,string label){rows.Add((value?"PASS ":"FAIL ")+label);}
-        Check(new PlayerData().PoliceHeat==7,"Fresh campaign starts at seven police heat bars");
+        Check(new PlayerData().PoliceHeat==1,"Fresh campaign starts at quiet police heat 1");
         Check(BattleManager.RivalFightHeatGain==4,"Each completed rival fight adds four police heat bars");
         var d=new PlayerData {Money=0,FanMorale=0,Reputation=0,CurrentLevel=1,LandscapeClaimedMissions=null,SelectedAwayAgentIds=new List<string>()};
         Check(!FirmMissions.Claim(d,"campaign_1") && d.Money==0,"Incomplete campaign mission cannot pay");
@@ -24,19 +24,45 @@ public static class MilestoneChecks
         d.SelectedAwayAgentIds.Add(d.RecruitedAgents[0].AgentId);
         Check(d.SelectedAwayAgentIds.Count==1,"Away trip deployment selection saves member ids");
         d.RecruitedAgents[0].CurrentHp=0;
-        Check(CampaignMissions.Steps(d).First(s=>s.id=="crew").progress==4,"Crew objective excludes fallen members");
+        Check(CampaignMissions.Steps(d,1).First(s=>s.id=="crew").progress==4,"Crew objective excludes fallen members");
         d.RecruitedAgents[0].FullHeal();
         Check(FirmMissions.Get(d,0).Length==5,"Exactly five large campaign missions are presented");
-        int[] expectedSteps={19,15,16,17,20};
-        Check(Enumerable.Range(1,5).All(i=>CampaignMissions.Steps(d,i).Length==expectedSteps[i-1]),"Mission task counts escalate while Mission 01 remains substantial");
-        Check(CampaignMissions.Steps(d,1).Any(s=>s.id=="extort")&&CampaignMissions.Steps(d,1).Any(s=>s.id=="taxi")&&CampaignMissions.Steps(d,1).Any(s=>s.id=="sabotage")&&CampaignMissions.Steps(d,1).Any(s=>s.id=="tax"),"Mission 01 includes street cash, taxi, sabotage and territory-income objectives");
+        Check(CampaignMissions.Steps(d,1).Select(s=>s.id).SequenceEqual(new[]{"orientation","homebuild","turf","crew","training","matchday","hold","repel","defence"}),
+            "Home goals: build, take and hold corners, grow, train, survive Matchday raids, defend HQ");
+        Check(Enumerable.Range(2,4).All(i=>CampaignMissions.Steps(d,i).Select(s=>s.id).SequenceEqual(new[]{"turf","rivals","awaymatchday","extraction"})),
+            "Every away mission: take their corners, face their firms, win the away end on Matchday, extract");
         Check(!CampaignMissions.CanEnterDestination(d,"Riverside",out _)&&!CampaignMissions.CanEnterDestination(d,"Old Town",out _),"All away trips stay locked during the home mission");
-        foreach(CityOperationType op in Enum.GetValues(typeof(CityOperationType)))CampaignMissions.CompleteOperation(d,op);
-        d.HomeTrainingLevel=1;d.FanMorale=75;d.HomeDefenceCompleted=true;
-        d.CampaignTerritoryKeys.Add("M1:Local Pub");d.CampaignTerritoryKeys.Add("M1:Training Yard");
-        d.CampaignActionKeys.AddRange(new[]{"M1:extort:a","M1:extort:b","M1:tax:Local Pub:DAY1","M1:taxi:1","M1:sabotage:vehicle-1","M1:matchday:rival-arrival"});
-        Check(CampaignMissions.TryComplete(d,out var homeMission)&&homeMission.number==1&&d.CurrentLevel==2&&d.Money==homeMission.reward,"Mission 01 completion pays once and unlocks Mission 02");
-        Check(!CampaignMissions.TryComplete(d,out _),"Duplicate campaign completion is blocked");
+        d.HomeBuildings.Find(b=>b.site==0).level=1;
+        d.HomeTrainingLevel=1;d.FanMorale=75;
+        d.CampaignActionKeys.Add("M1:matchday:1");
+        bool previousMode=CityGameplay.HomeMode;
+        try
+        {
+            CityGameplay.HomeMode=true;
+            Check(!CampaignMissions.TryComplete(d,out _),"Home stays locked until the headquarters is defended");
+            d.HomeDefenceCompleted=true;
+            Check(CampaignMissions.TryComplete(d,out var homeMission)&&homeMission.number==1&&d.CurrentLevel==2&&d.Money==homeMission.reward,
+                "Home pays once and unlocks Riverside without commerce, city operations or takeovers");
+            Check(!CampaignMissions.TryComplete(d,out _),"Duplicate campaign completion is blocked");
+
+            var away=JsonUtility.FromJson<PlayerData>(JsonUtility.ToJson(d));
+            CityGameplay.HomeMode=false;
+            away.LastSelectedDestination="Riverside";
+            CampaignMissions.RecordRival(away,"First Firm");
+            CampaignMissions.RecordRival(away,"First Firm");
+            Check(!CampaignMissions.ReadyForExtraction(away),"Repeated encounters with the same firm do not unlock extraction");
+            CampaignMissions.RecordRival(away,"Second Firm");
+            CampaignMissions.RecordTerritory(away,"Fixture corner");
+            Check(!CampaignMissions.ReadyForExtraction(away),"Corners and firms alone do not unlock extraction: the Away Matchday is still to play");
+            CampaignMissions.RecordAction(away,"awaymatchday","fixture");
+            Check(CampaignMissions.ReadyForExtraction(away)&&!CampaignMissions.TryComplete(away,out _),
+                "Away Matchday played unlocks extraction but cannot bypass arrival");
+            int supplies=away.CitySupplies;
+            CampaignMissions.RecordAction(away,"extraction");
+            Check(CampaignMissions.TryComplete(away,out var awayMission)&&awayMission.number==2&&away.CurrentLevel==3&&away.CitySupplies==supplies+CampaignMissions.AwayStockDelivery,
+                "Extraction clears Riverside and stores the reward without district takeovers");
+        }
+        finally { CityGameplay.HomeMode=previousMode; }
         Check(CampaignMissions.CanEnterDestination(d,"Riverside",out _)&&!CampaignMissions.CanEnterDestination(d,"North End",out _),"Only the active away mission is unlocked");
         d.LastTrainingMatchday=d.MatchDay;d.LastAwayTripMatchday=d.MatchDay;
         Check(!FirmMissions.ClaimBonus(d),"Bonus locked until daily claims complete");
@@ -45,8 +71,13 @@ public static class MilestoneChecks
         Check(FirmMissions.Get(d,1).Length==5,"Five matchday missions are available");
         Check(FirmMissions.ClaimBonus(d) && d.Money==8100,"Daily rewards and bonus total £2,100");
         Check(!FirmMissions.ClaimBonus(d) && d.Money==8100,"Duplicate bonus blocked");
+        d.CampaignTerritoryKeys.Add("M1:Local Pub");
+        d.CityBusinesses=new List<CityBusinessState>{new CityBusinessState{id="burger",controlled=true,investmentLevel=2}};
         var saved=JsonUtility.ToJson(d);var restored=JsonUtility.FromJson<PlayerData>(saved);
         Check(CampaignMissions.Completed(restored,1) && !CampaignMissions.TryComplete(restored,out _) && !FirmMissions.ClaimBonus(restored),"Save roundtrip preserves campaign completion and bonus claims");
+        Check(CampaignMissions.HomeCleared(restored)&&restored.CampaignTerritoryKeys.Contains("M1:Local Pub")&&restored.CityBusinesses.Count==1&&
+            restored.CityBusinesses[0].controlled&&restored.CityBusinesses[0].investmentLevel==2,
+            "Earlier unlocks and postponed commerce and territory data survive save roundtrip");
         restored.MatchDay++;
         Check(FirmMissions.Get(restored,1).All(m=>!FirmMissions.Claimed(restored,m.id)),"New matchday has distinct objectives");
         Check(Resources.Load<Texture2D>("CityPresentation/CityLoading"),"Loading artwork packaged in Resources");
@@ -190,8 +221,8 @@ public static class MilestoneChecks
             var actionSystem=UnityEngine.Object.FindFirstObjectByType<CityActionSystem>();
             Check(actionSystem&&actionSystem.TaxiReady,"Marked 3D taxi fast-travel vehicle is active");
             Check(actionSystem&&actionSystem.ActiveSabotageTargets>=1,"Mission sabotage vehicle is active");
-            var territory=UnityEngine.Object.FindObjectsByType<TerritoryControlPoint>(FindObjectsSortMode.None).FirstOrDefault();
-            Check(territory&&territory.occupationTax>0&&territory.moneyReward>0,"Territory requires occupation tax and exposes later protection income");
+            Check(!CityBusinessSystem.Instance&&UnityEngine.Object.FindObjectsByType<TerritoryControlPoint>(FindObjectsSortMode.None).Length==0,
+                "Gameplay does not activate business takeovers or territory occupation points");
             var gangChoices=UnityEngine.Object.FindObjectsByType<GangScreenChoice>(FindObjectsInactive.Include,FindObjectsSortMode.None);
             var gangAreas=UnityEngine.Object.FindObjectsByType<GangArea>(FindObjectsSortMode.None);
             Check(gangAreas.Length>0&&gangChoices.Length>=gangAreas.Length,"Every 3D rival turf has a live Fight / Move On / Close interaction");

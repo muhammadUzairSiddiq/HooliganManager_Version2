@@ -1,0 +1,26 @@
+PASS Safety cones are real striped 3D meshes with separate reflective material bands
+PASS Barricades reuse real existing city art without introducing a blocking collider
+PASS An actual connected street supports a bounded local road incident
+PASS Creating an obstruction never instantly clears it or changes the firm wallet
+PASS The incident leaves a genuine connected walking bypass
+PASS Road and railway surfaces remain visible and no navigation-carving trap is added
+PASS Actual GPU traffic stops at the blocked lane rather than driving through its barriers
+PASS Several real arriving supporters accept separate connected queue positions
+DETAIL Queue formed: id=ROAD-1-fb5f771692574182b77f54efdee666dc, state=Blocked, position=(31.75, 0.01, 90.38), progress=0, queue=4, pressure=0.4, truck=(0.00, 0.00, 0.00)
+PASS Crowd pressure grows only after actual people physically reach the queue
+PASS Native save preserves the actual uncleared incident and its road location
+PASS A real NPC officer starts outside the clearance work radius
+DETAIL Officers working: id=ROAD-1-fb5f771692574182b77f54efdee666dc, state=Working, position=(31.75, 0.01, 90.38), progress=0.05046737, queue=5, pressure=0.5, truck=(0.00, 0.00, 0.00)
+PASS Hooligan-mode police physically arrive and begin timed clearance work
+PASS Completed on-site police work removes the real road obstruction
+PASS Clearing releases actual waiting people along their original onward routes
+PASS A completed incident cannot replay clearance or reward NPC work to the player
+PASS Clearing restores authored traffic speeds and releases the live vehicle queue
+PASS A heavy obstruction requires a registered recovery truck and cannot clear instantly
+PASS Heavy clearance dispatches a real recovery model before paying any work progress
+DETAIL Tow work: id=ROAD-1-5fa3dec3ffaf4788bed1f6a14790d511, state=Towing, position=(97.32, 0.01, 127.28), progress=0.05269178, queue=0, pressure=0, truck=(97.29, 0.01, 127.32)
+PASS The recovery vehicle physically drives to the obstruction and works beside the officers
+PASS Actual timed towing clears once and persists both resolved incidents without a player cash reward
+RESULT 20 passed, 0 failed
+Native isolated firm fixture: actual road model/GPU car samples, slow supporter/officer travel and registered NPC recovery truck. Explicit incident creation isolates outcomes; no device FPS or natural event-frequency claim.
+UTC 2026-12-05T07:30:41.6064627Z

@@ -1,0 +1,11 @@
+Local_Guy_James(Clone) / Cheering: 16 instanced poses, peak 1072 vertices; 140 clothing / 920 authored-colour vertices in pose 0.
+local_Guy_Megan(Clone) / Clapping: 16 instanced poses, peak 1326 vertices; 59 clothing / 1229 authored-colour vertices in pose 0.
+Local_Guy_Remy(Clone) / Taunt: 16 instanced poses, peak 808 vertices; 50 clothing / 744 authored-colour vertices in pose 0.
+Local_Guy_James(Clone) / Taunt Gesture: 16 instanced poses, peak 937 vertices; 138 clothing / 799 authored-colour vertices in pose 0.
+local_Guy_Megan(Clone) / Rallying: 16 instanced poses, peak 1430 vertices; 58 clothing / 1242 authored-colour vertices in pose 0.
+Local_Guy_Remy(Clone) / Standing Fist Pump: 16 instanced poses, peak 798 vertices; 43 clothing / 737 authored-colour vertices in pose 0.
+Local_Guy_James(Clone) / Happy Hand Gesture: 16 instanced poses, peak 1079 vertices; 135 clothing / 924 authored-colour vertices in pose 0.
+local_Guy_Megan(Clone) / Cheering 2: 16 instanced poses, peak 1395 vertices; 61 clothing / 1265 authored-colour vertices in pose 0.
+Local_Guy_Remy(Clone) / Clapping: 16 instanced poses, peak 786 vertices; 56 clothing / 730 authored-colour vertices in pose 0.
+Local_Guy_James(Clone) / Walking: 16 instanced poses, peak 1001 vertices; 133 clothing / 858 authored-colour vertices in pose 0.
+SUCCESS: all 160 spectator poses replaced in place; no per-spectator Animator or NavMeshAgent.

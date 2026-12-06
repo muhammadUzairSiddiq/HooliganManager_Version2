@@ -108,11 +108,10 @@ public class LevelSystem : MonoBehaviour
         while(GamePopup.Instance!=null&&GamePopup.Instance.IsOpen)yield return null;
         yield return null;
         bool complete=CityGameplay.Instance?.CheckCampaignCompletion()??false;
-        if(!complete&&_gangsCleared>=_gangsRequired&&!_combatPhaseAnnounced)
+        if(!complete&&!_combatPhaseAnnounced&&CampaignMissions.ReadyForExtraction(GameManager.Data))
         {
             _combatPhaseAnnounced=true;
-            var progress=CampaignMissions.Progress(GameManager.Data);
-            CityGameplay.Instance?.PostEvent($"RIVAL PHASE COMPLETE - MISSION {progress.complete}/{progress.total}. OPEN THE MISSION PLAN FOR REMAINING OBJECTIVES.");
+            CityGameplay.Instance?.PostEvent("RIVALS CLEARED · REGROUP AT ARRIVAL TO EXTRACT");
         }
         _campaignCheckQueued=false;
     }

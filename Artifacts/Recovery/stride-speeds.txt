@@ -1,0 +1,43 @@
+OK   Local_Guy_James Walking: groundSpeed=1.529 local u/s planted=107/120 hips=0.94 length=1.03s
+OK   Local_Guy_James Running: groundSpeed=5.688 local u/s planted=24/120 hips=0.91 length=0.63s
+OK   Local_Guy_James Police Run: groundSpeed=5.535 local u/s planted=43/120 hips=0.89 length=0.50s
+OK   Local_Guy_James Walking 2: groundSpeed=1.512 local u/s planted=112/120 hips=0.93 length=1.10s
+OK   Local_Guy_James Unarmed Run Forward: groundSpeed=4.538 local u/s planted=30/120 hips=1.02 length=0.70s
+OK   Local_Guy_James Dwarf Walk: groundSpeed=1.512 local u/s planted=112/120 hips=0.93 length=1.10s
+OK   local_Guy_Megan Walking: groundSpeed=1.685 local u/s planted=101/120 hips=0.97 length=1.03s
+OK   local_Guy_Megan Running: groundSpeed=6.091 local u/s planted=24/120 hips=0.94 length=0.63s
+OK   local_Guy_Megan Police Run: groundSpeed=5.509 local u/s planted=47/120 hips=0.92 length=0.50s
+OK   local_Guy_Megan Walking 2: groundSpeed=1.624 local u/s planted=105/120 hips=0.97 length=1.10s
+OK   local_Guy_Megan Unarmed Run Forward: groundSpeed=4.731 local u/s planted=32/120 hips=1.05 length=0.70s
+OK   local_Guy_Megan Dwarf Walk: groundSpeed=1.624 local u/s planted=105/120 hips=0.97 length=1.10s
+OK   Local_Guy_Remy Walking: groundSpeed=3.356 local u/s planted=106/120 hips=2.03 length=1.03s
+OK   Local_Guy_Remy Running: groundSpeed=12.043 local u/s planted=25/120 hips=1.98 length=0.63s
+OK   Local_Guy_Remy Police Run: groundSpeed=11.162 local u/s planted=48/120 hips=1.93 length=0.50s
+OK   Local_Guy_Remy Walking 2: groundSpeed=3.214 local u/s planted=116/120 hips=2.03 length=1.10s
+OK   Local_Guy_Remy Unarmed Run Forward: groundSpeed=9.300 local u/s planted=32/120 hips=2.20 length=0.70s
+OK   Local_Guy_Remy Dwarf Walk: groundSpeed=3.214 local u/s planted=116/120 hips=2.03 length=1.10s
+OK   Gang_Guy_SHANON Walking: groundSpeed=1.583 local u/s planted=95/120 hips=0.90 length=1.03s
+OK   Gang_Guy_SHANON Running: groundSpeed=5.162 local u/s planted=29/120 hips=0.88 length=0.63s
+OK   Gang_Guy_SHANON Police Run: groundSpeed=4.872 local u/s planted=49/120 hips=0.85 length=0.50s
+OK   Gang_Guy_SHANON Walking 2: groundSpeed=1.461 local u/s planted=102/120 hips=0.90 length=1.10s
+OK   Gang_Guy_SHANON Unarmed Run Forward: groundSpeed=4.270 local u/s planted=32/120 hips=0.98 length=0.70s
+OK   Gang_Guy_SHANON Dwarf Walk: groundSpeed=1.461 local u/s planted=102/120 hips=0.90 length=1.10s
+OK   Gang_Guy_Ninja Walking: groundSpeed=1.592 local u/s planted=98/120 hips=0.91 length=1.03s
+OK   Gang_Guy_Ninja Running: groundSpeed=5.589 local u/s planted=28/120 hips=0.88 length=0.63s
+OK   Gang_Guy_Ninja Police Run: groundSpeed=5.473 local u/s planted=44/120 hips=0.86 length=0.50s
+OK   Gang_Guy_Ninja Walking 2: groundSpeed=1.478 local u/s planted=108/120 hips=0.90 length=1.10s
+OK   Gang_Guy_Ninja Unarmed Run Forward: groundSpeed=4.457 local u/s planted=31/120 hips=0.98 length=0.70s
+OK   Gang_Guy_Ninja Dwarf Walk: groundSpeed=1.478 local u/s planted=108/120 hips=0.90 length=1.10s
+OK   Gang_Guy_Olivia Walking: groundSpeed=1.592 local u/s planted=100/120 hips=0.91 length=1.03s
+OK   Gang_Guy_Olivia Running: groundSpeed=5.729 local u/s planted=23/120 hips=0.89 length=0.63s
+OK   Gang_Guy_Olivia Police Run: groundSpeed=5.464 local u/s planted=45/120 hips=0.87 length=0.50s
+OK   Gang_Guy_Olivia Walking 2: groundSpeed=1.532 local u/s planted=106/120 hips=0.91 length=1.10s
+OK   Gang_Guy_Olivia Unarmed Run Forward: groundSpeed=4.549 local u/s planted=30/120 hips=0.99 length=0.70s
+OK   Gang_Guy_Olivia Dwarf Walk: groundSpeed=1.532 local u/s planted=106/120 hips=0.91 length=1.10s
+OK   Swat Walking: groundSpeed=1.575 local u/s planted=104/120 hips=0.94 length=1.03s
+OK   Swat Running: groundSpeed=5.892 local u/s planted=25/120 hips=0.91 length=0.63s
+OK   Swat Police Run: groundSpeed=5.557 local u/s planted=44/120 hips=0.89 length=0.50s
+OK   Swat Walking 2: groundSpeed=1.531 local u/s planted=112/120 hips=0.94 length=1.10s
+OK   Swat Unarmed Run Forward: groundSpeed=4.497 local u/s planted=32/120 hips=1.02 length=0.70s
+OK   Swat Dwarf Walk: groundSpeed=1.531 local u/s planted=112/120 hips=0.94 length=1.10s
+UTC 2026-12-05T17:31:10.5146727Z

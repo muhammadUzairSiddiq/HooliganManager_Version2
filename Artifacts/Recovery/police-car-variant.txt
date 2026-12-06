@@ -1,0 +1,1 @@
+Assets/Resources/Vehicles/PoliceCar.prefab from Assets/ithappy/Megacity/Traffic/Prefabs/Cars/Police Car New.prefab: renderers=5 bounds size=(2.43, 2.26, 5.19) UTC 2026-12-05T17:47:28.0303425Z

@@ -18,6 +18,9 @@ public sealed class CityGameplay : MonoBehaviour
     GameObject cameraPanel, districtPanel;
     TextMeshProUGUI status;
     bool defending;
+    public bool IsDefendingHome => defending;
+    public string HomeDefenceStatus => !defending ? "" :
+        $"HQ {Mathf.CeilToInt(homeIntegrity)}% · {intruders.Count(e=>e&&e.IsAlive)} rivals · {Mathf.CeilToInt(defenceTime)}s";
     float defenceTime;
     int initialRivals;
     float homeIntegrity;
@@ -122,7 +125,6 @@ public sealed class CityGameplay : MonoBehaviour
             CityLifeActivity.Ensure("AWAY STAND",Locations[5]+new Vector3(-8,0,-8),3);
         }
         var operations=CityOperationsSystem.Ensure(this);
-        CityBusinessSystem.Ensure(this);
         if(!HomeMode&&!GetComponent<AwayExtractionSystem>())gameObject.AddComponent<AwayExtractionSystem>();
         if(!GetComponent<CrewWorldLabels>())gameObject.AddComponent<CrewWorldLabels>();
         CityActionSystem.Ensure(this);
@@ -154,6 +156,7 @@ public sealed class CityGameplay : MonoBehaviour
         if(!PoliceCityMode.Active)gameObject.AddComponent<ModernCityHud>().Initialize(frame,GetComponent<CityMissionHUD>());
         PostEvent(HomeMode ? "The crew is at Home Territory." : "The crew has arrived for the away trip.");
         while(BattleManager.instance.PlayerAgents.Count==0)yield return null;
+        if(HomeMode&&!PoliceCityMode.Active)CheckCampaignCompletion(false);
         CameraPanTouchOnly.Instance?.CenterOnSelection();
         float wait=8f;
         while(wait>0f&&FindObjectsByType<GangArea>(FindObjectsSortMode.None).Length==0)
@@ -555,6 +558,7 @@ public sealed class CityGameplay : MonoBehaviour
         }
         CameraPanTouchOnly.Instance?.FocusOn(Locations[index]);
         if(!HomeMode&&index==0){AwayExtractionSystem.Instance?.RequestExtraction();return;}
+        if(HomeMode&&index==0&&ModernCityHud.Instance){ModernCityHud.Instance.OpenHome();return;}
         bool major=HomeMode && (index==0 || index==1 || index==3 || index==4);
         if(!major && index!=2)
         {
@@ -574,7 +578,6 @@ public sealed class CityGameplay : MonoBehaviour
             options.Add(new GamePopup.Option("RECRUIT", LandscapeUI.Green, () => OpenRecruitment(Locations[0], "HEADQUARTERS")));
             options.Add(new GamePopup.Option("TRAINING", LandscapeUI.Green, () => OpenLocation(3)));
             options.Add(new GamePopup.Option("RECOVERY", LandscapeUI.Green, () => GetComponent<SquadBoard>()?.ShowWard()));
-            options.Add(new GamePopup.Option("UPGRADES / INCOME", LandscapeUI.PanelColor, () => GetComponent<CityDevelopmentSystem>()?.OpenBoard()));
             options.Add(new GamePopup.Option("MANAGE / AWAY TRIPS",LandscapeUI.PanelColor,()=>{BattleManager.instance.PersistBattleProgress();GameManager.LoadScene(GameManager.SCENE_DASHBOARD);}));
             options.Add(new GamePopup.Option("DEFEND HOME",LandscapeUI.Red,BeginDefence));
         }
@@ -586,12 +589,10 @@ public sealed class CityGameplay : MonoBehaviour
         }
         if(HomeMode && index==3)options.Add(new GamePopup.Option("TRAIN SQUAD - 300",LandscapeUI.Green,()=>Service(index,300)));
         if(HomeMode && index==4)options.Add(new GamePopup.Option("RECOVERY WARD",LandscapeUI.Green,()=>GetComponent<SquadBoard>()?.ShowWard()));
-        if(!HomeMode && index>0)options.Add(new GamePopup.Option("SECURE THIS AREA",LandscapeUI.Green,CaptureNearest));
         options.Add(new GamePopup.Option("CLOSE",LandscapeUI.PanelColor,null));
         string description=HomeMode
-            ? index==0?"Prepare the firm, organize the squad and protect your district.":index<5?"Services are available to your squad at this location.":index==5?"The marker is attached to the real stadium model. Organize tickets, transport and supporters around its matchday approach.":"Home city destination"
-            : index==5?"This approach is attached to the real stadium model. Secure the away end after preparing tickets and transport.":"Travelled territory. Move carefully, find the rival pressure points and get the crew back out.";
-        if (HomeMode && index == 0) description += "\n\nCONTROLLED TERRITORY\n" + (GameManager.Data?.CityCapturedZones?.Count > 0 ? string.Join("\n", GameManager.Data.CityCapturedZones) : "Your home district. Secure away territory to expand your firm.");
+            ? index==0?"Prepare the firm, organize the crew and protect your headquarters.":index<5?"Services are available to your crew here.":"Send a group to guard the stadium approach on Matchday."
+            : index==5?"Scout the stadium approach before engaging rival firms.":"Choose your route through the district and keep a way back to ARRIVAL.";
         GamePopup.Instance.Show(LocationNames[index],description,options.ToArray());
     }
     void Service(int index,int cost)
@@ -622,7 +623,7 @@ public sealed class CityGameplay : MonoBehaviour
             if (!SquadCare.RecoverAll(total)) return;
             bm.PersistBattleProgress();
             PostEvent("RECOVERY COMPLETE - "+injured.Length+" MEMBER"+(injured.Length==1?"":"S")+" RESTORED");
-            GamePopup.Instance.Show("RECOVERY COMPLETE",$"{injured.Length} injured member{(injured.Length==1?"":"s")} restored and ready for selection.\nCost: £{total:N0}",new GamePopup.Option("BACK TO MAP",LandscapeUI.Green,()=>CameraPanTouchOnly.Instance?.FocusOn(Locations[index])));
+            AgentSelectionManager.CreateCommandMarker(Locations[index],LandscapeUI.Green,$"{injured.Length} RESTORED · -£{total:N0}");
             return;
         }
         d.Money-=cost;
@@ -657,25 +658,12 @@ public sealed class CityGameplay : MonoBehaviour
         if(d.Money<300){PostEvent("INSUFFICIENT FUNDS");return;}
         d.Money-=300;d.PendingFansGain+=2;RivalGrowthSystem.NoteQueuedRecruits(2);GameManager.Save();PostEvent("2 FANS QUEUED FOR NEXT MATCHDAY");
     }
-    public void CaptureNearest()
+    public void BeginDefence()
     {
-        var selection=AgentSelectionManager.instance;
-        var squad=selection?.SelectedAgents.Where(a=>a&&a.IsAlive).ToArray();
-        if(squad==null||squad.Length==0){PostEvent("SELECT CREW TO CAPTURE AN AREA");return;}
-        var target=FindObjectsByType<TerritoryControlPoint>(FindObjectsSortMode.None)
-            .Where(p=>p&&p.gameObject.activeInHierarchy&&!p.IsCaptured).OrderBy(p=>squad.Min(a=>Vector3.Distance(p.transform.position,a.transform.position))).FirstOrDefault();
-        if(!target){PostEvent("ALL AVAILABLE TERRITORY SECURED");return;}
-        CameraPanTouchOnly.Instance?.FocusOn(target.transform.position);
-        WorldChoiceBar.Present(target.transform,$"CAPTURE {target.zoneName} · £{target.occupationTax} / HEAT +{target.heatGained}",
-            ("CONFIRM CAPTURE",LandscapeUI.Gold,()=>{if(!target.BeginCapture(squad))PostEvent("CAPTURE BLOCKED - check funds, selected crew and a complete route.");}),
-            ("CANCEL",LandscapeUI.PanelColor,()=>{}));
-    }
-    void BeginDefence()
-    {
-        if(!HomeMode || defending)return;
+        if(!HomeMode || defending || GameManager.Data==null)return;
         var unfinished=CampaignMissions.Steps(GameManager.Data,1).FirstOrDefault(s=>s.id!="defence"&&!s.Complete);
-        if(!string.IsNullOrEmpty(unfinished.id)){PostEvent("HOME DEFENCE LOCKED - "+unfinished.title);return;}
-        if(GameManager.Data.HomeDefenceCompleted){PostEvent("HOME DEFENCE COMPLETE - DISTRICT SECURE");return;}
+        if(!string.IsNullOrEmpty(unfinished.id)){BattleUIController.instance?.ShowAlert(unfinished.title+" FIRST",3.5f);return;}
+        if(GameManager.Data.HomeDefenceCompleted)return;
         foreach(var old in intruders)if(old)Destroy(old.gameObject);
         var bm=BattleManager.instance;
         if(!bm.enemyAgentPrefab){PostEvent("DEFENCE UNAVAILABLE - MISSING RIVAL PREFAB");return;}
@@ -704,8 +692,9 @@ public sealed class CityGameplay : MonoBehaviour
             defending=false;var d=GameManager.Data;
             if(!d.HomeDefenceCompleted){d.HomeDefenceCompleted=true;d.Money+=1500;d.Reputation+=5;GameManager.Save();}
             PostEvent("HOME DEFENDED +£1,500 / +5 REP");
+            // Mid-mission this is a feed line and a marker, not a screen; the mission-complete card still shows.
             if(!CheckCampaignCompletion())
-                GamePopup.Instance.Show("HEADQUARTERS SECURED","The intrusion is over. Your district is safe.\n£1,500 and 5 reputation saved. Finish the remaining mission steps to unlock Riverside.",new GamePopup.Option("RETURN TO HQ",LandscapeUI.Green,()=>CameraPanTouchOnly.Instance?.FocusOn(Home)));
+                AgentSelectionManager.CreateCommandMarker(Home,LandscapeUI.Green,"HQ SECURED");
         }
         else if(defenceTime<=0 || homeIntegrity<=0 || !BattleManager.instance.PlayerAgents.Any(a=>a&&a.IsAlive))
         {
@@ -725,10 +714,18 @@ public sealed class CityGameplay : MonoBehaviour
         string stock=mission.number>1?$" · {CampaignMissions.AwayStockDelivery} supplies delivered to Home.":"";
         PostEvent($"MISSION {mission.number:00} COMPLETE +£{mission.reward:N0}"+stock);
         if(!showPopup)return true;
+        if(mission.number==1)
+        {
+            GamePopup.Instance.Show("HEADQUARTERS SECURED",
+                $"Home defended. £{mission.reward:N0} saved. Riverside is now available.",
+                new GamePopup.Option("PLAN AWAY",LandscapeUI.Green,()=>GetComponent<CityMissionHUD>()?.OpenTripPlanner()),
+                new GamePopup.Option("STAY AT HOME",LandscapeUI.PanelColor,()=>CameraPanTouchOnly.Instance?.FocusOn(Home)));
+            return true;
+        }
         GamePopup.Instance.Show(
             campaignComplete?"CAMPAIGN COMPLETE":$"MISSION {mission.number:00} COMPLETE",
             mission.title+"\n\nReward £"+mission.reward.ToString("N0")+stock+"\n"+next,
-            new GamePopup.Option(mission.number>1||campaignComplete?"RETURN TO HQ":"CONTINUE AT HOME",LandscapeUI.Green,()=>
+            new GamePopup.Option("RETURN TO HQ",LandscapeUI.Green,()=>
             {
                 BattleManager.instance?.PersistBattleProgress();
                 GameManager.instance?.ReturnToDashboard();

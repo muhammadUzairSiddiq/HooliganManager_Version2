@@ -227,18 +227,9 @@ public class TerritoryControlPoint : MonoBehaviour
         }
 
         bool missionComplete=CityGameplay.Instance?.CheckCampaignCompletion()??false;
+        // A feed line instead of a screen to dismiss mid-fight.
         if(!missionComplete&&gameObject.scene.name!="Gameplay")
-        {
-            int secured=CampaignMissions.TerritoryCount(GameManager.Data,GameManager.Data?.CurrentLevel??1);
-            string benefit=BenefitName(secured);
-            GamePopup.Instance.Show(
-                "TERRITORY WON",
-                $"You secured {zoneName.ToUpperInvariant()}.\n\nOccupation tax paid: £{occupationTax:N0}  ·  Reputation: +{reputationReward}\nProtection income available: £{moneyReward:N0}\nStrategic benefit: {benefit}\nPolice heat: +{heatGained}\n\nReturn to this area and use ACTIONS → COLLECT INCOME.",
-                new GamePopup.Option("KEEP MOVING", new Color(0.18f, 0.55f, 0.25f), () =>
-                {
-                    CameraPanTouchOnly.Instance?.CenterOnSelection();
-                }));
-        }
+            CityGameplay.Instance?.PostEvent($"{zoneName.ToUpperInvariant()} WON · £{moneyReward:N0} protection income to collect here (ACTIONS → COLLECT INCOME)");
 
         Debug.Log($"[TerritoryControlPoint] Secured {zoneName}!");
         UpdateLabel();

@@ -153,7 +153,8 @@ public static class GuidedTutorialPlaytest
     {
         yield return new WaitForSecondsRealtime(1);
         var guide=GuidedCityTutorial.Instance;var data=GameManager.Data;var selection=AgentSelectionManager.instance;
-        Check(guide.LessonCount==32,"Essential Home guide reduced from 51 to 32 steps");
+        Check(guide.LessonCount==7,"Essential Home guide reduced from 32 to 7 one-tap steps");
+        int recruitedAtStart=data.RecruitedAgents.Count;
         Check(!UnityEngine.Object.FindAnyObjectByType<TutorialBackdropBlur>(),"No captured environment or blur layer replaces the real gameplay/UI");
         foreach(string size in new[]{"2400x1080","1024x768","1280x720"})
         {
@@ -178,28 +179,23 @@ public static class GuidedTutorialPlaytest
                 Check(Time.timeScale==0,"Real result remains paused for inspection: "+title);
                 yield return new WaitForSecondsRealtime(.8f);
                 Check(guide.Step==step&&guide.ShowingResult,"Result does not immediately disappear: "+title);
-                if(title=="SELECT A MEMBER")
+                if(title=="MOVE")
                 {
                     int selected=selection.SelectedAgents.Count;
                     Check(Navigation("Previous"),"BACK opens the preceding explanation");yield return new WaitForSecondsRealtime(.8f);
                     Check(selection.SelectedAgents.Count==selected&&Navigation("Continue"),"Reviewing BACK does not silently change real selection");yield return new WaitForSecondsRealtime(.8f);
                     Check(guide.Step==step&&guide.ShowingResult&&selection.SelectedAgents.Count==selected,"NEXT returns to the same visible result after review");
                 }
-                if(title=="SELECT A MEMBER"||title=="ADD A MEMBER"||title=="REMOVE ONE MEMBER"||title=="DESELECT ALL"||title=="START PATROL"||title=="STADIUM")
+                if(title=="YOUR FIRM"||title=="PLACE THE GUARD"||title=="START PATROL")
                 {ScreenCapture.CaptureScreenshot("Artifacts/Recovery/real-tutorial-result-"+title.Replace(' ','-').ToLowerInvariant()+".png");yield return null;}
-                if(title=="STADIUM")
+                if(title=="START PATROL")
                 {
-                    var sign=Camera.main.WorldToViewportPoint(StadiumMatchdayControl.Instance.TapPoint);
-                    stadiumSeen=sign.z>0&&sign.x>.1f&&sign.x<.9f&&sign.y>.1f&&sign.y<.9f;
-                    Check(stadiumSeen&&!TutorialAnchor.Find("world.matchday.start"),"Stadium lesson frames the live location without creating a start button");
-                    var bounds=StadiumMatchdayControl.Instance.TutorialBounds;bool entireStadium=true;
-                    for(int i=0;i<8;i++)
-                    {
-                        var corner=bounds.center+Vector3.Scale(bounds.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1));
-                        var projected=Camera.main.WorldToViewportPoint(corner);
-                        entireStadium&=projected.z>0&&projected.x>.02f&&projected.x<.98f&&projected.y>.02f&&projected.y<.98f;
-                    }
-                    Check(entireStadium,"Camera frames the actual stadium model as well as the sign, not just its nearby approach");
+                    var patrolling=BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive).ToArray();
+                    patrolWalked=patrolling.Count(a=>a.CurrentOrder==AgentController.StandingOrder.Patrol)==1;
+                    Check(patrolWalked&&patrolling.Count(a=>a.CurrentOrder==AgentController.StandingOrder.Guard)>=1,
+                        "Exactly one member patrols while the rest keep guarding");
+                    stadiumSeen=StadiumMatchdayControl.Instance&&!TutorialAnchor.Find("world.matchday.start");
+                    Check(stadiumSeen&&guide.CurrentResult.Contains("Matchday"),"Final result explains the Matchday purpose without a start button");
                 }
                 Check(Navigation("Continue"),"NEXT advances only after the visible real result: "+title);continue;
             }
@@ -210,7 +206,7 @@ public static class GuidedTutorialPlaytest
                 var bounds=GuidedCityTutorial.ScreenRect((RectTransform)target.transform);
                 Check(Vector2.Distance(bounds.center,allowed.center)<1&&Vector2.Distance(bounds.size,allowed.size)<1&&TopHit(allowed.center)?.GetComponentInParent<Button>()==target,"Highlight and native pointer match the real visible Button: "+title);
             }
-            if(title=="ADD A MEMBER"){ScreenCapture.CaptureScreenshot("Artifacts/Recovery/real-tutorial-ui-add-member.png");yield return null;}
+            if(title=="GUARD"){ScreenCapture.CaptureScreenshot("Artifacts/Recovery/real-tutorial-ui-guard-command.png");yield return null;}
             if(guide.CurrentGesture==TutorialGesture.Pan)yield return DragTouch();
             else if(guide.CurrentGesture==TutorialGesture.PinchIn||guide.CurrentGesture==TutorialGesture.PinchOut)yield return Pinch(guide.CurrentGesture);
             else Check(ApprovedTap(),"Actual gameplay target accepts input: "+title);
@@ -237,12 +233,12 @@ public static class GuidedTutorialPlaytest
                 Check(!guide.IsWaiting&&guide.ShowingResult,"Real arrival/work completes before presenting a result: "+title);
                 if(guide.IsWaiting)throw new Exception("Real work timed out: "+title);
                 if(title=="MOVE"){walked=moved;Check(moved,"MOVE physically travels through the actual city");}
-                if(title=="START PATROL"){patrolWalked=moved;Check(moved&&data.LearnedPatrol,"Patrol physically visits both chosen points before NEXT becomes available");}
+
                 Check(protectedCrew.All(a=>a&&a.IsAlive&&a.CurrentHp>=health[a]),"No tutorial fight kills or injures a real member: "+title);
             }
         }
-        Check(!GuidedCityTutorial.BlocksInput&&walked&&patrolWalked&&stadiumSeen,"Real Home walkthrough completes with movement, patrol and stadium activities");
-        Check(HomeTerritorySystem.Built(data,0)&&!HomeTerritorySystem.Built(data,1)&&!HomeTerritorySystem.Built(data,2)&&data.RecruitedAgents.Count==4&&data.LearnedGuard&&data.LearnedPatrol,"Only practically completed building, recruitment and command results are saved");
+        Check(!GuidedCityTutorial.BlocksInput&&walked&&patrolWalked&&stadiumSeen,"Real Home walkthrough completes with movement, a running patrol loop and the stadium");
+        Check(!HomeTerritorySystem.Built(data,1)&&!HomeTerritorySystem.Built(data,2)&&data.RecruitedAgents.Count==recruitedAtStart,"The short guide grants no free building or recruit");
         yield return null;
         Check(!GuidedCityTutorial.CombatSuppressed&&Time.timeScale>0&&!UnityEngine.Object.FindAnyObjectByType<TutorialSpotlight>(),"Tutorial exit restores live combat, time and normal input");
         float previousHp=protectedCrew[0].CurrentHp;protectedCrew[0].TakeDamage(1);

@@ -23,6 +23,8 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     public static readonly int[] Costs={0,300,450};
     public static readonly float[] Durations={12,18,20};
     public const float WorkRadius=7f;
+    /// <summary>A stalled builder this close to the plot counts as arrived (crowded plots).</summary>
+    public const float ArrivalRadius=15f;
     public readonly Vector3[] Sites=new Vector3[3];
     public bool IsBuilding=>assigned!=null;
     public int ActiveSite{get;private set;}=-1;
@@ -48,6 +50,8 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     }
     AgentController[] assigned;
     int[] revisions;
+    // Builders not yet sent: each order is a full-city path search, so a squad is dispatched one per frame.
+    readonly List<(AgentController agent,int slot,int revision)> pendingDispatch=new List<(AgentController,int,int)>();
     float travel,saveClock;
     readonly GameObject[] facilities=new GameObject[3];
     readonly MeshRenderer[][] facilityRenderers=new MeshRenderer[3][];
@@ -138,10 +142,18 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         var d=GameManager.Data;if(!CityGameplay.HomeMode||site<0||site>2||d==null||IsBuilding||Level(d,site)>=3)return false;
         if(site>0&&!Built(d,0)){Report("Build headquarters first.");return false;}
         if(Level(d,site)>0&&BuiltCount(d)<3){Report("Establish all three Home facilities before upgrading them.");return false;}
-        if(d.Money<Cost(d,site)||d.CitySupplies<SuppliesCost(d,site)){Report($"Needs £{Cost(d,site)} and {SuppliesCost(d,site)} supplies. Control or trade at a shop first.");return false;}
+        if(d.Money<Cost(d,site)||d.CitySupplies<SuppliesCost(d,site)){Report($"Needs £{Cost(d,site)} and {SuppliesCost(d,site)} supplies. Use the supply yard or a supply run to restock.");return false;}
         if(crew.Length==0){Report("Select a living crew member, then press BUILD. They must reach the plot.");return false;}
-        var accepted=crew.Where(a=>a&&a.IsAlive&&!a.IsActivityLocked&&a.TryCommandMoveTo(Sites[site],WorkRadius-.5f)).ToArray();
+        // Each builder gets their own spot in rings around the plot: a full squad sent to one point jammed
+        // itself and never all arrived (owner report: BUILD with the full squad stalled everything).
+        var candidates=crew.Where(a=>a&&a.IsAlive&&!a.IsActivityLocked).ToArray();
+        // Only the first builder is sent on the press; the rest follow one per frame (eleven path
+        // searches in one frame froze the game when the whole squad pressed BUILD).
+        var acceptedList=new List<AgentController>();int next=0;
+        for(;next<candidates.Length&&acceptedList.Count==0;next++)if(Dispatch(site,candidates[next],next))acceptedList.Add(candidates[next]);
+        var accepted=acceptedList.ToArray();
         if(accepted.Length==0){Report("No selected crew can reach this Home plot.");return false;}
+        pendingDispatch.Clear();for(int i=next;i<candidates.Length;i++)pendingDispatch.Add((candidates[i],i,candidates[i].OrderRevision));
         var state=d.HomeBuildings.Find(b=>b.site==site);state.constructing=true;state.targetLevel=Level(d,site)+1;
         if(!resume)state.workSeconds=0;state.workerIds=accepted.Select(a=>a.Data.AgentId).ToList();
         assigned=accepted;revisions=accepted.Select(a=>a.OrderRevision).ToArray();ActiveSite=site;Progress=state.workSeconds;travel=saveClock=0;
@@ -149,21 +161,84 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         CreateWorkModel(site);Report($"{Names[site]} LEVEL {state.targetLevel}: crew travelling. Payment on completion. A new order cancels.");
         if(!resume)GameFeedback.Emit(GameFeedbackEvent.BuildStarted,Sites[site]);GameManager.Save();return true;
     }
+    /// <summary>Construction speed for this many builders on site (1 = one builder).</summary>
+    public static float WorkRate(int workers)=>workers<=0?0:Mathf.Min(2f,1f+.2f*(workers-1));
+    /// <summary>Builders currently working on the plot (idle within the arrival radius).</summary>
+    public int WorkersOnSite=>assigned==null||ActiveSite<0?0:assigned.Count(a=>a&&a.CurrentState==AgentController.State.Idle&&CityBusinessSystem.HorizontalDistance(a.transform.position,Sites[ActiveSite])<ArrivalRadius);
+    public int AssignedCount=>assigned?.Length??0;
+    /// <summary>A builder's own spot: rings of six around the plot, so a full squad does not jam on one point.</summary>
+    Vector3 WorkSpot(int site,int index,int areaMask)
+    {
+        if(index==0)return Sites[site];
+        int ring=(index-1)/6;float angle=((index-1)%6)*Mathf.PI/3f+ring*.5f;
+        float radius=3.2f+ring*3f;
+        var spot=Sites[site]+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*radius;
+        // Sample with the crew's own areas: a spot on a strip they cannot use costs dozens of failed path searches.
+        return NavMesh.SamplePosition(spot,out var hit,2.5f,areaMask)?hit.position:Sites[site];
+    }
+    bool Dispatch(int site,AgentController member,int slot)
+    {
+        var nav=member.GetComponent<NavMeshAgent>();int mask=nav?nav.areaMask:NavMesh.AllAreas;
+        return member.TryCommandMoveTo(WorkSpot(site,slot,mask),2.5f)||member.TryCommandMoveTo(Sites[site],WorkRadius-.5f);
+    }
+    /// <summary>Sends the next waiting builder (one per frame); a member given another order meanwhile is skipped.</summary>
+    void DispatchNext(PlayerData d)
+    {
+        while(pendingDispatch.Count>0)
+        {
+            var p=pendingDispatch[0];pendingDispatch.RemoveAt(0);
+            if(!p.agent||!p.agent.IsAlive||p.agent.IsActivityLocked||p.agent.OrderRevision!=p.revision)continue;
+            if(!Dispatch(ActiveSite,p.agent,p.slot))continue;
+            Array.Resize(ref assigned,assigned.Length+1);Array.Resize(ref revisions,revisions.Length+1);
+            assigned[assigned.Length-1]=p.agent;revisions[revisions.Length-1]=p.agent.OrderRevision;
+            var saved=d.HomeBuildings.Find(b=>b.site==ActiveSite);if(saved!=null)saved.workerIds=assigned.Select(a=>a.Data.AgentId).ToList();
+            return;
+        }
+    }
     void Update()
     {
         var d=GameManager.Data;
         if(sign)sign.transform.rotation=Camera.main?Camera.main.transform.rotation:Quaternion.identity;
         if(workDust)SetDustWorking(false);
         if(!IsBuilding||d==null)return;
-        for(int i=0;i<assigned.Length;i++)if(!assigned[i]||!assigned[i].IsAlive||assigned[i].IsActivityLocked||assigned[i].OrderRevision!=revisions[i]){CancelBuild("Assigned crew became unavailable or received another order.");return;}
+        DispatchNext(d);
+        // A member who dies, is held, or gets another order leaves the job; the rest carry on.
+        int remaining=0;
+        for(int i=0;i<assigned.Length;i++)
+        {
+            var a=assigned[i];
+            if(!a||!a.IsAlive||a.IsActivityLocked||a.OrderRevision!=revisions[i])continue;
+            assigned[remaining]=a;revisions[remaining]=revisions[i];remaining++;
+        }
+        if(remaining==0&&pendingDispatch.Count>0){Array.Resize(ref assigned,0);Array.Resize(ref revisions,0);return;}
+        if(remaining==0){CancelBuild("Assigned crew became unavailable or received another order.");return;}
+        if(remaining<assigned.Length)
+        {
+            System.Array.Resize(ref assigned,remaining);System.Array.Resize(ref revisions,remaining);
+            var saved=d.HomeBuildings.Find(b=>b.site==ActiveSite);if(saved!=null)saved.workerIds=assigned.Select(a=>a.Data.AgentId).ToList();
+        }
         travel+=Time.deltaTime;
-        bool present=assigned.All(a=>CityBusinessSystem.HorizontalDistance(a.transform.position,Sites[ActiveSite])<WorkRadius);
-        if(!present){if(travel>120)CancelBuild("Crew could not reach the plot.");return;}
+        int workers=0;float nearest=float.MaxValue;
+        for(int i=0;i<assigned.Length;i++)
+        {
+            var a=assigned[i];float dist=CityBusinessSystem.HorizontalDistance(a.transform.position,Sites[ActiveSite]);
+            nearest=Mathf.Min(nearest,dist);
+            // Idle crew (recently recruited members spawn on the HQ plot) can block the last metres.
+            // A builder that has stalled near the plot counts as arrived instead of pushing forever.
+            if(dist>=WorkRadius&&dist<ArrivalRadius&&travel>1.5f&&a.CurrentState==AgentController.State.MovingToPoint&&a.NavSpeed<.35f)a.SettleNear(Sites[ActiveSite],ArrivalRadius);
+            if(dist<ArrivalRadius&&a.CurrentState==AgentController.State.Idle)workers++;
+        }
+        if(workers==0)
+        {
+            Status=$"{Names[ActiveSite]} L{d.HomeBuildings.Find(b=>b.site==ActiveSite).targetLevel}: crew travelling · {nearest:0}m to the plot. A new order cancels.";
+            if(workLabel)workLabel.text=$"CREW EN ROUTE · {nearest:0}m";
+            if(travel>120)CancelBuild("Crew could not reach the plot.");return;
+        }
         if(CityBusinessSystem.HostilesNear(Sites[ActiveSite],12)){Status="Construction contested. Clear local hostile pressure.";return;}
-        if(assigned.Any(a=>a.CurrentState!=AgentController.State.Idle))return;
         SetDustWorking(true);
         var state=d.HomeBuildings.Find(b=>b.site==ActiveSite);
-        Progress+=Time.deltaTime;state.workSeconds=Progress;
+        // More hands build faster: +20% per extra worker on site, up to double speed.
+        Progress+=Time.deltaTime*WorkRate(workers);state.workSeconds=Progress;
         float fraction=Mathf.Clamp01(Progress/WorkDuration(d,ActiveSite));Status=$"BUILDING {Names[ActiveSite]} L{state.targetLevel} · {fraction*100:0}%";
         if(workModel)workModel.transform.localScale=new Vector3(workScale.x,workScale.y*Mathf.Lerp(.12f,1,fraction),workScale.z);
         if(workLabel){workLabel.text=$"BUILDING L{state.targetLevel} · {fraction*100:0}%";workLabel.transform.rotation=Camera.main?Camera.main.transform.rotation:Quaternion.identity;}
@@ -179,8 +254,9 @@ public sealed class HomeTerritorySystem:MonoBehaviour
             foreach(var member in d.RecruitedAgents.Where(a=>a!=null)){member.MaxHp+=5*upgrades;member.CurrentHp=Mathf.Min(member.MaxHp,member.CurrentHp+5*upgrades);member.Strength+=upgrades;}
             foreach(var member in BattleManager.instance.PlayerAgents)if(member)member.ApplyRosterStats();
         }
-        int done=ActiveSite;assigned=null;ActiveSite=-1;ClearWorkModel();ShowFacility(done);RefreshFootprint(false);
+        int done=ActiveSite;assigned=null;pendingDispatch.Clear();ActiveSite=-1;ClearWorkModel();ShowFacility(done);RefreshFootprint(false);
         Report(Names[done]+$" LEVEL {state.level} COMPLETE. Saved permanent development.");GameFeedback.Emit(GameFeedbackEvent.BuildComplete,Sites[done]);GameManager.Save();
+        CityGameplay.Instance?.CheckCampaignCompletion(false);
     }
     public void CancelBuild(string reason="")
     {
@@ -188,7 +264,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         var state=GameManager.Data?.HomeBuildings?.Find(b=>b.site==ActiveSite);
         if(state!=null){state.constructing=false;state.workSeconds=0;state.workerIds.Clear();}
         if(ActiveSite>=0&&plotLabels[ActiveSite])plotLabels[ActiveSite].gameObject.SetActive(true);
-        assigned=null;ActiveSite=-1;Progress=0;ClearWorkModel();Report("Construction cancelled; no payment taken. "+reason+" Other groups retain their orders.");GameFeedback.Emit(GameFeedbackEvent.TaskFailed,point);GameManager.Save();
+        assigned=null;pendingDispatch.Clear();ActiveSite=-1;Progress=0;ClearWorkModel();Report("Construction cancelled; no payment taken. "+reason+" Other groups retain their orders.");GameFeedback.Emit(GameFeedbackEvent.TaskFailed,point);GameManager.Save();
     }
     string ResourceKey(int site)=>site==0?"Headquarters":site==1?"SupplyYard":"TrainingGround";
     GameObject Model(int site,string name,Vector3 offset,float footprint=0)
@@ -366,7 +442,8 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         var actor=BattleManager.instance.SpawnRecruitedAgentAt(Sites[0],"Home Recruit");if(!actor){Report("Active crew is full. No payment taken.");return false;}
         d.Money-=price;
         if(GuidedCityTutorial.BlocksInput&&GuidedCityTutorial.Instance.Part==9)d.MobileTutorialRecruitDone=true;
-        GameManager.Save();Report($"ONE MEMBER JOINED AT HOME · £{price}. Assign them independently.");return true;
+        GameManager.Save();Report($"ONE MEMBER JOINED AT HOME · £{price}. Assign them independently.");
+        CityGameplay.Instance?.CheckCampaignCompletion(false);return true;
     }
     void Report(string value){Status=value;CityGameplay.Instance?.PostEvent(value);}
 }

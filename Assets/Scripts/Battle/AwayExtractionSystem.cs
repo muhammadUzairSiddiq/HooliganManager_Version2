@@ -7,8 +7,8 @@ public sealed class AwayExtractionSystem : MonoBehaviour
     public static AwayExtractionSystem Instance { get; private set; }
     public const float HoldSeconds=8f;
     public bool IsExtracting { get; private set; }
-    public string Status { get; private set; }="Complete district goals, then extract at ARRIVAL.";
-    void Awake(){Instance=this;}
+    public string Status { get; private set; }="Complete the rival objective, then extract at ARRIVAL.";
+    void Awake(){Instance=this;if(!GetComponent<AwayMatchdayDirector>())gameObject.AddComponent<AwayMatchdayDirector>();}
     void OnDestroy(){if(Instance==this)Instance=null;}
     public void RequestExtraction()
     {
@@ -16,10 +16,13 @@ public sealed class AwayExtractionSystem : MonoBehaviour
         if(!city||CityGameplay.HomeMode)return;
         CameraPanTouchOnly.Instance?.FocusOn(city.Home);
         if(!CampaignMissions.ReadyForExtraction(GameManager.Data))
-        {city.PostEvent("EXTRACTION LOCKED - complete the remaining district objectives in the mission journal.");return;}
+        {
+            bool matchPending=AwayMatchdayDirector.Instance&&!AwayMatchdayDirector.Instance.Done;
+            BattleUIController.instance?.ShowAlert(matchPending?"Play the Away Matchday before extracting: get to the away end and hold it.":"Face the remaining rival firms before extracting.",3.5f);return;
+        }
         IsExtracting=true;
         Status="Bring every surviving traveller to ARRIVAL. Hold the clear zone for 8 seconds.";
-        city.PostEvent(Status);
+        ModernCityHud.PublishOrderFeedback(Status);
         // Only the chosen group moves. Other crews keep their orders until the
         // player deliberately regroups them; extraction never selects everyone.
         AgentSelectionManager.instance?.CommandSelectedMoveTo(city.Home);

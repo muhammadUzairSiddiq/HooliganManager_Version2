@@ -39,6 +39,8 @@ public class LiveMiniMap : MonoBehaviour
     private RectTransform _washRt;
     private RectTransform _dragRt;
     private Canvas _canvas;
+    /// <summary>The minimap's own overlay canvas (HudModalFocus hides it behind centre sheets).</summary>
+    public Canvas HudCanvas => _canvas;
     private GameObject _expandedRoot;
     private GameObject _closeBtn;
     private GameObject _zoomInBtn;
@@ -926,16 +928,30 @@ public class LiveMiniMap : MonoBehaviour
         referenceGroups.Clear();
         void Add(string team,Vector3 position,AgentController member,bool police,bool home)
         {
-            ReferenceGroup found=null;foreach(var group in referenceGroups)if(group.team==team&&(group.sum/group.count-position).sqrMagnitude<14*14){found=group;break;}
+            // Crew stay precise (14 m); rivals and police merge into fewer, readable markers (30 m).
+            float merge=home?14f:30f;
+            ReferenceGroup found=null;foreach(var group in referenceGroups)if(group.team==team&&(group.sum/group.count-position).sqrMagnitude<merge*merge){found=group;break;}
             if(found==null){found=new ReferenceGroup{team=team,police=police,home=home};referenceGroups.Add(found);}
             found.sum+=position;found.count++;if(member&&(found.member==null||member.IsSelected))found.member=member;
         }
         foreach(var actor in BattleManager.instance.PlayerAgents)if(actor&&actor.IsAlive&&actor.gameObject.activeInHierarchy&&!PolicePatrolVehicle.IsMounted(actor))Add("CREW",actor.transform.position,actor,PoliceCityMode.Active,true);
         foreach(var actor in BattleManager.instance.EnemyAgents)if(actor&&actor.IsAlive&&actor.gameObject.activeInHierarchy&&!actor.IsHomeMatchdaySupporter)
-            Add(actor.firmName??"RIVAL",actor.transform.position,null,actor.firmName=="POLICE"||actor.MatchdayRole==MatchdayUnitRole.Police,false);
+            {bool cop=actor.firmName=="POLICE"||actor.MatchdayRole==MatchdayUnitRole.Police;Add(cop?"POLICE":"RIVAL",actor.transform.position,null,cop,false);}
         var city = CityGameplay.Instance;
         if (city && city.Locations != null && city.Locations.Length > 5)
             _marks.Add(new Mark { world = city.Locations[5], sprite = stadiumArtwork ? stadiumArtwork : _objectiveSprite, color = Color.white, size = 39 });
+        // Road closures (owner request): every live police cordon and every Matchday checkpoint, drawn
+        // as a striped barricade under the people markers so blocked streets read at a glance.
+        if(!roadblockGlyph)roadblockGlyph=MakeRoadblockGlyph();
+        int roadblockMarks=_marks.Count;
+        var roads=CityRoadIncidentSystem.Instance;
+        if(roads)foreach(var road in roads.ActiveIncidents)
+            if(road!=null&&!road.IsCleared)_marks.Add(new Mark{world=road.Location,sprite=roadblockGlyph,color=Color.white,size=road.IsMatchdayCordon?30:26});
+        var checkpoints=MatchdayCheckpointNetwork.Instance;
+        bool allCheckpoints=MatchdayCheckpointNetwork.MatchdayFlavour;
+        if(checkpoints)foreach(var point in checkpoints.Checkpoints)
+            if(point.Live||allCheckpoints)_marks.Add(new Mark{world=point.Point,sprite=roadblockGlyph,color=point.Live?Color.white:new Color(1,1,1,.8f),size=point.Live?28:24});
+        RoadblockMarks=_marks.Count-roadblockMarks;
         if(LivePoliceSystem.Instance)
         {
             foreach(var car in LivePoliceSystem.Instance.ActivePatrolCars)
@@ -953,11 +969,32 @@ public class LiveMiniMap : MonoBehaviour
                 world = group.sum / group.count,
                 sprite = art ? art : group.police ? _policeSprite : groupGlyph,
                 color = art ? Color.white : fallback,
-                size = group.police ? 34 : group.home ? 54 : 50,
+                size = group.police ? 34 : group.home ? 54 : Mathf.Clamp(30 + group.count * 2, 32, 50),
                 count = group.count,
                 member = group.member
             });
         }
+    }
+    Sprite roadblockGlyph;
+    /// <summary>Road-closure markers drawn in the last refresh (cordons + checkpoints).</summary>
+    public int RoadblockMarks{get;private set;}
+    /// <summary>A road barricade: red/white diagonal stripes on a bar with a dark rim, readable at 24 px.</summary>
+    static Sprite MakeRoadblockGlyph()
+    {
+        const int w=64,h=64;
+        var texture=new Texture2D(w,h,TextureFormat.RGBA32,false){filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
+        var clear=new Color(0,0,0,0);var rim=new Color(.06f,.07f,.09f,1);var red=new Color(.92f,.12f,.1f,1);
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+        {
+            Color c=clear;
+            bool bar=y>=20&&y<44&&x>=2&&x<62;
+            bool legs=(x>=10&&x<16||x>=48&&x<54)&&y>=8&&y<20;
+            if(bar||legs)c=rim;
+            if(y>=23&&y<41&&x>=5&&x<59)c=((x+y)/8)%2==0?red:Color.white;
+            texture.SetPixel(x,y,c);
+        }
+        texture.Apply();
+        return Sprite.Create(texture,new Rect(0,0,w,h),new Vector2(.5f,.5f),100);
     }
     Sprite LoadMarker(string resource)
     {var t=Resources.Load<Texture2D>(resource);return t?Sprite.Create(t,new Rect(0,0,t.width,t.height),new Vector2(.5f,.5f),100):null;}
@@ -978,7 +1015,7 @@ public class LiveMiniMap : MonoBehaviour
         foreach(var name in new[]{"MapHeading","MapZoomIn","MapZoomOut"}){var old=_frame.Find(name);if(old)old.gameObject.SetActive(false);}
         LandscapeUI.Text("ReferenceTitle",_borderRt,"MINIMAP",16,8,230,32,25,Color.white,true);
         LandscapeUI.Text("North",_borderRt,"N",325,8,34,32,23,Color.white,true);
-        void Control(string name, MinimapControlGlyph.Symbol symbol, float y, UnityEngine.Events.UnityAction action)
+        Button Control(string name, MinimapControlGlyph.Symbol symbol, float y, UnityEngine.Events.UnityAction action)
         {
             var button = LandscapeUI.Button(name, _borderRt, "", 365, y, 49, 49);
             var hit = (Image)button.targetGraphic;
@@ -993,17 +1030,18 @@ public class LiveMiniMap : MonoBehaviour
                 AgentSelectionManager.ConsumeUiPointer();
                 action();
             });
+            return button;
         }
-        Control("ZoomIn", MinimapControlGlyph.Symbol.Plus, 48, () => compactZoom = Mathf.Clamp(compactZoom * .8f, 35, 240));
+        TutorialAnchor.Tag(Control("ZoomIn", MinimapControlGlyph.Symbol.Plus, 48, () => compactZoom = Mathf.Clamp(compactZoom * .8f, 35, 240)), "city.mapZoom");
         Control("ZoomOut", MinimapControlGlyph.Symbol.Minus, 107, () => compactZoom = Mathf.Clamp(compactZoom * 1.25f, 35, 240));
-        Control("LocateSelected", MinimapControlGlyph.Symbol.Locate, 166, () =>
+        TutorialAnchor.Tag(Control("LocateSelected", MinimapControlGlyph.Symbol.Locate, 166, () =>
         {
             var member = AgentSelectionManager.LastPicked;
             if (member && member.IsSelected && member.IsAlive)
                 CrewTrackingSystem.FocusMember(member);
             else
                 CameraPanTouchOnly.Instance?.FocusOn(GetPlayerFocus());
-        });
+        }), "city.mapLocate");
         _raw.color = new Color(.83f, .86f, .90f, .72f);
         _washRt.GetComponent<Image>().color = new Color(.02f, .035f, .05f, .24f);
         tacticalOverlay.transform.SetSiblingIndex(_washRt.GetSiblingIndex());
@@ -1433,7 +1471,7 @@ public class LiveMiniMap : MonoBehaviour
             count.fontSize=22;
             count.fontSizeMin=18;
             count.color=Color.white;
-            count.outlineWidth=.13f;
+            // No TMP outline: pooled labels can be laid out before TMP initialises its material (threw every frame). The dark plate gives contrast.
             var host=(RectTransform)count.transform.parent;
             host.sizeDelta=new Vector2(m.count >= 100 ? 46 : 33,25);
             host.anchorMin=host.anchorMax=new Vector2(nx,ny);
@@ -1465,8 +1503,8 @@ public class LiveMiniMap : MonoBehaviour
             lab.fontSize = 16f;
             lab.fontStyle = FontStyles.Bold;
             lab.color = m.member?CrewTrackingSystem.MemberColor(m.member):Color.white;
-            lab.outlineWidth = 0.25f;
-            lab.outlineColor = new Color(0f, 0f, 0f, 1f);
+
+
             var host = lab.transform.parent as RectTransform;
             host.sizeDelta = new Vector2(150f, 28f);
             host.anchorMin = host.anchorMax = new Vector2(nx, ny);
@@ -1515,6 +1553,7 @@ public class LiveMiniMap : MonoBehaviour
         textGo.transform.SetParent(go.transform, false);
         Stretch(textGo.GetComponent<RectTransform>());
         var tmp = textGo.AddComponent<TextMeshProUGUI>();
+        if (!tmp.font && TMP_Settings.defaultFontAsset) tmp.font = TMP_Settings.defaultFontAsset;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.raycastTarget = false;
         tmp.fontStyle = FontStyles.Bold;

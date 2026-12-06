@@ -1,23 +1,44 @@
 PASS Home opens through the native mode button
 PASS Stadium opens as a camera location without a start or setup button
+PASS Three rival-held street corners appear once HQ is built
+Turf: BARBER CORNER held by EAST END CREW x3 spawned=3 crewDistance=14m
+Legs EnemyAgent Variant(Clone): root=15.07 ground=-0.17 visibleFeet=-0.03 model=(0.00, 0.00, 0.00)x2.05 lod=yes clip=Bouncing Fight Idle parts=Ch06[V min=-0.03] Ch06 · Distance[- min=-0.03]
+Legs EnemyAgent Variant(Clone): root=15.06 ground=-0.16 visibleFeet=-0.04 model=(0.00, 0.00, 0.00)x0.98 lod=yes clip=Bouncing Fight Idle parts=Body[V min=0.14] Body · Distance[- min=0.17] Bottoms[V min=0.88] Bottoms · Distance[- min=0.86] Eyelashes[V min=3.19] Eyelashes · Distance[- min=3.19] Eyes[V min=3.20] Eyes · Distance[- min=3.20] Hair[V min=3.17] Hair · Distance[- min=3.17] Shoes[V min=-0.04] Shoes · Distance[- min=-0.03] Tops[V min=1.75] Tops · Distance[- min=1.75]
+Legs PlayerAgent(Clone): root=15.09 ground=-0.19 visibleFeet=-0.05 model=none lod=yes clip=Walking parts=Ch24[V min=-0.05] Ch24 · Distance[- min=-0.05]
+Turf capture: ours=True cleared=False capture=0.0 standing=0 money 7777->7927
+PASS Crew beat the corner's holders, take it for cash and tick Take a street corner
+PASS A held corner pays protection money every minute
+Corner income: 90/min (base 60, guard bonus 30)
+PASS A guarded corner pays the guard bonus (HUD +£/min)
+Retake warning: warned=True lead=30s alert='GREEN STREET BOYS hit BARBER CORNER in 30s · GUARD IT'
+PASS Rivals announce a retake 30 s ahead and the HUD shows the threat
+Guarded retake: launched=True ours=True retaking=False occupied=0
+PASS Crew posted on a corner beat the rival retake and keep it
+Unguarded retake: ours=False retaking=False occupied=0 standing=3
+PASS An empty corner is lost to the retake crew and stops paying
+Wheel gate: mouse=True expanded=False modal=False scroll=240.0
+Wheel: height 180.0->129.8 handled=True
+PASS Mouse wheel up zooms the camera in
+Wheel gate: mouse=True expanded=False modal=False scroll=-360.0
+Wheel while paused: height 129.8->180.0 handled=True
+PASS Mouse wheel down zooms out even while the game is paused
+Camera drag [Home day] planned=177: 1060,158: officers=3 people=7 after 0.1s live=1 | -490,-449: officers=12 people=22 after 0.0s live=4 | 181,182: officers=9 people=10 after 0.0s live=4 | 614,-392: officers=3 people=6 after 0.0s live=4 | -451,182: officers=6 people=4 after 0.1s live=4
+PASS Home day: everywhere the camera is dragged shows police and people within 4 s (5/5 spots)
 PASS Paused Home does not advance the Matchday clock
 PASS First Matchday and rail arrivals start from active Home time
 PASS Automatic start leaves the camera at Home
 PASS Automatic start preserves the Home goal with no setup charge or modal
-PASS Live Matchday uses one compact View action
-PASS Stadium opens its gate automatically
-PASS Police automatically clear an unattended roadblock
-PASS Ignoring the optional guard dispatches a named rival group into the city
-PASS Unattended Matchday completes once and advances the calendar in the same Home scene
-PASS Unattended crowd fights do not send idle crew on a citywide chase or max the player's heat
-PASS A second Matchday runs automatically
-Crew to guard post is 298m on the walking mesh.
-PASS Selected crew can arm the real RTS Guard command directly from the HUD
-PASS The Matchday View action opens the current guard opportunity
-PASS Guard Here orders the chosen crew while the Home guard keeps working
-PASS Actual guard presence protects home fans before resolving the optional event
-PASS Save retains the active fixture and resolved guard outcome
-PASS No runtime errors during mode/world checks: 
-RESULT 19 passed, 0 failed
-Isolated Editor campaign. The active clock is accelerated for two automatic fixtures. The guide is positioned near the guard post for a real walking order. No device certification.
-UTC 2026-11-12T18:21:48.1943674Z
+PASS Blender-built police barrier props import and load from Resources
+PASS Matchday cordons show standing police barriers (off-screen cordons are already set up)
+PASS Rival fans are present on Matchday
+PASS At least two barriers are outside the cordon officers' reach
+PASS An unguarded barrier is pushed over by a rival fan and counted
+Barrier reset: carried=True standing=True
+PASS Police stand a toppled barrier back up (carried by an officer: True)
+PASS Crew member starts a patrol beside the cordon
+PASS A patrolling member near the cordon stops the rival fan: barrier stays up, cordon held counted
+Patrol diagnostics: held=False locked=False state=MovingToPoint order=Patrol atB=True pos=(736.62, 0.06, -136.39) A=(735.14, 0.03, -136.39) B=(741.14, 0.05, -136.39)
+PASS Patrol keeps looping A to B and back after the stand-off
+PASS Live road cordons carry cones, police tape and a floodlight (4 props)
+Matchday dressing: props=13 triangles=1746 shown=True
+PASS Blender Matchday dressing is placed on walkable ground around the stadium within a low-end triangle budget

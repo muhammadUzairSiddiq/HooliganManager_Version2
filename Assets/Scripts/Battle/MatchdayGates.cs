@@ -97,8 +97,8 @@ public sealed class MatchdayGates : MonoBehaviour
         exits[index] = approach[0];
         for (int side = -1; side <= 1; side += 2)
         {
-            CordonBarrier.Create(gate, Vector3.right * side * 4.7f);
-            CordonBarrier.Create(gate, Vector3.right * side * 7.8f);
+            CordonBarrier.Create(gate, Vector3.right * side * 4.7f, CordonBarrier.Kind.Crowd);
+            CordonBarrier.Create(gate, Vector3.right * side * 7.8f, CordonBarrier.Kind.Crowd);
         }
         arms[index] = CordonBarrier.Create(gate, Vector3.zero);
         signs[index] = ZoneLabelUtil.Create(gate, Names[index], 3.8f, 5f);

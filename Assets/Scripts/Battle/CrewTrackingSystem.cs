@@ -139,20 +139,84 @@ public sealed class CrewTrackingSystem:MonoBehaviour
             for(int i=1;i<row.Count;i++)row.Metres+=Vector3.Distance(row.Corners[i-1],row.Corners[i]);
         }
         bool show=valid&&row.Count>1&&row.Metres>1f&&!LiveMiniMap.IsExpanded;
-        if(!show){if(row.Line)row.Line.enabled=false;if(row.DestinationPin)row.DestinationPin.enabled=false;return;}
+        if(!show){if(row.Line)row.Line.enabled=false;if(row.DestinationPin)row.DestinationPin.gameObject.SetActive(false);return;}
         if(!row.Line)row.Line=CreateLine(actor);
         row.Line.enabled=true;row.Line.positionCount=row.Count;
-        for(int i=0;i<row.Count;i++)row.Line.SetPosition(i,row.Corners[i]+Vector3.up*.28f);
-        if(!row.DestinationPin)
-        {
-            var pin=new GameObject("Navigation destination pin");pin.transform.SetParent(row.Line.transform,false);row.DestinationPin=pin.AddComponent<LineRenderer>();
-            if(!pinMaterial)pinMaterial=new Material(Shader.Find("Sprites/Default"));row.DestinationPin.sharedMaterial=pinMaterial;row.DestinationPin.useWorldSpace=true;row.DestinationPin.widthMultiplier=.18f;row.DestinationPin.positionCount=27;
-            row.DestinationPin.startColor=row.DestinationPin.endColor=new Color(.5f,1,.12f);
-        }
-        row.DestinationPin.enabled=true;var p=row.Destination+Vector3.up*.3f;
-        row.DestinationPin.SetPosition(0,p);row.DestinationPin.SetPosition(1,p+Vector3.up*2);
-        for(int i=0;i<25;i++){float a=i/24f*Mathf.PI*2;row.DestinationPin.SetPosition(i+2,p+new Vector3(Mathf.Cos(a)*.65f,2.6f+Mathf.Sin(a)*.65f,0));}
+        for(int i=0;i<row.Count;i++)row.Line.SetPosition(i,row.Corners[i]+Vector3.up*.12f);
+        // Dots drift toward the destination so the direction of travel reads at a glance.
+        if(scrollFrame!=Time.frameCount&&routeMaterial){scrollFrame=Time.frameCount;routeMaterial.mainTextureOffset=new Vector2(-Time.unscaledTime*.9f,0);}
+        if(!row.DestinationPin)row.DestinationPin=CreateDestination(row.Line.transform,MemberColor(actor));
+        var marker=row.DestinationPin.transform;
+        marker.gameObject.SetActive(true);
+        marker.SetPositionAndRotation(row.Destination+Vector3.up*.08f,Quaternion.identity); // parent line is rotated flat
+        // Ring stays on the street; the diamond bobs and turns slowly above it.
+        var diamond=marker.GetChild(1);
+        float bob=GameFeedback.ReducedMotion?0:Mathf.Sin(Time.unscaledTime*2.4f)*.14f;
+        diamond.localPosition=Vector3.up*(1.55f+bob);
+        diamond.localRotation=Quaternion.Euler(0,GameFeedback.ReducedMotion?0:Time.unscaledTime*70f,0);
         VisibleRouteCount++;
+    }
+    int scrollFrame=-1;
+    static Mesh ringMesh,diamondMesh;
+    static readonly Dictionary<Color32,Material> markerMaterials=new Dictionary<Color32,Material>();
+    /// <summary>Flat ground ring plus a floating diamond in the member's colour.</summary>
+    LineRenderer CreateDestination(Transform parent,Color colour)
+    {
+        // The row keeps a LineRenderer handle for enable/disable; the visible parts are two tiny meshes.
+        var root=new GameObject("Navigation destination pin");root.transform.SetParent(parent,false);
+        var handle=root.AddComponent<LineRenderer>();handle.positionCount=0;handle.enabled=false;
+        if(!ringMesh)ringMesh=BuildRing(.95f,.13f,40);
+        if(!diamondMesh)diamondMesh=BuildDiamond(.26f,.42f);
+        var material=MarkerMaterial(colour);
+        var ring=new GameObject("Destination ring",typeof(MeshFilter),typeof(MeshRenderer));
+        ring.transform.SetParent(root.transform,false);ring.GetComponent<MeshFilter>().sharedMesh=ringMesh;
+        var diamond=new GameObject("Destination marker",typeof(MeshFilter),typeof(MeshRenderer));
+        diamond.transform.SetParent(root.transform,false);diamond.GetComponent<MeshFilter>().sharedMesh=diamondMesh;
+        foreach(var r in root.GetComponentsInChildren<MeshRenderer>())
+        {
+            r.sharedMaterial=material;r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;
+            r.lightProbeUsage=UnityEngine.Rendering.LightProbeUsage.Off;r.reflectionProbeUsage=UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        }
+        return handle;
+    }
+    /// <summary>Shared floating diamond for other order pins (patrol A/B, scout, attack).</summary>
+    internal static GameObject Diamond(Transform parent,Color colour,float height)
+    {
+        if(!diamondMesh)diamondMesh=BuildDiamond(.26f,.42f);
+        var diamond=new GameObject("Order marker",typeof(MeshFilter),typeof(MeshRenderer));
+        diamond.transform.SetParent(parent,false);diamond.transform.localPosition=Vector3.up*height;
+        diamond.GetComponent<MeshFilter>().sharedMesh=diamondMesh;
+        var r=diamond.GetComponent<MeshRenderer>();r.sharedMaterial=MarkerMaterial(colour);
+        r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;
+        return diamond;
+    }
+    static Material MarkerMaterial(Color colour)
+    {
+        Color32 key=colour;
+        if(markerMaterials.TryGetValue(key,out var cached)&&cached)return cached;
+        var material=new Material(Shader.Find("Sprites/Default")??Shader.Find("Universal Render Pipeline/Unlit")){name="Destination marker",color=new Color(colour.r,colour.g,colour.b,.95f)};
+        material.renderQueue=3100;
+        markerMaterials[key]=material;return material;
+    }
+    static Mesh BuildRing(float radius,float width,int segments)
+    {
+        var vertices=new Vector3[segments*2];var triangles=new int[segments*6];
+        for(int i=0;i<segments;i++)
+        {
+            float a=i*Mathf.PI*2/segments;var d=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+            vertices[i*2]=d*(radius-width);vertices[i*2+1]=d*radius;
+            int n=(i+1)%segments,t=i*6;
+            triangles[t]=i*2;triangles[t+1]=n*2;triangles[t+2]=i*2+1;
+            triangles[t+3]=i*2+1;triangles[t+4]=n*2;triangles[t+5]=n*2+1;
+        }
+        var mesh=new Mesh{name="Destination ring",vertices=vertices,triangles=triangles};mesh.RecalculateNormals();mesh.RecalculateBounds();return mesh;
+    }
+    static Mesh BuildDiamond(float radius,float height)
+    {
+        // A downward-pointing gem: four sides up to a short top, four down to the tip.
+        var v=new[]{new Vector3(0,height*.55f,0),new Vector3(radius,height*.2f,0),new Vector3(0,height*.2f,radius),new Vector3(-radius,height*.2f,0),new Vector3(0,height*.2f,-radius),new Vector3(0,-height,0)};
+        var t=new[]{0,2,1,0,3,2,0,4,3,0,1,4,5,1,2,5,2,3,5,3,4,5,4,1};
+        var mesh=new Mesh{name="Destination diamond",vertices=v,triangles=t};mesh.RecalculateNormals();mesh.RecalculateBounds();return mesh;
     }
     LineRenderer CreateLine(AgentController member)
     {
@@ -160,14 +224,24 @@ public sealed class CrewTrackingSystem:MonoBehaviour
         {
             var source=Resources.Load<Material>("Presentation/CrewRoute");
             routeMaterial=source?new Material(source):new Material(Shader.Find("Sprites/Default")??Shader.Find("Universal Render Pipeline/Unlit"));
-            var dots=new Texture2D(32,4,TextureFormat.RGBA32,false);dots.wrapMode=TextureWrapMode.Repeat;dots.filterMode=FilterMode.Point;
-            for(int y=0;y<4;y++)for(int x=0;x<32;x++)dots.SetPixel(x,y,x<17?Color.white:Color.clear);dots.Apply();routeMaterial.mainTexture=dots;routeMaterial.mainTextureScale=new Vector2(.6f,1);
+            // Soft round dots: one dot per 0.9 m tile on a 0.36 m ribbon (ellipse in texture space compensates).
+            const int W=128,H=64;var dots=new Texture2D(W,H,TextureFormat.RGBA32,true);dots.wrapMode=TextureWrapMode.Repeat;dots.filterMode=FilterMode.Bilinear;
+            var pixels=new Color32[W*H];
+            for(int y=0;y<H;y++)for(int x=0;x<W;x++)
+            {
+                float dx=(x+.5f-W*.5f)/26f,dy=(y+.5f-H*.5f)/27f,d=Mathf.Sqrt(dx*dx+dy*dy);
+                byte a=(byte)(Mathf.Clamp01((1f-d)*9f)*255);pixels[y*W+x]=new Color32(255,255,255,a);
+            }
+            dots.SetPixels32(pixels);dots.Apply(true);
+            routeMaterial.mainTexture=dots;routeMaterial.mainTextureScale=new Vector2(1f/.9f,1);
         }
         var host=new GameObject(member.Data.AgentName+" actual remaining route");host.transform.SetParent(transform,false);
-        var line=host.AddComponent<LineRenderer>();line.sharedMaterial=routeMaterial;line.useWorldSpace=true;line.alignment=LineAlignment.View;
+        // Flat on the street (TransformZ facing down) instead of a camera-facing ribbon.
+        host.transform.rotation=Quaternion.Euler(90,0,0);
+        var line=host.AddComponent<LineRenderer>();line.sharedMaterial=routeMaterial;line.useWorldSpace=true;line.alignment=LineAlignment.TransformZ;
         line.textureMode=LineTextureMode.Tile;
-        line.startWidth=.32f;line.endWidth=.22f;line.numCornerVertices=2;line.numCapVertices=2;
-        var color=MemberColor(member);line.startColor=color;line.endColor=new Color(color.r,color.g,color.b,.55f);
+        line.startWidth=line.endWidth=.36f;line.numCornerVertices=3;line.numCapVertices=0;
+        var color=MemberColor(member);line.startColor=new Color(color.r,color.g,color.b,.95f);line.endColor=new Color(color.r,color.g,color.b,.8f);
         line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;line.receiveShadows=false;
         return line;
     }

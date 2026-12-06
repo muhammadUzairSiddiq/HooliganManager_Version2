@@ -1,0 +1,280 @@
+== Locals_0  model=Assets/Generated/NewRoleCharacters/Local_Guy_James.prefab
+   renderer Ch06 enabled=True active=True mats=[FactionCloth_Ch06_body<Hooligan/Faction Character a=1.00>, Ch06_eyelashes<Universal Render Pipeline/Simple Lit a=1.00>, Ch06_body1<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 0.91, 0.03), Extents: (0.89, 0.91, 0.19)
+   renderer Ch06 · Distance enabled=True active=True mats=[FactionCloth_Ch06_body<Hooligan/Faction Character a=1.00>, Ch06_eyelashes<Universal Render Pipeline/Simple Lit a=1.00>, Ch06_body1<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 0.91, 0.03), Extents: (0.89, 0.93, 0.19)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.02 head(maxY)=1.74 parts=[Ch06:-0.02]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.74 parts=[Ch06 · Distance:-0.03]
+   PASS near Walking clip=Walking feet(minY)=-0.06 head(maxY)=1.78 parts=[Ch06:-0.06]
+   PASS far Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.80 parts=[Ch06 · Distance:-0.04]
+   PASS near Running clip=Running feet(minY)=0.00 head(maxY)=1.73 parts=[Ch06:0.00]
+   PASS far Running clip=Running feet(minY)=-0.01 head(maxY)=1.75 parts=[Ch06 · Distance:-0.01]
+== Locals_1  model=Assets/Generated/NewRoleCharacters/local_Guy_Megan.prefab
+   renderer Ch22_Body enabled=True active=True mats=[FactionCloth_Ch22_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.89, 0.05), Extents: (0.83, 0.84, 0.13)
+   renderer Ch22_Body · Distance enabled=True active=True mats=[FactionCloth_Ch22_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.90, 0.05), Extents: (0.83, 0.84, 0.13)
+   renderer Ch22_Eyelashes enabled=True active=True mats=[Ch22_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.62, 0.14), Extents: (0.05, 0.01, 0.01)
+   renderer Ch22_Eyelashes · Distance enabled=True active=True mats=[Ch22_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.62, 0.14), Extents: (0.05, 0.01, 0.01)
+   renderer Ch22_Hair enabled=True active=True mats=[Ch22_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.02), Extents: (0.09, 0.11, 0.13)
+   renderer Ch22_Hair · Distance enabled=True active=True mats=[Ch22_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.02), Extents: (0.10, 0.11, 0.13)
+   renderer Ch22_Pants enabled=True active=True mats=[FactionCloth_Ch22_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.58, 0.01), Extents: (0.20, 0.53, 0.13)
+   renderer Ch22_Pants · Distance enabled=True active=True mats=[FactionCloth_Ch22_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.58, 0.00), Extents: (0.19, 0.53, 0.13)
+   renderer Ch22_Shirt enabled=True active=True mats=[FactionCloth_Ch22_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.26, 0.05), Extents: (0.32, 0.22, 0.12)
+   renderer Ch22_Shirt · Distance enabled=True active=True mats=[FactionCloth_Ch22_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.26, 0.05), Extents: (0.32, 0.22, 0.11)
+   renderer Ch22_Sneakers enabled=True active=True mats=[FactionCloth_Ch22_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.05, 0.03), Extents: (0.20, 0.06, 0.14)
+   renderer Ch22_Sneakers · Distance enabled=True active=True mats=[FactionCloth_Ch22_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.05, 0.03), Extents: (0.20, 0.06, 0.14)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.67 parts=[Ch22_Body:0.08 Ch22_Eyelashes:1.48 Ch22_Hair:1.49 Ch22_Pants:0.08 Ch22_Shirt:1.00 Ch22_Sneakers:0.00]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.67 parts=[Ch22_Body · Distance:0.08 Ch22_Eyelashes · Distance:1.48 Ch22_Hair · Distance:1.49 Ch22_Pants · Distance:0.09 Ch22_Shirt · Distance:1.00 Ch22_Sneakers · Distance:0.00]
+   PASS near Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.71 parts=[Ch22_Body:0.03 Ch22_Eyelashes:1.57 Ch22_Hair:1.50 Ch22_Pants:0.02 Ch22_Shirt:1.00 Ch22_Sneakers:-0.03]
+   PASS far Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.71 parts=[Ch22_Body · Distance:0.03 Ch22_Eyelashes · Distance:1.57 Ch22_Hair · Distance:1.50 Ch22_Pants · Distance:0.01 Ch22_Shirt · Distance:1.00 Ch22_Sneakers · Distance:-0.01]
+   PASS near Running clip=Running feet(minY)=-0.03 head(maxY)=1.66 parts=[Ch22_Body:0.00 Ch22_Eyelashes:1.51 Ch22_Hair:1.45 Ch22_Pants:-0.02 Ch22_Shirt:0.95 Ch22_Sneakers:-0.03]
+   PASS far Running clip=Running feet(minY)=-0.03 head(maxY)=1.66 parts=[Ch22_Body · Distance:0.00 Ch22_Eyelashes · Distance:1.51 Ch22_Hair · Distance:1.45 Ch22_Pants · Distance:-0.02 Ch22_Shirt · Distance:0.95 Ch22_Sneakers · Distance:-0.03]
+== Locals_2  model=Assets/Generated/NewRoleCharacters/Local_Guy_Remy.prefab
+   renderer Body enabled=True active=True mats=[FactionCloth_Bodymat<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.93, 0.02), Extents: (1.94, 1.82, 0.27)
+   renderer Body · Distance enabled=True active=True mats=[FactionCloth_Bodymat<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.02, 1.94, 0.03), Extents: (1.94, 1.82, 0.27)
+   renderer Bottoms enabled=True active=True mats=[FactionCloth_Bottommat<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.51, 0.02), Extents: (0.41, 0.62, 0.28)
+   renderer Bottoms · Distance enabled=True active=True mats=[FactionCloth_Bottommat<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.51, 0.00), Extents: (0.40, 0.61, 0.28)
+   renderer Eyelashes enabled=True active=True mats=[Eyelashmat<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (-0.01, 3.49, 0.22), Extents: (0.11, 0.02, 0.02)
+   renderer Eyelashes · Distance enabled=True active=True mats=[Eyelashmat<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (-0.01, 3.49, 0.22), Extents: (0.10, 0.02, 0.02)
+   renderer Eyes enabled=True active=True mats=[FactionCloth_Bodymat<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 3.50, 0.18), Extents: (0.09, 0.04, 0.04)
+   renderer Eyes · Distance enabled=True active=True mats=[FactionCloth_Bodymat<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 3.50, 0.18), Extents: (0.10, 0.04, 0.04)
+   renderer Hair enabled=True active=True mats=[Hairmat<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 3.51, 0.02), Extents: (0.24, 0.27, 0.24)
+   renderer Hair · Distance enabled=True active=True mats=[Hairmat<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (-0.01, 3.52, 0.02), Extents: (0.23, 0.26, 0.24)
+   renderer Shoes enabled=True active=True mats=[Shoesmat<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.01, 0.15, 0.11), Extents: (0.35, 0.15, 0.30)
+   renderer Shoes · Distance enabled=True active=True mats=[Shoesmat<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.01, 0.15, 0.11), Extents: (0.35, 0.15, 0.29)
+   renderer Tops enabled=True active=True mats=[FactionCloth_Topmat<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.02, 2.53, 0.01), Extents: (0.71, 0.67, 0.33)
+   renderer Tops · Distance enabled=True active=True mats=[FactionCloth_Topmat<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.02, 2.53, 0.01), Extents: (0.69, 0.67, 0.33)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.02 head(maxY)=3.61 parts=[Body:0.13 Bottoms:0.88 Eyelashes:3.21 Eyes:3.22 Hair:3.19 Shoes:-0.02 Tops:1.76]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.02 head(maxY)=3.61 parts=[Body · Distance:0.16 Bottoms · Distance:0.87 Eyelashes · Distance:3.21 Eyes · Distance:3.22 Hair · Distance:3.19 Shoes · Distance:-0.02 Tops · Distance:1.76]
+   PASS near Walking clip=Walking feet(minY)=-0.04 head(maxY)=3.70 parts=[Body:0.07 Bottoms:0.77 Eyelashes:3.39 Eyes:3.38 Hair:3.16 Shoes:-0.04 Tops:1.75]
+   PASS far Walking clip=Walking feet(minY)=-0.04 head(maxY)=3.70 parts=[Body · Distance:0.06 Bottoms · Distance:0.77 Eyelashes · Distance:3.39 Eyes · Distance:3.38 Hair · Distance:3.18 Shoes · Distance:-0.04 Tops · Distance:1.76]
+   PASS near Running clip=Running feet(minY)=-0.04 head(maxY)=3.58 parts=[Body:0.03 Bottoms:0.73 Eyelashes:3.27 Eyes:3.26 Hair:3.06 Shoes:-0.04 Tops:1.69]
+   PASS far Running clip=Running feet(minY)=-0.04 head(maxY)=3.59 parts=[Body · Distance:0.05 Bottoms · Distance:0.74 Eyelashes · Distance:3.27 Eyes · Distance:3.26 Hair · Distance:3.08 Shoes · Distance:-0.04 Tops · Distance:1.68]
+== Gangs_0  model=Assets/Generated/NewRoleCharacters/Gang_Guy_SHANON.prefab
+   renderer Ch38_Body enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.05, 0.02), Extents: (0.89, 0.71, 0.12)
+   renderer Ch38_Body · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.06, 0.02), Extents: (0.89, 0.72, 0.12)
+   renderer Ch38_Eyelashes enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Eyelashes · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Hair enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Hair · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Shirt enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shirt · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shoes enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.23, 0.07, 0.15)
+   renderer Ch38_Shoes · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.22, 0.07, 0.14)
+   renderer Ch38_Shorts enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.02), Extents: (0.20, 0.20, 0.12)
+   renderer Ch38_Shorts · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.01), Extents: (0.20, 0.19, 0.11)
+   renderer Ch38_Socks enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.07)
+   renderer Ch38_Socks · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.06)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body:0.33 Ch38_Eyelashes:1.52 Ch38_Hair:1.53 Ch38_Shirt:0.86 Ch38_Shoes:0.00 Ch38_Shorts:0.54 Ch38_Socks:0.07]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body · Distance:0.34 Ch38_Eyelashes · Distance:1.52 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.85 Ch38_Shoes · Distance:0.00 Ch38_Shorts · Distance:0.54 Ch38_Socks · Distance:0.08]
+   PASS near Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body:0.29 Ch38_Eyelashes:1.60 Ch38_Hair:1.53 Ch38_Shirt:0.83 Ch38_Shoes:-0.01 Ch38_Shorts:0.52 Ch38_Socks:0.02]
+   PASS far Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body · Distance:0.30 Ch38_Eyelashes · Distance:1.60 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.83 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.52 Ch38_Socks · Distance:0.06]
+   PASS near Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Ch38_Body:0.26 Ch38_Eyelashes:1.55 Ch38_Hair:1.49 Ch38_Shirt:0.81 Ch38_Shoes:0.00 Ch38_Shorts:0.49 Ch38_Socks:0.02]
+   PASS far Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Ch38_Body · Distance:0.26 Ch38_Eyelashes · Distance:1.55 Ch38_Hair · Distance:1.49 Ch38_Shirt · Distance:0.81 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.49 Ch38_Socks · Distance:0.02]
+== Gangs_1  model=Assets/Generated/NewRoleCharacters/Gang_Guy_Ninja.prefab
+   renderer Ch24 enabled=True active=True mats=[FactionCloth_Ch24_Body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.01), Extents: (0.93, 0.88, 0.19)
+   renderer Ch24 · Distance enabled=True active=True mats=[FactionCloth_Ch24_Body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.02), Extents: (0.93, 0.88, 0.19)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.68 parts=[Ch24:-0.03]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.68 parts=[Ch24 · Distance:-0.03]
+   PASS near Walking clip=Walking feet(minY)=-0.05 head(maxY)=1.71 parts=[Ch24:-0.05]
+   PASS far Walking clip=Walking feet(minY)=-0.05 head(maxY)=1.71 parts=[Ch24 · Distance:-0.05]
+   PASS near Running clip=Running feet(minY)=-0.01 head(maxY)=1.66 parts=[Ch24:-0.01]
+   PASS far Running clip=Running feet(minY)=-0.02 head(maxY)=1.66 parts=[Ch24 · Distance:-0.02]
+== Gangs_2  model=Assets/Generated/NewRoleCharacters/Gang_Guy_Olivia.prefab
+   renderer Ch11 enabled=True active=True mats=[Ch11_body1<Universal Render Pipeline/Simple Lit a=1.00>, FactionCloth_Ch11_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.03), Extents: (0.83, 0.87, 0.15)
+   renderer Ch11 · Distance enabled=True active=True mats=[Ch11_body1<Universal Render Pipeline/Simple Lit a=1.00>, FactionCloth_Ch11_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.03), Extents: (0.83, 0.87, 0.16)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.66 parts=[Ch11:-0.01]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.67 parts=[Ch11 · Distance:0.00]
+   PASS near Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.70 parts=[Ch11:-0.04]
+   PASS far Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.69 parts=[Ch11 · Distance:-0.04]
+   PASS near Running clip=Running feet(minY)=-0.03 head(maxY)=1.65 parts=[Ch11:-0.03]
+   PASS far Running clip=Running feet(minY)=-0.03 head(maxY)=1.65 parts=[Ch11 · Distance:-0.03]
+== Police_0  model=Assets/Generated/NewRoleCharacters/Swat.prefab
+   renderer Soldier_body enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.78, 0.00), Extents: (0.96, 0.78, 0.19)
+   renderer Soldier_body · Distance enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.78, 0.00), Extents: (0.96, 0.78, 0.19)
+   renderer Soldier_head enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>, FactionCloth_Soldier_head6<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.62, -0.02), Extents: (0.12, 0.16, 0.14)
+   renderer Soldier_head · Distance enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>, FactionCloth_Soldier_head6<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.63, -0.02), Extents: (0.12, 0.15, 0.14)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.72 parts=[Soldier_body:-0.01 Soldier_head:1.41]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.72 parts=[Soldier_body · Distance:-0.01 Soldier_head · Distance:1.42]
+   PASS near Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.74 parts=[Soldier_body:-0.03 Soldier_head:1.42]
+   PASS far Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.74 parts=[Soldier_body · Distance:-0.03 Soldier_head · Distance:1.44]
+   PASS near Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Soldier_body:-0.01 Soldier_head:1.36]
+   PASS far Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Soldier_body · Distance:0.00 Soldier_head · Distance:1.39]
+== CharacterPortraitRegistry_0  model=Assets/Generated/NewRoleCharacters/Gang_Guy_SHANON.prefab
+   renderer Ch38_Body enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.05, 0.02), Extents: (0.89, 0.71, 0.12)
+   renderer Ch38_Body · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.06, 0.02), Extents: (0.89, 0.72, 0.12)
+   renderer Ch38_Eyelashes enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Eyelashes · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Hair enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Hair · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Shirt enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shirt · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shoes enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.23, 0.07, 0.15)
+   renderer Ch38_Shoes · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.22, 0.07, 0.14)
+   renderer Ch38_Shorts enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.02), Extents: (0.20, 0.20, 0.12)
+   renderer Ch38_Shorts · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.01), Extents: (0.20, 0.19, 0.11)
+   renderer Ch38_Socks enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.07)
+   renderer Ch38_Socks · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.06)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body:0.33 Ch38_Eyelashes:1.52 Ch38_Hair:1.53 Ch38_Shirt:0.86 Ch38_Shoes:0.00 Ch38_Shorts:0.54 Ch38_Socks:0.07]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body · Distance:0.34 Ch38_Eyelashes · Distance:1.52 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.85 Ch38_Shoes · Distance:0.00 Ch38_Shorts · Distance:0.54 Ch38_Socks · Distance:0.08]
+   PASS near Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body:0.29 Ch38_Eyelashes:1.60 Ch38_Hair:1.53 Ch38_Shirt:0.83 Ch38_Shoes:-0.01 Ch38_Shorts:0.52 Ch38_Socks:0.02]
+   PASS far Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body · Distance:0.30 Ch38_Eyelashes · Distance:1.60 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.83 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.52 Ch38_Socks · Distance:0.06]
+   PASS near Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Ch38_Body:0.26 Ch38_Eyelashes:1.55 Ch38_Hair:1.49 Ch38_Shirt:0.81 Ch38_Shoes:0.00 Ch38_Shorts:0.49 Ch38_Socks:0.02]
+   PASS far Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Ch38_Body · Distance:0.26 Ch38_Eyelashes · Distance:1.55 Ch38_Hair · Distance:1.49 Ch38_Shirt · Distance:0.81 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.49 Ch38_Socks · Distance:0.02]
+== CharacterPortraitRegistry_1  model=Assets/Generated/NewRoleCharacters/Gang_Guy_Ninja.prefab
+   renderer Ch24 enabled=True active=True mats=[FactionCloth_Ch24_Body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.01), Extents: (0.93, 0.88, 0.19)
+   renderer Ch24 · Distance enabled=True active=True mats=[FactionCloth_Ch24_Body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.02), Extents: (0.93, 0.88, 0.19)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.68 parts=[Ch24:-0.03]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.68 parts=[Ch24 · Distance:-0.03]
+   PASS near Walking clip=Walking feet(minY)=-0.05 head(maxY)=1.71 parts=[Ch24:-0.05]
+   PASS far Walking clip=Walking feet(minY)=-0.05 head(maxY)=1.71 parts=[Ch24 · Distance:-0.05]
+   PASS near Running clip=Running feet(minY)=-0.01 head(maxY)=1.66 parts=[Ch24:-0.01]
+   PASS far Running clip=Running feet(minY)=-0.02 head(maxY)=1.66 parts=[Ch24 · Distance:-0.02]
+== CharacterPortraitRegistry_2  model=Assets/Generated/NewRoleCharacters/Gang_Guy_Olivia.prefab
+   renderer Ch11 enabled=True active=True mats=[Ch11_body1<Universal Render Pipeline/Simple Lit a=1.00>, FactionCloth_Ch11_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.03), Extents: (0.83, 0.87, 0.15)
+   renderer Ch11 · Distance enabled=True active=True mats=[Ch11_body1<Universal Render Pipeline/Simple Lit a=1.00>, FactionCloth_Ch11_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.03), Extents: (0.83, 0.87, 0.16)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.66 parts=[Ch11:-0.01]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.67 parts=[Ch11 · Distance:0.00]
+   PASS near Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.70 parts=[Ch11:-0.04]
+   PASS far Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.69 parts=[Ch11 · Distance:-0.04]
+   PASS near Running clip=Running feet(minY)=-0.03 head(maxY)=1.65 parts=[Ch11:-0.03]
+   PASS far Running clip=Running feet(minY)=-0.03 head(maxY)=1.65 parts=[Ch11 · Distance:-0.03]
+== CharacterPortraitRegistry_3  model=Assets/Generated/NewRoleCharacters/Gang_Guy_SHANON.prefab
+   renderer Ch38_Body enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.05, 0.02), Extents: (0.89, 0.71, 0.12)
+   renderer Ch38_Body · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.06, 0.02), Extents: (0.89, 0.72, 0.12)
+   renderer Ch38_Eyelashes enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Eyelashes · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Hair enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Hair · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Shirt enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shirt · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shoes enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.23, 0.07, 0.15)
+   renderer Ch38_Shoes · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.22, 0.07, 0.14)
+   renderer Ch38_Shorts enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.02), Extents: (0.20, 0.20, 0.12)
+   renderer Ch38_Shorts · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.01), Extents: (0.20, 0.19, 0.11)
+   renderer Ch38_Socks enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.07)
+   renderer Ch38_Socks · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.06)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body:0.33 Ch38_Eyelashes:1.52 Ch38_Hair:1.53 Ch38_Shirt:0.86 Ch38_Shoes:0.00 Ch38_Shorts:0.54 Ch38_Socks:0.07]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body · Distance:0.34 Ch38_Eyelashes · Distance:1.52 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.85 Ch38_Shoes · Distance:0.00 Ch38_Shorts · Distance:0.54 Ch38_Socks · Distance:0.08]
+   PASS near Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body:0.29 Ch38_Eyelashes:1.60 Ch38_Hair:1.53 Ch38_Shirt:0.83 Ch38_Shoes:-0.01 Ch38_Shorts:0.52 Ch38_Socks:0.02]
+   PASS far Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body · Distance:0.30 Ch38_Eyelashes · Distance:1.60 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.83 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.52 Ch38_Socks · Distance:0.06]
+   PASS near Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Ch38_Body:0.26 Ch38_Eyelashes:1.55 Ch38_Hair:1.49 Ch38_Shirt:0.81 Ch38_Shoes:0.00 Ch38_Shorts:0.49 Ch38_Socks:0.02]
+   PASS far Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Ch38_Body · Distance:0.26 Ch38_Eyelashes · Distance:1.55 Ch38_Hair · Distance:1.49 Ch38_Shirt · Distance:0.81 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.49 Ch38_Socks · Distance:0.02]
+== CharacterPortraitRegistry_4  model=Assets/Generated/NewRoleCharacters/Gang_Guy_Ninja.prefab
+   renderer Ch24 enabled=True active=True mats=[FactionCloth_Ch24_Body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.01), Extents: (0.93, 0.88, 0.19)
+   renderer Ch24 · Distance enabled=True active=True mats=[FactionCloth_Ch24_Body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.02), Extents: (0.93, 0.88, 0.19)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.68 parts=[Ch24:-0.03]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.68 parts=[Ch24 · Distance:-0.03]
+   PASS near Walking clip=Walking feet(minY)=-0.05 head(maxY)=1.71 parts=[Ch24:-0.05]
+   PASS far Walking clip=Walking feet(minY)=-0.05 head(maxY)=1.71 parts=[Ch24 · Distance:-0.05]
+   PASS near Running clip=Running feet(minY)=-0.01 head(maxY)=1.66 parts=[Ch24:-0.01]
+   PASS far Running clip=Running feet(minY)=-0.02 head(maxY)=1.66 parts=[Ch24 · Distance:-0.02]
+== CharacterPortraitRegistry_5  model=Assets/Generated/NewRoleCharacters/Gang_Guy_Olivia.prefab
+   renderer Ch11 enabled=True active=True mats=[Ch11_body1<Universal Render Pipeline/Simple Lit a=1.00>, FactionCloth_Ch11_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.03), Extents: (0.83, 0.87, 0.15)
+   renderer Ch11 · Distance enabled=True active=True mats=[Ch11_body1<Universal Render Pipeline/Simple Lit a=1.00>, FactionCloth_Ch11_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.03), Extents: (0.83, 0.87, 0.16)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.66 parts=[Ch11:-0.01]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.67 parts=[Ch11 · Distance:0.00]
+   PASS near Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.70 parts=[Ch11:-0.04]
+   PASS far Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.69 parts=[Ch11 · Distance:-0.04]
+   PASS near Running clip=Running feet(minY)=-0.03 head(maxY)=1.65 parts=[Ch11:-0.03]
+   PASS far Running clip=Running feet(minY)=-0.03 head(maxY)=1.65 parts=[Ch11 · Distance:-0.03]
+== CharacterPortraitRegistry_6  model=Assets/Generated/NewRoleCharacters/Gang_Guy_SHANON.prefab
+   renderer Ch38_Body enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.05, 0.02), Extents: (0.89, 0.71, 0.12)
+   renderer Ch38_Body · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.06, 0.02), Extents: (0.89, 0.72, 0.12)
+   renderer Ch38_Eyelashes enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Eyelashes · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Hair enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Hair · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Shirt enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shirt · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shoes enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.23, 0.07, 0.15)
+   renderer Ch38_Shoes · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.22, 0.07, 0.14)
+   renderer Ch38_Shorts enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.02), Extents: (0.20, 0.20, 0.12)
+   renderer Ch38_Shorts · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.01), Extents: (0.20, 0.19, 0.11)
+   renderer Ch38_Socks enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.07)
+   renderer Ch38_Socks · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.06)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body:0.33 Ch38_Eyelashes:1.52 Ch38_Hair:1.53 Ch38_Shirt:0.86 Ch38_Shoes:0.00 Ch38_Shorts:0.54 Ch38_Socks:0.07]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body · Distance:0.34 Ch38_Eyelashes · Distance:1.52 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.85 Ch38_Shoes · Distance:0.00 Ch38_Shorts · Distance:0.54 Ch38_Socks · Distance:0.08]
+   PASS near Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body:0.29 Ch38_Eyelashes:1.60 Ch38_Hair:1.53 Ch38_Shirt:0.83 Ch38_Shoes:-0.01 Ch38_Shorts:0.52 Ch38_Socks:0.02]
+   PASS far Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body · Distance:0.30 Ch38_Eyelashes · Distance:1.60 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.83 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.52 Ch38_Socks · Distance:0.06]
+   PASS near Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Ch38_Body:0.26 Ch38_Eyelashes:1.55 Ch38_Hair:1.49 Ch38_Shirt:0.81 Ch38_Shoes:0.00 Ch38_Shorts:0.49 Ch38_Socks:0.02]
+   PASS far Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Ch38_Body · Distance:0.26 Ch38_Eyelashes · Distance:1.55 Ch38_Hair · Distance:1.49 Ch38_Shirt · Distance:0.81 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.49 Ch38_Socks · Distance:0.02]
+== CharacterPortraitRegistry_7  model=Assets/Generated/NewRoleCharacters/Gang_Guy_Ninja.prefab
+   renderer Ch24 enabled=True active=True mats=[FactionCloth_Ch24_Body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.01), Extents: (0.93, 0.88, 0.19)
+   renderer Ch24 · Distance enabled=True active=True mats=[FactionCloth_Ch24_Body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.02), Extents: (0.93, 0.88, 0.19)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.68 parts=[Ch24:-0.03]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.68 parts=[Ch24 · Distance:-0.03]
+   PASS near Walking clip=Walking feet(minY)=-0.05 head(maxY)=1.71 parts=[Ch24:-0.05]
+   PASS far Walking clip=Walking feet(minY)=-0.05 head(maxY)=1.71 parts=[Ch24 · Distance:-0.05]
+   PASS near Running clip=Running feet(minY)=-0.01 head(maxY)=1.66 parts=[Ch24:-0.01]
+   PASS far Running clip=Running feet(minY)=-0.02 head(maxY)=1.66 parts=[Ch24 · Distance:-0.02]
+== CharacterPortraitRegistry_8  model=Assets/Generated/NewRoleCharacters/Gang_Guy_Olivia.prefab
+   renderer Ch11 enabled=True active=True mats=[Ch11_body1<Universal Render Pipeline/Simple Lit a=1.00>, FactionCloth_Ch11_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.03), Extents: (0.83, 0.87, 0.15)
+   renderer Ch11 · Distance enabled=True active=True mats=[Ch11_body1<Universal Render Pipeline/Simple Lit a=1.00>, FactionCloth_Ch11_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.87, 0.03), Extents: (0.83, 0.87, 0.16)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.66 parts=[Ch11:-0.01]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.67 parts=[Ch11 · Distance:0.00]
+   PASS near Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.70 parts=[Ch11:-0.04]
+   PASS far Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.69 parts=[Ch11 · Distance:-0.04]
+   PASS near Running clip=Running feet(minY)=-0.03 head(maxY)=1.65 parts=[Ch11:-0.03]
+   PASS far Running clip=Running feet(minY)=-0.03 head(maxY)=1.65 parts=[Ch11 · Distance:-0.03]
+== CharacterPortraitRegistryPolice_0  model=Assets/Generated/NewRoleCharacters/Swat.prefab
+   renderer Soldier_body enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.78, 0.00), Extents: (0.96, 0.78, 0.19)
+   renderer Soldier_body · Distance enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.78, 0.00), Extents: (0.96, 0.78, 0.19)
+   renderer Soldier_head enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>, FactionCloth_Soldier_head6<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.62, -0.02), Extents: (0.12, 0.16, 0.14)
+   renderer Soldier_head · Distance enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>, FactionCloth_Soldier_head6<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.63, -0.02), Extents: (0.12, 0.15, 0.14)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.72 parts=[Soldier_body:-0.01 Soldier_head:1.41]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.72 parts=[Soldier_body · Distance:-0.01 Soldier_head · Distance:1.42]
+   PASS near Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.74 parts=[Soldier_body:-0.03 Soldier_head:1.42]
+   PASS far Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.74 parts=[Soldier_body · Distance:-0.03 Soldier_head · Distance:1.44]
+   PASS near Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Soldier_body:-0.01 Soldier_head:1.36]
+   PASS far Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Soldier_body · Distance:0.00 Soldier_head · Distance:1.39]
+== CharacterPortraitRegistryPolice_1  model=Assets/Generated/NewRoleCharacters/Swat.prefab
+   renderer Soldier_body enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.78, 0.00), Extents: (0.96, 0.78, 0.19)
+   renderer Soldier_body · Distance enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.78, 0.00), Extents: (0.96, 0.78, 0.19)
+   renderer Soldier_head enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>, FactionCloth_Soldier_head6<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.62, -0.02), Extents: (0.12, 0.16, 0.14)
+   renderer Soldier_head · Distance enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>, FactionCloth_Soldier_head6<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.63, -0.02), Extents: (0.12, 0.15, 0.14)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.72 parts=[Soldier_body:-0.01 Soldier_head:1.41]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.72 parts=[Soldier_body · Distance:-0.01 Soldier_head · Distance:1.42]
+   PASS near Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.74 parts=[Soldier_body:-0.03 Soldier_head:1.42]
+   PASS far Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.74 parts=[Soldier_body · Distance:-0.03 Soldier_head · Distance:1.44]
+   PASS near Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Soldier_body:-0.01 Soldier_head:1.36]
+   PASS far Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Soldier_body · Distance:0.00 Soldier_head · Distance:1.39]
+== CivilianCharacters_0  model=Assets/Generated/NewRoleCharacters/Local_Guy_James.prefab
+   renderer Ch06 enabled=True active=True mats=[FactionCloth_Ch06_body<Hooligan/Faction Character a=1.00>, Ch06_eyelashes<Universal Render Pipeline/Simple Lit a=1.00>, Ch06_body1<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 0.91, 0.03), Extents: (0.89, 0.91, 0.19)
+   renderer Ch06 · Distance enabled=True active=True mats=[FactionCloth_Ch06_body<Hooligan/Faction Character a=1.00>, Ch06_eyelashes<Universal Render Pipeline/Simple Lit a=1.00>, Ch06_body1<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 0.91, 0.03), Extents: (0.89, 0.93, 0.19)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.02 head(maxY)=1.74 parts=[Ch06:-0.02]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.03 head(maxY)=1.74 parts=[Ch06 · Distance:-0.03]
+   PASS near Walking clip=Walking feet(minY)=-0.06 head(maxY)=1.78 parts=[Ch06:-0.06]
+   PASS far Walking clip=Walking feet(minY)=-0.04 head(maxY)=1.80 parts=[Ch06 · Distance:-0.04]
+   PASS near Running clip=Running feet(minY)=0.00 head(maxY)=1.73 parts=[Ch06:0.00]
+   PASS far Running clip=Running feet(minY)=-0.01 head(maxY)=1.75 parts=[Ch06 · Distance:-0.01]
+== GangCharacters_0  model=Assets/Generated/NewRoleCharacters/Gang_Guy_SHANON.prefab
+   renderer Ch38_Body enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.05, 0.02), Extents: (0.89, 0.71, 0.12)
+   renderer Ch38_Body · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.06, 0.02), Extents: (0.89, 0.72, 0.12)
+   renderer Ch38_Eyelashes enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Eyelashes · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.65, 0.11), Extents: (0.05, 0.01, 0.01)
+   renderer Ch38_Hair enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Hair · Distance enabled=True active=True mats=[Ch38_hair<Universal Render Pipeline/Simple Lit a=1.00>] meshBounds=Center: (0.00, 1.68, 0.01), Extents: (0.10, 0.11, 0.11)
+   renderer Ch38_Shirt enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shirt · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (-0.01, 1.22, 0.01), Extents: (0.72, 0.32, 0.13)
+   renderer Ch38_Shoes enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.23, 0.07, 0.15)
+   renderer Ch38_Shoes · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.07, 0.04), Extents: (0.22, 0.07, 0.14)
+   renderer Ch38_Shorts enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.02), Extents: (0.20, 0.20, 0.12)
+   renderer Ch38_Shorts · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.77, 0.01), Extents: (0.20, 0.19, 0.11)
+   renderer Ch38_Socks enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.07)
+   renderer Ch38_Socks · Distance enabled=True active=True mats=[FactionCloth_Ch38_body<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.22, -0.04), Extents: (0.20, 0.16, 0.06)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body:0.33 Ch38_Eyelashes:1.52 Ch38_Hair:1.53 Ch38_Shirt:0.86 Ch38_Shoes:0.00 Ch38_Shorts:0.54 Ch38_Socks:0.07]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=0.00 head(maxY)=1.71 parts=[Ch38_Body · Distance:0.34 Ch38_Eyelashes · Distance:1.52 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.85 Ch38_Shoes · Distance:0.00 Ch38_Shorts · Distance:0.54 Ch38_Socks · Distance:0.08]
+   PASS near Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body:0.29 Ch38_Eyelashes:1.60 Ch38_Hair:1.53 Ch38_Shirt:0.83 Ch38_Shoes:-0.01 Ch38_Shorts:0.52 Ch38_Socks:0.02]
+   PASS far Walking clip=Walking feet(minY)=-0.01 head(maxY)=1.74 parts=[Ch38_Body · Distance:0.30 Ch38_Eyelashes · Distance:1.60 Ch38_Hair · Distance:1.53 Ch38_Shirt · Distance:0.83 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.52 Ch38_Socks · Distance:0.06]
+   PASS near Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Ch38_Body:0.26 Ch38_Eyelashes:1.55 Ch38_Hair:1.49 Ch38_Shirt:0.81 Ch38_Shoes:0.00 Ch38_Shorts:0.49 Ch38_Socks:0.02]
+   PASS far Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Ch38_Body · Distance:0.26 Ch38_Eyelashes · Distance:1.55 Ch38_Hair · Distance:1.49 Ch38_Shirt · Distance:0.81 Ch38_Shoes · Distance:-0.01 Ch38_Shorts · Distance:0.49 Ch38_Socks · Distance:0.02]
+== PoliceCharacters_0  model=Assets/Generated/NewRoleCharacters/Swat.prefab
+   renderer Soldier_body enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.78, 0.00), Extents: (0.96, 0.78, 0.19)
+   renderer Soldier_body · Distance enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 0.78, 0.00), Extents: (0.96, 0.78, 0.19)
+   renderer Soldier_head enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>, FactionCloth_Soldier_head6<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.62, -0.02), Extents: (0.12, 0.16, 0.14)
+   renderer Soldier_head · Distance enabled=True active=True mats=[FactionCloth_Soldier_body1<Hooligan/Faction Character a=1.00>, FactionCloth_Soldier_head6<Hooligan/Faction Character a=1.00>] meshBounds=Center: (0.00, 1.63, -0.02), Extents: (0.12, 0.15, 0.14)
+   PASS near Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.72 parts=[Soldier_body:-0.01 Soldier_head:1.41]
+   PASS far Idle clip=Bouncing Fight Idle feet(minY)=-0.01 head(maxY)=1.72 parts=[Soldier_body · Distance:-0.01 Soldier_head · Distance:1.42]
+   PASS near Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.74 parts=[Soldier_body:-0.03 Soldier_head:1.42]
+   PASS far Walking clip=Walking feet(minY)=-0.03 head(maxY)=1.74 parts=[Soldier_body · Distance:-0.03 Soldier_head · Distance:1.44]
+   PASS near Running clip=Running feet(minY)=-0.01 head(maxY)=1.69 parts=[Soldier_body:-0.01 Soldier_head:1.36]
+   PASS far Running clip=Running feet(minY)=0.00 head(maxY)=1.70 parts=[Soldier_body · Distance:0.00 Soldier_head · Distance:1.39]
+UTC 2026-12-05T08:14:18.2956970Z

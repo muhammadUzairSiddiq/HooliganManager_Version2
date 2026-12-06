@@ -5,7 +5,8 @@ using System.Linq;
 public static class RecoveryProgression
 {
     public const int Version = 1;
-    public const int StarterCrew = 3;
+    // A fresh firm can already split: guard HQ, take a corner and still have a pair to fight (balance default, tunable).
+    public const int StarterCrew = 5;
     public const int StarterCash = 5000;
     public const int StarterHeat = 1;
 

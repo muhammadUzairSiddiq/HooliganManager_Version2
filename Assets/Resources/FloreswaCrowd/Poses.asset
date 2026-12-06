@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Poses
   m_EditorClassIdentifier: 
   variants:
-  - name: Cheering
+  - name: Local_Guy_James(Clone) / Cheering
     poses:
     - {fileID: 4300000, guid: 160f0f0fbd13e194c8ef334fcf52a4a1, type: 2}
     - {fileID: 4300000, guid: 0a557738a63e2ca49b4cfb3cd58e63d8, type: 2}
@@ -32,7 +32,7 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 85519d96e7f7c6140b5a2110826e57cc, type: 2}
     - {fileID: 4300000, guid: dda544190f5bbbe48baf5923ff00acc1, type: 2}
     duration: 2.9
-  - name: Rallying
+  - name: local_Guy_Megan(Clone) / Clapping
     poses:
     - {fileID: 4300000, guid: 94e75793eb0b34d488ca21a7a9352af0, type: 2}
     - {fileID: 4300000, guid: 351b08d5734210947a9d59ec3eabf64a, type: 2}
@@ -50,8 +50,8 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 6699e0cb1f00bc24f9a29c786413bd1e, type: 2}
     - {fileID: 4300000, guid: c32797f847403554f8e58d2342e9563a, type: 2}
     - {fileID: 4300000, guid: 218e1c41565934f44b8e3d492d87021d, type: 2}
-    duration: 6.2000003
-  - name: Clapping
+    duration: 1.1666667
+  - name: Local_Guy_Remy(Clone) / Taunt
     poses:
     - {fileID: 4300000, guid: 607caf41e8e8b8548963a66a5a05d3e1, type: 2}
     - {fileID: 4300000, guid: aed7b502234d832489cfe8374bb0ef67, type: 2}
@@ -69,8 +69,8 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 1f5b706f28c047e4680cb43f33be5713, type: 2}
     - {fileID: 4300000, guid: 58dd823f884274740ba82f54f85119ee, type: 2}
     - {fileID: 4300000, guid: d8675f26fa07112429034bb39f6fb502, type: 2}
-    duration: 1.1666667
-  - name: Standing Clap
+    duration: 1.6333334
+  - name: Local_Guy_James(Clone) / Taunt Gesture
     poses:
     - {fileID: 4300000, guid: fb519be66cce60449a076e6424039ffa, type: 2}
     - {fileID: 4300000, guid: 98adcee5d9a78664f819b826929fc883, type: 2}
@@ -88,8 +88,8 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 5ee89cf23aa460a47a5390aa04d8db9a, type: 2}
     - {fileID: 4300000, guid: f0b045ac5f3dd9f4eb548b48e350bebd, type: 2}
     - {fileID: 4300000, guid: 4efa722e713671043a35e20e81a8638f, type: 2}
-    duration: 1.9333334
-  - name: Victory
+    duration: 1.9666668
+  - name: local_Guy_Megan(Clone) / Rallying
     poses:
     - {fileID: 4300000, guid: 527a968c718fa1544bc3c4de30d8fe1e, type: 2}
     - {fileID: 4300000, guid: b705f5ab08db96440828ed0be9ce6724, type: 2}
@@ -107,8 +107,8 @@ MonoBehaviour:
     - {fileID: 4300000, guid: c9c8997a2ac698741aaac66b3f19b325, type: 2}
     - {fileID: 4300000, guid: ecff150db9c2d3a43971316ee6c00232, type: 2}
     - {fileID: 4300000, guid: dcbb7f19a2e5d724a856cf6b35f09152, type: 2}
-    duration: 8.533334
-  - name: Excited
+    duration: 6.2000003
+  - name: Local_Guy_Remy(Clone) / Standing Fist Pump
     poses:
     - {fileID: 4300000, guid: 91dfced3ad6bf444c8074b3a2aa1352e, type: 2}
     - {fileID: 4300000, guid: 78b01b50387c78f46a16752a1e5fbd22, type: 2}
@@ -126,8 +126,8 @@ MonoBehaviour:
     - {fileID: 4300000, guid: dd991132c3e86bb47963bf80206de67c, type: 2}
     - {fileID: 4300000, guid: 63df2be5e0671bb47b9f03bf6fb5ccfe, type: 2}
     - {fileID: 4300000, guid: 53b09b6d09842a34ea4e0453294f7327, type: 2}
-    duration: 6.566667
-  - name: Happy Hand Gesture
+    duration: 1.3000001
+  - name: Local_Guy_James(Clone) / Happy Hand Gesture
     poses:
     - {fileID: 4300000, guid: 036546ed1626c674c9d3a3d98303d664, type: 2}
     - {fileID: 4300000, guid: e7b80d2d2d5daaf45a26cfaf2a014d03, type: 2}
@@ -146,7 +146,7 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 46ff9fe0de5bef44e9a9bc4e7ef64423, type: 2}
     - {fileID: 4300000, guid: 1dc6632c909edda429ad4f754227adaa, type: 2}
     duration: 2.9333334
-  - name: Cheering (1)
+  - name: local_Guy_Megan(Clone) / Cheering 2
     poses:
     - {fileID: 4300000, guid: 453ed5b1558ff5a4496dda2ff366488e, type: 2}
     - {fileID: 4300000, guid: 17f64987ffc44424eb3cc19aa17b6892, type: 2}
@@ -164,8 +164,8 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 4979de2d9a0375c418dc7c1d1f0b8f7d, type: 2}
     - {fileID: 4300000, guid: 7fa19e26264a62c418922604840a9df8, type: 2}
     - {fileID: 4300000, guid: 031ad7c4ac6ee374f8f12919f99610e9, type: 2}
-    duration: 1.9000001
-  - name: Standing Fist Pump
+    duration: 2.9
+  - name: Local_Guy_Remy(Clone) / Clapping
     poses:
     - {fileID: 4300000, guid: 4e62b687b6d4a72419c431482dc1163d, type: 2}
     - {fileID: 4300000, guid: 48904a52f80b68744898d0678b0f00e6, type: 2}
@@ -183,8 +183,8 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 043de357157129d4e86faa7f64292fea, type: 2}
     - {fileID: 4300000, guid: 12b5859765e226a4cb32b87435fad993, type: 2}
     - {fileID: 4300000, guid: eb301782ae08c7b4ba20a4bf6be25383, type: 2}
-    duration: 1.3000001
-  - name: Dwarf Walk
+    duration: 1.1666667
+  - name: Local_Guy_James(Clone) / Walking
     poses:
     - {fileID: 4300000, guid: 990b978c5e24a044984d25b48082d24a, type: 2}
     - {fileID: 4300000, guid: a74ad26c95903bd4aab0d062908060cf, type: 2}
@@ -202,4 +202,4 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 4a6c38637978b844d9e79a6e3d752dc6, type: 2}
     - {fileID: 4300000, guid: caa75231951daf74194e538efb755aea, type: 2}
     - {fileID: 4300000, guid: 4151c13671b99364cbc6d93cb0f9b9d6, type: 2}
-    duration: 1.1
+    duration: 1.0333334

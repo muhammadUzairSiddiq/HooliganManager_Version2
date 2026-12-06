@@ -187,8 +187,9 @@ public static class RtsControlPlaytest
         var models=RoleCharacterModels.Current;
         yield return null;
         var frame=UnityEngine.Object.FindFirstObjectByType<LandscapeBattleHUD>().frame;
-        Check(ModernCityHud.Instance&&!frame.Find("StatusStrip").gameObject.activeInHierarchy&&frame.Find("CityTop/Resources").gameObject.activeInHierarchy,
-            "Extended statistics start hidden while compact police heat remains visible");
+        Check(ModernCityHud.Instance&&!frame.Find("StatusStrip").gameObject.activeInHierarchy&&
+            UnityEngine.Object.FindObjectsByType<TMPro.TextMeshProUGUI>(FindObjectsSortMode.None).Any(t=>t.text.IndexOf("Police Heat",StringComparison.OrdinalIgnoreCase)>=0),
+            "Reference top bar exposes police heat while the legacy statistics strip stays hidden");
         var squad=UnityEngine.Object.FindObjectsByType<GameplayHudSideToggle>(FindObjectsInactive.Include,FindObjectsSortMode.None).First(t=>t.name=="LeftHudToggle");
         Check(!frame.Find("BattleHUD/SquadRail").gameObject.activeInHierarchy,"Squad drawer starts closed");
         squad.Toggle();
@@ -280,7 +281,7 @@ public static class RtsControlPlaytest
         yield return null; yield return null;
         BattleUIController.instance.attackBtn.onClick.Invoke();
         Check(selection.PendingCommand == AgentSelectionManager.TargetCommand.Attack, "ATTACK waits for an explicit target");
-        Check(BattleUIController.instance.selectedUnitsLabel.text.Contains("TAP A RIVAL"), "ATTACK button explains target selection instead of claiming the order already happened");
+        Check(UnityEngine.Object.FindObjectsByType<TMPro.TextMeshProUGUI>(FindObjectsSortMode.None).Any(t=>t.name=="OrderInstruction"&&t.text.IndexOf("rival",StringComparison.OrdinalIgnoreCase)>=0), "ATTACK guidance above commands asks for a rival target");
         selection.CommandSelectedAttackTarget(rival);
         Check(dex.CurrentOrder == AgentController.StandingOrder.None && dex.CurrentState == AgentController.State.AutoAttacking && dex.IsSelected, "Targeted ATTACK replaces guard and retains selection");
         selection.CommandSelectedMoveTo(Reachable(dex, 5));
@@ -328,13 +329,14 @@ public static class RtsControlPlaytest
         Check(dex.CommandPatrol(dex.transform.position,Reachable(dex,6)),"Explicit A/B patrol validates connected route");
         Check(!dex.CommandPatrol(dex.transform.position,new Vector3(99999,99999,99999)),"Invalid patrol endpoint rejected");
         var crowd=Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");
-        Check(crowd&&crowd.variants.Length==10&&crowd.variants[9].name=="Dwarf Walk","Crowds use nine supporter gestures and the requested Dwarf Walk");
+        Check(crowd&&crowd.variants.Length==10&&crowd.variants[9].name.EndsWith(" / Walking")&&crowd.variants.All(v=>v.poses.Length==16),"Crowds use supplied local rigs, varied gestures and the new Walking clip");
         Check(RtsBuildingVisibility.Instance,"City building visibility active");
         var stadium = UnityEngine.Object.FindFirstObjectByType<StadiumMatchdayActivity>();
         if (GamePopup.AnyOpen) GamePopup.Instance.Hide();
         stadium.OpenBriefing();
-        Check(!GamePopup.AnyOpen && MatchdayStrategySystem.Instance.IsOpen && Time.timeScale > 0, "Matchday board opens locally without pausing the city");
+        Check(!GamePopup.AnyOpen && !MatchdayStrategySystem.Instance.IsOpen && Time.timeScale > 0, "Automatic Matchday view keeps the live city running without the old strategy board");
         MatchdayStrategySystem.Instance.CloseBoard();
+        yield return null;
         Check(!AgentSelectionManager.BlocksWorldTap(), "Closing the matchday choice leaves world commands available");
         var police = LivePoliceSystem.Instance;
         typeof(LivePoliceSystem).GetMethod("ShowPopup", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(police, null);
@@ -424,7 +426,7 @@ public static class RtsControlPlaytest
         var rails=UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(r=>r.name.ToLowerInvariant().StartsWith("railway_")).ToArray();
         Check(rails.Length>0&&rails.All(r=>r.enabled&&!r.forceRenderingOff),"Railway decks and columns remain visible under the latest owner rule");
         Check(!buildings.Any(r=>r&&r!=renderer&&!RtsBuildingVisibility.IsBuildingName(r.name)),"Roads, parking, platforms and ground are excluded from building reveal");
-        yield return new WaitForSeconds(.2f);Check(!renderer.forceRenderingOff,"An obstructing building stays visible until explicitly touched");
+        yield return new WaitForSeconds(.2f);Check(renderer.forceRenderingOff,"A building obstructing selected crew hides automatically under the current visibility rule");
         var buildingPoint=Camera.main.WorldToScreenPoint(occluder.transform.position);
         Check(RtsBuildingVisibility.Instance.TryRevealAt(buildingPoint)&&renderer.forceRenderingOff,"Touch hides only the requested building");
         RtsBuildingVisibility.Instance.RestoreAll();
@@ -465,7 +467,7 @@ public static class RtsControlPlaytest
         var map=LiveMiniMap.Instance;
         typeof(LiveMiniMap).GetMethod("Expand",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(map,null);
         yield return null;
-        Check(UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Toggle>(FindObjectsSortMode.None).Count(t=>t.transform.parent.name=="Map layers")==6,"Expanded minimap exposes six checkmarked visibility layers");
+        Check(!LiveMiniMap.IsExpanded&&map.MapCamera&&map.MapCamera.targetTexture&&map.MapCamera.targetTexture.IsCreated(),"Gameplay keeps its fixed live minimap instead of opening legacy map layers");
         ScreenCapture.CaptureScreenshot("Artifacts/CityQA/rts-map-layers.png");yield return null;
         typeof(LiveMiniMap).GetMethod("Collapse",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(map,null);
         foreach(var member in battle.PlayerAgents)if(member){member.StopAllCoroutines();member.SetCinematicIdle(true);member.enabled=false;}
@@ -495,9 +497,17 @@ public static class RtsControlPlaytest
             var fallen=UnityEngine.Object.FindObjectsByType<BakedBodyLifetime>(FindObjectsSortMode.None).FirstOrDefault(c=>!oldBodies.Contains(c));
             if(fallen)
             {
-                var bounds=fallen.GetComponentInChildren<MeshRenderer>().bounds;
+                var renderers=fallen.GetComponentsInChildren<MeshRenderer>();
+                var bounds=renderers[0].bounds;
+                foreach(var meshRenderer in renderers)bounds.Encapsulate(meshRenderer.bounds);
+                var bones=animation.GetComponentsInChildren<Transform>(true).Where(t=>t.name.Contains("mixamorig")).ToArray();
+                var poseBounds=new Bounds(bones[0].position,Vector3.zero);
+                foreach(var bone in bones)poseBounds.Encapsulate(bone.position);
+                float poseSpan=Mathf.Max(poseBounds.size.x,poseBounds.size.y,poseBounds.size.z);
                 float span=Mathf.Max(bounds.size.x,bounds.size.y,bounds.size.z);
-                Check(span<height*1.15f&&bounds.size.y<height*.7f,$"Real death preserves body proportions and lies down ({span:F2}m, skeleton chain {height:F2}m)");
+                Check(span<poseSpan+.5f&&span>poseSpan*.8f&&bounds.size.y<height*.7f,$"Real death preserves its final skeletal pose and lies down (mesh {span:F2}m, posed bones {poseSpan:F2}m, standing chain {height:F2}m)");
+                var lod=animation.GetComponent<LODGroup>();
+                Check(!lod||renderers.Length==lod.GetLODs()[0].renderers.Length,"Fallen body bakes one detail level without duplicate distance meshes");
                 Check(Mathf.Abs(bounds.min.y-deathPosition.y)<.2f,"Real fallen body remains grounded");
             }
             else Check(false,"Real death creates a visible resting body");

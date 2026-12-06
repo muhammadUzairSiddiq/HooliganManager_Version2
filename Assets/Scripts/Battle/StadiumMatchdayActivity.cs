@@ -176,6 +176,8 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
         if(!GetComponent<StadiumCrowdAudio>())gameObject.AddComponent<StadiumCrowdAudio>();
         MatchdayStrategySystem.Ensure(this,stadiumCenter);
         StreetOperations=gameObject.AddComponent<MatchdayStreetOperations>();
+        MatchdayRaidDirector.Ensure(this);
+        MatchdayDressing.Ensure(this);
         var d=GameManager.Data;
         if(HasStarted&&AutomaticMatchdaysEnabled)StreetOperations.AdoptAutomaticDay();
         StreetOperations.Initialize(this);
@@ -256,7 +258,8 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
             {
                 phaseClock+=Time.deltaTime;
                 GameManager.Data.MatchdayPhaseSeconds=phaseClock;
-                if(phaseClock>=AftermathDuration&&GameManager.Data.ActiveStockRescue==null)AdvanceCalendar();
+                // A stock-rescue carrier (postponed shop feature) gets a short grace period; it can never freeze the calendar.
+                if(phaseClock>=AftermathDuration&&(GameManager.Data.ActiveStockRescue==null||phaseClock>=AftermathDuration*3))AdvanceCalendar();
             }
             return;
         }
@@ -287,6 +290,7 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
     void AdvanceCalendar()
     {
         var data=GameManager.Data;
+        StadiumMatchdayControl.Instance?.CloseScorecard();
         StreetOperations.ResetForNextDay();
         CityRoadIncidentSystem.Instance?.FinishMatchdayCordons();
         MatchdayStrategySystem.Instance?.ResetFixtureActors();

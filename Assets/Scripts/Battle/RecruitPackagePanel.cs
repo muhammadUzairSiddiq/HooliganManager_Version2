@@ -177,14 +177,7 @@ public sealed class RecruitPackagePanel : MonoBehaviour
         BattleUIController.instance?.ShowAlert($"{summary}", 2.4f);
         if (spawned > 0) AgentSelectionManager.CreateCommandMarker(spawnPoint, Green, $"+{spawned} RECRUITED");
 
-        string body =
-            $"{package.Title}   ·   £{cost:N0} spent\n\n" +
-            (spawned > 0 ? $"<color=#70F2A0>+{spawned} new member{(spawned == 1 ? "" : "s")} joined your squad on the street.</color>\n" : "<color=#FFD36A>Your active squad is at capacity — nobody could join right now.</color>\n") +
-            (queued > 0 ? $"<color=#E8BA5A>{queued}</color> more will arrive when you end the matchday.\n" : "") +
-            $"\nActive squad: {(bm != null ? bm.PlayerAgents.Count(a => a && a.IsAlive) : 0)} / {(bm != null ? bm.maxPlayerAgents : 0)}";
+        // No confirmation screen: the new members appear on the street with a marker; the alert and news line say the rest.
         Hide();
-        GamePopup.Instance.Show("RECRUITMENT CONFIRMED", body,
-            new GamePopup.Option("BACK TO THE STREETS", PanelColor, null),
-            new GamePopup.Option("RECRUIT MORE", new Color(.18f, .43f, .25f), () => Show(spawnPoint, venue, null)));
     }
 }

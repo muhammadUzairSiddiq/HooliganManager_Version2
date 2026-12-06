@@ -32,7 +32,8 @@ public static class HomeVisualPlaytest
         SessionState.SetString(Key+".old",SaveDataInLocal.EditorSaveOverride??"");SessionState.SetInt(Key+".marker",PlayerPrefs.GetInt(GameCacheBootstrap.InstallMarkerKey,-1));
         PlayerPrefs.SetInt(GameCacheBootstrap.InstallMarkerKey,1);SaveDataInLocal.EditorSaveOverride=Path.GetFullPath(Save);
         var data=new PlayerData{PlayerName="Visible Home QA",Money=5000,Fans=3};RecoveryProgression.Begin(data);
-        foreach(var name in new[]{"Home Builder","Home Guard","Home Runner"})data.RecruitedAgents.Add(new AgentData(name,hp:1000,speed:2.5f));
+        // Full strength (12): the owner pressed BUILD with the whole squad selected.
+        foreach(var name in new[]{"Home Builder","Home Guard","Home Runner","Home Four","Home Five","Home Six","Home Seven","Home Eight","Home Nine","Home Ten","Home Eleven"})data.RecruitedAgents.Add(new AgentData(name,hp:1000,speed:2.5f));
         SaveDataInLocal.DataSave(data);SessionState.SetBool(Key,true);File.WriteAllText(Report,"RUNNING "+DateTime.UtcNow.ToString("O"));EditorApplication.isPlaying=true;
     }
     static void Changed(PlayModeStateChange state)
@@ -119,9 +120,32 @@ public static class HomeVisualPlaytest
         var roads=UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Where(r=>r.name.StartsWith("road_")||r.name.StartsWith("railway_")||r.name.StartsWith("parking_")).ToArray();
         var roadStates=roads.Select(r=>(r.enabled,r.forceRenderingOff)).ToArray();
         CameraPanTouchOnly.Instance.FocusOn(CityGameplay.Instance.Home);yield return new WaitForSecondsRealtime(.5f);ScreenCapture.CaptureScreenshot("Artifacts/Recovery/home-visual-before.png");yield return null;
+        // Reported stall: recruits spawn on the HQ plot and stand idle, blocking the builder's last metres.
+        var blockers=BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive&&a!=builder).ToArray();
+        for(int i=0;i<blockers.Length;i++)
+        {
+            float angle=i*Mathf.PI*2f/Mathf.Max(1,blockers.Length);
+            var nav=blockers[i].GetComponent<UnityEngine.AI.NavMeshAgent>();
+            if(nav&&nav.isOnNavMesh&&UnityEngine.AI.NavMesh.SamplePosition(home.Sites[0]+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*2.2f,out var spot,3f,nav.areaMask))nav.Warp(spot.position);
+        }
+        checks.Add($"Jam setup: {blockers.Length} idle crew parked within 3 m of the HQ plot; builder {CityBusinessSystem.HorizontalDistance(builder.transform.position,home.Sites[0]):0.0} m away");
+        // Full squad selected for BUILD (owner report: everything stalled).
+        AgentSelectionManager.instance.DeselectAll();foreach(var member in BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive))AgentSelectionManager.instance.Select(member);
+        int squad=AgentSelectionManager.instance.SelectedAgents.Count;
         Time.timeScale=1;int cash=data.Money;
-        Check(home.BeginBuild(0),"Selected crew accepts the free visible headquarters construction");
-        yield return Until(()=>home.Progress>2||!home.IsBuilding);var work=GameObject.Find("HOME CONSTRUCTION IN PROGRESS");float earlyHeight=work?work.transform.localScale.y:0;
+        // Editor baseline frame rate with this scene, for comparison with the frames after BUILD.
+        float baseStart=Time.realtimeSinceStartup;int baseFrames=Time.frameCount;yield return new WaitForSecondsRealtime(1.5f);
+        float baselineFps=(Time.frameCount-baseFrames)/(Time.realtimeSinceStartup-baseStart);
+        float pressed=Time.realtimeSinceStartup;int framesBefore=Time.frameCount;
+        Check(home.BeginBuild(0),$"The full selected squad ({squad}) accepts the free visible headquarters construction");
+        float orderMs=(Time.realtimeSinceStartup-pressed)*1000f;
+        float worstFrame=0,last=Time.realtimeSinceStartup;
+        while(!(home.Progress>2||!home.IsBuilding)&&Time.realtimeSinceStartup<pressed+80){yield return null;float now=Time.realtimeSinceStartup;worstFrame=Mathf.Max(worstFrame,now-last);last=now;}
+        float startSeconds=Time.realtimeSinceStartup-pressed;float afterFps=(Time.frameCount-framesBefore)/Mathf.Max(.1f,startSeconds);
+        checks.Add($"Full squad build: selected={squad} assigned={home.AssignedCount} workersOnSite={home.WorkersOnSite} orderCall={orderMs:0}ms workStartedAfter={startSeconds:0.0}s editorFps before={baselineFps:0} after={afterFps:0} worstFrameAfter={worstFrame*1000:0}ms");
+        Check(squad>=10&&orderMs<60f,$"Pressing BUILD with the full squad does not hitch the game ({orderMs:0} ms for {squad} orders)");
+        Check(afterFps>=baselineFps*.7f,$"Frame rate after BUILD stays near the scene's own baseline ({afterFps:0} vs {baselineFps:0} fps in the editor)");
+        Check(home.IsBuilding&&home.Progress>2&&home.WorkersOnSite>=2,$"Full squad starts building (workers on site {home.WorkersOnSite}/{home.AssignedCount}) even with idle crew crowding the plot ({CityBusinessSystem.HorizontalDistance(builder.transform.position,home.Sites[0]):0.0} m from site, state {builder.CurrentState}, status '{home.Status}')");var work=GameObject.Find("HOME CONSTRUCTION IN PROGRESS");float earlyHeight=work?work.transform.localScale.y:0;
         Check(work&&GameObject.Find("Home active construction scaffold")&&work.GetComponentsInChildren<MeshRenderer>().Any(r=>r.enabled&&!r.forceRenderingOff),"Actual construction has a visible model and scaffold on its plot");
         Time.timeScale=home.Progress>0&&builder.CurrentState==AgentController.State.Idle?3:1;yield return new WaitForSeconds(3);Time.timeScale=1;
         Check(work&&work.transform.localScale.y>earlyHeight,"Actual on-site work grows the real model before its completion");
@@ -129,6 +153,7 @@ public static class HomeVisualPlaytest
         Check(dust.Length==1&&dust[0].main.maxParticles<=24,"Construction uses one bounded reusable working-dust emitter");
         yield return new WaitForSecondsRealtime(.25f);ScreenCapture.CaptureScreenshot("Artifacts/Recovery/home-visual-construction.png");yield return null;
         yield return WaitForBuild(home,builder,"HQ construction");yield return null;
+        AgentSelectionManager.instance.DeselectAll();AgentSelectionManager.instance.Select(builder);
         Check(HomeTerritorySystem.Level(data,0)==1&&data.Money==cash,"Completion changes the real saved headquarters level without changing its free first-level price");
         for(int site=1;site<3;site++){Check(home.BeginBuild(site),"Crew accepts visible "+HomeTerritorySystem.Names[site]+" construction");yield return WaitForBuild(home,builder,HomeTerritorySystem.Names[site]+" construction");yield return null;}
         yield return new WaitForSeconds(3);

@@ -10,8 +10,8 @@ using TMPro;
 /// Live police for the living city:
 ///   • Patrol vans keep moving.
 ///   • Heat brings a van that stops near one crew member; officers run in.
-///   • Only that member freezes. Bribe sends officers running back into the van.
-///   • Fight or bribe applies only to that member. Everyone else keeps their orders.
+///   • A local ceasefire holds the confronted group and stops rival/third-party attacks.
+///   • The group's world choice stays available; unrelated districts keep running.
 /// </summary>
 public class LivePoliceSystem : MonoBehaviour
 {
@@ -71,6 +71,7 @@ public class LivePoliceSystem : MonoBehaviour
     private bool _arrestAnnounced;
     private bool _arrestClaimed;
     private readonly List<AgentController> _trouble = new List<AgentController>();
+    PoliceIntervention intervention;
 
     public IReadOnlyList<PoliceCarChaser> ActivePatrolCars => _patrolCars;
     public GameObject ResponseCar => _responseCar;
@@ -159,6 +160,7 @@ public class LivePoliceSystem : MonoBehaviour
     public void NotifyLevelChanged()
     {
         StopAllCoroutines();
+        foreach (var stop in GetComponentsInChildren<PoliceIntervention>()) stop.Release();
         RestoreHiddenGangs();
         DespawnWave();
         UnfreezeWorld();
@@ -236,25 +238,42 @@ public class LivePoliceSystem : MonoBehaviour
     }
 
     // ── Arrival sequence ─────────────────────────────────────────────────
-    private IEnumerator ArrivalRoutine()
+    public bool RequestPatrolStop(EnemyController officer, AgentController primary)
     {
+        if (!officer || !officer.IsAlive || !primary || !primary.IsAlive || GameManager.IsPolicePlayer) return false;
+        if (PoliceIntervention.HoldsCrew(primary)) { officer.StandDown(); return true; }
+        if (_state != PoliceState.Idle) return false;
+        officer.HoldFire(true);
+        if (!_waveOfficers.Contains(officer)) _waveOfficers.Add(officer);
+        GatherGroup(primary); HoldTrouble(true);
+        AddHeat(1, "POLICE PATROL STOPPED THE FIGHT");
+        StartCoroutine(ArrivalRoutineFor(primary));
+        return true;
+    }
+
+    private IEnumerator ArrivalRoutine() => ArrivalRoutineFor(null);
+
+    private IEnumerator ArrivalRoutineFor(AgentController requested)
+    {
+        bool localPatrol = requested;
         _state = PoliceState.Searching;
         _wave++;
-        _heat = maxHeat;
+        if (!requested) _heat = maxHeat;
         _skipCutscene = false;
         _arrestAnnounced = false;
         _arrestClaimed = false;
         UpdateHeatBar();
         _trouble.Clear();
 
-        var first = PickPrimary();
+        var first = requested ? requested : PickPrimary();
         if (first == null) { _state = PoliceState.Idle; yield break; }
         PoliceCarChaser nearest = TakeResponseCar(first.transform.position);
 
         while (_state == PoliceState.Searching || _state == PoliceState.AwaitingChoice || _state == PoliceState.Fighting)
         {
             if (_state == PoliceState.BribedOff) yield break;
-            var primary = PickPrimary();
+            var primary = requested ? requested : PickPrimary();
+            requested = null;
             if (primary == null)
             {
                 if (!_arrestClaimed && !AnyCrewAlive())
@@ -273,6 +292,23 @@ public class LivePoliceSystem : MonoBehaviour
             if (!OfficersAlive())
             {
                 ClearWave();
+                yield break;
+            }
+
+            if (localPatrol)
+            {
+                // A low-heat foot stop concerns this group, not every living
+                // member elsewhere in the city.
+                if (!_arrestClaimed && !AnyCrewAlive()) BattleManager.instance?.NotifySquadWiped();
+                StandOfficersDown();
+                if (intervention) intervention.Depart(_responseCar ? _responseCar.transform : null, _waveOfficers);
+                foreach (var officer in _waveOfficers)
+                    if (officer && officer.IsAlive) StartCoroutine(ReturnFootOfficer(officer));
+                _waveOfficers.Clear();
+                var van = _responseCar ? _responseCar.GetComponent<PoliceCarChaser>() : null;
+                if (van) { van.ResumePatrolFromCurrentPosition(); if (!_patrolCars.Contains(van)) _patrolCars.Add(van); }
+                _responseCar = null; _trouble.Clear(); _state = PoliceState.Idle;
+                CityGameplay.Instance?.PostEvent("POLICE STOP COMPLETE · UNINVOLVED CREW ARE CLEAR");
                 yield break;
             }
 
@@ -319,6 +355,21 @@ public class LivePoliceSystem : MonoBehaviour
         GatherGroup(primary);
         HoldTrouble(true);
         CityGameplay.Instance?.PostEvent("POLICE VAN STOPPING · " + CrewName(primary));
+
+        // A foot patrol is already on scene: the decision must not wait for
+        // its backup van to travel across the city.
+        if (OfficersAlive() && NearestOfficerDistance(spot) <= 13f)
+        {
+            StandOfficersDown();
+            if (car != null)
+            {
+                var officer = _waveOfficers.FirstOrDefault(actor => actor && actor.IsAlive);
+                if (officer) car.SetTarget(officer.transform);
+            }
+            _state = PoliceState.AwaitingChoice;
+            ShowPopup();
+            yield break;
+        }
 
         if (car != null)
         {
@@ -405,8 +456,14 @@ public class LivePoliceSystem : MonoBehaviour
     {
         _trouble.Clear();
         if (primary == null) return;
-        // Only the confronted member freezes — the rest of the city keeps playing.
         _trouble.Add(primary);
+        var battle = BattleManager.instance;
+        if (battle) foreach (var member in battle.PlayerAgents)
+            if (member && member != primary && member.IsAlive && !member.IsActivityLocked &&
+                Vector3.ProjectOnPlane(member.transform.position - primary.transform.position, Vector3.up).sqrMagnitude <= 22 * 22)
+                _trouble.Add(member);
+        if (intervention) intervention.Release();
+        intervention = PoliceIntervention.Begin(transform, primary.transform.position, _trouble);
     }
 
     void StandOfficersDown()
@@ -478,6 +535,7 @@ public class LivePoliceSystem : MonoBehaviour
 
     void ClearWave()
     {
+        if (intervention) intervention.Release();
         HoldTrouble(false);
         DespawnWave();
         RestoreHiddenGangs();
@@ -808,6 +866,7 @@ public class LivePoliceSystem : MonoBehaviour
     // ── Choices ──────────────────────────────────────────────────────────
     private void OnFight()
     {
+        if (intervention) intervention.Resist(_waveOfficers);
         HidePopup();
         HoldTrouble(false);
         foreach (var o in _waveOfficers)
@@ -857,6 +916,7 @@ public class LivePoliceSystem : MonoBehaviour
         }
 
         _state=PoliceState.BribedOff;
+        if (intervention) intervention.Depart(_responseCar ? _responseCar.transform : null, _waveOfficers);
         pd.Money -= cost;
         GameData.instance.SaveData();
 
@@ -867,6 +927,7 @@ public class LivePoliceSystem : MonoBehaviour
 
     IEnumerator BribeExitRoutine()
     {
+        if (_responseCar) _responseCar.GetComponent<PoliceCarChaser>()?.StopAndIdle();
         Vector3 carPos = _responseCar != null
             ? _responseCar.transform.position
             : (TroubleCentroid() - TroubleForward() * 5.5f);
@@ -915,6 +976,7 @@ public class LivePoliceSystem : MonoBehaviour
         foreach (var c in _patrolCars)
             if (c != null) c.ResumePatrolFromCurrentPosition();
         departingVan?.ResumePatrolFromCurrentPosition();
+        if (departingVan && !_patrolCars.Contains(departingVan)) _patrolCars.Add(departingVan);
 
         var pd = GameData.instance != null ? GameData.instance.PlayerData : null;
         if (pd != null)
@@ -926,7 +988,7 @@ public class LivePoliceSystem : MonoBehaviour
         UpdateHeatBar();
         _trouble.Clear();
         _state = PoliceState.Idle;
-        BattleUIController.instance?.ShowAlert("POLICE PAID OFF. THIS MEMBER IS CLEAR.", 2.6f);
+        BattleUIController.instance?.ShowAlert("POLICE PAID OFF. THE GROUP IS CLEAR.", 2.6f);
     }
 
     IEnumerator ReturnFootOfficer(EnemyController officer)
@@ -979,8 +1041,8 @@ public class LivePoliceSystem : MonoBehaviour
 
             ec.patrolRadius = 5f;
             ec.detectionRadius = 12f;
-            ec.Initialise(hp, dmg, 2.5f, 1.0f, portraits);
             ec.firmName = "POLICE";
+            ec.Initialise(hp, dmg, 2.5f, 1.0f, portraits);
             ec.HoldFire(true);
             BattleManager.instance.RegisterEnemy(ec);
             _waveOfficers.Add(ec);
@@ -1095,23 +1157,33 @@ public class LivePoliceSystem : MonoBehaviour
             localPoliceChoice=new GameObject("Police response choice");
             localPoliceChoice.transform.position=TroubleCentroid();
             var bubble = WorldInteractBubble.Create(localPoliceChoice.transform);
-            bubble.Show("POLICE - TAP", () =>
+            bubble.PriorityInteraction = true;
+            void OpenChoice()
             {
                 int liveCost = BribeCost();
-                WorldChoiceBar.Present(localPoliceChoice.transform, "POLICE · £"+liveCost.ToString("N0"),
+                var bar = localPoliceChoice.GetComponent<WorldChoiceBar>();
+                if (!bar) bar = localPoliceChoice.AddComponent<WorldChoiceBar>();
+                bar.PriorityInteraction = true;
+                WorldChoiceBar.Present(localPoliceChoice.transform, "POLICE · " + _trouble.Count + " CREW · £"+liveCost.ToString("N0"), false,
                     ("FIGHT", LandscapeUI.Red, (System.Action)OnFight),
                     ("PAY", LandscapeUI.Gold, (System.Action)(() =>
                     {
                         if (GameManager.Data != null && GameManager.Data.Money >= BribeCost()) OnBribe();
-                        else CityGameplay.Instance?.PostEvent("BRIBE NEEDS £" + BribeCost().ToString("N0") + " - POLICE PRESSURE CONTINUES");
+                        else
+                        {
+                            CityGameplay.Instance?.PostEvent("BRIBE NEEDS £" + BribeCost().ToString("N0") + " - POLICE PRESSURE CONTINUES");
+                            OpenChoice();
+                        }
                     })));
-            });
+            }
+            bubble.Show("POLICE · RESPOND", OpenChoice);
+            OpenChoice();
             CityGameplay.Instance.PostEvent("POLICE · FIGHT OR PAY £"+cost.ToString("N0"));
             return;
         }
         GamePopup.Instance.Show(
             "POLICE",
-            "Police are on the crew member that was fighting.\n\nStand and fight, or pay them to leave.\nThe rest of the city keeps moving.",
+            "Police have stopped this group and the nearby rivals.\n\nResist the officers, or pay them to leave.\nUnrelated districts keep moving.",
             () => { if (_state == PoliceState.AwaitingChoice) ShowPopup(); },
             new GamePopup.Option("STAND & FIGHT", new Color(0.7f, 0.15f, 0.15f), OnFight),
             new GamePopup.Option(canPay ? "BRIBE  £" + cost.ToString("N0") : "NEED £" + cost.ToString("N0"), new Color(0.15f, 0.4f, 0.7f), () =>

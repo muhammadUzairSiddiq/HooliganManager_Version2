@@ -1,0 +1,28 @@
+RUNNING police intervention regression
+PASS Incident starts with twelve crew.
+PASS Sixteen real rival actors participate in the fixture.
+PASS Eight downed crew leave four survivors before the police stop.
+PASS Police stop covers the four surviving group members.
+PASS Both sides stop immediately when officers intervene.
+PASS Manual attack during a stop is rejected without restarting the fight or increasing heat.
+PASS Fight and Pay world buttons appear automatically and remain visible over the group.
+PASS No pending impact, counterattack or stray rival hit damages either side during the decision.
+PASS Rival re-aggression waits while the police are present; the remaining crew is not wiped.
+PASS Insufficient cash keeps the police choices available and charges nothing.
+PASS Explicit Resist permits police combat only; rivals cannot join it.
+PASS Ceasefire remains while the departing police vehicle is still on site.
+PASS The local restriction ends after the police vehicle leaves the area.
+PASS A separated member gets an individual police stop; distant crew stay independent.
+PASS Actual Matchday pursuit stops the fight before booking and offers a local decision.
+PASS Matchday Cooperate and Pay buttons remain visible at the stopped member.
+PASS Random rivals cannot hit a member during a Matchday arrest decision.
+PASS Matchday payment charges once and releases the member without forced custody.
+PASS Matchday ceasefire remains until the response officer leaves.
+PASS Actual ordinary patrol scan stops local fighters without attacking the crew.
+PASS Foot patrol opens the same world choices immediately, without waiting for its backup van.
+PASS Ordinary patrol stop also blocks stray hits and cancels the player's attack.
+PASS Completed foot stop does not escalate into a search for uninvolved distant crew.
+Native reproduction: twelve crew, eight already down, sixteen rivals; live group choice and direct/queued damage gates. No device FPS claim.
+RESULT 23 passed, 0 failed
+Isolated Unity editor rig, spawn, navigation and animation check. No Android FPS or device certification.
+2026-11-25T22:20:42.7425597Z

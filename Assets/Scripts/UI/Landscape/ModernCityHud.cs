@@ -62,6 +62,7 @@ public sealed class ModernCityHud : MonoBehaviour
         TutorialAnchor.Tag(crewButton,"firm.crew");
         TutorialAnchor.Tag(Button(selectionCard.transform,"DeselectAll","DESELECT",10,187,150,40,()=>AgentSelectionManager.instance?.DeselectAll()),"firm.deselectAll");
         TutorialAnchor.Tag(Button(selectionCard.transform,"Orders","ORDERS",174,187,150,40,ToggleOrders),"firm.orders");
+        TutorialAnchor.Tag(Button(selectionCard.transform,"SelectAll","SELECT ALL",174,187,150,40,()=>AgentSelectionManager.instance?.SelectAll()),"firm.selectAll");
         TutorialAnchor.Tag(top.Find("Base").GetComponent<Button>(),"firm.home");
         BuildOrders();
         CrewTrackingSystem.Ensure();
@@ -75,7 +76,7 @@ public sealed class ModernCityHud : MonoBehaviour
         =>LandscapeUI.Text(name,parent,value,x,y,w,h,size,color??LandscapeUI.White,true);
     static Button Button(Transform parent,string name,string caption,float x,float y,float w,float h,Action action)
     {var b=LandscapeUI.Button(name,parent,caption,x,y,w,h,"dark");b.onClick.AddListener(()=>{AgentSelectionManager.ConsumeUiPointer();action?.Invoke();});return b;}
-    void Update(){if(Time.unscaledTime>=next){next=Time.unscaledTime+.2f;Refresh();}}
+    void Update(){HudModalFocus.Sync();StreetTurfDirector.Ensure();if(Time.unscaledTime>=next){next=Time.unscaledTime+.2f;Refresh();}}
     void Refresh()
     {
         var d=GameManager.Data;if(d==null||!goal)return;
@@ -91,7 +92,7 @@ public sealed class ModernCityHud : MonoBehaviour
         bool liveMatch=CityGameplay.HomeMode&&stadium&&stadium.HasStarted&&stadium.StreetOperations&&
             stadium.StreetOperations.Automatic&&!GuidedCityTutorial.BlocksInput;
         matchdayStrip.SetActive(liveMatch);
-        if(liveMatch)matchdayHeadline.text="MATCHDAY · "+stadium.StreetOperations.LiveHeadline;
+        if(liveMatch)matchdayHeadline.text="MATCHDAY · "+(stadium.IsAftermath||!MatchdayRaidDirector.AnyActive&&MatchdayBarrierLife.RivalsAtBarriers?stadium.StreetOperations.LiveHeadline:MatchdayDuties.Instruction()??stadium.StreetOperations.LiveHeadline);
         bool awayReady=!matchday&&AwayReady(d);
         bool extractionReady=!CityGameplay.HomeMode&&CampaignMissions.ReadyForExtraction(d);
         if(matchday&&MatchdayStrategySystem.Instance){phase.text="MATCHDAY · "+StadiumMatchdayActivity.Instance.CurrentPhase;goal.text=MatchdayStrategySystem.Instance.CurrentPurpose;}
@@ -104,9 +105,12 @@ public sealed class ModernCityHud : MonoBehaviour
         }
         else if(extractionReady)goal.text=AwayExtractionSystem.Instance&&AwayExtractionSystem.Instance.IsExtracting
             ?AwayExtractionSystem.Instance.Status:$"EXTRACT SURVIVORS · +{CampaignMissions.AwayStockDelivery} HOME SUPPLY";
+        else if(CityGameplay.Instance&&CityGameplay.Instance.IsDefendingHome)goal.text=CityGameplay.Instance.HomeDefenceStatus;
+        // A corner under threat outranks onboarding hints: it has a deadline.
+        else if(TurfThreat(out var threat,out _))goal.text=threat;
         else if(FirstSessionGuide.TryLesson(d,out var lesson)){phase.text=lesson.title;goal.text=lesson.text;}
-        go.GetComponentInChildren<TextMeshProUGUI>().text=matchday?"SHOW STADIUM":awayReady?"PLAN AWAY":extractionReady?"EXTRACT":
-            FirstSessionGuide.TryLesson(d,out var hintLesson)?hintLesson.button:"SHOW ME";
+        go.GetComponentInChildren<TextMeshProUGUI>().text=MatchdayDuties.Showing&&MatchdayDuties.TryNextPoint(out _)?"SHOW ME":matchday?"SHOW STADIUM":awayReady?"PLAN AWAY":extractionReady?"EXTRACT":
+            TurfThreat(out _,out _)?"SHOW ME":FirstSessionGuide.TryLesson(d,out var hintLesson)?hintLesson.button:"SHOW ME";
         goal.fontSize=FirstSessionGuide.TryLesson(d,out _)?18:21;
         presentation?.Refresh(d, goal.text, GetOrderInstruction());
     }
@@ -169,16 +173,23 @@ public sealed class ModernCityHud : MonoBehaviour
     }
     void BuildOrders()
     {
-        var panel=Panel("ContextOrders",650,260,620,518);orders=panel.gameObject;
+        var panel=Panel("ContextOrders",650,260,620,470);orders=panel.gameObject;
         Text(panel,"Title","ORDERS FOR SELECTED CREW",20,16,580,38,25);
-        var names=new[]{"MOVE · tap a street","ATTACK · choose a rival","GUARD · tap a post or draw an area","PATROL · choose two route points","REGROUP · return this group to HQ","SCOUT · tap a street to gain intel","CAPTURE · clear and hold nearby turf","STOP · cancel this group's current job"};
-        Action[] actions={
-            ()=>AgentSelectionManager.instance?.ArmMoveCommand(),()=>AgentSelectionManager.instance?.CommandSelectedAttack(),
-            ()=>RtsGestureController.Instance?.BeginGuard(),()=>RtsGestureController.Instance?.BeginPatrol(),
-            ()=>AgentSelectionManager.instance?.CommandSelectedRetreat(),()=>AgentSelectionManager.instance?.ArmScoutCommand(),
-            ()=>CityGameplay.Instance?.CaptureNearest(),()=>AgentSelectionManager.instance?.CommandSelectedStop()};
-        for(int i=0;i<names.Length;i++){int index=i;TutorialAnchor.Tag(Button(panel,"Order"+i,names[i],20,66+i*48,580,42,()=>{orders.SetActive(false);RtsGestureController.Instance?.Cancel();actions[index]();Refresh();}),"firm.order"+i);}
-        Button(panel,"Cancel","CANCEL TARGETING / CLOSE",20,466,580,42,()=>{orders.SetActive(false);RtsGestureController.Instance?.Cancel();AgentSelectionManager.instance?.ArmMoveCommand();});
+        (int id, string label, Action issue)[] commands={
+            (0,"MOVE · tap a street",()=>AgentSelectionManager.instance?.ArmMoveCommand()),
+            (1,"ATTACK · choose a rival",()=>AgentSelectionManager.instance?.CommandSelectedAttack()),
+            (2,"GUARD · tap a post or draw an area",()=>RtsGestureController.Instance?.BeginGuard()),
+            (3,"PATROL · choose two route points",()=>RtsGestureController.Instance?.BeginPatrol()),
+            (4,"REGROUP · bring this group back",()=>AgentSelectionManager.instance?.CommandSelectedRetreat()),
+            (5,"SCOUT · tap a street to gain intel",()=>AgentSelectionManager.instance?.ArmScoutCommand()),
+            (7,"STOP · cancel this group's current job",()=>AgentSelectionManager.instance?.CommandSelectedStop())};
+        for(int i=0;i<commands.Length;i++)
+        {
+            var command=commands[i];
+            TutorialAnchor.Tag(Button(panel,"Order"+command.id,command.label,20,66+i*48,580,42,
+                ()=>{orders.SetActive(false);QuickOrder(command.issue);}),"firm.order"+command.id);
+        }
+        Button(panel,"Cancel","CANCEL TARGETING / CLOSE",20,418,580,42,()=>{orders.SetActive(false);RtsGestureController.Instance?.Cancel();AgentSelectionManager.instance?.ArmMoveCommand();});
         orders.SetActive(false);
     }
     public void ToggleOrders(){if(!orders)return;CloseSheet();orders.SetActive(!orders.activeSelf);Refresh();}
@@ -212,19 +223,21 @@ public sealed class ModernCityHud : MonoBehaviour
             BattleUIController.instance?.pauseButton?.onClick.Invoke();
         });
         if(CityGameplay.HomeMode)Row("HOME TERRITORY","Build permanent facilities, recruit, train and recover.","ENTER HOME",OpenHome);
-        else Row("AWAY FIELD COMMAND","Home remains saved. Complete this district's goals and regroup at ARRIVAL to extract.","JOURNAL",()=>{CloseSheet();legacy.OpenJourney();});
+        else Row("AWAY FIELD COMMAND","Face the rival firms, then regroup at ARRIVAL to return Home.","JOURNAL",()=>{CloseSheet();legacy.OpenJourney();});
         if(HomeTerritorySystem.Built(GameManager.Data,0)||!CityGameplay.HomeMode)
         {
-            Row("BUSINESS & INCOME","Take control of a named shop. Protect trade or choose a risky raid.","BUSINESSES",()=>{CloseSheet();CityBusinessSystem.Instance?.OpenLedger();InspectWorld=true;});
-            Row("PREPARE THE DISTRICT","Scout, gather supplies and organise supporters. Assign separate groups.","OPERATIONS",()=>{CloseSheet();CityOperationsSystem.Instance?.OpenBoard();});
+            Row("PREPARE YOUR CREW","Optional supply runs, scouting and supporter activities.","OPERATIONS",()=>{CloseSheet();CityOperationsSystem.Instance?.OpenBoard();});
             if(CityGameplay.HomeMode)Row("STADIUM","Fans arrive and police manage the streets during Matchday.","SHOW STADIUM",()=>{CloseSheet();StadiumMatchdayControl.Instance?.Focus();});
         }
         Row("CAMPAIGN JOURNEY","See completed goals, current requirements and the next unlock.","JOURNAL",()=>{CloseSheet();legacy.OpenJourney();});
-        if(!CityGameplay.HomeMode)Row("EXTRACTION","Regroup every surviving traveller at ARRIVAL once the district is secure.","EXTRACT",()=>{CloseSheet();legacy.OpenTripPlanner();});
-        Row("HOME · AWAY · POLICE","Away unlocks after securing Home territory.","GAME MODES",()=>{CloseSheet();SimpleShellLayout.ReturnToModes();});
+        if(CityGameplay.HomeMode&&CampaignMissions.HomeCleared(GameManager.Data))
+            Row("AWAY TRIPS","Pick travellers and the reserves who stay at Home.","PLAN TRIP",()=>{CloseSheet();legacy.OpenTripPlanner();});
+        else if(!CityGameplay.HomeMode)
+            Row("EXTRACTION","Regroup surviving travellers at ARRIVAL once the rival objective is complete.","EXTRACT",()=>{CloseSheet();legacy.OpenTripPlanner();});
+        Row("HOME · AWAY · POLICE","Defend headquarters to unlock Away.","GAME MODES",()=>{CloseSheet();SimpleShellLayout.ReturnToModes();});
         Row("CAMERA & MAP","Free pan and zoom. Recenter deliberately; other groups keep working.","CAMERA",()=>{CloseSheet();CityGameplay.Instance?.ToggleCameraSettings();});
         Row("SOUND, PACE & MOTION","Set separate music/effects volume, faster travel and decorative motion. Your campaign stays open.","SETTINGS",()=>{CloseSheet();GameFeedback.OpenSettings();});
-        Row("HOW TO PLAY","Selection, groups, building, income and matchday explained in one short guide.","HELP",OpenHelp);
+        Row("HOW TO PLAY","Selection, groups, training and Matchday explained in one short guide.","HELP",OpenHelp);
         Row("OPTIONAL STORE","Optional purchases. Every core command, recovery and campaign goal remains playable without buying.","STORE",()=>{CloseSheet();GamePurchasesService.OpenShop();});
         if(GameAdsService.Instance.PrivacyOptionsRequired)Row("AD PRIVACY","Review your advertising consent choices.","PRIVACY",()=>GameAdsService.Instance.ShowPrivacyOptions());
         // Optional advertising placement is integrated by the ads module.
@@ -235,6 +248,14 @@ public sealed class ModernCityHud : MonoBehaviour
     {
         if(!CityGameplay.HomeMode){FocusHome();return;}
         FocusHome();Refresh();Sheet("HOME TERRITORY · BUILD YOUR BASE");var d=GameManager.Data;
+        var city=CityGameplay.Instance;
+        if(city&&city.IsDefendingHome)
+            Row("DEFEND HEADQUARTERS",city.HomeDefenceStatus,"FOCUS HQ",()=>{CloseSheet();FocusHome();});
+        else if(city&&CampaignMissions.HomeCleared(d)&&AwayReady(d))
+            Row("AWAY TRIPS","Pick travellers and the reserves who stay at Home.","PLAN TRIP",()=>{CloseSheet();legacy.OpenTripPlanner();});
+        else if(city&&CampaignMissions.ReadyForHomeDefence(d))
+            Row("DEFEND HEADQUARTERS","Rivals will approach your base. Use Guard to hold positions and Retreat to protect injured crew.",
+                "DEFEND",()=>{CloseSheet();city.BeginDefence();});
         for(int i=0;i<3;i++)
         {
             int site=i,level=HomeTerritorySystem.Level(d,i);
@@ -244,7 +265,7 @@ public sealed class ModernCityHud : MonoBehaviour
         if(HomeTerritorySystem.Built(d,0))
         {
             TutorialAnchor.Tag(Row($"RECRUIT ONE MEMBER · £{HomeTerritorySystem.RecruitCost(d)}","Bring selected crew inside Home to meet one new member. They join immediately; upgraded HQ reduces the price.","RECRUIT ONE",()=>{HomeTerritorySystem.Instance?.RecruitOne();OpenHome();}),"firm.recruit");
-            Row("RECOVER & TRAIN","Inspect health, restore fallen members and improve your active roster.","SQUAD",()=>{CloseSheet();SquadBoard.Instance?.ShowWard();});
+            Row("CREW RECOVERY","Inspect injuries and help unavailable members recover.","SQUAD",()=>{CloseSheet();SquadBoard.Instance?.ShowWard();});
         }
     }
     public void OpenCrew()
@@ -282,13 +303,22 @@ public sealed class ModernCityHud : MonoBehaviour
     public void Guide()
     {
         var d=GameManager.Data;
+        if(MatchdayDuties.Showing&&MatchdayDuties.TryNextPoint(out var duty)){CameraPanTouchOnly.Instance?.TutorialFocus(duty);return;}
         if(d!=null&&ShowMatchday(d)){StadiumMatchdayControl.Instance?.FocusAndOpen();return;}
         if(AwayReady(d)){legacy.OpenTripPlanner();return;}
         if(!CityGameplay.HomeMode&&CampaignMissions.ReadyForExtraction(d)){AwayExtractionSystem.Instance?.RequestExtraction();return;}
+        if(TurfThreat(out _,out var threatened)){CameraPanTouchOnly.Instance?.TutorialFocus(threatened);return;}
         if(FirstSessionGuide.TryLesson(d,out _)){FirstSessionGuide.Instance?.Guide();return;}
         if(!RecoveryProgression.OrientationComplete(d)){OpenCrew();return;}
         if(CityGameplay.HomeMode&&!HomeTerritorySystem.Built(d,0)){OpenHome();return;}
+        var step=CampaignMissions.Steps(d).FirstOrDefault(s=>!s.Complete);
+        if((step.id=="turf"||step.id=="hold")&&StreetTurfDirector.Instance&&StreetTurfDirector.Instance.TryNextTarget(out var corner)){CameraPanTouchOnly.Instance?.TutorialFocus(corner);return;}
         InspectWorld=true;legacy.GuideCurrentStep();
+    }
+    static bool TurfThreat(out string text,out Vector3 point)
+    {
+        text=null;point=default;
+        return CityGameplay.HomeMode&&!GuidedCityTutorial.BlocksInput&&StreetTurfDirector.Instance&&StreetTurfDirector.Instance.TryAlert(out text,out point);
     }
     public void FocusHome()
     {
@@ -301,8 +331,8 @@ public sealed class ModernCityHud : MonoBehaviour
         Sheet("QUICK GUIDE · YOUR CITY, YOUR DECISIONS");
         Row("1 · SELECT, MOVE AND FIND","CREW / FIND selects names. FOCUS locates one; FOLLOW keeps that person in view. Coloured lines show actual remaining streets and edge names find offscreen crew. Drag ground to pan; pinch to zoom.","CREW / FIND",OpenCrew);
         Row("2 · GIVE A PURPOSE","ORDERS explains Guard (tap a post or draw an area), Patrol (two points), Attack (tap rival), and Regroup. Commands keep your selection; unselected groups keep working.","ORDERS",()=>{CloseSheet();ToggleOrders();});
-        Row("3 · BUILD AND INVEST","Use selected crew at Home plots. Finished facilities and upgrades visibly grow and remain saved. Supplies support businesses and matchday; guards protect income.","HOME",OpenHome);
-        Row("4 · EARN, TRADE OR LOOT","Control shops for repeated trade, buy/sell supplies locally, or loot once for cash plus heat and disrupted income. Invest while crew works on site to raise future yield.","BUSINESSES",()=>{CloseSheet();CityBusinessSystem.Instance?.OpenLedger();});
+        Row("3 · BUILD AND TRAIN","Use selected crew to build HQ and a training ground. Recruit at HQ. A supply yard or optional supply runs help pay for upgrades.","HOME",OpenHome);
+        Row("4 · DEFEND HEADQUARTERS","After Matchday, open Home to defend headquarters. Keep a group nearby and regroup if a member needs help.","HOME",OpenHome);
         Row("5 · HOME TO AWAY","Matchday runs while you build Home. Guard the stadium approach to protect fans and earn more Away fare credit.","SHOW STADIUM",()=>{CloseSheet();StadiumMatchdayControl.Instance?.Focus();});
         Row("REPLAY GUIDED TUTORIAL","Paused, focused lessons. Skip any part. Existing buildings, cash and campaign progress stay saved.","REPLAY",()=>{CloseSheet();GuidedCityTutorial.Replay(false);});
     }
@@ -374,6 +404,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         PlaceButton(matchday.Find("View").GetComponent<Button>(), 545, 4, 135, 40, 20);
 
         var squad = squadPanel = (RectTransform)frame.Find("SelectionCoach");
+        HudModalFocus.Register(objective, squad);
         squad.anchorMin = Vector2.zero;
         squad.anchorMax = Vector2.up;
         squad.offsetMin = new Vector2(ReferenceHudSkin.RailX, 14);
@@ -401,10 +432,14 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         crewScroll.onValueChanged.AddListener(_ => RebindVisibleRows());
         deselect = squad.Find("DeselectAll").GetComponent<Button>();
         orders = squad.Find("Orders").GetComponent<Button>();
+        // Client spec: SELECT ALL beside DESELECT. The command bar already carries every order,
+        // so the duplicate ORDERS sheet button is hidden (its sheet remains for legacy callers).
+        var selectAll = squad.Find("SelectAll").GetComponent<Button>();
+        PlaceButton(selectAll, 0, 0, 137, 36, 18);
         PlaceButton(deselect, 0, 0, 137, 36, 18);
-        PlaceButton(orders, 0, 0, 137, 36, 18);
-        AnchorToBottom((RectTransform)deselect.transform, Vector2.zero, new Vector2(8, 7));
-        AnchorToBottom((RectTransform)orders.transform, Vector2.zero, new Vector2(SquadWidth - 145, 7));
+        AnchorToBottom((RectTransform)selectAll.transform, Vector2.zero, new Vector2(8, 7));
+        AnchorToBottom((RectTransform)deselect.transform, Vector2.zero, new Vector2(SquadWidth - 145, 7));
+        orders.gameObject.SetActive(false);
         var crewButton=squad.Find("CrewAccess").GetComponent<Button>();
         PlaceButton(crewButton, SquadWidth - 67, 3, 59, 40, 16);
         var crewCaption = crewButton.GetComponentInChildren<TextMeshProUGUI>();
@@ -447,6 +482,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             int index = i;
             var button = LandscapeUI.Button("Command" + i, commandDock, labels[i], i * 125, 44, 119, 69);
             ReferenceHudSkin.Command(button, colors[i]);
+            TutorialAnchor.Tag(button, "rts.cmd" + i);
             var label = button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
             LandscapeUI.Place(label.rectTransform, 4, 39, 111, 26);
             label.fontSizeMin = 16;
@@ -486,7 +522,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         statusBar.Refresh(data);
         RefreshObjectives(data, currentObjective);
         RefreshCrew();
-        commandDock.gameObject.SetActive(!GuidedCityTutorial.BlocksInput &&
+        commandDock.gameObject.SetActive((!GuidedCityTutorial.BlocksInput || GuidedCityTutorial.AllowsFeature("orders")) &&
             !ModernCityHud.Instance.SheetOpen && !ModernCityHud.Instance.OrdersOpen &&
             !GamePopup.AnyOpen && !GameFeedback.SettingsOpen);
         SetOrderInstruction(feedback);
@@ -494,6 +530,24 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
 
     void RefreshObjectives(PlayerData data, string currentObjective)
     {
+        if (MatchdayDuties.Showing)
+        {
+            // Matchday replaces onboarding chores with the three live duties.
+            var duties = MatchdayDuties.Current();
+            for (int i = 0; i < ticks.Length; i++)
+            {
+                bool has = i < duties.Count;
+                ticks[i].gameObject.SetActive(has);
+                if (!has) { taskTitles[i].text = ""; taskProgress[i].text = ""; continue; }
+                var duty = duties[i];
+                ticks[i].SetComplete(duty.done);
+                taskTitles[i].text = duty.title;
+                taskTitles[i].color = duty.open && !duty.done ? Color.white : LandscapeUI.Muted;
+                taskProgress[i].text = duty.progress ?? "";
+                taskTitles[i].rectTransform.sizeDelta = new Vector2(PanelWidth - (string.IsNullOrEmpty(duty.progress) ? 54 : 99), 38);
+            }
+            return;
+        }
         var all = CampaignMissions.Steps(data).ToArray();
         int active = Array.FindIndex(all, step => !step.Complete);
         bool showInstruction = active < 0 || !string.Equals(all[active].title, currentObjective, StringComparison.Ordinal);
@@ -520,13 +574,12 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         {
             "orientation" => "Learn crew controls",
             "homebuild" => "Build headquarters",
-            "scout" => "Scout the district",
-            "crew" => "Keep 3 healthy crew",
-            "business" => "Control a local business",
-            "income" => "Earn your first income",
-            "duties" => "Split Guard and Patrol",
-            "matchday" => "Complete Matchday",
-            "territory" => "Secure a Home area",
+            "turf" => "Take a street corner",
+            "crew" => "Grow the firm to 6",
+            "hold" => "Hold 2 corners",
+            "repel" => "Repel 3 raids",
+            "training" => "Train your crew",
+            "matchday" => "Survive a Matchday",
             "defence" => "Defend headquarters",
             _ => step.title
         };
@@ -783,14 +836,9 @@ sealed class ReferenceStatusBar
     public void Refresh(PlayerData data)
     {
         cash.text = $"£{data.Money:N0}";
-        int trade = 0;
-        if (data.CityBusinesses != null)
-            foreach (var business in data.CityBusinesses)
-                if (business != null && business.controlled && business.disruptionSeconds <= 0 &&
-                    CityBusinessLedger.TryResolveDefinition(business.id, out var definition))
-                    trade += CityBusinessLedger.Yield(data, definition,
-                        StadiumMatchdayActivity.IsMatchdayActive && CityBusinessLedger.IsHomeId(business.id));
-        income.text = $"+£{trade:N0} / {CityBusinessLedger.IncomeInterval:0}s";
+        // RTS economy readout: protection money per minute from held corners, else the supply stock.
+        int perMinute = StreetTurfDirector.Instance ? StreetTurfDirector.Instance.IncomePerMinute : 0;
+        income.text = perMinute > 0 ? $"+£{perMinute}/min · {data.CitySupplies:N0} sup" : $"{data.CitySupplies:N0} supplies";
         var battle = BattleManager.instance;
         crew.text = battle ? $"{battle.PlayerAgents.Count(member => member && member.IsAlive)} / {battle.maxPlayerAgents}" : "—";
         reputation.text = data.Reputation.ToString("N0");

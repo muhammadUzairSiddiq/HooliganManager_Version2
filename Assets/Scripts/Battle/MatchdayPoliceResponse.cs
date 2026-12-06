@@ -12,6 +12,7 @@ public sealed class MatchdayPoliceResponse : MonoBehaviour
     static readonly Color Uniform = new Color(.15f, .4f, .85f);
     static AudioClip sirenClip;
     readonly List<EnemyController> officers = new List<EnemyController>(2);
+    readonly Dictionary<EnemyController, float> busyUntil = new Dictionary<EnemyController, float>();
     CityRoadIncidentSystem.RoadIncident cordon;
     Transform van;
     Renderer blue, red;
@@ -173,6 +174,7 @@ public sealed class MatchdayPoliceResponse : MonoBehaviour
         {
             var street = StadiumMatchdayActivity.Instance.StreetOperations;
             if (street.IsPursuing(officer) || cordon.Saved.clearanceRequested) continue;
+            if (busyUntil.TryGetValue(officer, out var busy) && Time.time < busy) continue;
             var post = Post(officers.IndexOf(officer));
             if (Vector3.Distance(officer.transform.position, post) > 2) officer.WalkToRally(post);
         }
@@ -185,6 +187,16 @@ public sealed class MatchdayPoliceResponse : MonoBehaviour
     }
 
     public void SignalResponse() => sirenUntil = Mathf.Max(sirenUntil, Time.time + 3f);
+
+    /// <summary>Barrier work: keeps the cordon officer from being recalled to its post while carrying.</summary>
+    public bool Borrow(EnemyController officer, float seconds)
+    {
+        if (departing || !officers.Contains(officer)) return false;
+        busyUntil[officer] = Time.time + seconds;
+        return true;
+    }
+    public void Release(EnemyController officer) => busyUntil.Remove(officer);
+    public bool Departing => departing;
 
     public void Withdraw()
     {

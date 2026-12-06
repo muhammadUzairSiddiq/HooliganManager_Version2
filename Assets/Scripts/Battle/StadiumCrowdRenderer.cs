@@ -38,7 +38,7 @@ public sealed class StadiumCrowdRenderer : MonoBehaviour
     {
         library=Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");view=Camera.main;
         if(!library||library.variants.Length<10||!SystemInfo.supportsInstancing){enabled=false;yield break;}
-        var shader=Shader.Find("Hooligan/InstancedSupporter");if(!shader){enabled=false;yield break;}
+        var shader=Shader.Find("Hooligan/Supplied Instanced Supporter");if(!shader){enabled=false;yield break;}
         var colours=new[]{new Color(.38f,.88f,.14f),new Color(.8f,.16f,.1f),new Color(.7f,.25f,.85f),new Color(.85f,.65f,.12f)};
         for(int i=0;i<4;i++){kits[i]=new Material(shader){enableInstancing=true};kits[i].SetColor("_BaseColor",colours[i]);}
         var random=new System.Random(8217);

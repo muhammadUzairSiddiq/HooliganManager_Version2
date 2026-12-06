@@ -49,7 +49,7 @@ public sealed class LivingRivalDirector:MonoBehaviour
     {
         if(GuidedCityTutorial.CombatSuppressed)return;
         var battle=BattleManager.instance;if(!battle)return;
-        TickStockRescue();
+        if(CityBusinessSystem.Instance)TickStockRescue();
         TickRaids(Time.deltaTime);if(!AutomaticDecisionsEnabled)return;
         if(Time.time>=nextClash)
         {
@@ -119,6 +119,7 @@ public sealed class LivingRivalDirector:MonoBehaviour
         var data=GameManager.Data;
         var run=data?.ActiveStockRescue;
         if(run==null||!CityGameplay.HomeMode||PoliceCityMode.Active||!BattleManager.instance.BattleActive)return;
+        if(run.day!=data.MatchDay){EndStockRescue(false);return;} // a run never outlives its Matchday
         if(!stockCarrier)
         {
             var actor=BattleManager.instance.PlayerAgents.FirstOrDefault(member=>member&&member.Data.AgentId==run.memberId);

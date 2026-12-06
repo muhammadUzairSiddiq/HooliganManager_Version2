@@ -668,6 +668,7 @@ MonoBehaviour:
   shine: {fileID: 1785076101}
   label: {fileID: 804025496}
   selectedGlow: {fileID: 195445426}
+  responseRim: {fileID: 0}
   selected: 0
   primaryShine: 0
 --- !u!114 &186077896
@@ -999,6 +1000,7 @@ MonoBehaviour:
   shine: {fileID: 1549686222}
   label: {fileID: 1010284082}
   selectedGlow: {fileID: 570689581}
+  responseRim: {fileID: 0}
   selected: 0
   primaryShine: 0
 --- !u!114 &219603187
@@ -1867,6 +1869,7 @@ MonoBehaviour:
   shine: {fileID: 537430425}
   label: {fileID: 202457421}
   selectedGlow: {fileID: 248927668}
+  responseRim: {fileID: 0}
   selected: 0
   primaryShine: 0
 --- !u!114 &438506737
@@ -4733,6 +4736,7 @@ MonoBehaviour:
   shine: {fileID: 2070543504}
   label: {fileID: 1329186673}
   selectedGlow: {fileID: 385293075}
+  responseRim: {fileID: 0}
   selected: 0
   primaryShine: 0
 --- !u!114 &1017399627
@@ -5388,6 +5392,7 @@ MonoBehaviour:
   shine: {fileID: 1146728919}
   label: {fileID: 482215418}
   selectedGlow: {fileID: 553236506}
+  responseRim: {fileID: 0}
   selected: 0
   primaryShine: 0
 --- !u!114 &1180649946
@@ -6029,6 +6034,7 @@ MonoBehaviour:
   shine: {fileID: 820150668}
   label: {fileID: 943667985}
   selectedGlow: {fileID: 565452978}
+  responseRim: {fileID: 0}
   selected: 0
   primaryShine: 0
 --- !u!114 &1253179357
@@ -7002,6 +7008,7 @@ MonoBehaviour:
   shine: {fileID: 797586892}
   label: {fileID: 460293059}
   selectedGlow: {fileID: 1414093963}
+  responseRim: {fileID: 0}
   selected: 0
   primaryShine: 0
 --- !u!114 &1528907553
@@ -7892,6 +7899,7 @@ MonoBehaviour:
   shine: {fileID: 1311285037}
   label: {fileID: 706876707}
   selectedGlow: {fileID: 1207320839}
+  responseRim: {fileID: 0}
   selected: 0
   primaryShine: 0
 --- !u!114 &1921349330
@@ -8189,6 +8197,86 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameData
   PlayerData:
+    CityRoadIncidents: []
+    MatchdayStreet:
+      day: 0
+      arrivalWaves: 0
+      homeBooked: 0
+      rivalBooked: 0
+      crewBooked: 0
+      gateChoice: 0
+      routeReopened: 0
+      pubStocked: 0
+      pubTrading: 0
+      gatesEnabled: 0
+      gateAdmitted: 0
+      tradeSeconds: 0
+      automatic: 0
+      guardResolved: 0
+      guarded: 0
+      guardSeconds: 0
+      detentions: []
+    HomeMatchdayWait: 0
+    MatchdayTravelCredit: 0
+    LastAwayStockMission: 0
+    ActiveStockRescue:
+      venueId: 
+      memberId: 
+      day: 0
+    MobileTutorialRequired: 0
+    TutorialAppVersion: 
+    MobileTutorialVersion: 0
+    MobileTutorialStep: 0
+    MatchdayTutorialPending: 0
+    MobileTutorialRecruitDone: 0
+    FulfilledPurchaseTransactions: []
+    RemoveAdsEntitlement: 0
+    PurchaseWalletId: 
+    MatchdayTactics:
+      day: 0
+      plan: 0
+      planCommitted: 0
+      escortComplete: 0
+      stallBuilt: 0
+      escortSeconds: 0
+      stallIncomeSeconds: 0
+      stallWorkSeconds: 0
+      escortOfficerId: 
+      stallBuilderId: 
+      stallBuildRequested: 0
+      escortPosition: {x: 0, y: 0, z: 0}
+      escortPositioned: 0
+      escortPartyPositions: []
+      supplySupport: 
+    FirstSessionCoachHidden: 0
+    AdSupplyRewardMatchday: 0
+    HomeBuildings: []
+    RecoveryVersion: 0
+    RecoveryGuidedStart: 0
+    LearnedSelection: 0
+    LearnedMoveOrders: 0
+    LearnedMultiSelection: 0
+    LearnedSplitSelection: 0
+    LearnedGuard: 0
+    LearnedPatrol: 0
+    CityBusinesses: []
+    BusinessEconomySeconds: 0
+    BusinessIncomeEarned: 0
+    MatchdayStartedDay: 0
+    MatchdayPhaseSeconds: 0
+    MatchdayCompletedResponses: []
+    MatchdayStadiumResponseSeconds: 0
+    MatchdayPubResponseSeconds: 0
+    CityResourceStates: []
+    ActiveAwayAgentIds: []
+    AwayExtractionSeconds: 0
+    HomePressureSeconds: 0
+    MatchdayElapsedSeconds: 0
+    MatchdayFailedResponses: []
+    MatchdayPenalizedResponses: []
+    MatchdayLastClosedDay: 0
+    MatchdayGroups: []
+    MatchdayGroupsDay: 0
     StrategySupporters: 0
     SupportCampaigns: 0
     StrategyVersion: 0
@@ -8272,6 +8360,7 @@ MonoBehaviour:
     LastSessionMode: 
     BattleStartPoliceHeat: 7
     RecentEvents: []
+    CityNews: []
     RecruitedAgents: []
     BattleWins: 0
     BattleLosses: 0

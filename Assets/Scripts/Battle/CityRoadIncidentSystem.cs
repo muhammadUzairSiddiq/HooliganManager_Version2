@@ -62,7 +62,7 @@ public sealed class CityRoadIncidentSystem:MonoBehaviour
     Transform npcTow;Vector3[] towRoute;int towCorner;Vector3 towOrigin;RoadIncident towIncident;bool towReturning;
     public static CityRoadIncidentSystem Ensure()
     {return Instance?Instance:new GameObject("CITY ROAD INCIDENTS").AddComponent<CityRoadIncidentSystem>();}
-    void Awake(){Instance=this;}
+    void Awake(){Instance=this;MatchdayCheckpointNetwork.Ensure();}
     IEnumerator Start()
     {
         while(GameManager.Data==null||!BattleManager.instance||!BattleManager.instance.BattleActive)yield return null;
@@ -88,6 +88,7 @@ public sealed class CityRoadIncidentSystem:MonoBehaviour
     {
         if(!Instance||forward.sqrMagnitude<.1f)return 1;
         forward.y=0;forward.Normalize();
+        if(MatchdayCheckpointNetwork.BlocksTraffic(position,forward))return 0;
         foreach(var incident in Instance.activeIncidents)
         {
             if(incident.Id==exemptIncidentId)continue;
@@ -188,6 +189,7 @@ public sealed class CityRoadIncidentSystem:MonoBehaviour
             for(int row=0;row<3;row++)
                 Prop("TrafficCone",incident.Props.transform,new Vector3(side*(4.6f-row*.8f),0,-.4f-row*2.4f));
             incident.PoliceResponse=MatchdayPoliceResponse.Create(incident,transform);
+            MatchdayBarrierLife.Attach(incident);
             MiniMapIconFactory.Register(incident.Props.transform,MiniMapIconFactory.Kind.Police,saved.district+" closure");
         }
         else Prop("RoadBarricade",incident.Props.transform,new Vector3(0,0,1.3f));
@@ -200,7 +202,7 @@ public sealed class CityRoadIncidentSystem:MonoBehaviour
         foreach(var collider in model.GetComponentsInChildren<Collider>(true))collider.enabled=false;
     }
     static float Distance(Vector3 a,Vector3 b)=>CityBusinessSystem.HorizontalDistance(a,b);
-    static bool TrySite(Vector3 requested,out Vector3 point,out Vector3 forward,out Vector3 a,out Vector3 b,Vector3 preferred=default)
+    internal static bool TrySite(Vector3 requested,out Vector3 point,out Vector3 forward,out Vector3 a,out Vector3 b,Vector3 preferred=default)
     {
         point=a=b=default;forward=Vector3.forward;
         if(!NavMesh.SamplePosition(requested,out var road,preferred==Vector3.zero?38:3,1<<3)||Mathf.Abs(road.position.y-requested.y)>3)return false;point=road.position;
@@ -346,7 +348,7 @@ public sealed class CityRoadIncidentSystem:MonoBehaviour
         if(!incident.NpcOfficers.Any(a=>a&&a.IsAlive))
         {
             var officers=BattleManager.instance.EnemyAgents
-                .Where(a=>a&&a.IsAlive&&a.firmName=="POLICE"&&!a.IsEscorting&&!incidents.Any(i=>i!=incident&&!i.IsCleared&&
+                .Where(a=>a&&a.IsAlive&&a.firmName=="POLICE"&&!a.IsEscorting&&!MatchdayCheckpointNetwork.Owns(a)&&!incidents.Any(i=>i!=incident&&!i.IsCleared&&
                     (i.NpcOfficers.Contains(a)||(i.PoliceResponse&&i.PoliceResponse.Officers.Contains(a)))))
                 .OrderBy(a=>!(incident.PoliceResponse&&incident.PoliceResponse.Officers.Contains(a)))
                 .ThenBy(a=>Distance(a.transform.position,incident.Location)).Take(2).ToList();

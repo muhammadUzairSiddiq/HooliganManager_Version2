@@ -1,0 +1,13 @@
+PoliceCrowdBarrier	424 tris	3 materials
+PoliceRoadblock	372 tris	4 materials
+PoliceBarrierStack	528 tris	2 materials
+MatchdayTrafficCone	96 tris	3 materials
+MatchdayWaterBarrier	24 tris	2 materials
+MatchdayBunting	184 tris	4 materials
+MatchdayMerchStall	440 tris	5 materials
+MatchdayBurgerVan	220 tris	6 materials
+MatchdayProgrammeKiosk	54 tris	4 materials
+MatchdayWheelieBin	80 tris	3 materials
+MatchdayPoliceTape	240 tris	4 materials
+MatchdayStadiumSign	48 tris	3 materials
+MatchdayFloodlight	148 tris	5 materials

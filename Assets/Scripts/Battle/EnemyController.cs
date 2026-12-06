@@ -67,6 +67,7 @@ public class EnemyController : MonoBehaviour
 
     private void SetTarget(MonoBehaviour target)
     {
+        if (PoliceIntervention.BlocksCombat(this, target)) { ClearTarget(); return; }
         if (target is AgentController ac)
         {
             _targetPlayer = ac;
@@ -90,6 +91,13 @@ public class EnemyController : MonoBehaviour
         _targetPlayer = null;
         _targetEnemy = null;
         _hasAggro = false;
+    }
+
+    public void StopCombatForPolice()
+    {
+        _impactPending = false; _pendingPlayer = null; _pendingEnemy = null;
+        _anim?.CancelAction();
+        StandDown();
     }
 
     private void DealDamageToTarget(float amount)
@@ -118,8 +126,8 @@ public class EnemyController : MonoBehaviour
     private Vector3 _gangCenter;           // centre of the gang group — used to face teammates while passive
     private bool _hasAggro;
     GameObject cachedVisualPrefab,cachedVisual;
-    Renderer[] streamRenderers;
-    bool streamVisible=true;
+    bool simulationActive = true;
+    float nextInterestCheck, nextPursuitRefresh;
     private float _chaseSpeed;         // full combat speed — stored on Initialise
 
     [Header("Faction / Gang Settings")]
@@ -320,8 +328,9 @@ public class EnemyController : MonoBehaviour
         if (!animator) animator=spawnedCharacter.AddComponent<Animator>();
         animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
         animator.Rebind();
-        streamRenderers=spawnedCharacter.GetComponentsInChildren<Renderer>();streamVisible=true;animator.enabled=true;
-        foreach(var renderer in streamRenderers)renderer.forceRenderingOff=false;
+        simulationActive = true;
+        nextInterestCheck = 0;
+        animator.enabled = true;
 
         // Set rendering layer to match the enemy's so they receive the same lighting.
         SkinnedMeshRenderer[] skinnedMeshRenderers = spawnedCharacter.GetComponentsInChildren<SkinnedMeshRenderer>().ToArray();
@@ -350,21 +359,30 @@ public class EnemyController : MonoBehaviour
     // ── Update ────────────────────────────────────────────────────────────
     void Update()
     {
+        if (PoliceIntervention.HoldsRival(this))
+        {
+            if (_hasAggro || _impactPending || isHostile || _nav && _nav.enabled && _nav.isOnNavMesh && _nav.hasPath) StopCombatForPolice();
+            _anim?.Tick(0); return;
+        }
         if(GuidedCityTutorial.CombatSuppressed&&!_cinematicIdle&&!holdFire)
         {
             _impactPending=false;
             if(_nav&&_nav.enabled&&_nav.isOnNavMesh&&_nav.hasPath)_nav.ResetPath();
             _anim?.Tick(0);return;
         }
-        bool visible=escortActive||!CityActivityStreaming.Instance||CityActivityStreaming.Interested(transform.position,true)||_hasAggro;
-        if(visible!=streamVisible)
+        if (_impactPending && Time.time >= impactAt) AnimEvent_DealDamage();
+        if (Time.time >= nextInterestCheck || !simulationActive && (_hasAggro || escortActive))
         {
-            streamVisible=visible;
-            if(animator)animator.enabled=visible;
-            if(streamRenderers!=null)foreach(var renderer in streamRenderers)if(renderer)renderer.forceRenderingOff=!visible;
-            if(_nav&&_nav.enabled&&_nav.isOnNavMesh)_nav.isStopped=!visible;
+            nextInterestCheck = Time.time + .19f + Mathf.Abs(GetInstanceID() % 7) * .012f;
+            bool interested = escortActive || !CityActivityStreaming.Instance ||
+                CityActivityStreaming.Interested(transform.position, simulationActive) || _hasAggro;
+            if (interested != simulationActive)
+            {
+                simulationActive = interested;
+                if (_nav && _nav.enabled && _nav.isOnNavMesh) _nav.isStopped = !interested;
+            }
         }
-        if(!visible)return;
+        if (!simulationActive) return;
         if (!IsAlive) return;
         if(RivalSettlement.IsSettled(firmName)&&isHostile)StandDown();
 
@@ -406,8 +424,27 @@ public class EnemyController : MonoBehaviour
         {
             _scanTimer = 0;
 
-            // Cops see gang fights
-            if (firmName == "POLICE" && !isHostile)
+            // Gameplay patrols stop the actual local fighters through the same
+            // world decision as response vans. Do not attack a nearby innocent
+            // crew just because another district has an active fight.
+            if (firmName == "POLICE" && assignedCrew.Count == 0 && gameObject.scene.name == "Gameplay" && BattleManager.instance)
+            {
+                AgentController suspect = null; float nearest = detectionRadius * detectionRadius;
+                foreach (var member in BattleManager.instance.PlayerAgents)
+                {
+                    if (!member || !member.IsAlive || member.CurrentState != AgentController.State.AutoAttacking) continue;
+                    float distance = (member.transform.position - transform.position).sqrMagnitude;
+                    if (distance <= nearest) { nearest = distance; suspect = member; }
+                }
+                if (suspect)
+                {
+                    LivePoliceSystem.EnsureExists();
+                    if (LivePoliceSystem.Instance && LivePoliceSystem.Instance.RequestPatrolStop(this, suspect))
+                    { _anim?.Tick(0); return; }
+                }
+            }
+            // Legacy arena policing retains its separate combat behaviour.
+            if (firmName == "POLICE" && !isHostile && gameObject.scene.name != "Gameplay")
             {
                 if (BattleManager.instance != null && BattleManager.instance.IsGangFightActive())
                 {
@@ -541,8 +578,8 @@ public class EnemyController : MonoBehaviour
         // ── Speed mode: walk when patrolling, sprint when hostile ────────
         if (_hasAggro)
         {
-            if (_nav.speed != _chaseSpeed)
-                _nav.speed = _chaseSpeed;
+            float travelDistance = TargetTransform ? Vector3.Distance(transform.position, TargetTransform.position) : _nav.remainingDistance;
+            _nav.speed = _chaseSpeed * CityCharacterBudget.TravelPace(travelDistance, true);
         }
         else
         {
@@ -554,7 +591,7 @@ public class EnemyController : MonoBehaviour
         // can distinguish walk (< 0.6) from run (>= 0.6) cleanly.
         float rawSpeed    = _nav.enabled ? _nav.velocity.magnitude : 0f;
         float normSpeed   = _chaseSpeed > 0f ? rawSpeed / _chaseSpeed : 0f;
-        _anim?.Tick(normSpeed);
+        _anim?.Tick(normSpeed, _hasAggro && TargetTransform);
 
         if (TargetTransform == null || !IsTargetAlive)
         {
@@ -596,18 +633,20 @@ public class EnemyController : MonoBehaviour
 
         float dist = Vector3.Distance(transform.position, TargetTransform.position);
 
-        if (dist > AttackRange)
+        if (dist > GameplayTuning.MeleeRange(AttackRange))
         {
             // Chase target
-            if (_nav.enabled)
+            if (_nav.enabled && !_nav.pathPending && (!_nav.hasPath || Time.time >= nextPursuitRefresh &&
+                (_nav.destination - TargetTransform.position).sqrMagnitude > .36f))
             {
+                nextPursuitRefresh = Time.time + .18f;
                 _nav.SetDestination(TargetTransform.position);
             }
         }
         else
         {
             // In range — stop, face, attack
-            if (_nav.enabled)
+            if (_nav.enabled && (_nav.hasPath || _nav.pathPending))
             {
                 _nav.ResetPath();
             }
@@ -687,37 +726,34 @@ public class EnemyController : MonoBehaviour
     // ── Attack ────────────────────────────────────────────────────────────
     private void TryAttack()
     {
+        if (PoliceIntervention.BlocksCombat(this, _targetPlayer ? (MonoBehaviour)_targetPlayer : _targetEnemy)) return;
         if(GuidedCityTutorial.CombatSuppressed)return;
-        if (_attackTimer < attackInterval) return;
+        if (_attackTimer < attackInterval || _impactPending || _anim != null && !_anim.CanStartAttack) return;
+        // Turn to the opponent first: no punches thrown sideways into the air.
+        if (TargetTransform && !Facing(TargetTransform.position)) return;
         _attackTimer = 0;
 
-        // AgentAnimController picks a random punch variant and locks Tick()
-        // for AttackLockDuration seconds so the clip plays fully.
-        _anim?.PlayAttack();
-
+        float contactDelay = _anim?.PlayAttack() ?? GameplayTuning.Current.impactDelay;
         _pendingPlayer = _targetPlayer; _pendingEnemy = _targetEnemy;
         _pendingEnemyLife = _pendingEnemy ? _pendingEnemy.LifeRevision : 0;
         _impactPending = true;
-        StartCoroutine(ImpactAfterDelay());
+        impactAt = Time.time + contactDelay;
     }
     AgentController _pendingPlayer;
     EnemyController _pendingEnemy;
     int _pendingEnemyLife;
     bool _impactPending;
-    IEnumerator ImpactAfterDelay()
-    {
-        yield return new WaitForSeconds(GameplayTuning.Current.impactDelay);
-        AnimEvent_DealDamage();
-    }
+    float impactAt;
     public void AnimEvent_DealDamage()
     {
+        if (PoliceIntervention.BlocksCombat(this, _pendingPlayer ? (MonoBehaviour)_pendingPlayer : _pendingEnemy)) { _impactPending = false; return; }
         if(GuidedCityTutorial.CombatSuppressed){_impactPending=false;return;}
-        if (!_impactPending) return;
+        if (!_impactPending || Time.time + .001f < impactAt) return;
         _impactPending = false;
         if (!IsAlive || _cinematicIdle || holdFire) return;
         if(_pendingEnemy&&(!_pendingEnemy.gameObject.activeInHierarchy||_pendingEnemy.LifeRevision!=_pendingEnemyLife))return;
         var target = _pendingPlayer ? _pendingPlayer.transform : _pendingEnemy ? _pendingEnemy.transform : null;
-        if (!target || Vector3.Distance(transform.position, target.position) > AttackRange + .35f) return;
+        if (!target || Vector3.Distance(transform.position, target.position) > GameplayTuning.MeleeRange(AttackRange) + .35f) return;
         float damage = Mathf.Max(1, Strength + Random.Range(-1f, 1f));
         if (_pendingPlayer && _pendingPlayer.IsAlive) _pendingPlayer.TakeDamage(damage, this);
         else if (_pendingEnemy && _pendingEnemy.IsAlive) _pendingEnemy.TakeDamage(damage, this);
@@ -727,7 +763,7 @@ public class EnemyController : MonoBehaviour
     // ── Damage ────────────────────────────────────────────────────────────
     public void TakeDamage(float amount, MonoBehaviour attacker = null)
     {
-        if(GuidedCityTutorial.CombatSuppressed||MatchdayStreetOperations.IsDetained(this))return;
+        if(GuidedCityTutorial.CombatSuppressed||MatchdayStreetOperations.IsDetained(this)||PoliceIntervention.BlocksCombat(attacker,this))return;
         if (!IsAlive || !gameObject.activeInHierarchy) return;
         if(attacker is AgentController)RivalSettlement.Break(firmName);
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
@@ -738,8 +774,10 @@ public class EnemyController : MonoBehaviour
         if (CurrentHp <= 0) { Die(); return; }
 
         _hitsTaken++;
-        if (_hitsTaken % 4 == 0) _anim?.PlayKnockdown();
-        else _anim?.PlayHit();
+        // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.
+        bool interrupted = _anim != null && (_hitsTaken % 4 == 0 ? _anim.PlayKnockdown() : _anim.PlayHit());
+        if (interrupted) _impactPending = false;
+        if (attacker) Recoil(attacker.transform.position);
 
         // Target the attacker!
         if (attacker != null)
@@ -867,6 +905,21 @@ public class EnemyController : MonoBehaviour
 
 
     // ── Utility ───────────────────────────────────────────────────────────
+    /// <summary>True once the body points within 35 degrees of the target.</summary>
+    bool Facing(Vector3 targetPos)
+    {
+        Vector3 dir = targetPos - transform.position; dir.y = 0;
+        return dir.sqrMagnitude < .01f || Vector3.Angle(transform.forward, dir) < 35f;
+    }
+
+    /// <summary>Turn most of the way toward the hitter and lose momentum, so the reaction reads as recoiling from the blow.</summary>
+    void Recoil(Vector3 from)
+    {
+        Vector3 dir = from - transform.position; dir.y = 0;
+        if (dir.sqrMagnitude > .001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), .7f);
+        if (_nav && _nav.enabled && _nav.isOnNavMesh) _nav.velocity *= .2f;
+    }
+
     private void FaceTarget(Vector3 targetPos)
     {
         Vector3 dir = targetPos - transform.position;

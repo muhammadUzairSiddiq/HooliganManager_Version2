@@ -32,6 +32,13 @@ public static class LandscapeEditorBridge
             else if(command=="reference-layout-check") ReferenceLayoutCheck.Begin();
             else if(command=="minimap-reference-check") MinimapReferenceCheck.Begin();
             else if(command=="city-look-check") MinimapReferenceCheck.Begin(true);
+            else if(command=="replace-character-assets") NewCharacterPipeline.Build();
+            else if(command=="activate-new-characters") NewCharacterPipeline.Activate();
+            else if(command=="replace-crowd-assets") NewCharacterCrowdBuilder.Build();
+            else if(command=="new-crowd-preview") NewCharacterCrowdBuilder.PreviewCurrent();
+            else if(command=="character-faction-materials") NewCharacterKitBuilder.Build();
+            else if(command=="new-character-checks") NewCharacterChecks.Begin();
+            else if(command=="police-intervention-checks") NewCharacterChecks.BeginPolice();
             else if(command=="police-career-playtest") PoliceCityPlaytest.Begin();
             else if(command=="police-vehicle-playtest") PoliceVehiclePlaytest.Begin();
             else if(command=="commerce-playtest") CommercePlaytest.Begin();
@@ -43,6 +50,7 @@ public static class LandscapeEditorBridge
             else if(command=="mode-world-matchday-playtest") ModeWorldMatchdayPlaytest.Begin();
             else if(command=="matchday-escort-playtest") ModeWorldMatchdayPlaytest.BeginEscort();
             else if(command=="automatic-matchday-playtest") ModeWorldMatchdayPlaytest.BeginAutomatic();
+            else if(command=="away-matchday-playtest") ModeWorldMatchdayPlaytest.BeginAway();
             else if(command=="road-incident-playtest") RoadIncidentPlaytest.Begin();
             else if(command=="police-operations-playtest") PoliceOperationsPlaytest.Begin();
             else if(command=="tactical-map-playtest") TacticalMapPlaytest.Begin();
@@ -53,6 +61,7 @@ public static class LandscapeEditorBridge
             else if(command=="prepare-presentation-assets") RedesignAssets.Ensure();
             else if(command=="recovery-build-android") RecoveryBuild.Android();
             else if(command=="client-build-android") RecoveryBuild.AndroidClient();
+            else if(command=="compact-build-android") RecoveryBuild.AndroidCompact();
             else if(command=="editor-state")
             {
                 var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
@@ -88,6 +97,9 @@ public static class LandscapeEditorBridge
             else if(command=="role-polish") MixamoRolePipeline.Polish();
             else if(command=="role-retire") RoleCharacterChecks.Retire();
             else if(command=="role-checks") RoleCharacterChecks.Run();
+            else if(command=="character-leg-audit") CharacterLegAudit.Run();
+            else if(command=="bake-stride-speeds") StrideSpeedBaker.Run();
+            else if(command=="police-car-variant") PoliceVehicleArt.Publish();
             else if(command=="role-portraits") MixamoRolePipeline.Portraits();
             else if(command=="role-build") MixamoRolePipeline.Build();
             else if(command=="floreswa-audit") RoleCharacterChecks.Run();

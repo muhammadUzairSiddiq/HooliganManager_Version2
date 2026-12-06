@@ -506,7 +506,12 @@ public sealed class CityActionSystem : MonoBehaviour
         }
         Feedback($"RIVAL VEHICLE DESTROYED · SALVAGE +£{loot:N0} · HEAT +3");
         yield return new WaitForSeconds(.65f);
-        GamePopup.Instance.Show("SABOTAGE COMPLETE",$"The rival supply vehicle is destroyed.\n\nSalvaged cargo: +£{loot:N0}\nPolice heat: +3\nThis vehicle is permanently cleared for the active mission.",new GamePopup.Option("MOVE",LandscapeUI.Green,null));
+        // Result stays in the feed and a world marker; no screen to dismiss.
+        if(target)
+        {
+            AgentSelectionManager.CreateCommandMarker(target.transform.position, LandscapeUI.Gold, $"+£{loot:N0}");
+            GameFeedback.Emit(GameFeedbackEvent.Reward, target.transform.position);
+        }
         city.CheckCampaignCompletion();actionBusy=false;
     }
 

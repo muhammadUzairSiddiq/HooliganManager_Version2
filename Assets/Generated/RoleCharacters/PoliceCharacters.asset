@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: PoliceCharacters
   m_EditorClassIdentifier: 
   entries:
-  - modelPrefab: {fileID: 8431004678919362279, guid: a379e336529796341af78f8ced751a29, type: 3}
-    optimizedModelPrefab: {fileID: 8431004678919362279, guid: a379e336529796341af78f8ced751a29, type: 3}
-    sourceModelAssetPath: Assets/Floreswa/Models/PoliceCharacters.fbx
-    animatorController: {fileID: 9100000, guid: 8d1dcd2ea46c72140b97c9acf72f0e77, type: 2}
+  - modelPrefab: {fileID: 5871300725363071068, guid: 023d8b5b85dc8c348bf8a424bdc2815a, type: 3}
+    optimizedModelPrefab: {fileID: 5871300725363071068, guid: 023d8b5b85dc8c348bf8a424bdc2815a, type: 3}
+    sourceModelAssetPath: Assets/NEW ANIMATIONS & Characters/Swat.fbx
+    animatorController: {fileID: 9100000, guid: 7ce39e7d7b80b9d47b0eaff2af6a8583, type: 2}
     portrait: {fileID: 21300000, guid: 2c0c0d76fea923f4dad9e2693673b9b7, type: 3}

@@ -1,4 +1,24 @@
-LATEST OWNER APPROVAL - 21 NOVEMBER 2026: M2 REFERENCE PRESENTATION
+OWNER CORRECTION - 26 NOVEMBER 2026: MATERIAL COLOURS AND POLICE STOPS
+Home crew clothing is always green. Rival firms have distinct clothing colours;
+police use blue. Change materials and clothing masks, preserving the new rigs,
+skin textures and animations. Police intervention stops both sides of the local
+fight immediately, cancels queued impacts, and blocks third-party attacks until
+the police leave. Keep the affected group's or individual's world response
+buttons available. Explicit resistance permits combat with that police detail,
+not opportunistic attacks from rival gangs. Apply this to both heat-response
+police and Matchday arrests. Do not pause unrelated districts or delete rivals.
+
+LATEST OWNER DIRECTION - 26 NOVEMBER 2026: FIRM PROGRESSION AND CHARACTER QUALITY
+Keep the approved landscape gameplay UI. Focus Hooligan Mode on recruiting,
+training and recovering crew, defending headquarters and the stadium approach,
+and leading away trips against rival firms. Shops and pubs can be city scenery
+or Matchday venues. Postpone shop ownership, shop income and district takeovers.
+Preserve old save data and earned unlocks. Keep playable Police in M3.
+Use the supplied new role models and animations, with useful legacy clips
+as fallbacks. Validate animation transitions, character performance and the
+150 MB Android APK target with real checks before claiming them.
+
+OWNER APPROVAL - 21 NOVEMBER 2026: M2 REFERENCE PRESENTATION
 Implement Milestone_2_Reset_Proposal.md. Playable Police remains M3.
 Replace old UI with reference hierarchy: objectives/news left, fixed non-expanding
 minimap bottom-right, selected squad left, commands bottom-centre. Mode screen

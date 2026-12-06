@@ -182,8 +182,8 @@ public sealed class CityNewsFeed:MonoBehaviour
         for(int i=0;i<rows.Count;i++)
         {
             var row=rows[i];row.root.SetActive(i<count);if(i>=count)continue;var entry=visibleHistory[i];
-            string message=entry.message;row.text.text=message;row.text.richText=false;
-            float height=Mathf.Clamp(row.text.GetPreferredValues(message,MessageWidth,0).y+14,59,195);
+            string message=Compact(entry.message);row.text.text=message;row.text.richText=false;
+            float height=Mathf.Clamp(row.text.GetPreferredValues(message,MessageWidth,0).y+14,59,96);
             var layout=row.root.GetComponent<LayoutElement>();
             layout.minHeight=60;
             layout.preferredHeight=height;
@@ -212,6 +212,22 @@ public sealed class CityNewsFeed:MonoBehaviour
         text.alignment=TextAlignmentOptions.TopLeft;
         var icon=ReferenceHudSkin.StatusIcon(image.transform, 10, 2, 7, 38);
         return new Row{root=image.gameObject,clock=clock,text=text,icon=icon};
+    }
+
+    /// <summary>One readable headline per entry: "DISTRICT · WHAT HAPPENED", first sentence only, capped length.</summary>
+    internal static string Compact(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return message;
+        var text = message.Trim();
+        int first = text.IndexOf(" · ", StringComparison.Ordinal);
+        if (first > 0)
+        {
+            int second = text.IndexOf(" · ", first + 3, StringComparison.Ordinal);
+            if (second > 0) text = text.Substring(0, second);
+        }
+        int stop = text.IndexOfAny(new[] { '.', '!', '?' });
+        if (stop > 18 && stop < text.Length - 1) text = text.Substring(0, stop + 1);
+        return text.Length > 72 ? text.Substring(0, 69).TrimEnd() + "..." : text;
     }
 
     static bool IsOldOrderPrompt(string message)
