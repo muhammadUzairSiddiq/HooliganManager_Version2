@@ -680,6 +680,10 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
         return group.Destination;
     }
 
+    struct StreamEntry{public MatchdayGroupState group;public Vector3 position;public int rank;public float distance;}
+    readonly List<StreamEntry> streamOrder=new List<StreamEntry>();
+    float recordClock;
+    static readonly System.Comparison<StreamEntry> CompareStreamEntries=(a,b)=>a.rank!=b.rank?a.rank.CompareTo(b.rank):a.distance.CompareTo(b.distance);
     void StreamGroups()
     {
         if(Time.time<nextStreamTick||!BattleManager.instance)return;
@@ -687,20 +691,33 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
         nextStreamTick=Time.time+.035f;
         var focus=CityActivityStreaming.GroundFocus(Camera.main);
         int available=CityActivityStreaming.BodyBudget-8;
-        foreach(var entry in groups.Select(group=>(group,position:StreamPosition(group)))
-            .OrderBy(entry=>CityActivityStreaming.InView(entry.position)?0:1)
-            .ThenBy(entry=>entry.group.GateQueue||entry.group.CordonId!=null?0:1)
-            .ThenBy(entry=>(entry.position-focus).sqrMagnitude))
+        // Same order as before (in view, then gate/cordon groups, then nearest), sorted in a reused
+        // buffer: the LINQ chain allocated on every tick (28 per second).
+        streamOrder.Clear();
+        foreach(var candidate in groups)
+        {
+            var at=StreamPosition(candidate);
+            int rank=(CityActivityStreaming.InView(at)?0:2)+(candidate.GateQueue||candidate.CordonId!=null?0:1);
+            streamOrder.Add(new StreamEntry{group=candidate,position=at,rank=rank,distance=(at-focus).sqrMagnitude});
+        }
+        streamOrder.Sort(CompareStreamEntries);
+        // Off-screen records move at 4 Hz (each move is a NavMesh sample); bodies still update every tick.
+        recordClock+=streamDt;bool moveRecords=recordClock>=.25f;float recordDt=recordClock;if(moveRecords)recordClock=0;
+        // A group coming into range used to spawn every body in one frame (Matchday hitches of
+        // 0.5 s); bodies now arrive at most four per tick, groups in view first.
+        int spawnBudget=4;
+        foreach(var entry in streamOrder)
         {
             var group=entry.group;
             var cordon=group.CordonId==null?null:CityRoadIncidentSystem.Instance?.GetIncident(group.CordonId);
             if(group.InConflict&&Time.time>=group.ConflictUntil)EndConflict(group);
             bool interested=CityActivityStreaming.Interested(entry.position,group.Members.Count>0);
-            int living=group.Slots.Count(slot=>slot.Hp>0&&!slot.Detained);
+            int living=0;foreach(var counted in group.Slots)if(counted.Hp>0&&!counted.Detained)living++;
             bool near=interested&&living>0&&available>=living;
             if(near)available-=living;
-            foreach(var slot in group.Slots)
+            for(int memberIndex=0;memberIndex<group.Slots.Count;memberIndex++)
             {
+                var slot=group.Slots[memberIndex];
                 if(slot.Detained)continue;
                 if(slot.Body)
                 {
@@ -711,15 +728,15 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
                         BattleManager.instance.DespawnMatchdayFighter(slot.Body);slot.Body=null;
                     }
                 }
-                else if(slot.Hp>0 && (!group.GateQueue||StreetOperations.Automatic&&group.Task.StartsWith("WALKING THROUGH")) &&
+                else if(moveRecords && slot.Hp>0 && (!group.GateQueue||StreetOperations.Automatic&&group.Task.StartsWith("WALKING THROUGH")) &&
                     (cordon==null||cordon.IsCleared))
                 {
                     // Keep the record moving toward its task while the pooled
                     // presentation is absent. Returning never resets its health.
-                    slot.Position=Sample(Vector3.MoveTowards(slot.Position,group.Destination,2.2f*streamDt));
+                    slot.Position=Sample(Vector3.MoveTowards(slot.Position,group.Destination,2.2f*recordDt));
                 }
-                if(!near||slot.Body||slot.Hp<=0)continue;
-                int memberIndex=group.Slots.IndexOf(slot);
+                if(!near||slot.Body||slot.Hp<=0||spawnBudget<=0)continue;
+                spawnBudget--;
                 var offset=group.Role==MatchdayUnitRole.Police?new Vector3((memberIndex-4.5f)*1.65f,0,0):new Vector3((memberIndex%5-2)*1.7f,0,memberIndex/5*1.7f);
                 var spawn=Sample(slot.Position);
                 var groupName=group.GateQueue?"STADIUM GATE QUEUE":group.CordonId??group.Name;
@@ -796,7 +813,13 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
     void UpdateGroupTasks()
     {
         if (!livingStarted || groups.Count == 0) return;
-        foreach (var group in groups.OrderBy(g=>g.Role==MatchdayUnitRole.Police?0:1).ThenBy(g=>(g.Destination-CityActivityStreaming.GroundFocus(Camera.main)).sqrMagnitude))
+        // Sort only on frames where some group is due a new task (it sorted every frame).
+        bool due = false;
+        foreach (var g in groups)
+            if (g != null && !g.InConflict && Time.time >= g.NextTaskAt && !((g.GateQueue||g.CordonId!=null) && phase<MatchdayPhase.Dispersal)) { due = true; break; }
+        if (!due) return;
+        var focusNow = CityActivityStreaming.GroundFocus(Camera.main);
+        foreach (var group in groups.OrderBy(g=>g.Role==MatchdayUnitRole.Police?0:1).ThenBy(g=>(g.Destination-focusNow).sqrMagnitude))
         {
             if (group == null || group.InConflict || Time.time < group.NextTaskAt ||
                 ((group.GateQueue||group.CordonId!=null) && phase<MatchdayPhase.Dispersal)) continue;
@@ -1206,6 +1229,8 @@ public sealed class MatchdayMarch : MonoBehaviour
 /// <summary>World-space circle and live task title for one matchday group.</summary>
 public sealed class MatchdayGroupMarker : MonoBehaviour
 {
+    void OnEnable(){SceneRegistry<MatchdayGroupMarker>.Add(this);}
+    void OnDisable(){SceneRegistry<MatchdayGroupMarker>.Remove(this);}
     public string GroupName { get; private set; }
     public Color GroupColor { get; private set; }
     public MatchdayUnitRole Role { get; private set; }

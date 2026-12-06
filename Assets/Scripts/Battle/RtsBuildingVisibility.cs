@@ -101,11 +101,13 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
         float radius=Mathf.Clamp(halfHeight*Mathf.Max(1f,camera.aspect)+.35f,.65f,2.5f);
         Vector3 position=camera.transform.position;
         Vector3 nearCenter=position+camera.transform.forward*near;
-        foreach(var renderer in buildings)
+        PrepareSelectedRays(camera);
+        for(int b=0;b<buildings.Count;b++)
         {
+            var renderer=buildings[b];
             if(!renderer||!renderer.enabled||!renderer.gameObject.activeInHierarchy)continue;
             var bounds=renderer.bounds;
-            if(bounds.SqrDistance(position)>radius*radius&&bounds.SqrDistance(nearCenter)>radius*radius&&!OccludesSelected(bounds,camera))continue;
+            if(bounds.SqrDistance(position)>radius*radius&&bounds.SqrDistance(nearCenter)>radius*radius&&!OccludesSelected(bounds))continue;
             if(!cameraHidden.ContainsKey(renderer))
                 cameraHidden.Add(renderer,renderer==revealed?previousHidden:renderer.forceRenderingOff);
             renderer.forceRenderingOff=true;
@@ -118,24 +120,36 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
             {
                 float exitRadius=radius+.2f;
                 var bounds=renderer.bounds;
-                if(bounds.SqrDistance(position)<=exitRadius*exitRadius||bounds.SqrDistance(nearCenter)<=exitRadius*exitRadius||OccludesSelected(bounds,camera))continue;
+                if(bounds.SqrDistance(position)<=exitRadius*exitRadius||bounds.SqrDistance(nearCenter)<=exitRadius*exitRadius||OccludesSelected(bounds))continue;
             }
             if(renderer)renderer.forceRenderingOff=renderer==revealed||entry.Value;
             restored.Add(renderer);
         }
         foreach(var renderer in restored)cameraHidden.Remove(renderer);
     }
-    static bool OccludesSelected(Bounds bounds,Camera camera)
+    // Camera-to-member rays for on-screen selected members, built once per frame. Building them
+    // per building (with a boxed enumerator each time) allocated ~15 KB per frame.
+    readonly List<Ray> selectedRays=new List<Ray>();
+    readonly List<float> selectedDistances=new List<float>();
+    void PrepareSelectedRays(Camera camera)
     {
-        var selection=AgentSelectionManager.instance;if(!selection)return false;
-        foreach(var actor in selection.SelectedAgents)
+        selectedRays.Clear();selectedDistances.Clear();
+        var selection=AgentSelectionManager.instance;if(!selection)return;
+        var selected=selection.SelectedAgents;var origin=camera.transform.position;
+        for(int i=0;i<selected.Count;i++)
         {
+            var actor=selected[i];
             if(!actor||!actor.IsAlive||!actor.gameObject.activeInHierarchy)continue;
             var point=actor.transform.position+Vector3.up*1.4f;var screen=camera.WorldToViewportPoint(point);
             if(screen.z<=0||screen.x<0||screen.x>1||screen.y<0||screen.y>1)continue;
-            var delta=point-camera.transform.position;float distance=delta.magnitude;
-            if(bounds.IntersectRay(new Ray(camera.transform.position,delta.normalized),out float hit)&&hit<distance-1)return true;
+            var delta=point-origin;float distance=delta.magnitude;
+            selectedRays.Add(new Ray(origin,delta.normalized));selectedDistances.Add(distance);
         }
+    }
+    bool OccludesSelected(Bounds bounds)
+    {
+        for(int i=0;i<selectedRays.Count;i++)
+            if(bounds.IntersectRay(selectedRays[i],out float hit)&&hit<selectedDistances[i]-1)return true;
         return false;
     }
     void OnDisable(){RestoreAll();}

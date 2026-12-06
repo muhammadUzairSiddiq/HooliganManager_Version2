@@ -7,8 +7,8 @@ public class PedestrianController : MonoBehaviour
 {
     static readonly System.Collections.Generic.HashSet<PedestrianController> active=new System.Collections.Generic.HashSet<PedestrianController>();
     public static int ActiveCount=>active.Count;
-    void OnEnable(){active.Add(this);}
-    void OnDisable(){active.Remove(this);}
+    void OnEnable(){active.Add(this);SceneRegistry<PedestrianController>.Add(this);}
+    void OnDisable(){active.Remove(this);SceneRegistry<PedestrianController>.Remove(this);}
     public float walkSpeed = 1.0f;
     public float minWaitTime = 2.0f;
     public float maxWaitTime = 7.0f;

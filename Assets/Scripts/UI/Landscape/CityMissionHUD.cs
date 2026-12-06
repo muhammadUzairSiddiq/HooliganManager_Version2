@@ -410,7 +410,10 @@ public sealed class CityMissionHUD : MonoBehaviour
 
         UpdateCommandButtons();
 
-        var progress=CampaignMissions.Progress(d);var mission=CampaignMissions.Active(d);
+        // One evaluation of the mission steps per refresh (was four, plus two scene-wide searches).
+        var steps=CampaignMissions.Steps(d);
+        int stepsComplete=0;foreach(var s in steps)if(s.Complete)stepsComplete++;
+        var progress=(complete:stepsComplete,total:steps.Length);var mission=CampaignMissions.Active(d);
         int activeCrew=BattleManager.instance?.PlayerAgents.Count(a=>a&&a.IsAlive)??d.RecruitedAgents?.Count(a=>a!=null&&a.IsAlive)??0;
         string[] values={
             activeCrew.ToString(),
@@ -424,7 +427,7 @@ public sealed class CityMissionHUD : MonoBehaviour
             "READY"
         };
         for(int i=0;i<statusValues.Length;i++)if(statusValues[i]){statusValues[i].text=values[i];HudValuePulse.Watch(statusValues[i]);}
-        HudValuePulse.Watch(FindFirstObjectByType<LandscapeBattleHUD>()?.cash);
+        HudValuePulse.Watch(LandscapeBattleHUD.Instance?LandscapeBattleHUD.Instance.cash:null);
         if(missionButton)
         {
             var label=missionButton.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
@@ -432,7 +435,7 @@ public sealed class CityMissionHUD : MonoBehaviour
         }
         if(heatFill)heatFill.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp01(d.PoliceHeat/10f)*120f);
 
-        var visible = CampaignMissions.Steps(d).Where(s=>!s.Complete).Take(1);
+        var visible = steps.Where(s=>!s.Complete).Take(1);
         objectives.text = string.Join("\n\n", visible.Select(s =>
             $"<color=#E8BA5A>{s.title}</color>  <color=#E8F0F4>{Mathf.Min(s.progress,s.target)}/{s.target}</color>"));
         if (string.IsNullOrEmpty(objectives.text))
@@ -441,15 +444,17 @@ public sealed class CityMissionHUD : MonoBehaviour
         string feed = CityGameplay.Instance?.EventText ?? "";
         events.text = feed;
         if (string.IsNullOrEmpty(events.text)) events.text = "<color=#8AA0A8>LOG  District quiet.</color>";
-        var matchday = FindFirstObjectByType<StadiumMatchdayActivity>();
+        var matchday = StadiumMatchdayActivity.Instance;
         situation.text = $"{CityOperationsSystem.Instance?.RunningCount ?? 0} crew tasks running\n" +
             (matchday ? $"{matchday.CurrentPhase} · {matchday.ActiveConflictCount} flashpoints" : "District operations active");
         advisor.text = d.PoliceHeat >= 7 ? "HIGH HEAT\nObserve police or organize stewards before starting another confrontation." :
             CityOperationsSystem.Instance?.RunningCount > 0 ? "CREW AT WORK\nYou can plan upgrades or assign a different member while this task runs." :
             "PLAN YOUR NEXT MOVE\nSelect a crew member, then choose a task. Take optional supply runs to prepare for upcoming matches.";
 
-        var state = string.Join("|", CampaignMissions.Steps(d).Select(s=>$"{s.id}:{s.progress}"));
-        if (missionPanel.activeSelf && state != lastState) RefreshMissions();
+        // The journal rebuilds only while open; opening it already refreshes it.
+        if (!missionPanel.activeSelf) { lastState = null; return; }
+        var state = string.Join("|", steps.Select(s=>$"{s.id}:{s.progress}"));
+        if (lastState != null && state != lastState) RefreshMissions();
         lastState = state;
     }
 

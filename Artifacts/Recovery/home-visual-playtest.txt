@@ -4,19 +4,19 @@ PASS SupplyYard uses a versioned real existing city-building mesh instead of a t
 PASS TrainingGround uses a versioned real existing city-building mesh instead of a tiny stand-in prop
 Jam setup: 10 idle crew parked within 3 m of the HQ plot; builder 25.7 m away
 PASS The full selected squad (11) accepts the free visible headquarters construction
-Full squad build: selected=11 assigned=11 workersOnSite=3 orderCall=44ms workStartedAfter=2.3s editorFps before=19 after=17 worstFrameAfter=110ms
-PASS Pressing BUILD with the full squad does not hitch the game (44 ms for 11 orders)
-PASS Frame rate after BUILD stays near the scene's own baseline (17 vs 19 fps in the editor)
+Full squad build: selected=11 assigned=11 workersOnSite=3 orderCall=40ms workStartedAfter=2.3s editorFps before=54 after=42 worstFrameAfter=61ms
+PASS Pressing BUILD with the full squad does not hitch the game (40 ms for 11 orders)
+PASS Frame rate after BUILD stays near the scene's own baseline (42 vs 54 fps in the editor)
 PASS Full squad starts building (workers on site 3/11) even with idle crew crowding the plot (22.3 m from site, state MovingToPoint, status 'BUILDING FIRM HEADQUARTERS L1 · 17%')
 PASS Actual construction has a visible model and scaffold on its plot
 PASS Actual on-site work grows the real model before its completion
 PASS Construction uses one bounded reusable working-dust emitter
-DETAIL HQ construction ended: status=FIRM HEADQUARTERS LEVEL 1 COMPLETE. Saved permanent development.; active=False; site=-1; work=12.13; yardLevel=0; yardTarget=0; requested=False; cash=5000; supplies=0; builder=(110.17, 0.07, 88.54); builderState=MovingToPoint; orderRevision=1; distanceToYard=11.77; hasPath=True,pending=False,status=PathComplete,remaining=7.94,destination=(106.00, 0.01, 95.00),speed=4.12,velocity=(-1.37, 0.05, 3.64),corners=4,delta=0.078,scale=1.0
+DETAIL HQ construction ended: status=FIRM HEADQUARTERS LEVEL 1 COMPLETE. Saved permanent development.; active=False; site=-1; work=12.03; yardLevel=0; yardTarget=0; requested=False; cash=5000; supplies=0; builder=(110.32, 0.06, 88.27); builderState=MovingToPoint; orderRevision=1; distanceToYard=11.79; hasPath=True,pending=False,status=PathComplete,remaining=8.25,destination=(106.00, 0.01, 95.00),speed=4.13,velocity=(-1.53, 0.06, 3.55),corners=4,delta=0.024,scale=1.0
 PASS Completion changes the real saved headquarters level without changing its free first-level price
 PASS Crew accepts visible SUPPLY YARD construction
-DETAIL SUPPLY YARD construction ended: status=SUPPLY YARD LEVEL 1 COMPLETE. Saved permanent development.; active=False; site=-1; work=18.04; yardLevel=1; yardTarget=1; requested=False; cash=4700; supplies=0; builder=(120.00, 0.01, 94.98); builderState=Idle; orderRevision=2; distanceToYard=0.02; hasPath=False,pending=False,status=PathComplete,remaining=0.00,destination=(120.00, 0.01, 94.98),speed=1.90,velocity=(0.00, 0.00, 0.00),corners=1,delta=0.090,scale=1.0
+DETAIL SUPPLY YARD construction ended: status=SUPPLY YARD LEVEL 1 COMPLETE. Saved permanent development.; active=False; site=-1; work=18.01; yardLevel=1; yardTarget=1; requested=False; cash=4700; supplies=0; builder=(119.99, 0.01, 94.87); builderState=Idle; orderRevision=2; distanceToYard=0.13; hasPath=False,pending=False,status=PathComplete,remaining=0.00,destination=(119.99, 0.01, 94.87),speed=1.90,velocity=(0.00, 0.00, 0.00),corners=1,delta=0.114,scale=1.0
 PASS Crew accepts visible TRAINING GROUND construction
-DETAIL TRAINING GROUND construction ended: status=TRAINING GROUND LEVEL 1 COMPLETE. Saved permanent development.; active=False; site=-1; work=20.24; yardLevel=1; yardTarget=1; requested=False; cash=4250; supplies=0; builder=(134.00, 0.01, 94.99); builderState=Idle; orderRevision=3; distanceToYard=14.00; hasPath=False,pending=False,status=PathComplete,remaining=0.00,destination=(134.00, 0.01, 94.99),speed=4.13,velocity=(0.00, 0.00, 0.00),corners=1,delta=0.405,scale=1.0
+DETAIL TRAINING GROUND construction ended: status=TRAINING GROUND LEVEL 1 COMPLETE. Saved permanent development.; active=False; site=-1; work=20.05; yardLevel=1; yardTarget=1; requested=False; cash=4250; supplies=0; builder=(134.00, 0.01, 94.87); builderState=Idle; orderRevision=3; distanceToYard=14.00; hasPath=False,pending=False,status=PathComplete,remaining=0.00,destination=(134.00, 0.01, 94.87),speed=4.13,velocity=(0.00, 0.00, 0.00),corners=1,delta=0.058,scale=1.0
 PASS Three earned facilities visibly expand the authoritative green Home area
 DETAIL FIRM HEADQUARTERS mesh bounds: Center: (106.00, 3.18, 102.50), Extents: (5.50, 3.07, 5.39); site=(106.00, 0.01, 95.00)
 PASS FIRM HEADQUARTERS has a substantial above-ground 3D footprint with its real mesh floor aligned to the site
@@ -32,8 +32,8 @@ PASS TRAINING GROUND has visible supported materials and adds no walking/road co
 PASS TRAINING GROUND is enclosed by the same Home footprint used by map and world UI
 PASS Home completion does not hide or alter any sampled road, railway or parking renderer
 PASS The built production facility accepts its existing second-level upgrade
-DETAIL Upgrade assigned: status=SUPPLY YARD LEVEL 2: crew travelling. Payment on completion. A new order cancels.; active=True; site=1; work=0.00; yardLevel=1; yardTarget=2; requested=True; cash=4250; supplies=10; builder=(134.00, 0.01, 94.99); builderState=MovingToPoint; orderRevision=4; distanceToYard=14.00; hasPath=True,pending=False,status=PathComplete,remaining=Infinity,destination=(120.00, 0.01, 95.00),speed=4.13,velocity=(0.00, 0.00, 0.00),corners=5,delta=0.079,scale=1.0
-DETAIL Supply level two ended: status=SUPPLY YARD LEVEL 2 COMPLETE. Saved permanent development.; active=False; site=-1; work=40.09; yardLevel=2; yardTarget=2; requested=False; cash=3650; supplies=10; builder=(120.00, 0.01, 95.00); builderState=Idle; orderRevision=4; distanceToYard=0.00; hasPath=False,pending=False,status=PathComplete,remaining=0.00,destination=(120.00, 0.01, 95.00),speed=1.90,velocity=(0.00, 0.00, 0.00),corners=1,delta=0.120,scale=1.0
+DETAIL Upgrade assigned: status=SUPPLY YARD LEVEL 2: crew travelling. Payment on completion. A new order cancels.; active=True; site=1; work=0.00; yardLevel=1; yardTarget=2; requested=True; cash=4250; supplies=10; builder=(134.00, 0.01, 94.87); builderState=MovingToPoint; orderRevision=4; distanceToYard=14.00; hasPath=True,pending=False,status=PathComplete,remaining=Infinity,destination=(120.00, 0.01, 95.00),speed=4.13,velocity=(0.00, 0.00, 0.00),corners=5,delta=0.019,scale=1.0
+DETAIL Supply level two ended: status=SUPPLY YARD LEVEL 2 COMPLETE. Saved permanent development.; active=False; site=-1; work=40.02; yardLevel=2; yardTarget=2; requested=False; cash=3650; supplies=10; builder=(120.02, 0.02, 94.90); builderState=Idle; orderRevision=4; distanceToYard=0.11; hasPath=False,pending=False,status=PathComplete,remaining=0.00,destination=(120.02, 0.02, 94.90),speed=1.90,velocity=(0.00, 0.00, 0.00),corners=1,delta=0.134,scale=1.0
 DETAIL upgrade geometry: before=Center: (120.00, 3.63, 102.50), Extents: (5.00, 3.52, 4.73); after=Center: (121.83, 3.63, 102.65), Extents: (6.82, 3.52, 4.88); districtBefore=Center: (120.00, 0.09, 90.95), Extents: (25.17, 0.50, 21.11); districtAfter=Center: (120.00, 0.09, 90.95), Extents: (26.06, 0.50, 22.00)
 PASS An earned production upgrade adds a visible annex and expands the green district footprint
 PASS Finished work removes its scaffold and construction preview, keeping the completed building
@@ -42,4 +42,4 @@ PASS Actual native reload reconstructs each earned facility level and its corres
 PASS Reload derives the same earned Home footprint from saved development rather than resetting the green area
 RESULT 30 passed, 0 failed
 Native disposable Home visual fixture: durable crew at production base speed 2.5, normal-time travel, up to 3x stationary construction work, periodic arrivals deferred in fixture data. Actual meshes, renderer bounds, costs, save/reload and captures; not device touch/performance or natural campaign balance.
-UTC 2026-12-05T19:42:34.3202649Z
+UTC 2026-12-06T07:32:59.9311860Z

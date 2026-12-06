@@ -1,0 +1,12 @@
+PERF PROBE police quality=Mobile
+PASS Shared police car model (Resources/Vehicles/PoliceCar) loads
+PASS Patrol cars on the road (2)
+  PolicePatrolCar_0: moved=7.1m facingDot=1.00 body=5.0x3.4x8.3 roofY=3.44 sirenHeight=3.59
+  PolicePatrolCar_1: moved=7.1m facingDot=1.00 body=5.0x3.4x8.3 roofY=3.44 sirenHeight=3.59
+PASS Moving patrol cars face their travel direction (2/2)
+PASS Siren height sits just above the roof for every patrol car
+POLICE VEHICLE MESHES: car_024, Wheel_001_L, Wheel_001_R
+PASS No legacy VW police van mesh anywhere in the scene (legacy meshes=20, in scene=0)
+SCREENSHOT Artifacts/Recovery/police-car-patrol.png
+NOTE Editor play mode at the Mobile quality level, 2400x1080 Game view. Relative costs only; not an Android device measurement.
+UTC 2026-12-06T07:30:41.0710564Z

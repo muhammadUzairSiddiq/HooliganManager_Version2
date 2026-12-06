@@ -24,9 +24,14 @@ public static class SaveDataInLocal
         }
 #endif
         var previous = PlayerPrefs.GetString(SaveKey, "");
-        if (Decode(previous) != null) PlayerPrefs.SetString(BackupKey, previous);
+        // Periodic saves (every 8-15 s in several systems) often carry no change: skip the identical
+        // rewrite, and skip re-parsing the whole previous save when it is the one this session wrote.
+        if (previous == json) { lastWrittenJson = json; return; }
+        if (previous == lastWrittenJson || Decode(previous) != null) PlayerPrefs.SetString(BackupKey, previous);
         PlayerPrefs.SetString(SaveKey, json); PlayerPrefs.Save();
+        lastWrittenJson = json;
     }
+    static string lastWrittenJson;
     public static PlayerData DataLoad()
     {
 #if UNITY_EDITOR

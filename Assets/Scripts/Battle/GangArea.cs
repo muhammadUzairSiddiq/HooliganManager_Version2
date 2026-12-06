@@ -9,6 +9,8 @@ using UnityEngine;
 /// </summary>
 public class GangArea : MonoBehaviour
 {
+    void OnEnable(){SceneRegistry<GangArea>.Add(this);}
+    void OnDisable(){SceneRegistry<GangArea>.Remove(this);}
     private string _gangName;
     private float _radius;
     private float _detectRadius;

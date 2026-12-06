@@ -1438,11 +1438,12 @@ public class LiveMiniMap : MonoBehaviour
     {
         if (Time.unscaledTime < _nextSceneScan) return;
         _nextSceneScan = Time.unscaledTime + 0.75f;
-        _gangAreas = FindObjectsByType<GangArea>(FindObjectsSortMode.None);
-        _recruitAreas = FindObjectsByType<RecruitArea>(FindObjectsSortMode.None);
-        _territoryPoints = FindObjectsByType<TerritoryControlPoint>(FindObjectsSortMode.None);
-        _matchdayGroups = FindObjectsByType<MatchdayGroupMarker>(FindObjectsSortMode.None);
-        civilians=Layer("CIVILIANS")?FindObjectsByType<PedestrianController>(FindObjectsSortMode.None):new PedestrianController[0];
+        // Registries, not scene-wide searches: five FindObjectsByType calls here spiked a frame every 0.75 s.
+        _gangAreas = SceneRegistry<GangArea>.Snapshot();
+        _recruitAreas = SceneRegistry<RecruitArea>.Snapshot();
+        _territoryPoints = SceneRegistry<TerritoryControlPoint>.Snapshot();
+        _matchdayGroups = SceneRegistry<MatchdayGroupMarker>.Snapshot();
+        civilians=Layer("CIVILIANS")?SceneRegistry<PedestrianController>.Snapshot():System.Array.Empty<PedestrianController>();
     }
 
     private void PlaceMark(Mark m)
@@ -1452,37 +1453,36 @@ public class LiveMiniMap : MonoBehaviour
         Vector2 mapped=WorldToMap(m.world);float nx=mapped.x,ny=mapped.y;
         if (nx < -0.05f || nx > 1.05f || ny < -0.05f || ny > 1.05f) return;
 
+        // Runs for every marker every frame: component lookups are cached and values are written only
+        // when they change, so an unchanged marker no longer dirties the map canvas.
         var img = GetIcon();
-        img.sprite = m.sprite;
+        if (img.sprite != m.sprite) img.sprite = m.sprite;
         img.color = m.color;
-        img.enabled = true;
-        img.raycastTarget=m.member;
-        var target=img.GetComponent<TacticalMapMemberTarget>();
-        if(m.member&&!target)target=img.gameObject.AddComponent<TacticalMapMemberTarget>();
+        if (!img.enabled) img.enabled = true;
+        bool hit = m.member;
+        if (img.raycastTarget != hit) img.raycastTarget = hit;
+        if (!iconTargets.TryGetValue(img, out var target)) { target = img.GetComponent<TacticalMapMemberTarget>(); iconTargets[img] = target; }
+        if(m.member&&!target){target=img.gameObject.AddComponent<TacticalMapMemberTarget>();iconTargets[img]=target;}
         if(target)target.Bind(this,m.member);
         var rt = img.rectTransform;
-        rt.sizeDelta = new Vector2(m.size, m.size);
-        rt.anchorMin = rt.anchorMax = new Vector2(nx, ny);
-        rt.anchoredPosition = Vector2.zero;
+        SetRect(rt, new Vector2(nx, ny), Vector2.zero, new Vector2(m.size, m.size));
         if(m.count>0)
         {
             var count=GetLabel();
-            count.SetText("{0}",m.count);
+            if (!labelCounts.TryGetValue(count, out int shown) || shown != m.count) { count.SetText("{0}",m.count); labelCounts[count] = m.count; }
             count.fontSize=22;
             count.fontSizeMin=18;
             count.color=Color.white;
             // No TMP outline: pooled labels can be laid out before TMP initialises its material (threw every frame). The dark plate gives contrast.
             var host=(RectTransform)count.transform.parent;
-            host.sizeDelta=new Vector2(m.count >= 100 ? 46 : 33,25);
-            host.anchorMin=host.anchorMax=new Vector2(nx,ny);
-            host.anchoredPosition=new Vector2(m.size*.31f,-m.size*.32f);
-            var plate=host.GetComponentInChildren<Image>();
+            SetRect(host, new Vector2(nx,ny), new Vector2(m.size*.31f,-m.size*.32f), new Vector2(m.count >= 100 ? 46 : 33,25));
+            if (!labelPlates.TryGetValue(host, out var plate)) { plate = host.GetComponentInChildren<Image>(); labelPlates[host] = plate; }
             if(plate)
             {
                 plate.color=m.member ? new Color(.034f,.15f,.076f,.97f) : new Color(.05f,.049f,.062f,.96f);
-                plate.raycastTarget=false;
+                if (plate.raycastTarget) plate.raycastTarget=false;
             }
-            host.gameObject.SetActive(true);
+            if (!host.gameObject.activeSelf) host.gameObject.SetActive(true);
         }
 
         if (!string.IsNullOrEmpty(m.label) && _expanded&&(m.member||Layer("LABELS"))&&_labelUsed<32)
@@ -1491,7 +1491,7 @@ public class LiveMiniMap : MonoBehaviour
             if(labelRects.Exists(r=>r.Overlaps(candidate)))return;
             labelRects.Add(candidate);
             var lab = GetLabel();
-            lab.text = m.label;
+            lab.text = m.label;labelCounts.Remove(lab);
             var plate=lab.transform.parent.GetComponentInChildren<Image>();
             if(plate)
             {
@@ -1513,6 +1513,16 @@ public class LiveMiniMap : MonoBehaviour
         }
     }
     readonly List<Rect> labelRects=new List<Rect>();
+    readonly Dictionary<Image,TacticalMapMemberTarget> iconTargets=new Dictionary<Image,TacticalMapMemberTarget>();
+    readonly Dictionary<TextMeshProUGUI,int> labelCounts=new Dictionary<TextMeshProUGUI,int>();
+    readonly Dictionary<RectTransform,Image> labelPlates=new Dictionary<RectTransform,Image>();
+    static void SetRect(RectTransform rt,Vector2 anchor,Vector2 position,Vector2 size)
+    {
+        if (rt.anchorMin != anchor) rt.anchorMin = anchor;
+        if (rt.anchorMax != anchor) rt.anchorMax = anchor;
+        if (rt.anchoredPosition != position) rt.anchoredPosition = position;
+        if (rt.sizeDelta != size) rt.sizeDelta = size;
+    }
 
     private Image GetIcon()
     {

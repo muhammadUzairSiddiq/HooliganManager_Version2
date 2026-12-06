@@ -24,25 +24,44 @@ public sealed class GameFeedback : MonoBehaviour
     readonly AudioSource[] music = new AudioSource[2];
     readonly AudioSource[] voices = new AudioSource[8];
     readonly float[] voiceGains = new float[8];
+    (float, float, float, int, bool, bool, float) appliedMix = (-1, -1, -1, -1, false, false, -1);
     int nextUi, nextWorld, nextNotice, activeMusic;
     float transition = 1, duckUntil, nextStateCheck;
     GameFeedbackBurst bursts;
     AudioSettingsSheet settings;
     static int settingsDismissedFrame = -10;
 
-    public static bool ReducedMotion { get => PlayerPrefs.GetInt(MotionKey, 0) != 0; set => PlayerPrefs.SetInt(MotionKey, value ? 1 : 0); }
-    public static bool MusicMuted { get => PlayerPrefs.GetInt(MusicMuteKey, 0) != 0; set => PlayerPrefs.SetInt(MusicMuteKey, value ? 1 : 0); }
-    public static bool SfxMuted { get => PlayerPrefs.GetInt(SfxMuteKey, 0) != 0; set => PlayerPrefs.SetInt(SfxMuteKey, value ? 1 : 0); }
-    public static float MasterVolume { get => Mathf.Clamp01(PlayerPrefs.GetFloat("HM.MasterVolume", 1)); set { PlayerPrefs.SetFloat("HM.MasterVolume", Mathf.Clamp01(value)); AudioListener.volume = Mathf.Clamp01(value); } }
+    // Settings are read every frame by audio and by every button; each PlayerPrefs read is a JNI call on
+    // Android. Values are cached, updated at once by the setters, and re-read at most every 0.25 s.
+    static float settingsReadAt = -1;
+    static bool cachedMotion, cachedMusicMute, cachedSfxMute;
+    static float cachedMaster = 1;
+    static void ReadSettings()
+    {
+        float now = Time.unscaledTime;
+        if (Application.isPlaying && settingsReadAt >= 0 && now - settingsReadAt < .25f && now >= settingsReadAt) return;
+        settingsReadAt = now;
+        cachedMotion = PlayerPrefs.GetInt(MotionKey, 0) != 0;
+        cachedMusicMute = PlayerPrefs.GetInt(MusicMuteKey, 0) != 0;
+        cachedSfxMute = PlayerPrefs.GetInt(SfxMuteKey, 0) != 0;
+        cachedMaster = Mathf.Clamp01(PlayerPrefs.GetFloat("HM.MasterVolume", 1));
+    }
+    public static bool ReducedMotion { get { ReadSettings(); return cachedMotion; } set { PlayerPrefs.SetInt(MotionKey, value ? 1 : 0); cachedMotion = value; } }
+    public static bool MusicMuted { get { ReadSettings(); return cachedMusicMute; } set { PlayerPrefs.SetInt(MusicMuteKey, value ? 1 : 0); cachedMusicMute = value; } }
+    public static bool SfxMuted { get { ReadSettings(); return cachedSfxMute; } set { PlayerPrefs.SetInt(SfxMuteKey, value ? 1 : 0); cachedSfxMute = value; } }
+    public static float MasterVolume { get { ReadSettings(); return cachedMaster; } set { cachedMaster = Mathf.Clamp01(value); PlayerPrefs.SetFloat("HM.MasterVolume", cachedMaster); AudioListener.volume = cachedMaster; } }
+    // Volumes fall back to the save's value while no preference is stored, so they are cached per frame only.
+    static int musicReadFrame = -1, sfxReadFrame = -1;
+    static float cachedMusic = 1, cachedSfx = 1;
     public static float MusicVolume
     {
-        get => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, GameManager.Data?.MusicVolume ?? 1));
-        set { float v = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MusicKey, v); if (GameManager.Data != null) GameManager.Data.MusicVolume = v; }
+        get { if (musicReadFrame != Time.frameCount || !Application.isPlaying) { musicReadFrame = Time.frameCount; cachedMusic = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, GameManager.Data?.MusicVolume ?? 1)); } return cachedMusic; }
+        set { float v = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MusicKey, v); cachedMusic = v; musicReadFrame = Time.frameCount; if (GameManager.Data != null) GameManager.Data.MusicVolume = v; }
     }
     public static float SfxVolume
     {
-        get => Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, GameManager.Data?.SFXVolume ?? 1));
-        set { float v = Mathf.Clamp01(value); PlayerPrefs.SetFloat(SfxKey, v); if (GameManager.Data != null) GameManager.Data.SFXVolume = v; }
+        get { if (sfxReadFrame != Time.frameCount || !Application.isPlaying) { sfxReadFrame = Time.frameCount; cachedSfx = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, GameManager.Data?.SFXVolume ?? 1)); } return cachedSfx; }
+        set { float v = Mathf.Clamp01(value); PlayerPrefs.SetFloat(SfxKey, v); cachedSfx = v; sfxReadFrame = Time.frameCount; if (GameManager.Data != null) GameManager.Data.SFXVolume = v; }
     }
     public static float SfxGain => SfxMuted ? 0 : SfxVolume;
     public static bool SettingsOpen => instance && instance.settings && instance.settings.IsOpen;
@@ -110,10 +129,15 @@ public sealed class GameFeedback : MonoBehaviour
     }
     void Update()
     {
-        AudioListener.volume = MasterVolume;
         if (Time.unscaledTime >= nextStateCheck) { nextStateCheck = Time.unscaledTime + .5f; SelectMusic(); }
         transition = Mathf.Clamp01(transition + Time.unscaledDeltaTime / (profile ? Mathf.Max(.1f, profile.crossfadeSeconds) : 1.5f));
         float gain = (MusicMuted ? 0 : MusicVolume) * (profile ? profile.musicGain : .2f) * (Time.unscaledTime < duckUntil ? .35f : 1);
+        // Audio settings are pushed only when something that drives them changed (they were set every frame).
+        var mix = (MasterVolume, gain, transition, activeMusic, MusicMuted, SfxMuted, SfxGain);
+        bool playing = true; for (int i = 0; i < music.Length; i++) if (i == activeMusic && music[i].clip && !music[i].isPlaying) playing = false;
+        if (mix.Equals(appliedMix) && playing && transition >= 1) return;
+        appliedMix = mix;
+        AudioListener.volume = MasterVolume;
         for (int i = 0; i < music.Length; i++)
         {
             var source = music[i];

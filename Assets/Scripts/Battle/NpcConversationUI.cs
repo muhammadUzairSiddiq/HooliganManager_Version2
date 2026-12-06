@@ -25,7 +25,7 @@ public sealed class NpcConversationUI : MonoBehaviour
     GridLayoutGroup topics;
     SocialNpc nearby, current;
     AgentController speaker;
-    float nextScan;
+    float nextScan,laidOutWidth=-1;
 
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
     DictationRecognizer dictation;
@@ -128,7 +128,7 @@ public sealed class NpcConversationUI : MonoBehaviour
         var area=LandscapeUI.Rect("TopicChoices",panel,24,210,1512,76);
         area.anchorMin=new Vector2(0,1);area.anchorMax=new Vector2(1,1);
         area.sizeDelta=new Vector2(-48,76);
-        topics=area.gameObject.AddComponent<GridLayoutGroup>();
+        topics=area.gameObject.AddComponent<GridLayoutGroup>();laidOutWidth=-1;
         topics.constraint=GridLayoutGroup.Constraint.FixedRowCount;topics.constraintCount=1;
         topics.spacing=new Vector2(10,0);topics.childAlignment=TextAnchor.MiddleCenter;
         AddTopic(area,"WEATHER","How is the weather today?");
@@ -148,9 +148,12 @@ public sealed class NpcConversationUI : MonoBehaviour
     void Update()
     {
         if(!frame)return;
-        if(topics)
+        float frameWidth=frame.rect.width;
+        // Layout depends only on the frame width: re-applying it every frame dirtied the canvas.
+        if(topics&&!Mathf.Approximately(frameWidth,laidOutWidth))
         {
-            float width=Mathf.Max(1600,frame.rect.width);
+            laidOutWidth=frameWidth;
+            float width=Mathf.Max(1600,frameWidth);
             float usable=width-64;
             topics.cellSize=new Vector2((usable-topics.spacing.x*5)/6f,68);
             if(questionBox)questionBox.sizeDelta=new Vector2(width-664,52);
@@ -177,7 +180,7 @@ public sealed class NpcConversationUI : MonoBehaviour
         {if(nearbyRoot)nearbyRoot.SetActive(false);return;}
         float best=InteractionRange*InteractionRange;
         var agents=BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive).ToArray();
-        foreach(var npc in FindObjectsByType<SocialNpc>(FindObjectsSortMode.None))
+        foreach(var npc in SceneRegistry<SocialNpc>.Snapshot())
         {
             if(!npc || npc.JoinedCrew)continue;
             foreach(var agent in agents)

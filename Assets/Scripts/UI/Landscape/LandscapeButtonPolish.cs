@@ -49,11 +49,17 @@ public sealed class LandscapeButtonPolish : MonoBehaviour, IPointerEnterHandler,
     }
     void OnEnable() { held = hovered = false; response = 0; releaseAge = sheenAge = 1; }
     void OnDisable() { if (label) label.transform.localScale = labelScale; }
+    // Settled state last applied. A button at rest re-applied the same scale/colours every frame,
+    // and the transform writes made its canvas re-batch every frame.
+    bool restApplied, restActive, restSelected;
     void Update()
     {
         float dt = Time.unscaledDeltaTime;
         bool active = !selectable || selectable.IsInteractable();
         if (!active) { held = hovered = false; }
+        bool atRest = !held && !hovered && !(active && selected) && response <= 0 && releaseAge >= .2f && sheenAge >= .28f;
+        if (atRest && restApplied && restActive == active && restSelected == selected) { releaseAge += dt; sheenAge += dt; return; }
+        restApplied = atRest; restActive = active; restSelected = selected;
         response = Mathf.MoveTowards(response, active && (held || hovered || selected) ? 1 : 0, dt * 9);
         releaseAge += dt; sheenAge += dt;
         float scale = 1;

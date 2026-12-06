@@ -9,6 +9,7 @@ using System.Linq;
 /// </summary>
 public class TerritoryControlPoint : MonoBehaviour
 {
+    void OnEnable(){SceneRegistry<TerritoryControlPoint>.Add(this);}
     public string zoneName = "Local Pub";
     public float captureDuration = 12f;
     public int moneyReward = 450;
@@ -121,6 +122,7 @@ public class TerritoryControlPoint : MonoBehaviour
 
     void OnDisable()
     {
+        SceneRegistry<TerritoryControlPoint>.Remove(this);
         if (Arikan.MiniMapView.Instance != null)
             Arikan.MiniMapView.Instance.UnfollowTarget(transform);
     }

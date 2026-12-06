@@ -946,14 +946,16 @@ public class BattleManager : MonoBehaviour
                 {
                     Transform pt = enemySpawnRoot.GetChild(p);
                     Vector3 carPos = pt.TransformPoint(PoliceManager.instance.policeCarOffset);
-                    var car = Instantiate(PoliceManager.instance.policeCarPrefab, carPos, pt.rotation);
-                    if (car) car.transform.localScale *= 2f;
+                    // One shared police car model everywhere (owner request); the legacy prefab is only a fallback.
+                    var car = PolicePatrolVehicle.HasPoliceCarModel ? PolicePatrolVehicle.CreatePoliceCar(PoliceManager.instance.policeCarPrefab, carPos, pt.rotation, "Police car", out _) : Instantiate(PoliceManager.instance.policeCarPrefab, carPos, pt.rotation);
+                    if (car && !PolicePatrolVehicle.HasPoliceCarModel) car.transform.localScale *= 2f;
                 }
             }
             else if (enemySpawnRoot != null)
             {
                 Vector3 carPos = enemySpawnRoot.TransformPoint(PoliceManager.instance.policeCarOffset);
-                Instantiate(PoliceManager.instance.policeCarPrefab, carPos, enemySpawnRoot.rotation);
+                if (PolicePatrolVehicle.HasPoliceCarModel) PolicePatrolVehicle.CreatePoliceCar(PoliceManager.instance.policeCarPrefab, carPos, enemySpawnRoot.rotation, "Police car", out _);
+                else Instantiate(PoliceManager.instance.policeCarPrefab, carPos, enemySpawnRoot.rotation);
             }
         }
 

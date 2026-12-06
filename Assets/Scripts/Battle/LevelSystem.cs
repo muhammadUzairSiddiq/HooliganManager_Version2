@@ -420,7 +420,7 @@ public class LevelSystem : MonoBehaviour
 
         // Level / objective strip — docked top-right, clear of minimap.
         var panel = new GameObject("LevelPanel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
-        panel.transform.SetParent(canvasGo.transform, false);
+        panel.transform.SetParent(canvasGo.transform, false);LandscapeBattleHUD.AdoptLegacy(panel);
         var pr = panel.GetComponent<RectTransform>();
         pr.anchorMin = new Vector2(1f, 1f);
         pr.anchorMax = new Vector2(1f, 1f);

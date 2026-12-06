@@ -117,6 +117,7 @@ public sealed class MatchdayCheckpointNetwork : MonoBehaviour
         {
             // Matchday starting or ending changes who is on the street; live scenes restart with the right people.
             lastFlavour = flavour;
+            liveQueue.Clear();
             foreach (var c in checkpoints) if (c.Live) GoDormant(c);
         }
 
@@ -126,6 +127,12 @@ public sealed class MatchdayCheckpointNetwork : MonoBehaviour
         {
             nextInterestCheck = Time.unscaledTime + .25f;
             SelectLive();
+        }
+        if (liveQueue.Count > 0)
+        {
+            var next = liveQueue[0];
+            liveQueue.RemoveAt(0);
+            if (!next.Live) GoLive(next);
         }
         int live = 0;
         foreach (var c in checkpoints)
@@ -151,14 +158,19 @@ public sealed class MatchdayCheckpointNetwork : MonoBehaviour
         ranked.Sort((x, y) => Mathf.Min(Flat(x.Point - focus), Flat(x.Point - now)).CompareTo(Mathf.Min(Flat(y.Point - focus), Flat(y.Point - now))));
         int keep = Mathf.Min(MaximumLive, ranked.Count);
         for (int i = 0; i < ranked.Count; i++) ranked[i].Wanted = i < keep;
+        // Scenes that leave go dormant at once; scenes that arrive are queued nearest-first and built one per
+        // frame (Update), so a fast pan that brings several into range does not build them all in one frame.
+        // The interest range reaches past the camera footprint, so a queued scene is still built before it is seen.
+        liveQueue.Clear();
+        for (int i = 0; i < keep; i++) if (!ranked[i].Live) liveQueue.Add(ranked[i]);
         foreach (var c in checkpoints)
         {
-            bool wanted = c.Wanted;
+            if (!c.Wanted && c.Live) GoDormant(c);
             c.Wanted = false;
-            if (wanted && !c.Live) GoLive(c);
-            else if (!wanted && c.Live) GoDormant(c);
         }
     }
+
+    readonly List<Checkpoint> liveQueue = new List<Checkpoint>();
 
     // ── Planning ─────────────────────────────────────────────────────────
 
@@ -271,6 +283,7 @@ public sealed class MatchdayCheckpointNetwork : MonoBehaviour
     void TearDown()
     {
         StopAllCoroutines();
+        liveQueue.Clear();
         foreach (var c in checkpoints) if (c.Live) GoDormant(c);
         checkpoints.Clear();
         planned = planning = false;

@@ -11,7 +11,20 @@ public sealed class LandscapeBattleHUD : MonoBehaviour
     public TextMeshProUGUI cash, reputation;
     public GameObject result, pause;
     bool objectivePlaced, heatPlaced;
-    float nextScan;
+    float nextScan, nextLegacySearch;
+    public static LandscapeBattleHUD Instance { get; private set; }
+    void Awake() { Instance = this; }
+    void OnDestroy() { if (Instance == this) Instance = null; }
+    // Last values shown: the strings are rebuilt only when these change (they allocated every frame).
+    long shownCash = long.MinValue; int shownReputation = int.MinValue, shownLevel = int.MinValue;
+    GameObject legacyLevel, legacyHeat;
+    static GameObject adoptedLevel, adoptedHeat;
+    /// <summary>Creators of the legacy LevelPanel/HeatBar hand them over, so no name search is needed.</summary>
+    public static void AdoptLegacy(GameObject widget)
+    {
+        if (!widget) return;
+        if (widget.name == "LevelPanel") adoptedLevel = widget; else if (widget.name == "HeatBar") adoptedHeat = widget;
+    }
     RectTransform battleRoot;
     readonly Dictionary<RectTransform, RectState> authored = new Dictionary<RectTransform, RectState>();
 
@@ -25,15 +38,18 @@ public sealed class LandscapeBattleHUD : MonoBehaviour
     {
         FitResponsiveEdges();
         var d=GameData.instance?.PlayerData;
-        if(cash) cash.text="£"+((d?.Money??0)+(BattleManager.instance?.sessionMoneyEarned??0)).ToString("N0");
+        long money=(long)(d?.Money??0)+(long)(BattleManager.instance?.sessionMoneyEarned??0);
+        if(cash&&money!=shownCash){shownCash=money;cash.text="£"+money.ToString("N0");}
         if(reputation)
         {
-            reputation.richText=true;
-            reputation.text="<color=#9BADB5>Reputation</color>  <color=#E8BA5A>"+(d?.Reputation??0)+"</color>"
-                +"     <color=#9BADB5>Level</color>  <color=#E8F0F4>"+(d?.CurrentLevel??1)+"</color>";
-        }
-        if(Time.unscaledTime>nextScan)
-        {
+            int rep=d?.Reputation??0,level=d?.CurrentLevel??1;
+            if(rep!=shownReputation||level!=shownLevel||!reputation.richText)
+            {
+                shownReputation=rep;shownLevel=level;
+                reputation.richText=true;
+                reputation.text="<color=#9BADB5>Reputation</color>  <color=#E8BA5A>"+rep+"</color>"
+                    +"     <color=#9BADB5>Level</color>  <color=#E8F0F4>"+level+"</color>";
+            }
         }
         if(Time.unscaledTime>=nextScan)
         {
@@ -41,9 +57,19 @@ public sealed class LandscapeBattleHUD : MonoBehaviour
             if(CityGameplay.Instance)
             {
                 // The city uses the command desk and top heat indicator. Keep legacy
-                // gameplay widgets out of the hierarchy's visible layout.
-                var level=GameObject.Find("LevelPanel");if(level)level.SetActive(false);
-                var heat=GameObject.Find("HeatBar");if(heat)heat.SetActive(false);
+                // gameplay widgets out of the hierarchy's visible layout. Known widgets are
+                // re-checked directly; the scene-wide name search runs only every 3 s while
+                // one is still unknown (it cost a frame spike every 0.35 s).
+                if(!legacyLevel&&adoptedLevel)legacyLevel=adoptedLevel;
+                if(!legacyHeat&&adoptedHeat)legacyHeat=adoptedHeat;
+                if(legacyLevel&&legacyLevel.activeSelf)legacyLevel.SetActive(false);
+                if(legacyHeat&&legacyHeat.activeSelf)legacyHeat.SetActive(false);
+                if((!legacyLevel||!legacyHeat)&&Time.unscaledTime>=nextLegacySearch)
+                {
+                    nextLegacySearch=Time.unscaledTime+3f;
+                    if(!legacyLevel){legacyLevel=GameObject.Find("LevelPanel");if(legacyLevel)legacyLevel.SetActive(false);}
+                    if(!legacyHeat){legacyHeat=GameObject.Find("HeatBar");if(legacyHeat)legacyHeat.SetActive(false);}
+                }
             }
             else
             {

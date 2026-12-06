@@ -4,6 +4,8 @@ using UnityEngine;
 /// <summary>Tap/click conversation for every civilian pedestrian.</summary>
 public sealed class SocialNpc : MonoBehaviour
 {
+    void OnEnable(){SceneRegistry<SocialNpc>.Add(this);}
+    void OnDisable(){SceneRegistry<SocialNpc>.Remove(this);}
     static readonly string[] StreetNames = { "LOCAL RESIDENT", "COMMUTER", "SHOP WORKER", "PASSER-BY" };
     static readonly string[] StreetLines =
     {

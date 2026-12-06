@@ -130,6 +130,23 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
     static GameObject policeCar;
     static bool policeCarLoaded;
 
+    /// <summary>
+    /// The one police car used everywhere (owner request): a root facing its travel direction with the
+    /// Resources/Vehicles/PoliceCar model under it, sized by <see cref="PoliceCarLength"/> and grounded.
+    /// <paramref name="fallback"/> (the scene's legacy prefab) is used only if that resource is missing.
+    /// </summary>
+    internal static GameObject CreatePoliceCar(GameObject fallback,Vector3 position,Quaternion rotation,string name,out float roofHeight)
+    {
+        var root=new GameObject(name);root.transform.SetPositionAndRotation(position,rotation);
+        if(!policeCarLoaded){policeCarLoaded=true;policeCar=Resources.Load<GameObject>("Vehicles/PoliceCar");}
+        if(!policeCar&&!fallback){roofHeight=1.7f;return root;}
+        var bounds=CreatePatrolModel(fallback,root.transform);
+        roofHeight=bounds.size.y+.08f;
+        return root;
+    }
+    /// <summary>True when the shared police car model is available (vehicles then need no yaw correction).</summary>
+    internal static bool HasPoliceCarModel{get{if(!policeCarLoaded){policeCarLoaded=true;policeCar=Resources.Load<GameObject>("Vehicles/PoliceCar");}return policeCar;}}
+
     internal static Bounds CreatePatrolModel(GameObject prefab,Transform host)
     {
         // Prefer the city-style police car (Resources/Vehicles/PoliceCar, published by PoliceVehicleArt).

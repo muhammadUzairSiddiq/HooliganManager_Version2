@@ -9,6 +9,8 @@ using TMPro;
 /// </summary>
 public class RecruitArea : MonoBehaviour
 {
+    void OnEnable(){SceneRegistry<RecruitArea>.Add(this);}
+    void OnDisable(){SceneRegistry<RecruitArea>.Remove(this);}
     public int recruitCost = 700;
 
     private string _areaName = "RECRUITMENT CENTER";

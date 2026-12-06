@@ -1,3 +1,78 @@
+# Performance pass, single police car, wheel zoom - 06 December 2026
+
+All numbers below are Unity editor Play mode at the **Mobile** quality level (the Android default),
+2400x1080 Game view, isolated save (`Artifacts/Recovery/perf-probe-save.json`). They are relative
+costs only. **No Android device FPS is claimed**; the APK still needs a device run.
+
+**Probe (`PerfProbe`, bridge `perf-probe`, `perf-probe:wheel`, `perf-probe:label:police`).** Profiler
+hierarchy, render counters, frame timing and a scene inventory at gameplay / zoomed-out / close /
+camera-drag views on a Home day and a live Matchday. Report `Artifacts/Recovery/perf-probe.txt`.
+
+| View (Mobile quality, editor) | Before | After |
+|---|---|---|
+| Home day, gameplay view | 18.8 fps, CPU main 46 ms, p95 113 ms, GC 75 KB/frame | 38.5-39.6 fps, CPU main 21 ms, p95 30 ms, GC 36 KB/frame |
+| Matchday, gameplay view | 10.3 fps, p95 470 ms, worst 655 ms | 32.3-33.3 fps, p95 36-37 ms, worst 45 ms |
+| Matchday, zoomed out | - | 28-30 fps |
+| Camera drag across the city (stress sweep) | - | Home 30-33 fps, Matchday 23-25 fps (streaming spawns near the camera) |
+
+Scene inventory (unchanged art, no mesh/LOD/quality reduction): 11.4k mesh renderers (240-1070
+visible), 5.1M triangles total, 45-680k visible triangles.
+
+**What changed (no visual or gameplay change intended):**
+- `SceneRegistry<T>` (new): GangArea, RecruitArea, SocialNpc, MatchdayGroupMarker, TerritoryControlPoint
+  and PedestrianController register on enable; `LiveMiniMap` and `NpcConversationUI` read the registry
+  instead of five scene-wide `FindObjectsByType` calls per refresh.
+- `LiveMiniMap.PlaceMark`: cached icon targets, label text written only when the count changes, rect
+  writes only on change.
+- `CityMissionHUD`: one `CampaignMissions.Steps` call per frame; journal string built only while the
+  panel is open; HUD/matchday lookups use instances instead of `FindFirstObjectByType` (was 5-14 ms/frame).
+- `LandscapeBattleHUD`: cash/reputation strings rebuilt only on change; legacy LevelPanel/HeatBar adopted
+  by reference (`AdoptLegacy`) instead of `GameObject.Find` every frame.
+- `NpcConversationUI`: layout only when the frame width changes.
+- `RtsBuildingVisibility`: selected-unit rays prepared once per frame, no boxed enumerators (~15 KB GC/frame).
+- `LivingRivalDirector`: clash candidates/busy crew built once per scan (was N^2 closure).
+- `LandscapeButtonPolish`: early-out when the resting state is already applied.
+- `GameFeedback`: settings read through a 0.25 s cache (no PlayerPrefs reads per frame on Android);
+  audio mix pushed only when it changes.
+- `SaveDataInLocal`: identical periodic saves skipped; no re-parse of the save this session wrote.
+- `StadiumMatchdayActivity.StreamGroups`: no LINQ sort per tick, bodiless records move at 4 Hz, at most
+  4 bodies spawned per tick.
+- `MatchdayCheckpointNetwork`: checkpoints entering camera range are queued nearest-first and built one
+  per frame (leaving ones go dormant at once), so a fast pan does not build several scenes in one frame.
+- `HomeTerritorySystem`: BUILD dispatches one builder per frame (press 169 ms -> 44 ms).
+
+**Single police car.** Every police vehicle now uses the city `Police Car New` model
+(`Resources/Vehicles/PoliceCar.prefab`): patrol and response cars (`LivePoliceSystem.CreateCar` ->
+`PolicePatrolVehicle.CreatePoliceCar`), legacy `PoliceManager`/`BattleManager` spawns, checkpoint and
+cordon cars. Bridge `retire-legacy-police-van` (`RetireLegacyPoliceVan`) removed the two VW transporter
+instances under `PoliceSetup` in `Gameplay.unity` and repointed `BattleManager.policeCarPrefab` to the
+shared prefab; report `Artifacts/Recovery/retire-legacy-police-van.txt`: PASS no build scene depends on
+the VW prefab. The VW asset files remain in `Assets/Models/police-car-belgian-vw-transporter` (not in the
+build). `GameScene.unity` (not a build scene) still references it.
+Police check (`Artifacts/Recovery/police-car-check.txt`, screenshot `police-car-patrol.png`): 2 patrol
+cars, facing dot 1.00 vs travel over 7 m, body 5.0 x 3.4 x 8.3, sirens 0.15 above the roof.
+
+**Mouse wheel zoom (`CameraPanTouchOnly.IsPointerOverScrollableUI`).** The wheel used to be refused over
+any button/control. It is now refused only when the topmost UI element would itself take the scroll: a
+list whose content overflows, a slider/scrollbar, or a view with its own wheel zoom (expanded map,
+collapsed minimap catcher, tutorial spotlight). Real-mouse run (`perf-probe:wheel`): zoom worked over the
+city, the RECRUITMENT label and the event feed (`uiTakesWheel=False`, camera height 30.3 -> 19.0 -> 30.6
+-> 22.2 -> 30.8). The Rendering Debugger "Display Stats" overlay is a scroll panel and takes the wheel
+while it covers the Game view; it is an editor/development overlay, not game UI.
+
+**Remaining.** Camera-drag streaming still costs 4-5 ms/frame in instantiation (props, labels) while
+panning fast; prop pooling per checkpoint would remove it. Rendering is untouched (SetPass 460-680,
+batches 1.7-4.1k at gameplay/zoomed-out views); static batching/LOD for city props was not attempted
+because it needs a visual review for pop-in. Device FPS/thermal on Android still unmeasured.
+
+**Play-mode verification (06 Dec 2026, editor, isolated saves).**
+- `perf-probe:label:police` 6/6 PASS incl. "No legacy VW police van mesh anywhere in the scene (in scene=0)" (UTC 07:3x).
+- `home-visual-playtest` 30 passed, 0 failed (UTC 07:32:59): full-squad BUILD orderCall 40 ms, editor fps 54 -> 42 after BUILD.
+- `automatic-matchday-playtest` 63 passed, 0 failed (UTC 07:37:45): camera drag on Home day and Matchday shows police and
+  people at 5/5 spots within 0.0-0.1 s. (An earlier run had 1 FAIL from a Windows file lock, IO 1224, on the isolated
+  test-save JSON; the rerun passed.)
+- Offline csc compile of runtime and editor assemblies: 0 errors.
+
 # Matchday checkpoints, police car, minimap closures, legs and foot sliding - 05 December 2026 (late night)
 
 **Police checkpoints (`MatchdayCheckpointNetwork`, new).** Owner: police stood doing nothing on

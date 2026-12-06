@@ -13,6 +13,8 @@ public class PoliceCarChaser : MonoBehaviour
     [Tooltip("If the van nose points the wrong way on the road, try 0, 90, -90, or 180.")]
     public float yawOffsetDegrees = -90f;
     public float groundProbeHeight = 4f;
+    [Tooltip("Local height of the siren lights (roof of the model).")]
+    public float sirenHeight = 1.7f;
 
     private Transform _target;
     private bool _chasing;
@@ -50,8 +52,8 @@ public class PoliceCarChaser : MonoBehaviour
     public void Init()
     {
         if (_redLight != null) return;
-        _redLight = CreateLight(new Color(1f, 0.12f, 0.12f), new Vector3(-0.35f, 1.7f, 0.2f));
-        _blueLight = CreateLight(new Color(0.15f, 0.4f, 1f), new Vector3(0.35f, 1.7f, 0.2f));
+        _redLight = CreateLight(new Color(1f, 0.12f, 0.12f), new Vector3(-0.35f, sirenHeight, 0.2f));
+        _blueLight = CreateLight(new Color(0.15f, 0.4f, 1f), new Vector3(0.35f, sirenHeight, 0.2f));
     }
 
     private Light CreateLight(Color color, Vector3 localPos)

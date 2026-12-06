@@ -56,6 +56,10 @@ public static class LandscapeEditorBridge
             else if(command=="tactical-map-playtest") TacticalMapPlaytest.Begin();
             else if(command=="crew-tracking-playtest") CrewTrackingPlaytest.Begin();
             else if(command=="home-visual-playtest") HomeVisualPlaytest.Begin();
+            else if(command=="retire-legacy-police-van") RetireLegacyPoliceVan.Run();
+            else if(command=="perf-probe") PerfProbe.Begin(false);
+            else if(command=="perf-probe:wheel") PerfProbe.Begin(true);
+            else if(command.StartsWith("perf-probe:label:")) PerfProbe.Begin(false,command.Substring(17));
             else if(command=="train-raid-playtest") TrainRaidPlaytest.Begin();
             else if(command=="presentation-feedback-playtest") PresentationFeedbackPlaytest.Begin();
             else if(command=="prepare-presentation-assets") RedesignAssets.Ensure();

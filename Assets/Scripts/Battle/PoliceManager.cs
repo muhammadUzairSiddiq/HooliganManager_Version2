@@ -162,7 +162,8 @@ public class PoliceManager : MonoBehaviour
             if (spawnPoliceCar && policeCarPrefab != null)
             {
                 Vector3 carPosition = activePoint.TransformPoint(policeCarOffset);
-                Instantiate(policeCarPrefab, carPosition, activePoint.rotation);
+                if (PolicePatrolVehicle.HasPoliceCarModel) PolicePatrolVehicle.CreatePoliceCar(policeCarPrefab, carPosition, activePoint.rotation, "Police car", out _);
+                else Instantiate(policeCarPrefab, carPosition, activePoint.rotation);
             }
 
             int policeCount = Random.Range(minPolicePerPoint, maxPolicePerPoint + 1);

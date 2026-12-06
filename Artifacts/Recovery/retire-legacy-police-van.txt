@@ -1,0 +1,8 @@
+Assets/Scenes/MainMenu.unity: removed=0 repointed=0
+Assets/Scenes/DashboardScene.unity: removed=0 repointed=0
+Assets/Scenes/Gameplay.unity: removed PoliceSetup/VW_transporter_Model (active=True)
+Assets/Scenes/Gameplay.unity: removed PoliceSetup/VW_transporter_Model (1) (active=True)
+Assets/Scenes/Gameplay.unity: BattleManager.policeCarPrefab -> Assets/Resources/Vehicles/PoliceCar.prefab
+Assets/Scenes/Gameplay.unity: removed=2 repointed=1
+PASS No build scene depends on the VW van prefab
+UTC 2026-12-06T07:29:46.7018085Z

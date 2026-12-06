@@ -717,7 +717,8 @@ public class CameraPanTouchOnly : MonoBehaviour
         var parts = new System.Collections.Generic.List<string>
         {
             "mouse=" + (Mouse.current != null), "expanded=" + LiveMiniMap.IsExpanded, "modal=" + HudModalFocus.CentreModalOpen,
-            "scroll=" + (Mouse.current != null ? Mouse.current.scroll.ReadValue().y.ToString("0.0") : "-")
+            "scroll=" + (Mouse.current != null ? Mouse.current.scroll.ReadValue().y.ToString("0.0") : "-"),
+            "uiTakesWheel=" + IsPointerOverScrollableUI(screenPos)
         };
         var es = UnityEngine.EventSystems.EventSystem.current;
         if (es != null)
@@ -732,17 +733,36 @@ public class CameraPanTouchOnly : MonoBehaviour
         return string.Join(" ", parts);
     }
 
-    /// <summary>True only when a scroll list or an interactive control is under the pointer.</summary>
+    static readonly System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult> wheelHits =
+        new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+
+    /// <summary>
+    /// True only when the UI element that would itself receive this wheel event (the topmost hit's scroll
+    /// handler, as uGUI delivers it) uses it: a list whose content actually overflows, a slider/scrollbar, or a
+    /// view with its own wheel zoom (expanded map, tutorial spotlight). Plain buttons, labels and panels never
+    /// take the wheel, so they no longer stop the city zoom.
+    /// </summary>
     private static bool IsPointerOverScrollableUI(Vector2 screenPos)
     {
         var es = UnityEngine.EventSystems.EventSystem.current;
         if (es == null) return false;
-        var eventData = new UnityEngine.EventSystems.PointerEventData(es) { position = screenPos };
-        var results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
-        es.RaycastAll(eventData, results);
-        foreach (var hit in results)
-            if (hit.gameObject && (hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() ||
-                                   hit.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>())) return true;
-        return false;
+        wheelHits.Clear();
+        es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = screenPos }, wheelHits);
+        if (wheelHits.Count == 0 || !wheelHits[0].gameObject) return false;
+        var top = wheelHits[0].gameObject;
+        wheelHits.Clear();
+        if (top.GetComponentInParent<UnityEngine.UI.Slider>() || top.GetComponentInParent<UnityEngine.UI.Scrollbar>()) return true;
+        var handler = UnityEngine.EventSystems.ExecuteEvents.GetEventHandler<UnityEngine.EventSystems.IScrollHandler>(top);
+        if (!handler) return false;
+        var list = handler.GetComponent<UnityEngine.UI.ScrollRect>();
+        return !list || ListOverflows(list);
+    }
+
+    static bool ListOverflows(UnityEngine.UI.ScrollRect list)
+    {
+        if (!list.content) return false;
+        var view = list.viewport ? list.viewport : (RectTransform)list.transform;
+        Rect c = list.content.rect, v = view.rect;
+        return (list.vertical && c.height > v.height + 1f) || (list.horizontal && c.width > v.width + 1f);
     }
 }

@@ -31,6 +31,8 @@ public sealed class LivingRivalDirector:MonoBehaviour
     public int CompletedRaids{get;private set;}
     public string LastRaidResult{get;private set;}="No active shop raid.";
     readonly List<ShopRaid> raids=new List<ShopRaid>();
+    readonly List<EnemyController> clashCandidates=new List<EnemyController>();
+    readonly HashSet<EnemyController> busyCrew=new HashSet<EnemyController>();
     float nextDecision,nextClash;
     int groupIndex;
     GangArea[] groups;
@@ -54,12 +56,16 @@ public sealed class LivingRivalDirector:MonoBehaviour
         if(Time.time>=nextClash)
         {
             nextClash=Time.time+2;int incidents=0;var used=new HashSet<string>();
-            foreach(var a in battle.EnemyAgents)
+            // Candidates once per scan: Busy() per pair allocated a closure ~N² times every 2 s.
+            clashCandidates.Clear();busyCrew.Clear();
+            foreach(var raid in raids)if(raid?.Crew!=null)foreach(var member in raid.Crew)if(member)busyCrew.Add(member);
+            foreach(var e in battle.EnemyAgents)if(Eligible(e)&&!e.isHostile&&!busyCrew.Contains(e))clashCandidates.Add(e);
+            foreach(var a in clashCandidates)
             {
-                if(!Eligible(a)||a.isHostile||Busy(a)||used.Contains(a.firmName))continue;
-                foreach(var b in battle.EnemyAgents)
+                if(a.isHostile||used.Contains(a.firmName))continue;
+                foreach(var b in clashCandidates)
                 {
-                    if(!Eligible(b)||b.isHostile||Busy(b)||a.firmName==b.firmName||used.Contains(b.firmName))continue;
+                    if(b.isHostile||a.firmName==b.firmName||used.Contains(b.firmName))continue;
                     if((a.transform.position-b.transform.position).sqrMagnitude>100)continue;
                     a.isHostile=b.isHostile=true;a.AlertToTarget(b);b.AlertToTarget(a);used.Add(a.firmName);used.Add(b.firmName);incidents++;break;
                 }

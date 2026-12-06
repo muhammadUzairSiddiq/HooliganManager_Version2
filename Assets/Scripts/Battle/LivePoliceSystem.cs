@@ -216,12 +216,8 @@ public class LivePoliceSystem : MonoBehaviour
             float startDist = spline.TotalLength * ((_patrolCars.Count + i) / (float)want);
             Vector3 pos = spline.GetPointAtDistance(startDist);
 
-            var car = Instantiate(prefab, pos, Quaternion.identity);
-            car.transform.localScale *= 2f;
-            car.name = "PolicePatrolCar_" + _patrolCars.Count;
-            var chaser = car.GetComponent<PoliceCarChaser>() ?? car.AddComponent<PoliceCarChaser>();
-            // Prefab may serialize an old offset; force nose-along-travel.
-            chaser.yawOffsetDegrees = -90f;
+            var chaser = CreateCar(prefab, pos, "PolicePatrolCar_" + _patrolCars.Count);
+            var car = chaser.gameObject;
             chaser.patrolSpeed = 3.5f;
             chaser.chaseSpeed = 5f;
             chaser.Init();
@@ -714,12 +710,33 @@ public class LivePoliceSystem : MonoBehaviour
         else if (NavMesh.SamplePosition(origin, out var hit, 12f, NavMesh.AllAreas))
             origin = hit.position;
 
-        _responseCar = Instantiate(prefab, origin, Quaternion.identity);
-        _responseCar.transform.localScale *= 2f;
-        var chaser = _responseCar.AddComponent<PoliceCarChaser>();
-        chaser.yawOffsetDegrees = -90f;
+        var chaser = CreateCar(prefab, origin, "PoliceResponseCar");
+        _responseCar = chaser.gameObject;
         chaser.Init();
         chaser.StopAndIdle();
+    }
+
+    /// <summary>
+    /// A patrol/response car using the one shared police car model (owner request). The model is already
+    /// sized and faces the root's forward, so no yaw correction or 2x scale; the legacy scene prefab is the
+    /// fallback only if the shared model is missing (then the old -90 yaw and 2x scale still apply).
+    /// </summary>
+    static PoliceCarChaser CreateCar(GameObject legacyPrefab, Vector3 position, string name)
+    {
+        if (PolicePatrolVehicle.HasPoliceCarModel)
+        {
+            var root = PolicePatrolVehicle.CreatePoliceCar(legacyPrefab, position, Quaternion.identity, name, out float roof);
+            var shared = root.AddComponent<PoliceCarChaser>();
+            shared.yawOffsetDegrees = 0f;
+            shared.sirenHeight = roof + .15f;
+            return shared;
+        }
+        var car = Instantiate(legacyPrefab, position, Quaternion.identity);
+        car.transform.localScale *= 2f;
+        car.name = name;
+        var chaser = car.GetComponent<PoliceCarChaser>() ?? car.AddComponent<PoliceCarChaser>();
+        chaser.yawOffsetDegrees = -90f;
+        return chaser;
     }
 
     private IEnumerator PoliceCarCutscene(PoliceCarChaser car,Vector3 destination)
@@ -1212,7 +1229,7 @@ public class LivePoliceSystem : MonoBehaviour
 
         // Compact segmented heat bar (half size) — under the full-width top HUD.
         _heatBarRoot = new GameObject("HeatBar", typeof(RectTransform));
-        _heatBarRoot.transform.SetParent(canvasGo.transform, false);
+        _heatBarRoot.transform.SetParent(canvasGo.transform, false);LandscapeBattleHUD.AdoptLegacy(_heatBarRoot);
         var hbr = _heatBarRoot.GetComponent<RectTransform>();
         hbr.anchorMin = hbr.anchorMax = new Vector2(0.5f, 1f);
         hbr.pivot = new Vector2(0.5f, 1f);
