@@ -111,3 +111,5 @@ InitTestScene*.unity*
 # Local build and QA artifacts (keep out of GitHub)
 /Artifacts/Builds/
 /Artifacts/CityQA/
+/Artifacts/Recovery/**/*.mp4
+/Artifacts/Recovery/Showcase/trailer_parts/

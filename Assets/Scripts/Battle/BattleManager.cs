@@ -1805,6 +1805,30 @@ public class BattleManager : MonoBehaviour
     }
 
     /// <summary>Returns nearest alive AgentController to a world position.</summary>
+    /// <summary>
+    /// Nearest crew member, weighted by how many rivals already fight them, so an 8-on-3
+    /// spreads into smaller fights instead of one pile. Within reach only; the current
+    /// target is preferred so attackers do not flicker between defenders.
+    /// </summary>
+    public AgentController GetSpreadTarget(EnemyController self, float reach)
+    {
+        if (!CombatSpacing.Enabled || !CombatSpacing.SpreadTargets || !self) return GetNearestAgent(self ? self.transform.position : Vector3.zero);
+        Vector3 from = self.transform.position; var current = self.CurrentTargetTransform;
+        AgentController best = null; float bestScore = float.MaxValue;
+        foreach (var a in _playerAgents)
+        {
+            if (a == null || !a.IsAlive) continue;
+            float d = Vector3.Distance(from, a.transform.position);
+            if (d > reach) continue;
+            int pressing = 0;
+            foreach (var e in _enemyAgents)
+                if (e && e != self && e.IsAlive && e.CurrentTargetTransform == a.transform) pressing++;
+            float score = d + 6f * pressing - (current == a.transform ? 6f : 0f);
+            if (score < bestScore) { bestScore = score; best = a; }
+        }
+        return best ? best : GetNearestAgent(from);
+    }
+
     public AgentController GetNearestAgent(Vector3 from)
     {
         AgentController nearest = null;

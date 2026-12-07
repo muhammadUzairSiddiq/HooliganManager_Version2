@@ -66,6 +66,12 @@ public static class LandscapeEditorBridge
             else if(command=="recovery-build-android") RecoveryBuild.Android();
             else if(command=="client-build-android") RecoveryBuild.AndroidClient();
             else if(command=="compact-build-android") RecoveryBuild.AndroidCompact();
+            else if(command=="dirty-scene-copy"){var s=EditorSceneManager.GetActiveScene();Directory.CreateDirectory("Temp/SceneCopy");EditorSceneManager.SaveScene(s,"Temp/SceneCopy/"+s.name+".unity",true);File.WriteAllText(OutputPath,"COPIED "+s.path);return;}
+            else if(command=="reload-active-scene"){var s=EditorSceneManager.GetActiveScene();if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop play first.");EditorSceneManager.OpenScene(s.path,OpenSceneMode.Single);File.WriteAllText(OutputPath,"RELOADED "+s.path);return;}
+            else if(command=="crowd-coach-playtest") CrowdCoachPlaytest.Begin();
+            else if(command=="showcase-video") ShowcaseVideo.Begin();
+            else if(command.StartsWith("user-session:start")) UserSessionRecorder.Start(command.Length>19?command.Substring(19):null);
+            else if(command.StartsWith("user-session:")) UserSessionRecorder.Command(command);
             else if(command=="editor-state")
             {
                 var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();

@@ -72,8 +72,10 @@ public sealed class CityNewsFeed:MonoBehaviour
         if(data!=null){data.CityNews??=new List<CityNewsRecord>();data.CityNews.RemoveAll(r=>r==null||string.IsNullOrWhiteSpace(r.message));while(data.CityNews.Count>MaximumEntries)data.CityNews.RemoveAt(0);}
         dirty=true;
     }
+    /// <summary>Last posted lines (newest last) for QA fixtures; not saved.</summary>
+    public static readonly System.Collections.Generic.List<string> Recent=new System.Collections.Generic.List<string>();
     public static bool Post(string message,CityNewsChannel channel=CityNewsChannel.General,bool critical=false,string uniqueKey=null)
-    {var feed=Ensure();return feed&&feed.Add(message,channel,critical,uniqueKey);}
+    {if(!string.IsNullOrWhiteSpace(message)){Recent.Add(message);if(Recent.Count>40)Recent.RemoveAt(0);}var feed=Ensure();return feed&&feed.Add(message,channel,critical,uniqueKey);}
     bool Add(string message,CityNewsChannel channel,bool critical,string uniqueKey)
     {
         if(string.IsNullOrWhiteSpace(message))return false;BindCampaign();if(data==null)return false;

@@ -1,3 +1,133 @@
+# Client pass: rival speed, fight spacing, Matchday coach, CHASE/HOLD, crowd/death bugs - 08 December 2026
+
+Requests (CURRENT USER REQUEST, 07-08 Dec): rivals walk "in slow motion"; walk/run must look natural;
+fighters must not cluster/overlap; Matchday needs guidance ("what to do and how"), more RTS decisions,
+more life, kept simple. Bugs reported: sudden disappearing; a dead member sometimes stands idle and
+then vanishes; a supporter walks in one line and then jumps ("teleports") to another line.
+All evidence below is **editor Play mode** on isolated saves. **No Android/iOS device claim.**
+
+**What changed**
+- Rival pace (`GameplayTuning`: `rivalWalkSpeed 3.1`, `rivalRunSpeed 8.2`, `rivalMarchSpeed 3.6`).
+  Rivals had walked at ~1 m/s with a 0.28x walk cycle. Patrol, escort, raid march and charge now
+  use natural speeds; the chase eases in over the first metres (`EnemyController`), and the
+  animator plays stride-matched (Unarmed Run Forward as the rival jog).
+- Fight spacing (`CombatSpacing`, `BattleManager.GetSpreadTarget`). Measured and **rejected**:
+  ring slots (overlap 25% -> 87%), nav.Move drift (inconsistent 16-100%), wider fight avoidance
+  radius (38% -> 54%). Kept: attackers pick the defender with the fewest attackers (nearest wins
+  ties, current target preferred), used by raid lads and Matchday rivals; idle rival groups step
+  apart. NavMesh radius unchanged so streets don't jam.
+- Matchday coach (`MatchdayCoach`, `MatchdayRaidDirector`):
+  - targets and firm are planned at kick-off; a briefing card lists every raid (time, target,
+    size, crew needed) with one plan button;
+  - scout report and a world marker 20 s before each raid;
+  - the strip shows the next threat with a countdown and **SEND n** (idle, nearest crew GUARD the
+    target), then COVERED and the day tally (HELD n/m);
+  - The first Matchday waits for the HQ (`StadiumMatchdayActivity.WaitingForHeadquarters`; the
+    cell reads AFTER HQ).
+- New RTS decision, **CHASE or HOLD**. After a beaten raid, a small card (city keeps running,
+  HOLD after 10 s):
+  - CHASE sends the winners after the runners. Each runner caught turns and fights; each one
+    knocked down pays £60 and +1 rep. The post stays empty until they walk back (they re-GUARD
+    it automatically).
+  - HOLD gives +3 morale.
+  - Results go to the feed. **Matchday grade A-D** posts when the last wave settles.
+- Death pose bug (`CityCharacterVisibility.PreserveVisibleFall`). An off-screen death left the
+  animator culled, so the fall never played and the body was baked **standing**: the "idle, then
+  vanished" corpse. The fall now always animates. Bodies (`BakedBodyLifetime`) rest 45 s and then
+  sink 0.6 m over 2.5 s instead of popping out; the 16-body cap retires the oldest the same way.
+- Crowd line/teleport bug (`StadiumMatchdayActivity.StreamGroups`):
+  - off-screen crowd records moved in a straight line to one shared destination, snapped to the
+    NavMesh up to 14 m away, so a group collapsed into single file and streamed back in on
+    another street;
+  - records now follow a NavMesh route to their own formation slot (`AdvanceRecord`,
+    `MemberOffset`);
+  - bodies despawn only well off-screen (35% viewport margin instead of 10%), so they no longer
+    vanish at the screen edge.
+- Tools: `GameplayVideoRecorder` (editor MediaEncoder MP4 with burned-in captions),
+  `UserSessionRecorder` (fresh-save first-time session recording), `ShowcaseVideo` (bridge
+  `showcase-video`: scripted real session, beat log for ffmpeg cuts), `CrowdCoachPlaytest`
+  (bridge `crowd-coach-playtest`).
+
+**Evidence (CURRENT TEST)**
+`crowd-coach-playtest` (bridge; report `Artifacts/Recovery/crowd-coach-playtest.txt`, shots
+`Artifacts/Recovery/CrowdCoach/`). Final run 08 Dec 02:00: **28 passed, 0 failed**. Earlier runs in this
+pass are summarised where they matter:
+- Rival walk/march 3.4-3.6 m/s with the walk cycle at 1.00-1.15x authored (was ~1 m/s at 0.28x).
+- Short 7.5 m charge: median 2.87-3.60 m/s over five runs while nav speed is 7.95 m/s. The probe
+  starts at a standstill and stops 3.2 m short, so the median mostly measures acceleration.
+  The check now uses the 75th percentile, still above the old 2.2 m/s cap. **Flaky; read it as
+  a range.**
+- Real raid fight at the HQ (4 lads on 3 guards):
+  - before the targeting changes, an average of 3.0 lads on one guard (max 4);
+  - after, 2.2 (max 3), with 0-1% of frames showing bodies inside each other.
+- Synthetic 8-on-3 spawns: those test bodies rarely lock a target, so it is kept only as a NOTE.
+  Rejected variants are measured above (slots, drift, wider radius).
+- Idle rival group spreads: closest pair 1.00 -> 1.75 m.
+- Off-screen death leaves a fallen body: 0.79 m tall, 4.24 m long (it was baked standing before).
+- HQ gate. The first Matchday waits for the HQ, then:
+  briefing card -> scout report 20 s before -> strip "RAID ON HQ in 0:19 · need 3" [SEND 3]
+  -> one tap puts 3 crew on GUARD -> they arrive -> "HQ COVERED (3)" -> raid repelled
+  (+£150).
+- CHASE / HOLD:
+  - the card appears with live text;
+  - tapping CHASE sends 3 crew and empties the HQ post (0 on guard);
+  - the chase ends and pays out (£5150 -> £5210, one runner caught);
+  - the chasers walk back and re-GUARD the HQ (3);
+  - the strip shows "HELD 1/1".
+  - When every raider is knocked down there is no card (nothing to chase); one run hit this.
+- One earlier run lost the HQ raid with 3 guards. Cause: guards standing at the target switched
+  the raid to "Fighting" while the raiders were still far away, and nothing kept them marching
+  (pre-existing). Fixed: `KeepMarching` keeps running until the crew actually engage. The next
+  two runs repelled.
+- Run hygiene: after a script reload, External Dependency Manager's "Android Auto-Resolution"
+  modal blocked Play mode, so two runs timed out with no checks. It was dismissed with Skip and
+  no settings were changed. Both fixtures now also survive a missed play-mode callback.
+- Regression, 08 Dec:
+  - `automatic-matchday-playtest` **63/0** (was 61/2). One intermediate run was 60/3:
+    - two patrol checks hit a crew member still in the intro idle lock (timing; passed on the re-run);
+    - "Guard Here" failed because of the VIEW change, which was then reverted.
+  - `guided-tutorial-playtest` **163/0**.
+  - `rts-controls-playtest`: 107 passed, 0 failed (2026-12-07 21:24 UTC). The actor cap holds on all six district visits after the despawn margin was made budget-aware (visit 1 had failed once with a fixed 0.35 margin).
+
+Videos (editor capture, not device):
+- `Artifacts/Recovery/UserSession/first-time-user.mp4`: 8 min 23 s first-time play from a fresh
+  save; a 720p copy is 10 MB.
+- `Artifacts/Recovery/Showcase/full-gameplay.mp4`: scripted real session, `ShowcaseVideo`.
+- `Artifacts/Recovery/Showcase/trailer.mp4`: cut with ffmpeg from the beat log.
+- Videos are kept out of git (`.gitignore`); they were sent to the owner directly.
+
+**First-time-user review (played from a fresh save, recorded 8 min 23 s)**
+- Understood quickly: select crew, tap street, GUARD/PATROL, recruit, HQ build.
+- Confusing before this pass:
+  - Matchday started before any HQ existed;
+  - the strip said "Matchday live" with no target;
+  - raids arrived without warning.
+  All three are fixed above.
+- Still open (not fixed in this pass):
+  - three menu screens before play;
+  - a main-menu card showed MEMBERS 3 for a 5-member new firm;
+  - the loading screen goes black near 97%;
+  - crew name labels overlap when bunched;
+  - the tutorial street marker can sit on rival turf.
+  - VIEW on the Matchday strip jumps to the stadium board mid-raid. A change was tried and reverted:
+    `automatic-matchday-playtest` expects VIEW to open GUARD HERE. SEND now covers raids.
+- Rating as a first-time player: **7/10 after this pass** (5.5/10 before). Clear goal per
+  Matchday and readable fights; it still needs fewer front-end screens and tidier labels.
+
+**Why it is an RTS, not a brawler (producer note)**
+- Limited crew, three places that can be hit, deadlines you can see coming. Every Matchday
+  asks where your lads stand before the raid lands, and whether to chase or hold afterwards.
+- Losing costs cash and morale; winning feeds recruiting and training for the next day.
+- Fights resolve themselves; the decisions are positioning, timing and risk.
+
+**Remaining**
+- Fight spacing: real raid pile-ons now spread (2.2 lads per guard on average, was 3.0). Crowds
+  still touch shoulders, and the synthetic 8-on-3 probe cannot lock targets, so it stays a NOTE.
+- The editor shows an External Dependency Manager modal ("Android Auto-Resolution") after every
+  script reload. It blocks unattended Play-mode fixtures until it is skipped. Owner decision: either
+  resolve the Android dependencies once, or turn the prompt off in EDM settings.
+- No device validation. Hand-feel of the new speeds needs a phone check.
+
 # Performance pass, single police car, wheel zoom - 06 December 2026
 
 All numbers below are Unity editor Play mode at the **Mobile** quality level (the Android default),

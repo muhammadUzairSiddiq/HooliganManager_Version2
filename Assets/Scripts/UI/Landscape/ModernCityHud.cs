@@ -68,6 +68,7 @@ public sealed class ModernCityHud : MonoBehaviour
         CrewTrackingSystem.Ensure();
         FirstSessionGuide.Ensure(this,root);
         presentation=ReferenceM2Presentation.Apply(root, QuickOrder);
+        MatchdayCoach.Ensure(this,root);
         Refresh();
     }
     void OnDestroy(){if(Instance==this){Instance=null;InspectWorld=false;}}
@@ -92,7 +93,7 @@ public sealed class ModernCityHud : MonoBehaviour
         bool liveMatch=CityGameplay.HomeMode&&stadium&&stadium.HasStarted&&stadium.StreetOperations&&
             stadium.StreetOperations.Automatic&&!GuidedCityTutorial.BlocksInput;
         matchdayStrip.SetActive(liveMatch);
-        if(liveMatch)matchdayHeadline.text="MATCHDAY · "+(stadium.IsAftermath||!MatchdayRaidDirector.AnyActive&&MatchdayBarrierLife.RivalsAtBarriers?stadium.StreetOperations.LiveHeadline:MatchdayDuties.Instruction()??stadium.StreetOperations.LiveHeadline);
+        if(liveMatch&&!(MatchdayCoach.Instance&&MatchdayCoach.Instance.OwnsHeadline))matchdayHeadline.text="MATCHDAY · "+(stadium.IsAftermath||!MatchdayRaidDirector.AnyActive&&MatchdayBarrierLife.RivalsAtBarriers?stadium.StreetOperations.LiveHeadline:MatchdayDuties.Instruction()??stadium.StreetOperations.LiveHeadline);
         bool awayReady=!matchday&&AwayReady(d);
         bool extractionReady=!CityGameplay.HomeMode&&CampaignMissions.ReadyForExtraction(d);
         if(matchday&&MatchdayStrategySystem.Instance){phase.text="MATCHDAY · "+StadiumMatchdayActivity.Instance.CurrentPhase;goal.text=MatchdayStrategySystem.Instance.CurrentPurpose;}
@@ -849,6 +850,8 @@ sealed class ReferenceStatusBar
         var stadium = StadiumMatchdayActivity.Instance;
         if (stadium && stadium.HasStarted)
             matchday.text = stadium.IsAftermath ? "AFTERMATH" : "TODAY";
+        else if (stadium && CityGameplay.HomeMode && stadium.WaitingForHeadquarters)
+            matchday.text = "AFTER HQ";
         else if (stadium && CityGameplay.HomeMode && stadium.SecondsUntilAutomaticMatchday >= 0)
         {
             int seconds = Mathf.CeilToInt(stadium.SecondsUntilAutomaticMatchday);

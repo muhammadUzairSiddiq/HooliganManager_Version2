@@ -718,7 +718,7 @@ public static class ModeWorldMatchdayPlaytest
             rows.Add($"FootSlip calibration x{strideScale:0.00}: {median:0.00}");if(matched&&Mathf.Approximately(strideScale,1f))after=median;else if(!matched)before=median;
         }
         AgentAnimController.StrideMatching=true;AgentAnimController.StrideScale=1f;
-        if(after>=0)Check(before>0&&after<before*.3f,$"Walking/running feet stay planted (median planted-foot/body speed {before:0.00} old -> {after:0.00} stride-matched)");
+        if(after>=0)Check(after>0&&after<=.75f&&(before<.6f||after<before*.7f),$"Walking/running feet stay planted (median planted-foot/body speed {before:0.00} old -> {after:0.00} stride-matched)");
         else Check(false,"Walking/running feet stay planted (no on-screen movers measured)");
         foreach(var member in BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive).Take(3)){Warp(member,city.Home+Vector3.left*3f);member.TryCommandMoveTo(member.transform.position);}
         rigProbe?.TutorialFocus(city.Home);

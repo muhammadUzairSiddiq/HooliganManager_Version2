@@ -46,7 +46,7 @@ public sealed class StreetCombatPresentation : MonoBehaviour
     public static void LeaveBody(Transform source)
     {
         var self = Ensure();
-        while (self.bodies.Count >= 16) { var oldest=self.bodies.Dequeue(); if(oldest)Destroy(oldest); }
+        while (self.bodies.Count >= 16) { var oldest=self.bodies.Dequeue(); if(oldest)oldest.GetComponent<BakedBodyLifetime>()?.Retire(); }
         var body=new GameObject("Fallen supporter");body.transform.SetParent(self.transform);
         var detail = source.GetComponentInChildren<LODGroup>(true);
         var levels = detail ? detail.GetLODs() : System.Array.Empty<LOD>();
@@ -87,11 +87,24 @@ public sealed class StreetCombatPresentation : MonoBehaviour
         float ground=source.position.y;
         if(UnityEngine.AI.NavMesh.SamplePosition(source.position,out var street,4f,UnityEngine.AI.NavMesh.AllAreas))ground=street.position.y;
         if(!float.IsInfinity(lowest))body.transform.position+=Vector3.up*(ground+.035f-lowest);
-        body.AddComponent<BakedBodyLifetime>();self.bodies.Enqueue(body);Destroy(body,45f);
+        body.AddComponent<BakedBodyLifetime>();self.bodies.Enqueue(body);
     }
     void OnDestroy(){if(instance==this)instance=null;if(blood)Destroy(blood);if(splat)Destroy(splat);}
 }
+/// <summary>A fallen body rests, then sinks into the street instead of popping out of sight.</summary>
 public sealed class BakedBodyLifetime : MonoBehaviour
 {
+    const float Rest = 45f, Sink = 2.5f;
+    float born, sinkFrom = -1;
+    void Awake() => born = Time.time;
+    /// <summary>Start sinking now, for example when the oldest body makes room.</summary>
+    public void Retire() { if (sinkFrom < 0) sinkFrom = Time.time; }
+    void Update()
+    {
+        if (sinkFrom < 0 && Time.time - born >= Rest) sinkFrom = Time.time;
+        if (sinkFrom < 0) return;
+        transform.position += Vector3.down * (.6f / Sink) * Time.deltaTime;
+        if (Time.time - sinkFrom >= Sink) Destroy(gameObject);
+    }
     void OnDestroy(){foreach(var filter in GetComponentsInChildren<MeshFilter>())if(filter.sharedMesh)Destroy(filter.sharedMesh);}
 }

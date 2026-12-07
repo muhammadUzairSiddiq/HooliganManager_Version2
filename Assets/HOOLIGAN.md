@@ -1,6 +1,6 @@
 # HOOLIGAN MANAGER — Project Bible (read first)
 
-Last updated: 05 December 2026. Lives in `Assets/` so it travels with every git clone.
+Last updated: 08 December 2026. Lives in `Assets/` so it travels with every git clone.
 Detailed history: `Docs/AI_SCOPE_GUARDRAILS.txt`, `Docs/Recovery/Implementation_Status.md`,
 `Docs/Recovery/Milestone_2_Reset_Proposal.md`. When they conflict, this file plus the
 current owner request win; older docs are evidence, not instructions.
@@ -99,6 +99,9 @@ an unguarded stadium approach makes a rival firm stronger.
 | Guard your HQ | GUARD | duty tick; HQ raids fail |
 | Patrol a police closure | PATROL near barriers | rivals stop toppling barriers; cordons held add Away fare credit |
 | Guard the stadium approach | GUARD | fans safe +3 morale; ignored = named rival firm reinforced |
+| **Read the briefing / scout report** (Dec 2026): card at kick-off lists every raid (time, target, lads, crew needed); scout report 20 s before each raid; strip shows the next threat + **SEND n** | GUARD (one tap) | knowing where to be is the strategy; SEND picks idle, nearest crew |
+| **CHASE or HOLD** after a beaten raid (10 s card, HOLD if ignored) | ATTACK the runners / stay on GUARD | CHASE: +£60 +1 rep per runner knocked down, post empty until they walk back, crew can be hurt. HOLD: +3 morale, post stays covered |
+| **Matchday grade** when the last wave settles | - | A-D in the feed from raids held; strip shows HELD n/m all day |
 Full time posts one scorecard: raids repelled/lost, cordons held, credit, reinforced firm.
 
 ### AWAY = ATTACK (strategy: limited travellers, no reinforcements)
@@ -212,6 +215,12 @@ Rule: a system reports outcomes into PlayerData once; UI only reads.
 
 ## 10. Client direction log (condensed, newest first)
 
+- **07-08 Dec 2026 (client via developer)** — Rivals walked in slow motion: raise walk/run speed with natural
+  stride-matched animation. Fighters must not cluster or overlap. Matchday needs clear guidance
+  ("what to do and how"), more RTS decisions, more alive; keep it simple. Bugs: bodies popping
+  away, dead members standing idle then vanishing, supporters walking in one line then jumping.
+  → rival speeds in GameplayTuning, spread targeting, MatchdayCoach briefing/SEND, CHASE/HOLD,
+  day grade, off-screen death fix, street-following crowd records.
 - **05 Dec 2026 (developer)** — "Story" means strategic RTS tasks, not text: things to do
   in Home, Matchday and Away, each separate. Start stronger (more members/power), keep
   attack/defend. Act like a senior producer. → Section 4 design.

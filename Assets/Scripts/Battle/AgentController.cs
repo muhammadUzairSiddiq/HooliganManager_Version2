@@ -75,7 +75,8 @@ public class AgentController : MonoBehaviour
     // ── Internal ──────────────────────────────────────────────────────────
     private NavMeshAgent      _nav;
     private AgentAnimController _anim;      // ← code-driven animation helper
-    float nextPursuitRefresh;
+    float nextPursuitRefresh, nextSpacingCheck;
+    Vector3 pursuitAnchor, fightPush;
     private EnemyController   _target;
     bool defendingWithoutOrder;
     Vector3 defenceOrigin;
@@ -671,6 +672,7 @@ public class AgentController : MonoBehaviour
             heldByPolice = false;
             if (CurrentOrder != StandingOrder.None && !_activityLocked && !_cinematicIdle) ResumeDuty();
         }
+        CombatSpacing.SetFighting(_nav, CurrentState == State.AutoAttacking);
         if (CurrentState == State.AutoAttacking && PoliceIntervention.BlocksCombat(this, _target)) StopCombatForPolice(true);
         if(GuidedCityTutorial.CombatSuppressed&&CurrentState==State.AutoAttacking)
         {
@@ -773,17 +775,21 @@ public class AgentController : MonoBehaviour
                 float dist = DistanceTo(_target.transform);
                 if (dist > GameplayTuning.MeleeRange(Data.AttackRange))
                 {
-                    _nav.stoppingDistance = GameplayTuning.MeleeRange(Data.AttackRange) * .9f;
+                    fightPush = Vector3.zero;
+                    _nav.stoppingDistance = .2f; // the slot already sits at arm's length
                     if (!_nav.pathPending && (!_nav.hasPath || Time.time >= nextPursuitRefresh &&
-                        (_nav.destination - _target.transform.position).sqrMagnitude > .36f))
+                        (pursuitAnchor - _target.transform.position).sqrMagnitude > .36f))
                     {
-                        nextPursuitRefresh = Time.time + .18f;
-                        _nav.SetDestination(_target.transform.position);
+                        nextPursuitRefresh = Time.time + .25f;
+                        pursuitAnchor = _target.transform.position;
+                        _nav.SetDestination(CombatSpacing.ApproachPoint(transform, pursuitAnchor, GameplayTuning.MeleeRange(Data.AttackRange)));
                     }
                 }
                 else
                 {
                     if (_nav.hasPath || _nav.pathPending) _nav.ResetPath();
+                    if (Time.time >= nextSpacingCheck) { nextSpacingCheck = Time.time + .15f; fightPush = CombatSpacing.Push(transform); }
+                    CombatSpacing.Drift(_nav, fightPush);
                     FaceTarget(_target.transform.position);
                     TryAttack();
                 }

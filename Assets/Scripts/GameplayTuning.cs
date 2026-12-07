@@ -16,6 +16,17 @@ public sealed class GameplayTuning : ScriptableObject
     [Range(.3f, 1.2f)] public float meleeReach = .7f;
     public float[] enemyHealth = { .75f, .95f, 1.05f, 1.15f, 1.25f };
     public float[] enemyDamage = { .65f, .85f, .95f, 1.05f, 1.15f };
+    [Header("Movement and fight spacing (world m/s; characters are scaled, so their natural walk is ~3.4 m/s)")]
+    [Tooltip("Rivals, supporters and foot police walking around (was 0.8, which played the walk at 0.28x = slow motion).")]
+    [Range(1.5f, 4.5f)] public float rivalWalkSpeed = 3.1f;
+    [Tooltip("Rivals charging a target or chasing; above ~7 m/s the run cycle plays instead of a stretched walk.")]
+    [Range(3f, 12f)] public float rivalRunSpeed = 8.2f;
+    [Tooltip("Raiders and groups marching to an objective: a brisk walk.")]
+    [Range(2f, 6f)] public float rivalMarchSpeed = 3.6f;
+    [Tooltip("Minimum gap between fighters as a fraction of character scale.")]
+    [Range(.3f, 1f)] public float fightSpacing = .62f;
+    [Tooltip("How fast crowded fighters sidestep apart (m/s).")]
+    [Range(.5f, 5f)] public float fightSpacingSpeed = 3f;
     [Header("Camera")]
     [Range(18, 100)] public float explorationHeight = 32;
     [Range(18, 80)] public float combatHeight = 24;

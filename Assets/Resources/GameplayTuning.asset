@@ -30,6 +30,11 @@ MonoBehaviour:
   - 0.95
   - 1.05
   - 1.15
+  rivalWalkSpeed: 3.1
+  rivalRunSpeed: 8.2
+  rivalMarchSpeed: 3.6
+  fightSpacing: 0.62
+  fightSpacingSpeed: 3
   explorationHeight: 32
   combatHeight: 24
   cameraPitch: 42

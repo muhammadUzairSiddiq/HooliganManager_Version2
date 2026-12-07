@@ -22,12 +22,12 @@ public sealed class FirstSessionGuide:MonoBehaviour
     public static bool TryLesson(PlayerData d,out Lesson lesson)
     {
         lesson=default;if(GuidedCityTutorial.BlocksInput||d==null||!CityGameplay.HomeMode||!d.RecoveryGuidedStart||d.FirstSessionCoachHidden||PoliceCityMode.Active)return false;
-        if(!d.LearnedSelection)lesson=new Lesson{step=1,title="1 / 6 · SELECT YOUR CREW",text="Press CREW, then SELECT one member. Their marker shows who will receive your next order.",button="OPEN CREW",target="CrewAccess"};
-        else if(d.LearnedMoveOrders<2)lesson=new Lesson{step=2,title="2 / 6 · MOVE AND KEEP CONTROL",text="Tap the marked street, then another street. A coloured route shows the way. CREW / FIND locates or follows anyone.",button="SHOW STREET",target="SelectionCoach"};
-        else if(!d.LearnedMultiSelection)lesson=new Lesson{step=3,title="3 / 6 · MAKE A GROUP",text="Press CREW and SELECT a second member. Both receive your next order.",button="ADD CREW",target="CrewAccess"};
-        else if(!d.LearnedSplitSelection)lesson=new Lesson{step=4,title="4 / 6 · SPLIT YOUR GROUP",text="In CREW, DESELECT just one member. The others stay selected. Separate groups keep their own jobs.",button="SPLIT GROUP",target="CrewAccess"};
-        else if(!HomeTerritorySystem.Built(d,0))lesson=new Lesson{step=5,title="5 / 6 · ESTABLISH HOME",text="Press HOME, then BUILD HEADQUARTERS. Selected crew travels to its plot and builds it. Watch progress in the world.",button="BUILD HQ",target="CityTop/Base"};
-        else if(d.HomeTrainingLevel<=0&&!HomeTerritorySystem.Built(d,2))lesson=new Lesson{step=6,title="6 / 6 · DEVELOP THE CREW",text="Build the TRAINING GROUND for £450 to improve your roster. Then follow the campaign goal.",button="BUILD TRAINING",target="CityTop/Base"};
+        if(!d.LearnedSelection)lesson=new Lesson{step=1,title="1/6 · SELECT CREW",text="Tap a green member (or CREW, then SELECT).",button="OPEN CREW",target="CrewAccess"};
+        else if(d.LearnedMoveOrders<2)lesson=new Lesson{step=2,title="2/6 · MOVE",text="Tap the marked street, then any other street.",button="SHOW STREET",target="SelectionCoach"};
+        else if(!d.LearnedMultiSelection)lesson=new Lesson{step=3,title="3/6 · MAKE A GROUP",text="Tap a second member. Both get your next order.",button="ADD CREW",target="CrewAccess"};
+        else if(!d.LearnedSplitSelection)lesson=new Lesson{step=4,title="4/6 · SPLIT THE GROUP",text="Tap one selected member to drop them from the group.",button="SPLIT GROUP",target="CrewAccess"};
+        else if(!HomeTerritorySystem.Built(d,0))lesson=new Lesson{step=5,title="5/6 · BUILD YOUR HQ",text="HOME, then BUILD HEADQUARTERS. Matchday starts once your HQ stands.",button="BUILD HQ",target="CityTop/Base"};
+        else if(d.HomeTrainingLevel<=0&&!HomeTerritorySystem.Built(d,2))lesson=new Lesson{step=6,title="6/6 · TRAIN THE CREW",text="Build the TRAINING GROUND (£450): +health, +strength.",button="BUILD TRAINING",target="CityTop/Base"};
         else return false;
         if(HomeTerritorySystem.Instance&&HomeTerritorySystem.Instance.IsBuilding){lesson.text=HomeTerritorySystem.Instance.Status+". Crew must arrive and stay on site. Another order cancels the job.";lesson.button="VIEW HOME";}
         return true;

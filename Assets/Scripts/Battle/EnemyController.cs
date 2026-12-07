@@ -60,6 +60,8 @@ public class EnemyController : MonoBehaviour
     private EnemyController _targetEnemy;
 
     private Transform TargetTransform => _targetPlayer != null ? _targetPlayer.transform : (_targetEnemy != null ? _targetEnemy.transform : null);
+    /// <summary>Who this rival is currently fighting (for spreading attackers).</summary>
+    public Transform CurrentTargetTransform => TargetTransform;
     private bool IsTargetAlive =>
         (_targetPlayer && _targetPlayer.IsAlive && !MatchdayStreetOperations.IsDetained(_targetPlayer)) ||
         (_targetEnemy && _targetEnemy.IsAlive && _targetEnemy.gameObject.activeInHierarchy &&
@@ -127,7 +129,8 @@ public class EnemyController : MonoBehaviour
     private bool _hasAggro;
     GameObject cachedVisualPrefab,cachedVisual;
     bool simulationActive = true;
-    float nextInterestCheck, nextPursuitRefresh;
+    float nextInterestCheck, nextPursuitRefresh, nextSpacingCheck;
+    Vector3 pursuitAnchor, fightPush;
     private float _chaseSpeed;         // full combat speed — stored on Initialise
 
     [Header("Faction / Gang Settings")]
@@ -176,7 +179,7 @@ public class EnemyController : MonoBehaviour
         if(!connected){LastEscortFailure="No complete escort street route; prior route retained.";return false;}
         if(!_nav.SetPath(escortPath)){LastEscortFailure="Navigation rejected the escort route.";return false;}
         HoldFire(true);escortRun=run;escortActive=true;arriving=false;
-        _nav.speed = run ? Mathf.Max(_chaseSpeed > 0.1f ? _chaseSpeed : Speed, 4.5f) : Mathf.Min(Mathf.Max(Speed, 1.2f), 1.9f);
+        _nav.speed = run ? Mathf.Max(_chaseSpeed > 0.1f ? _chaseSpeed : Speed, 4.5f) : GameplayTuning.Current.rivalMarchSpeed;
         _nav.isStopped = false;
         return true;
     }
@@ -246,11 +249,14 @@ public class EnemyController : MonoBehaviour
 
         _nav                   = GetComponent<NavMeshAgent>();
         if (_nav) _nav.enabled = true;
-        _chaseSpeed            = speed;           // remember full combat speed
-        _nav.speed             = patrolSpeed;     // start slow (patrol walk)
+        // Bodies are scaled x characterScale, so their natural walk is ~3.4 m/s. The old
+        // 0.8 m/s patrol / 2.2 m/s chase played walk cycles at 0.28-0.65x (slow motion).
+        patrolSpeed            = GameplayTuning.Current.rivalWalkSpeed * Random.Range(.92f, 1.08f);
+        _chaseSpeed            = Mathf.Max(speed, GameplayTuning.Current.rivalRunSpeed) * Random.Range(.94f, 1.06f);
+        _nav.speed             = patrolSpeed;
         _nav.stoppingDistance  = attackRange * 0.9f;
-        _nav.angularSpeed      = 360f;
-        _nav.acceleration      = 8f;
+        _nav.angularSpeed      = 540f;
+        _nav.acceleration      = 16f;
 
         // Animator — auto-find if not assigned in Inspector
         if (animator == null)
@@ -353,7 +359,7 @@ public class EnemyController : MonoBehaviour
         if (!_nav || !_nav.enabled || !_nav.isOnNavMesh || !IsAlive) return false;
         var path = new NavMeshPath();
         if (!NavMesh.SamplePosition(point,out var hit,5f,NavMesh.AllAreas) || !_nav.CalculatePath(hit.position,path) || path.status != NavMeshPathStatus.PathComplete) return false;
-        rally=hit.position; arriving=true; _nav.speed=Mathf.Min(Speed,1.8f); _nav.isStopped=false; _nav.SetPath(path); return true;
+        rally=hit.position; arriving=true; _nav.speed=GameplayTuning.Current.rivalMarchSpeed; _nav.isStopped=false; _nav.SetPath(path); return true;
     }
 
     // ── Update ────────────────────────────────────────────────────────────
@@ -409,7 +415,7 @@ public class EnemyController : MonoBehaviour
             var nearby=BattleManager.instance?.GetNearestAgent(transform.position);
             if(!nearby || Vector3.Distance(nearby.transform.position,transform.position)>12)
             {
-                ClearTarget();_nav.speed=_chaseSpeed;
+                ClearTarget();_nav.speed=GameplayTuning.Current.rivalMarchSpeed;
                 if(!_nav.pathPending && (!_nav.hasPath || Vector3.Distance(_nav.destination,defenceObjective.position)>1))
                     _nav.SetDestination(defenceObjective.position);
                 _anim?.Tick(_nav.velocity.magnitude/Mathf.Max(.1f,_chaseSpeed));
@@ -548,7 +554,7 @@ public class EnemyController : MonoBehaviour
                     }
                     else
                     {
-                        var nearestPlayer = BattleManager.instance?.GetNearestAgent(transform.position);
+                        var nearestPlayer = BattleManager.instance?.GetSpreadTarget(this, detectionRadius);
                         if (nearestPlayer != null && nearestPlayer.IsAlive)
                         {
                             float distToPlayer = Vector3.Distance(transform.position, nearestPlayer.transform.position);
@@ -575,11 +581,14 @@ public class EnemyController : MonoBehaviour
             }
         }
 
+        CombatSpacing.SetFighting(_nav, _hasAggro && TargetTransform);
         // ── Speed mode: walk when patrolling, sprint when hostile ────────
         if (_hasAggro)
         {
             float travelDistance = TargetTransform ? Vector3.Distance(transform.position, TargetTransform.position) : _nav.remainingDistance;
-            _nav.speed = _chaseSpeed * CityCharacterBudget.TravelPace(travelDistance, true);
+            // Charge at full pace and only ease off in the last couple of metres (was a 3-8 m ramp,
+            // which made short Matchday charges look like a stroll).
+            _nav.speed = _chaseSpeed * Mathf.Lerp(.42f, 1f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.8f, 4.5f, travelDistance)));
         }
         else
         {
@@ -587,6 +596,14 @@ public class EnemyController : MonoBehaviour
                 _nav.speed = patrolSpeed;
         }
 
+        // Standing groups spread to a body width apart (they used to stand inside each other).
+        if (!_hasAggro && _nav.enabled && _nav.isOnNavMesh && !_nav.pathPending && _nav.velocity.sqrMagnitude < .04f && Time.time >= nextSpacingCheck)
+        {
+            nextSpacingCheck = Time.time + Random.Range(.45f, .7f);
+            var apart = CombatSpacing.Push(transform);
+            if (apart.sqrMagnitude > .06f && (!_nav.hasPath || _nav.remainingDistance < .5f))
+                _nav.SetDestination(transform.position + apart.normalized * CombatSpacing.Gap);
+        }
         // Drive animation — pass normalised 0-1 speed so anim controller
         // can distinguish walk (< 0.6) from run (>= 0.6) cleanly.
         float rawSpeed    = _nav.enabled ? _nav.velocity.magnitude : 0f;
@@ -635,12 +652,15 @@ public class EnemyController : MonoBehaviour
 
         if (dist > GameplayTuning.MeleeRange(AttackRange))
         {
-            // Chase target
+            // Chase to a free slot around the target instead of its exact centre (no stacking).
+            fightPush = Vector3.zero;
+            _nav.stoppingDistance = .2f; // the slot already sits at arm's length
             if (_nav.enabled && !_nav.pathPending && (!_nav.hasPath || Time.time >= nextPursuitRefresh &&
-                (_nav.destination - TargetTransform.position).sqrMagnitude > .36f))
+                (pursuitAnchor - TargetTransform.position).sqrMagnitude > .36f))
             {
-                nextPursuitRefresh = Time.time + .18f;
-                _nav.SetDestination(TargetTransform.position);
+                nextPursuitRefresh = Time.time + .25f;
+                pursuitAnchor = TargetTransform.position;
+                _nav.SetDestination(CombatSpacing.ApproachPoint(transform, pursuitAnchor, GameplayTuning.MeleeRange(AttackRange)));
             }
         }
         else
@@ -650,6 +670,8 @@ public class EnemyController : MonoBehaviour
             {
                 _nav.ResetPath();
             }
+            if (Time.time >= nextSpacingCheck) { nextSpacingCheck = Time.time + .15f; fightPush = CombatSpacing.Push(transform); }
+            CombatSpacing.Drift(_nav, fightPush);
             FaceTarget(TargetTransform.position);
             TryAttack();
         }
@@ -691,7 +713,7 @@ public class EnemyController : MonoBehaviour
         if (MatchdayRole == MatchdayUnitRole.RivalSupporter &&
             (!MatchdayStreetOperations.Active || !StadiumMatchdayActivity.Instance.StreetOperations.Automatic))
         {
-            var player = BattleManager.instance?.GetNearestAgent(transform.position);
+            var player = BattleManager.instance?.GetSpreadTarget(this, detectionRadius);
             if (player != null && Vector3.Distance(transform.position, player.transform.position) <= detectionRadius)
             {
                 SetTarget(player);
@@ -779,10 +801,15 @@ public class EnemyController : MonoBehaviour
         if (interrupted) _impactPending = false;
         if (attacker) Recoil(attacker.transform.position);
 
-        // Target the attacker!
+        // Target the attacker, unless already trading blows with someone in reach: switching to
+        // every new hitter pulled whole raids onto one defender (QA, Dec 2026: 3 of 4 lads on one guard).
         if (attacker != null)
         {
-            SetTarget(attacker);
+            var current = TargetTransform;
+            bool currentAlive = _targetPlayer ? _targetPlayer.IsAlive : _targetEnemy && _targetEnemy.IsAlive;
+            bool keep = CombatSpacing.Enabled && CombatSpacing.SpreadTargets && current && current != attacker.transform && currentAlive &&
+                        Vector3.Distance(transform.position, current.position) <= GameplayTuning.MeleeRange(AttackRange) * 1.6f;
+            if (!keep) SetTarget(attacker);
 
             if (!isHostile)
             {
@@ -806,9 +833,17 @@ public class EnemyController : MonoBehaviour
                 (!IsAmbientMatchdayUnit || enemy.MatchdayRole == MatchdayRole))
             {
                 enemy.isHostile = true;
-                enemy.AlertToTarget(attacker);
+                enemy.AlertToTarget(SpreadPick(enemy, attacker));
             }
         }
+    }
+
+    /// <summary>An ally called into a fight against the crew picks the least-pressed defender nearby.</summary>
+    static MonoBehaviour SpreadPick(EnemyController ally, MonoBehaviour attacker)
+    {
+        if (!(attacker is AgentController) || !BattleManager.instance) return attacker;
+        var pick = BattleManager.instance.GetSpreadTarget(ally, 16f);
+        return pick ? pick : attacker;
     }
 
     public void AlertToTarget(MonoBehaviour attacker)
@@ -839,7 +874,7 @@ public class EnemyController : MonoBehaviour
                 if (Vector3.Distance(transform.position, enemy.transform.position) < 20f)
                 {
                     if (enemy.firmName != firmName || enemy == attacker) continue;
-                    enemy.AlertToTarget(attacker);
+                    enemy.AlertToTarget(SpreadPick(enemy, attacker));
                 }
             }
         }

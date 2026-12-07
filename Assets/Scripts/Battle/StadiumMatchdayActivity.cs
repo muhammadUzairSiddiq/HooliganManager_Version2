@@ -30,6 +30,9 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
             return Mathf.Max(0, delay - data.HomeMatchdayWait);
         }
     }
+    /// <summary>The first Matchday waits until the HQ exists: a new player is not raided mid-lesson
+    /// and never told to guard a building that is not there yet.</summary>
+    public bool WaitingForHeadquarters => GameManager.Data != null && GameManager.Data.MatchdayLastClosedDay == 0 && !HasStarted && !HomeTerritorySystem.Built(GameManager.Data, 0);
     const float AftermathDuration = 30f;
     public float ElapsedSeconds=>GameManager.Data?.MatchdayElapsedSeconds??0f;
     public float PhaseSeconds=>phaseClock;
@@ -129,6 +132,9 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
         public Vector3 Position;
         public EnemyController Body;
         public bool WasSpawned, Detained;
+        // Off-screen records follow the street network, not a straight line,
+        // so a body that streams back in appears on the street it was walking.
+        public Vector3[] Route; public int Leg; public Vector3 RouteGoal;
     }
 
     sealed class MatchdayGroupState
@@ -280,6 +286,7 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
         var battle=BattleManager.instance;
         if(!AutomaticMatchdaysEnabled||!CityGameplay.HomeMode||PoliceCityMode.Active||data==null||
             !battle||!battle.BattleActive||!battle.PlayerAgents.Any(crew=>crew&&crew.IsAlive))return;
+        if(WaitingForHeadquarters)return;
         data.HomeMatchdayWait+=Time.deltaTime;
         saveClock+=Time.deltaTime;
         if(data.HomeMatchdayWait>=(data.MatchdayLastClosedDay==0?FirstMatchdayDelay:IntervalBetweenMatchdays))
@@ -706,6 +713,8 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
         // A group coming into range used to spawn every body in one frame (Matchday hitches of
         // 0.5 s); bodies now arrive at most four per tick, groups in view first.
         int spawnBudget=4;
+        // Bodies just off-screen stay (no popping at the edge) unless the actor cap is close.
+        bool overBudget=CityActivityStreaming.Instance&&CityActivityStreaming.Instance.LiveAmbientBodies>=CityActivityStreaming.BodyBudget-6;
         foreach(var entry in streamOrder)
         {
             var group=entry.group;
@@ -721,9 +730,9 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
                 if(slot.Detained)continue;
                 if(slot.Body)
                 {
-                    slot.Hp=slot.Body.CurrentHp;slot.Position=slot.Body.transform.position;
+                    slot.Hp=slot.Body.CurrentHp;slot.Position=slot.Body.transform.position;slot.Route=null;
                     if(!slot.Body.IsAlive||!slot.Body.gameObject.activeInHierarchy){slot.Hp=0;slot.Body=null;}
-                    else if(!near&&!CityActivityStreaming.InView(slot.Position)&&!slot.Body.isHostile&&!(StreetOperations&&StreetOperations.IsPursuing(slot.Body)))
+                    else if(!near&&!CityActivityStreaming.InView(slot.Position,overBudget?.1f:.35f)&&!slot.Body.isHostile&&!(StreetOperations&&StreetOperations.IsPursuing(slot.Body)))
                     {
                         BattleManager.instance.DespawnMatchdayFighter(slot.Body);slot.Body=null;
                     }
@@ -733,11 +742,11 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
                 {
                     // Keep the record moving toward its task while the pooled
                     // presentation is absent. Returning never resets its health.
-                    slot.Position=Sample(Vector3.MoveTowards(slot.Position,group.Destination,2.2f*recordDt));
+                    slot.Position=AdvanceRecord(slot,group.Destination+MemberOffset(group,memberIndex),2.2f*recordDt);
                 }
                 if(!near||slot.Body||slot.Hp<=0||spawnBudget<=0)continue;
                 spawnBudget--;
-                var offset=group.Role==MatchdayUnitRole.Police?new Vector3((memberIndex-4.5f)*1.65f,0,0):new Vector3((memberIndex%5-2)*1.7f,0,memberIndex/5*1.7f);
+                var offset=MemberOffset(group,memberIndex);
                 var spawn=Sample(slot.Position);
                 var groupName=group.GateQueue?"STADIUM GATE QUEUE":group.CordonId??group.Name;
                 var body=BattleManager.instance.SpawnMatchdayFighter(spawn,group.Name,group.Color,
@@ -1119,6 +1128,34 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
             MatchdayUnitRole.RivalSupporter,approach,4);
         SetGroupTask(squad,"REINFORCEMENTS",point,2f);
         squad.NextTaskAt=Time.time+40f;
+    }
+
+    static Vector3 MemberOffset(MatchdayGroupState group,int memberIndex)=>group.Role==MatchdayUnitRole.Police
+        ?new Vector3((memberIndex-4.5f)*1.65f,0,0):new Vector3((memberIndex%5-2)*1.7f,0,memberIndex/5*1.7f);
+
+    // Created on first use: NavMeshPath cannot be built in a static/field initializer.
+    static UnityEngine.AI.NavMeshPath recordPath;
+    /// <summary>Moves an off-screen record along the street route to its own place in the group.</summary>
+    static Vector3 AdvanceRecord(MemberState slot,Vector3 goal,float step)
+    {
+        if(slot.Route==null||(slot.RouteGoal-goal).sqrMagnitude>4f)
+        {
+            slot.RouteGoal=goal;slot.Leg=1;slot.Route=null;
+            var from=Sample(slot.Position);var to=Sample(goal);
+            recordPath??=new UnityEngine.AI.NavMeshPath();
+            if(UnityEngine.AI.NavMesh.CalculatePath(from,to,UnityEngine.AI.NavMesh.AllAreas,recordPath)&&recordPath.status!=UnityEngine.AI.NavMeshPathStatus.PathInvalid)
+                slot.Route=recordPath.corners;
+            if(slot.Route==null||slot.Route.Length<2)slot.Route=new[]{from,to};
+            slot.Position=from;
+        }
+        var at=slot.Position;
+        while(step>0f&&slot.Leg<slot.Route.Length)
+        {
+            var corner=slot.Route[slot.Leg];float gap=Vector3.Distance(at,corner);
+            if(gap>step){at=Vector3.MoveTowards(at,corner,step);break;}
+            at=corner;step-=gap;slot.Leg++;
+        }
+        return at;
     }
 
     static Vector3 Sample(Vector3 guess)

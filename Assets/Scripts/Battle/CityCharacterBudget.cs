@@ -72,12 +72,12 @@ public sealed class CityCharacterVisibility : MonoBehaviour
 
     public void PreserveVisibleFall()
     {
+        // Always play the fall. An off-screen death used to keep the animator
+        // culled, so the body was baked standing (an upright "idle corpse")
+        // that the camera could find before it vanished.
         holdFall = true;
-        if (CityActivityStreaming.InView(transform.position + Vector3.up, .08f))
-        {
-            SetVisible(true);
-            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        }
+        SetVisible(true);
+        if (animator) animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
     }
 
     void LateUpdate()

@@ -73,6 +73,11 @@ public sealed class AgentAnimController
         walkState = Has(AgentAnimParams.States.Walking) ? AgentAnimParams.States.Walking : "Walking 2";
         if (motions && motions.TryGet(walkState, out var walkMotion)) walkGround = walkMotion.groundSpeed;
         if (motions && motions.TryGet(runState, out var runMotion)) runGround = runMotion.groundSpeed;
+        // Rivals/supporters/foot police charge at a jog: use the shorter-stride run so it
+        // plays near its authored rate instead of a slow-motion sprint.
+        if (enemy && motions && runState != AgentAnimParams.States.UnarmedRun && Has(AgentAnimParams.States.UnarmedRun)
+            && motions.TryGet(AgentAnimParams.States.UnarmedRun, out var jog) && jog.groundSpeed > walkGround && (runGround <= 0 || jog.groundSpeed < runGround))
+        { runState = AgentAnimParams.States.UnarmedRun; runGround = jog.groundSpeed; }
         int start = motions ? 0 : 7, end = motions ? 7 : Strikes.Length;
         for (int i = start; i < end; i++) if (Has(Strikes[i])) attacks.Add(Strikes[i]);
         Collect(Reactions, hits);

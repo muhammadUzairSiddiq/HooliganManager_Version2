@@ -163,4 +163,4 @@ PASS The tutorial never forces a bribe
 PASS No runtime exceptions or error logs during tutorial input: 
 RESULT 163 passed, 0 failed
 Isolated full real-gameplay Home and Police walkthrough: 100 HP/2.5 base-speed actors, native UI targets, result confirmation, actual movement/guard/patrol/build/recruit and Police boarding/driving/custody/crowd/recovery. No artificial speed or disabling rival directors. No device or natural-session validation.
-UTC 2026-12-05T10:12:50.0338063Z
+UTC 2026-12-07T21:14:03.3178000Z

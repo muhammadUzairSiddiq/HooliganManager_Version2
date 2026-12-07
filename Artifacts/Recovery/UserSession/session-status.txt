@@ -1,0 +1,1 @@
+STOPPED frames=15087 seconds=502.9 video=D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\Recovery\UserSession\first-time-user.mp4 2026-12-07T18:33:01.1607521Z
