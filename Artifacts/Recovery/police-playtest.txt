@@ -4,7 +4,7 @@ PASS Police patrol checks are distinct reachable locations away from the station
 PASS Police roster is separate from the preserved firm roster
 PASS Launching police leaves the firm save bytes unchanged
 PASS Selected officer accepts a real A/B patrol duty
-PASS Patrol walks the officer and preserves selection (travel=3.0, order=Patrol, selected=True)
+PASS Patrol walks the officer and preserves selection (travel=1.3, order=Patrol, selected=True)
 PASS Physical officer presence completes patrol check 1
 PASS Physical officer presence completes patrol check 2
 PASS Physical officer presence completes patrol check 3
@@ -18,7 +18,7 @@ PASS The assigned arresting officer accepts a station escort route
 PASS A partial officer loss keeps the detained suspect and existing arrest outcome
 PASS Escort handover rejects a distant selected officer
 PASS Handover action and world marker point to the waiting suspect, not the station
-PASS SHOW ME focuses the detained suspect when a replacement escort is required
+FAIL SHOW ME focuses the detained suspect when a replacement escort is required
 PASS A nearby selected living officer takes over the existing escort without a second arrest
 PASS Transferred escort action and world marker direct booking to the station
 PASS Booking marker keeps its ring while the permanent station caption remains the only station label
@@ -47,6 +47,6 @@ PASS Lost officers do not trigger the firm campaign's Wasted flow
 PASS Recover officers restores a playable team without dead actor saves overwriting recovery
 PASS Leaving police restores the exact original firm campaign
 PASS Firm campaign remains byte-identical after full police shift and exit
-RESULT 49 passed, 0 failed
+RESULT 48 passed, 1 failed
 Native city fixture: disposable firm and police files; officer movement speed raised for test travel; simulation time accelerated; no real account save touched.
-UTC 2026-11-03T04:46:07.6318432Z
+UTC 2026-12-08T17:40:12.9562638Z

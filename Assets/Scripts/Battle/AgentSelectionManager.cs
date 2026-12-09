@@ -252,6 +252,12 @@ public class AgentSelectionManager : MonoBehaviour
                     CommandSelectedAttackTarget(enemy);
                     return;
                 }
+                // Police Mode: tapping a person always opens ARREST / TALK (no selection needed; client 09 Dec).
+                if (PoliceCityMode.Active && PoliceCityMode.Instance)
+                {
+                    PoliceCityMode.Instance.PersonTapped(enemy);
+                    return;
+                }
                 if (_selected.Count > 0 && enemy.firmName != "POLICE")
                 {
                     WorldChoiceBar.Present(enemy.transform, enemy.firmName,
@@ -280,6 +286,14 @@ public class AgentSelectionManager : MonoBehaviour
                 }
                 return;
             }
+        }
+
+        // Police Mode: fingers are fat and people are small from the top camera. A tap that lands near a
+        // person (on screen) counts as tapping them instead of becoming a ground move (client 09 Dec).
+        if (PoliceCityMode.Active && PoliceCityMode.Instance && TryNearestPerson(screenPos, out var nearOfficer, out var nearEnemy))
+        {
+            if (nearOfficer) { TapMember(nearOfficer); return; }
+            if (nearEnemy) { PoliceCityMode.Instance.PersonTapped(nearEnemy); return; }
         }
 
         // ── 2. Tapped empty space (Ground movement) ──
@@ -330,6 +344,27 @@ public class AgentSelectionManager : MonoBehaviour
         else
             Select(agent);
     }
+    /// <summary>Nearest visible person to a screen point within a finger-sized radius (Police Mode tap forgiveness).</summary>
+    bool TryNearestPerson(Vector2 screenPos, out AgentController officer, out EnemyController enemy)
+    {
+        officer = null; enemy = null;
+        if (!_cam) return false;
+        float radius = Mathf.Max(38f, Screen.height * .055f), best = radius * radius;
+        Vector2 Screen2(Transform t) { var p = _cam.WorldToScreenPoint(t.position + Vector3.up * 1.6f * GameplayTuning.Current.characterScale * .5f); return p.z > 0 ? (Vector2)p : new Vector2(-9999, -9999); }
+        foreach (var a in BattleManager.instance ? BattleManager.instance.PlayerAgents : (IReadOnlyList<AgentController>)new List<AgentController>())
+        {
+            if (!a || !a.IsAlive || !a.gameObject.activeInHierarchy || PolicePatrolVehicle.IsMounted(a)) continue;
+            float d = (Screen2(a.transform) - screenPos).sqrMagnitude; if (d < best) { best = d; officer = a; }
+        }
+        foreach (var e in FindObjectsByType<EnemyController>(FindObjectsSortMode.None))
+        {
+            if (!e || !e.IsAlive || !e.gameObject.activeInHierarchy || e.firmName == "POLICE") continue;
+            var body = e.GetComponentInChildren<Renderer>(); if (!body || !body.enabled) continue;
+            float d = (Screen2(e.transform) - screenPos).sqrMagnitude; if (d < best) { best = d; enemy = e; officer = null; }
+        }
+        return officer || enemy;
+    }
+
     void TapMember(AgentController agent)
     {
         if(lastTappedMember==agent&&Time.unscaledTime-lastMemberTap<=.32f)
@@ -399,6 +434,13 @@ public class AgentSelectionManager : MonoBehaviour
 
     public void CommandSelectedAttackTarget(EnemyController target)
     {
+        // Police Mode replaces ATTACK with ARREST: the same targeting gesture, a lawful outcome.
+        if (PoliceCityMode.Active && PoliceCityMode.Instance)
+        {
+            PendingCommand = TargetCommand.Move;
+            PoliceCityMode.Instance.ArrestTarget(target);
+            return;
+        }
         var crew = _selected.Where(a => a && a.IsAlive && !a.IsActivityLocked && a.gameObject.activeInHierarchy).ToList();
         if (crew.Count == 0) { NotifyCommand("NO AVAILABLE SELECTED CREW"); return; }
         if (!target || !target.IsAlive || target.IsHomeMatchdaySupporter) { NotifyCommand("CHOOSE A LIVING RIVAL OR HOSTILE OFFICER"); return; }

@@ -614,7 +614,7 @@ public class AgentController : MonoBehaviour
 
         _hitsTaken++;
         // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.
-        bool interrupted = _anim != null && (_hitsTaken % 4 == 0 ? _anim.PlayKnockdown() : _anim.PlayHit());
+        bool interrupted = _anim != null && (_hitsTaken % 4 == 0 ? _anim.PlayKnockdown() : _anim.PlayHit(AgentAnimController.ZoneFrom(attacker), HitFromSide(attacker)));
         if (interrupted) _impactPending = false;
         if (attacker) Recoil(attacker.transform.position);
         if (!_injuryReported && CurrentHp <= Data.MaxHp * .3f) { _injuryReported = true; InjuryNotifications.Report(Data); }
@@ -708,9 +708,9 @@ public class AgentController : MonoBehaviour
 
         // Drive animation — AgentAnimController handles idle vs run crossfade.
         if (_nav && (CurrentState==State.MovingToPoint || CurrentState==State.Retreating))
-            _nav.speed = CurrentTravelSpeed * CityCharacterBudget.TravelPace(_nav.remainingDistance, CrewMovementPreference.RunOnTap);
+            _nav.speed = Mathf.Max(GameplayTuning.Current.crewWalkSpeed, CurrentTravelSpeed * CityCharacterBudget.TravelPace(_nav.remainingDistance, CrewMovementPreference.RunOnTap));
         else if (_nav && CurrentState == State.AutoAttacking)
-            _nav.speed = CurrentTravelSpeed * CityCharacterBudget.TravelPace(_target ? DistanceTo(_target.transform) : 0, true);
+            _nav.speed = Mathf.Max(GameplayTuning.Current.crewWalkSpeed, CurrentTravelSpeed * CityCharacterBudget.TravelPace(_target ? DistanceTo(_target.transform) : 0, true));
         float speed = _nav.enabled ? _nav.velocity.magnitude : 0f;
         _anim?.Tick(speed / Mathf.Max(.1f, Data.Speed*CrewMovementPreference.SpeedMultiplier), CurrentState == State.AutoAttacking);
         if(speed>.4f&&Time.time>=_nextFootstep&&CityActivityStreaming.InView(transform.position,.02f))
@@ -893,10 +893,20 @@ public class AgentController : MonoBehaviour
     }
 
     /// <summary>Turn most of the way toward the hitter and lose momentum, so the reaction reads as recoiling from the blow.</summary>
+    /// <summary>Animation driver (strike zone for the victim's matching reaction).</summary>
+    public AgentAnimController Anim => _anim;
+    bool HitFromSide(MonoBehaviour attacker)
+    {
+        if (!attacker) return false;
+        Vector3 d = attacker.transform.position - transform.position; d.y = 0;
+        return d.sqrMagnitude > .01f && Vector3.Angle(transform.forward, d) > 70f;
+    }
+
     void Recoil(Vector3 from)
     {
         Vector3 dir = from - transform.position; dir.y = 0;
-        if (dir.sqrMagnitude > .001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), .7f);
+        // No snap-turn toward every hitter: in a crowd that swivelled the victim between attackers.
+        // Blows from the side or behind play the side flinch instead (HitFromSide); facing follows the own target.
         if (_nav && _nav.enabled && _nav.isOnNavMesh) _nav.velocity *= .2f;
     }
 

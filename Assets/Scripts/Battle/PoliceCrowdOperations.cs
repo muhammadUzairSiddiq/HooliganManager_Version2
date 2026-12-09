@@ -25,7 +25,7 @@ public sealed class PoliceCrowdOperations:MonoBehaviour
         if(PoliceCityMode.Career.crowdOperation==null)
         {
             var city=CityGameplay.Instance;var target=city.Locations.Length>5?city.Locations[5]:owner.Station+Vector3.forward*80;
-            PoliceCityMode.Career.crowdOperation=new PoliceCrowdOperationSave{id="S"+PoliceCityMode.Career.shift+":crowd",point=CityGameplay.ReachableApproach(owner.Station,target)};
+            PoliceCityMode.Career.crowdOperation=new PoliceCrowdOperationSave{id="S"+PoliceCityMode.Career.shift+":crowd",point=PoliceCityMode.OpenPoint(target,owner.Station)};
         }
         state=PoliceCityMode.Career.crowdOperation;
         state.officerIds??=new List<string>();state.orderRevisions??=new List<int>();
@@ -66,7 +66,8 @@ public sealed class PoliceCrowdOperations:MonoBehaviour
     {
         if(!mode||!mode.Ready||!PoliceCityMode.Active||state==null||Time.deltaTime<=0)return;
         state.elapsed+=Time.deltaTime;
-        if(state.state==0&&state.elapsed>=45)
+        // M3: the clash belongs to the MATCH phase of the shift (police Matchday), never the opening minutes.
+        if(state.state==0&&state.elapsed>=45&&PoliceCityMode.Career.shiftClock>=PoliceCityMode.MatchPhaseStart)
         {
             state.state=1;foreach(var actor in fighters)if(actor){actor.SetCinematicIdle(false);actor.HoldFire(false);actor.isHostile=true;actor.GetComponent<MatchdayMarch>()?.SetConflictActive(true);}
             mode.Report("Stadium clash reported. Split your team: two officers can separate the groups while another covers patrol or road recovery.");GameFeedback.Emit(GameFeedbackEvent.Warning,Location);mode.SaveCareerProgress();

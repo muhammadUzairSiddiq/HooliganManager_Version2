@@ -129,7 +129,7 @@ public class LiveMiniMap : MonoBehaviour
     {
         AgentSelectionManager.ConsumeUiPointer();
         if(!member||!member.IsAlive||!AgentSelectionManager.instance)return;
-        PolicePatrolVehicle.Instance?.Deselect();PoliceRecoveryVehicle.Instance?.Deselect();
+        PolicePatrolVehicle.DeselectAll();PoliceRecoveryVehicle.Instance?.Deselect();
         AgentSelectionManager.instance.ToggleSelect(member);RefreshMapNow();
     }
     public void FocusMember(AgentController member)
@@ -1359,7 +1359,7 @@ public class LiveMiniMap : MonoBehaviour
         if(PoliceCityMode.Instance&&PoliceCityMode.Instance.Ready&&Layer("AREAS"))
         {
             var mode=PoliceCityMode.Instance;
-            if(PolicePatrolVehicle.Instance)_marks.Add(new Mark{world=PolicePatrolVehicle.Instance.transform.position,sprite=_policeSprite,color=new Color(.3f,.9f,1f),size=_expanded?30:18,label=_expanded?"PATROL VAN":null});
+            foreach(var car in PolicePatrolVehicle.All)if(car)_marks.Add(new Mark{world=car.transform.position,sprite=_policeSprite,color=new Color(.3f,.9f,1f),size=_expanded?30:18,label=_expanded?car.Callsign:null});
             if(PoliceRecoveryVehicle.Instance)_marks.Add(new Mark{world=PoliceRecoveryVehicle.Instance.transform.position,sprite=_policeSprite,color=LandscapeUI.Gold,size=_expanded?30:18,label=_expanded?"RECOVERY TRUCK":null});
             _marks.Add(new Mark{world=mode.Station,sprite=_policeSprite,color=Color.cyan,size=_expanded?32:20,label=_expanded?"POLICE STATION":null});
             for(int i=0;i<mode.PatrolPoints.Count;i++)_marks.Add(new Mark{world=mode.PatrolPoints[i],sprite=_objectiveSprite,color=Color.cyan,size=_expanded?22:12,label=_expanded?"PATROL "+(i+1):null});

@@ -93,7 +93,7 @@ public sealed class PoliceRecoveryVehicle:MonoBehaviour
         vehicle.Status=$"Recovery en route. £{cost} paid once. Assigned foot officers must secure the site; clearance needs 12s actual truck/crew work.";
         career.recoveryVehicle=vehicle.Capture();PoliceCityMode.Instance.Report(vehicle.Status);PoliceCityMode.Instance.SaveCareerProgress();return true;
     }
-    public void Select(bool focus=false){Selected=true;PolicePatrolVehicle.Instance?.Deselect();AgentSelectionManager.instance?.DeselectAll();if(focus)CameraPanTouchOnly.Instance?.FocusOn(transform.position);}
+    public void Select(bool focus=false){Selected=true;PolicePatrolVehicle.DeselectAll();AgentSelectionManager.instance?.DeselectAll();if(focus)CameraPanTouchOnly.Instance?.FocusOn(transform.position);}
     public void Deselect(){Selected=false;}
     public bool DriveTo(Vector3 target)
     {

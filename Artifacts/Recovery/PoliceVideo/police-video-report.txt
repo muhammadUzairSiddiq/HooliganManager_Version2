@@ -1,0 +1,25 @@
+0.0s intro
+5.0s call
+9.0s send
+24.1s found
+33.1s escort
+50.4s booked
+54.4s patrol
+63.7s warning
+63.9s route
+93.5s endshift
+Shift 1 grade B trust 76 money 3250
+100.5s nextshift
+108.4s station
+121.1s cctv
+149.1s barrier
+160.5s barrierup
+163.5s march
+183.1s turned
+187.1s clash
+320.1s separated
+324.2s outro
+Shift 2 phase FULL TIME trust 76 garage2 True cars 2
+VIDEO Artifacts/Recovery/PoliceVideo/police-mode.mp4 329.2s
+Editor Play mode recording at 1920x1080 (encoded 1280x720). Not a device recording.
+UTC 2026-12-08T17:55:14.0087790Z

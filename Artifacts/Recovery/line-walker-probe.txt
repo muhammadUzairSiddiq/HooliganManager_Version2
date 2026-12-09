@@ -1,0 +1,49 @@
+Home day, matchday started: False
+SHOT live-line-0.png [home day] 8 bodies, 8.2 m long, 0.84 m wide: 8x None/Northside Boys/free at (130.01, 0.01, 49.20)
+   None/Northside Boys/free dest (128.68, 0.01, 49.05)
+   None/Northside Boys/free dest (130.50, 0.01, 50.89)
+   None/Northside Boys/free dest (128.78, 0.01, 49.04)
+   None/Northside Boys/free dest (129.51, 0.01, 48.12)
+   None/Northside Boys/free dest (129.53, 0.01, 47.76)
+   None/Northside Boys/free dest (132.80, 0.01, 47.53)
+SHOT live-line-1.png [home day] 9 bodies, 8.3 m long, 0.74 m wide: 9x None/Northside Boys/free at (129.30, 0.01, 50.01)
+   None/Northside Boys/free dest (128.68, 0.01, 49.05)
+   None/Northside Boys/free dest (111.43, 0.02, 85.70)
+   None/Northside Boys/free dest (111.43, 0.02, 85.70)
+   None/Northside Boys/free dest (128.78, 0.01, 49.04)
+   None/Northside Boys/free dest (129.51, 0.01, 48.12)
+   None/Northside Boys/free dest (111.43, 0.02, 85.70)
+Matchday started: True
+SHOT live-line-2.png [matchday] 10 bodies, 14.1 m long, 0.51 m wide: 10x None/South City Firm/free at (114.54, 0.01, 131.38)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+SHOT live-line-3.png [matchday] 16 bodies, 20.1 m long, 0.70 m wide: 16x None/South City Firm/free at (99.26, 0.01, 124.61)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+   None/South City Firm/free dest (94.33, 0.01, 122.56)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+   None/South City Firm/free dest (90.83, 0.01, 123.99)
+   None/South City Firm/free dest (91.62, 0.01, 123.54)
+   None/South City Firm/free dest (92.59, 0.01, 122.81)
+Line samples: 10
+LINE x2 samples [home day] 8 bodies, 8.2 m long, 0.84 m wide, moving 0.6 m/s: 8x None/Northside Boys/free
+LINE x2 samples [matchday] 10 bodies, 14.1 m long, 0.51 m wide, moving 3.6 m/s: 10x None/South City Firm/free
+LINE x2 samples [matchday] 16 bodies, 20.1 m long, 0.70 m wide, moving 2.2 m/s: 16x None/South City Firm/free
+LINE x1 samples [home day] 9 bodies, 8.3 m long, 0.74 m wide, moving 1.0 m/s: 9x None/Northside Boys/free
+LINE x1 samples [matchday] 9 bodies, 7.7 m long, 0.78 m wide, moving 1.3 m/s: 9x None/West Lions/free
+LINE x1 samples [matchday] 11 bodies, 7.9 m long, 0.66 m wide, moving 0.7 m/s: 11x None/East End Crew/free
+LINE x1 samples [matchday] 7 bodies, 8.2 m long, 0.83 m wide, moving 2.6 m/s: 5x HomeSupporter/HOME FANS · CHECKPOINT 2/MatchdayMarch, 2x Police/CHECKPOINT 2/MatchdayMarch
+SHOT line-0.png: 9 bodies, 10.1 m, 9x None/South City Firm/free; at (108.98, 0.01, 126.87)
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (109.31, 0.01, 127.11) dest (92.59, 0.01, 122.81) v 3.6
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (103.77, 0.01, 125.72) dest (92.59, 0.01, 122.81) v 3.6
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (106.49, 0.01, 126.43) dest (92.59, 0.01, 122.81) v 3.6
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (110.52, 0.01, 127.59) dest (92.59, 0.01, 122.81) v 3.6
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (110.85, 0.01, 126.48) dest (92.59, 0.01, 122.81) v 3.6
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (107.95, 0.01, 126.93) dest (92.59, 0.01, 122.81) v 3.6
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (112.84, 0.01, 128.08) dest (92.59, 0.01, 122.81) v 3.5
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (113.77, 0.01, 127.33) dest (92.59, 0.01, 122.81) v 2.9
+   EnemyAgent Variant(Clone) None/South City Firm/free pos (105.27, 0.01, 126.15) dest (92.59, 0.01, 122.81) v 3.6
+UTC 2026-12-08T16:23:36.1336067Z

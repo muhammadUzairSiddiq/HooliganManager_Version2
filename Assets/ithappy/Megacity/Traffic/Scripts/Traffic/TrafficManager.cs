@@ -139,11 +139,13 @@ namespace ITHappy
             if(m_OriginalIncidentSpeeds==null||!m_CarData.IsCreated||!m_CarTransform.IsCreated||m_RCarsData==null)return;
             var incidents=CityRoadIncidentSystem.Instance;
             bool checkpoints=MatchdayCheckpointNetwork.Instance&&MatchdayCheckpointNetwork.Instance.LiveCount>0;
-            if((!incidents||incidents.ActiveIncidents.Count==0)&&!checkpoints&&!m_HasIncidentRestrictions)return;
+            bool blockers=TrafficBlockers.Any;
+            if((!incidents||incidents.ActiveIncidents.Count==0)&&!checkpoints&&!blockers&&!m_HasIncidentRestrictions)return;
             bool changed=false,restricted=false;
             for(int i=0;i<m_CarData.Length;i++)
             {
-                bool blocked=CityRoadIncidentSystem.TrafficSpeedMultiplier(m_CarTransform[i].position,m_CarTransform[i].forward)==0;
+                bool blocked=CityRoadIncidentSystem.TrafficSpeedMultiplier(m_CarTransform[i].position,m_CarTransform[i].forward)==0
+                    ||blockers&&TrafficBlockers.Blocks(m_CarTransform[i].position,m_CarTransform[i].forward);
                 restricted|=blocked;if(blocked==m_IncidentSpeedRestricted[i])continue;
                 m_IncidentSpeedRestricted[i]=blocked;var data=m_CarData[i];data.speed=blocked?0:m_OriginalIncidentSpeeds[i];m_CarData[i]=data;changed=true;
             }
@@ -298,7 +300,8 @@ namespace ITHappy
             m_ThreadsSideX = Mathf.Max(m_ThreadsSideX, k_GroupSizeX);
 
             m_Compute.SetInt("Ri_SideResolution", m_ThreadsSideX);
-            m_Compute.SetFloat("Rf_CarSpacing", m_CarSpacing);
+            // Cars are scaled to the police car length (TrafficSpawner.MatchCityScale): keep a real gap between them.
+            m_Compute.SetFloat("Rf_CarSpacing", Mathf.Max(m_CarSpacing, TrafficSpawner.CityCarLength * 1.85f));
 
             m_Compute.SetInt("Ri_CarCount", m_CarData.Length);
             m_Compute.SetInt("Ri_CrossCount", m_CrossData.Length);

@@ -23,6 +23,8 @@ public sealed class GameplayTuning : ScriptableObject
     [Range(3f, 12f)] public float rivalRunSpeed = 8.2f;
     [Tooltip("Raiders and groups marching to an objective: a brisk walk.")]
     [Range(2f, 6f)] public float rivalMarchSpeed = 3.6f;
+    [Tooltip("Crew never walks slower than this (a short tap used to crawl at ~1.9 m/s, playing the walk at half speed).")]
+    [Range(2.5f, 5f)] public float crewWalkSpeed = 3.4f;
     [Tooltip("Minimum gap between fighters as a fraction of character scale.")]
     [Range(.3f, 1f)] public float fightSpacing = .62f;
     [Tooltip("How fast crowded fighters sidestep apart (m/s).")]

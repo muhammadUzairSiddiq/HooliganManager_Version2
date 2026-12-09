@@ -1,0 +1,6 @@
+weapons: Carbine (receiver, handguard, barrel, grip, magazine, stock, optic) + TrafficBaton
+Door_FL: 98 tris, hinge (-1.01, 1.04, 1.17), size (0.63, 1.57, 1.48)
+Door_FR: 97 tris, hinge (1.01, 1.04, 1.17), size (0.63, 1.57, 1.48)
+Door_RL: 107 tris, hinge (-1.02, 1.05, 0.40), size (0.35, 1.60, 1.55)
+Door_RR: 108 tris, hinge (1.02, 1.05, 0.40), size (0.35, 1.60, 1.55)
+car: 410 skin triangles moved into doors; side x 1.09; body bounds (2.43, 2.12, 5.19)

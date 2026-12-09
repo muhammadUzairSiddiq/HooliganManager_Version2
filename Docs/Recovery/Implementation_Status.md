@@ -1,3 +1,339 @@
+# M3 scope plan from the client's 09 Dec chats (docs only) - 09 December 2026
+
+Request (CURRENT USER REQUEST, 09 Dec): save today's client chats, plan the whole M3 checklist
+including ads and IAP before implementation, and draft the client message.
+
+- Saved chats: `Docs/Recovery/Sources/Client_Messages_December_09.md` (with a decisions table) and
+  the six reference images in `Docs/Recovery/Sources/December_09_References/`.
+- Rewrote `Docs/Milestone-03-checklist.md`: §0 M2 quality carry-over (slow-motion walk, fight
+  spacing, fight animations; first passes exist but are not at the client's standard), §1 visual
+  pass, §2-3 team-based commander Police Mode (shift vs Matchday, arrest → transport → station,
+  station upgrades, career, 8 missions), §4 PlayFab, §5 rewarded-only ads (AdMob + Mediation,
+  interstitials to be removed), §6 IAP list, §7 UI/UX, §8-11 QA, builds A/B/C, acceptance, client
+  inputs.
+- Client message draft: `Docs/Recovery/M3_Client_Message_09Dec.md`.
+- No code or scene changes. Nothing tested. Existing Police code (08-09 Dec) drives individual
+  officers and must be regrouped into teams per the client's 09 Dec direction.
+
+# Client follow-up: short-tap walk speed, hard body spacing, matched hit reactions, line-walker probe - 08 December 2026
+
+Requests (CURRENT USER REQUEST, 08 Dec):
+1. The crew runs fine on a long tap but walks in slow motion on a short one: it must walk at least
+   at normal speed.
+2. No overlapping: proper spacing between everyone, also while fighting.
+3. Fight animations: where a hit lands and how the victim reacts look wrong; make it realistic.
+4. Supporters walking in one long vertical line must be removed, after a live screenshot confirms
+   the right ones.
+
+All evidence below is **editor Play mode** on isolated saves. **No Android/iOS device claim.**
+
+**What changed**
+- Short tap.
+  - Cause: `TravelPace` cut the crew to 46% of 2.5 m/s x 1.65 (about 1.9 m/s) under 3 m, so the
+    walk cycle played at about 0.56x.
+  - Fix: a world-speed floor, `GameplayTuning.crewWalkSpeed 3.4`, in `AgentController`, used both
+    for moves and for closing on a target. The walk-cycle minimum rate is raised from 0.28x to 0.6x.
+- Body spacing (`Battle/BodySeparation.cs`, new).
+  - A final pass in LateUpdate, after navigation, resolves any two living crew, rival, supporter or
+    police bodies closer than a body width:
+    - 1.15 m while walking;
+    - 1.4 m when either body is fighting.
+  - Bodies that are walking give way. A body standing on its spot takes the nudge as its new spot,
+    so it doesn't walk back into the pile.
+  - NavMesh avoidance alone had left scrums at about 1.0-1.3 m (shoulders inside each other).
+- Hit reactions (`AgentAnimController`).
+  - Each strike carries a zone that picks the victim's reaction:
+    - jabs and crosses -> Head Hit;
+    - Quad Punch and front kick -> Hit To Body;
+    - MMA kicks -> Rib Hit.
+  - A blow from the side or behind plays the side flinch (Rib Hit). Before, the reaction was random
+    (a kick could snap the head back).
+  - The victim no longer snap-turns 70% toward every hitter; in a crowd that swivelled it between
+    attackers and read as a glitch.
+  - No new clips: adding Mixamo animations needs the user's account.
+- Line walkers.
+  - `LineWalkerProbe` (bridge `line-walker-probe`) finds files of 5+ bodies in live play and
+    screenshots them.
+  - Result: rival reinforcements (`BattleManager` reinforcement loop, e.g. "South City Firm", 16
+    bodies over 20 m, 0.7 m wide). They spawn one per frame at one arrival point and all
+    `WalkToRally` to the same centre point, so they walk single file.
+  - Screenshots `Artifacts/Recovery/LineWalkers/line-0.png` and `live-line-3.png` were sent to the
+    user, who confirmed them (any shirt colour).
+  - Removed: `BattleManager.ReinforceRivalsOverFrames` now places each reinforcement straight on a
+    slot ring around its turf centre (57 degrees apart, a new ring every 6). No 30 m spawn and
+    shared `WalkToRally`, so no single-file column. **Compiled offline only. Not yet seen in
+    Play mode**: Unity was closed, and the user ended the work here.
+
+**Evidence (crowd-coach-playtest 31/0)**
+- Short 5.7 m tap: 3.40 m/s, walk cycle 0.99x (was about 1.9 m/s at 0.56x).
+- Scrum of 11 (8 rivals engaged on 3 crew): bodies overlapping another (<1.06 m) 92% without
+  separation -> 0% with it; mean gap 1.04 -> 1.37 m.
+- Real raid fight: 0% overlapping, biggest pile 1.4 on one defender.
+- Rival charge 7.07 m/s. The victim placement in this check was made NavMesh-verified (it had
+  flaked).
+
+**Regression: not clean yet, rerun pending.**
+- One run during a shared-editor window (another session's police work in the same checkout):
+  - automatic-matchday 61/2 (VIEW at full time; foot-slip "no on-screen movers");
+  - rts-controls 105/2 (actor cap, visits 1 and 4).
+- The re-run hit file locks (Win32 IO 1224) and city-load timeouts.
+- guided-tutorial failed before the scene loaded. Cause: the fixture missed the EnteredPlayMode callback (deadline 0). Fixed with the same fallback as CrowdCoachPlaytest; not yet re-run.
+- Unity was closed at 23:02 before the clean re-run. These four suites must be re-run before this pass counts as done.
+
+**Remaining**
+- Line-walker removal: re-run `line-walker-probe` in Play mode to confirm no reinforcement column.
+- Hit-reaction matching has no automated check yet; it is visible in the gameplay video only.
+- New fight clips (blocks, dodges, directional hits) need Mixamo access.
+- No device validation.
+
+# Police Mode client feedback pass: one-tap arrests, six officers in three types, rifle, police-car-size traffic, car doors - 09 December 2026
+
+Request (CURRENT USER REQUEST, 09 Dec, Roman Urdu, paraphrased): Police Mode is too complicated, there is no
+guidance and taps do something else; gangs (and the three gang members) cannot be clicked; arresting has no proper
+flow; only three odd-looking officers in a huge city; officers run with a rifle animation but have no gun; cars pass
+through cars and officers walk through cars; traffic cars are still tiny (make them police-car size in both modes);
+tasks where the team gets in the car and drives somewhere, with door open/close and a sit animation; use Blender, make
+different police types (traffic, patrol) with different uniforms and tasks.
+
+All evidence is **editor Play mode** on the isolated `police-ch1` fixture saves. **No Android/iOS device claim.**
+
+## What changed
+- **Tap any person (no selection needed).** `AgentSelectionManager.HandleTap` sends every tap on a person in Police
+  Mode to `PoliceCityMode.PersonTapped`; a tap within ~5% of screen height of a person counts as tapping them (it no
+  longer becomes a ground move). Story people get an **ARREST / TALK / LEAVE** bar with a one-line read of their mood
+  ("LOUD · TALK calms him down", "WANTED · ARREST him (sends 2)"); call suspects keep the call flow; every other gang
+  member gets `PoliceStreetArrest`. The nearest free officers are sent automatically; selected officers go first.
+- **Street arrest** (`Battle/Police/PoliceStreetArrest.cs`): two officers close in, grab, take down, cuff and stand
+  the suspect up with the authored clips, one officer escorts him to the station (or a parked car: door opens, seat,
+  door shuts) and he is BOOKED (+£150, trust +2). TALK moves him on (+1 trust).
+- **Street gangs** (`PoliceStreetGangs.cs`): three groups of three lads (RIVERSIDE, EASTGATE, NORTH END) on reachable
+  street corners 70-260 m from the station, red rings and a "GANG · TAP TO ARREST" label; an arrest scatters the
+  rest, the corner refills after 90 s.
+- **Six officers, three types** (`PoliceRoles.cs`, `PoliceOfficerKit.cs`): story careers add PC Haines, PC Shah
+  (ARMED) and PC Byrne (TRAFFIC) to Doyle/Rowe (PATROL) and Okoro (TRAFFIC). The faction-cloth shader tints the vest
+  (upper kit) and trousers: PATROL yellow hi-vis + black, TRAFFIC orange hi-vis + black with a lit traffic baton,
+  ARMED charcoal with a **carbine**. Only ARMED officers get the rifle-run clip (`AgentAnimController.PoliceRifleRun`
+  hook, additive); the carbine sits along the right-to-left hand line while that clip plays, low-ready when walking,
+  slung on the back during hands-on actions. The roster shows each officer's type.
+- **Guidance:** a bobbing world arrow + words over the current target (`PoliceGuideArrow`: "MOVE HERE · THE ANCHOR",
+  "TAP HIM · TALK", "TAP SPECS · ARREST", "WALK SPECS IN HERE", "BUILD THE CORDON HERE", "TAP THE LEADER · TALK").
+  The coach button now does each step in one press: ROLL OUT (selects and sends the whole team), SEND TALK (nearest
+  officer to the nearest loud lad), SEND 2, BUILD CORDON, SEND 2 · TALK (clash).
+- **Traffic size (both modes):** `TrafficSpawner.MatchCityScale` scales every traffic car to the police-car length
+  (1.8 m x characterScale 2.25 x 1.9 = 7.7 m); GPU car spacing is at least 1.85 car lengths.
+- **No driving/walking through:** `TrafficBlockers` makes traffic brake for the player's police car and for anyone on
+  foot standing in its lane (TrafficManager incident-speed hook). The police car is a NavMesh obstacle (avoidance only;
+  carving the parking spot on the station point broke every path from the station, caught by the Chapter 1 playtest)
+  and its tap box matches the 7.7 m car.
+- **Car doors + sitting:** Blender could not be launched on this machine on 09 Dec (Store app "Access is denied", also
+  outside the sandbox), so the art was built with Unity editor mesh tools (`Editor/Police/PoliceArtBuilder.cs`, bridge
+  `art-build`): the police car body is split into four hinged doors (Door_FL/FR/RL/RR, 97-108 triangles each, hinge on
+  the front edge) with a dark cabin, four seats and a wheel; closed it renders identical to the original
+  (`Artifacts/Recovery/PoliceArt/car-closed.png`, `car-open.png`). `PoliceCarDoors` swings them; boarding walks each
+  officer to their door (driver front right), opens it, plays Police Enter Car, hides them, shuts it; EXIT opens the
+  door, the officer steps out (Police Exit Car), it shuts. The carbine and baton are mesh props from the same builder.
+- **Breach clash fix (from the client screenshot):** the clash point and march spread now stay at street level
+  (`Street()`; the march had stood on a building terrace); SEND 2 · TALK works with nothing selected; tapping any
+  marcher during the clash targets the leader.
+
+## Evidence (editor Play mode)
+| Playtest (bridge command) | Result | Report |
+|---|---|---|
+| `feedback-playtest` (this pass) | **21 passed, 0 failed** | `Artifacts/Recovery/PoliceCh1/feedback-playtest.txt`, shots `fb-*.png` |
+| `ch1-playtest` (full Chapter 1, one-press ROLL OUT and SEND TALK) | **28 passed, 0 failed**, grade A | `Artifacts/Recovery/PoliceCh1/ch1-playtest.txt` |
+| `ch1-breach` (client screenshot case: no cordon) | **29 passed, 0 failed**, march 0.00 m off the street, grade C | `Artifacts/Recovery/PoliceCh1/ch1-breach-playtest.txt` |
+| legacy `police-core-playtest` (own bridge) | **46 passed, 0 failed** | `Artifacts/Recovery/police-core-playtest.txt` |
+
+Feedback playtest facts: team Doyle/Rowe PATROL, Okoro/Byrne TRAFFIC + baton, Haines/Shah ARMED + carbine; only
+Haines and Shah use the Police Run (rifle) clip; 19 of 20 sampled traffic cars measure 7.7 m (one 16.1 m bus) against
+a 7.7 m police car; three gangs, 9 lads, nearest 93 m from the station; a tap near a lad with nothing selected opens
+ARREST/TALK; the two nearest officers grab, take down, cuff and book him; his mates scatter; car doors open on
+boarding and exit and close after.
+
+Regressions found and fixed during this pass: (1) carving the police car into the NavMesh put a hole on the station
+point and broke every path from the station (Chapter 1 failed at ROLL OUT): the car now uses avoidance only.
+(2) Coach SEND picked the nearest free officer even when that officer had only a partial path, so the call was
+refused (legacy playtest 25/33): it now takes the nearest officers with a complete path.
+
+## Not done / not verified
+- Blender was not usable; car doors/carbine/baton are editor-built meshes, the door cut is low-poly (jagged edges
+  close up, fine at RTS zoom). Uniform types are tints of the one SWAT model, not new character models.
+- Officers sit by hiding inside the car after the enter clip; there is no seated pose visible through the windows.
+- Traffic brakes for people in its lane; very crowded roads can queue for a long time.
+- Mid-chapter quit still restarts Chapter 1; Chapters 2-4 are not built.
+- No device test.
+
+# Police story Chapter 1 "FIRST SHIFT": authored police actions, 7 animated RTS tasks - 09 December 2026
+
+Request (CURRENT USER REQUEST, 09 Dec, via the parent session): make Police Mode a full RTS strategy game,
+with a story/screenplay and no "stand in a zone and wait for a message" tasks, real animations per action, and
+Chapter 1 implemented end to end. The user approved the plan and asked for overnight completion without
+waiting for approval.
+
+All evidence below is **editor Play mode** on an isolated save. **No Android/iOS device claim.**
+
+**Design documents**
+- `Docs/Recovery/Police_Mode_Story.md`: premise, cast (Sgt Doyle, PC Rowe, PC Okoro, Specs, Big Tel's DOCKERS),
+  verbs (MOVE · ARREST · TALK · GUARD→cordon · PATROL · RETREAT · STOP), a 4-chapter arc and the Chapter 1
+  screenplay (scenes 1.1-1.7, Tasks 1-7).
+- `Docs/Recovery/Police_Mode_Animations.md`: one clip per action, with source and retarget plan.
+
+**Animations (no Mixamo download)**
+- Mixamo needs an Adobe login, which Claude cannot type. So every police/suspect/supporter action is authored
+  as a Unity Humanoid muscle-space clip. Humanoid muscle curves retarget to every role rig (all are mixamorig
+  Humanoids) with no FBX round trip.
+- The muscle sign conventions were measured with one-muscle sweep renders on the Swat rig, not assumed.
+- Editor tools:
+  - `Assets/Scripts/Editor/Police/PoliceActionAuthoring.cs`
+  - `Assets/Scripts/Editor/Police/PoliceActionLibrary.cs`
+  - bridge `PoliceStoryEditorBridge.cs` (`author`, `preview`, `calibrate`, `ch1-playtest`, `refresh`)
+- Output:
+  - 41 clips in `Assets/Generated/PoliceActions`, added as states in `New RTS Humanoid.controller`;
+  - the police idle "Police Watch" now uses the authored "Police Stand" (it was a boxing fight idle);
+  - pose sheets in `Artifacts/Recovery/PoliceCh1/poses/`.
+- `AgentAnimController` (additive only): an action lock (`PlayAction` / `EndAction` / `InAction` / `HasClip`)
+  and gait overrides (`WalkOverride` / `IdleOverride`). Locomotion cannot override a playing action.
+
+**Gameplay**
+- `Assets/Scripts/Battle/Police/PoliceChapterOne.cs` directs the shift inside `PoliceCityMode`. It owns the task
+  rail (7 tasks), the coach strip, SHOW ME and a radio-bark overlay.
+- Task 1 ROLL OUT: SELECT ALL, then MOVE to the Anchor (about 60 m from the yard).
+- Task 2 CALM THE LOUD ONES: TALK (new command-bar verb) on the amber lads.
+  - Outcome: palms-down, talk, the lad calms down and walks home.
+  - Arresting an amber lad lights the fuse: the remaining ambers turn red and Specs needs 3 officers.
+  - Ignoring them for 40 s turns one amber red (glass throw).
+- Task 3 ARREST SPECS: Rowe runs in alone (once per career) and is shoved over. Then two officers do grab,
+  takedown to a knee, cuff (cuffs prop) with a radio call, and stand him up.
+  - Sending one officer gets him shoved and Specs runs. Two officers who catch him finish with a tackle.
+- Task 4 CUSTODY:
+  - Walk him in (WALK HIM IN): he walks hands-behind-back with the escort to the custody desk and is BOOKED
+    while the desk officer writes.
+  - Or bring a crewed car to him: seated in the car, then unloaded at the station.
+- Task 5 BUILD THE CORDON:
+  - The DOCKERS march (6, chanting) starts with a countdown.
+  - GUARD/MOVE onto the line, or BUILD CORDON. Each officer jogs to the barrier stack, lifts a barrier, carries
+    it, sets it in a slot and takes a line stance.
+  - A parked car can fill a slot.
+- Task 6 HOLD THE LINE:
+  - The front lads push, officers push back, and a red-ring puller topples an unmanned barrier.
+  - A gap left for 6 s lets the march through to the Crown (fail branch: TALK the leader with two officers).
+  - 14 s sealed: the leader waves them off and the march walks back.
+- Task 7 REOPEN AND RETURN: officers carry the barriers back to the stack and everyone returns to the yard. Then:
+  - grade A-D, budget and trust;
+  - the tip FERRY ROAD is saved;
+  - Specs sits on the custody bench ("Ask about the ferry");
+  - the chapter report opens.
+- Saves: `PoliceCampaignData.storyChapter` / `storyTips` / `storyMarchBonus` / `storyRoweLesson` /
+  `storyReport`.
+  - New careers start Chapter 1.
+  - Older police fixture playtests keep the legacy call loop (their fixture path lacks `police-ch1`).
+  - After Chapter 1, NEXT SHIFT continues with the existing shift loop.
+- Other code changed:
+  - `PoliceCityMode`: Story hooks for tasks, coach, goal, focus, the ARREST/TALK route and END SHIFT; the
+    TALK button.
+  - `ModernCityHud`: TALK glyph.
+
+**Evidence (editor Play mode, isolated fixture `Artifacts/Recovery/PoliceCh1/police-ch1-fixture-firm.json`)**
+- `Artifacts/Recovery/PoliceCh1/ch1-playtest.txt`: **28 passed, 0 failed**, on 4 consecutive full runs after the
+  fixes below (58 fps, time x2).
+  - The playtest drives the chapter through the HUD: the coach button, the TALK button, and ARREST/TALK targeting
+    via `AgentSelectionManager`.
+  - It checks each task's outcome and that the action clips actually started: 34 distinct clips fired, from
+    talk/calm through cuff/escort/booking, barrier lift/carry/set, push/pull, wave-off, stack and bench sit.
+  - It checks the save: chapter 2, FERRY ROAD, shift 1 complete, grade A.
+- Screenshots: `Artifacts/Recovery/PoliceCh1/ch1-01-briefing.png` … `ch1-14-chapter-report.png`.
+- Clip pose sheets: `Artifacts/Recovery/PoliceCh1/poses/*.png`; montages `m1.png`-`m4.png`.
+- Fixes found by the playtest:
+  - The city's LOCAL PUB was 450 m from the station, so the Anchor is now placed about 60 m out toward it.
+  - The shared rival march speed (3.6 m/s) gave a 19 s countdown, so the march now walks at 1.7 m/s on a
+    100-120 m route (about 53 s).
+  - BUILD CORDON is a standing order, so a late-freed officer joins.
+  - Arrival snaps when an officer is stopped within 4.5 m of a slot.
+  - The thin crowd railing was invisible from the top view, so the line uses the solid water barrier.
+
+**Remaining / not verified**
+- The fail branches (the march breaks through and the clash is talked down; the lone officer is shoved and the
+  chase ends in a tackle; the car ride to custody; the 40 s amber timeout) are implemented but not covered by
+  the automated run.
+- The Anchor and Crown are street points, not pub buildings. The cordon street width is not measured (3 slots,
+  2.6 m apart). There are no car door/boot animations: the Police Car New mesh has no separate door or boot.
+- Clips are hand-authored muscle poses. They read well in the top view but are not mocap quality. Mixamo
+  replacements need the user's Adobe login.
+- Quitting mid-chapter restarts Chapter 1 on load.
+- Chapters 2-4 are written in the story document but not built. After Chapter 1 the existing shift loop
+  continues.
+- Regression: the legacy `police-core-playtest` re-run after these changes gives **46 passed, 0 failed** (`Artifacts/Recovery/police-core-playtest.txt`). Its fixture keeps the legacy call loop.
+- No device validation.
+
+# M3 Police Mode: core loop, station, police Matchday, video - 08 December 2026
+
+CURRENT USER REQUEST (08 Dec): build the whole police system from the client's own words, not the
+existing code. Requirements and design are in `Docs/Recovery/Police_Mode_Design.md` (C1-C8 with
+sources). All evidence below is **editor Play mode** on isolated saves. **No Android/iOS device claim.**
+
+**What changed**
+- Core loop (`PoliceCityMode`, `PoliceCampaignStore`, `AgentSelectionManager`):
+  - the HUD uses the approved M2 layout. Shift tasks, dispatch log, one coach strip with
+    **SEND n**, officers card and a command bar reading MOVE ARREST GUARD PATROL RETREAT STOP;
+  - calls arrive over the shift with a warning and a response window. A late call costs trust
+    once and still needs officers;
+  - ARREST is one order: walk, detain, escort and book at the station;
+  - END SHIFT grades A-D on response time and bookings and pays a £750 grant.
+- Station (client 18 Nov: "garages, multiple police vehicles ... the police station itself"):
+  - built from DISPATCH: GARAGE 2 (£1500) adds a second patrol car;
+  - MEDICAL (£800) heals officers standing at the station;
+  - CCTV (£1000) warns of calls 30 s ahead instead of 15 s;
+  - HIRE OFFICER (£500), up to 6 officers.
+  - `PolicePatrolVehicle` now supports several cars (`All`, `CarOf`, per-car callsign). The
+    minimap shows every car, and both cars and the rooms are saved.
+- Police Matchday (client: Matchday phases; control crowds; roadblocks and barriers):
+  - the shift title shows the phase: PREPARATION, ARRIVALS, MATCH, FULL TIME, AFTERMATH;
+  - CROWD BARRIER DOWN (shift 2+): a fallen barrier in the street, raised after one officer holds
+    6 s;
+  - FIRM MARCHING ON THE GROUND (shift 3+): six visible marchers walk to a cordon, turned back
+    after 2 officers hold it 12 s;
+  - the stadium clash now starts in the MATCH phase, the coach offers SEND 2, and a delayed
+    clash lowers the grade.
+- Guide: the police guide is 7 short steps (select, PATROL A-B, SEND, ARREST, book).
+- Video: `PoliceShowcaseVideo` (`police-video` via `.utmp/police-command.txt`) records two
+  shifts with burned-in captions.
+
+**Evidence (editor Play mode, isolated saves)**
+- `police-core-playtest` (`Artifacts/Recovery/police-core-playtest.txt`): **42 passed, 0 failed**.
+  It covers the HUD, timing, late call, SEND, ARREST to booking, grade, the station rooms and the
+  second car, medical healing, CCTV, the barrier, the march, the clash SEND 2, save, and a
+  byte-identical firm save.
+- `police-career-playtest`: **48 passed, 1 failed**. "SHOW ME focuses the detained suspect when a
+  replacement escort is required" also failed before these changes (48/1 baseline); not yet fixed.
+- `police-operations-playtest`: **39 passed, 2 failed**. Both failures are "Real nearby bribe
+  decision ...": the officer stays about 32 m from the crowd suspect after 30 s, so the bribe
+  is refused as not nearby. No earlier report exists to compare against. Open.
+- Video: `Artifacts/Recovery/PoliceVideo/police-mode.mp4` (329 s, 1280x720). In this take the
+  clash beat waited too long and nobody was sent. The script and the phase label are fixed; a
+  re-record is pending.
+
+**Remaining**
+- Fix and verify the two open checks above, and re-record the video.
+- Run the guided-tutorial police walkthrough against the new 7-step guide.
+- HQ compound art (bay lines, gate, parked cars) is minimal for now: a room sign and the real
+  second car only.
+- Physical Android test not performed.
+
+# Milestone 2 approved; Milestone 3 planning - 08 December 2026
+
+CURRENT USER REQUEST: the developer reports that the client approved M2 and released payment.
+M3 (playable Police Mode, PlayFab/cloud, ads/rewarded ads, IAP) is next. The plan and
+checklist are in `Docs/Milestone-03-checklist.md`. This entry changes documentation only: no
+code was changed, so no Play-mode test applies.
+
+Existing Police/ads/IAP code from the Nov 2026 expanded pass is marked "exists, not accepted".
+PlayFab is absent.
+
+Carried forward as QA, not M2 debt:
+- physical Android test (never performed);
+- iOS build (needs a Mac);
+- one natural playthrough without seeded saves.
+
 # Client pass: rival speed, fight spacing, Matchday coach, CHASE/HOLD, crowd/death bugs - 08 December 2026
 
 Requests (CURRENT USER REQUEST, 07-08 Dec): rivals walk "in slow motion"; walk/run must look natural;

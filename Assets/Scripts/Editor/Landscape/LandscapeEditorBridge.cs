@@ -70,6 +70,7 @@ public static class LandscapeEditorBridge
             else if(command=="reload-active-scene"){var s=EditorSceneManager.GetActiveScene();if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop play first.");EditorSceneManager.OpenScene(s.path,OpenSceneMode.Single);File.WriteAllText(OutputPath,"RELOADED "+s.path);return;}
             else if(command=="crowd-coach-playtest") CrowdCoachPlaytest.Begin();
             else if(command=="showcase-video") ShowcaseVideo.Begin();
+            else if(command=="line-walker-probe") LineWalkerProbe.Begin();
             else if(command.StartsWith("user-session:start")) UserSessionRecorder.Start(command.Length>19?command.Substring(19):null);
             else if(command.StartsWith("user-session:")) UserSessionRecorder.Command(command);
             else if(command=="editor-state")

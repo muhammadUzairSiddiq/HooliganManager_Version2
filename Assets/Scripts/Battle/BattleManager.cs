@@ -1052,14 +1052,19 @@ public class BattleManager : MonoBehaviour
                 if (!found) break;
                 var area = FindObjectsByType<GangArea>(FindObjectsSortMode.None).FirstOrDefault(g => g.GangName == order.firmName);
                 if (area) center = area.transform.position;
-                Vector3 arrival = center + new Vector3(24f, 0, 18f);
-                if (!NavMesh.SamplePosition(arrival, out var arrivalHit, 12f, NavMesh.AllAreas)) break;
-                var member = SpawnOneRival(order, arrivalHit.position, hpScale(order), dmgScale(order));
+                // Reinforcements join their turf directly. They used to spawn 30 m away and all
+                // WalkToRally the same centre point, so they walked in one long single-file line
+                // across the city (client, 08 Dec: remove them).
+                int slot = _enemyAgents.Count(e => e != null && e.IsAlive && !e.IsAmbientMatchdayUnit && e.firmName == order.firmName);
+                float slotAngle = slot * 57f * Mathf.Deg2Rad, slotRadius = 1.8f + (slot / 6) * 1.6f;
+                Vector3 standAt = center + new Vector3(Mathf.Cos(slotAngle), 0f, Mathf.Sin(slotAngle)) * slotRadius;
+                if (!NavMesh.SamplePosition(standAt, out var standHit, 6f, NavMesh.AllAreas)) break;
+                var member = SpawnOneRival(order, standHit.position, hpScale(order), dmgScale(order));
                 if (member)
                 {
                     Color color = area ? area.ZoneColor : new Color(.75f,.2f,.15f);
                     member.primaryColor = color; CrewKit.PaintShirt(member.transform,color);
-                    member.WalkToRally(center);
+                    member.SetGangCenter(center);
                 }
                 need--;
                 onMap++;

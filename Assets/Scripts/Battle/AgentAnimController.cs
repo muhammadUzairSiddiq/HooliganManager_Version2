@@ -39,7 +39,8 @@ public sealed class AgentAnimController
     string state, lastAttack, lastReaction, idleGesture;
     float visualLockedUntil, attackLockedUntil, contactAt, reactUntil;
     float nextGesture, nextTaskProbe, speedBlend, deathSeconds;
-    bool terminal, delayedReaction, heavyReaction;
+    bool terminal, delayedReaction, heavyReaction, zoneKnown;
+    Zone pendingZone;
     int locomotion;
     readonly bool police;
     // Stride matching: authored ground speed of the walk/run clips (model-local units/s, baked by
@@ -58,6 +59,11 @@ public sealed class AgentAnimController
     /// <summary>Current walk/run playback rate relative to the clip's authored stride (1 = feet planted).</summary>
     public float LocomotionRate => locomotion == 0 || !animator ? 0f : animator.speed;
 
+    /// <summary>Police Mode decides who runs with the rifle (armed officers only, they carry the carbine). Null keeps the 65% random pick.</summary>
+    public static System.Func<AgentController, bool> PoliceRifleRun;
+    /// <summary>The run clip this body uses (read-only; Police Mode evidence).</summary>
+    public string RunState => runState;
+
     public AgentAnimController(Animator target)
     {
         animator = target;
@@ -68,7 +74,7 @@ public sealed class AgentAnimController
         legacyProfile = animator.GetComponent<CharacterVisualProfile>();
         motions = animator.GetComponent<CharacterMotionSet>();
         police = (enemy && enemy.firmName == "POLICE") || (crew && GameManager.IsPolicePlayer);
-        runState = police && Has("Police Run") && Random.value < .65f ? "Police Run" :
+        runState = police && Has("Police Run") && (crew && PoliceRifleRun != null ? PoliceRifleRun(crew) : Random.value < .65f) ? "Police Run" :
             Has(AgentAnimParams.States.Running) ? AgentAnimParams.States.Running : AgentAnimParams.States.UnarmedRun;
         walkState = Has(AgentAnimParams.States.Walking) ? AgentAnimParams.States.Walking : "Walking 2";
         if (motions && motions.TryGet(walkState, out var walkMotion)) walkGround = walkMotion.groundSpeed;
@@ -91,6 +97,22 @@ public sealed class AgentAnimController
         PlayImmediate(AgentAnimParams.States.Idle);
     }
 
+    /// <summary>Where a strike lands: the victim plays the matching reaction (a kick to the ribs no longer snaps the head).</summary>
+    public enum Zone { Head, Body, Ribs }
+    /// <summary>QA counters: light hits that played the reaction for where the blow landed, and ones that could not.</summary>
+    public static int MatchedReactions, UnmatchedReactions;
+    /// <summary>Zone of the strike this actor threw last.</summary>
+    public Zone LastStrikeZone { get; private set; }
+    static Zone ZoneOf(string strike) => strike switch
+    {
+        "Quad Punch" or "Kicking" => Zone.Body,
+        "Mma Kick" or "Mma Kick 2" => Zone.Ribs,
+        _ => Zone.Head,
+    };
+    static string ReactionFor(Zone zone) => zone switch { Zone.Body => "Hit To Body", Zone.Ribs => "Rib Hit", _ => "Head Hit" };
+    /// <summary>Zone of the blow a hitter is throwing (head when unknown).</summary>
+    public static Zone ZoneFrom(MonoBehaviour attacker) => attacker is AgentController a && a.Anim != null ? a.Anim.LastStrikeZone : attacker is EnemyController e && e.Anim != null ? e.Anim.LastStrikeZone : Zone.Head;
+
     public bool CanStartAttack => Time.time >= attackLockedUntil && Time.time >= visualLockedUntil && !terminal;
     public float DeathSeconds => deathSeconds > 0 ? deathSeconds : legacyProfile ? legacyProfile.deathSeconds : 2f;
     bool Ready => animator && animator.isActiveAndEnabled && animator.runtimeAnimatorController;
@@ -112,10 +134,31 @@ public sealed class AgentAnimController
         return options[index];
     }
 
+    // ── Police story actions (additive, 09 Dec 2026; Docs/Recovery/Police_Mode_Animations.md) ──
+    // An authored action clip (cuff, lift barrier, talk ...) plays to its end without locomotion
+    // crossfading over it. WalkOverride / IdleOverride swap the gait or idle for a carried state
+    // (carry walk, cuffed walk, line stance) while navigation keeps moving the body.
+    float actionUntil;
+    public string WalkOverride, IdleOverride;
+    public bool InAction => Time.time < actionUntil;
+    public bool HasClip(string name) => Ready && Has(name);
+    /// <summary>Plays an authored action for <paramref name="seconds"/>; returns 0 when the state is missing.</summary>
+    public float PlayAction(string name, float seconds, float fade = .12f)
+    {
+        if (terminal || !Ready || !Has(name)) return 0f;
+        actionUntil = Time.time + seconds;
+        visualLockedUntil = Mathf.Max(visualLockedUntil, actionUntil);
+        animator.speed = 1f; locomotion = 0;
+        CrossFade(name, fade, restart: true);
+        return seconds;
+    }
+    public void EndAction() { actionUntil = 0f; visualLockedUntil = Mathf.Min(visualLockedUntil, Time.time); }
+
     public void Tick(float speed, bool isFighting = false)
     {
         if (terminal || !Ready) return;
         MeasureWorldSpeed();
+        if (Time.time < actionUntil) return;
         if (delayedReaction && Time.time >= contactAt)
         {
             delayedReaction = false;
@@ -139,6 +182,8 @@ public sealed class AgentAnimController
             float split = Mathf.Sqrt(walkRef * runRef);
             run = worldSpeed > split * (locomotion == 2 ? .9f : 1.1f);
         }
+        bool overrideGait = !string.IsNullOrEmpty(WalkOverride) && Has(WalkOverride);
+        if (overrideGait) run = false;
         if (moving && run)
         {
             locomotion = 2;
@@ -149,9 +194,9 @@ public sealed class AgentAnimController
         else if (moving)
         {
             locomotion = 1;
-            float rate = strideMatched ? Mathf.Clamp(worldSpeed / walkRef, .28f, 2f) : Mathf.Clamp(speedBlend / .45f, .72f, 1.25f);
+            float rate = strideMatched ? Mathf.Clamp(worldSpeed / walkRef, .6f, 2f) : Mathf.Clamp(speedBlend / .45f, .72f, 1.25f);
             animator.speed = Mathf.Lerp(animator.speed, rate, strideMatched ? .5f : .28f);
-            CrossFade(walkState, .16f);
+            CrossFade(overrideGait ? WalkOverride : walkState, .16f);
         }
         else
         {
@@ -182,6 +227,7 @@ public sealed class AgentAnimController
 
     string IdleState(bool fighting)
     {
+        if (!string.IsNullOrEmpty(IdleOverride) && Has(IdleOverride)) return IdleOverride;
         if (fighting && Has(AgentAnimParams.States.BattleIdle)) return AgentAnimParams.States.BattleIdle;
         if (police && Has("Police Watch")) return "Police Watch";
         if (!gesture && Time.time >= nextTaskProbe)
@@ -214,6 +260,7 @@ public sealed class AgentAnimController
         string strike = Choose(attacks, lastAttack);
         if (strike == null) return delay;
         lastAttack = strike;
+        LastStrikeZone = ZoneOf(strike);
         float length = .70f, rate = 1f, contactFraction = 0f;
         if (motions && motions.TryGet(strike, out var motion))
         {
@@ -242,6 +289,8 @@ public sealed class AgentAnimController
 
     /// <summary>Plays the hit reaction on the attacker's contact frame. Returns true when it interrupted this actor's own swing (the caller cancels that swing's damage).</summary>
     public bool PlayHit() => React(false);
+    /// <summary>Reaction matched to where the blow lands; a blow from the side or behind plays the side flinch.</summary>
+    public bool PlayHit(Zone zone, bool fromSide) { pendingZone = fromSide ? Zone.Ribs : zone; zoneKnown = true; return React(false); }
     public bool PlayKnockdown() => React(true);
 
     bool React(bool strong)
@@ -258,7 +307,10 @@ public sealed class AgentAnimController
         bool interrupted = untilContact > .12f;
         delayedReaction = false;
         contactAt = 0;
-        string reaction = strong && motions && Has("Shoulder Hit And Fall") ? "Shoulder Hit And Fall" : Choose(hits, lastReaction);
+        string matched = zoneKnown && Has(ReactionFor(pendingZone)) ? ReactionFor(pendingZone) : null;
+        if (!strong) { if (matched != null) MatchedReactions++; else if (zoneKnown) UnmatchedReactions++; }
+        zoneKnown = false;
+        string reaction = strong && motions && Has("Shoulder Hit And Fall") ? "Shoulder Hit And Fall" : matched ?? Choose(hits, lastReaction);
         if (reaction == null) reaction = AgentAnimParams.States.ReadyIdle;
         lastReaction = reaction;
         visualLockedUntil = reactUntil = Time.time + (strong ? .53f : .29f);

@@ -137,7 +137,7 @@ public static class PoliceCityPlaytest
         var focusedSuspect=Camera.main.WorldToViewportPoint(detainedSuspect.transform.position);
         Check(Vector3.Distance(mode.CallActionPoint(career.calls[0]),detainedSuspect.transform.position)<.2f&&callMarker&&Vector3.Distance(callMarker.transform.position,detainedSuspect.transform.position)<.2f,
             "Handover action and world marker point to the waiting suspect, not the station");
-        Check(focusedSuspect.z>0&&focusedSuspect.x>.2f&&focusedSuspect.x<.8f&&focusedSuspect.y>.2f&&focusedSuspect.y<.8f,"SHOW ME focuses the detained suspect when a replacement escort is required");
+        Check(focusedSuspect.z>0&&focusedSuspect.x>.2f&&focusedSuspect.x<.8f&&focusedSuspect.y>.2f&&focusedSuspect.y<.8f,"SHOW ME focuses the detained suspect when a replacement escort is required (viewport "+focusedSuspect.ToString("F2")+" call0 state "+career.calls[0].state+")");
         File.WriteAllLines("Artifacts/Recovery/police-visibility-audit.txt",new[]{"UTC "+DateTime.UtcNow.ToString("O"),"Camera "+Camera.main.transform.position}
             .Concat(UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include,FindObjectsSortMode.None)
                 .Where(r=>r&&r.forceRenderingOff).OrderBy(r=>HierarchyPath(r.transform))
@@ -156,6 +156,8 @@ public static class PoliceCityPlaytest
         Check(career.calls[0].state==4&&career.booked==1,"Officer and suspect physically return to the station and complete booking");
         yield return new WaitForSecondsRealtime(.3f);
         Check(callMarker&&!callMarker.activeSelf,"Resolved police call removes its world objective marker");
+        // M3: the route call arrives at 0:40 on the shift clock.
+        career.shiftClock=Mathf.Max(career.shiftClock,career.calls[1].appearAt+1);yield return null;
         select.DeselectAll();select.Select(backup);CameraPanTouchOnly.Instance.FocusOn(career.calls[1].suspectPosition);
         bool secondAccepted=mode.Respond(1);
         Check(secondAccepted,"A second officer can respond independently to the station-route call ("+backup.LastOrderFailure+")");
@@ -215,7 +217,7 @@ public static class PoliceCityPlaytest
         Check(career.officers.RecruitedAgents.Any(a=>a.AgentId==fallenId&&!a.IsAlive)&&backup.IsAlive&&backup.CurrentHp<backup.Data.MaxHp,"Next-shift fixture contains a down officer and an injured survivor");
         mode.BeginNextShift();yield return new WaitForSecondsRealtime(2);
         until=Time.realtimeSinceStartup+90;while((!PoliceCityMode.Instance||!PoliceCityMode.Instance.Ready)&&Time.realtimeSinceStartup<until)yield return null;
-        Check(PoliceCityMode.Career.shift==2&&PoliceCityMode.Career.calls.Count==2&&PoliceCityMode.Career.patrolChecks.Count==0,"NEXT SHIFT creates fresh dispatch tasks while retaining career progress");
+        Check(PoliceCityMode.Career.shift==2&&PoliceCityMode.Career.calls.Count==4&&PoliceCityMode.Career.patrolChecks.Count==0,"NEXT SHIFT creates fresh dispatch tasks while retaining career progress");
         Check(PoliceCityMode.Career.officers.RecruitedAgents.All(a=>a!=null&&a.CurrentHp==a.MaxHp)&&BattleManager.instance.PlayerAgents.Count(a=>a&&a.IsAlive&&a.CurrentHp==a.Data.MaxHp)==3,"NEXT SHIFT preserves healed saved/runtime officers instead of recapturing previous down or injured actors");
         mode=PoliceCityMode.Instance;
         Check(!AgentSelectionManager.BlocksWorldTap(),"Police world commands remain available after dispatch closes");

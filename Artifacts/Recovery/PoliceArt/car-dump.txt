@@ -1,0 +1,5 @@
+Police Car New mesh=car_024 verts=2065 subs=2 bounds=(0.000, 1.218, 0.096)/(2.433, 2.118, 5.194) local=(0.000, 0.000, 0.000) rot=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) mats=Color,Emissive readable=False
+Police Car New/Wheel_001_L_Front mesh=Wheel_001_L verts=231 subs=1 bounds=(-0.183, 0.000, 0.000)/(0.366, 0.848, 0.848) local=(-0.633, 0.436, 1.499) rot=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) mats=Color readable=False
+Police Car New/Wheel_001_R_Front mesh=Wheel_001_R verts=231 subs=1 bounds=(0.183, 0.000, 0.000)/(0.366, 0.848, 0.848) local=(0.633, 0.436, 1.499) rot=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) mats=Color readable=False
+Police Car New/Wheel_001_L_Back mesh=Wheel_001_L verts=231 subs=1 bounds=(-0.183, 0.000, 0.000)/(0.366, 0.848, 0.848) local=(-0.633, 0.436, -1.501) rot=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) mats=Color readable=False
+Police Car New/Wheel_001_R_Back mesh=Wheel_001_R verts=231 subs=1 bounds=(0.183, 0.000, 0.000)/(0.366, 0.848, 0.848) local=(0.633, 0.436, -1.501) rot=(0.0, 0.0, 0.0) scale=(1.000, 1.000, 1.000) mats=Color readable=False

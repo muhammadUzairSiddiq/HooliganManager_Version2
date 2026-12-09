@@ -1,0 +1,131 @@
+Happy Hand Gesture length 2.93 human True
+RootT.x	-0.011	-0.011	-0.011	min -0.018	max -0.008
+RootT.y	0.978	0.972	0.978	min 0.972	max 0.978
+RootT.z	0.010	0.017	0.010	min 0.009	max 0.021
+RootQ.x	-0.002	-0.017	-0.002	min -0.058	max -0.002
+RootQ.y	0.004	-0.047	0.004	min -0.146	max 0.014
+RootQ.z	0.001	0.016	0.001	min -0.003	max 0.056
+RootQ.w	1.000	0.995	1.000	min 0.990	max 1.000
+LeftFootT.x	-0.189	-0.214	-0.189	min -0.282	max -0.184
+LeftFootT.y	-0.974	-0.960	-0.974	min -0.975	max -0.950
+LeftFootT.z	0.048	0.031	0.048	min -0.015	max 0.048
+LeftFootQ.x	-0.249	-0.268	-0.249	min -0.294	max -0.240
+LeftFootQ.y	0.257	0.306	0.257	min 0.251	max 0.400
+LeftFootQ.z	-0.657	-0.651	-0.657	min -0.660	max -0.634
+LeftFootQ.w	0.663	0.642	0.663	min 0.595	max 0.669
+RightFootT.x	0.118	0.080	0.118	min -0.021	max 0.125
+RightFootT.y	-0.978	-0.970	-0.978	min -0.978	max -0.964
+RightFootT.z	-0.062	-0.110	-0.062	min -0.198	max -0.061
+RightFootQ.x	-0.663	-0.659	-0.663	min -0.664	max -0.617
+RightFootQ.y	0.661	0.688	0.661	min 0.654	max 0.759
+RightFootQ.z	-0.251	-0.211	-0.251	min -0.256	max -0.120
+RightFootQ.w	0.247	0.220	0.247	min 0.171	max 0.256
+LeftHandT.x	-0.235	-0.267	-0.235	min -0.270	max -0.232
+LeftHandT.y	-0.044	-0.048	-0.044	min -0.060	max -0.042
+LeftHandT.z	0.028	0.025	0.027	min 0.016	max 0.084
+LeftHandQ.x	0.055	-0.002	0.054	min -0.002	max 0.082
+LeftHandQ.y	-0.019	0.039	-0.019	min -0.030	max 0.067
+LeftHandQ.z	0.748	0.781	0.748	min 0.746	max 0.785
+LeftHandQ.w	-0.661	-0.621	-0.661	min -0.664	max -0.616
+RightHandT.x	0.241	0.286	0.241	min 0.197	max 0.286
+RightHandT.y	-0.065	-0.052	-0.065	min -0.067	max 0.072
+RightHandT.z	0.013	-0.046	0.013	min -0.046	max 0.260
+RightHandQ.x	-0.058	-0.113	-0.058	min -0.685	max -0.051
+RightHandQ.y	-0.025	0.072	-0.025	min -0.128	max 0.102
+RightHandQ.z	-0.678	-0.605	-0.678	min -0.705	max -0.605
+RightHandQ.w	0.732	0.785	0.732	min 0.367	max 0.785
+Spine Front-Back	0.000	0.002	0.000	min -0.002	max 0.028
+Spine Left-Right	0.000	-0.011	0.000	min -0.035	max 0.003
+Spine Twist Left-Right	0.000	-0.005	0.000	min -0.016	max 0.003
+Chest Front-Back	0.000	0.007	0.000	min -0.003	max 0.062
+Chest Left-Right	0.000	-0.025	0.000	min -0.081	max 0.010
+Chest Twist Left-Right	0.000	-0.013	0.000	min -0.042	max 0.006
+UpperChest Front-Back	0.000	0.014	-0.001	min -0.006	max 0.125
+UpperChest Left-Right	0.000	-0.050	0.000	min -0.160	max 0.019
+UpperChest Twist Left-Right	0.000	-0.026	0.000	min -0.086	max 0.012
+Neck Nod Down-Up	-0.177	-0.177	-0.177	min -0.206	max -0.166
+Neck Tilt Left-Right	0.024	-0.014	0.024	min -0.026	max 0.029
+Neck Turn Left-Right	0.000	0.014	0.000	min -0.002	max 0.029
+Head Nod Down-Up	0.000	-0.001	0.000	min -0.029	max 0.011
+Head Tilt Left-Right	0.000	-0.041	0.000	min -0.059	max 0.006
+Head Turn Left-Right	0.000	-0.005	0.000	min -0.006	max 0.003
+Left Eye Down-Up	0.000	0.000	0.000	min 0.000	max 0.000
+Left Eye In-Out	0.000	0.000	0.000	min 0.000	max 0.000
+Right Eye Down-Up	0.000	-0.003	0.000	min -0.116	max 0.029
+Right Eye In-Out	0.000	-0.014	0.000	min -0.015	max 0.003
+Jaw Close	0.000	0.000	0.000	min 0.000	max 0.000
+Jaw Left-Right	0.000	0.000	0.000	min 0.000	max 0.000
+Left Upper Leg Front-Back	0.530	0.510	0.530	min 0.510	max 0.550
+Left Upper Leg In-Out	0.034	0.042	0.034	min 0.033	max 0.097
+Left Upper Leg Twist In-Out	-0.160	-0.169	-0.160	min -0.206	max -0.139
+Left Lower Leg Stretch	1.006	0.959	1.006	min 0.947	max 1.006
+Left Lower Leg Twist In-Out	0.625	0.568	0.624	min 0.467	max 0.626
+Left Foot Up-Down	0.198	0.164	0.198	min 0.143	max 0.198
+Left Foot Twist In-Out	-0.219	-0.246	-0.219	min -0.250	max -0.214
+Left Toes Up-Down	0.000	-0.001	0.000	min -0.002	max 0.000
+Right Upper Leg Front-Back	0.599	0.640	0.599	min 0.590	max 0.748
+Right Upper Leg In-Out	0.007	-0.033	0.008	min -0.141	max 0.015
+Right Upper Leg Twist In-Out	0.102	0.051	0.102	min -0.042	max 0.110
+Right Lower Leg Stretch	0.991	0.975	0.991	min 0.956	max 1.014
+Right Lower Leg Twist In-Out	0.442	0.546	0.442	min 0.430	max 0.730
+Right Foot Up-Down	0.027	0.006	0.027	min 0.006	max 0.118
+Right Foot Twist In-Out	-0.372	-0.466	-0.372	min -0.558	max -0.372
+Right Toes Up-Down	0.000	-0.003	0.000	min -0.019	max 0.000
+Left Shoulder Down-Up	0.000	-0.120	0.000	min -0.188	max 0.008
+Left Shoulder Front-Back	0.000	0.050	0.000	min -0.042	max 0.197
+Left Arm Down-Up	-0.720	-0.603	-0.720	min -0.728	max -0.511
+Left Arm Front-Back	0.163	0.194	0.164	min 0.151	max 0.194
+Left Arm Twist In-Out	0.005	0.139	0.005	min -0.034	max 0.139
+Left Forearm Stretch	0.996	1.015	0.996	min 0.981	max 1.019
+Left Forearm Twist In-Out	0.210	0.138	0.211	min 0.106	max 0.274
+Left Hand Down-Up	-0.011	0.006	-0.011	min -0.016	max 0.006
+Left Hand In-Out	0.008	-0.016	0.008	min -0.033	max 0.018
+Right Shoulder Down-Up	-0.113	-0.073	-0.113	min -0.151	max 0.134
+Right Shoulder Front-Back	0.099	0.199	0.098	min -0.018	max 0.199
+Right Arm Down-Up	-0.684	-0.676	-0.684	min -0.768	max -0.582
+Right Arm Front-Back	0.099	0.181	0.099	min -0.155	max 0.181
+Right Arm Twist In-Out	-0.079	0.051	-0.079	min -0.276	max 0.267
+Right Forearm Stretch	0.955	0.973	0.955	min 0.428	max 1.020
+Right Forearm Twist In-Out	0.338	0.304	0.338	min 0.122	max 0.914
+Right Hand Down-Up	-0.011	0.028	-0.011	min -0.024	max 0.077
+Right Hand In-Out	0.013	-0.083	0.013	min -0.424	max 0.056
+LeftHand.Thumb.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Thumb.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Thumb.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Thumb.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Index.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Index.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Index.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Index.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Middle.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Middle.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Middle.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Middle.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Ring.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Ring.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Ring.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Ring.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Little.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Little.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Little.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+LeftHand.Little.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Thumb.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Thumb.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Thumb.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Thumb.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Index.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Index.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Index.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Index.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Middle.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Middle.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Middle.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Middle.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Ring.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Ring.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Ring.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Ring.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Little.1 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Little.Spread	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Little.2 Stretched	0.000	0.000	0.000	min 0.000	max 0.000
+RightHand.Little.3 Stretched	0.000	0.000	0.000	min 0.000	max 0.000

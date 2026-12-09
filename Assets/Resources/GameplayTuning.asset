@@ -33,6 +33,7 @@ MonoBehaviour:
   rivalWalkSpeed: 3.1
   rivalRunSpeed: 8.2
   rivalMarchSpeed: 3.6
+  crewWalkSpeed: 3.4
   fightSpacing: 0.62
   fightSpacingSpeed: 3
   explorationHeight: 32

@@ -201,8 +201,20 @@ public static class CrowdCoachPlaytest
             Shot("rival-walk");
             // Charge: a crew member 7.5 m away (Matchday rivals engage inside 8 m).
             var victim = crew[0];
-            Street(walker.transform.position + walker.transform.forward * 7.5f, 2, out var victimAt);
-            victim.GetComponent<NavMeshAgent>()?.Warp(victimAt);
+            // A reachable street spot 7.5 m from the walker (a random spot off the NavMesh left the victim far away).
+            Vector3 victimAt = walker.transform.position;
+            var victimNav = victim.GetComponent<NavMeshAgent>();
+            for (int attempt = 0; attempt < 24; attempt++)
+            {
+                var dir = Quaternion.Euler(0, attempt * 15f, 0) * walker.transform.forward;
+                if (!NavMesh.SamplePosition(walker.transform.position + dir * 7.5f, out var spot, 1.5f, NavMesh.AllAreas)) continue;
+                float gap = Flat(spot.position, walker.transform.position);
+                if (gap < 6.5f || gap > 7.9f) continue;
+                var probePath = new NavMeshPath();
+                if (!NavMesh.CalculatePath(walker.transform.position, spot.position, NavMesh.AllAreas, probePath) || probePath.status != NavMeshPathStatus.PathComplete) continue;
+                victimAt = spot.position; break;
+            }
+            victimNav?.Warp(victimAt);
             victim.SetCinematicIdle(true);
             walker.GetComponent<MatchdayMarch>()?.SetConflictActive(true);
             walker.EndEscort();
@@ -228,6 +240,31 @@ public static class CrowdCoachPlaytest
             battle.DespawnMatchdayFighter(walker);
         }
 
+        // ── 2b. Short tap: the crew walks at a natural pace, not slow motion ─
+        {
+            var member = crew[1];
+            Street(home + new Vector3(-20, 0, -10), 4, out var tapFrom);
+            member.GetComponent<NavMeshAgent>()?.Warp(tapFrom);
+            member.TryCommandMoveTo(tapFrom, 1f);
+            yield return new WaitForSeconds(.4f);
+            CameraPanTouchOnly.Instance?.FocusOn(tapFrom);
+            Street(tapFrom + Vector3.right * 4f, 2, out var tapTo);
+            var mNav = member.GetComponent<NavMeshAgent>();
+            var mAnim = member.GetComponentInChildren<Animator>();
+            float tapDistance = Flat(tapFrom, tapTo);
+            member.TryCommandMoveTo(tapTo, 1f);
+            var tapSpeeds = new List<float>(); var tapRates = new List<float>();
+            for (float t = 0; t < 3f; t += Time.deltaTime)
+            {
+                yield return null;
+                if (mNav.velocity.magnitude > 1f) { tapSpeeds.Add(mNav.velocity.magnitude); tapRates.Add(mAnim ? mAnim.speed : 0); }
+            }
+            float tapSpeed = tapSpeeds.Count > 0 ? tapSpeeds.OrderBy(v => v).ElementAt(tapSpeeds.Count / 2) : 0;
+            float tapRate = tapRates.Count > 0 ? tapRates.OrderBy(v => v).ElementAt(tapRates.Count / 2) : 0;
+            Check(tapSpeed >= 3.0f, $"Short {tapDistance:0.0} m tap: crew walks at {tapSpeed:0.00} m/s (was ~1.9 m/s = slow motion; floor {GameplayTuning.Current.crewWalkSpeed:0.0})");
+            Check(tapRate >= .75f && tapRate <= 1.5f, $"Short-tap walk cycle plays at {tapRate:0.00}x authored (was ~0.56x)");
+        }
+
         // ── 3. Fight spacing: a raid pile-on (8 rivals onto 3 crew), spacing off then on ─
         Street(home + new Vector3(-30, 0, 25), 5, out var brawl);
         var before = new List<float>(); var after = new List<float>();
@@ -236,6 +273,7 @@ public static class CrowdCoachPlaytest
         for (int pass = 0; pass < 4; pass++)
         {
             CombatSpacing.Enabled = pass % 2 == 1; CombatSpacing.SlotsEnabled = false; CombatSpacing.DriftEnabled = false;
+            BodySeparation.Enabled = pass % 2 == 1;
             var fighters = crew.Take(3).ToList();
             for (int i = 0; i < fighters.Count; i++)
             {
@@ -270,7 +308,7 @@ public static class CrowdCoachPlaytest
                     float nearest = float.MaxValue;
                     for (int b = 0; b < bodies.Count; b++) if (b != a) nearest = Mathf.Min(nearest, Flat(bodies[a], bodies[b]));
                     if (nearest == float.MaxValue) continue;
-                    sum += nearest; n++; if (nearest < .9f) sunk++;
+                    sum += nearest; n++; if (nearest < BodySeparation.WalkGap * .92f) sunk++;
                 }
                 if (n > 0) { samples.Add(sum / n); inside.Add(sunk / (float)n); }
                 // Biggest pile: most attackers on a single defender.
@@ -278,18 +316,20 @@ public static class CrowdCoachPlaytest
                 foreach (var f in fighters) if (f) pile = Mathf.Max(pile, rivals.Count(r => r && r.IsAlive && r.CurrentTargetTransform == f.transform));
                 piles.Add(pile);
             }
+            Note($"Separation diag: on={BodySeparation.Enabled} bodies={BodySeparation.LastBodies} pairs={BodySeparation.LastPairs} rivals enabled={rivals.Count(r => r && r.isActiveAndEnabled)}/{rivals.Count} crew state={string.Join(",", fighters.Select(x => x.CurrentState))} rival nav={string.Join(",", rivals.Where(r => r).Select(r => { var nv = r.GetComponent<NavMeshAgent>(); return nv ? (nv.enabled ? (nv.isOnNavMesh ? "on" : "off") : "dis") : "none"; }))}");
             Note($"Pile-on pass {(pass % 2 == 0 ? "nearest target (old)" : "spread targets (new)")}: mean neighbour {Avg(samples):0.00} m, bodies sunk {Avg(inside):P0}, biggest pile {Avg(piles.Select(p => (float)p).ToList()):0.0}");
             if (pass >= 2) Shot(pass == 2 ? "fight-spacing-off" : "fight-spacing-on");
             foreach (var r in rivals) if (r) battle.DespawnMatchdayFighter(r);
             foreach (var f in fighters) f.TryCommandMoveTo(f.transform.position, 1f);
             yield return new WaitForSeconds(.5f);
         }
-        CombatSpacing.Enabled = true; CombatSpacing.DriftEnabled = CombatSpacing.SlotsEnabled = false;
+        CombatSpacing.Enabled = true; CombatSpacing.DriftEnabled = CombatSpacing.SlotsEnabled = false; BodySeparation.Enabled = true;
         float meanBefore = Avg(before), meanAfter = Avg(after), sunkBefore = Avg(insideBefore), sunkAfter = Avg(insideAfter);
         float pileOld = Avg(pileBefore.Select(p => (float)p).ToList()), pileNew = Avg(pileAfter.Select(p => (float)p).ToList());
         Note($"Fight spacing (8 rivals on 3 crew, 2 passes each, 7 s): mean neighbour {meanBefore:0.00} -> {meanAfter:0.00} m; bodies sunk into another {sunkBefore:P0} -> {sunkAfter:P0}; biggest pile {pileOld:0.0} -> {pileNew:0.0} on one defender");
         // Synthetic spawns rarely lock a target (biggest pile 0 both ways), so this stays a NOTE; the real check is in the raid below.
         Note(            $"Raid pile-on spreads over the defenders instead of mobbing one (biggest pile {pileOld:0.0} -> {pileNew:0.0}, bodies sunk {sunkBefore:P0} -> {sunkAfter:P0}, mean gap {meanBefore:0.00} -> {meanAfter:0.00} m)");
+        Check(sunkAfter < .1f, $"Scrum of 11 bodies: share whose shoulders overlap another body (<{BodySeparation.WalkGap * .92f:0.00} m; separation target {BodySeparation.WalkGap:0.00} m) {sunkBefore:P0} without separation -> {sunkAfter:P0} with it (mean gap {meanBefore:0.00} -> {meanAfter:0.00} m)");
         yield return IdleClump(battle, home);
         yield return OffscreenDeath(battle, home, brawl);
 
@@ -348,6 +388,7 @@ public static class CrowdCoachPlaytest
         Time.timeScale = 2;
         // Real raid fight: how many lads end up on a single defender, and do bodies sink into each other.
         var raidPiles = new List<int>(); var raidSunk = new List<float>();
+        AgentAnimController.MatchedReactions = AgentAnimController.UnmatchedReactions = 0;
         float raidEnd = Time.realtimeSinceStartup + 90;
         while (data.MatchdayStreet.raidsRepelled + data.MatchdayStreet.raidsLost == 0 && Time.realtimeSinceStartup < raidEnd)
         {
@@ -365,17 +406,19 @@ public static class CrowdCoachPlaytest
             {
                 float nearest = float.MaxValue;
                 for (int b = 0; b < bodies.Count; b++) if (b != a) nearest = Mathf.Min(nearest, Flat(bodies[a], bodies[b]));
-                if (nearest < float.MaxValue) { n++; if (nearest < .9f) sunk++; }
+                if (nearest < float.MaxValue) { n++; if (nearest < BodySeparation.WalkGap * .92f) sunk++; }
             }
             if (n > 0) raidSunk.Add(sunk / (float)n);
         }
         if (raidPiles.Count > 0)
         {
             float meanPile = (float)raidPiles.Average(), sunkShare = Avg(raidSunk);
-            Check(meanPile <= 2.5f && sunkShare < .2f,
-                $"Real raid fight ({raidPiles.Count} frames): lads spread over the guards - average biggest pile {meanPile:0.0} on one defender (max {raidPiles.Max()}), bodies sunk into another {sunkShare:P0}");
+            Check(meanPile <= 2.5f && sunkShare < .08f,
+                $"Real raid fight ({raidPiles.Count} frames): lads spread over the guards - average biggest pile {meanPile:0.0} on one defender (max {raidPiles.Max()}), bodies overlapping another (<{BodySeparation.WalkGap * .92f:0.00} m) {sunkShare:P0}");
         }
         else Note("Real raid fight: no frames with lads engaged were sampled");
+        int matchedHits = AgentAnimController.MatchedReactions, unmatchedHits = AgentAnimController.UnmatchedReactions;
+        Check(matchedHits > 0 && unmatchedHits == 0, $"Hit reactions match where the blow lands (head jab -> Head Hit, body punch/kick -> Hit To Body, MMA kick or blow from the side -> Rib Hit): {matchedHits} matched, {unmatchedHits} without a matching clip");
         Time.timeScale = 1;
         Check(data.MatchdayStreet.raidsRepelled >= 1, $"Covered HQ repels the first raid (repelled {data.MatchdayStreet.raidsRepelled}, lost {data.MatchdayStreet.raidsLost})");
         Shot("matchday-raid-result");

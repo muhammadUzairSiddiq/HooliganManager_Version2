@@ -40,6 +40,7 @@ public static class SimpleShellLayout
         modePanel.SetActive(true);
         var role=modePanel.transform.Find("RoleChoices");if(role)role.gameObject.SetActive(true);
         var firm=modePanel.transform.Find("HooliganChoices");if(firm)firm.gameObject.SetActive(false);
+        var policeRole=modePanel.transform.Find("PoliceChoices");if(policeRole)policeRole.gameObject.SetActive(false);
         modePanel.transform.SetAsLastSibling();
         return true;
     }
@@ -119,9 +120,28 @@ public static class SimpleShellLayout
         LandscapeUI.Text("Heading",roles,"CHOOSE YOUR SIDE",250,128,1100,70,40,LandscapeUI.White,true,TextAlignmentOptions.Center);
         var hooligan=LandscapeUI.Button("Hooligan",roles,"HOOLIGAN MODE",230,320,540,220,"green");
         hooligan.onClick.AddListener(()=>{roles.gameObject.SetActive(false);firm.gameObject.SetActive(true);RefreshModes();});
-        var police=LandscapeUI.Button("Police",roles,"POLICE MODE · MILESTONE 3",830,320,540,220);police.interactable=false;
+        // M3: Police is a separate career with its own save (never touches the firm).
+        var policeChoices=LandscapeUI.Rect("PoliceChoices",modes,0,0,1600,900);
+        LandscapeUI.Text("Heading",policeChoices,"POLICE MODE",250,128,1100,70,40,LandscapeUI.White,true,TextAlignmentOptions.Center);
+        var policeContinue=LandscapeUI.Button("ContinueCareer",policeChoices,"CONTINUE CAREER",230,320,540,220,"green");
+        policeContinue.onClick.AddListener(()=>PoliceCityMode.Launch());
+        var policeNew=LandscapeUI.Button("NewCareer",policeChoices,"NEW CAREER",830,320,540,220);
+        var newLabel=policeNew.GetComponentInChildren<TMPro.TextMeshProUGUI>();bool armed=false;
+        policeNew.onClick.AddListener(()=>{
+            // A saved career needs a second tap to replace it; the firm save is never touched.
+            if(PoliceCampaignStore.Exists&&!armed){armed=true;if(newLabel)newLabel.text="TAP AGAIN TO REPLACE YOUR CAREER";return;}
+            PoliceCityMode.Launch(true);});
+        LandscapeUI.Text("ContinueHint",policeChoices,"Resume your shift, officers and station.",230,554,540,60,21,LandscapeUI.Muted,false,TextAlignmentOptions.Center);
+        LandscapeUI.Text("NewHint",policeChoices,"Start shift 1 with three officers.",830,554,540,60,21,LandscapeUI.Muted,false,TextAlignmentOptions.Center);
+        LandscapeUI.Button("BackToRoles",policeChoices,"CHOOSE SIDE",650,640,300,48).onClick.AddListener(()=>{policeChoices.gameObject.SetActive(false);roles.gameObject.SetActive(true);});
+        policeChoices.gameObject.SetActive(false);
+        var police=LandscapeUI.Button("Police",roles,"POLICE MODE",830,320,540,220,"outline");
+        police.onClick.AddListener(()=>{
+            if(!PoliceCampaignStore.Exists){PoliceCityMode.Launch(true);return;}
+            armed=false;if(newLabel)newLabel.text="NEW CAREER";
+            roles.gameObject.SetActive(false);policeChoices.gameObject.SetActive(true);});
         LandscapeUI.Text("Description",roles,"Build your firm. Recruit. Defend Home. Lead Away trips.",230,554,540,70,21,LandscapeUI.Muted);
-        LandscapeUI.Text("PoliceDescription",roles,"Playable Police is reserved for Milestone 3.",830,554,540,70,21,LandscapeUI.Muted);
+        LandscapeUI.Text("PoliceDescription",roles,"Keep law and order. Run the station, send officers, arrest the ringleaders.",830,554,540,70,21,LandscapeUI.Muted);
         LandscapeUI.Button("Back",roles,"BACK",650,720,300,58).onClick.AddListener(()=>modePanel.SetActive(false));
         LandscapeUI.Button("BackToRoles",firm,"CHOOSE SIDE",650,640,300,48).onClick.AddListener(()=>{firm.gameObject.SetActive(false);roles.gameObject.SetActive(true);});
         firm.gameObject.SetActive(false);

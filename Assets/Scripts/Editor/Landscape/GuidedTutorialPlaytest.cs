@@ -69,6 +69,9 @@ public static class GuidedTutorialPlaytest
     static void Tick()
     {
         if(!SessionState.GetBool(Key,false)||!EditorApplication.isPlaying||finished||Preview)return;
+        // The EnteredPlayMode callback can be missed across the Play-mode domain reload: arm the
+        // watchdog and load the Gameplay scene here instead of expiring at once (deadline 0).
+        if(deadline<=0){rows.Clear();runtimeErrors.Clear();Application.logMessageReceived+=Log;GuidedCityTutorial.EditorExerciseTutorial=true;deadline=EditorApplication.timeSinceStartup+180;if(SceneManager.GetActiveScene().name!="Gameplay"){CityGameplay.HomeMode=true;LandscapeSceneBuilder.SetGameViewSize("1280x720");SceneManager.LoadScene("Gameplay");}}
         if(EditorApplication.timeSinceStartup>deadline){Finish($"Tutorial watchdog expired. Active={GuidedCityTutorial.BlocksInput}; Battle={BattleManager.instance?.BattleActive}; Crew={BattleManager.instance?.PlayerAgents.Count}; HUD={ModernCityHud.Instance}; Time={Time.timeScale}; Step={GuidedCityTutorial.Instance?.Step}");return;}
         if(running||!GuidedCityTutorial.BlocksInput)return;running=true;deadline=EditorApplication.timeSinceStartup+1150;
         var host=new GameObject("Isolated guided tutorial fixture");UnityEngine.Object.DontDestroyOnLoad(host);host.AddComponent<GuidedTutorialTestRunner>().StartCoroutine(Observe(UiSmoke?RunUiSmoke():Run()));
@@ -248,7 +251,8 @@ public static class GuidedTutorialPlaytest
         BattlePauseMenuController.instance.Hide();yield return null;
         PoliceCityMode.Launch(true);yield return Until(()=>PoliceCityMode.Instance&&PoliceCityMode.Instance.Ready&&GuidedCityTutorial.BlocksInput,120);
         guide=GuidedCityTutorial.Instance;
-        for(int i=0;i<2;i++)
+        // M3 short police guide: only step 1 (select an officer) has a result before PATROL.
+        for(int i=0;i<1;i++)
         {
             yield return new WaitForSecondsRealtime(.3f);Check(ApprovedTap(),"Real Police officer UI accepts its own native button");
             yield return new WaitForSecondsRealtime(.8f);Check(guide.ShowingResult&&Navigation("Continue"),"Police selection also waits for visible result and NEXT");
@@ -277,10 +281,9 @@ public static class GuidedTutorialPlaytest
                 }
             }
             var career=PoliceCityMode.Career;
-            Check(!GuidedCityTutorial.BlocksInput&&Time.timeScale>0&&career.PoliceTutorialVersion==GuidedCityTutorial.Version,"Police physical walkthrough completes and releases input");
-            Check(PoliceCityMode.Instance.PrimaryArrestCall?.resolution=="BOOKED"&&career.booked>0,"Police tutorial books the actual suspect after loading and driving back");
-            Check(PoliceCityMode.Instance.CrowdOperations.CurrentState>=2,"Police crowd response is a completed physical operation");
-            Check(PoliceCityMode.Instance.TutorialRoadIncident?.IsCleared==true&&PoliceRecoveryVehicle.Instance&&!PoliceRecoveryVehicle.Instance.IsDriving,"Police clears the road and physically drives the recovery truck");
+            Check(!GuidedCityTutorial.BlocksInput&&Time.timeScale>0&&career.PoliceTutorialVersion==GuidedCityTutorial.PoliceVersion,"Police physical walkthrough completes and releases input");
+            Check(PoliceCityMode.Instance.PrimaryArrestCall?.resolution=="BOOKED"&&career.booked>0,"Police guide: SEND, ARREST and the officer physically books the suspect at the station");
+            Check(BattleManager.instance.PlayerAgents.Any(a=>a&&a.CurrentOrder==AgentController.StandingOrder.Patrol),"Police guide leaves a real officer patrolling the beat");
             Check(career.acceptedBribes==0,"The tutorial never forces a bribe");
         }
         else

@@ -63,7 +63,7 @@ public sealed class CrewTrackingSystem:MonoBehaviour
     }
     public static void StopTracking(){tracked=null;CameraPanTouchOnly.Instance?.ClearFollow();}
     public static bool IsWatched(AgentController member)=>member&&member.IsAlive&&(member.IsSelected||member==TrackedMember||ShowAllRoutes);
-    public static Vector3 WorldPosition(AgentController member)=>PolicePatrolVehicle.IsMounted(member)?PolicePatrolVehicle.Instance.transform.position:member?member.transform.position:Vector3.zero;
+    public static Vector3 WorldPosition(AgentController member)=>PolicePatrolVehicle.IsMounted(member)?PolicePatrolVehicle.CarOf(member).transform.position:member?member.transform.position:Vector3.zero;
     public static Color MemberColor(AgentController member)
     {
         string id=member?.Data?.AgentId??member?.name??"crew";uint hash=2166136261;

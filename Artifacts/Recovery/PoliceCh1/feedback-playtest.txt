@@ -1,0 +1,29 @@
+NOTE Team: Sgt Doyle=PATROL, PC Rowe=PATROL, PC Okoro=TRAFFIC+TrafficBaton, PC Haines=ARMED+Carbine, PC Shah=ARMED+Carbine, PC Byrne=TRAFFIC+TrafficBaton
+NOTE Run clips: Sgt Doyle=Running, PC Rowe=Running, PC Okoro=Running, PC Haines=Police Run, PC Shah=Police Run, PC Byrne=Running
+PASS Rifle run clip only on ARMED officers (others run normally)
+PASS Six officers on shift (was three) · 6
+PASS Three police types: PATROL, TRAFFIC, ARMED
+PASS Every ARMED officer carries the carbine
+PASS Every TRAFFIC officer carries the lit baton
+PASS PATROL officers are unarmed
+PASS ARMED officer runs with the rifle clip AND the carbine in both hands (clip True, pose two-hand)
+PASS World guide arrow shows the next step (MOVE HERE · THE ANCHOR)
+NOTE Traffic car lengths: 7.7, 7.7, 7.7, 7.7, 7.7, 7.7, 16.1, 7.7, 7.7, 7.7, 7.7, 8.0, 7.7, 7.7, 7.7, 7.7, 7.7, 7.7, 7.7, 7.7 · police car 7.7 m · target 7.7 m
+PASS Traffic cars are police-car size (both modes share the spawner)
+PASS The police car is a walk-around obstacle (officers no longer walk through it)
+PASS Street gangs around the city (9 lads in 3 groups)
+NOTE Nearest gang lad 93 m from the station
+PASS Tap near a gang lad with NO officer selected opens ARREST / TALK above him
+PASS ARREST sends the two nearest free officers automatically
+PASS Street arrest: grab, takedown, cuff
+PASS The arrested lad is escorted and BOOKED (+£150, trust +2)
+PASS His mates scatter after the arrest
+PASS Police car model has four hinged doors
+PASS BOARD: two officers walk to the car
+PASS Boarding: door opens, officer climbs in (Police Enter Car), door shuts · Door_FR open, Door_FR close, Door_FL open
+PASS EXIT: officers get out at their doors
+PASS Exit: door opens, officer steps out, door shuts · Door_FR open, Door_FL open, Door_FR close, Door_FL close
+CLIPS FIRED (18): Desk Write, Police Cap, Police Cuff, Police Escort Stand, Police Escort Walk, Police Grab Arm, Police Lift Up, Police Radio, Police Seat Suspect, Police Stand, Police Takedown, Suspect Cuffed Stand, Suspect Cuffed Walk, Suspect Drink, Suspect Into Car, Suspect Kneel Cuffed, Suspect Seized, Suspect Shout
+RESULT 21 passed, 0 failed
+Editor Play mode, isolated firm + police files (police-ch1 fixture), time x2. Officers driven through the HUD and the selection manager, not by touch. Not a device test.
+UTC 2026-12-09T03:22:26.5293889Z

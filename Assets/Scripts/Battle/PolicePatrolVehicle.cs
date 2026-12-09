@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -7,7 +8,17 @@ using UnityEngine.AI;
 /// <summary>Player patrol transport. Roads are authoritative; boarding and exit are physical.</summary>
 public sealed class PolicePatrolVehicle : MonoBehaviour
 {
-    public static PolicePatrolVehicle Instance {get;private set;}
+    // M3: up to two player patrol cars (garage bay 2). Instance = the selected car, else the first one.
+    static readonly List<PolicePatrolVehicle> all=new List<PolicePatrolVehicle>();
+    public static IReadOnlyList<PolicePatrolVehicle> All=>all;
+    public static PolicePatrolVehicle Instance=>all.FirstOrDefault(v=>v&&v.Selected)??all.FirstOrDefault(v=>v);
+    public static PolicePatrolVehicle CarOf(AgentController actor)=>all.FirstOrDefault(v=>v&&v.passengers.Any(p=>p.actor==actor));
+    public static bool AnyHasSuspect(string callId)=>all.Any(v=>v&&v.HasSuspect(callId));
+    public static int TotalSuspects=>all.Where(v=>v).Sum(v=>v.SuspectCount);
+    public static PolicePatrolVehicle WithSuspects=>all.FirstOrDefault(v=>v&&v.SuspectCount>0);
+    public static void DeselectAll(){foreach(var v in all)if(v)v.Selected=false;}
+    public int Index {get;private set;}
+    public string Callsign=>"PATROL CAR "+(Index+1);
     public const int Capacity=6;
     public const int RoadMask=1<<3;
     public bool Selected {get;private set;}
@@ -94,19 +105,25 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
         Status=unloaded>0?"Suspects disembarked at the station curb. Escort physically to booking; 4s verification remains.":"No connected station curb. Reposition the van before booking.";
         GameManager.Save();return unloaded>0;
     }
-    public static PolicePatrolVehicle Create(PoliceCityMode mode,PoliceVehicleSave saved)
+    public static PolicePatrolVehicle Create(PoliceCityMode mode,PoliceVehicleSave saved,int index=0)
     {
-        if(Instance)Destroy(Instance.gameObject);
+        foreach(var old in all.Where(v=>v&&v.Index==index).ToArray())DestroyImmediate(old.gameObject);all.RemoveAll(v=>!v);
         var prefab=PoliceManager.instance?PoliceManager.instance.policeCarPrefab:null;
         if(!prefab){Debug.LogError("Playable patrol transport needs the existing police vehicle prefab.");return null;}
-        Vector3 requested=saved!=null?saved.position:mode.Station;
+        Vector3 requested=saved!=null?saved.position:mode.Station+Vector3.right*(index*9f);
         if(!NavMesh.SamplePosition(requested,out var road,80f,RoadMask))
         {Debug.LogError("No road near the police station for patrol transport.");return null;}
-        var host=new GameObject("PLAYER POLICE PATROL VAN");host.transform.position=road.position;
-        var vehicle=host.AddComponent<PolicePatrolVehicle>();
-        CreatePatrolModel(prefab,host.transform);
-        var hit=host.AddComponent<BoxCollider>();hit.center=new Vector3(0,1.25f,0);hit.size=new Vector3(2.7f,2.5f,5.5f);hit.isTrigger=true;
-        vehicle.worldCaption=ZoneLabelUtil.Create(host.transform,"PATROL VAN",1.8f,4f);
+        var host=new GameObject(index==0?"PLAYER POLICE PATROL VAN":"PLAYER POLICE PATROL CAR "+(index+1));host.transform.position=road.position;
+        var vehicle=host.AddComponent<PolicePatrolVehicle>();vehicle.Index=index;
+        var modelBounds=CreatePatrolModel(prefab,host.transform);
+        vehicle.Doors=PoliceCarDoors.Ensure(host);
+        var hit=host.AddComponent<BoxCollider>();hit.isTrigger=true;
+        // Tap box and walk-around obstacle match the real (scaled) car, so officers go round it, never through it.
+        var local=modelBounds.size.sqrMagnitude>.1f?new Vector3(Mathf.Min(modelBounds.size.x,modelBounds.size.z),modelBounds.size.y,Mathf.Max(modelBounds.size.x,modelBounds.size.z)):new Vector3(2.7f,2.5f,5.5f);
+        hit.center=new Vector3(0,local.y*.5f,0);hit.size=local;
+        var block=host.AddComponent<NavMeshObstacle>();block.shape=NavMeshObstacleShape.Box;block.center=hit.center;block.size=new Vector3(local.x*.92f,local.y,local.z*.92f);block.carving=false; // avoidance only: carving the parking spot (on the station point) broke every path from the station
+        TrafficBlockers.AddVehicle(host.transform);
+        vehicle.worldCaption=ZoneLabelUtil.Create(host.transform,vehicle.Callsign,1.8f,4f);
         var billboard=vehicle.worldCaption.GetComponent<ZoneLabelBillboard>();if(billboard)billboard.enabled=false;
         vehicle.worldCaption.fontSize=2.4f;vehicle.worldCaption.outlineWidth=.2f;vehicle.worldCaption.outlineColor=Color.black;
         if(saved!=null)
@@ -179,12 +196,13 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
         }
         return new Bounds(host.position,Vector3.zero);
     }
-    void Awake(){Instance=this;}
-    void OnDestroy(){if(Instance==this)Instance=null;if(route)Destroy(route.gameObject);}
-    public static bool IsMounted(AgentController actor)=>Instance&&Instance.passengers.Any(p=>p.actor==actor);
+    void Awake(){if(!all.Contains(this))all.Add(this);}
+    void OnDestroy(){all.Remove(this);if(route)Destroy(route.gameObject);}
+    public static bool IsMounted(AgentController actor)=>CarOf(actor);
     public void Select(bool focus=false)
     {
         PoliceRecoveryVehicle.Instance?.Deselect();
+        foreach(var other in all)if(other&&other!=this)other.Selected=false;
         Selected=true;RtsGestureController.Instance?.Cancel();
         if(PassengerCount>0)AgentSelectionManager.instance?.DeselectAll();
         if(focus)CameraPanTouchOnly.Instance?.FocusOn(transform.position);
@@ -192,14 +210,15 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
     public void Deselect(){Selected=false;}
     public static bool TryHandleTap(Vector2 screenPoint)
     {
-        var van=Instance;if(!van||!PoliceCityMode.Active||!Camera.main)return false;
+        if(all.Count==0||!PoliceCityMode.Active||!Camera.main)return false;
         var ray=Camera.main.ScreenPointToRay(screenPoint);
         var hits=Physics.RaycastAll(ray,2500f,~0,QueryTriggerInteraction.Collide).OrderBy(h=>h.distance).ToArray();
         // A visible officer remains a direct selection target even with the
         // large van tap collider behind them. Mounted officers have no collider.
-        if(hits.Any(h=>{var actor=h.collider.GetComponentInParent<AgentController>();return actor&&actor.IsAlive&&!IsMounted(actor);})){van.Deselect();return false;}
-        if(hits.Any(h=>h.collider.GetComponentInParent<PolicePatrolVehicle>()==van)){van.Select();return true;}
-        if(!van.Selected)return false;
+        if(hits.Any(h=>{var actor=h.collider.GetComponentInParent<AgentController>();return actor&&actor.IsAlive&&!IsMounted(actor);})){foreach(var car in all)if(car)car.Deselect();return false;}
+        var tapped=hits.Select(h=>h.collider.GetComponentInParent<PolicePatrolVehicle>()).FirstOrDefault(v=>v);
+        if(tapped){tapped.Select();return true;}
+        var van=all.FirstOrDefault(v=>v&&v.Selected);if(!van)return false;
         var plane=new Plane(Vector3.up,new Vector3(0,van.transform.position.y,0));
         if(plane.Raycast(ray,out float distance))van.DriveTo(ray.GetPoint(distance));
         return true;
@@ -220,6 +239,53 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
         Status=count>0?$"{count} officers walking to the van. New orders cancel their boarding.":"Select available officers with a walking route to the parked van.";
         return count>0;
     }
+    // ── Doors: walk to a door, it opens, the officer climbs in, it shuts (client 09 Dec: no more walking through the car) ──
+    public PoliceCarDoors Doors {get;private set;}
+    readonly HashSet<AgentController> entering=new HashSet<AgentController>();
+    public int EnteringCount=>entering.Count;
+    /// <summary>Seat order: driver (front right, UK), front passenger, then the rear doors.</summary>
+    static int DoorFor(int index)=>new[]{PoliceCarDoors.FrontRight,PoliceCarDoors.FrontLeft,PoliceCarDoors.RearRight,PoliceCarDoors.RearLeft}[Mathf.Abs(index)%4];
+    float ModelScale=>PoliceCarLength/5.19f;
+    /// <summary>The kerb spot beside a door: just behind the hinge, a step out from the body.</summary>
+    public Vector3 DoorSpot(int door)
+    {
+        var hinge=Doors?Doors.DoorTransform(door):null;
+        var side=door%2==0?-transform.right:transform.right;
+        var p=hinge?hinge.position:transform.position+transform.forward*(door<2?.6f:-.4f)*ModelScale+side*1.05f*ModelScale;
+        p+=-transform.forward*.55f*ModelScale+side*.95f*ModelScale;p.y=transform.position.y;return p;
+    }
+    IEnumerator EnterCar(AgentController a)
+    {
+        entering.Add(a);
+        int door=DoorFor(passengers.Count+entering.Count-1);
+        var spot=DoorSpot(door);if(NavMesh.SamplePosition(spot,out var hit,1.6f,NavMesh.AllAreas))spot=hit.position;
+        int revision=-1;if(a.TryCommandMoveTo(spot,.3f))revision=a.OrderRevision;
+        float until=Time.time+7;
+        while(a&&a.IsAlive&&Time.time<until&&CityBusinessSystem.HorizontalDistance(a.transform.position,spot)>.9f&&(revision<0||a.OrderRevision==revision))yield return null;
+        if(!a||!a.IsAlive||revision>=0&&a.OrderRevision!=revision){entering.Remove(a);yield break;}
+        a.SetActivityLocked(true,spot);
+        var look=(Doors.DoorTransform(door)?Doors.DoorTransform(door).position:transform.position)-a.transform.position;look.y=0;
+        if(look.sqrMagnitude>.01f)a.transform.rotation=Quaternion.LookRotation(look.normalized);
+        Doors.Open(door);yield return new WaitForSeconds(PoliceCarDoors.Seconds);
+        a.Anim?.PlayAction("Police Enter Car",1.2f);
+        yield return new WaitForSeconds(.95f);
+        entering.Remove(a);SeatOfficer(a);
+        yield return new WaitForSeconds(.15f);Doors.Close(door);
+    }
+    IEnumerator ExitCar(AgentController a,int door)
+    {
+        if(!a)yield break;
+        a.SetActivityLocked(true,a.transform.position);
+        foreach(var r in a.GetComponentsInChildren<Renderer>())if(r)r.enabled=false;
+        Doors.Open(door);yield return new WaitForSeconds(PoliceCarDoors.Seconds);
+        if(!a)yield break;
+        foreach(var r in a.GetComponentsInChildren<Renderer>(true))if(r&&!(r is LineRenderer))r.enabled=true;
+        var away=a.transform.position-transform.position;away.y=0;if(away.sqrMagnitude>.01f)a.transform.rotation=Quaternion.LookRotation(away.normalized);
+        a.Anim?.PlayAction("Police Exit Car",1f);
+        yield return new WaitForSeconds(.9f);
+        Doors.Close(door);
+        if(a)a.SetActivityLocked(false,a.transform.position);
+    }
     void SeatOfficer(AgentController officer)
     {
         if(!officer||IsMounted(officer)||passengers.Count+prisoners.Count>=Capacity)return;
@@ -233,7 +299,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
     public bool DriveTo(Vector3 target)
     {
         if(PassengerCount==0){Status="The van needs an officer aboard to drive. Select officers and BOARD SELECTED.";return false;}
-        if(boarding.Count>0){Status="Wait for boarding, or CANCEL BOARDING first.";return false;}
+        if(boarding.Count>0||entering.Count>0){Status="Wait for boarding, or CANCEL BOARDING first.";return false;}
         if(loading.Count>0){Status="Wait for the escort and suspect to reach the van, or CANCEL first.";return false;}
         if(!NavMesh.SamplePosition(transform.position,out var from,4f,RoadMask)||!NavMesh.SamplePosition(target,out var to,20f,RoadMask))
         {Status="Choose a nearby road. Vehicles cannot drive through parks or buildings.";return false;}
@@ -256,7 +322,8 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
         foreach(var seat in passengers.ToArray())
         {
             if(!seat.actor){passengers.Remove(seat);continue;}
-            Vector3 drop=Vector3.zero;bool found=false;
+            Vector3 drop=Vector3.zero;bool found=false;int exitDoor=DoorFor(unloaded);
+            if(Doors&&Doors.HasDoors&&NavMesh.SamplePosition(DoorSpot(exitDoor),out var doorHit,1.6f,NavMesh.AllAreas)){drop=doorHit.position;found=true;}
             var filter=new NavMeshQueryFilter{agentTypeID=seat.nav?seat.nav.agentTypeID:0,areaMask=seat.nav?seat.nav.areaMask:NavMesh.AllAreas};
             for(int i=0;i<16&&!found;i++)
             {
@@ -270,6 +337,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
             seat.actor.SetActivityLocked(false,drop);
             foreach(var renderer in seat.renderers)if(renderer)renderer.enabled=true;
             foreach(var collider in seat.colliders)if(collider)collider.enabled=true;
+            if(Doors&&Doors.HasDoors)StartCoroutine(ExitCar(seat.actor,exitDoor));
             passengers.Remove(seat);exited.Add(seat.actor);unloaded++;
         }
         Selected=false;AgentSelectionManager.instance?.DeselectAll();foreach(var actor in exited)if(actor.IsAlive)AgentSelectionManager.instance?.Select(actor);
@@ -280,7 +348,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
     void Update()
     {
         if(!PoliceCityMode.Active)return;
-        if(worldCaption&&Camera.main){worldCaption.transform.rotation=Camera.main.transform.rotation;worldCaption.text=Selected?$"PATROL VAN · {PassengerCount} OFFICERS · {SuspectCount} CUSTODY":"PATROL VAN";}
+        if(worldCaption&&Camera.main){worldCaption.transform.rotation=Camera.main.transform.rotation;worldCaption.text=Selected?$"{Callsign} · {PassengerCount} OFFICERS · {SuspectCount} CUSTODY":Callsign;}
         if(Time.unscaledTime>=boardClock)
         {
             boardClock=Time.unscaledTime+.1f;
@@ -296,7 +364,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
             {
                 var actor=pair.Key;
                 if(!actor||!actor.IsAlive||actor.IsActivityLocked||actor.OrderRevision!=pair.Value){boarding.Remove(actor);continue;}
-                if(CityBusinessSystem.HorizontalDistance(actor.transform.position,transform.position)<6.5f&&actor.CurrentState==AgentController.State.Idle){boarding.Remove(actor);SeatOfficer(actor);}
+                if(CityBusinessSystem.HorizontalDistance(actor.transform.position,transform.position)<6.5f&&actor.CurrentState==AgentController.State.Idle){boarding.Remove(actor);if(Doors&&Doors.HasDoors)StartCoroutine(EnterCar(actor));else SeatOfficer(actor);}
             }
             if(boarding.Count==0&&PassengerCount>0&&AgentSelectionManager.instance?.SelectedAgents.Count==0)Selected=true;
         }

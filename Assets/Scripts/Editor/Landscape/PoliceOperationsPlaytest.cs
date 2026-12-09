@@ -103,7 +103,7 @@ public static class PoliceOperationsPlaytest
         until=Time.realtimeSinceStartup+40;while(call.state!=4&&Time.realtimeSinceStartup<until)yield return null;
         Check(call.state==4&&call.resolution=="BOOKED"&&career.booked==1,"Physical officer/suspect station arrival and verification complete booking once");
         Check(!mode.BookVanSuspects()&&career.booked==1,"Repeating station booking cannot duplicate a recorded booking");
-        var crowd=mode.CrowdOperations;crowd.enabled=true;CameraPanTouchOnly.Instance.FocusOn(crowd.Location);until=Time.realtimeSinceStartup+35;while(crowd.CurrentState<1&&Time.realtimeSinceStartup<until)yield return null;
+        PoliceCityMode.Career.shiftClock=Mathf.Max(PoliceCityMode.Career.shiftClock,PoliceCityMode.MatchPhaseStart);var crowd=mode.CrowdOperations;crowd.enabled=true;CameraPanTouchOnly.Instance.FocusOn(crowd.Location);until=Time.realtimeSinceStartup+35;while(crowd.CurrentState<1&&Time.realtimeSinceStartup<until)yield return null;
         yield return new WaitForSecondsRealtime(.5f);Check(crowd.Fighters.Count>=2&&crowd.Fighters.Count<=8&&crowd.Fighters.Select(x=>x.firmName).Distinct().Count()==2,"Stadium incident materializes bounded real opposing gang actors");
         a=BattleManager.instance.PlayerAgents.First(x=>x&&x.IsAlive&&!PolicePatrolVehicle.IsMounted(x));b=BattleManager.instance.PlayerAgents.First(x=>x&&x.IsAlive&&x!=a&&!PolicePatrolVehicle.IsMounted(x));Select(a,b);
         Check(crowd.AssignSelected(),"Two selected officers receive physical crowd-control travel assignments");until=Time.realtimeSinceStartup+75;while(crowd.CurrentState<2&&Time.realtimeSinceStartup<until)yield return null;
@@ -111,8 +111,9 @@ public static class PoliceOperationsPlaytest
         foreach(var crowdCase in cases)
         {
             var target=mode.GetSuspect(crowdCase);var officer=BattleManager.instance.PlayerAgents.Where(x=>x&&x.IsAlive&&!PolicePatrolVehicle.IsMounted(x)).OrderBy(x=>(x.transform.position-target.transform.position).sqrMagnitude).First();
-            officer.TryCommandMoveTo(target.transform.position);until=Time.realtimeSinceStartup+30;while(Vector3.Distance(officer.transform.position,target.transform.position)>5&&Time.realtimeSinceStartup<until)yield return null;Select(officer);
+            bool moveOk=officer.TryCommandMoveTo(target.transform.position);Vector3 startPos=officer.transform.position;until=Time.realtimeSinceStartup+30;while(Vector3.Distance(officer.transform.position,target.transform.position)>5&&Time.realtimeSinceStartup<until)yield return null;Select(officer);
             int before=career.officers.Money,integrity=career.integrity,debt=career.disciplineDebt;int index=career.calls.IndexOf(crowdCase);
+            checks.Add($"NOTE bribe case {crowdCase.id} state={crowdCase.state} moveOk={moveOk} moved={Vector3.Distance(startPos,officer.transform.position):0.0} order={officer.CurrentOrder} st={officer.CurrentState} dist={Vector3.Distance(officer.transform.position,target.transform.position):0.0} locked={officer.IsActivityLocked} selected={AgentSelectionManager.instance.SelectedAgents.Count} receipts={career.bribeReceipts.Count}");
             Check(mode.TryAcceptBribe(index)&&career.officers.Money==before+crowdCase.bribeOffer&&career.integrity==Mathf.Max(0,integrity-18)&&career.disciplineDebt==debt+150,"Real nearby bribe decision pays once and records integrity plus disciplinary consequences");
             before=career.officers.Money;Check(!mode.TryAcceptBribe(index)&&career.officers.Money==before,"Repeated bribe callback cannot pay or resolve the same case again");
         }

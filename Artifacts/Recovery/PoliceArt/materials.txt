@@ -1,0 +1,7 @@
+Assets/Generated/NewRoleCharacters/Swat.prefab
+Soldier_body : FactionCloth_Soldier_body1 (RGBA(1.000, 1.000, 1.000, 1.000) tex Swat_Soldier_Body_diffuse)
+Soldier_body · Distance : FactionCloth_Soldier_body1 (RGBA(1.000, 1.000, 1.000, 1.000) tex Swat_Soldier_Body_diffuse)
+Soldier_head : FactionCloth_Soldier_body1 (RGBA(1.000, 1.000, 1.000, 1.000) tex Swat_Soldier_Body_diffuse), FactionCloth_Soldier_head6 (RGBA(1.000, 1.000, 1.000, 1.000) tex Swat_Soldier_head_diffuse)
+Soldier_head · Distance : FactionCloth_Soldier_body1 (RGBA(1.000, 1.000, 1.000, 1.000) tex Swat_Soldier_Body_diffuse), FactionCloth_Soldier_head6 (RGBA(1.000, 1.000, 1.000, 1.000) tex Swat_Soldier_head_diffuse)
+Assets/Generated/RoleCharacters/PoliceCharacters.prefab
+male03_2 : FactionCloth_PoliceCharacters (RGBA(0.150, 0.350, 0.950, 1.000) tex -)

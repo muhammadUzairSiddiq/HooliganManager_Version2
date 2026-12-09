@@ -26,6 +26,22 @@ namespace ITHappy
             m_Transform = transform;
         }
 
+        /// <summary>
+        /// Hooligan Manager characters are scaled up (~4 m tall), so stock Megacity cars read as toys next to them
+        /// and next to the police car. Every traffic car is scaled to the police car's length (client, 09 Dec:
+        /// "traffic car police car ke size ki", both modes).
+        /// </summary>
+        public static float CityCarLength => Mathf.Clamp(1.8f * GameplayTuning.Current.characterScale * 1.9f, 5.2f, 10f);
+        static void MatchCityScale(Transform car)
+        {
+            var renderers = car.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) return;
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            float length = Mathf.Max(bounds.size.x, bounds.size.z);
+            if (length > .5f) car.localScale *= CityCarLength / length;
+        }
+
         public void Spawn(ref NativeArray<TrafficManager.SplineData> splines)
         {
             if(m_CarPrefabs.Count == 0 || m_Cars.Count >= k_MaxCarCount)
@@ -53,6 +69,7 @@ namespace ITHappy
                         var carTransform = Instantiate(m_CarPrefabs[prefIndex]).transform;
 
                         carTransform.name = $"Car_{m_Cars.Count}";
+                        MatchCityScale(carTransform);
                         carTransform.SetParent((m_CarRoot == null) ? m_Transform : m_CarRoot);
                         if (density < 1f)
                             foreach (var source in carTransform.GetComponentsInChildren<AudioSource>())

@@ -42,8 +42,8 @@ parked marked cars, officers in formation, gated entrance (M3).
 | Milestone | Status | Content |
 | --- | --- | --- |
 | M1 | **Approved by client** | Landscape flow, landscape HUD, touch camera + RTS selection, Android/iOS config, test build, New Game. |
-| **M2 (NOW)** | In progress | Core RTS that works, camera/visibility, simple clean UI, **living Matchday**, Home/Away connected progression with saved consequences. |
-| M3 | Later | Playable Police Mode, monetisation, cloud. |
+| M2 | **Approved by client, paid (08 Dec 2026)** | Core RTS that works, camera/visibility, simple clean UI, **living Matchday**, Home/Away connected progression with saved consequences. |
+| **M3 (NOW)** | Planning | Playable Police Mode, PlayFab/cloud save, ads/rewarded ads, IAP. Checklist: `Docs/Milestone-03-checklist.md`. |
 | M4 | Later | Polish, store delivery. |
 
 **Postponed (keep save data, hide from flow):** shop/restaurant/café ownership,
@@ -214,6 +214,10 @@ Rule: a system reports outcomes into PlayerData once; UI only reads.
 - Record real test evidence and remaining work in `Implementation_Status.md`.
 
 ## 10. Client direction log (condensed, newest first)
+
+- **08 Dec 2026 (developer)** — Client approved M2 and released payment. Next work is M3
+  (Police Mode, cloud, ads, IAP) from `Docs/Milestone-03-checklist.md`. Sections 3 and 9
+  "M2 only" rules now read as "current milestone only".
 
 - **07-08 Dec 2026 (client via developer)** — Rivals walked in slow motion: raise walk/run speed with natural
   stride-matched animation. Fighters must not cluster or overlap. Matchday needs clear guidance

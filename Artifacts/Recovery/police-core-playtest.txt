@@ -1,0 +1,52 @@
+PASS Police career loads in the city
+PASS Command bar reads MOVE ARREST GUARD PATROL RETREAT STOP (MOVE,ARREST,GUARD,PATROL,RETREAT,STOP)
+PASS HUD has shift tasks + dispatch log (top-left), coach strip, officers card (bottom-left)
+PASS Top view: station, patrol checks and call points have no roof, canopy or wall between them and the camera ()
+PASS A roof over an unselected officer hides automatically (top view keeps every unit visible)
+PASS The surface the officer stands on stays visible
+NOTE Unit occluders registered in the city: 2871
+PASS Shift 1 has a shoplifting call now and a route call at 0:40
+PASS A call that has not come in cannot be answered yet
+PASS Coach names the open call and offers SEND 1 (<b>REPORTED SHOPLIFTING</b> · SHOPS · 1:58 left | SEND 1)
+PASS SEND dispatches exactly one free officer and leaves selection alone
+PASS Officer reaches the call and identifies the suspect
+PASS Coach switches to ARREST once the suspect is found
+PASS ARREST (command bar target) walks the selected officer to the suspect
+PASS The arriving officer detains the suspect once
+PASS After detention the same order escorts the suspect toward the station
+PASS ARREST ends with the suspect physically booked at the station
+NOTE after booking: Officer Morgan at (-489.32, 0.01, -74.27) (2 m from the station), suspect was at (-487.16, 0.01, -79.04)
+PASS Before 0:40 the route call is announced as upcoming only (<b>NEXT CALL</b> in 0:13 · keep a free officer near the station)
+PASS At 0:40 the route call arrives with SEND 1
+NOTE route late=True state=0 trust 72->67 clock=133 report=LATE: KEEP THE STATION ROUTE OPEN waited too long. Trust -5. It still needs officers.
+PASS An unanswered call turns LATE once and costs 5 trust
+PASS The late penalty is not repeated
+PASS A late call can still be answered and resolved by holding the route
+PASS Three patrol checks held by an officer
+PASS Coach offers END SHIFT when every call is closed
+PASS Shift graded B (one late call, one booking) and £750 granted (B)
+PASS Grade B adds its trust on top of the shift result
+PASS Coach shows the grade and NEXT SHIFT
+PASS Shift 2 starts at 0:00 with four calls: shop, route, pub fight, barrier down
+PASS Shift title shows the Matchday phase PREPARATION (SHIFT 2 · PREPARATION · 0:00)
+PASS GARAGE 2 (£1500) puts a second patrol car at the station
+PASS MEDICAL and CCTV rooms built once and paid
+PASS A station room cannot be bought twice
+PASS Medical room heals an officer standing at the station (80 -> 129)
+PASS CCTV warns 30s ahead (CCTV: CROWD BARRIER DOWN expected at CHURCH in 30s. Keep an officer free.)
+PASS Barrier call arrives in ARRIVALS with a fallen barrier in the street
+PASS Coach offers SEND 1 for the barrier
+PASS Officer holds 6s and the barrier stands again
+PASS A marching firm appears and the coach asks for SEND 2 (6 marchers)
+PASS SEND 2 puts two officers on the cordon (2)
+PASS Cordon held 12s: the march is turned back, trust rises
+PASS Top view: barrier, march cordon and stadium clash points are visible from the camera
+PASS MATCH phase: the stadium clash shows in the coach with SEND 2 (<b>CLASH AT THE STADIUM</b> · separate the groups)
+PASS SEND 2 assigns a two-officer crowd team
+PASS Grade and shift count survive the real police save
+PASS Station rooms and the second car survive the save
+PASS Leaving police restores the firm campaign
+PASS Firm save is byte-identical after the police shift
+RESULT 46 passed, 0 failed
+Editor Play mode, isolated firm + police files, officer speed 18, time x4. Not a device test.
+UTC 2026-12-09T04:06:54.9104844Z

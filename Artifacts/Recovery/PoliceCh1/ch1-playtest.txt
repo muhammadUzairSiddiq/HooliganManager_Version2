@@ -1,0 +1,40 @@
+PASS A new police career starts Chapter 1 (story director running)
+PASS Chapter 1 replaces the legacy call loop and the old tutorial (calls 0)
+PASS Cast: Sgt Doyle, PC Rowe, PC Okoro (Sgt Doyle, PC Rowe, PC Okoro, PC Haines, PC Shah, PC Byrne)
+PASS No patrol-check zones (no marker-wait tasks)
+PASS Command bar has TALK next to ARREST (MOVE,ARREST,GUARD,PATROL,RETREAT,STOP,TALK)
+PASS Scene 1.1: Doyle radios, the officers put their caps on
+NOTE Specs at (-432.31, 0.01, -89.40) · Anchor (-432.31, 0.01, -89.40) · station (-489.32, 0.01, -76.13) · cordon (-417.69, 0.01, -87.71)
+NOTE Editor rate: 58 fps, game time 2.00x real (timeScale 2)
+PASS Task 1 coach offers one-press ROLL OUT (<b>ROLL OUT</b> · press ROLL OUT, the whole team walks to the Anchor)
+NOTE Anchor is 59 m from the station
+PASS ROLL OUT selects the whole team and sends them (6 officers, 6 moving)
+PASS Task 1 done: the squad reaches the Anchor
+PASS Two amber lads at the Anchor (2)
+PASS TALK arms the target gesture for Sgt Doyle
+PASS Task 2 coach offers SEND TALK (SEND TALK)
+PASS Task 2: palms-down, talk, the lad calms and walks home (calmed 2)
+PASS Task 2 done
+PASS Scene 1.3: Rowe goes in alone and Specs shoves him over
+PASS Task 3: grab, takedown to a knee, cuff, stand him up
+PASS Escort gait: hands behind back, officer escort pose
+PASS Task 4 coach offers WALK HIM IN (WALK HIM IN)
+PASS Task 4: Specs walked to the custody desk and BOOKED (booked 1)
+PASS Scene 1.5: a march of six spawns (6), countdown 46s
+NOTE March ETA at start: 46s · march route 125 m (9 corners), line at 109 m, spawn at 15 m, speed 1.7 m/s, crown 0 m from the Anchor
+NOTE Slots: sealed by PC Rowe | sealed by PC Haines | sealed by PC Byrne 1.4m · free Sgt Doyle,PC Rowe,PC Okoro,PC Haines,PC Shah
+PASS Task 5: officers lift, carry and set 3 barriers, then line stance (3/3 before contact)
+PASS Task 6: the line holds 14s and the march turns back
+PASS Hold: supporters push, officers push back, leader waves them off
+NOTE Puller tried: True
+NOTE Return: clear True · home True (Sgt Doyle 5m, PC Rowe 2m, PC Okoro 16m, PC Haines 3m, PC Shah 2m, PC Byrne 3m) · custody True
+PASS Task 7: barriers back on the stack, everyone home, chapter complete (stacked 3)
+PASS Chapter report sheet opens
+PASS Save: chapter 2 unlocked, tip FERRY ROAD, shift 1 complete, grade A
+PASS Tag: Specs on the custody bench
+PASS Isolated police save file holds the chapter result
+NOTE Report: 2 calmed · 1 booked · march turned · grade A · money 3700 · trust 66
+CLIPS FIRED (34): Desk Write, Leader Wave Off, March Chant, Police Calm Palms, Police Cap, Police Carry Walk, Police Cuff, Police Escort Stand, Police Escort Walk, Police Get Up, Police Grab Arm, Police Lift Barrier, Police Lift Up, Police Line Stance, Police Point Away, Police Push Back, Police Radio, Police Set Barrier, Police Shoved Fall, Police Stand, Police Takedown, Police Talk, Police Wipe Brow, Supporter Pull Barrier, Supporter Push Barrier, Suspect Bench Sit, Suspect Calm Down, Suspect Cuffed Stand, Suspect Cuffed Walk, Suspect Drink, Suspect Kneel Cuffed, Suspect Seized, Suspect Shout, Suspect Shove
+RESULT 28 passed, 0 failed
+Editor Play mode, isolated firm + police files (police-ch1 fixture), time x2. Officers driven through the HUD and the selection manager, not by touch. Not a device test.
+UTC 2026-12-09T03:20:32.5617949Z

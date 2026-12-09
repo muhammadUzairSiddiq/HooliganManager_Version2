@@ -1,0 +1,42 @@
+Police Stand	4.80s	loop=True	3 keys	human=True
+Police Radio	2.40s	loop=False	4 keys	human=True
+Police Cap	1.60s	loop=False	4 keys	human=True
+Police Line Stance	2.60s	loop=True	3 keys	human=True
+Police Wipe Brow	1.80s	loop=False	4 keys	human=True
+Police Calm Palms	2.00s	loop=False	5 keys	human=True
+Police Talk	2.40s	loop=True	4 keys	human=True
+Police Point Away	1.60s	loop=False	4 keys	human=True
+Police Grab Arm	0.80s	loop=False	3 keys	human=True
+Police Takedown	1.00s	loop=False	3 keys	human=True
+Police Cuff	2.20s	loop=False	6 keys	human=True
+Police Lift Up	1.00s	loop=False	3 keys	human=True
+Police Escort Walk	1.03s	loop=True	overlay of Walking	human=True
+Police Tackle	0.90s	loop=False	3 keys	human=True
+Police Shoved Fall	1.40s	loop=False	4 keys	human=True
+Police Get Up	1.20s	loop=False	3 keys	human=True
+Police Lift Barrier	1.20s	loop=False	3 keys	human=True
+Police Carry Walk	1.03s	loop=True	overlay of Walking	human=True
+Police Set Barrier	1.10s	loop=False	3 keys	human=True
+Police Push Back	0.90s	loop=False	4 keys	human=True
+Police Raise Barrier	1.40s	loop=False	4 keys	human=True
+Police Enter Car	1.20s	loop=False	4 keys	human=True
+Police Exit Car	1.00s	loop=False	3 keys	human=True
+Police Seat Suspect	1.40s	loop=False	4 keys	human=True
+Desk Write	2.00s	loop=True	4 keys	human=True
+Suspect Drink	3.20s	loop=True	5 keys	human=True
+Suspect Shout	1.60s	loop=True	4 keys	human=True
+Suspect Throw	1.00s	loop=False	4 keys	human=True
+Suspect Calm Down	2.00s	loop=False	5 keys	human=True
+Suspect Shove	0.80s	loop=False	4 keys	human=True
+Suspect Seized	0.80s	loop=False	3 keys	human=True
+Suspect Kneel Cuffed	2.40s	loop=True	3 keys	human=True
+Suspect Cuffed Walk	1.03s	loop=True	overlay of Walking	human=True
+Suspect Cuffed Stand	3.00s	loop=True	3 keys	human=True
+Police Escort Stand	3.00s	loop=True	3 keys	human=True
+Suspect Into Car	1.40s	loop=False	3 keys	human=True
+Suspect Bench Sit	4.00s	loop=True	3 keys	human=True
+Supporter Push Barrier	1.40s	loop=True	3 keys	human=True
+Supporter Pull Barrier	1.60s	loop=False	4 keys	human=True
+March Chant	1.03s	loop=True	overlay of Walking	human=True
+Leader Wave Off	1.60s	loop=False	5 keys	human=True
+Police Watch -> Police Stand

@@ -9,6 +9,8 @@ using UnityEngine.UI;
 public sealed class GuidedCityTutorial : MonoBehaviour
 {
     public const int Version=4;
+    // Police has its own lesson list; bumping it restarts only the police guide (M3 short guide = 5).
+    public const int PoliceVersion=5;
     public static GuidedCityTutorial Instance {get;private set;}
     public static bool BlocksInput=>Instance&&Instance.active;
     public static bool CombatSuppressed=>BlocksInput||Instance&&Instance.Eligible();
@@ -128,7 +130,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
         revealed.Clear();view=TutorialSpotlight.Create();view.Accepted=AcceptTarget;view.Skipped=SkipPart;
         view.Previous=PreviousLesson;view.Next=NextLesson;view.Panned=PanLesson;view.Zoomed=ZoomLesson;
         int saved=police?PoliceCityMode.Career.PoliceTutorialStep:matchdayStartGuide?0:GameManager.Data.MobileTutorialStep;
-        if((police?PoliceCityMode.Career.PoliceTutorialVersion:GameManager.Data.MobileTutorialVersion)<Version)saved=0;
+        if((police?PoliceCityMode.Career.PoliceTutorialVersion:GameManager.Data.MobileTutorialVersion)<(police?PoliceVersion:Version))saved=0;
         saved=Mathf.Clamp(saved,0,lessons.Count-1);
         // UI panels and targeting gestures are ephemeral. Continue restarts the
         // saved part at its entrance, never inside a missing sheet/PatrolReady.
@@ -290,7 +292,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     {
         if(police)
         {
-            PoliceCityMode.Career.PoliceTutorialVersion=Version;
+            PoliceCityMode.Career.PoliceTutorialVersion=PoliceVersion;
             PoliceCityMode.Career.PoliceTutorialStep=index;
             PoliceCityMode.Instance.SaveCareerProgress();
         }
@@ -309,7 +311,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
         if(completed)
         {
             CloseSheets();
-            if(police&&PoliceCityMode.Career!=null){PoliceCityMode.Career.PoliceTutorialVersion=Version;PoliceCityMode.Career.PoliceTutorialRequired=false;PoliceCityMode.Instance.SaveCareerProgress();}
+            if(police&&PoliceCityMode.Career!=null){PoliceCityMode.Career.PoliceTutorialVersion=PoliceVersion;PoliceCityMode.Career.PoliceTutorialRequired=false;PoliceCityMode.Instance.SaveCareerProgress();}
             else if(GameManager.Data!=null){GameManager.Data.MobileTutorialVersion=Version;GameManager.Data.MobileTutorialRequired=false;GameManager.Data.FirstSessionCoachHidden=true;if(matchdayStartGuide)GameManager.Data.MatchdayTutorialPending=false;GameManager.Save();}
             CityGameplay.Instance?.PostEvent("GUIDE COMPLETE · Your city is live. Use HELP to replay any time.");
         }
@@ -424,36 +426,26 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     }
     void BuildPolice()
     {
-        var s=AgentSelectionManager.instance;var p=PoliceCityMode.Instance;
-        Add(1,"YOU COMMAND THE POLICE","Tap an officer.","police.officer0",()=>{CloseSheets();s.DeselectAll();Focus(p.Station);},complete:()=>s.SelectedAgents.Count>=1);
-        Add(1,"TAKE A TEAM","Add a second officer.","police.officer1",complete:()=>s.SelectedAgents.Count>=2);
-        Add(2,"BOARD THE PATROL VAN","Tap BOARD. Wait for arrival.","police.boardExit",complete:()=>PolicePatrolVehicle.Instance.PassengerCount>=2,wait:true,auto:true,underway:()=>PolicePatrolVehicle.Instance.BoardingCount>0);
-        Add(2,"SELECT THE VAN","Tap PATROL VAN.","police.van",complete:()=>PolicePatrolVehicle.Instance.Selected,auto:true);
-        Add(2,"DRIVE ON ROADS","Tap this road to drive.",enter:()=>PickStreet(0,true),action:()=>PolicePatrolVehicle.Instance.DriveTo(street),complete:()=>!PolicePatrolVehicle.Instance.IsDriving&&CityBusinessSystem.HorizontalDistance(PolicePatrolVehicle.Instance.transform.position,street)<5,wait:true,point:()=>street);
-        Add(2,"EXIT AT THE CURB","Tap EXIT OFFICERS.","police.boardExit",complete:()=>PolicePatrolVehicle.Instance.PassengerCount==0,wait:true,auto:true);
-        Add(3,"READ DISPATCH","Tap DISPATCH.","police.dispatch");
-        int arrestIndex=p.PrimaryArrestCallIndex;
-        if(arrestIndex>=0)
+        // M3 short guide: 7 steps on the real police HUD. Van, crowd, road and recovery jobs stay in DISPATCH.
+        var s=AgentSelectionManager.instance;var p=PoliceCityMode.Instance;var call=p.PrimaryArrestCall;
+        Add(1,"YOU COMMAND THE POLICE","Tap an officer.","police.officer0",()=>{CloseSheets();s.DeselectAll();Focus(p.Station);},complete:()=>s.SelectedAgents.Count>=1,
+            result:"Officer selected. Selection stays until you change it.");
+        Add(2,"PATROL","Tap PATROL.","police.cmd3",()=>{CloseSheets();if(s.SelectedAgents.Count==0)s.ToggleSelect(first);});
+        Add(2,"POINT B","Point A is set. Tap the other end of the beat.",
+            enter:()=>{patroller=s.SelectedAgents.FirstOrDefault(a=>a&&a.IsAlive)??first;PickStreet();patrolA=street;RtsGestureController.Instance.AcceptTargetPoint(patrolA);PickStreet(1);patrolB=street;},
+            action:()=>RtsGestureController.Instance.AcceptTargetPoint(patrolB),complete:()=>RtsGestureController.Instance.Mode==RtsGestureController.InputMode.PatrolReady,point:()=>patrolB);
+        Add(2,"START PATROL","Confirm the beat.","rts.patrolConfirm",complete:()=>patroller&&patroller.CurrentOrder==AgentController.StandingOrder.Patrol,
+            result:"Patrols loop A to B until you change them. Trouble starts where nobody patrols.");
+        if(call!=null)
         {
-            var call=p.PrimaryArrestCall;
-            Add(3,"ASSESS THIS CALL","Tap RESPOND. Identify the suspect.","police.call"+arrestIndex,complete:()=>call.state>=1,wait:true,auto:true);
-            Add(3,"DETAIN THE SUSPECT","Tap DETAIN.","police.call"+arrestIndex,()=>p.OpenDispatch(),complete:()=>call.state>=3,wait:true,auto:true);
-            Add(3,"LOAD INTO THE VAN","Tap LOAD SUSPECT.","police.load"+arrestIndex,()=>p.OpenDispatch(),complete:()=>call.inVehicle||call.state==4,wait:true,auto:true);
-            Add(3,"RETURN TO THE STATION","Drive back to the station.","police.returnStation",()=>p.OpenDispatch(),complete:()=>!PolicePatrolVehicle.Instance.IsDriving&&CityBusinessSystem.HorizontalDistance(PolicePatrolVehicle.Instance.transform.position,p.Station)<18,wait:true,auto:true);
-            Add(3,"BOOK THE SUSPECT","Unload to finish booking.","police.book",()=>p.OpenDispatch(),complete:()=>call.state==4,wait:true,auto:true);
+            Add(3,"A CALL COMES IN","Tap SEND. The nearest free officer goes.","police.send",()=>Focus(call.suspectPosition),complete:()=>call.state>=1,wait:true,auto:true,
+                result:"Suspect found. Calls arrive all shift: answer each before its timer runs out.");
+            Add(3,"ARREST","Tap the orange suspect. Your officer arrests them.",
+                enter:()=>{var suspect=p.GetSuspect(call);s.DeselectAll();var near=BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive&&!PolicePatrolVehicle.IsMounted(a)).OrderBy(a=>(a.transform.position-call.suspectPosition).sqrMagnitude).FirstOrDefault();if(near)s.ToggleSelect(near);Focus(suspect?suspect.transform.position:call.suspectPosition);},
+                action:()=>p.ArrestTarget(p.GetSuspect(call)),complete:()=>call.state>=3,wait:true,point:()=>p.CallActionPoint(call));
+            Add(3,"BOOK AT THE STATION","Your officer walks the suspect in.",enter:()=>Focus(p.Station),complete:()=>call.state==4,wait:true,auto:true,
+                result:"Booked. Finish every call, then END SHIFT for your grade. DISPATCH holds backup, the van and road jobs.");
         }
-        Add(4,"CROWD CONTROL","Split teams between live incidents.",enter:()=>{p.CloseDispatch();Focus(CityGameplay.Instance.Locations[5]);});
-        Add(4,"A CROWD RESPONSE TEAM","Select a foot officer.","police.officer0",()=>s.DeselectAll(),complete:()=>s.SelectedAgents.Count>=1);
-        Add(4,"WORK TOGETHER","Add a second officer.","police.officer1",complete:()=>s.SelectedAgents.Count>=2);
-        Add(4,"SEPARATE THE GANGS","Send both officers to separate the crowd.","police.crowdAssign",()=>p.OpenDispatch(),complete:()=>p.CrowdOperations.CurrentState>=2,wait:true,auto:true);
-        Add(4,"A BLOCKED ROAD","A truck needs officers on site.",enter:()=>{p.EnsureTutorialRoadIncident();if(p.TutorialRoadIncident!=null)Focus(p.TutorialRoadIncident.Location);});
-        Add(4,"COVER THE RECOVERY WORK","Send foot officers here.","police.roadAssign",()=>{p.OpenDispatch();},complete:()=>p.TutorialRoadIncident!=null&&(p.TutorialRoadIncident.IsCleared||CityRoadIncidentSystem.Instance.HasOfficerCoverage(p.TutorialRoadIncident.Id)),wait:true,auto:true);
-        Add(4,"DISPATCH THE CRANE","Dispatch recovery to clear this road.",PoliceRecoveryVehicle.Instance?"police.recoveryDispatch":"police.recoveryHire",()=>p.OpenDispatch(),complete:()=>p.TutorialRoadIncident==null||p.TutorialRoadIncident.IsCleared,wait:true,auto:true);
-        Add(4,"CONTROL THE RECOVERY TRUCK","Tap DRIVE RECOVERY.","police.recoverySelect",()=>p.OpenDispatch(),complete:()=>PoliceRecoveryVehicle.Instance&&PoliceRecoveryVehicle.Instance.Selected,auto:true);
-        Add(4,"DRIVE THE TRUCK YOURSELF","Tap a road to drive.",enter:()=>{p.CloseDispatch();if(PoliceRecoveryVehicle.Instance)PickStreet(1,true,PoliceRecoveryVehicle.Instance.transform.position);else worldTargetValid=false;},action:()=>PoliceRecoveryVehicle.Instance?.DriveTo(street),complete:()=>PoliceRecoveryVehicle.Instance&&!PoliceRecoveryVehicle.Instance.IsDriving&&CityBusinessSystem.HorizontalDistance(PoliceRecoveryVehicle.Instance.transform.position,street)<5,wait:true,point:()=>street);
-        Add(5,"BRIBE OR ARREST","Bribes pay cash but cost public trust.",enter:()=>p.OpenDispatch());
-        Add(5,"YOUR SHIFT HAS CONSEQUENCES","Lawful arrests build trust and support.");
-        AddMapAndNews(6);
     }
     public static Rect ScreenRect(RectTransform rt)
     {var c=new Vector3[4];rt.GetWorldCorners(c);var a=RectTransformUtility.WorldToScreenPoint(null,c[0]);var b=RectTransformUtility.WorldToScreenPoint(null,c[2]);return Rect.MinMaxRect(a.x,a.y,b.x,b.y);}

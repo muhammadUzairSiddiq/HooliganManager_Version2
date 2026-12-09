@@ -1,0 +1,45 @@
+PASS Police specialist health and strength are applied to actual controllable officers
+PASS Good-integrity career can request a real station reinforcement
+PASS Backup pays once and creates an actual additional officer
+PASS Repeated backup request cannot duplicate its officer or payment
+PASS Officer accepts the actual shoplifting assessment route
+PASS Physical arrival and assessment identify a real suspect
+PASS Nearby selected officer begins a real timed detention
+PASS Detention holds for five simulation seconds and records one arrest
+PASS Loading starts a walking escort instead of collecting a distant suspect instantly
+PASS Escort and suspect physically reach the van, occupy custody/driver seats
+PASS Seated suspect leaves street navigation and visible foot rendering
+PASS Custody transport leaves another officer's Guard duty intact
+PASS Custody van accepts a real complete road route away from station
+PASS Actual road travel carries the detained suspect with the van
+PASS A remote parked van cannot book a suspect outside the station
+PASS Native police save persists exact custody IDs and transport state
+PASS Actual Police Continue restores physical custody without granting booking credit
+PASS Restored driver can return the actual custody van to station
+PASS Station booking unloads the suspect at a connected curb for the final foot escort
+PASS Physical officer/suspect station arrival and verification complete booking once
+PASS Repeating station booking cannot duplicate a recorded booking
+PASS Stadium incident materializes bounded real opposing gang actors
+PASS Two selected officers receive physical crowd-control travel assignments
+PASS Actual officer presence and hold separate the clash and identify living suspects
+NOTE bribe case S1:crowd:suspect0 state=1 dist=32.2 locked=False selected=1 receipts=0
+FAIL Real nearby bribe decision pays once and records integrity plus disciplinary consequences
+PASS Repeated bribe callback cannot pay or resolve the same case again
+NOTE bribe case S1:crowd:suspect1 state=1 dist=32.9 locked=False selected=1 receipts=0
+FAIL Real nearby bribe decision pays once and records integrity plus disciplinary consequences
+PASS Repeated bribe callback cannot pay or resolve the same case again
+PASS Low integrity blocks backup in an otherwise eligible funded career
+PASS Shift settlement actually deducts disciplinary debt from available funds
+PASS Repeated shift settlement cannot charge debt or pay the grant twice
+PASS A real on-foot officer is dispatched to the roadside clearance area
+PASS A funded career hires and dispatches the actual recovery truck
+PASS Recovery charges hire/dispatch once and starts real road travel
+PASS Repeated recovery dispatch does not duplicate hire or per-incident charges
+PASS Dispatch cannot instantly clear an unworked road obstruction
+PASS Actual truck arrival plus assigned foot coverage and timed crane work clear the road
+PASS Cleared incident cannot replay its clearance outcome
+PASS Native police save persists corruption receipts, owned recovery truck and actual cleared incident
+PASS Expanded Police operations leave the original firm save byte-identical
+PASS Leaving the expanded career restores the original firm object
+RESULT 39 passed, 2 failed
+Native isolated accelerated fixture; no phone input, hardware mix, natural pacing or store claim.
