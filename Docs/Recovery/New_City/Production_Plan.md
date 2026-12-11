@@ -23,11 +23,11 @@ Every finished step is logged with evidence in `../Implementation_Status.md`.
 | --- | --- | --- | --- | --- |
 | 1 | Persistent scene, area loader (one area at a time), reference camera rig, quality tiers, lighting presets | - | session city-framework | done 11 Dec: 71/71 editor checks, commits 6b3bae5c..279dc9d4 |
 | 2 | Greybox A1-A4 with CityPoints, NavMesh, crowd routes | 1 | session city-framework | done 11 Dec: 71/71 editor checks, commits 6b3bae5c..279dc9d4 |
-| 3 | CC0 asset library: download, licence register, import presets (ASTC, atlases) | - | session city-assets | paused 11 Dec (usage); resume after WP4 |
+| 3 | CC0 asset library: download, licence register, import presets (ASTC, atlases) | - | session city-assets | done 12 Dec: 20 materials, vertex-tint shader, import postprocessor; Quaternius skipped (Google Drive/itch only) |
 | 4 | Blender kits: UK terrace kit, pub, shops, HQ (stadium, station, police station + stables next) | 3 (materials) | session city-buildings | done 11 Dec: 58 FBX with LODs, 12 renders; not yet placed in a scene |
-| 5 | Vehicles and props: Battenburg van/car, barriers, street furniture | 3 | session city-props | paused 11 Dec (usage); resume after city-assets |
+| 5 | Vehicles and props: Battenburg van/car, barriers, street furniture | 3 | session city-props | done 12 Dec: 14 vehicle + 26 prop FBX with LODs, door/light children; Unity LOD script staged, not installed |
 | 6 | Characters and animation: supporter/police variants, mounted officer + horse, Mixamo set | Mixamo sign-in | side session | - |
-| 7 | Dress A2 Stadium Quarter to reference quality, bake Day + Dusk, captures | 2, 4, 5 | main session | - |
+| 7 | Dress A2 Stadium Quarter to reference quality, bake Day + Dusk, captures | 2, 4, 5 | session city-framework | running 12 Dec |
 | 8 | Dress A1, A3, A4 | 7 | main session | - |
 | 9 | Move Hooligan mode to the new city (Home, Matchday, Away arrival) | 2 | main session | - |
 | 10 | New team-based Police mode (commander + hybrid, arrest to station, mounted unit) | 2, 6 | main session | - |

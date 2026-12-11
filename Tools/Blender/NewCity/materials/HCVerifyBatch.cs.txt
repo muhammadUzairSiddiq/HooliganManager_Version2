@@ -1,0 +1,153 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+// Isolated verification project only (not shipped): set up URP + linear, build the library,
+// render one swatch per material (day and wet dusk).
+public static class HCVerifyBatch
+{
+    public static void Setup()
+    {
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        Directory.CreateDirectory("Assets/HCVerify");
+        var rd = ScriptableObject.CreateInstance<UniversalRendererData>();
+        AssetDatabase.CreateAsset(rd, "Assets/HCVerify/Renderer.asset");
+        var rp = UniversalRenderPipelineAsset.Create(rd);
+        rp.shadowDistance = 25f;
+        rp.shadowCascadeCount = 1;
+        rp.msaaSampleCount = 4;
+        AssetDatabase.CreateAsset(rp, "Assets/HCVerify/URP.asset");
+        GraphicsSettings.defaultRenderPipeline = rp;
+        QualitySettings.renderPipeline = rp;
+        AssetDatabase.SaveAssets();
+        if (AssetImporter.GetAtPath("Assets/HCVerify/sky.hdr") is TextureImporter sky)
+        {
+            sky.textureShape = TextureImporterShape.TextureCube;
+            sky.SaveAndReimport();
+        }
+        NewCityMaterialLibrary.Build();
+        Debug.Log("HCVERIFY setup done, colorSpace=" + PlayerSettings.colorSpace);
+    }
+
+    public static void RebuildAndRender() { AssetDatabase.Refresh(); NewCityMaterialLibrary.Build(); Render(); }
+
+    public static void Render()
+    {
+        string outDir = Environment.GetEnvironmentVariable("HC_OUT") ?? "Renders";
+        Directory.CreateDirectory(outDir);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var sh = new SphericalHarmonicsL2();
+        sh.AddAmbientLight(new Color(0.30f, 0.32f, 0.38f));
+        sh.AddDirectionalLight(Vector3.up, new Color(0.20f, 0.24f, 0.32f), 1f);
+        RenderSettings.ambientMode = AmbientMode.Custom;
+        RenderSettings.ambientProbe = sh;
+        var cube = AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/HCVerify/sky.hdr");
+        if (cube != null) { RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = cube; }
+
+        var sun = new GameObject("Sun").AddComponent<Light>();
+        sun.type = LightType.Directional;
+        sun.shadows = LightShadows.Soft;
+        var camGo = new GameObject("Cam");
+        var cam = camGo.AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.fieldOfView = 35f;
+        cam.transform.position = new Vector3(4.2f, 4.0f, -6.2f);
+        cam.transform.LookAt(new Vector3(0f, 0.7f, 0f));
+        cam.allowMSAA = true;
+        var rt = new RenderTexture(512, 512, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+        cam.targetTexture = rt;
+
+        var go = new GameObject("Swatch");
+        var mf = go.AddComponent<MeshFilter>();
+        var mr = go.AddComponent<MeshRenderer>();
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.transform.localScale = new Vector3(3f, 1f, 3f);
+        ground.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(NewCityAssetPostprocessor.MaterialsRoot + "M_Concrete.mat");
+
+        foreach (bool dusk in new[] { false, true })
+        {
+            sun.color = dusk ? new Color(1f, 0.62f, 0.38f) : new Color(1f, 0.92f, 0.80f);
+            sun.intensity = dusk ? 0.8f : 1.4f;
+            sun.transform.rotation = Quaternion.Euler(dusk ? 12f : 38f, -35f, 0f);
+            cam.backgroundColor = dusk ? new Color(0.16f, 0.15f, 0.22f) : new Color(0.58f, 0.66f, 0.78f);
+            Shader.SetGlobalFloat("_HC_Wetness", dusk ? 0.85f : 0f);
+            foreach (var spec in NewCityMaterialLibrary.Specs)
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(NewCityAssetPostprocessor.MaterialsRoot + spec.Name + ".mat");
+                if (mat == null) { Debug.LogError("HCVERIFY missing " + spec.Name); continue; }
+                mf.sharedMesh = SwatchMesh(spec);
+                mr.sharedMaterial = mat;
+                RenderTo(cam, rt);
+                RenderTo(cam, rt);
+                RenderTexture.active = rt;
+                var tex = new Texture2D(512, 512, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
+                tex.Apply();
+                File.WriteAllBytes(Path.Combine(outDir, (dusk ? "dusk_" : "day_") + spec.Name + ".png"), tex.EncodeToPNG());
+                RenderTexture.active = null;
+            }
+        }
+        Debug.Log("HCVERIFY render done");
+    }
+
+    static void RenderTo(Camera cam, RenderTexture rt)
+    {
+        var req = new RenderPipeline.StandardRequest { destination = rt };
+        if (RenderPipeline.SupportsRenderRequest(cam, req)) RenderPipeline.SubmitRenderRequest(cam, req);
+        else cam.Render();
+    }
+
+    static readonly Color32[][] Tints =
+    {
+        new Color32[] { new Color32(236, 226, 200, 255), new Color32(70, 100, 150, 255), new Color32(95, 135, 100, 255) },
+        new Color32[] { new Color32(30, 70, 50, 255), new Color32(150, 30, 30, 255), new Color32(30, 40, 80, 255) },
+        new Color32[] { new Color32(255, 190, 110, 255), new Color32(60, 120, 255, 255), new Color32(255, 255, 255, 255) },
+    };
+
+    // A 3 x 2.4 x 0.8 m block in three bands. Metre UVs (or 0-1 face UVs for atlas materials),
+    // per-band vertex colours for tinted materials.
+    static Mesh SwatchMesh(NewCityMaterialLibrary.Spec spec)
+    {
+        Color32[] bands = { Color.white, Color.white, Color.white };
+        if (System.Array.IndexOf(new[] { "M_Brick_Painted", "M_Wood_Paint", "M_Fabric_Awning", "M_Signage", "M_Emissive_Lights" }, spec.Name) >= 0)
+            bands = spec.Name == "M_Emissive_Lights" ? Tints[2] : spec.Name == "M_Brick_Painted" ? Tints[0] : Tints[1];
+        var mesh = new Mesh();
+        var v = new System.Collections.Generic.List<Vector3>();
+        var n = new System.Collections.Generic.List<Vector3>();
+        var uv = new System.Collections.Generic.List<Vector2>();
+        var c = new System.Collections.Generic.List<Color32>();
+        var t = new System.Collections.Generic.List<int>();
+        bool atlas = spec.TileMetres <= 0f;
+        const float W = 1f, H = 2.4f, D = 0.8f;
+        for (int b = 0; b < 3; b++)
+        {
+            float x0 = -1.5f + b * W, x1 = x0 + W;
+            // front (-Z), top (+Y), side (+X on last band only)
+            Quad(v, n, uv, c, t, new Vector3(x0, 0, -D / 2), new Vector3(x1, 0, -D / 2), new Vector3(x1, H, -D / 2), new Vector3(x0, H, -D / 2), Vector3.back, bands[b],
+                atlas ? Vector2.zero : new Vector2(x0, 0), atlas ? Vector2.one : new Vector2(x1, H));
+            Quad(v, n, uv, c, t, new Vector3(x0, H, -D / 2), new Vector3(x1, H, -D / 2), new Vector3(x1, H, D / 2), new Vector3(x0, H, D / 2), Vector3.up, bands[b],
+                atlas ? Vector2.zero : new Vector2(x0, 0), atlas ? Vector2.one : new Vector2(x1, D));
+        }
+        Quad(v, n, uv, c, t, new Vector3(1.5f, 0, -D / 2), new Vector3(1.5f, 0, D / 2), new Vector3(1.5f, H, D / 2), new Vector3(1.5f, H, -D / 2), Vector3.right, bands[2],
+            Vector2.zero, atlas ? Vector2.one : new Vector2(D, H));
+        mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetColors(c); mesh.SetTriangles(t, 0);
+        mesh.RecalculateTangents();
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    static void Quad(System.Collections.Generic.List<Vector3> v, System.Collections.Generic.List<Vector3> n, System.Collections.Generic.List<Vector2> uv,
+        System.Collections.Generic.List<Color32> c, System.Collections.Generic.List<int> t,
+        Vector3 a, Vector3 b, Vector3 cc, Vector3 d, Vector3 normal, Color32 col, Vector2 uvMin, Vector2 uvMax)
+    {
+        int i = v.Count;
+        v.Add(a); v.Add(b); v.Add(cc); v.Add(d);
+        for (int k = 0; k < 4; k++) { n.Add(normal); c.Add(col); }
+        uv.Add(new Vector2(uvMin.x, uvMin.y)); uv.Add(new Vector2(uvMax.x, uvMin.y)); uv.Add(new Vector2(uvMax.x, uvMax.y)); uv.Add(new Vector2(uvMin.x, uvMax.y));
+        t.Add(i); t.Add(i + 2); t.Add(i + 1); t.Add(i); t.Add(i + 3); t.Add(i + 2);
+    }
+}

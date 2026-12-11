@@ -1,3 +1,9 @@
+# New city: materials + vehicles/props - 12 December 2026
+
+- WP3 (session city-assets): 20 URP materials per Art_Kit_Spec from Poly Haven/ambientCG CC0 sets (logged in `New_City/Asset_Sources.md`), vertex-tint shader, `NewCityAssetPostprocessor` remaps FBX slots by name. Session's own check: rendered in an isolated Unity project; 4 building FBX remapped every slot. Report `New_City/WP3_Asset_Library.md`.
+- WP5 (session city-props): 14 vehicles (Battenburg van/car with named door and light children) + 26 props with LODs, within budget; renders `Artifacts/NewCity/Art/props/`. Not yet imported/checked in this project's editor. Report `New_City/WP5_Vehicles_Props.md`.
+- Local commit only (developer pushes manually).
+
 # New city: framework + greybox + building kit - 11 December 2026
 
 - WP1/WP2 (session city-framework): persistent scene, one-area loader, reference camera rig, quality tiers, Day/Dusk presets, A1-A4 greybox scenes with CityPoints, crowd routes and NavMesh. Editor checks `Artifacts/NewCity/newcity-checks.txt`: 71 passed, 0 failed (this session's report; captures in `Artifacts/NewCity/Captures/`). Details: `New_City/WP1_WP2_Framework_Greybox.md`, `New_City/Camera_Match.md`.
