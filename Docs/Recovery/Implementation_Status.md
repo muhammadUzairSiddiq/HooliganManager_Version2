@@ -1,3 +1,9 @@
+# New city: framework + greybox + building kit - 11 December 2026
+
+- WP1/WP2 (session city-framework): persistent scene, one-area loader, reference camera rig, quality tiers, Day/Dusk presets, A1-A4 greybox scenes with CityPoints, crowd routes and NavMesh. Editor checks `Artifacts/NewCity/newcity-checks.txt`: 71 passed, 0 failed (this session's report; captures in `Artifacts/NewCity/Captures/`). Details: `New_City/WP1_WP2_Framework_Greybox.md`, `New_City/Camera_Match.md`.
+- WP4 (session city-buildings): 58 FBX building modules with LOD0-2 in `Assets/NewCity/Art/Models/Buildings/`, Blender renders in `Artifacts/NewCity/Art/buildings/`. Not yet placed in a Unity scene; materials (WP3) and props (WP5) paused for usage.
+- Open: character display scale decision; area scenes not in Build Settings; no device testing.
+
 # New city WP1 framework + WP2 greybox A1-A4 - 11 December 2026
 
 Request: the manager session asked for WP1 and WP2 of the new Harbourne city (branch

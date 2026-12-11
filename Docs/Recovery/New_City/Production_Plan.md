@@ -12,19 +12,20 @@ Every finished step is logged with evidence in `../Implementation_Status.md`.
 | Unity 6000.0.80f1 editor, Unity Hub | Computer-use control granted (full) |
 | Blender | Store build 5.3.1 cannot be started from scripts ("Access is denied"). Portable `blender-5.3.1-windows-x64.zip` from download.blender.org, approved, unpacked to `D:\Tools\Blender` |
 | Downloads | Approved: blender.org, Poly Haven, ambientCG, Kenney, Quaternius (CC0). Anything else needs the developer |
-| Mixamo | Developer signed in to the browser pane (Adobe/Google) |
+| Mixamo | Developer signed in to the built-in browser pane on 11 Dec (Adobe via Google) |
 | Git | Commit + push to `m3-new-city` approved |
+| Storage | D: 788 GB free, C: only 9 GB free (11 Dec). All downloads and Blender files go to D:. If space runs out, only remove unused files of this project; never touch other Unity projects or other software (developer, 11 Dec) |
 | Accounts not available | PlayFab title, AppLovin MAX SDK key, Play Console / App Store Connect products. Wired in test mode until the developer or client provides them |
 
 ## Work packages
 
 | WP | Package | Depends on | Who | State |
 | --- | --- | --- | --- | --- |
-| 1 | Persistent scene, area loader (one area at a time), reference camera rig, quality tiers, lighting presets | - | main session | next |
-| 2 | Greybox A1-A4 with CityPoints, NavMesh, crowd routes | 1 | main session | - |
-| 3 | CC0 asset library: download, licence register, import presets (ASTC, atlases) | - | side session | - |
-| 4 | Blender kits: UK terrace kit, pub, shops, stadium kit, station, police station + stables | 3 (materials) | side session(s) | - |
-| 5 | Vehicles and props: Battenburg van/car, barriers, street furniture | 3 | side session | - |
+| 1 | Persistent scene, area loader (one area at a time), reference camera rig, quality tiers, lighting presets | - | session city-framework | done 11 Dec: 71/71 editor checks, commits 6b3bae5c..279dc9d4 |
+| 2 | Greybox A1-A4 with CityPoints, NavMesh, crowd routes | 1 | session city-framework | done 11 Dec: 71/71 editor checks, commits 6b3bae5c..279dc9d4 |
+| 3 | CC0 asset library: download, licence register, import presets (ASTC, atlases) | - | session city-assets | paused 11 Dec (usage); resume after WP4 |
+| 4 | Blender kits: UK terrace kit, pub, shops, HQ (stadium, station, police station + stables next) | 3 (materials) | session city-buildings | done 11 Dec: 58 FBX with LODs, 12 renders; not yet placed in a scene |
+| 5 | Vehicles and props: Battenburg van/car, barriers, street furniture | 3 | session city-props | paused 11 Dec (usage); resume after city-assets |
 | 6 | Characters and animation: supporter/police variants, mounted officer + horse, Mixamo set | Mixamo sign-in | side session | - |
 | 7 | Dress A2 Stadium Quarter to reference quality, bake Day + Dusk, captures | 2, 4, 5 | main session | - |
 | 8 | Dress A1, A3, A4 | 7 | main session | - |
@@ -32,7 +33,7 @@ Every finished step is logged with evidence in `../Implementation_Status.md`.
 | 10 | New team-based Police mode (commander + hybrid, arrest to station, mounted unit) | 2, 6 | main session | - |
 | 11 | World UI like the references (team labels, rings, order arrow, trouble markers) | 1 | side session | - |
 | 12 | A6, A7, A8, A5 greybox + dressing | 8 | later | - |
-| 13 | PlayFab cloud save, economy, Unity IAP, AppLovin MAX rewarded ads | 9, 10 | side sessions | - |
+| 13 | PlayFab cloud save, economy, Unity IAP, AppLovin MAX rewarded ads | 9, 10 | side sessions | ON HOLD (developer 11 Dec: new city first) |
 | 14 | Performance pass, captures, docs, review build | all | main session | - |
 
 Concurrency rule: only one session drives the Unity editor and edits scenes at a time. Side
@@ -49,3 +50,7 @@ sessions write only their own folders (`Tools/Blender/NewCity/`, `Assets/NewCity
 | 11 Dec | Old Police mode is not ported; new team-based mode built in A2/A3 | Client rejected individual-officer control on 09 Dec |
 | 11 Dec | Target 2022+ upper-mid/flagship phones, High and Medium tiers | Developer: "thori high ko target", no lag |
 | 11 Dec | Ads: AppLovin MAX, rewarded only | Developer's pick 11 Dec; client allows only opt-in rewarded ads |
+| 11 Dec | At most 2 sessions at once; resume paused ones one by one | Developer: do not overload, keep Claude usage in check (Pro plan; 5-hour window was 21% used at the time) |
+| 11 Dec | IAP, ads and economy on hold; the new city matching the references comes first | Developer's priority, 11 Dec |
+| 11 Dec | Open: character display scale (refs draw people ~1.7x true scale next to vans/buildings). Proposal A in Camera_Match.md: keep 60 m camera, scale character visuals with zoom | Needs a look in the dressed scene before deciding |
+| 11 Dec | Paused new sessions: 5-hour usage window at 97% (resets ~20:50 UTC) | Usage rule |
