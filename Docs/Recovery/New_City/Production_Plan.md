@@ -27,7 +27,7 @@ Every finished step is logged with evidence in `../Implementation_Status.md`.
 | 4 | Blender kits: UK terrace kit, pub, shops, HQ (stadium, station, police station + stables next) | 3 (materials) | session city-buildings | done 11 Dec: 58 FBX with LODs, 12 renders; not yet placed in a scene |
 | 5 | Vehicles and props: Battenburg van/car, barriers, street furniture | 3 | session city-props | done 12 Dec: 14 vehicle + 26 prop FBX with LODs, door/light children; Unity LOD script staged, not installed |
 | 6 | Characters and animation: supporter/police variants, mounted officer + horse, Mixamo set | Mixamo sign-in | side session | - |
-| 7 | Dress A2 Stadium Quarter to reference quality, bake Day + Dusk, captures | 2, 4, 5 | session city-framework | running 12 Dec |
+| 7 | Dress A2 Stadium Quarter to reference quality, bake Day + Dusk, captures | 2, 4, 5 | session city-framework | first pass 12 Dec, commit 9e3d82d6; far from refs |
 | 8 | Dress A1, A3, A4 | 7 | main session | - |
 | 9 | Move Hooligan mode to the new city (Home, Matchday, Away arrival) | 2 | main session | - |
 | 10 | New team-based Police mode (commander + hybrid, arrest to station, mounted unit) | 2, 6 | main session | - |
@@ -54,3 +54,12 @@ sessions write only their own folders (`Tools/Blender/NewCity/`, `Assets/NewCity
 | 11 Dec | IAP, ads and economy on hold; the new city matching the references comes first | Developer's priority, 11 Dec |
 | 11 Dec | Open: character display scale (refs draw people ~1.7x true scale next to vans/buildings). Proposal A in Camera_Match.md: keep 60 m camera, scale character visuals with zoom | Needs a look in the dressed scene before deciding |
 | 11 Dec | Paused new sessions: 5-hour usage window at 97% (resets ~20:50 UTC) | Usage rule |
+
+## Gap list after A2 first pass (12 Dec, manager review of A2_reference_dusk_1672x941.png)
+
+1. No people: the refs are mostly crowds (red home fans, blue rivals, police lines). Need crowd characters + instanced crowd at gates/fan zone. Biggest gap.
+2. Stadium is a flat red box with a text banner. Needs a real stadium kit: stand bays, roof, floodlight towers, gates with turnstiles, banners/crests, lit concourse.
+3. Fan zone is empty paving: needs trees, planters, barrier pens, food trucks, flags, litter, more lamps; tighter spacing.
+4. Lighting: dusk reads muddy brown. Need baked lightmaps, bloom on lamps/floodlights, bluer sky ambient vs warm lamps, grading LUT like ref 3/4.
+5. Camera framing still tighter than ref 3/4; shows one plaza, not a junction + stadium edge.
+Next order: stadium kit (Blender) + lighting/grading pass, then crowds (characters WP6), then fan-zone density.
