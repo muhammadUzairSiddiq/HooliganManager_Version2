@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2d76958b110e954c8ae3906a17dcbbc, type: 3}
+  m_Name: Lighting_MatchdayDusk
+  m_EditorClassIdentifier: 
+  id: 1
+  sunPitchYaw: {x: 14, y: 100}
+  sunColor: {r: 1, g: 0.64, b: 0.4, a: 1}
+  sunIntensity: 1.15
+  shadowStrength: 0.65
+  skyColor: {r: 0.5, g: 0.46, b: 0.62, a: 1}
+  equatorColor: {r: 0.66, g: 0.48, b: 0.4, a: 1}
+  groundColor: {r: 0.24, g: 0.2, b: 0.2, a: 1}
+  fog: 1
+  fogColor: {r: 0.78, g: 0.58, b: 0.48, a: 1}
+  fogStart: 90
+  fogEnd: 320
+  background: {r: 0.82, g: 0.58, b: 0.44, a: 1}
+  volume: {fileID: 11400000, guid: 5d242706a3e596d45a1e9cc0ab9ca699, type: 2}
+  duskBlend: 1
