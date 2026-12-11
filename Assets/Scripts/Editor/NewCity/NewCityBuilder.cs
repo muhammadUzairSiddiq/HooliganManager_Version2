@@ -128,6 +128,7 @@ namespace HooliganManager.NewCity.EditorTools
                 p.skyColor = new Color(.60f, .69f, .82f); p.equatorColor = new Color(.62f, .60f, .55f); p.groundColor = new Color(.33f, .31f, .28f);
                 p.fog = true; p.fogColor = new Color(.76f, .79f, .84f); p.fogStart = 110f; p.fogEnd = 380f;
                 p.background = new Color(.68f, .76f, .86f); p.volume = dayVolume; p.duskBlend = 0f;
+                p.wetness = 0f; p.windowGlow = .35f;
             });
             var dusk = Preset("Lighting_MatchdayDusk", p =>
             {
@@ -137,6 +138,7 @@ namespace HooliganManager.NewCity.EditorTools
                 p.skyColor = new Color(.50f, .46f, .62f); p.equatorColor = new Color(.66f, .48f, .40f); p.groundColor = new Color(.24f, .20f, .20f);
                 p.fog = true; p.fogColor = new Color(.78f, .58f, .48f); p.fogStart = 90f; p.fogEnd = 320f;
                 p.background = new Color(.82f, .58f, .44f); p.volume = duskVolume; p.duskBlend = 1f;
+                p.wetness = .7f; p.windowGlow = 2.4f;
             });
             AssetDatabase.SaveAssets();
             report.Add($"settings: {AssetDatabase.GetAssetPath(high)}, {AssetDatabase.GetAssetPath(medium)}, {AssetDatabase.GetAssetPath(day)}, {AssetDatabase.GetAssetPath(dusk)}");
@@ -313,7 +315,9 @@ namespace HooliganManager.NewCity.EditorTools
             surface.agentTypeID = 0;
 
             var g = new Greybox(root.transform);
+            if (DressedAreas.Contains(id) && Dresser.KitAvailable) g.EnableDressing();
             NewCityLayouts.Build(id, g);
+            g.FinishDressing();
 
             surface.BuildNavMesh();
             string navFolder = ScenesFolder + "/" + entry.Scene;
@@ -323,11 +327,65 @@ namespace HooliganManager.NewCity.EditorTools
             AssetDatabase.CreateAsset(surface.navMeshData, navPath);
 
             var tri = NavMesh.CalculateTriangulation();
+            if (g.Dressed) PresetLighting(root, g, navFolder, NewCityLayouts.Ground(id));
             if (!EditorSceneManager.SaveScene(scene, entry.ScenePath)) throw new InvalidOperationException("Could not save " + entry.ScenePath);
 
             var points = root.GetComponentsInChildren<CityPoint>(true);
             report.Add($"scene {entry.ScenePath}: ground {entry.Size.x}x{entry.Size.y} m, buildings {g.BuildingCount}, points {points.Count(p => p.Type != CityPointType.CrowdRoute)}, crowd routes {points.Count(p => p.Type == CityPointType.CrowdRoute)}, navmesh {tri.vertices.Length} verts / {tri.indices.Length / 3} tris -> {navPath}");
             foreach (var line in g.Log) report.Add("  " + line);
+        }
+
+        /// <summary>Areas built with the WP7 dressing (kit buildings, props) instead of plain greybox.</summary>
+        public static readonly CityAreaId[] DressedAreas = { CityAreaId.A2_StadiumQuarter };
+
+        /// <summary>
+        /// Per-preset lighting for a dressed area: a reflection cubemap baked under each preset (sun,
+        /// ambient, fog, wet ground) and a CityPresetSwitch that swaps it, drives the window glow and
+        /// shows the dusk light pools. Sun and ambient stay realtime (two presets on one scene).
+        /// </summary>
+        static void PresetLighting(GameObject root, Greybox g, string folder, Rect ground)
+        {
+            var day = AssetDatabase.LoadAssetAtPath<CityLightingPreset>(SettingsFolder + "/Lighting_Day.asset");
+            var dusk = AssetDatabase.LoadAssetAtPath<CityLightingPreset>(SettingsFolder + "/Lighting_MatchdayDusk.asset");
+            var probeGo = new GameObject("Reflection Probe (per preset)");
+            probeGo.transform.SetParent(root.transform, false);
+            probeGo.transform.position = new Vector3(ground.center.x, 14f, ground.center.y);
+            var probe = probeGo.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Custom; probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+            probe.size = new Vector3(ground.width + 20f, 90f, ground.height + 20f);
+            probe.resolution = 128; probe.hdr = true; probe.boxProjection = false; probe.importance = 1;
+            probe.clearFlags = ReflectionProbeClearFlags.SolidColor;
+
+            Texture Bake(CityLightingPreset p, string name)
+            {
+                if (!p) return null;
+                var sun = new GameObject("Bake sun").AddComponent<Light>();
+                sun.type = LightType.Directional; sun.transform.rotation = Quaternion.Euler(p.sunPitchYaw.x, p.sunPitchYaw.y, 0);
+                sun.color = p.sunColor; sun.intensity = p.sunIntensity; sun.shadows = LightShadows.Soft;
+                RenderSettings.sun = sun;
+                RenderSettings.ambientMode = AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = p.skyColor; RenderSettings.ambientEquatorColor = p.equatorColor; RenderSettings.ambientGroundColor = p.groundColor;
+                RenderSettings.fog = p.fog; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = p.fogColor;
+                RenderSettings.fogStartDistance = p.fogStart; RenderSettings.fogEndDistance = p.fogEnd;
+                Shader.SetGlobalFloat("_HC_Wetness", p.wetness);
+                probe.backgroundColor = p.background;
+                g.Dress.DuskPools.SetActive(p.id == CityLightingPresetId.MatchdayDusk);
+                string path = folder + "/" + name + ".exr";
+                bool ok = UnityEditor.Lightmapping.BakeReflectionProbe(probe, path);
+                UnityEngine.Object.DestroyImmediate(sun.gameObject);
+                if (!ok) { report.Add("  reflection bake FAILED for " + name); return null; }
+                AssetDatabase.ImportAsset(path);
+                return AssetDatabase.LoadAssetAtPath<Texture>(path);
+            }
+
+            var duskCube = Bake(dusk, "Reflection_MatchdayDusk");
+            var dayCube = Bake(day, "Reflection_Day");
+            Shader.SetGlobalFloat("_HC_Wetness", 0f);
+            probe.customBakedTexture = dayCube;
+            g.Dress.DuskPools.SetActive(false);
+            var glass = AssetDatabase.LoadAssetAtPath<Material>(Dresser.ArtRoot + "Materials/M_Window_Glass.mat");
+            root.AddComponent<CityPresetSwitch>().Configure(glass, new[] { g.Dress.DuskPools }, probe, dayCube, duskCube);
+            report.Add($"  preset lighting: reflection cubemaps day={(dayCube ? "baked" : "missing")} dusk={(duskCube ? "baked" : "missing")}, window glow and dusk light pools via CityPresetSwitch");
         }
     }
 }

@@ -96,6 +96,34 @@ namespace HooliganManager.NewCity.EditorTools
         public int BuildingCount { get; private set; }
         public IReadOnlyList<string> Log => log;
 
+        // WP7 dressing: when enabled, boxes get library materials with metric UVs, rows become kit
+        // modules over collider-only footprints, and review labels/markers/route ribbons are skipped.
+        Dresser dress;
+        static Dresser activeDress;
+        public Dresser Dress => dress;
+        public bool Dressed => dress != null;
+
+        public void EnableDressing()
+        {
+            dress = new Dresser(root);
+            activeDress = dress;
+        }
+
+        public void FinishDressing()
+        {
+            if (dress == null) return;
+            dress.Finish();
+            log.Add(dress.Summary());
+            activeDress = null;
+        }
+
+        /// <summary>Keeps the collider (NavMesh footprint) and removes the visible box.</summary>
+        public static void StripVisual(GameObject go)
+        {
+            Object.DestroyImmediate(go.GetComponent<MeshRenderer>());
+            Object.DestroyImmediate(go.GetComponent<MeshFilter>());
+        }
+
         public Greybox(Transform areaRoot)
         {
             root = areaRoot;
@@ -127,6 +155,11 @@ namespace HooliganManager.NewCity.EditorTools
             go.transform.SetParent(parent, false);
             go.transform.localPosition = centre;
             go.transform.localScale = size;
+            if (activeDress != null && mat)
+            {
+                var mapped = activeDress.Map(mat, name);
+                if (mapped != mat) { mat = mapped; go.GetComponent<MeshFilter>().sharedMesh = Dresser.MetricCube(parent.TransformPoint(centre), size); }
+            }
             go.GetComponent<MeshRenderer>().sharedMaterial = mat;
             if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
@@ -150,6 +183,7 @@ namespace HooliganManager.NewCity.EditorTools
             var size = alongX ? new Vector3(x2 - x1, .04f, width) : new Vector3(width, .04f, z2 - z1);
             var centre = new Vector3((x1 + x2) * .5f, 0f, (z1 + z2) * .5f);
             Box("Road " + name, roads, centre, size, GreyboxMaterials.Asphalt);
+            dress?.AddRoad(new Rect(centre.x - size.x * .5f, centre.z - size.z * .5f, size.x, size.z), alongX);
             // centre line dashes so street direction reads in captures
             float len = alongX ? x2 - x1 : z2 - z1;
             for (float d = 4; d < len - 4; d += 9)
@@ -165,6 +199,7 @@ namespace HooliganManager.NewCity.EditorTools
         {
             Norm(ref x1, ref x2); Norm(ref z1, ref z2);
             Box("Zone " + name, zones, new Vector3((x1 + x2) * .5f, height * .5f - .005f, (z1 + z2) * .5f), new Vector3(x2 - x1, height + .01f, z2 - z1), mat);
+            dress?.AddBlocked(Rect.MinMaxRect(x1, z1, x2, z2));   // no lamps or bins inside lay-bys, pens, squares
             if (label) Label(name, new Vector3((x1 + x2) * .5f, height + .4f, (z1 + z2) * .5f), 1.8f, new Color(1, 1, .85f));
         }
 
@@ -175,17 +210,29 @@ namespace HooliganManager.NewCity.EditorTools
             Norm(ref x1, ref x2); Norm(ref z1, ref z2);
             var go = Box(name, buildings, new Vector3((x1 + x2) * .5f, height * .5f, (z1 + z2) * .5f), new Vector3(x2 - x1, height, z2 - z1), mat);
             BuildingCount++;
+            dress?.AddBlocked(Rect.MinMaxRect(x1, z1, x2, z2));
             if (!string.IsNullOrEmpty(label))
                 Label(label, new Vector3((x1 + x2) * .5f, height + 1.6f, (z1 + z2) * .5f), 2.0f, Color.white);
             return go;
         }
 
         /// <summary>A terrace row split into house modules (5 m) with small height steps.</summary>
-        public void Row(string name, float x1, float z1, float x2, float z2, int storeys, float module = 5f)
+        public void Row(string name, float x1, float z1, float x2, float z2, int storeys, float module = 5f, Facing? facing = null, RowEnds ends = RowEnds.Ends)
         {
             Norm(ref x1, ref x2); Norm(ref z1, ref z2);
             if (x2 - x1 < 1f || z2 - z1 < 1f) return;
             bool alongX = (x2 - x1) >= (z2 - z1);
+            if (dress != null)
+            {
+                // collider-only footprint keeps the NavMesh identical to the greybox; kit modules on top
+                var footprint = Box(name + " footprint", buildings, new Vector3((x1 + x2) * .5f, storeys * Storey * .5f, (z1 + z2) * .5f), new Vector3(x2 - x1, storeys * Storey, z2 - z1), null);
+                StripVisual(footprint);
+                dress.AddBlocked(Rect.MinMaxRect(x1, z1, x2, z2));
+                int before = dress.Modules;
+                dress.Row(name, Rect.MinMaxRect(x1, z1, x2, z2), storeys, facing ?? (alongX ? Facing.South : Facing.West), ends);
+                BuildingCount += dress.Modules - before;
+                return;
+            }
             float length = alongX ? x2 - x1 : z2 - z1;
             int count = Mathf.Max(1, Mathf.RoundToInt(length / module));
             float step = length / count;
@@ -216,11 +263,12 @@ namespace HooliganManager.NewCity.EditorTools
                 Row(name + " infill", x1, z1, x2, z2, 2);
                 return;
             }
-            if ((skip & Side.South) == 0) Row(name + " S", x1, z1, x2, z1 + depth, 3);
-            if ((skip & Side.North) == 0) Row(name + " N", x1, z2 - depth, x2, z2, 2);
+            if ((skip & Side.South) == 0) Row(name + " S", x1, z1, x2, z1 + depth, 3, 5f, Facing.South, RowEnds.Corners);
+            if ((skip & Side.North) == 0) Row(name + " N", x1, z2 - depth, x2, z2, 2, 5f, Facing.North, RowEnds.Corners);
             float zs = (skip & Side.South) == 0 ? z1 + depth : z1, zn = (skip & Side.North) == 0 ? z2 - depth : z2;
-            if ((skip & Side.West) == 0) Row(name + " W", x1, zs, x1 + depth, zn, 3);
-            if ((skip & Side.East) == 0) Row(name + " E", x2 - depth, zs, x2, zn, 2);
+            if ((skip & Side.West) == 0) Row(name + " W", x1, zs, x1 + depth, zn, 3, 5f, Facing.West, RowEnds.None);
+            if ((skip & Side.East) == 0) Row(name + " E", x2 - depth, zs, x2, zn, 2, 5f, Facing.East, RowEnds.None);
+            dress?.Courtyard(Rect.MinMaxRect((skip & Side.West) == 0 ? x1 + depth : x1, zs, (skip & Side.East) == 0 ? x2 - depth : x2, zn), name);
         }
 
         public void Fence(string name, float x1, float z1, float x2, float z2, float height = 1.2f, Material mat = null)
@@ -228,6 +276,7 @@ namespace HooliganManager.NewCity.EditorTools
             var a = new Vector3(x1, 0, z1); var b = new Vector3(x2, 0, z2);
             var go = Box("Fence " + name, fences, (a + b) * .5f + Vector3.up * height * .5f, new Vector3(.18f, height, Vector3.Distance(a, b)), mat ? mat : GreyboxMaterials.Fence);
             go.transform.localRotation = Quaternion.LookRotation((b - a).normalized, Vector3.up);
+            if (dress != null && !mat) { StripVisual(go); dress.Line("Fence_Heras", a, b); }
         }
 
         /// <summary>Obstacle prop (kiosk, stall, statue) that carves the NavMesh.</summary>
@@ -235,6 +284,11 @@ namespace HooliganManager.NewCity.EditorTools
         {
             var go = Box(name, props, new Vector3(x, size.y * .5f, z), size, mat ? mat : GreyboxMaterials.Prop);
             go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+            if (dress != null && (name.Contains("Stall") || name.Contains("Grill")))
+            {
+                StripVisual(go);
+                dress.Prop("Market_Stall", x, z, yaw);
+            }
         }
 
         /// <summary>Walkable decoration without a collider (rails, markings, kerb paint).</summary>
@@ -254,7 +308,7 @@ namespace HooliganManager.NewCity.EditorTools
             go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             var p = go.AddComponent<CityPoint>();
             p.Configure(id, type, name, radius, extent, links);
-            Marker(id, type, new Vector3(x, 0, z), radius, extent, yaw);
+            if (dress == null) Marker(id, type, new Vector3(x, 0, z), radius, extent, yaw);
             if (type != CityPointType.CameraStart)
                 Label(name, new Vector3(x, 3.2f, z), 1.5f, new Color(1f, .95f, .55f));
             log.Add($"point {id} {type} ({x:0.#},{z:0.#}) r{radius:0.#}");
@@ -310,6 +364,11 @@ namespace HooliganManager.NewCity.EditorTools
             var p = go.AddComponent<CityPoint>();
             p.Configure(id, CityPointType.CrowdRoute, name, 2f, Vector3.zero, links);
 
+            if (dress != null)
+            {
+                log.Add($"route {id} {waypoints.Length} knots {container.CalculateLength():0} m closed={closed}");
+                return p;
+            }
             // visible ribbon for greybox review
             var lineGo = new GameObject("Route Line");
             lineGo.transform.SetParent(go.transform, false);
@@ -335,6 +394,7 @@ namespace HooliganManager.NewCity.EditorTools
 
         public void Label(string text, Vector3 at, float worldHeight, Color color)
         {
+            if (dress != null) return;   // dressed areas: no review labels
             var go = new GameObject("Label " + text);
             go.transform.SetParent(labels, false);
             go.transform.localPosition = at;

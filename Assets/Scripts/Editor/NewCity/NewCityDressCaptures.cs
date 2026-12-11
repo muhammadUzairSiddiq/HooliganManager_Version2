@@ -1,0 +1,89 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace HooliganManager.NewCity.EditorTools
+{
+    /// <summary>
+    /// WP7 review captures of the dressed A2 (bridge "captures-a2"): reference camera framings like
+    /// police_ref_3 (Main Stand frontage, 60 m), police_ref_4 (East Gate, 45 m) and The Firm Pub (50 m),
+    /// each under Day and Matchday Dusk, at 2400x1080 and 1672x941. World only (no HUD).
+    /// </summary>
+    [InitializeOnLoad]
+    public static class NewCityDressCaptures
+    {
+        public const string Folder = "Artifacts/NewCity/Captures/";
+        public const string ReportPath = "Artifacts/NewCity/a2-dressed-captures.txt";
+        static readonly NewCityPlayRunner runner;
+        static readonly List<string> lines = new List<string>();
+
+        static readonly (string tag, Vector3 focus, float distance)[] Framings =
+        {
+            ("ref3", new Vector3(6, 0, 4), 60f),
+            ("ref4", new Vector3(74, 0, 8), 45f),
+            ("pub", new Vector3(-64, 0, 72), 50f),
+            ("bays", new Vector3(-28, 0, -30), 55f),
+        };
+        static readonly Vector2Int[] Sizes = { new Vector2Int(2400, 1080), new Vector2Int(1672, 941) };
+
+        static NewCityDressCaptures()
+        {
+            runner = new NewCityPlayRunner("HM.NewCityDressCaptures", Run, error =>
+            {
+                if (error != null) lines.Add("ERROR " + error);
+                File.WriteAllLines(ReportPath, lines);
+            });
+        }
+
+        public static void Begin()
+        {
+            Directory.CreateDirectory(Folder);
+            File.WriteAllText(ReportPath, "RUNNING " + DateTime.Now.ToString("s"));
+            runner.Begin();
+        }
+
+        static IEnumerator Run()
+        {
+            lines.Clear();
+            lines.Add("A2 DRESSED CAPTURES " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  (editor Play mode, High tier, reference camera; no device claim)");
+            yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);
+            var loader = AreaLoader.Instance; var rig = CityCameraRig.Instance; var lighting = CityLightingManager.Instance;
+            var t0 = Time.realtimeSinceStartup;
+            loader.Load(CityAreaId.A2_StadiumQuarter);
+            yield return NewCityPlayRunner.Until(() => !loader.IsLoading && loader.CurrentId == CityAreaId.A2_StadiumQuarter, 60f);
+            yield return .5f;
+            var area = CityArea.Current;
+            var renderers = area ? area.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            var sw = area ? area.GetComponent<CityPresetSwitch>() : null;
+            lines.Add($"A2 load {loader.LastLoadSeconds:0.00} s incl. fades; renderers {renderers.Length}; LOD groups {(area ? area.GetComponentsInChildren<LODGroup>(true).Length : 0)}; preset switch {(sw ? "present" : "MISSING")}, glass swapped {(sw && sw.GlassSwapped)}");
+
+            foreach (var preset in new[] { CityLightingPresetId.Day, CityLightingPresetId.MatchdayDusk })
+            {
+                lighting.Apply(preset);
+                yield return .4f;
+                string p = preset == CityLightingPresetId.Day ? "day" : "dusk";
+                foreach (var f in Framings)
+                {
+                    rig.SetDistance(f.distance, true);
+                    rig.FocusOn(f.focus, true);
+                    rig.ApplyPose();
+                    yield return .2f;
+                    foreach (var s in Sizes)
+                    {
+                        string path = $"{Folder}A2_dressed_{f.tag}_{p}_{s.x}x{s.y}.png";
+                        NewCityPlayRunner.Capture(rig.Camera, path, s.x, s.y);
+                        lines.Add($"{path}  focus ({f.focus.x:0},{f.focus.z:0}) {f.distance:0} m, pitch {rig.Pitch:0.0}");
+                    }
+                }
+            }
+            lighting.Apply(CityLightingPresetId.Day);
+            rig.ResetZoom();
+        }
+    }
+}
+#endif

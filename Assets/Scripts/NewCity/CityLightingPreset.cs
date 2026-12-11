@@ -33,5 +33,10 @@ namespace HooliganManager.NewCity
         public VolumeProfile volume;
         [Tooltip("0 = day, 1 = dusk. Shader global _HM_CityDusk for lamp/window emission materials.")]
         [Range(0, 1)] public float duskBlend;
+        [Header("Dressed areas (WP3 HC_Lit materials)")]
+        [Tooltip("Shader global _HC_Wetness: wet asphalt and pavement (Matchday Dusk about 0.7).")]
+        [Range(0, 1)] public float wetness;
+        [Tooltip("Window glass emission multiplier (M_Window_Glass is 0.35 by day).")]
+        public float windowGlow = .35f;
     }
 }

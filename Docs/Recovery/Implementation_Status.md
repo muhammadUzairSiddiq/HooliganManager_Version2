@@ -1,3 +1,37 @@
+# New city WP7: A2 Stadium Quarter dressed - 12 December 2026
+
+- Session city-framework, at the manager session's request. Details are in
+  `Docs/Recovery/New_City/WP7_A2_Dressing.md`.
+- **What A2 now has.** The kit is placed visual-only over the unchanged greybox collider
+  footprints:
+  - 382 WP4 building modules, and The Firm Pub (Pub_TheCrown with a "THE FIRM PUB" signboard);
+  - a greybox-plus stadium: raked stands, roofs, red banners and four floodlight towers;
+  - 28 WP5 vehicles, including police vans with blue bars in the four bays;
+  - steel barrier lines and Heras fencing;
+  - 74 lamps, bins, kerbs, stalls and 32 placeholder trees.
+- **NavMesh, points and routes stay valid.** The NavMesh was rebaked at 816 verts / 384 tris,
+  the same as the greybox. CityPoints and routes are unchanged.
+- **Lighting is per preset on one scene.** Sun, ambient and fog are realtime. On top of that,
+  `_HC_Wetness` is 0 for Day and 0.7 for Dusk, windows glow at dusk, and 74 additive lamp pools
+  show at dusk. A baked reflection cubemap is swapped per preset by `CityPresetSwitch`, and the
+  existing post volumes still apply. There is no lightmap bake.
+- **WP5 LOD postprocessor installed** (`Assets/Scripts/Editor/NewCity/NewCityVehiclePropLods.cs`).
+- **Finding:** all WP4/WP5 models import turned 180 degrees from their doc conventions.
+  `Dresser.Place` compensates.
+- **Evidence (editor Play mode only):**
+  - `newcity-checks.txt` PASS 71/0 (2026-12-12 03:04); all A2 routes are 0.00 m from the NavMesh.
+  - 16 captures `Artifacts/NewCity/Captures/A2_dressed_*` (ref3/ref4/pub/bays, Day and Dusk,
+    2400x1080 and 1672x941).
+  - A2 loads in 2.4 s with 2555 renderers.
+  - **No Android/iOS device validation.**
+- **Gaps vs the references:**
+  - no people, police lines or horses;
+  - no lightmap bake, so contact shadows are weak;
+  - no stadium kit, so the stands are greybox-plus;
+  - the trees are placeholders;
+  - the lamp pools and floodlights do not really light the scene.
+- Local commit only (not pushed).
+
 # New city: materials + vehicles/props - 12 December 2026
 
 - WP3 (session city-assets): 20 URP materials per Art_Kit_Spec from Poly Haven/ambientCG CC0 sets (logged in `New_City/Asset_Sources.md`), vertex-tint shader, `NewCityAssetPostprocessor` remaps FBX slots by name. Session's own check: rendered in an isolated Unity project; 4 building FBX remapped every slot. Report `New_City/WP3_Asset_Library.md`.

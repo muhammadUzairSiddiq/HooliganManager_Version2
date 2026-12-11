@@ -1,0 +1,18 @@
+A2 DRESSED CAPTURES 2026-12-12 03:03:26  (editor Play mode, High tier, reference camera; no device claim)
+A2 load 2.39 s incl. fades; renderers 2555; LOD groups 661; preset switch present, glass swapped True
+Artifacts/NewCity/Captures/A2_dressed_ref3_day_2400x1080.png  focus (6,4) 60 m, pitch 50.0
+Artifacts/NewCity/Captures/A2_dressed_ref3_day_1672x941.png  focus (6,4) 60 m, pitch 50.0
+Artifacts/NewCity/Captures/A2_dressed_ref4_day_2400x1080.png  focus (74,8) 45 m, pitch 48.6
+Artifacts/NewCity/Captures/A2_dressed_ref4_day_1672x941.png  focus (74,8) 45 m, pitch 48.6
+Artifacts/NewCity/Captures/A2_dressed_pub_day_2400x1080.png  focus (-64,72) 50 m, pitch 49.1
+Artifacts/NewCity/Captures/A2_dressed_pub_day_1672x941.png  focus (-64,72) 50 m, pitch 49.1
+Artifacts/NewCity/Captures/A2_dressed_bays_day_2400x1080.png  focus (-28,-30) 55 m, pitch 49.5
+Artifacts/NewCity/Captures/A2_dressed_bays_day_1672x941.png  focus (-28,-30) 55 m, pitch 49.5
+Artifacts/NewCity/Captures/A2_dressed_ref3_dusk_2400x1080.png  focus (6,4) 60 m, pitch 50.0
+Artifacts/NewCity/Captures/A2_dressed_ref3_dusk_1672x941.png  focus (6,4) 60 m, pitch 50.0
+Artifacts/NewCity/Captures/A2_dressed_ref4_dusk_2400x1080.png  focus (74,8) 45 m, pitch 48.6
+Artifacts/NewCity/Captures/A2_dressed_ref4_dusk_1672x941.png  focus (74,8) 45 m, pitch 48.6
+Artifacts/NewCity/Captures/A2_dressed_pub_dusk_2400x1080.png  focus (-64,72) 50 m, pitch 49.1
+Artifacts/NewCity/Captures/A2_dressed_pub_dusk_1672x941.png  focus (-64,72) 50 m, pitch 49.1
+Artifacts/NewCity/Captures/A2_dressed_bays_dusk_2400x1080.png  focus (-28,-30) 55 m, pitch 49.5
+Artifacts/NewCity/Captures/A2_dressed_bays_dusk_1672x941.png  focus (-28,-30) 55 m, pitch 49.5

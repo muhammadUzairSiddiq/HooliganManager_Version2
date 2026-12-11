@@ -164,15 +164,42 @@ namespace HooliganManager.NewCity.EditorTools
             g.Road("Terrace Road", 20, -120, 20, -27, 10);
             g.Road("Station Road", 100, -120, 100, 120, 12);
 
+            var d = g.Dress;   // WP7 dressing (null = plain greybox)
+            if (d != null) d.ShopRows.UnionWith(new[] { "WM S", "SM2 W", "SM3 W", "East edge", "Pub row S" });
+
             // Riverside Stadium: four stands round the pitch, floodlights at the corners.
             g.Zone("Stadium apron", -49, 15, 91, 120, GB.Plaza, .03f);
-            g.Building("Main Stand (south)", -42, 22, 82, 38, 16f, GB.Stadium, "RIVERSIDE STADIUM");
-            g.Building("North Stand", -42, 96, 82, 112, 20f, GB.Stadium);
-            g.Building("West Stand (home end)", -42, 38, -26, 96, 16f, GB.Stadium);
-            g.Building("East Stand (away end)", 66, 38, 82, 96, 16f, GB.Stadium);
+            var stands = new[]
+            {
+                g.Building("Main Stand (south)", -42, 22, 82, 38, 16f, GB.Stadium, "RIVERSIDE STADIUM"),
+                g.Building("North Stand", -42, 96, 82, 112, 20f, GB.Stadium),
+                g.Building("West Stand (home end)", -42, 38, -26, 96, 16f, GB.Stadium),
+                g.Building("East Stand (away end)", 66, 38, 82, 96, 16f, GB.Stadium),
+            };
             g.Zone("Pitch", -26, 38, 66, 96, GB.Grass, .05f);
-            foreach (var c in new[] { V(-46, 18), V(86, 18), V(-46, 116), V(86, 116) })
-                g.Building("Floodlight", c.x - 1, c.y - 1, c.x + 1, c.y + 1, 36f, GB.Industrial);
+            var floodlights = new[] { V(-46, 18), V(86, 18), V(-46, 116), V(86, 116) };
+            foreach (var c in floodlights)
+            {
+                var mast = g.Building("Floodlight", c.x - 1, c.y - 1, c.x + 1, c.y + 1, 36f, GB.Industrial);
+                if (d != null) { Greybox.StripVisual(mast); d.Floodlight(new Vector3(c.x, 0, c.y), new Vector3(20, 0, 67), 36f); }
+            }
+            if (d != null)
+            {
+                // greybox-plus stadium: same collider footprints, visual stands with rakes, roofs, banners
+                foreach (var s in stands) Greybox.StripVisual(s);
+                d.Stand("Main Stand", Rect.MinMaxRect(-42, 22, 82, 38), 16f, Facing.North);
+                d.Stand("North Stand", Rect.MinMaxRect(-42, 96, 82, 112), 20f, Facing.South);
+                d.Stand("West Stand (home end)", Rect.MinMaxRect(-42, 38, -26, 96), 16f, Facing.East);
+                d.Stand("East Stand (away end)", Rect.MinMaxRect(66, 38, 82, 96), 16f, Facing.West);
+                var red = d.Own("M_Stadium_Red", new Color(.70f, .08f, .09f), .3f);
+                d.Sign("RIVERSIDE STADIUM", new Vector3(20, 11.6f, 21.4f), 0, 2.4f, Color.white, new Vector2(44f, 3.4f), red);
+                d.Banners(new Vector3(-40, 0, 21.55f), new Vector3(-4, 0, 21.55f), 12f, 9f, 0);
+                d.Banners(new Vector3(44, 0, 21.55f), new Vector3(64, 0, 21.55f), 10f, 9f, 0);
+                d.Banners(new Vector3(-42.55f, 0, 40), new Vector3(-42.55f, 0, 78), 12.5f, 9f, 90);
+                d.Sign("MAIN GATE", new Vector3(20, 7.4f, 19.85f), 0, .8f, Color.white, Vector2.zero, null);
+                d.Sign("EAST GATE - AWAY", new Vector3(70, 7.4f, 19.85f), 0, .7f, Color.white, Vector2.zero, null);
+                d.Sign("NORTH GATE", new Vector3(-44.15f, 7.4f, 84), 90, .8f, Color.white, Vector2.zero, null);
+            }
             GatePillars(g, "North Gate", -42, 84, true);
             GatePillars(g, "Main Gate", 20, 22, false);
             GatePillars(g, "East Gate", 70, 22, false);
@@ -191,7 +218,8 @@ namespace HooliganManager.NewCity.EditorTools
             g.Zone("Mounted unit holding", -48, -8, -24, 14, GB.Grass, .05f);
 
             // West of Stadium Road: The Firm Pub on the corner opposite the North Gate.
-            g.Building("The Firm Pub", -86, 65, -67, 84, 8.8f, GB.Pub, "THE FIRM PUB");
+            var pub = g.Building("The Firm Pub", -86, 65, -67, 84, 8.8f, GB.Pub, "THE FIRM PUB");
+            if (d != null) { Greybox.StripVisual(pub); d.FirmPub(-87f, 65f); }
             g.Row("Pub row S", -130, 65, -88, 74, 3);
             g.Row("Pub row E", -76, 86, -67, 111, 2);
             g.Row("Edge N", -130, 111, -67, 120, 3);
@@ -247,6 +275,63 @@ namespace HooliganManager.NewCity.EditorTools
                 new[] { V(100, 115), V(97, 70), V(97, 26), V(96, 15), V(85, 14), V(72, 16), V(70, 18) }, A2_LaneNorthAway, A2_GateEast);
             g.Route(A2_RouteFanZone, "Fan zone loop", true,
                 new[] { V(-12, -5), V(40, -5), V(40, 12), V(-12, 12) });
+
+            if (d != null) DressStadiumQuarter(d);
+        }
+
+        /// <summary>WP7 visual-only dressing for A2 (no colliders, so points, routes and NavMesh stay as designed).</summary>
+        static void DressStadiumQuarter(Dresser d)
+        {
+            // police: vans in the four lay-by bays, more units on Station Road and Stadium Road
+            foreach (var x in new[] { -42f, -33f, -24f, -15f }) d.Vehicle("PoliceVan", x, -30f, 90f);
+            d.Vehicle("PoliceRiotVan", 103.6f, 34f, 0f);
+            d.Vehicle("PoliceWaterCannon", 103.6f, 6f, 0f);
+            d.Vehicle("PoliceCar", 96.4f, -4f, 180f);
+            d.Vehicle("PoliceVan", -54.6f, 104f, 180f);
+            d.Vehicle("PoliceCar", -61.4f, 40f, 0f);
+
+            // parked cars on Dock Street and the south side of Riverside Road
+            string[] cars = { "Car_Hatchback_Red", "Car_Saloon_Grey", "Car_Estate_Silver", "Car_Hatchback_Blue", "Car_Saloon_Black", "Car_Estate_Green", "Car_Hatchback_Silver", "Car_Saloon_Maroon" };
+            int k = 0;
+            for (float x = -122f; x < 126f; x += 11.5f, k++)
+            {
+                if (Mathf.Abs(x + 58f) < 10f || Mathf.Abs(x - 20f) < 9f || Mathf.Abs(x - 100f) < 10f || k % 4 == 3) continue;
+                d.Vehicle(cars[k % cars.Length], x, -84.6f, k % 2 == 0 ? 90f : -90f);
+            }
+            for (float x = 30f; x < 90f; x += 12f, k++) d.Vehicle(cars[k % cars.Length], x, -25.6f, 90f);
+            d.Vehicle("Taxi_Cab", 96.4f, -40f, 180f);
+            d.Vehicle("Bus_SingleDeck", -104f, -24.2f, 90f);
+
+            // steel crowd barriers on the three barrier lines and round the fan zone / stand front
+            d.Line("Barrier_Crowd", new Vector3(50, 0, -9), new Vector3(50, 0, 17), "Barrier_Crowd_Police");
+            d.Line("Barrier_Crowd", new Vector3(-50.5f, 0, 70), new Vector3(-50.5f, 0, 98), "Barrier_Crowd_Police");
+            d.Line("Barrier_Crowd", new Vector3(92.5f, 0, 23), new Vector3(92.5f, 0, 59), "Barrier_Crowd_Police");
+            d.Line("Barrier_Crowd", new Vector3(8, 0, -10.6f), new Vector3(46, 0, -10.6f));
+            d.Line("Barrier_Crowd", new Vector3(-38, 0, 19.4f), new Vector3(14, 0, 19.4f));
+            d.Line("Barrier_Crowd", new Vector3(26, 0, 19.4f), new Vector3(62, 0, 19.4f));
+
+            // fan zone and guard post
+            d.Prop("Police_Tent", 4f, -7f, 0f);
+            foreach (var p in new[] { V(8, 9), V(14, 9), V(20, 9), V(26, 9), V(-8, 9), V(8, 2), V(14, 2), V(20, 2), V(26, 2) }) d.Prop("Picnic_Bench", p.x, p.y, 0f);
+            foreach (var p in new[] { V(-14, 14), V(-4, 14), V(36, 14), V(-14, -6), V(40, 4) }) d.Prop("Market_Stall", p.x, p.y, p.y > 10 ? 180f : 0f);
+            foreach (var p in new[] { V(-16, 4), V(-16, 10), V(52, -6), V(30, -8), V(-2, -8) }) d.Prop("Bin", p.x, p.y, 0f);
+            foreach (var p in new[] { V(-18, -9), V(-12, -9), V(54, 12) }) d.Prop("Planter", p.x, p.y, 0f);
+            foreach (var p in new[] { V(18, 20.6f), V(20, 20.6f), V(22, 20.6f), V(67.5f, 20.3f), V(72.5f, 20.3f) }) d.Prop("Turnstile", p.x, p.y, 0f);
+            foreach (var p in new[] { V(-49, -28), V(-49, -32) }) d.Prop("Cordon_Post", p.x, p.y, 0f);
+            foreach (var p in new[] { V(-46, -27.2f), V(-37.5f, -27.2f), V(-28.5f, -27.2f), V(-19.5f, -27.2f), V(-11, -27.2f) }) d.Prop("Cone", p.x, p.y, 0f);
+            d.Prop("Bus_Stop", -100f, -11.4f, 0f);
+            d.Prop("Phone_Box", -95f, 63.6f, 0f);
+            d.Prop("Post_Box", -92f, 63.6f, 0f);
+            foreach (var p in new[] { V(-84, 68.5f), V(-81, 71.5f), V(-84, 73.5f) })
+            {
+                d.Prop("Cafe_TableSet", p.x, p.y, 0f);
+                d.Prop("Cafe_Parasol", p.x, p.y, 0f);
+            }
+
+            // street trees where the pavement is wide enough
+            int t = 0;
+            foreach (var p in new[] { V(-50, -4), V(-50, 5), V(-50, 13), V(-18, -11.6f), V(-6, -11.6f), V(-47, 28), V(-47, 50), V(-47, 66), V(88, 30), V(88, 48), V(60, -11.6f) })
+                d.Tree(p.x, p.y, 1f, t++);
         }
 
         static void GatePillars(Greybox g, string name, float x, float z, bool westFace)

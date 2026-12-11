@@ -1,0 +1,6 @@
+PoliceVan (Vehicles): root rot (0.00, 0.00, 0.00), children Door_FrontLeft(0.98, 1.66, -1.77) Door_FrontRight(-0.98, 1.66, -1.77) Light_Head_L(0.71, 0.91, -2.94) Light_Head_R(-0.71, 0.91, -2.94); bounds min (-1.21, 0.00, -3.03) max (1.21, 2.76, 3.05)
+PoliceCar (Vehicles): root rot (0.00, 0.00, 0.00), children Door_FrontLeft(0.83, 0.86, -0.53) Door_FrontRight(-0.83, 0.86, -0.53) Light_Head_L(0.59, 0.61, -2.33) Light_Head_R(-0.59, 0.61, -2.33); bounds min (-1.05, 0.00, -2.44) max (1.05, 1.62, 2.44)
+Car_Saloon_Grey (Vehicles): root rot (0.00, 0.00, 0.00), children Door_FrontLeft(0.82, 0.84, -0.60) Door_FrontRight(-0.82, 0.84, -0.60) Light_Head_L(0.59, 0.61, -2.31) Light_Head_R(-0.59, 0.61, -2.31); bounds min (-1.05, 0.00, -2.43) max (1.05, 1.47, 2.43)
+Market_Stall: not found in Buildings
+Bus_Stop: not found in Buildings
+Police_Tent: not found in Vehicles

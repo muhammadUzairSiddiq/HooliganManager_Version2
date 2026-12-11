@@ -10,6 +10,7 @@ namespace HooliganManager.NewCity
     public sealed class CityLightingManager : MonoBehaviour
     {
         static readonly int DuskId = Shader.PropertyToID("_HM_CityDusk");
+        static readonly int WetnessId = Shader.PropertyToID("_HC_Wetness");
 
         [SerializeField] Light sun;
         [SerializeField] Volume globalVolume;
@@ -100,6 +101,8 @@ namespace HooliganManager.NewCity
                 if (old) Destroy(old);
             }
             Shader.SetGlobalFloat(DuskId, preset.duskBlend);
+            Shader.SetGlobalFloat(WetnessId, preset.wetness);
+            CityPresetSwitch.ApplyAll(preset);
             Changed?.Invoke(preset);
         }
     }

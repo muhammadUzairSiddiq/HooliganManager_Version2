@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.IO;
+using System.Linq;
 using HooliganManager.NewCity;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -43,6 +44,28 @@ namespace HooliganManager.NewCity.EditorTools
                     NewCityBuilder.BuildAll(id);
                 }
                 else if (command == "checks") NewCityChecks.Begin();
+                else if (command == "captures-a2") NewCityDressCaptures.Begin();
+                else if (command.StartsWith("dump-kit:"))
+                {
+                    // dump-kit:<model name> ... world bounds of kit models placed at the origin, yaw 0 (pivot check)
+                    var lines = new System.Collections.Generic.List<string>();
+                    var preview = EditorSceneManager.NewPreviewScene();   // never touches the open scene
+                    foreach (var name in command.Substring(9).Split(','))
+                    {
+                        string folder = name.StartsWith("Police") || name.StartsWith("Car_") ? "Vehicles" : (name.Contains("_") && !name.StartsWith("Barrier") && !name.StartsWith("Lamp") && !name.StartsWith("Fence") ? "Buildings" : "Props");
+                        var model = AssetDatabase.LoadAssetAtPath<GameObject>(Dresser.ArtRoot + "Models/" + folder + "/" + name + ".fbx");
+                        if (!model) { lines.Add(name + ": not found in " + folder); continue; }
+                        var go = (GameObject)PrefabUtility.InstantiatePrefab(model, preview);
+                        go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                        var b = new Bounds(); bool any = false;
+                        foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                        { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+                        lines.Add($"{name} ({folder}): root rot {go.transform.rotation.eulerAngles}, children {string.Join(" ", go.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Door_Front") || r.name.StartsWith("Light_Head") || r.name.Contains("Panel") || r.name.Contains("Roof")).Take(4).Select(r => r.name + r.bounds.center))}; bounds min {b.min} max {b.max}");
+                        UnityEngine.Object.DestroyImmediate(go);
+                    }
+                    EditorSceneManager.ClosePreviewScene(preview);
+                    File.WriteAllLines("Artifacts/NewCity/kit-dump.txt", lines);
+                }
                 else if (command == "camera-match") NewCityCameraMatch.Begin(null);
                 else if (command.StartsWith("camera-match:")) NewCityCameraMatch.Begin(command.Substring(13));
                 else if (command == "open-persistent")
