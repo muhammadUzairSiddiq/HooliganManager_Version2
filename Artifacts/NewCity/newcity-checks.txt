@@ -1,0 +1,165 @@
+NEW CITY CHECKS PASS  (71 passed, 0 failed)  2026-12-11 22:30:27
+Editor Play mode, Unity 6000.0.80f1, start scene Assets/NewCity/Scenes/NewCity_Persistent.unity. Editor evidence only, no device claim. No save data read or written.
+
+== Persistent scene
+PASS Persistent scene has loader, camera rig, lighting manager, quality tiers, fader, HUD hook, event system
+PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 4.73 s]
+PASS A quality tier is applied at start  [High -> NewCity_High_RPAsset]
+PASS Day lighting preset applied at start
+PASS Reference camera: vertical FOV 35, yaw 45  [fov 35.0 yaw 45.0]
+
+== A1 Market Street
+PASS Area loads through AreaLoader  [4.73 s incl. 2x fade; error=none]
+PASS Exactly one area scene loaded  [area scenes loaded = 1]
+PASS Area scene is the active scene
+PASS Fade-in finished  [alpha 0.00]
+     A1.Route.HighStreetShoppers: 4 knots, 264 m, 133 samples, worst 0.00 m from NavMesh
+     A1.Route.AlbertRoadShoppers: 4 knots, 218 m, 110 samples, worst 0.00 m from NavMesh
+     A1.Route.MatchdayFans: 6 knots, 189 m, 96 samples, worst 0.00 m from NavMesh
+PASS All 23 design CityPoints present, typed, inside the area and on the NavMesh
+PASS No duplicate point ids
+     Corner: A1.Corner.AlbertRoad, A1.Corner.ChurchStreet, A1.Corner.MarketCross
+     SpawnLane: A1.Lane.East, A1.Lane.North, A1.Lane.South
+     PoliceBay: A1.PoliceBay.HighStreet
+     CrowdRoute: A1.Route.AlbertRoadShoppers, A1.Route.HighStreetShoppers, A1.Route.MatchdayFans
+PASS Baked NavMesh loaded with the area  [675 verts, 321 tris]
+     path A1.HQ -> A1.Corner.ChurchStreet: 122 m, 6 corners
+     path A1.HQ -> A1.Corner.AlbertRoad: 94 m, 2 corners
+     path A1.HQ -> A1.Corner.MarketCross: 64 m, 5 corners
+     path A1.HQ -> A1.Pub.TheCrown: 88 m, 4 corners
+     path A1.Lane.North -> A1.Corner.ChurchStreet: 40 m, 2 corners
+     path A1.Lane.East -> A1.Corner.AlbertRoad: 82 m, 4 corners
+     path A1.Lane.East -> A1.HQ: 173 m, 7 corners
+     path A1.Lane.South -> A1.HQ: 123 m, 4 corners
+     path A1.HQ -> A1.HQ.TrainingYard: 38 m, 6 corners
+     path A1.HQ -> A1.HQ.SupplyYard: 53 m, 6 corners
+     path A1.HQ -> A1.Shop.Launderette: 88 m, 8 corners
+PASS NavMesh reachable between 11 key point pairs
+PASS Camera clamped to the area camera rect  [x -98..98, z -78..78]
+PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height 46.0 m]
+PASS Camera starts on the area camera start point  [focus (-10.0,-22.0)]
+PASS Camera focus outside the area is clamped to the edge  [(98.0,-78.0)]
+     renderers 599, buildings 380
+
+== A2 Stadium Quarter
+PASS Area loads through AreaLoader  [0.78 s incl. 2x fade; error=none]
+PASS Exactly one area scene loaded  [area scenes loaded = 1]
+PASS Previous area A1 unloaded
+PASS Registry holds no points of A1
+PASS Area scene is the active scene
+PASS Fade-in finished  [alpha 0.00]
+     A2.Route.HomeFansMainGate: 6 knots, 159 m, 81 samples, worst 0.00 m from NavMesh
+     A2.Route.HomeFansNorthGate: 5 knots, 97 m, 50 samples, worst 0.00 m from NavMesh
+     A2.Route.AwayFansEastGate: 7 knots, 127 m, 65 samples, worst 0.00 m from NavMesh
+     A2.Route.FanZoneLoop: 4 knots, 138 m, 70 samples, worst 0.00 m from NavMesh
+PASS All 30 design CityPoints present, typed, inside the area and on the NavMesh
+PASS No duplicate point ids
+     Gate: A2.Gate.East, A2.Gate.Main, A2.Gate.North
+     SpawnLane: A2.Lane.NorthAway, A2.Lane.SouthDocks, A2.Lane.WestGate, A2.Lane.WestHome
+     PoliceBay: A2.PoliceBay.1, A2.PoliceBay.2, A2.PoliceBay.3, A2.PoliceBay.4
+     CrowdRoute: A2.Route.AwayFansEastGate, A2.Route.FanZoneLoop, A2.Route.HomeFansMainGate, A2.Route.HomeFansNorthGate
+PASS Baked NavMesh loaded with the area  [816 verts, 384 tris]
+     path A2.Lane.WestHome -> A2.Gate.Main: 150 m, 3 corners
+     path A2.Lane.WestGate -> A2.Gate.North: 88 m, 3 corners
+     path A2.Lane.NorthAway -> A2.Gate.East: 120 m, 6 corners
+     path A2.Lane.SouthDocks -> A2.Raid.Pub: 266 m, 12 corners
+     path A2.Lane.SouthDocks -> A2.Raid.HQRoute: 251 m, 8 corners
+     path A2.Lane.SouthDocks -> A2.Raid.FanRoute: 183 m, 8 corners
+     path A2.FanZone -> A2.Pub.TheFirmPub: 111 m, 4 corners
+     path A2.Holding.MountedUnit -> A2.Gate.East: 159 m, 7 corners
+     path A2.PoliceBay.1 -> A2.Guard.StadiumApproach: 66 m, 2 corners
+     path A2.Gate.East -> A2.Turnstile.A: 3 m, 2 corners
+PASS NavMesh reachable between 10 key point pairs
+PASS Camera clamped to the area camera rect  [x -108..108, z -98..98]
+PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height 46.0 m]
+PASS Camera starts on the area camera start point  [focus (12.0,6.0)]
+PASS Camera focus outside the area is clamped to the edge  [(108.0,-98.0)]
+PASS Zoom range 38-85 m with pitch 48-55  [near 38 m / 48.0 deg, far 85 m / 55.0 deg]
+     renderers 605, buildings 375
+
+== A3 Civic Square
+PASS Area loads through AreaLoader  [0.73 s incl. 2x fade; error=none]
+PASS Exactly one area scene loaded  [area scenes loaded = 1]
+PASS Previous area A2 unloaded
+PASS Registry holds no points of A2
+PASS Area scene is the active scene
+PASS Fade-in finished  [alpha 0.00]
+     A3.Route.BusToSquare: 4 knots, 58 m, 31 samples, worst 0.00 m from NavMesh
+     A3.Route.SquareLoop: 4 knots, 162 m, 82 samples, worst 0.00 m from NavMesh
+     A3.Route.ProtestMarch: 4 knots, 97 m, 50 samples, worst 0.00 m from NavMesh
+PASS All 21 design CityPoints present, typed, inside the area and on the NavMesh
+PASS No duplicate point ids
+     Gate: A3.Gate.Yard
+     SpawnLane: A3.Lane.East, A3.Lane.North, A3.Lane.South
+     PoliceBay: A3.PoliceBay.1, A3.PoliceBay.2, A3.PoliceBay.3, A3.PoliceBay.4, A3.PoliceBay.5, A3.PoliceBay.6
+     CrowdRoute: A3.Route.BusToSquare, A3.Route.ProtestMarch, A3.Route.SquareLoop
+PASS Baked NavMesh loaded with the area  [393 verts, 183 tris]
+     path A3.Lane.North -> A3.PoliceStation: 129 m, 4 corners
+     path A3.PoliceStation -> A3.Custody: 95 m, 6 corners
+     path A3.Gate.Yard -> A3.Custody: 37 m, 2 corners
+     path A3.Gate.Yard -> A3.PoliceBay.1: 16 m, 2 corners
+     path A3.Stable -> A3.Square.Civic: 106 m, 6 corners
+     path A3.BusStation -> A3.Square.Civic: 57 m, 2 corners
+     path A3.Lane.East -> A3.Square.Civic: 109 m, 3 corners
+     path A3.Lane.South -> A3.Briefing: 191 m, 6 corners
+PASS NavMesh reachable between 8 key point pairs
+PASS Camera clamped to the area camera rect  [x -78..78, z -68..68]
+PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height 46.0 m]
+PASS Camera starts on the area camera start point  [focus (18.0,-4.0)]
+PASS Camera focus outside the area is clamped to the edge  [(78.0,-68.0)]
+     renderers 379, buildings 200
+
+== A4 Railway Station Yard
+PASS Area loads through AreaLoader  [0.66 s incl. 2x fade; error=none]
+PASS Exactly one area scene loaded  [area scenes loaded = 1]
+PASS Previous area A3 unloaded
+PASS Registry holds no points of A3
+PASS Area scene is the active scene
+PASS Fade-in finished  [alpha 0.00]
+     A4.Route.AwayFansToStadium: 6 knots, 149 m, 76 samples, worst 0.00 m from NavMesh
+     A4.Route.TaxiRank: 3 knots, 44 m, 24 samples, worst 0.00 m from NavMesh
+     A4.Route.CrossingPedestrians: 5 knots, 102 m, 53 samples, worst 0.00 m from NavMesh
+PASS All 18 design CityPoints present, typed, inside the area and on the NavMesh
+PASS No duplicate point ids
+     Corner: A4.Corner.CrossingCorner
+     SpawnLane: A4.Lane.RivalNorth, A4.Lane.SouthStadium, A4.Lane.West
+     PoliceBay: A4.PoliceBay.Forecourt
+     CrowdRoute: A4.Route.AwayFansToStadium, A4.Route.CrossingPedestrians, A4.Route.TaxiRank
+PASS Baked NavMesh loaded with the area  [371 verts, 177 tris]
+     path A4.Arrival -> A4.Extraction: 35 m, 3 corners
+     path A4.Arrival -> A4.Lane.SouthStadium: 129 m, 6 corners
+     path A4.Platform.2 -> A4.Platform.1: 20 m, 2 corners
+     path A4.Lane.RivalNorth -> A4.Corner.CrossingCorner: 19 m, 2 corners
+     path A4.Lane.RivalNorth -> A4.Extraction: 117 m, 4 corners
+     path A4.Extraction -> A4.TaxiRank: 49 m, 2 corners
+     path A4.Lane.West -> A4.Extraction: 128 m, 3 corners
+     path A4.LevelCrossing -> A4.AwayEnd.LevelCrossingRoute: 28 m, 2 corners
+PASS NavMesh reachable between 8 key point pairs
+PASS Camera clamped to the area camera rect  [x -98..98, z -58..58]
+PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height 46.0 m]
+PASS Camera starts on the area camera start point  [focus (18.0,-2.0)]
+PASS Camera focus outside the area is clamped to the edge  [(98.0,-58.0)]
+     renderers 355, buildings 188
+
+== Loader behaviour
+PASS Request during a load is queued; last request wins; still one area  [current A3_CivicSquare]
+PASS Never more than one area scene loaded at any scene-load event  [max seen 1]
+
+== Quality tiers and lighting presets
+PASS Medium tier: Medium URP asset, no realtime sun shadow, no vignette  [NewCity_Medium_RPAsset: scale 0.80, MSAA 1, shadows False]
+PASS High tier: High URP asset, soft sun shadow, vignette  [NewCity_High_RPAsset: scale 1.00, MSAA 2, shadow dist 150, cascades 2]
+PASS Matchday Dusk preset switches sun, ambient, fog and post volume
+PASS Day preset restores
+
+== Camera input (Input System events)
+     Game view 875x220
+     mouse drag trace: 3.0m/f57 6.0m/f60 9.0m/f62 12.1m/f65 15.2m/f67 18.4m/f70 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
+PASS Mouse drag pans; the grabbed ground point follows the pointer  [moved 18.4 m, expected 18.4 m, error 0 %]
+PASS Mouse wheel zooms in and out  [60.0 -> 46.5 -> 77.5 m]
+PASS A short tap (under the 12 px drag threshold) does not move the camera
+PASS One-finger touch drag pans  [moved 40.7 m]
+     pinch trace: touches 1 last 1 pressed True drag False ui False pinch 0 target 60.0 || touches 2 last 2 pressed True drag True ui False pinch 160 target 60.0 || touches 2 last 2 pressed True drag True ui False pinch 210 target 45.7 || touches 2 last 2 pressed True drag True ui False pinch 260 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 310 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 360 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 410 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 460 target 38.0
+PASS Two-finger pinch out zooms in  [60.0 -> 38.0 m]
+
+== Summary
+     Captures: A1_overview.png, A1_reference_1672x941.png, A1_reference_2400x1080.png, A2_overview.png, A2_reference_1672x941.png, A2_reference_2400x1080.png, A2_reference_dusk_1672x941.png, A2_zoom_max.png, A2_zoom_min.png, A3_medium_tier.png, A3_overview.png, A3_reference_1672x941.png, A3_reference_2400x1080.png, A4_overview.png, A4_reference_1672x941.png, A4_reference_2400x1080.png

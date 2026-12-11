@@ -1,0 +1,120 @@
+New city build 2026-12-11 22:12:04
+settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
+scene Assets/NewCity/Scenes/NewCity_Persistent.unity: sun, global volume, camera rig (yaw 45, FOV 35, 60 m, 38-85 m, pitch 48/50/55), event system (Input System UI), HUD hook, fader, systems
+scene Assets/NewCity/Scenes/NewCity_A1_MarketStreet.unity: ground 240x200 m, buildings 380, points 20, crowd routes 3, navmesh 675 verts / 321 tris -> Assets/NewCity/Scenes/NewCity_A1_MarketStreet/NavMesh.asset
+  road High Street 240x14 m
+  road Mill Lane 240x10 m
+  road Victoria Street 240x12 m
+  road Church Street 200x12 m
+  road Market Street 120x12 m
+  road Albert Road 200x12 m
+  point A1.HQ HQ (-31,-51) r6
+  point A1.HQ.TrainingYard Yard (-41,-28) r6
+  point A1.HQ.SupplyYard Yard (-23.5,-28) r6
+  point A1.Corner.ChurchStreet Corner (-54.5,55.5) r5
+  point A1.Corner.AlbertRoad Corner (62.5,-50.5) r5
+  point A1.Corner.MarketCross Corner (-8,-14) r5
+  point A1.Pub.TheCrown Pub (12.5,8.5) r4
+  point A1.Shop.PatelsCornerShop Shop (-49,8.5) r2.5
+  point A1.Shop.HarbourneBakery Shop (-41.5,8.5) r2.5
+  point A1.Shop.SalsPizza Shop (-34.5,8.5) r2.5
+  point A1.Shop.Launderette Shop (-27.5,8.5) r2.5
+  point A1.Shop.GoldenFry Shop (41.5,8.5) r2.5
+  point A1.Shop.CornerCafe Shop (48.5,8.5) r2.5
+  point A1.Shop.Ladbrook Shop (56.5,8.5) r2.5
+  point A1.Lane.North SpawnLane (-62,95) r6
+  point A1.Lane.East SpawnLane (115,0) r6
+  point A1.Lane.South SpawnLane (70,-95) r6
+  point A1.PoliceBay.HighStreet PoliceBay (-20,4.6) r3
+  point A1.Landmark.StMarysChurch Landmark (-49,71.5) r5
+  point A1.CameraStart CameraStart (-10,-22) r2
+  route A1.Route.HighStreetShoppers 4 knots 264 m closed=True
+  route A1.Route.AlbertRoadShoppers 4 knots 218 m closed=True
+  route A1.Route.MatchdayFans 6 knots 189 m closed=False
+scene Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter.unity: ground 260x240 m, buildings 375, points 26, crowd routes 4, navmesh 816 verts / 384 tris -> Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter/NavMesh.asset
+  road Riverside Road 260x14 m
+  road Dock Street 260x12 m
+  road Gate Street 78x10 m
+  road Stadium Road 240x12 m
+  road Terrace Road 93x10 m
+  road Station Road 240x12 m
+  point A2.Landmark.Stadium Landmark (20,40) r8
+  point A2.Gate.North Gate (-45,84) r4
+  point A2.Gate.Main Gate (20,18.5) r4
+  point A2.Gate.East Gate (70,18.5) r4
+  point A2.Turnstile.A Turnstile (67.5,20.3) r1.2
+  point A2.Turnstile.B Turnstile (72.5,20.3) r1.2
+  point A2.FanZone FanZone (18,4) r12
+  point A2.Shop.MatchdayGrill Shop (0,2.2) r2.5
+  point A2.Pub.TheFirmPub Pub (-66,63.5) r4
+  point A2.Raid.HQRoute RaidTarget (-100,-16) r8
+  point A2.Raid.Pub RaidTarget (-60,66) r7
+  point A2.Raid.FanRoute RaidTarget (-30,-12) r8
+  point A2.Guard.StadiumApproach GuardPost (20,-6) r10
+  point A2.Barrier.FanZoneSplit BarrierLine (50,4) r3
+  point A2.Barrier.StadiumRoad BarrierLine (-50.5,84) r3
+  point A2.Barrier.AwayPen BarrierLine (92.5,41) r3
+  point A2.PoliceBay.1 PoliceBay (-42,-30) r3
+  point A2.PoliceBay.2 PoliceBay (-33,-30) r3
+  point A2.PoliceBay.3 PoliceBay (-24,-30) r3
+  point A2.PoliceBay.4 PoliceBay (-15,-30) r3
+  point A2.Holding.MountedUnit Holding (-36,3) r8
+  point A2.Lane.WestHome SpawnLane (-125,-20) r6
+  point A2.Lane.WestGate SpawnLane (-125,57) r5
+  point A2.Lane.NorthAway SpawnLane (100,115) r6
+  point A2.Lane.SouthDocks SpawnLane (100,-115) r6
+  point A2.CameraStart CameraStart (12,6) r2
+  route A2.Route.HomeFansMainGate 6 knots 159 m closed=False
+  route A2.Route.HomeFansNorthGate 5 knots 97 m closed=False
+  route A2.Route.AwayFansEastGate 7 knots 127 m closed=False
+  route A2.Route.FanZoneLoop 4 knots 138 m closed=True
+scene Assets/NewCity/Scenes/NewCity_A3_CivicSquare.unity: ground 200x180 m, buildings 200, points 18, crowd routes 3, navmesh 393 verts / 183 tris -> Assets/NewCity/Scenes/NewCity_A3_CivicSquare/NavMesh.asset
+  road Hall Street 200x12 m
+  road Union Street 200x12 m
+  road West Road 180x12 m
+  road Court Road 180x12 m
+  point A3.Landmark.TownHall Landmark (-2,36.5) r6
+  point A3.PoliceStation PoliceStation (41.5,-1) r4
+  point A3.Briefing Briefing (69.5,8) r3
+  point A3.Custody Custody (77,10.5) r3
+  point A3.Stable Stable (86,-5) r4
+  point A3.Gate.Yard Gate (83,-26.5) r4
+  point A3.PoliceBay.1 PoliceBay (72.2,-14.5) r2
+  point A3.PoliceBay.2 PoliceBay (76.7,-14.5) r2
+  point A3.PoliceBay.3 PoliceBay (81.2,-14.5) r2
+  point A3.PoliceBay.4 PoliceBay (72.2,-0.5) r2
+  point A3.PoliceBay.5 PoliceBay (76.7,-0.5) r2
+  point A3.PoliceBay.6 PoliceBay (81.2,-0.5) r2
+  point A3.BusStation BusStop (-60,-8) r8
+  point A3.Square.Civic Square (-3,-12) r18
+  point A3.Lane.North SpawnLane (-40,85) r6
+  point A3.Lane.East SpawnLane (95,30) r6
+  point A3.Lane.South SpawnLane (-40,-85) r6
+  point A3.CameraStart CameraStart (18,-4) r2
+  route A3.Route.BusToSquare 4 knots 58 m closed=False
+  route A3.Route.SquareLoop 4 knots 162 m closed=True
+  route A3.Route.ProtestMarch 4 knots 97 m closed=False
+scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 m, buildings 188, points 15, crowd routes 3, navmesh 371 verts / 177 tris -> Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/NavMesh.asset
+  road Station Road 160x12 m
+  road Station Approach 240x12 m
+  road Brunel Street 40x10 m
+  road Goods Yard Road 240x10 m
+  point A4.Landmark.ClockTower Landmark (-40,5.5) r4
+  point A4.Platform.1 Platform (-10,25) r3
+  point A4.Platform.2 Platform (-10,44.5) r3
+  point A4.Arrival Arrival (0,25) r5
+  point A4.Extraction Extraction (10,-8) r12
+  point A4.LevelCrossing LevelCrossing (70,40) r8
+  point A4.TaxiRank TaxiRank (58.5,-9) r3
+  point A4.Shop.StationCafe Shop (-49,-19.5) r2.5
+  point A4.Corner.CrossingCorner Corner (59.5,59.6) r3
+  point A4.AwayEnd.LevelCrossingRoute AwayEnd (70,12) r7
+  point A4.PoliceBay.Forecourt PoliceBay (40,-22) r3
+  point A4.Lane.SouthStadium SpawnLane (70,-76) r6
+  point A4.Lane.West SpawnLane (-115,-34) r6
+  point A4.Lane.RivalNorth SpawnLane (70,76) r5
+  point A4.CameraStart CameraStart (18,-2) r2
+  route A4.Route.AwayFansToStadium 6 knots 149 m closed=False
+  route A4.Route.TaxiRank 3 knots 44 m closed=False
+  route A4.Route.CrossingPedestrians 5 knots 102 m closed=False
+RESULT OK

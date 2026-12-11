@@ -1,0 +1,91 @@
+# Camera match against the client's references (WP1)
+
+Session city-framework, 11 Dec 2026. Editor Play mode only; no Android/iOS device check.
+Tool: bridge command `camera-match` (`Assets/Scripts/Editor/NewCity/NewCityCameraMatch.cs`).
+Outputs: `Artifacts/NewCity/Camera/` (`camera-match.txt`, `capture_d<distance>.png`,
+`compare_police_ref_<n>_d<distance>.jpg`, the reference on top and the greybox below, both 1672x941).
+
+## Camera values in the persistent scene
+
+| Value | Setting |
+| --- | --- |
+| Projection | perspective, vertical FOV 35 deg |
+| Yaw | 45 deg, fixed (looks north-east; south and west facades face the camera) |
+| Default distance | 60 m from the focus point, pitch 50 deg, camera height 46 m |
+| Zoom range | 38-85 m; pitch eases 48 deg (38 m), 50 deg (60 m), 55 deg (85 m) |
+| Pan | one-finger drag or mouse drag; the grabbed ground point stays under the finger |
+| Zoom input | two-finger pinch around the pinch centre, mouse wheel around the cursor |
+| Bounds | the focus is clamped to each area's camera rect (ground rect minus a 22 m inset) |
+
+At 60 m the frame covers about 67 m x 49 m of ground.
+
+## Probe sizes (measured in the captures)
+
+The tool puts true-scale probes on Riverside Road in A2: six 1.8 m officers, a 5.9 x 2.05 x 2.6 m
+police van and a 7 m wide, 6.7 m high two-storey shop front. It renders 1672x941 captures
+(the reference image size) and measures the projected sizes. One probe was checked by hand:
+in `capture_d60.png` the yellow officer is 31 px tall, and the tool reports 29.5 px.
+
+| Distance | Pitch | Officer px | Van length px | Shop front px |
+| --- | --- | --- | --- | --- |
+| 38 m | 48.0 | 49.0 | 164.7 | 230.2 |
+| 45 m | 48.6 | 40.7 | 144.5 | 181.1 |
+| 50 m | 49.1 | 36.2 | 132.9 | 156.9 |
+| 55 m | 49.5 | 32.5 | 123.1 | 138.1 |
+| **60 m** | **50.0** | **29.5** | **114.6** | **123.2** |
+| 70 m | 52.0 | 24.1 | 101.6 | 98.7 |
+| 85 m | 55.0 | 18.4 | 87.2 | 73.9 |
+
+On a 2400x1080 phone, every value is 1.15 times larger (1080 / 941).
+
+## Reference measurements
+
+These were measured by hand on zoomed crops of `Docs/Recovery/Sources/December_09_References/`
+(all 1672x941). Each object's matching distance is read from the probe table above.
+
+| Reference | Object | Screen size | Matching camera distance |
+| --- | --- | --- | --- |
+| police_ref_1 | standing officers | 50-53 px | 34-37 m |
+| police_ref_1 | small police van, length | ~110 px | ~62 m |
+| police_ref_1 | two-storey corner house, ground to eaves (~6 m) | ~95 px | ~66 m |
+| police_ref_3 | standing officers | ~52 px | ~36 m |
+| police_ref_3 | Sprinter-size van, length | ~150 px | 43-53 m (van length and angle uncertain) |
+| police_ref_3 | The Firm Pub, ground to eaves | ~115 px | ~63 m |
+| police_ref_4 | hi-vis and riot officers | 50-55 px | 34-37 m |
+| police_ref_4 | police van, length | ~142 px | ~46 m |
+| police_ref_4 | The Firm Pub, ground to eaves | ~208 px | 41-47 m (6.7-8 m facade) |
+
+## Finding: the references draw people about 1.7 times too large
+
+- **Buildings and vehicles.** In refs 1 and 3 they match a camera at 60-66 m. Ref 4 is a closer
+  framing (41-47 m), which is inside the zoom range.
+- **People.** In all three references, people are 50-55 px tall. A true-scale 1.8 m person is
+  that size only at 34-37 m.
+- **Scale in the same image.** Next to their own vans and buildings, people are drawn about
+  1.7 times true scale in refs 1 and 3, and about 1.2 times in ref 4.
+
+With real-scale assets, no camera distance makes a person, a van and a shop front all match one
+reference. Below are the three options I see.
+
+| Option | Person at default zoom | Buildings and vans vs refs 1/3 | Ground in view |
+| --- | --- | --- | --- |
+| A. Keep 60 m; add a zoom-dependent character display scale: 1.0 at 38 m rising to about 1.7 at 60 m and beyond (visual only; collision and NavMesh agents stay true scale) | ~50 px, as in the refs | match | 67 x 49 m |
+| B. Lower the default to 45 m, true scale | 41 px | 1.25-1.5 times larger than the refs | about 44 % less ground |
+| C. Keep 60 m, true scale; use team rings, labels and markers for readability | 29.5 px (34 px on a 2400x1080 phone) | match | 67 x 49 m |
+
+**Decision taken here.** The camera stays at the design values: 60 m, pitch 50, FOV 35,
+yaw 45, range 38-85 m. That distance matches the environment in the references and keeps
+the RTS overview.
+
+**Recommendation.** Option A, decided by the manager with WP6 (characters) and WP11 (world UI).
+Option A is not implemented yet, because the new city has no characters. A later
+`CharacterDisplayScale(distance)` can read `CityCameraRig.Distance` and `CityCameraRig.MinDistance`.
+
+## Re-running
+
+1. Write `camera-match` (or `camera-match:40,60`) into `.utmp/newcity-command.txt`.
+2. Give the editor focus so it ticks.
+3. When `Artifacts/NewCity/Camera/camera-match.txt` starts with `CAMERA MATCH`, the run is done.
+
+Do not change scripts while the command runs. A script reload during Play mode makes the
+runner stop and report "interrupted".

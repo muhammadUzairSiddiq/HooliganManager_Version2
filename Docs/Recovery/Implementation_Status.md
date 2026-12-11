@@ -1,3 +1,60 @@
+# New city WP1 framework + WP2 greybox A1-A4 - 11 December 2026
+
+Request: the manager session asked for WP1 and WP2 of the new Harbourne city (branch
+`m3-new-city`), following `Docs/Recovery/New_City/Production_Plan.md`.
+Details: `Docs/Recovery/New_City/WP1_WP2_Framework_Greybox.md` and `Camera_Match.md`.
+
+All evidence is from **editor Play mode** (Unity 6000.0.80f1). **No Android/iOS device claim.**
+No save data was read or written. The old city, old scenes, old gameplay code and project
+settings are unchanged.
+
+**What changed (all new paths)**
+- **Runtime** (`Assets/Scripts/NewCity/`):
+  - Area catalog A1-A8.
+  - `AreaLoader`: exactly one area scene, additive, fade, events, queued requests.
+  - `CityArea`.
+  - `CityPoint` with a registry by id; crowd routes are Unity Splines.
+  - `CityCameraRig`: yaw 45, vertical FOV 35, 60 m at pitch 50, zoom 38-85 m, drag pan,
+    pinch/wheel zoom, clamped to each area.
+  - High/Medium quality tiers on their own URP assets.
+  - Day and Matchday Dusk lighting presets.
+  - Fader, bootstrap and placeholder HUD hook.
+- **Editor tools** (`Assets/Scripts/Editor/NewCity/`): builder, A1-A4 layouts, greybox kit,
+  `.utmp/newcity-command.txt` bridge, Play-mode runner, checks and camera match.
+- **Assets:**
+  - Scenes: `Assets/NewCity/Scenes/NewCity_Persistent.unity` and `NewCity_A1_MarketStreet`,
+    `NewCity_A2_StadiumQuarter`, `NewCity_A3_CivicSquare`, `NewCity_A4_RailwayStationYard`,
+    each with a baked NavMesh.
+  - Settings: `Assets/NewCity/Settings/` (URP assets, volumes, presets).
+  - Greybox materials: `Assets/NewCity/Greybox/`.
+
+**Evidence**
+- `Artifacts/NewCity/newcity-checks.txt`: **PASS, 71 passed, 0 failed** (11 Dec 22:30). It covers:
+  - the persistent scene contents;
+  - each area loading through the loader, with the previous area unloaded and never more than
+    one area scene loaded;
+  - all 92 design points present, typed, inside the area and on the NavMesh;
+  - 13 crowd routes on the NavMesh;
+  - 37 reachable key point pairs;
+  - camera clamp, default zoom, zoom range;
+  - Medium/High tiers and Dusk/Day presets;
+  - mouse drag, wheel, tap, one-finger drag and pinch, sent as Input System events.
+- The first run failed the mouse drag and pinch checks. The cause was test timing, not the rig;
+  details are in the WP doc.
+- Captures: `Artifacts/NewCity/Captures/` (reference view at 1672x941 and 2400x1080, overview
+  per area, zoom min/max, dusk, medium tier). `Artifacts/NewCity/build-report.txt`.
+- Camera match: `Artifacts/NewCity/Camera/` (probe table, captures, composites with
+  police_ref_1/3/4).
+  - Buildings and vans in refs 1/3 match the 60 m default.
+  - People in every reference are drawn at the size of a person seen from 34-37 m, about
+    1.7 times true scale.
+
+**Remaining**
+- Decide a character display scale (recommended option A in `Camera_Match.md`).
+- Area scenes are not in Build Settings yet (WP9/WP14).
+- Device runs (tier frame rate, touch feel, load times) are not done.
+- Dressing is WP7/WP8.
+
 # M3 approved; art direction reading drafted - 11 December 2026
 
 Request (CURRENT USER REQUEST, 11 Dec): the client approved the M3 plan. Start with M2 quality,
