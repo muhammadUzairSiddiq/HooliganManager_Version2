@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HooliganManager.NewCity
+{
+    /// <summary>
+    /// Root of one area scene. Holds the measured play bounds (XZ, metres, area-local origin),
+    /// the camera start point and the lighting preset to use on arrival. The persistent
+    /// scene's <see cref="AreaLoader"/> waits for this component before announcing the area ready.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CityArea : MonoBehaviour
+    {
+        [SerializeField] CityAreaId areaId;
+        [Tooltip("Playable ground rectangle in world XZ (centre x, centre z, width, depth).")]
+        [SerializeField] Rect groundRect = new Rect(-100, -100, 200, 200);
+        [Tooltip("How far inside the ground edge the camera focus may go.")]
+        [SerializeField] float cameraEdgeInset = 22f;
+        [SerializeField] string cameraStartPointId = "";
+        [SerializeField] CityLightingPresetId defaultPreset = CityLightingPresetId.Day;
+
+        public static CityArea Current { get; private set; }
+        public static event System.Action<CityArea> Enabled;
+
+        public CityAreaId Id => areaId;
+        public string Code => CityAreaCatalog.Get(areaId).Code;
+        public string DisplayName => CityAreaCatalog.Get(areaId).DisplayName;
+        public Rect GroundRect => groundRect;
+        public CityLightingPresetId DefaultPreset => defaultPreset;
+
+        /// <summary>Rect the camera focus is clamped to.</summary>
+        public Rect CameraRect
+        {
+            get
+            {
+                float inset = Mathf.Min(cameraEdgeInset, Mathf.Min(groundRect.width, groundRect.height) * .45f);
+                return new Rect(groundRect.xMin + inset, groundRect.yMin + inset, groundRect.width - inset * 2, groundRect.height - inset * 2);
+            }
+        }
+
+        public Vector3 CameraStart
+        {
+            get
+            {
+                var p = CityPointRegistry.Get(cameraStartPointId);
+                return p ? p.Position : new Vector3(groundRect.center.x, 0, groundRect.center.y);
+            }
+        }
+
+        public void Configure(CityAreaId id, Rect ground, float inset, string startPointId, CityLightingPresetId preset)
+        {
+            areaId = id; groundRect = ground; cameraEdgeInset = inset; cameraStartPointId = startPointId; defaultPreset = preset;
+        }
+
+        /// <summary>Every CityPoint authored in this scene (including inactive ones).</summary>
+        public List<CityPoint> Points() => new List<CityPoint>(GetComponentsInChildren<CityPoint>(true));
+
+        void OnEnable() { Current = this; Enabled?.Invoke(this); }
+        void OnDisable() { if (Current == this) Current = null; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Current = null; Enabled = null; }
+
+#if UNITY_EDITOR
+        void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireCube(new Vector3(groundRect.center.x, 0, groundRect.center.y), new Vector3(groundRect.width, .1f, groundRect.height));
+            var c = CameraRect; Gizmos.color = Color.cyan;
+            Gizmos.DrawWireCube(new Vector3(c.center.x, 0, c.center.y), new Vector3(c.width, .1f, c.height));
+        }
+#endif
+    }
+}

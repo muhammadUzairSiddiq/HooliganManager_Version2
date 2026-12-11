@@ -1,0 +1,93 @@
+using System;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace HooliganManager.NewCity
+{
+    public enum CityQualityTier { High = 0, Medium = 1 }
+
+    /// <summary>
+    /// High / Medium tiers from the design's budget table (City_Layout_Design.md section 7).
+    /// Each tier is its own URP asset under Assets/NewCity/Settings; the tier also sets LOD bias,
+    /// the frame-rate target on phones and whether the sun casts a realtime shadow.
+    /// The previous pipeline asset is restored when the persistent scene closes, so the old
+    /// game's quality settings are never changed.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CityQualityTiers : MonoBehaviour
+    {
+        public const string PrefKey = "HM.NewCity.Tier";
+
+        [SerializeField] UniversalRenderPipelineAsset highAsset;
+        [SerializeField] UniversalRenderPipelineAsset mediumAsset;
+        [SerializeField] CityLightingManager lighting;
+        [SerializeField] bool applyOnAwake = true;
+
+        public static CityQualityTiers Instance { get; private set; }
+        public CityQualityTier Current { get; private set; }
+        public bool Applied { get; private set; }
+        public event Action<CityQualityTier> Changed;
+
+        RenderPipelineAsset previousPipeline;
+        float previousLodBias;
+        bool captured;
+
+        public void Configure(UniversalRenderPipelineAsset high, UniversalRenderPipelineAsset medium, CityLightingManager lights)
+        { highAsset = high; mediumAsset = medium; lighting = lights; }
+
+        public UniversalRenderPipelineAsset AssetFor(CityQualityTier tier) => tier == CityQualityTier.High ? highAsset : mediumAsset;
+
+        void Awake()
+        {
+            Instance = this;
+            if (applyOnAwake) Apply(Saved());
+        }
+
+        /// <summary>Saved choice, else a device guess: 6 GB+ phones (design target) and desktops get High.</summary>
+        public static CityQualityTier Saved()
+        {
+            int saved = PlayerPrefs.GetInt(PrefKey, -1);
+            if (saved == 0 || saved == 1) return (CityQualityTier)saved;
+            return Detect();
+        }
+
+        public static CityQualityTier Detect()
+        {
+            if (!Application.isMobilePlatform) return CityQualityTier.High;
+            return SystemInfo.systemMemorySize >= 5000 && SystemInfo.graphicsShaderLevel >= 45 ? CityQualityTier.High : CityQualityTier.Medium;
+        }
+
+        public void Apply(CityQualityTier tier, bool remember = false)
+        {
+            var asset = AssetFor(tier);
+            if (!asset) { Debug.LogWarning("[CityQualityTiers] Missing URP asset for " + tier, this); return; }
+            if (!captured)
+            {
+                previousPipeline = QualitySettings.renderPipeline;
+                previousLodBias = QualitySettings.lodBias;
+                captured = true;
+            }
+            QualitySettings.renderPipeline = asset;
+            QualitySettings.lodBias = tier == CityQualityTier.High ? 1f : .7f;
+            if (Application.isMobilePlatform) Application.targetFrameRate = tier == CityQualityTier.High ? 60 : 30;
+            if (!lighting) lighting = CityLightingManager.Instance;
+            if (lighting) lighting.SetTierFeatures(sunShadows: tier == CityQualityTier.High, useVignette: tier == CityQualityTier.High);
+            Current = tier; Applied = true;
+            if (remember) PlayerPrefs.SetInt(PrefKey, (int)tier);
+            Changed?.Invoke(tier);
+        }
+
+        public void Toggle() => Apply(Current == CityQualityTier.High ? CityQualityTier.Medium : CityQualityTier.High, true);
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (captured)
+            {
+                QualitySettings.renderPipeline = previousPipeline;
+                QualitySettings.lodBias = previousLodBias;
+            }
+        }
+    }
+}
