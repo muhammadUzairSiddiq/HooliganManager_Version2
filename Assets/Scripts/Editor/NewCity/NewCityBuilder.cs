@@ -1,0 +1,334 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HooliganManager.NewCity;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace HooliganManager.NewCity.EditorTools
+{
+    /// <summary>
+    /// Builds the new-city foundation (WP1) and the A1-A4 greyboxes (WP2) from code, so every scene
+    /// can be rebuilt and reviewed. Never touches the old city, old scenes or project quality levels:
+    /// the tier URP assets are copies under Assets/NewCity/Settings.
+    /// Bridge: .utmp/newcity-command.txt "build" (everything) or "build:A2" (one area).
+    /// </summary>
+    public static class NewCityBuilder
+    {
+        public const string Root = "Assets/NewCity";
+        public const string SettingsFolder = Root + "/Settings";
+        public const string ScenesFolder = Root + "/Scenes";
+        public const string PersistentPath = ScenesFolder + "/" + CityAreaCatalog.PersistentScene + ".unity";
+        public const string ReportPath = "Artifacts/NewCity/build-report.txt";
+        public static readonly CityAreaId[] GreyboxAreas =
+            { CityAreaId.A1_MarketStreet, CityAreaId.A2_StadiumQuarter, CityAreaId.A3_CivicSquare, CityAreaId.A4_RailwayStationYard };
+
+        static readonly List<string> report = new List<string>();
+
+        [MenuItem("Hooligan/New City/Build Foundation + Greybox A1-A4")]
+        public static void BuildAllMenu() => BuildAll();
+
+        public static void BuildAll(CityAreaId only = CityAreaId.None)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
+            var active = SceneManager.GetActiveScene();
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("Refusing to build: scene " + SceneManager.GetSceneAt(i).path + " has unsaved changes.");
+            string reopen = active.path;
+            report.Clear();
+            report.Add("New city build " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            try
+            {
+                Directory.CreateDirectory(SettingsFolder); Directory.CreateDirectory(ScenesFolder); Directory.CreateDirectory("Artifacts/NewCity");
+                GreyboxMaterials.ClearCache();
+                var s = EnsureSettings();
+                if (only == CityAreaId.None) BuildPersistent(s);
+                foreach (var id in GreyboxAreas)
+                    if (only == CityAreaId.None || only == id) BuildArea(id);
+                AssetDatabase.SaveAssets();
+                report.Add("RESULT OK");
+            }
+            catch (Exception e)
+            {
+                report.Add("RESULT FAILED " + e);
+                throw;
+            }
+            finally
+            {
+                File.WriteAllLines(ReportPath, report);
+                if (!string.IsNullOrEmpty(reopen) && File.Exists(reopen)) EditorSceneManager.OpenScene(reopen, OpenSceneMode.Single);
+            }
+        }
+
+        // =============================================================================== settings
+
+        public sealed class Settings
+        {
+            public UniversalRenderPipelineAsset High, Medium;
+            public CityLightingPreset Day, Dusk;
+        }
+
+        public static Settings EnsureSettings()
+        {
+            var renderer = CopyOnce<UniversalRendererData>("Assets/Settings/Mobile_Renderer.asset", SettingsFolder + "/NewCity_Renderer.asset");
+            var high = Pipeline("NewCity_High_RPAsset", renderer, so =>
+            {
+                // High: design budget table, 2022+ upper-mid / flagship.
+                Set(so, "m_RenderScale", 1f); Set(so, "m_MSAA", 2); Set(so, "m_SupportsHDR", true);
+                Set(so, "m_MainLightRenderingMode", 1); Set(so, "m_MainLightShadowsSupported", true); Set(so, "m_MainLightShadowmapResolution", 2048);
+                Set(so, "m_AdditionalLightsRenderingMode", 1); Set(so, "m_AdditionalLightsPerObjectLimit", 4); Set(so, "m_AdditionalLightShadowsSupported", false);
+                Set(so, "m_ShadowDistance", 150f); Set(so, "m_ShadowCascadeCount", 2); Set(so, "m_Cascade2Split", .35f); Set(so, "m_SoftShadowsSupported", true);
+                Set(so, "m_UseSRPBatcher", true); Set(so, "m_RequireDepthTexture", false); Set(so, "m_RequireOpaqueTexture", false);
+                Set(so, "m_ColorGradingMode", 0); Set(so, "m_ColorGradingLutSize", 32);
+            });
+            var medium = Pipeline("NewCity_Medium_RPAsset", renderer, so =>
+            {
+                // Medium: baked lighting + blob shadows later, grading + bloom, lower render scale.
+                Set(so, "m_RenderScale", .8f); Set(so, "m_MSAA", 1); Set(so, "m_SupportsHDR", true);
+                Set(so, "m_MainLightRenderingMode", 1); Set(so, "m_MainLightShadowsSupported", false);
+                Set(so, "m_AdditionalLightsRenderingMode", 2); Set(so, "m_AdditionalLightsPerObjectLimit", 2); Set(so, "m_AdditionalLightShadowsSupported", false);
+                Set(so, "m_ShadowDistance", 60f); Set(so, "m_ShadowCascadeCount", 1); Set(so, "m_SoftShadowsSupported", false);
+                Set(so, "m_UseSRPBatcher", true); Set(so, "m_RequireDepthTexture", false); Set(so, "m_RequireOpaqueTexture", false);
+                Set(so, "m_ColorGradingMode", 0); Set(so, "m_ColorGradingLutSize", 16);
+            });
+
+            var dayVolume = Volume("Volume_Day", p =>
+            {
+                Comp<Tonemapping>(p, c => c.mode.Override(TonemappingMode.Neutral));
+                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.1f); c.contrast.Override(12f); c.saturation.Override(14f); });
+                Comp<WhiteBalance>(p, c => { c.temperature.Override(8f); c.tint.Override(2f); });
+                Comp<Bloom>(p, c => { c.threshold.Override(1.05f); c.intensity.Override(.25f); c.scatter.Override(.6f); });
+                Comp<Vignette>(p, c => { c.intensity.Override(.18f); c.smoothness.Override(.4f); });
+            });
+            var duskVolume = Volume("Volume_MatchdayDusk", p =>
+            {
+                Comp<Tonemapping>(p, c => c.mode.Override(TonemappingMode.Neutral));
+                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(-.05f); c.contrast.Override(18f); c.saturation.Override(10f); c.colorFilter.Override(new Color(1f, .9f, .82f)); });
+                Comp<WhiteBalance>(p, c => { c.temperature.Override(18f); c.tint.Override(6f); });
+                Comp<Bloom>(p, c => { c.threshold.Override(.9f); c.intensity.Override(.6f); c.scatter.Override(.65f); });
+                Comp<Vignette>(p, c => { c.intensity.Override(.28f); c.smoothness.Override(.45f); });
+            });
+
+            var day = Preset("Lighting_Day", p =>
+            {
+                p.id = CityLightingPresetId.Day;
+                // Warm late afternoon: sun low in the west-north-west, shadows fall to the screen's lower right (police_ref_1).
+                p.sunPitchYaw = new Vector2(38f, 110f); p.sunColor = new Color(1f, .91f, .78f); p.sunIntensity = 1.65f; p.shadowStrength = .72f;
+                p.skyColor = new Color(.60f, .69f, .82f); p.equatorColor = new Color(.62f, .60f, .55f); p.groundColor = new Color(.33f, .31f, .28f);
+                p.fog = true; p.fogColor = new Color(.76f, .79f, .84f); p.fogStart = 110f; p.fogEnd = 380f;
+                p.background = new Color(.68f, .76f, .86f); p.volume = dayVolume; p.duskBlend = 0f;
+            });
+            var dusk = Preset("Lighting_MatchdayDusk", p =>
+            {
+                p.id = CityLightingPresetId.MatchdayDusk;
+                // Golden sky, low sun, street lamps and floodlights read through bloom (police_ref_3/4).
+                p.sunPitchYaw = new Vector2(14f, 100f); p.sunColor = new Color(1f, .64f, .40f); p.sunIntensity = 1.15f; p.shadowStrength = .65f;
+                p.skyColor = new Color(.50f, .46f, .62f); p.equatorColor = new Color(.66f, .48f, .40f); p.groundColor = new Color(.24f, .20f, .20f);
+                p.fog = true; p.fogColor = new Color(.78f, .58f, .48f); p.fogStart = 90f; p.fogEnd = 320f;
+                p.background = new Color(.82f, .58f, .44f); p.volume = duskVolume; p.duskBlend = 1f;
+            });
+            AssetDatabase.SaveAssets();
+            report.Add($"settings: {AssetDatabase.GetAssetPath(high)}, {AssetDatabase.GetAssetPath(medium)}, {AssetDatabase.GetAssetPath(day)}, {AssetDatabase.GetAssetPath(dusk)}");
+            return new Settings { High = high, Medium = medium, Day = day, Dusk = dusk };
+        }
+
+        static T CopyOnce<T>(string from, string to) where T : UnityEngine.Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(to);
+            if (asset) return asset;
+            if (!AssetDatabase.CopyAsset(from, to)) throw new InvalidOperationException("Copy failed " + from + " -> " + to);
+            return AssetDatabase.LoadAssetAtPath<T>(to);
+        }
+
+        static UniversalRenderPipelineAsset Pipeline(string name, UniversalRendererData renderer, Action<SerializedObject> configure)
+        {
+            var asset = CopyOnce<UniversalRenderPipelineAsset>("Assets/Settings/Mobile_RPAsset.asset", SettingsFolder + "/" + name + ".asset");
+            var so = new SerializedObject(asset);
+            var list = so.FindProperty("m_RendererDataList");
+            list.arraySize = 1; list.GetArrayElementAtIndex(0).objectReferenceValue = renderer;
+            Set(so, "m_DefaultRendererIndex", 0);
+            configure(so);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            return asset;
+        }
+
+        static void Set(SerializedObject so, string field, object value)
+        {
+            var p = so.FindProperty(field);
+            if (p == null) { report.Add("  (URP field missing: " + so.targetObject.name + "." + field + ")"); return; }
+            switch (p.propertyType)
+            {
+                case SerializedPropertyType.Float: p.floatValue = Convert.ToSingle(value); break;
+                case SerializedPropertyType.Integer: p.intValue = Convert.ToInt32(value); break;
+                case SerializedPropertyType.Enum: p.intValue = Convert.ToInt32(value); break;
+                case SerializedPropertyType.Boolean: p.boolValue = Convert.ToBoolean(value); break;
+                default: report.Add("  (URP field type unsupported: " + field + " " + p.propertyType + ")"); break;
+            }
+        }
+
+        static VolumeProfile Volume(string name, Action<VolumeProfile> fill)
+        {
+            string path = SettingsFolder + "/" + name + ".asset";
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (!profile)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+            foreach (var old in profile.components.ToList()) if (old) UnityEngine.Object.DestroyImmediate(old, true);
+            profile.components.Clear();
+            fill(profile);
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        static void Comp<T>(VolumeProfile profile, Action<T> set) where T : VolumeComponent
+        {
+            var c = profile.Add<T>(false);
+            c.name = typeof(T).Name;
+            c.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+            set(c);
+            AssetDatabase.AddObjectToAsset(c, profile);
+        }
+
+        static CityLightingPreset Preset(string name, Action<CityLightingPreset> set)
+        {
+            string path = SettingsFolder + "/" + name + ".asset";
+            var p = AssetDatabase.LoadAssetAtPath<CityLightingPreset>(path);
+            if (!p) { p = ScriptableObject.CreateInstance<CityLightingPreset>(); AssetDatabase.CreateAsset(p, path); }
+            set(p);
+            EditorUtility.SetDirty(p);
+            return p;
+        }
+
+        // =============================================================================== persistent scene
+
+        static void BuildPersistent(Settings s)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.intensity = 1.6f;
+            sunGo.transform.rotation = Quaternion.Euler(s.Day.sunPitchYaw.x, s.Day.sunPitchYaw.y, 0);
+            sunGo.AddComponent<UniversalAdditionalLightData>();
+
+            var volumeGo = new GameObject("Global Volume");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true; volume.priority = 10; volume.sharedProfile = s.Day.volume;
+
+            var rigGo = new GameObject("Camera Rig");
+            var camGo = new GameObject("Main Camera");
+            camGo.tag = "MainCamera";
+            camGo.transform.SetParent(rigGo.transform, false);
+            var cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 35f; cam.nearClipPlane = .5f; cam.farClipPlane = 700f;
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = s.Day.background;
+            var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true; camData.antialiasing = AntialiasingMode.None;
+            camGo.AddComponent<AudioListener>();
+            var rig = rigGo.AddComponent<CityCameraRig>();
+            rig.Configure(cam);
+            rig.SetReference(45f, 35f, 60f, 38f, 85f, new Vector3(48f, 50f, 55f));
+
+            var esGo = new GameObject("EventSystem");
+            esGo.AddComponent<EventSystem>();
+            esGo.AddComponent<InputSystemUIInputModule>();
+
+            // HUD canvas (placeholder hook) and a separate fade canvas on top.
+            var hudGo = new GameObject("HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var hudCanvas = hudGo.GetComponent<Canvas>(); hudCanvas.renderMode = RenderMode.ScreenSpaceOverlay; hudCanvas.sortingOrder = 50;
+            Scaler(hudGo.GetComponent<CanvasScaler>());
+            var content = Stretch(new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>(), hudGo.transform);
+            var labelGo = new GameObject("Area Label", typeof(RectTransform), typeof(Text), typeof(Shadow));
+            var labelRt = labelGo.GetComponent<RectTransform>(); labelRt.SetParent(content, false);
+            labelRt.anchorMin = labelRt.anchorMax = new Vector2(0, 1); labelRt.pivot = new Vector2(0, 1);
+            labelRt.anchoredPosition = new Vector2(24, -18); labelRt.sizeDelta = new Vector2(900, 56);
+            var label = labelGo.GetComponent<Text>();
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); label.fontSize = 34; label.fontStyle = FontStyle.Bold;
+            label.color = Color.white; label.alignment = TextAnchor.MiddleLeft; label.text = "HARBOURNE";
+
+            var fadeGo = new GameObject("Fade", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup), typeof(ScreenFader));
+            var fadeCanvas = fadeGo.GetComponent<Canvas>(); fadeCanvas.renderMode = RenderMode.ScreenSpaceOverlay; fadeCanvas.sortingOrder = 1000;
+            Scaler(fadeGo.GetComponent<CanvasScaler>());
+            var black = new GameObject("Black", typeof(RectTransform), typeof(Image));
+            Stretch(black.GetComponent<RectTransform>(), fadeGo.transform);
+            black.GetComponent<Image>().color = Color.black;
+            var group = fadeGo.GetComponent<CanvasGroup>(); group.alpha = 1f; group.blocksRaycasts = true; group.interactable = false;
+            var fader = fadeGo.GetComponent<ScreenFader>();
+
+            var systems = new GameObject("City Systems");
+            var lighting = systems.AddComponent<CityLightingManager>();
+            lighting.Configure(sun, volume, cam, new[] { s.Day, s.Dusk });
+            var tiers = systems.AddComponent<CityQualityTiers>();
+            tiers.Configure(s.High, s.Medium, lighting);
+            var loader = systems.AddComponent<AreaLoader>();
+            loader.Configure(fader, rig, lighting);
+            var boot = systems.AddComponent<NewCityBootstrap>();
+            boot.Configure(loader, CityAreaId.A1_MarketStreet);
+            var hud = hudGo.AddComponent<NewCityHud>();
+            hud.Configure(loader, lighting, tiers, label, content);
+
+            if (!EditorSceneManager.SaveScene(scene, PersistentPath)) throw new InvalidOperationException("Could not save " + PersistentPath);
+            report.Add("scene " + PersistentPath + ": sun, global volume, camera rig (yaw 45, FOV 35, 60 m, 38-85 m, pitch 48/50/55), event system (Input System UI), HUD hook, fader, systems");
+        }
+
+        static void Scaler(CanvasScaler scaler)
+        {
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
+        }
+
+        static RectTransform Stretch(RectTransform rt, Transform parent)
+        {
+            rt.SetParent(parent, false);
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            return rt;
+        }
+
+        // =============================================================================== areas
+
+        static void BuildArea(CityAreaId id)
+        {
+            var entry = CityAreaCatalog.Get(id);
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var root = new GameObject("Area " + entry.Code + " " + entry.DisplayName);
+            var area = root.AddComponent<CityArea>();
+            area.Configure(id, NewCityLayouts.Ground(id), 22f, NewCityLayouts.CameraStartId(id), CityLightingPresetId.Day);
+            var surface = root.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.agentTypeID = 0;
+
+            var g = new Greybox(root.transform);
+            NewCityLayouts.Build(id, g);
+
+            surface.BuildNavMesh();
+            string navFolder = ScenesFolder + "/" + entry.Scene;
+            Directory.CreateDirectory(navFolder);
+            string navPath = navFolder + "/NavMesh.asset";
+            if (AssetDatabase.LoadAssetAtPath<NavMeshData>(navPath)) AssetDatabase.DeleteAsset(navPath);
+            AssetDatabase.CreateAsset(surface.navMeshData, navPath);
+
+            var tri = NavMesh.CalculateTriangulation();
+            if (!EditorSceneManager.SaveScene(scene, entry.ScenePath)) throw new InvalidOperationException("Could not save " + entry.ScenePath);
+
+            var points = root.GetComponentsInChildren<CityPoint>(true);
+            report.Add($"scene {entry.ScenePath}: ground {entry.Size.x}x{entry.Size.y} m, buildings {g.BuildingCount}, points {points.Count(p => p.Type != CityPointType.CrowdRoute)}, crowd routes {points.Count(p => p.Type == CityPointType.CrowdRoute)}, navmesh {tri.vertices.Length} verts / {tri.indices.Length / 3} tris -> {navPath}");
+            foreach (var line in g.Log) report.Add("  " + line);
+        }
+    }
+}
+#endif

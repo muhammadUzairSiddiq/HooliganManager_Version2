@@ -1,0 +1,360 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HooliganManager.NewCity;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+namespace HooliganManager.NewCity.EditorTools
+{
+    /// <summary>
+    /// Play-mode PASS/FAIL report for WP1/WP2 (bridge command "checks"): opens NewCity_Persistent,
+    /// loads A1..A4 one at a time and proves one area at a time, every design CityPoint present with
+    /// the right type, points and crowd routes on the NavMesh, key pairs reachable, camera values and
+    /// clamping, real Input System pan/zoom (mouse and touch), quality tiers and lighting presets.
+    /// Captures the reference camera view and an overview per area into Artifacts/NewCity/Captures.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class NewCityChecks
+    {
+        public const string ReportPath = "Artifacts/NewCity/newcity-checks.txt";
+        public const string Captures = "Artifacts/NewCity/Captures/";
+        static readonly NewCityPlayRunner runner;
+        static readonly List<string> body = new List<string>();
+        static int passed, failed, maxAreasSeen;
+
+        static NewCityChecks() { runner = new NewCityPlayRunner("HM.NewCityChecks", Run, Finish); }
+
+        public static void Begin()
+        {
+            Directory.CreateDirectory(Captures);
+            File.WriteAllText(ReportPath, "RUNNING " + DateTime.Now.ToString("s"));
+            runner.Begin();
+        }
+
+        static void Check(bool ok, string what, string detail = null)
+        {
+            if (ok) passed++; else failed++;
+            body.Add((ok ? "PASS " : "FAIL ") + what + (string.IsNullOrEmpty(detail) ? "" : "  [" + detail + "]"));
+        }
+
+        static void Info(string text) => body.Add("     " + text);
+
+        const string InputBehaviourKey = "HM.NewCityChecks.inputBehaviour";
+
+        static void Finish(string error)
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            int savedBehaviour = SessionState.GetInt(InputBehaviourKey, -1);
+            if (savedBehaviour >= 0)
+            {
+                InputSystem.settings.editorInputBehaviorInPlayMode = (InputSettings.EditorInputBehaviorInPlayMode)savedBehaviour;
+                SessionState.EraseInt(InputBehaviourKey);
+            }
+            CityCameraRig.Diagnostics = false;
+            if (error != null) { failed++; body.Add("FAIL runner error: " + error); }
+            var head = new List<string>
+            {
+                $"NEW CITY CHECKS {(failed == 0 ? "PASS" : "FAIL")}  ({passed} passed, {failed} failed)  {DateTime.Now:yyyy-MM-dd HH:mm:ss}",
+                "Editor Play mode, Unity " + Application.unityVersion + ", start scene " + NewCityBuilder.PersistentPath + ". Editor evidence only, no device claim. No save data read or written.",
+                ""
+            };
+            File.WriteAllLines(ReportPath, head.Concat(body));
+        }
+
+        static void OnSceneLoaded(Scene s, LoadSceneMode m) => maxAreasSeen = Mathf.Max(maxAreasSeen, AreaLoader.LoadedAreaSceneCount());
+
+        static IEnumerator Run()
+        {
+            body.Clear(); passed = failed = 0; maxAreasSeen = 0;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            foreach (var old in Directory.GetFiles(Captures, "*.png")) File.Delete(old);
+
+            // ---------------------------------------------------------------- boot
+            yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);
+            var loader = AreaLoader.Instance;
+            var rig = CityCameraRig.Instance;
+            var lighting = CityLightingManager.Instance;
+            var tiers = CityQualityTiers.Instance;
+            var fader = UnityEngine.Object.FindFirstObjectByType<ScreenFader>();
+            body.Add("== Persistent scene");
+            Check(loader && rig && lighting && tiers && fader && NewCityHud.Instance && UnityEngine.EventSystems.EventSystem.current,
+                "Persistent scene has loader, camera rig, lighting manager, quality tiers, fader, HUD hook, event system");
+            if (!loader || !rig) yield break;
+            Check(loader.CurrentId == CityAreaId.A1_MarketStreet && loader.CurrentArea, "Bootstrap loads the start area A1 Market Street", "loaded " + loader.CurrentId + " in " + loader.LastLoadSeconds.ToString("0.00") + " s");
+            Check(tiers.Applied && QualitySettings.renderPipeline == tiers.AssetFor(tiers.Current), "A quality tier is applied at start", tiers.Current + " -> " + (QualitySettings.renderPipeline ? QualitySettings.renderPipeline.name : "null"));
+            Check(lighting.Current && lighting.Current.id == CityLightingPresetId.Day, "Day lighting preset applied at start");
+            Check(rig.Camera && Mathf.Approximately(rig.Camera.fieldOfView, 35f) && Mathf.Approximately(rig.Yaw, 45f), "Reference camera: vertical FOV 35, yaw 45",
+                $"fov {rig.Camera?.fieldOfView:0.0} yaw {rig.Yaw:0.0}");
+
+            // ---------------------------------------------------------------- each area
+            var previous = CityAreaId.None;
+            foreach (var id in NewCityBuilder.GreyboxAreas)
+            {
+                var entry = CityAreaCatalog.Get(id);
+                body.Add("");
+                body.Add("== " + entry.Code + " " + entry.DisplayName);
+                if (loader.CurrentId != id)
+                {
+                    loader.Load(id);
+                    yield return NewCityPlayRunner.Until(() => !loader.IsLoading && loader.CurrentId == id, 40f);
+                }
+                yield return .2f;
+                var area = loader.CurrentArea;
+                Check(loader.CurrentId == id && area && area.Id == id && loader.LastError == null, "Area loads through AreaLoader", $"{loader.LastLoadSeconds:0.00} s incl. 2x fade; error={loader.LastError ?? "none"}");
+                if (!area) continue;
+                int loadedAreas = AreaLoader.LoadedAreaSceneCount();
+                Check(loadedAreas == 1 && SceneManager.GetSceneByName(entry.Scene).isLoaded, "Exactly one area scene loaded", "area scenes loaded = " + loadedAreas);
+                if (previous != CityAreaId.None)
+                {
+                    var prevEntry = CityAreaCatalog.Get(previous);
+                    Check(!SceneManager.GetSceneByName(prevEntry.Scene).isLoaded, "Previous area " + prevEntry.Code + " unloaded");
+                    Check(!CityPointRegistry.All.Any(p => p && p.Id.StartsWith(prevEntry.Code + ".")), "Registry holds no points of " + prevEntry.Code);
+                }
+                Check(SceneManager.GetActiveScene().name == entry.Scene, "Area scene is the active scene");
+                Check(fader && fader.Alpha < .01f, "Fade-in finished", "alpha " + (fader ? fader.Alpha : -1).ToString("0.00"));
+
+                // Points
+                var specs = CityPointIds.Expected(id);
+                int okPoints = 0; var problems = new List<string>();
+                var ground = area.GroundRect;
+                foreach (var spec in specs)
+                {
+                    var p = CityPointRegistry.Get(spec.Id);
+                    if (!p) { problems.Add("missing " + spec.Id); continue; }
+                    if (p.Type != spec.Type) { problems.Add($"{spec.Id} type {p.Type} != {spec.Type}"); continue; }
+                    if (p.gameObject.scene.name != entry.Scene) { problems.Add(spec.Id + " in scene " + p.gameObject.scene.name); continue; }
+                    if (p.Type == CityPointType.CrowdRoute)
+                    {
+                        var sc = p.Spline;
+                        if (!sc || sc.Spline.Count < 2) { problems.Add(spec.Id + " has no spline"); continue; }
+                        float len = sc.CalculateLength(); int samples = Mathf.Max(6, Mathf.CeilToInt(len / 2f)); int off = 0; float worst = 0;
+                        for (int i = 0; i <= samples; i++)
+                        {
+                            var w = (Vector3)sc.EvaluatePosition((float)i / samples);
+                            if (!ground.Contains(new Vector2(w.x, w.z))) { off++; continue; }
+                            float d = NavMesh.SamplePosition(w, out var hit, 3f, NavMesh.AllAreas) ? Horizontal(w, hit.position) : 99f;
+                            worst = Mathf.Max(worst, d); if (d > 1f) off++;
+                        }
+                        Info($"{spec.Id}: {sc.Spline.Count} knots, {len:0} m, {samples + 1} samples, worst {worst:0.00} m from NavMesh");
+                        if (off > 0) { problems.Add($"{spec.Id} {off} samples off the NavMesh/area"); continue; }
+                    }
+                    else
+                    {
+                        if (!ground.Contains(new Vector2(p.Position.x, p.Position.z))) { problems.Add(spec.Id + " outside area ground"); continue; }
+                        float d = NavMesh.SamplePosition(p.Position, out var hit, 4f, NavMesh.AllAreas) ? Horizontal(p.Position, hit.position) : 99f;
+                        if (d > 2.5f) { problems.Add($"{spec.Id} {d:0.0} m from NavMesh"); continue; }
+                    }
+                    okPoints++;
+                }
+                Check(okPoints == specs.Count, $"All {specs.Count} design CityPoints present, typed, inside the area and on the NavMesh", problems.Count == 0 ? null : string.Join("; ", problems));
+                var extra = area.Points().Where(p => !specs.Any(s => s.Id == p.Id)).Select(p => p.Id).ToList();
+                if (extra.Count > 0) Info("Extra points not in the design list: " + string.Join(", ", extra));
+                Check(CityPointRegistry.Duplicates.Count == 0, "No duplicate point ids", string.Join(", ", CityPointRegistry.Duplicates));
+                foreach (var t in new[] { CityPointType.Corner, CityPointType.Gate, CityPointType.SpawnLane, CityPointType.PoliceBay, CityPointType.CrowdRoute })
+                {
+                    var list = CityPointRegistry.OfType(t);
+                    if (list.Count > 0) Info($"{t}: {string.Join(", ", list.Select(p => p.Id))}");
+                }
+
+                // NavMesh reachability
+                var tri = NavMesh.CalculateTriangulation();
+                Check(tri.indices.Length > 0, "Baked NavMesh loaded with the area", $"{tri.vertices.Length} verts, {tri.indices.Length / 3} tris");
+                int reachOk = 0; var reachBad = new List<string>(); var pairs = CityPointIds.ReachablePairs(id);
+                foreach (var (from, to) in pairs)
+                {
+                    var a = CityPointRegistry.Get(from); var b = CityPointRegistry.Get(to);
+                    if (!a || !b) { reachBad.Add($"{from}->{to} missing point"); continue; }
+                    if (!NavMesh.SamplePosition(a.Position, out var ha, 4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(b.Position, out var hb, 4f, NavMesh.AllAreas))
+                    { reachBad.Add($"{from}->{to} not on NavMesh"); continue; }
+                    var path = new NavMeshPath();
+                    bool found = NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path);
+                    float length = 0; for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+                    if (!found || path.status != NavMeshPathStatus.PathComplete) { reachBad.Add($"{from}->{to} {path.status}"); continue; }
+                    Info($"path {from} -> {to}: {length:0} m, {path.corners.Length} corners");
+                    reachOk++;
+                }
+                Check(reachOk == pairs.Count, $"NavMesh reachable between {pairs.Count} key point pairs", reachBad.Count == 0 ? null : string.Join("; ", reachBad));
+
+                // Camera
+                var rect = area.CameraRect;
+                Check(rig.Bounds == rect, "Camera clamped to the area camera rect", $"x {rect.xMin:0}..{rect.xMax:0}, z {rect.yMin:0}..{rect.yMax:0}");
+                Check(Mathf.Abs(rig.Distance - rig.DefaultDistance) < .01f && Mathf.Abs(rig.Pitch - 50f) < .01f, "Camera arrives at default zoom: 60 m, pitch 50", $"{rig.Distance:0.0} m, pitch {rig.Pitch:0.0}, height {rig.Camera.transform.position.y:0.0} m");
+                Check(Horizontal(rig.Focus, rig.Clamp(area.CameraStart)) < .05f, "Camera starts on the area camera start point", $"focus ({rig.Focus.x:0.0},{rig.Focus.z:0.0})");
+                Capture(rig.Camera, entry.Code + "_reference_1672x941.png");
+                Capture(rig.Camera, entry.Code + "_reference_2400x1080.png", 2400, 1080);
+                NewCityPlayRunner.CaptureOverview(ground, Captures + entry.Code + "_overview.png", 1600);
+                rig.FocusOn(new Vector3(9999, 0, -9999), true);
+                Check(Mathf.Approximately(rig.Focus.x, rect.xMax) && Mathf.Approximately(rig.Focus.z, rect.yMin), "Camera focus outside the area is clamped to the edge", $"({rig.Focus.x:0.0},{rig.Focus.z:0.0})");
+                rig.FocusOn(area.CameraStart, true);
+                if (id == CityAreaId.A2_StadiumQuarter)
+                {
+                    rig.SetDistance(10, true); float near = rig.Distance, nearPitch = rig.Pitch;
+                    Capture(rig.Camera, "A2_zoom_min.png");
+                    rig.SetDistance(500, true); float far = rig.Distance, farPitch = rig.Pitch;
+                    Capture(rig.Camera, "A2_zoom_max.png");
+                    rig.ResetZoom();
+                    Check(Mathf.Approximately(near, 38f) && Mathf.Approximately(far, 85f) && Mathf.Approximately(nearPitch, 48f) && Mathf.Approximately(farPitch, 55f),
+                        "Zoom range 38-85 m with pitch 48-55", $"near {near:0} m / {nearPitch:0.0} deg, far {far:0} m / {farPitch:0.0} deg");
+                    lighting.Apply(CityLightingPresetId.MatchdayDusk);
+                    yield return null;
+                    Capture(rig.Camera, "A2_reference_dusk_1672x941.png");
+                    lighting.Apply(CityLightingPresetId.Day);
+                }
+                Info($"renderers {UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Count(r => r.gameObject.scene.name == entry.Scene)}, buildings {area.transform.Find("Buildings")?.childCount}");
+                previous = id;
+            }
+
+            // ---------------------------------------------------------------- queue / one at a time
+            body.Add("");
+            body.Add("== Loader behaviour");
+            loader.Load(CityAreaId.A1_MarketStreet);
+            loader.Load(CityAreaId.A3_CivicSquare);
+            yield return NewCityPlayRunner.Until(() => !loader.IsLoading && loader.CurrentId == CityAreaId.A3_CivicSquare, 60f);
+            yield return .3f;
+            Check(loader.CurrentId == CityAreaId.A3_CivicSquare && AreaLoader.LoadedAreaSceneCount() == 1, "Request during a load is queued; last request wins; still one area", "current " + loader.CurrentId);
+            Check(maxAreasSeen <= 1, "Never more than one area scene loaded at any scene-load event", "max seen " + maxAreasSeen);
+
+            // ---------------------------------------------------------------- tiers and presets
+            body.Add("");
+            body.Add("== Quality tiers and lighting presets");
+            tiers.Apply(CityQualityTier.Medium);
+            yield return null;
+            var med = tiers.AssetFor(CityQualityTier.Medium);
+            Check(QualitySettings.renderPipeline == med && lighting.Sun.shadows == LightShadows.None && !lighting.VignetteActive,
+                "Medium tier: Medium URP asset, no realtime sun shadow, no vignette", $"{med?.name}: scale {med?.renderScale:0.00}, MSAA {med?.msaaSampleCount}, shadows {med?.supportsMainLightShadows}");
+            Capture(rig.Camera, "A3_medium_tier.png");
+            tiers.Apply(CityQualityTier.High);
+            yield return null;
+            var high = tiers.AssetFor(CityQualityTier.High);
+            Check(QualitySettings.renderPipeline == high && lighting.Sun.shadows != LightShadows.None && lighting.VignetteActive,
+                "High tier: High URP asset, soft sun shadow, vignette", $"{high?.name}: scale {high?.renderScale:0.00}, MSAA {high?.msaaSampleCount}, shadow dist {high?.shadowDistance:0}, cascades {high?.shadowCascadeCount}");
+            var dusk = lighting.Find(CityLightingPresetId.MatchdayDusk);
+            lighting.Apply(CityLightingPresetId.MatchdayDusk);
+            yield return null;
+            Check(lighting.Current == dusk && RenderSettings.fogColor == dusk.fogColor && Mathf.Approximately(lighting.Sun.intensity, dusk.sunIntensity) && lighting.GlobalVolume.profile && lighting.GlobalVolume.sharedProfile == dusk.volume,
+                "Matchday Dusk preset switches sun, ambient, fog and post volume");
+            lighting.Apply(CityLightingPresetId.Day);
+            yield return null;
+            Check(lighting.Current.id == CityLightingPresetId.Day && RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight, "Day preset restores");
+
+            // ---------------------------------------------------------------- input
+            body.Add("");
+            body.Add("== Camera input (Input System events)");
+            CityCameraRig.Diagnostics = true;
+            var settings = InputSystem.settings; var behaviour = settings.editorInputBehaviorInPlayMode;
+            SessionState.SetInt(InputBehaviourKey, (int)behaviour);   // restored by Finish even after an interrupted run
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            try
+            {
+                var it = InputChecks(rig);
+                while (it.MoveNext()) yield return it.Current;
+            }
+            finally { settings.editorInputBehaviorInPlayMode = behaviour; CityCameraRig.Diagnostics = false; }
+
+            // ---------------------------------------------------------------- persistence of project settings
+            body.Add("");
+            body.Add("== Summary");
+            Info("Captures: " + string.Join(", ", Directory.GetFiles(Captures, "*.png").Select(Path.GetFileName)));
+        }
+
+        static IEnumerator InputChecks(CityCameraRig rig)
+        {
+            var mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            var centre = new Vector2(Screen.width * .5f, Screen.height * .45f);
+            Info($"Game view {Screen.width}x{Screen.height}");
+            rig.FocusOn(CityArea.Current.CameraStart, true); rig.ResetZoom(); yield return .3f;
+
+            // mouse drag pan
+            rig.GroundPoint(centre, out var grabbed);
+            var dragTo = centre + new Vector2(Screen.width * .12f, Screen.height * .06f);
+            rig.GroundPoint(dragTo, out var dropped);
+            var expected = grabbed - dropped; var before = rig.Focus;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = centre }); yield return .08f;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = centre, buttons = 1 }); yield return .08f;
+            var trace = new List<string>();
+            for (int i = 1; i <= 6; i++)
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = Vector2.Lerp(centre, dragTo, i / 6f), buttons = 1 }); yield return .08f;
+                trace.Add($"{Horizontal(rig.Focus, before):0.0}m/f{rig.InputFrames}");
+            }
+            yield return .25f;
+            var during = rig.Focus;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = dragTo }); yield return .6f;
+            var moved = during - before; moved.y = 0;
+            float err = expected.magnitude > 0 ? (moved - expected).magnitude / expected.magnitude : 1;
+            Info("mouse drag trace: " + string.Join(" ", trace) + " | " + rig.DebugGesture);
+            Check(moved.magnitude > 2f && err < .25f, "Mouse drag pans; the grabbed ground point follows the pointer", $"moved {moved.magnitude:0.0} m, expected {expected.magnitude:0.0} m, error {err:P0}");
+
+            // wheel zoom
+            rig.FocusOn(CityArea.Current.CameraStart, true); rig.ResetZoom(); yield return .2f;
+            float d0 = rig.TargetDistance;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = centre, scroll = new Vector2(0, 240) }); yield return null; yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = centre }); yield return .5f;
+            float d1 = rig.Distance;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = centre, scroll = new Vector2(0, -480) }); yield return null; yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = centre }); yield return .5f;
+            float d2 = rig.Distance;
+            Check(d1 < d0 - 3f && d2 > d1 + 6f, "Mouse wheel zooms in and out", $"{d0:0.0} -> {d1:0.0} -> {d2:0.0} m");
+
+            // touch: tap does not pan, one-finger drag pans, pinch zooms
+            var touch = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                rig.FocusOn(CityArea.Current.CameraStart, true); rig.ResetZoom(); yield return .2f;
+                var f0 = rig.Focus;
+                Touch(touch, 1, UnityEngine.InputSystem.TouchPhase.Began, centre); yield return null; yield return null;
+                Touch(touch, 1, UnityEngine.InputSystem.TouchPhase.Moved, centre + new Vector2(4, 3)); yield return null; yield return null;
+                Touch(touch, 1, UnityEngine.InputSystem.TouchPhase.Ended, centre + new Vector2(4, 3)); yield return .3f;
+                Check(Horizontal(rig.Focus, f0) < .05f, "A short tap (under the 12 px drag threshold) does not move the camera");
+
+                f0 = rig.Focus;
+                Touch(touch, 2, UnityEngine.InputSystem.TouchPhase.Began, centre); yield return null; yield return null;
+                for (int i = 1; i <= 6; i++) { Touch(touch, 2, UnityEngine.InputSystem.TouchPhase.Moved, centre + new Vector2(-30 * i, 12 * i)); yield return null; yield return null; }
+                var f1 = rig.Focus;
+                Touch(touch, 2, UnityEngine.InputSystem.TouchPhase.Ended, centre + new Vector2(-180, 72)); yield return .5f;
+                Check(Horizontal(f1, f0) > 2f, "One-finger touch drag pans", $"moved {Horizontal(f1, f0):0.0} m");
+
+                rig.FocusOn(CityArea.Current.CameraStart, true); rig.ResetZoom(); yield return .2f;
+                d0 = rig.TargetDistance;
+                var pinchTrace = new List<string>();
+                Touch(touch, 3, UnityEngine.InputSystem.TouchPhase.Began, centre - new Vector2(80, 0)); yield return .08f;
+                pinchTrace.Add(rig.DebugGesture);
+                Touch(touch, 4, UnityEngine.InputSystem.TouchPhase.Began, centre + new Vector2(80, 0)); yield return .08f;
+                pinchTrace.Add(rig.DebugGesture);
+                for (int i = 1; i <= 6; i++)
+                {
+                    Touch(touch, 3, UnityEngine.InputSystem.TouchPhase.Moved, centre - new Vector2(80 + 25 * i, 0));
+                    Touch(touch, 4, UnityEngine.InputSystem.TouchPhase.Moved, centre + new Vector2(80 + 25 * i, 0));
+                    yield return .08f;
+                    pinchTrace.Add(rig.DebugGesture);
+                }
+                Touch(touch, 3, UnityEngine.InputSystem.TouchPhase.Ended, centre - new Vector2(230, 0));
+                Touch(touch, 4, UnityEngine.InputSystem.TouchPhase.Ended, centre + new Vector2(230, 0));
+                yield return .5f;
+                Info("pinch trace: " + string.Join(" || ", pinchTrace));
+                Check(rig.Distance < d0 - 8f, "Two-finger pinch out zooms in", $"{d0:0.0} -> {rig.Distance:0.0} m");
+            }
+            finally { InputSystem.RemoveDevice(touch); }
+            rig.FocusOn(CityArea.Current.CameraStart, true); rig.ResetZoom();
+        }
+
+        static void Touch(Touchscreen screen, int id, UnityEngine.InputSystem.TouchPhase phase, Vector2 position)
+        {
+            InputSystem.QueueStateEvent(screen, new TouchState { touchId = id, phase = phase, position = position });
+        }
+
+        static float Horizontal(Vector3 a, Vector3 b) { a.y = b.y = 0; return Vector3.Distance(a, b); }
+
+        static void Capture(Camera cam, string file, int w = 1672, int h = 941) => NewCityPlayRunner.Capture(cam, Captures + file, w, h);
+    }
+}
+#endif
