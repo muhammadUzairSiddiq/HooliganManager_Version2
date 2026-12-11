@@ -1,3 +1,11 @@
+# M3 approved; art direction reading drafted - 11 December 2026
+
+Request (CURRENT USER REQUEST, 11 Dec): the client approved the M3 plan. Start with M2 quality,
+but first confirm our reading of the client's reference images.
+
+- Our reading of the main menu image and police_ref_1..6: `Docs/Recovery/M3_Art_Direction.md` (draft).
+- No code or scene changes. Nothing tested.
+
 # M3 scope plan from the client's 09 Dec chats (docs only) - 09 December 2026
 
 Request (CURRENT USER REQUEST, 09 Dec): save today's client chats, plan the whole M3 checklist

@@ -1,0 +1,51 @@
+# New city + rest of M3: production plan and tracker
+
+Branch: `m3-new-city` (pushed to origin; `main` untouched). Started 11 Dec 2026.
+Manager: Claude (level design + production), by the developer's instruction.
+Design: `City_Layout_Design.md`. Art reading: `../M3_Art_Direction.md`.
+Every finished step is logged with evidence in `../Implementation_Status.md`.
+
+## Access and tools (11 Dec)
+
+| Item | State |
+| --- | --- |
+| Unity 6000.0.80f1 editor, Unity Hub | Computer-use control granted (full) |
+| Blender | Store build 5.3.1 cannot be started from scripts ("Access is denied"). Portable `blender-5.3.1-windows-x64.zip` from download.blender.org, approved, unpacked to `D:\Tools\Blender` |
+| Downloads | Approved: blender.org, Poly Haven, ambientCG, Kenney, Quaternius (CC0). Anything else needs the developer |
+| Mixamo | Developer signed in to the browser pane (Adobe/Google) |
+| Git | Commit + push to `m3-new-city` approved |
+| Accounts not available | PlayFab title, AppLovin MAX SDK key, Play Console / App Store Connect products. Wired in test mode until the developer or client provides them |
+
+## Work packages
+
+| WP | Package | Depends on | Who | State |
+| --- | --- | --- | --- | --- |
+| 1 | Persistent scene, area loader (one area at a time), reference camera rig, quality tiers, lighting presets | - | main session | next |
+| 2 | Greybox A1-A4 with CityPoints, NavMesh, crowd routes | 1 | main session | - |
+| 3 | CC0 asset library: download, licence register, import presets (ASTC, atlases) | - | side session | - |
+| 4 | Blender kits: UK terrace kit, pub, shops, stadium kit, station, police station + stables | 3 (materials) | side session(s) | - |
+| 5 | Vehicles and props: Battenburg van/car, barriers, street furniture | 3 | side session | - |
+| 6 | Characters and animation: supporter/police variants, mounted officer + horse, Mixamo set | Mixamo sign-in | side session | - |
+| 7 | Dress A2 Stadium Quarter to reference quality, bake Day + Dusk, captures | 2, 4, 5 | main session | - |
+| 8 | Dress A1, A3, A4 | 7 | main session | - |
+| 9 | Move Hooligan mode to the new city (Home, Matchday, Away arrival) | 2 | main session | - |
+| 10 | New team-based Police mode (commander + hybrid, arrest to station, mounted unit) | 2, 6 | main session | - |
+| 11 | World UI like the references (team labels, rings, order arrow, trouble markers) | 1 | side session | - |
+| 12 | A6, A7, A8, A5 greybox + dressing | 8 | later | - |
+| 13 | PlayFab cloud save, economy, Unity IAP, AppLovin MAX rewarded ads | 9, 10 | side sessions | - |
+| 14 | Performance pass, captures, docs, review build | all | main session | - |
+
+Concurrency rule: only one session drives the Unity editor and edits scenes at a time. Side
+sessions write only their own folders (`Tools/Blender/NewCity/`, `Assets/NewCity/Art/<kit>/`,
+`Assets/NewCity/Downloads/`) and their own doc, and do not commit scenes.
+
+## Decisions log
+
+| Date | Decision | Reason |
+| --- | --- | --- |
+| 11 Dec | Town named Harbourne; home club Riverside FC at Riverside Stadium | Keeps the client's reference names; Riverside no longer names a rival district |
+| 11 Dec | No bridges, no river; railway at grade; sea on the south edge | Developer's rule; simpler navigation and streaming |
+| 11 Dec | One area per scene, loaded through a travel map; no seamless streaming | Memory budget is one area on mobile |
+| 11 Dec | Old Police mode is not ported; new team-based mode built in A2/A3 | Client rejected individual-officer control on 09 Dec |
+| 11 Dec | Target 2022+ upper-mid/flagship phones, High and Medium tiers | Developer: "thori high ko target", no lag |
+| 11 Dec | Ads: AppLovin MAX, rewarded only | Developer's pick 11 Dec; client allows only opt-in rewarded ads |
