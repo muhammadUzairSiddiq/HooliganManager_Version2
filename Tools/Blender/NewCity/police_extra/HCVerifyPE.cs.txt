@@ -1,0 +1,208 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// Batch check of the police dog and the regional train (WP10 open items): importer scale, LOD groups, triangles
+// per LOD, material slots, vertex colour, rig type, clips, facing, and that every clip moves the bones it should.
+// Builds an unsaved empty scene for two preview renders; opens no saved scene.
+public static class HCVerifyPE
+{
+    const string Train = "Assets/NewCity/Art/Models/PoliceExtra/Train_Regional_2Car.fbx";
+    const string Dog = "Assets/NewCity/Art/Characters/Police_Dog.fbx";
+
+    static long Tris(Mesh m)
+    {
+        long t = 0;
+        if (m) for (int s = 0; s < m.subMeshCount; s++) t += m.GetIndexCount(s) / 3;
+        return t;
+    }
+
+    static Mesh MeshOf(Renderer r)
+    {
+        if (r is SkinnedMeshRenderer s) return s.sharedMesh;
+        var f = r ? r.GetComponent<MeshFilter>() : null;
+        return f ? f.sharedMesh : null;
+    }
+
+    static Bounds BoundsOf(GameObject go)
+    {
+        var rs = go.GetComponentsInChildren<Renderer>();
+        var b = rs[0].bounds;
+        foreach (var r in rs) b.Encapsulate(r.bounds);
+        return b;
+    }
+
+    static int Model(StringBuilder sb, string name, ModelImporter mi, GameObject prefab, string matRoot, bool needUv2)
+    {
+        var groups = prefab.GetComponentsInChildren<LODGroup>(true);
+        var tris = new List<string>();
+        var trans = new List<string>();
+        if (groups.Length == 1)
+            foreach (var l in groups[0].GetLODs())
+            {
+                tris.Add(l.renderers.Where(r => r).Sum(r => Tris(MeshOf(r))).ToString());
+                trans.Add(l.screenRelativeTransitionHeight.ToString("0.00"));
+            }
+        var rends = prefab.GetComponentsInChildren<Renderer>(true);
+        var mats = rends.SelectMany(r => r.sharedMaterials).ToArray();
+        int nonLib = mats.Count(m => m == null || !AssetDatabase.GetAssetPath(m).StartsWith(matRoot));
+        var meshes = rends.Select(MeshOf).Where(m => m).ToArray();
+        int noCol = meshes.Count(m => !m.HasVertexAttribute(VertexAttribute.Color));
+        bool uv2 = meshes.All(m => m.HasVertexAttribute(VertexAttribute.TexCoord1));
+        var lod0 = rends.FirstOrDefault(r => r.name.EndsWith("_LOD0"));
+        var size = lod0 ? MeshOf(lod0).bounds : new Bounds();
+        bool bad = groups.Length != 1 || nonLib > 0 || noCol > 0 || (needUv2 && !uv2) || mi.globalScale != 1f ||
+                   prefab.transform.localScale != Vector3.one;
+        sb.AppendLine($"{name}\tscale {mi.globalScale} useFileScale {mi.useFileScale}\tLODGroups {groups.Length}\tLODs {tris.Count}" +
+                      $"\ttransitions {string.Join("/", trans)}\ttris {string.Join("/", tris)}" +
+                      $"\tslots {string.Join(",", mats.Where(m => m).Select(m => AssetDatabase.GetAssetPath(m)).Distinct())}" +
+                      $"\tnonLibrary {nonLib}\tnoColour {noCol}\tuv2 {uv2}\tLOD0 bounds min {size.min:F2} max {size.max:F2}" +
+                      $"\trootScale {prefab.transform.localScale}{(bad ? "\tPROBLEM" : "")}");
+        return bad ? 1 : 0;
+    }
+
+    public static void Run()
+    {
+        AssetDatabase.Refresh();
+        string outDir = System.Environment.GetEnvironmentVariable("HC_OUT");
+        var sb = new StringBuilder();
+        int problems = 0;
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        var ti = (ModelImporter)AssetImporter.GetAtPath(Train);
+        var tp = AssetDatabase.LoadAssetAtPath<GameObject>(Train);
+        problems += Model(sb, "Train_Regional_2Car", ti, tp, "Assets/NewCity/Art/Materials/", true);
+        var di = (ModelImporter)AssetImporter.GetAtPath(Dog);
+        var dp = AssetDatabase.LoadAssetAtPath<GameObject>(Dog);
+        problems += Model(sb, "Police_Dog", di, dp, "Assets/NewCity/Art/Characters/Materials/", false);
+
+        var clips = AssetDatabase.LoadAllAssetsAtPath(Dog).OfType<AnimationClip>()
+            .Where(c => !c.name.StartsWith("__preview__")).OrderBy(c => c.name).ToArray();
+        sb.AppendLine($"dog animationType {di.animationType}; clips {clips.Length}: " +
+                      string.Join(", ", clips.Select(c => $"{c.name} {c.length:0.00}s loop {c.isLooping}")));
+        if (di.animationType != ModelImporterAnimationType.Generic || clips.Length != 6) problems++;
+        var smr = dp.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        bool lead = dp.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Point_LeadClip");
+        sb.AppendLine($"dog skinned renderers {smr.Length}, bones {smr.FirstOrDefault()?.bones.Length}, " +
+                      $"bone weights/vertex {di.maxBonesPerVertex}, Point_LeadClip {(lead ? "yes" : "MISSING")}");
+        if (!lead) problems++;
+
+        var dog = (GameObject)PrefabUtility.InstantiatePrefab(dp);
+        var bones = dog.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.Last());
+        sb.AppendLine($"dog rest: head z {bones["Head"].position.z:0.00} (nose towards +Z if > 0), " +
+                      $"bounds {BoundsOf(dog).min:F2}..{BoundsOf(dog).max:F2}");
+        if (bones["Head"].position.z < 0.3f) problems++;
+        foreach (var c in clips)
+        {
+            c.SampleAnimation(dog, 0f);
+            var p0 = bones["FPaw.L"].position;
+            var j0 = bones["Jaw"].localRotation;
+            var t0 = bones["Tail1"].localRotation;
+            float paw = 0f, jaw = 0f, tail = 0f, low = 9f;
+            for (int k = 1; k <= 12; k++)
+            {
+                c.SampleAnimation(dog, c.length * k / 12f);
+                paw = Mathf.Max(paw, (bones["FPaw.L"].position - p0).magnitude);
+                jaw = Mathf.Max(jaw, Quaternion.Angle(j0, bones["Jaw"].localRotation));
+                tail = Mathf.Max(tail, Quaternion.Angle(t0, bones["Tail1"].localRotation));
+                low = Mathf.Min(low, bones["FPaw.L"].position.y);
+            }
+            sb.AppendLine($"  {c.name}: front paw travel {paw:0.00} m, lowest paw bone y {low:0.00}, jaw {jaw:0} deg, tail {tail:0} deg");
+        }
+        Object.DestroyImmediate(dog);
+        sb.AppendLine($"problems {problems}");
+        File.WriteAllText(outDir + "/unity_import_check.txt", sb.ToString());
+        Debug.Log("HCPE " + sb.ToString().Replace("\n", " | "));
+
+        Lights();
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.transform.localScale = new Vector3(14f, 1f, 8f);
+        ground.transform.position = new Vector3(0f, -0.01f, -10f);
+        ground.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/NewCity/Art/Materials/M_Pavement.mat");
+        var rail = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/Art/Models/Station/Station_RailStraight_10m.fbx");
+        var plat = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/Art/Models/Station/Station_Platform_W10.fbx");
+        for (int x = -30; x < 30; x += 10)
+        {
+            ((GameObject)PrefabUtility.InstantiatePrefab(rail)).transform.position = new Vector3(x, 0f, 0f);
+            if (x < 30) ((GameObject)PrefabUtility.InstantiatePrefab(plat)).transform.position = new Vector3(x, 0f, -6.45f);
+        }
+        foreach (var probe in new[] { rail, plat })
+        {
+            var g = (GameObject)PrefabUtility.InstantiatePrefab(probe);
+            foreach (var l in g.GetComponentsInChildren<LODGroup>()) l.ForceLOD(0);
+            var b = BoundsOf(g);
+            var coping = g.GetComponentsInChildren<MeshFilter>().Where(f => f.name.EndsWith("_LOD0")).Select(f => f.sharedMesh).First();
+            var verts = coping.vertices;
+            var mr = g.GetComponentsInChildren<MeshRenderer>().First(r => r.name.EndsWith("_LOD0"));
+            var parts = new List<string>();
+            for (int s = 0; s < coping.subMeshCount; s++)
+            {
+                var ids = coping.GetIndices(s).Distinct().ToArray();
+                var w = ids.Select(i => g.transform.TransformPoint(verts[i])).ToArray();
+                parts.Add($"{mr.sharedMaterials[s].name} X {w.Average(p => p.x):F2} Z {w.Average(p => p.z):F2}");
+            }
+            File.AppendAllText(outDir + "/unity_import_check.txt", $"probe {probe.name} submesh centres: {string.Join("; ", parts)}" + System.Environment.NewLine);
+            float zTop = verts.Where(v => v.y > 0.85f).Select(v => g.transform.TransformPoint(v).z).DefaultIfEmpty(0).Average();
+            Debug.Log($"HCPE probe {probe.name} at origin: bounds {b.min:F2}..{b.max:F2}, mean Z of vertices above 0.85 m {zTop:F2}");
+            File.AppendAllText(outDir + "/unity_import_check.txt", $"probe {probe.name} at origin, rotation 0: bounds {b.min:F2}..{b.max:F2}, mean Z above 0.85 m {zTop:F2}" + System.Environment.NewLine);
+            Object.DestroyImmediate(g);
+        }
+        var train = (GameObject)PrefabUtility.InstantiatePrefab(tp);
+        Render(new Vector3(-2f, 22f, -42f), new Vector3(2f, 1.5f, 0f), outDir + "/unity_train.png");
+
+        foreach (var g in train.GetComponentsInChildren<LODGroup>()) g.ForceLOD(0);
+        Render(new Vector3(30f, 4.5f, -9f), new Vector3(20f, 2.2f, 0f), outDir + "/unity_train_close.png");
+
+        Object.DestroyImmediate(train);
+        var poses = new (string clip, float t)[] { ("Dog_Idle", 0.27f), ("Dog_Alert", 0.3f), ("Dog_Walk", 0.13f),
+                                                   ("Dog_Trot", 0.1f), ("Dog_Run", 0.1f), ("Dog_Bark", 0.07f) };
+        for (int i = 0; i < poses.Length; i++)
+        {
+            var d = (GameObject)PrefabUtility.InstantiatePrefab(dp);
+            d.transform.SetPositionAndRotation(new Vector3(-4.2f + 1.7f * i, 0f, -18.5f), Quaternion.Euler(0f, 215f, 0f));
+            foreach (var g in d.GetComponentsInChildren<LODGroup>()) g.ForceLOD(0);
+            clips.First(c => c.name == poses[i].clip).SampleAnimation(d, poses[i].t);
+        }
+        Render(new Vector3(0f, 2.6f, -25.0f), new Vector3(0f, 0.4f, -18.5f), outDir + "/unity_dog.png");
+        Debug.Log("HCPE renders written");
+    }
+
+    static void Lights()
+    {
+        var sh = new SphericalHarmonicsL2();
+        sh.AddAmbientLight(new Color(0.32f, 0.34f, 0.4f));
+        sh.AddDirectionalLight(Vector3.up, new Color(0.22f, 0.26f, 0.34f), 1f);
+        RenderSettings.ambientMode = AmbientMode.Custom;
+        RenderSettings.ambientProbe = sh;
+        var sun = new GameObject("Sun").AddComponent<Light>();
+        sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.intensity = 1.4f;
+        sun.color = new Color(1f, 0.92f, 0.8f); sun.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
+    }
+
+    static void Render(Vector3 pos, Vector3 look, string file)
+    {
+        var cam = new GameObject("Cam").AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.58f, 0.66f, 0.78f);
+        cam.fieldOfView = 35f; cam.farClipPlane = 2000f; cam.nearClipPlane = 0.05f;
+        cam.transform.position = pos;
+        cam.transform.LookAt(look);
+        var rt = new RenderTexture(1672, 941, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+        cam.targetTexture = rt;
+        for (int i = 0; i < 2; i++)
+        {
+            var req = new RenderPipeline.StandardRequest { destination = rt };
+            if (RenderPipeline.SupportsRenderRequest(cam, req)) RenderPipeline.SubmitRenderRequest(cam, req); else cam.Render();
+        }
+        RenderTexture.active = rt;
+        var tex = new Texture2D(1672, 941, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, 1672, 941), 0, 0); tex.Apply();
+        File.WriteAllBytes(file, tex.EncodeToPNG());
+        RenderTexture.active = null;
+        Object.DestroyImmediate(cam.gameObject);
+    }
+}

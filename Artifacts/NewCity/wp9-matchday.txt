@@ -1,0 +1,39 @@
+WP9 MATCHDAY PASS  (32 passed, 0 failed, 0 console errors, 0 known)  2026-12-12 23:06:27
+PASS Old city root off: Demonstration
+PASS Old city root off: Splines
+PASS Old city root off: Traffic
+PASS A1 Market Street loaded
+PASS 9 locations
+PASS Location 0 FROM MARKET STREET at A2.Lane.WestHome (off 0.0 m)
+PASS NavMesh path HQ -> FROM MARKET STREET
+PASS Location 1 THE FIRM PUB at A2.Pub.TheFirmPub (off 0.0 m)
+PASS NavMesh path HQ -> THE FIRM PUB
+PASS Location 2 FAN ZONE at A2.FanZone (off 0.0 m)
+PASS NavMesh path HQ -> FAN ZONE
+PASS Location 3 MATCHDAY GRILL at A2.Shop.MatchdayGrill (off 0.0 m)
+PASS NavMesh path HQ -> MATCHDAY GRILL
+PASS Location 4 NORTH GATE at A2.Gate.North (off 0.0 m)
+PASS NavMesh path HQ -> NORTH GATE
+PASS Location 5 RIVERSIDE STADIUM at A2.Gate.Main (off 0.0 m)
+PASS NavMesh path HQ -> RIVERSIDE STADIUM
+PASS Location 6 STADIUM APPROACH at A2.Guard.StadiumApproach (off 0.0 m)
+PASS NavMesh path HQ -> STADIUM APPROACH
+PASS Location 7 TO THE STATION at A2.Lane.NorthAway (off 0.0 m)
+PASS NavMesh path HQ -> TO THE STATION
+PASS Location 8 EAST GATE at A2.Gate.East (off 0.0 m)
+PASS NavMesh path HQ -> EAST GATE
+PASS Crew WP9 Member 1 on NavMesh at the entry (5 m)
+PASS Crew WP9 Member 2 on NavMesh at the entry (2 m)
+PASS Crew WP9 Member 3 on NavMesh at the entry (2 m)
+PASS Crew WP9 Member 4 on NavMesh at the entry (5 m)
+PASS Rival spawn at A2.Lane.NorthAway
+PASS No Home base plots outside A1
+PASS Police road route ready on the area roads
+PASS 5 WP12 task pins
+INFO A1 renderers 148, enabled+active 64, layers Default:148, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled , urp renderer UniversalRenderer
+INFO camera Main Camera at (-146.88, 32.00, -48.01) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
+INFO capture WP9_matchday_flow1_overview
+INFO capture WP9_matchday_flow2_order
+PASS Crew moved to STADIUM APPROACH (146 m -> 63 m)
+INFO capture WP9_matchday_flow3_arrived
+-- console errors --

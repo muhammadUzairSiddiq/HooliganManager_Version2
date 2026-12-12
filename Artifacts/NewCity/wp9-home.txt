@@ -1,9 +1,9 @@
-WP9 HOME PASS  (36 passed, 0 failed, 0 console errors, 0 known)  2026-12-12 22:35:49
+WP9 HOME PASS  (36 passed, 0 failed, 0 console errors, 0 known)  2026-12-12 23:28:20
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
 PASS A1 Market Street loaded
-PASS Home has 9 locations
+PASS 9 locations
 PASS Location 0 HEADQUARTERS at A1.HQ (off 0.0 m)
 PASS NavMesh path HQ -> HEADQUARTERS
 PASS Location 1 THE CROWN at A1.Pub.TheCrown (off 0.0 m)
@@ -22,17 +22,17 @@ PASS Location 7 TO THE STATION at A1.Lane.South (off 0.0 m)
 PASS NavMesh path HQ -> TO THE STATION
 PASS Location 8 ALBERT ROAD at A1.Corner.AlbertRoad (off 0.0 m)
 PASS NavMesh path HQ -> ALBERT ROAD
-PASS Crew WP9 Member 1 on NavMesh near HQ (5 m)
-PASS Crew WP9 Member 2 on NavMesh near HQ (2 m)
-PASS Crew WP9 Member 3 on NavMesh near HQ (2 m)
-PASS Crew WP9 Member 4 on NavMesh near HQ (5 m)
-PASS Rival spawn at the North End lane
+PASS Crew WP9 Member 1 on NavMesh at the entry (5 m)
+PASS Crew WP9 Member 2 on NavMesh at the entry (2 m)
+PASS Crew WP9 Member 3 on NavMesh at the entry (2 m)
+PASS Crew WP9 Member 4 on NavMesh at the entry (5 m)
+PASS Rival spawn at A1.Lane.North
 PASS HomeTerritorySystem running
 PASS Home plot 0 on its A1 point (off 0.0 m)
 PASS Home plot 1 on its A1 point (off 0.0 m)
 PASS Home plot 2 on its A1 point (off 0.0 m)
-PASS Police road route ready on A1 roads
-PASS 5 WP12 Home task pins
+PASS Police road route ready on the area roads
+PASS 5 WP12 task pins
 INFO A1 renderers 136, enabled+active 58, layers Default:136, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled , urp renderer UniversalRenderer
 INFO camera Main Camera at (-52.88, 32.00, -79.01) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
 INFO capture WP9_flow1_home_overview

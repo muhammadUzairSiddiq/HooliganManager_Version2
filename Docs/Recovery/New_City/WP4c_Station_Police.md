@@ -228,3 +228,123 @@ Gaps:
 | `PoliceStation_VanBays` | 22.0 x 8.9 x 4.8 | 300 | 180 | 138 | 3000/1000/250 | 4 | yes |
 | `PoliceStation_YardGate` | 10.1 x 0.8 x 3.4 | 840 | 288 | 70 | 3000/1000/250 | 6 | yes |
 | `PoliceStation_YardWall_W10` | 10.1 x 0.7 x 3.1 | 150 | 66 | 22 | 1500/500/120 | 3 | yes |
+
+## Addendum 12 Dec: police dog and regional train (WP10 open items)
+
+Both models are built and checked in an isolated Unity copy (method at the end of this section). They are not placed in a scene, not driven by game code, and not checked on a device. Nothing is committed.
+
+| File | What | LOD0 / LOD1 / LOD2 tris | Budget |
+| --- | --- | ---: | --- |
+| `Assets/NewCity/Art/Characters/Police_Dog.fbx` | German Shepherd police dog: Generic rig, 6 clips, harness and hi-vis vest | 2604 / 928 / 298 | 4000 (brief) / 1300 / 400 |
+| `Assets/NewCity/Art/Models/PoliceExtra/Train_Regional_2Car.fbx` | 2-car regional diesel unit for the A4 platforms | 3778 / 1398 / 368 | 12000 / 4000 / 1000 (two vehicles at 6000 / 2000 / 500) |
+
+**Scripts** (Blender 5.3, `blender.exe -b --factory-startup --python <script>`), all in `Tools/Blender/NewCity/police_extra/`:
+- `dog.py`
+- `train.py`
+- `render_police_extra.py` (review renders)
+- `HCVerifyPE.cs.txt` (copy of the Unity batch check)
+
+**Review renders** are in `Artifacts/NewCity/Art/police_extra/`:
+- `train_game_day`, `train_close`, `train_lods`;
+- `dog_poses`: every clip plus the three LODs;
+- `dog_gait`: walk, gallop and bark frame strips, side view;
+- `tri_report.json`;
+- the Unity check outputs, prefixed `unity_`.
+
+### Police dog
+
+- **Why it is in `Characters/`, not `Models/PoliceExtra/`:** it is a rigged character like `Police_Horse`, with one `M_Character` slot (vertex colour). The `Models/` import postprocessor only remaps materials from `Art/Materials/`, which has no `M_Character`, so it would log a warning on every import.
+- **Modelling:** my own procedural model, with no download. The CC0 Quaternius animal pack that has a dog was not on disk, and the farm pack only has a pug.
+  - The body, legs, tail and jaw are lofted rings.
+  - Black saddle, tan legs, black muzzle and erect ears.
+  - Black harness straps and a hi-vis vest with a reflective lower edge.
+  - About 0.68 m at the withers and 1.45 m from nose to tail.
+- **Rig:** 25 bones:
+  - Root and Body;
+  - Pelvis, Spine, Chest, Neck, Head and Jaw;
+  - Tail1-3;
+  - per leg: UpperArm, Forearm and FPaw (front), or Thigh, Shin, Hock and HPaw (hind).
+
+  Up to 4 weights per vertex. The top of each leg follows the pelvis or chest, so a swinging thigh does not show through the rump.
+- **Orientation and pivot:** faces Unity +Z, with the pivot on the ground under the body.
+- **`Point_LeadClip`:** an empty on the Spine bone, at the harness ring on the back. It is the dog end of the handler's lead. There is no lead mesh: a LineRenderer from the handler's hand is cheaper.
+
+Clips (30 fps, every clip loops, in place, no root motion; the script moves the dog):
+
+| Clip | Length | Use |
+| --- | --- | --- |
+| `Dog_Idle` | 2.0 s | standing, panting, slow tail wag |
+| `Dog_Alert` | 2.0 s | head up, scanning, tail raised (dog line holding a gap) |
+| `Dog_Walk` | 0.6 s | lateral walk, authored for 1.4 m/s (handler walking) |
+| `Dog_Trot` | 0.4 s | diagonal trot, about 3.5 m/s (handler running) |
+| `Dog_Run` | 0.4 s | rotary gallop with spine flex, about 7 m/s (off the lead, chasing) |
+| `Dog_Bark` | 1.0 s | braced stance, two barks per loop, jaw opens 32 degrees (holding a suspect) |
+
+**Limits:**
+- No foot IK. A paw can lift a few centimetres at the ends of a stride.
+- No sit, lie or bite clips.
+- The vest has no "POLICE" text: vertex colour cannot carry text. A small decal or TextMeshPro patch would add it.
+
+### Regional train
+
+- **Layout:** two identical driving cars back to back, each with a 23 m body. 47.6 m over the couplers, 2.74 m wide (2.84 m at the door step boards), 3.97 m to the roof (4.22 m at the exhaust stack).
+- **Running gear:** wheels sit on the 0.18 m rail top on standard gauge. Two bogies per car, with axleboxes, springs and an underframe with equipment boxes and a fuel tank.
+- **Livery:** generic regional; no real operator's colours or marks.
+  - Maroon body, cream stripe and doors, black window band with glazing.
+  - Yellow cab fronts with a wrap-round windscreen and a destination blind ("12 TOWN CENTRE", the bus strip of the atlas).
+  - Grey roof with vents and an exhaust stack.
+- **Materials:** `M_Livery_Police` (plain atlas swatches only; vertex tint is off on that material, so the colour comes from the swatch) and `M_Emissive_Lights` (head and tail lamps). That is 2 draw calls.
+  - The brief said "M_Livery not police". No other livery material exists, so the train uses the police atlas's plain paint, glass, rubber and chrome swatches and none of the checks or POLICE text.
+- **Pivot:** on the track centreline at ground level, at the coupling between the cars. The unit runs along the X axis and is symmetric, so either direction works.
+  - In the WP4c layout's own coordinates: track 1 along platform 1 at `(15, 0, 17.45)`, spanning X -8.8 to 38.8; track 2 along platform 2 at `(25, 0, 21.45)`, which stops short of the buffer stop at X 54.
+  - Read the orientation finding below before placing anything.
+- **Platform fit:** the body side is 1.37 m from the track centre and the platform edge 1.45 m, so the gap is 8 cm. The floor is about 1.33 m above ground and the platform top 0.9 m. The canopies and step boards clear the platform (checked in `train_close`).
+
+**Limits:**
+- The doors are painted, not separate moving leaves.
+- Both ends carry lit white headlamps and red tail lamps. There are no light children to switch.
+- No interior: the glazing is dark and opaque.
+
+### Unity import check (isolated batch project)
+
+The main editor was left alone: city-framework is driving it.
+
+**Setup:** the two FBX, the dog's `.meta`, `M_Character`, the livery textures and two station pieces were copied into a separate Unity 6000.0.80f1 URP project. That project uses the same shader, library materials and `NewCityAssetPostprocessor`. The batch method `HCVerifyPE.Run` opens no saved scene; it builds an unsaved empty scene for the previews.
+
+**Train:**
+- Scale 1, one LODGroup with 3 LODs at 0.35/0.12/0.03.
+- Triangles 3778/1398/368, identical to Blender.
+- Slots `M_Livery_Police` and `M_Emissive_Lights` from `Art/Materials`; vertex colour and lightmap UVs present.
+- LOD0 bounds X -23.8..23.8, Y 0.19..4.22, Z -1.42..1.42: it runs along X and the wheels sit on the rail top.
+
+**Dog:**
+- Generic rig with 6 looping clips at the lengths in the table; 25 bones, 4 weights per vertex; `Point_LeadClip` present.
+- One LODGroup with 3 LODs, triangles 2604/928/298, the slot is `Characters/Materials/M_Character.mat`.
+- The head bone is at +0.45 Z at rest, so it faces +Z.
+- Sampling each clip in Unity moves the bones as intended:
+
+  | Clip | Front paw travel | Jaw | Tail |
+  | --- | --- | --- | --- |
+  | Walk | 0.25 m | | |
+  | Trot | 0.51 m | | |
+  | Run | 0.45 m | | |
+  | Bark | | 32 degrees | |
+  | Idle | | | wags 9 degrees |
+
+**Result:** 0 problems.
+
+**Previews** rendered in Unity with the real shader and materials:
+- `unity_train.png` and `unity_train_close.png`: the livery, destination blind and lamps render.
+- `unity_dog.png`: the dog is sampled from five clips (Idle, Alert, Walk, Trot, Run).
+
+**Finding: the WP4c station pieces arrive rotated 180 degrees about Y compared with the "Placing it in Unity" notes above.** Measured in Unity at rotation 0:
+- `Station_RailStraight_10m` spans X -10..0 (the notes say it runs along +X).
+- `Station_Platform_W10` spans X -10..0 and Z -5..0, with the stone coping at Z -4.8 (the notes say back edge at Z 0, track edge at Z +5).
+
+Laid out with the numbers as written, the platforms end up about 6.5 m from the tracks: `unity_train.png` shows this. Each piece is only turned, not mirrored. So the layout works if every A4 piece, and the train, is placed under one parent rotated Y 180, using the listed positions as local positions. Negating X and Z on every position gives the same result.
+
+This was not checked for `Station_Building` or the police station pieces, which probably behave the same way. Whoever owns WP4c should confirm and correct the notes; the scene builder needs to know before laying out A4.
+
+**Follow-ups (not mine):**
+- The dog's LOD transitions are Unity's defaults (0.25/0.13/0.01), because the postprocessor only covers `Models/`. `NewCityCharacterSetup.cs` sets transitions for the other characters' prefabs, so the dog needs adding there, together with an Animator controller.
+- In Unity, the FBX root and the armature child are both named `Police_Dog`. Clip paths are relative to the root, so this is harmless, but a lookup by name must take the child.

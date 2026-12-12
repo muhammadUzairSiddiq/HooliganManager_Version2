@@ -1,0 +1,16 @@
+Train_Regional_2Car	scale 1 useFileScale True	LODGroups 1	LODs 3	transitions 0.35/0.12/0.03	tris 3778/1398/368	slots Assets/NewCity/Art/Materials/M_Livery_Police.mat,Assets/NewCity/Art/Materials/M_Emissive_Lights.mat	nonLibrary 0	noColour 0	uv2 True	LOD0 bounds min (-23.80, 0.19, -1.42) max (23.80, 4.22, 1.42)	rootScale (1.00, 1.00, 1.00)
+Police_Dog	scale 1 useFileScale True	LODGroups 1	LODs 3	transitions 0.25/0.13/0.01	tris 2604/928/298	slots Assets/NewCity/Art/Characters/Materials/M_Character.mat	nonLibrary 0	noColour 0	uv2 False	LOD0 bounds min (-0.19, -0.71, -1.03) max (0.19, 0.73, 0.01)	rootScale (1.00, 1.00, 1.00)
+dog animationType Generic; clips 6: Dog_Alert 2.00s loop True, Dog_Bark 1.00s loop True, Dog_Idle 2.00s loop True, Dog_Run 0.40s loop True, Dog_Trot 0.40s loop True, Dog_Walk 0.60s loop True
+dog skinned renderers 3, bones 25, bone weights/vertex 4, Point_LeadClip yes
+dog rest: head z 0.45 (nose towards +Z if > 0), bounds (-0.19, -0.03, -0.91)..(0.19, 1.11, 0.72)
+  Dog_Alert: front paw travel 0.00 m, lowest paw bone y 0.08, jaw 0 deg, tail 3 deg
+  Dog_Bark: front paw travel 0.02 m, lowest paw bone y 0.07, jaw 32 deg, tail 4 deg
+  Dog_Idle: front paw travel 0.00 m, lowest paw bone y 0.08, jaw 0 deg, tail 9 deg
+  Dog_Run: front paw travel 0.45 m, lowest paw bone y 0.06, jaw 0 deg, tail 4 deg
+  Dog_Trot: front paw travel 0.51 m, lowest paw bone y 0.06, jaw 0 deg, tail 6 deg
+  Dog_Walk: front paw travel 0.25 m, lowest paw bone y 0.07, jaw 0 deg, tail 8 deg
+problems 0
+probe Station_RailStraight_10m submesh centres: M_Concrete X -5.00 Z 0.00; M_Metal_Dark X -5.00 Z 0.00
+probe Station_RailStraight_10m at origin, rotation 0: bounds (-10.00, 0.01, -1.70)..(0.00, 0.18, 1.70), mean Z above 0.85 m 0.00
+probe Station_Platform_W10 submesh centres: M_Pavement X -5.00 Z -2.20; M_Stone_Trim X -5.00 Z -4.80; M_Brick_Red X -5.00 Z -2.40; M_Brick_Painted X -5.00 Z -4.00
+probe Station_Platform_W10 at origin, rotation 0: bounds (-10.00, 0.00, -5.00)..(0.00, 0.90, 0.00), mean Z above 0.85 m -3.35

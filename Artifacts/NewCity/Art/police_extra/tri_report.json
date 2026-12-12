@@ -1,0 +1,49 @@
+{
+ "Train_Regional_2Car": {
+  "lods": [
+   3778,
+   1398,
+   368
+  ],
+  "budget": [
+   12000,
+   4000,
+   1000
+  ],
+  "within": true,
+  "size_m": [
+   46.6,
+   2.74,
+   4.15
+  ],
+  "materials": [
+   "M_Livery_Police",
+   "M_Emissive_Lights"
+  ]
+ },
+ "Police_Dog": {
+  "lods": [
+   2604,
+   928,
+   298
+  ],
+  "budget": [
+   4000,
+   1300,
+   400
+  ],
+  "within": true,
+  "bones": 25,
+  "clips": [
+   "Dog_Idle",
+   "Dog_Alert",
+   "Dog_Walk",
+   "Dog_Trot",
+   "Dog_Run",
+   "Dog_Bark"
+  ],
+  "materials": [
+   "M_Character"
+  ]
+ }
+}
