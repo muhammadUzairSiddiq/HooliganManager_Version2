@@ -1,5 +1,7 @@
 # WP7: A2 Stadium Quarter dressing (12 December 2026)
 
+> A3 and A4 are dressed in WP8 part 1: see `WP8_A3_A4_Dressing.md`.
+
 The manager session asked for this: dress A2 with the WP4 building kit, WP3 materials and WP5
 vehicles/props, keep CityPoints/routes/NavMesh valid, light Day and Matchday Dusk, and capture
 the police_ref_3 and police_ref_4 framings.

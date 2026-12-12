@@ -1,15 +1,15 @@
-NEW CITY CHECKS PASS  (71 passed, 0 failed)  2026-12-12 07:34:47
+NEW CITY CHECKS PASS  (71 passed, 0 failed)  2026-12-12 13:47:20
 Editor Play mode, Unity 6000.0.80f1, start scene Assets/NewCity/Scenes/NewCity_Persistent.unity. Editor evidence only, no device claim. No save data read or written.
 
 == Persistent scene
 PASS Persistent scene has loader, camera rig, lighting manager, quality tiers, fader, HUD hook, event system
-PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 4.26 s]
+PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 4.41 s]
 PASS A quality tier is applied at start  [High -> NewCity_High_RPAsset]
 PASS Day lighting preset applied at start
 PASS Reference camera: vertical FOV 35, yaw 45  [fov 35.0 yaw 45.0]
 
 == A1 Market Street
-PASS Area loads through AreaLoader  [4.26 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [4.41 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Area scene is the active scene
 PASS Fade-in finished  [alpha 0.00]
@@ -42,7 +42,7 @@ PASS Camera focus outside the area is clamped to the edge  [(98.0,-78.0)]
      renderers 599, buildings 380
 
 == A2 Stadium Quarter
-PASS Area loads through AreaLoader  [2.79 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [4.68 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A1 unloaded
 PASS Registry holds no points of A1
@@ -78,7 +78,7 @@ PASS Zoom range 38-85 m with pitch 48-55  [near 38 m / 48.0 deg, far 85 m / 55.0
      renderers 2871, buildings 60
 
 == A3 Civic Square
-PASS Area loads through AreaLoader  [0.66 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [2.84 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A2 unloaded
 PASS Registry holds no points of A2
@@ -93,11 +93,11 @@ PASS No duplicate point ids
      SpawnLane: A3.Lane.East, A3.Lane.North, A3.Lane.South
      PoliceBay: A3.PoliceBay.1, A3.PoliceBay.2, A3.PoliceBay.3, A3.PoliceBay.4, A3.PoliceBay.5, A3.PoliceBay.6
      CrowdRoute: A3.Route.BusToSquare, A3.Route.ProtestMarch, A3.Route.SquareLoop
-PASS Baked NavMesh loaded with the area  [393 verts, 183 tris]
+PASS Baked NavMesh loaded with the area  [413 verts, 191 tris]
      path A3.Lane.North -> A3.PoliceStation: 129 m, 4 corners
      path A3.PoliceStation -> A3.Custody: 95 m, 6 corners
      path A3.Gate.Yard -> A3.Custody: 37 m, 2 corners
-     path A3.Gate.Yard -> A3.PoliceBay.1: 16 m, 2 corners
+     path A3.Gate.Yard -> A3.PoliceBay.1: 30 m, 2 corners
      path A3.Stable -> A3.Square.Civic: 106 m, 6 corners
      path A3.BusStation -> A3.Square.Civic: 57 m, 2 corners
      path A3.Lane.East -> A3.Square.Civic: 109 m, 3 corners
@@ -107,10 +107,10 @@ PASS Camera clamped to the area camera rect  [x -78..78, z -68..68]
 PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height 46.0 m]
 PASS Camera starts on the area camera start point  [focus (18.0,-4.0)]
 PASS Camera focus outside the area is clamped to the edge  [(78.0,-68.0)]
-     renderers 379, buildings 200
+     renderers 1624, buildings 29
 
 == A4 Railway Station Yard
-PASS Area loads through AreaLoader  [0.72 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [3.19 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A3 unloaded
 PASS Registry holds no points of A3
@@ -125,9 +125,9 @@ PASS No duplicate point ids
      SpawnLane: A4.Lane.RivalNorth, A4.Lane.SouthStadium, A4.Lane.West
      PoliceBay: A4.PoliceBay.Forecourt
      CrowdRoute: A4.Route.AwayFansToStadium, A4.Route.CrossingPedestrians, A4.Route.TaxiRank
-PASS Baked NavMesh loaded with the area  [371 verts, 177 tris]
+PASS Baked NavMesh loaded with the area  [380 verts, 180 tris]
      path A4.Arrival -> A4.Extraction: 35 m, 3 corners
-     path A4.Arrival -> A4.Lane.SouthStadium: 129 m, 6 corners
+     path A4.Arrival -> A4.Lane.SouthStadium: 128 m, 6 corners
      path A4.Platform.2 -> A4.Platform.1: 20 m, 2 corners
      path A4.Lane.RivalNorth -> A4.Corner.CrossingCorner: 19 m, 2 corners
      path A4.Lane.RivalNorth -> A4.Extraction: 117 m, 4 corners
@@ -139,7 +139,7 @@ PASS Camera clamped to the area camera rect  [x -98..98, z -58..58]
 PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height 46.0 m]
 PASS Camera starts on the area camera start point  [focus (18.0,-2.0)]
 PASS Camera focus outside the area is clamped to the edge  [(98.0,-58.0)]
-     renderers 355, buildings 188
+     renderers 2166, buildings 27
 
 == Loader behaviour
 PASS Request during a load is queued; last request wins; still one area  [current A3_CivicSquare]
@@ -153,11 +153,11 @@ PASS Day preset restores
 
 == Camera input (Input System events)
      Game view 1366x576
-     mouse drag trace: 1.8m/f97 3.7m/f102 5.5m/f107 7.4m/f112 9.3m/f117 11.2m/f122 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
+     mouse drag trace: 1.8m/f69 3.7m/f74 5.5m/f79 7.4m/f84 9.3m/f89 11.2m/f93 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
 PASS Mouse drag pans; the grabbed ground point follows the pointer  [moved 11.2 m, expected 11.2 m, error 0 %]
 PASS Mouse wheel zooms in and out  [60.0 -> 46.5 -> 77.5 m]
 PASS A short tap (under the 12 px drag threshold) does not move the camera
-PASS One-finger touch drag pans  [moved 11.6 m]
+PASS One-finger touch drag pans  [moved 11.4 m]
      pinch trace: touches 1 last 1 pressed True drag False ui False pinch 0 target 60.0 || touches 2 last 2 pressed True drag True ui False pinch 160 target 60.0 || touches 2 last 2 pressed True drag True ui False pinch 210 target 45.7 || touches 2 last 2 pressed True drag True ui False pinch 260 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 310 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 360 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 410 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 460 target 38.0
 PASS Two-finger pinch out zooms in  [60.0 -> 38.0 m]
 

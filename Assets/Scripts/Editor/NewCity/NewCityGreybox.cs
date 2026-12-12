@@ -195,12 +195,13 @@ namespace HooliganManager.NewCity.EditorTools
             log.Add($"road {name} {len:0}x{width:0} m");
         }
 
-        public void Zone(string name, float x1, float z1, float x2, float z2, Material mat, float height = .03f, bool label = false)
+        public GameObject Zone(string name, float x1, float z1, float x2, float z2, Material mat, float height = .03f, bool label = false)
         {
             Norm(ref x1, ref x2); Norm(ref z1, ref z2);
-            Box("Zone " + name, zones, new Vector3((x1 + x2) * .5f, height * .5f - .005f, (z1 + z2) * .5f), new Vector3(x2 - x1, height + .01f, z2 - z1), mat);
+            var zone = Box("Zone " + name, zones, new Vector3((x1 + x2) * .5f, height * .5f - .005f, (z1 + z2) * .5f), new Vector3(x2 - x1, height + .01f, z2 - z1), mat);
             dress?.AddBlocked(Rect.MinMaxRect(x1, z1, x2, z2));   // no lamps or bins inside lay-bys, pens, squares
             if (label) Label(name, new Vector3((x1 + x2) * .5f, height + .4f, (z1 + z2) * .5f), 1.8f, new Color(1, 1, .85f));
+            return zone;
         }
 
         // ------------------------------------------------------------------ buildings
@@ -276,11 +277,11 @@ namespace HooliganManager.NewCity.EditorTools
             var a = new Vector3(x1, 0, z1); var b = new Vector3(x2, 0, z2);
             var go = Box("Fence " + name, fences, (a + b) * .5f + Vector3.up * height * .5f, new Vector3(.18f, height, Vector3.Distance(a, b)), mat ? mat : GreyboxMaterials.Fence);
             go.transform.localRotation = Quaternion.LookRotation((b - a).normalized, Vector3.up);
-            if (dress != null && !mat) { StripVisual(go); dress.Line("Fence_Heras", a, b); }
+            if (dress != null && !mat) { StripVisual(go); if (!dress.KitFence(name, a, b)) dress.Line("Fence_Heras", a, b); }
         }
 
         /// <summary>Obstacle prop (kiosk, stall, statue) that carves the NavMesh.</summary>
-        public void Prop(string name, float x, float z, Vector3 size, Material mat = null, float yaw = 0)
+        public GameObject Prop(string name, float x, float z, Vector3 size, Material mat = null, float yaw = 0)
         {
             var go = Box(name, props, new Vector3(x, size.y * .5f, z), size, mat ? mat : GreyboxMaterials.Prop);
             go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
@@ -289,13 +290,14 @@ namespace HooliganManager.NewCity.EditorTools
                 StripVisual(go);
                 dress.Prop("Market_Stall", x, z, yaw);
             }
+            return go;
         }
 
         /// <summary>Walkable decoration without a collider (rails, markings, kerb paint).</summary>
-        public void Decal(string name, float x1, float z1, float x2, float z2, float height, Material mat)
+        public GameObject Decal(string name, float x1, float z1, float x2, float z2, float height, Material mat)
         {
             Norm(ref x1, ref x2); Norm(ref z1, ref z2);
-            Box(name, zones, new Vector3((x1 + x2) * .5f, height * .5f, (z1 + z2) * .5f), new Vector3(x2 - x1, height, z2 - z1), mat, false);
+            return Box(name, zones, new Vector3((x1 + x2) * .5f, height * .5f, (z1 + z2) * .5f), new Vector3(x2 - x1, height, z2 - z1), mat, false);
         }
 
         // ------------------------------------------------------------------ gameplay points

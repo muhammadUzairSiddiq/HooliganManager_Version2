@@ -102,7 +102,8 @@ namespace HooliganManager.NewCity.EditorTools
                 case "Asphalt": lib = "M_Asphalt"; break;
                 case "Pavement": lib = "M_Pavement"; break;
                 case "Plaza": lib = "M_Pavement"; break;
-                case "Yard": case "Platform": case "Ballast": lib = "M_Concrete"; break;
+                case "Ballast": return Own("M_Ballast", new Color(.36f, .33f, .30f), .05f);
+                case "Yard": case "Platform": lib = "M_Concrete"; break;
                 case "Grass": lib = "M_Grass"; break;
                 case "Stadium": case "Terrace": case "HQ": case "Station": lib = "M_Brick_Red"; break;
                 case "TerraceAlt": case "Pub": case "Police": lib = "M_Brick_Brown"; break;
@@ -332,6 +333,19 @@ namespace HooliganManager.NewCity.EditorTools
             mr.sharedMaterial = font.material; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
+
+        /// <summary>Stepped Portland-stone war memorial (cenotaph) on the greybox memorial footprint.</summary>
+        public void Memorial(float x, float z)
+        {
+            var parent = Child("Memorial"); var stone = Lib("M_Stone_Trim");
+            Slab("Memorial step 1", parent, new Vector3(x, .15f, z), new Vector3(4.2f, .3f, 4.2f), stone);
+            Slab("Memorial step 2", parent, new Vector3(x, .45f, z), new Vector3(3.4f, .3f, 3.4f), stone);
+            Slab("Memorial plinth", parent, new Vector3(x, 1.2f, z), new Vector3(2.2f, 1.2f, 2.2f), stone);
+            Slab("Memorial shaft", parent, new Vector3(x, 3.1f, z), new Vector3(1.3f, 2.6f, 1.3f), stone);
+            Slab("Memorial cap", parent, new Vector3(x, 4.55f, z), new Vector3(1.6f, .3f, 1.6f), stone);
+            foreach (var (dx, dz) in new[] { (-1.6f, -1.6f), (1.6f, -1.6f), (-1.6f, 1.6f), (1.6f, 1.6f) })
+                Slab("Memorial wreath", parent, new Vector3(x + dx * .62f, .75f, z + dz * .62f), new Vector3(.5f, .12f, .5f), Own("M_Wreath_Red", new Color(.62f, .08f, .07f)));
+        }
         GameObject Slab(string name, Transform parent, Vector3 centre, Vector3 size, Material mat, Quaternion? rot = null)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -642,6 +656,37 @@ namespace HooliganManager.NewCity.EditorTools
 
         // ------------------------------------------------------------------ WP4b stadium kit + crowds
 
+
+        // ------------------------------------------------------------------ WP4c station and police station kits (WP8)
+
+        public int LandmarkPieces;
+        public bool HasStationKit => Model("Station", "Station_Building");
+        public bool HasPoliceKit => Model("PoliceStation", "PoliceStation_Main");
+
+        /// <summary>One landmark kit piece (folder Station or PoliceStation), doc-convention yaw.</summary>
+        public GameObject KitPiece(string folder, string name, Vector3 pos, float yaw, Vector3 scale)
+        {
+            var go = Place(folder, name, Child(folder), pos, yaw, scale);
+            if (go) LandmarkPieces++;
+            return go;
+        }
+
+        /// <summary>Modules end to end from a to b, each stretched to fit (pivot at the start, runs along local +X).</summary>
+        public void KitRun(string folder, string name, Vector3 a, Vector3 b, float module, float scaleY = 1f, float scaleZ = 1f)
+        {
+            var dir = b - a; float length = dir.magnitude; if (length < .5f) return; dir /= length;
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / module)); float w = length / n;
+            float yaw = Mathf.Atan2(-dir.z, dir.x) * Mathf.Rad2Deg;
+            for (int i = 0; i < n; i++) KitPiece(folder, name, a + dir * (i * w), yaw, new Vector3(w / module, scaleY, scaleZ));
+        }
+
+        /// <summary>Kit replacement for a greybox fence line; false = use the default Heras panels.</summary>
+        public bool KitFence(string name, Vector3 a, Vector3 b)
+        {
+            if (name.StartsWith("Yard wall") && HasPoliceKit) { KitRun("PoliceStation", "PoliceStation_YardWall_W10", a, b, 10f); return true; }
+            if (name.StartsWith("Railway fence") && Model("Props", "Railings")) { Line("Railings", a, b); return true; }
+            return false;
+        }
         public int StadiumPieces;
         public bool HasStadiumKit => Model("Stadium", "Stadium_StandBay_W10");
 
@@ -822,7 +867,7 @@ namespace HooliganManager.NewCity.EditorTools
             { name = name, kit = HooliganManager.NewCity.CityCrowd.Kit.Police, a = a, b = b, line = true, rows = rows, count = count, face = faceDir, actions = new[] { 9 }, still = true, seed = seed });
         }
         public string Summary() =>
-            $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees, {Crossings} zebra stripes, {StadiumPieces} stadium kit pieces, {CrowdPeople} crowd people" +
+            $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees, {Crossings} zebra stripes, {StadiumPieces} stadium kit pieces, {LandmarkPieces} station/police kit pieces, {CrowdPeople} crowd people" +
             (Missing.Count > 0 ? "; MISSING " + string.Join(", ", Missing.Distinct()) : "");
     }
 }

@@ -45,6 +45,8 @@ namespace HooliganManager.NewCity.EditorTools
                 }
                 else if (command == "checks") NewCityChecks.Begin();
                 else if (command == "captures-a2") NewCityDressCaptures.Begin();
+                else if (command == "captures-a3") NewCityDressCaptures.Begin(CityAreaId.A3_CivicSquare);
+                else if (command == "captures-a4") NewCityDressCaptures.Begin(CityAreaId.A4_RailwayStationYard);
                 else if (command.StartsWith("dump-kit:"))
                 {
                     // dump-kit:<model name> ... world bounds of kit models placed at the origin, yaw 0 (pivot check)
@@ -52,7 +54,7 @@ namespace HooliganManager.NewCity.EditorTools
                     var preview = EditorSceneManager.NewPreviewScene();   // never touches the open scene
                     foreach (var name in command.Substring(9).Split(','))
                     {
-                        string folder = name.StartsWith("Stadium") ? "Stadium" : name.StartsWith("Police") || name.StartsWith("Car_") ? "Vehicles" : (name.Contains("_") && !name.StartsWith("Barrier") && !name.StartsWith("Lamp") && !name.StartsWith("Fence") ? "Buildings" : "Props");
+                        string folder = name.StartsWith("Stadium") ? "Stadium" : name.StartsWith("Station_") ? "Station" : name.StartsWith("PoliceStation_") ? "PoliceStation" : name.StartsWith("Police") || name.StartsWith("Car_") ? "Vehicles" : (name.Contains("_") && !name.StartsWith("Barrier") && !name.StartsWith("Lamp") && !name.StartsWith("Fence") ? "Buildings" : "Props");
                         var model = AssetDatabase.LoadAssetAtPath<GameObject>(Dresser.ArtRoot + "Models/" + folder + "/" + name + ".fbx");
                         if (!model) { lines.Add(name + ": not found in " + folder); continue; }
                         var go = (GameObject)PrefabUtility.InstantiatePrefab(model, preview);

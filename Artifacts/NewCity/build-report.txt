@@ -1,42 +1,31 @@
-New city build 2026-12-12 07:33:39
+New city build 2026-12-12 13:45:54
 settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
   preset lighting: reflection cubemaps day=baked dusk=baked, window glow and dusk light pools via CityPresetSwitch
-scene Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter.unity: ground 260x240 m, buildings 399, points 26, crowd routes 4, navmesh 816 verts / 384 tris -> Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter/NavMesh.asset
-  road Riverside Road 260x14 m
-  road Dock Street 260x12 m
-  road Gate Street 78x10 m
-  road Stadium Road 240x12 m
-  road Terrace Road 93x10 m
-  road Station Road 240x12 m
-  point A2.Landmark.Stadium Landmark (20,40) r8
-  point A2.Gate.North Gate (-45,84) r4
-  point A2.Gate.Main Gate (20,18.5) r4
-  point A2.Gate.East Gate (70,18.5) r4
-  point A2.Turnstile.A Turnstile (67.5,20.3) r1.2
-  point A2.Turnstile.B Turnstile (72.5,20.3) r1.2
-  point A2.FanZone FanZone (18,4) r12
-  point A2.Shop.MatchdayGrill Shop (0,2.2) r2.5
-  point A2.Pub.TheFirmPub Pub (-66,63.5) r4
-  point A2.Raid.HQRoute RaidTarget (-100,-16) r8
-  point A2.Raid.Pub RaidTarget (-60,66) r7
-  point A2.Raid.FanRoute RaidTarget (-30,-12) r8
-  point A2.Guard.StadiumApproach GuardPost (20,-6) r10
-  point A2.Barrier.FanZoneSplit BarrierLine (50,4) r3
-  point A2.Barrier.StadiumRoad BarrierLine (-50.5,84) r3
-  point A2.Barrier.AwayPen BarrierLine (92.5,41) r3
-  point A2.PoliceBay.1 PoliceBay (-42,-30) r3
-  point A2.PoliceBay.2 PoliceBay (-33,-30) r3
-  point A2.PoliceBay.3 PoliceBay (-24,-30) r3
-  point A2.PoliceBay.4 PoliceBay (-15,-30) r3
-  point A2.Holding.MountedUnit Holding (-36,3) r8
-  point A2.Lane.WestHome SpawnLane (-125,-20) r6
-  point A2.Lane.WestGate SpawnLane (-125,57) r5
-  point A2.Lane.NorthAway SpawnLane (100,115) r6
-  point A2.Lane.SouthDocks SpawnLane (100,-115) r6
-  point A2.CameraStart CameraStart (12,6) r2
-  route A2.Route.HomeFansMainGate 6 knots 159 m closed=False
-  route A2.Route.HomeFansNorthGate 5 knots 97 m closed=False
-  route A2.Route.AwayFansEastGate 7 knots 127 m closed=False
-  route A2.Route.FanZoneLoop 4 knots 138 m closed=True
-  dressing: 382 kit building modules, 34 vehicles, 299 props (84 lamps), 45 trees, 290 zebra stripes, 71 stadium kit pieces, 554 crowd people
+scene Assets/NewCity/Scenes/NewCity_A3_CivicSquare.unity: ground 200x180 m, buildings 202, points 18, crowd routes 3, navmesh 413 verts / 191 tris -> Assets/NewCity/Scenes/NewCity_A3_CivicSquare/NavMesh.asset
+  road Hall Street 200x12 m
+  road Union Street 200x12 m
+  road West Road 180x12 m
+  road Court Road 180x12 m
+  point A3.Landmark.TownHall Landmark (-2,36.5) r6
+  point A3.PoliceStation PoliceStation (41.5,-1) r4
+  point A3.Briefing Briefing (69.5,8) r3
+  point A3.Custody Custody (77,10.5) r3
+  point A3.Stable Stable (86,-5) r4
+  point A3.Gate.Yard Gate (83,-26.5) r4
+  point A3.PoliceBay.1 PoliceBay (68.2,0) r2
+  point A3.PoliceBay.2 PoliceBay (71.8,0) r2
+  point A3.PoliceBay.3 PoliceBay (75.4,0) r2
+  point A3.PoliceBay.4 PoliceBay (79,0) r2
+  point A3.PoliceBay.5 PoliceBay (82.6,0) r2
+  point A3.PoliceBay.6 PoliceBay (86.2,0) r2
+  point A3.BusStation BusStop (-60,-8) r8
+  point A3.Square.Civic Square (-3,-12) r18
+  point A3.Lane.North SpawnLane (-40,85) r6
+  point A3.Lane.East SpawnLane (95,30) r6
+  point A3.Lane.South SpawnLane (-40,-85) r6
+  point A3.CameraStart CameraStart (18,-4) r2
+  route A3.Route.BusToSquare 4 knots 58 m closed=False
+  route A3.Route.SquareLoop 4 knots 162 m closed=True
+  route A3.Route.ProtestMarch 4 knots 97 m closed=False
+  dressing: 213 kit building modules, 32 vehicles, 98 props (52 lamps), 32 trees, 176 zebra stripes, 0 stadium kit pieces, 14 station/police kit pieces, 126 crowd people
 RESULT OK

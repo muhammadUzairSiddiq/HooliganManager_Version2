@@ -76,7 +76,7 @@ namespace HooliganManager.NewCity.EditorTools
         {
             body.Clear(); passed = failed = 0; maxAreasSeen = 0;
             SceneManager.sceneLoaded += OnSceneLoaded;
-            foreach (var old in Directory.GetFiles(Captures, "*.png")) File.Delete(old);
+            foreach (var old in Directory.GetFiles(Captures, "*.png").Where(p => !Path.GetFileName(p).Contains("_dressed_"))) File.Delete(old);   // keep the WP7/WP8 dressed captures
 
             // ---------------------------------------------------------------- boot
             yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);

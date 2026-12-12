@@ -1,0 +1,143 @@
+# WP8 part 1: A3 Civic Square and A4 Railway Station Yard dressed (12 December 2026)
+
+Session city-framework. Same standard and pipeline as A2 (`WP7_A2_Dressing.md`):
+- WP4 building kit on every perimeter block;
+- WP5 vehicles and props;
+- WP3 materials;
+- Day and Matchday Dusk presets: per-preset reflection cubemaps, window glow, dusk light pools;
+- zebra crossings, lamps, trees;
+- instanced crowds with billboard impostors.
+
+All dressing is visual only, with no colliders. The NavMesh comes from the greybox, so
+CityPoints and routes keep working: checks **PASS 71/0**.
+
+## Kits used: WP4c (`WP4c_Station_Police.md`, commits ed613c26 + be525060)
+
+Imported and measured in Unity with bridge `dump-kit`. Like every other kit, the models import
+turned 180 degrees; `Dresser.Place` handles it, so the layout code uses the doc conventions.
+
+### A4 Railway Station Yard: 113 station kit pieces
+
+- **Station building.** `Station_Building` stands centred on the booking-hall passage, so the
+  clock tower is over the entrance. The facade is at z 10.5 and the back wall meets platform 1
+  at z 22.
+  - The greybox station now matches the kit: two cores at x -15..-4 and 4..15, z 10.5..22, with
+    the passage x -4..4 kept open under the tower.
+  - Two-storey kit brick wings (x -44..-15 and 15..36) fill the old footprint up to the railway
+    fence.
+  - The `A4.Landmark.ClockTower` point moved from (-40, 5.5) to (0, 4.5), under the tower.
+- **Platforms.** 24 `Station_Platform_W10` modules on the greybox platforms, scaled from
+  5 x 0.9 m to 6 x 0.32 m so the walkable top and the NavMesh are unchanged. Also:
+  - 14 `Station_PlatformCanopy_W10`;
+  - 4 `Station_NameBoard`.
+- **Track.** Two running lines plus a goods siding of `Station_RailStraight_10m`, with
+  `Station_BufferStop` at each side of Station Road. Track bed: new `M_Ballast` (dark).
+  - **No bridge or footbridge.** The only way across the railway is the level crossing.
+- **Level crossing.**
+  - `Station_LevelCrossing` scaled 1.2 x 1.5 to fit Station Road (12 m) and the greybox track
+    spacing (6 m). It has wig-wags with `M_Emissive_Lights`.
+  - Two `Station_CrossingBarrierArm` booms, raised: the boom runs along local -X, so it is
+    rotated -85 degrees.
+- **Dressing.**
+  - Police escort and riot vans in the forecourt bay, 4 taxis on the rank, police cars and a
+    van on Station Road.
+  - Bus and parked cars, railings along the railway fence, forecourt trees, lamps, benches,
+    planters, phone box and post box.
+  - Police barrier funnels from the booking hall and cones at the crossing.
+- **Crowds (165).**
+  - Blue away firm: arriving on platform 1, and taunting on the forecourt.
+  - Police lines: escort line, booking hall, crossing, platform 1.
+
+### A3 Civic Square: 14 police kit pieces
+
+- **Police station front.** `PoliceStation_Main` faces west onto Court Road, centred on the
+  POLICE STATION point. It has the navy door, blue lamps and a navy "POLICE" board. Kit
+  three-storey wings and a yard-side range fill the rest of the greybox block.
+- **Van bays.** `PoliceStation_VanBays`: 6 bays of 3.6 m in one row, open towards the yard
+  gate. The six `A3.PoliceBay.N` points moved onto the kit bays: (68.2 + 3.6 n, 0), size
+  3.4 x 7.6. They used to be 2 x 3 bays at 4.5 m.
+- **Stables.** `PoliceStation_Stables`: 4 stalls with the doors facing the yard. The greybox
+  stable block shrank to the kit footprint (88..95, -13.6..3.6), which gives a little more yard.
+- **Gate and walls.**
+  - `PoliceStation_YardGate` (scaled 0.8 to the 8 m gap).
+  - `PoliceStation_YardWall_W10` replaces the Heras panels on every yard wall line
+    (`Dresser.KitFence`), plus the east boundary.
+- **Dressing.**
+  - Five vans in the bays and two more on the apron: the canopy roof hides the bays from the
+    game camera.
+  - Water cannon, cars, three buses at the bus station.
+  - Square trees, lamps, benches, planters.
+  - A stepped stone war memorial with wreaths replaces the greybox box. It is built from slabs,
+    because there is no memorial kit.
+  - Town Hall flags and name board, police barriers on Court Road, police tent.
+- **Crowds (120).**
+  - A red home-firm protest in the square, facing the station.
+  - Fans at the bus station.
+  - Two police ranks on Court Road, police on the steps, a yard briefing line.
+
+## Mobile cost (editor Play mode, High tier, 1672 x 941; **not a device measurement**)
+
+| Frame | Tris (day / dusk) | Batches as built | Batches with static batching | Set-pass | Crowd |
+| --- | --- | --- | --- | --- | --- |
+| A4 forecourt (58 m) | 169k / 224k | 1967 | **227** | 32 | 156 people: 8 meshes + 148 impostors (8k tris) |
+| A4 crossing (55 m) | 121k* | 1608 | **214** | 28 | 8 impostors |
+| A4 platforms (55 m) | 157k / 188k | 1832 | **249** | 35 | 68 impostors |
+| A3 square (58 m) | 248k / 239k | 1840 | **200** | 31 | 92 people: 1 mesh + 91 impostors |
+| A3 police yard (55 m) | 293k* | about 2050 | **243** | 29 | 13 impostors |
+| A3 bus station (55 m) | 161k / 128k | 1036 | **151** | 26 | 22 impostors |
+
+- **Triangles.** Every frame is within the High-tier 400k visible-triangle budget, and most are
+  near the Medium-tier 200k.
+- **\*Stats lag.** UnityStats read right after the first framing change can show the previous
+  framing (the pairs of identical values in the capture logs). The starred values come from
+  the static-batched pass, which waits longer.
+- **Draw calls.** As built, it is about 1,000-2,300 batches against the 250 budget. That is
+  because **Android static batching is off in the project's Player settings**
+  (`m_StaticBatching: 0`), and the WP3 `HC_Lit` shader has no DOTS instancing, so the GPU
+  Resident Drawer cannot pick it up.
+  - Every kit piece is already flagged `BatchingStatic`.
+  - The capture run combines the area's static renderers with `StaticBatchingUtility` (what a
+    build does when the setting is on). That brings every frame to **151-249 batches, within
+    budget**, with identical images (`*_staticbatched_*.png`) and the same set-pass count.
+  - **Decision needed:** enable Static Batching for Android in Player settings. It is
+    project-wide, so it also batches the old city's static objects and uses some more mesh
+    memory. Alternatives: a runtime combine on area load (needs Read/Write on the kit meshes),
+    or DOTS instancing in `HC_Lit` (another session's shader).
+- **A2 for comparison** (same capture run): about 2,100 batches as built; 249-268 with static batching. That is slightly over the 250 budget in the busiest frames, so the next step is lamp/prop mesh combining.
+- **Crowds** stay at hundreds of triangles thanks to the impostors.
+
+## Evidence
+
+- `Artifacts/NewCity/build-report.txt` (A3 and A4 builds):
+  - A4: 223 kit building modules, 31 vehicles, 274 props, 21 trees, 113 station/police kit
+    pieces, 172 crowd people requested; NavMesh 380 verts / 180 tris.
+  - A3: 213 modules, 32 vehicles, 98 props, 32 trees, 14 kit pieces, 126 people; NavMesh
+    413 / 191.
+- `Artifacts/NewCity/a3-dressed-captures.txt` and `a4-dressed-captures.txt`: 15 captures each,
+  `A3_dressed_{square|yard|bus}_*` and `A4_dressed_{forecourt|crossing|platforms}_*`, day and
+  dusk at 2400 x 1080 and 1672 x 941, plus the static-batched set.
+- `Artifacts/NewCity/newcity-checks.txt`: PASS 71/0 (2026-12-12 13:47).
+
+## Gaps
+
+- **Static batching is off on Android** (decision above). Until it is on, the draw-call budget
+  is not met in a build.
+- No device test.
+- **Platforms are squashed** to the greybox 0.32 m: the kit's 0.9 m platform-side doors sit a
+  little high. Sleepers barely read on the ballast from the game camera.
+- **Not covered by the WP4c kit:**
+  - the Town Hall is still the greybox stone block with a name board and flags;
+  - there is no memorial kit;
+  - the station's "HARBOURNE" fascia and the clock dials have no texture yet.
+- The horses and mounted police from WP6 (be525060) are not placed yet. The stables are empty.
+- Crowds are static idles (as in A2). Police use tinted civilian models; the WP6 police
+  characters are not wired in yet.
+
+## Capture folder fix
+
+- `NewCityChecks` cleared **every** PNG in `Artifacts/NewCity/Captures` at the start of each
+  checks run. So the dressed captures were deleted whenever checks ran after them, and the
+  WP7 pass 3/4 commits did not actually contain the A2 dressed images.
+- The checks now delete only their own reference shots (names without `_dressed_`).
+- All 50 dressed captures (A2, A3, A4) were regenerated after the last checks run and are in
+  this commit.

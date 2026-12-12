@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using HooliganManager.NewCity;
 using UnityEngine;
 using static HooliganManager.NewCity.CityPointIds;
@@ -437,23 +438,40 @@ namespace HooliganManager.NewCity.EditorTools
             g.Road("Court Road", 34, -90, 34, 90, 12);
 
             g.Zone("Civic Square", -31, -25, 25, 21, GB.Plaza, .06f, true);
-            g.Prop("War memorial", -3, -2, new Vector3(3, 5, 3), GB.Civic);
+            var memorial = g.Prop("War memorial", -3, -2, new Vector3(3, 5, 3), GB.Civic);
             g.Building("Town Hall", -30, 39, 26, 62, 14f, GB.Civic, "TOWN HALL");
             g.Building("Town Hall clock tower", -6, 50, 2, 58, 31f, GB.Civic);
 
-            g.Building("Harbourne Police Station", 43, -22, 66, 20, 11.5f, GB.Police, "POLICE STATION");
+            var d = g.Dress;   // WP8 dressing (null = plain greybox)
+            bool kit = d != null && d.HasPoliceKit;
+            var police = g.Building("Harbourne Police Station", 43, -22, 66, 20, 11.5f, GB.Police, "POLICE STATION");
             g.Zone("Station yard", 66, -25, 100, 21, GB.Yard, .04f);
-            g.Building("Custody block", 68, 12, 86, 21, 6.2f, GB.Police, "CUSTODY");
-            g.Building("Stable block", 88, -20, 100, 10, 6.2f, GB.Station, "STABLES");
+            var custody = g.Building("Custody block", 68, 12, 86, 21, 6.2f, GB.Police, "CUSTODY");
+            // WP8: stable block sized to the WP4c kit (17.2 x 6.9 m, 4 stalls facing the yard)
+            var stables = g.Building("Stable block", 88, -13.6f, 95, 3.6f, 6.2f, GB.Station, "STABLES");
             g.Fence("Yard wall S west", 66, -25, 79, -25, 2.4f);
             g.Fence("Yard wall S east", 87, -25, 100, -25, 2.4f);
             g.Fence("Yard wall N", 86, 21, 100, 21, 2.4f);
             g.Fence("Yard wall W south", 66, -25, 66, -22, 2.4f);
             g.Fence("Yard wall NW", 66, 21, 68, 21, 2.4f);
-            for (int i = 0; i < 3; i++)
+            // WP8: one row of 6 van bays (3.6 m) under the kit canopy, open towards the yard gate
+            if (!kit)
+                for (int i = 0; i <= 6; i++) g.Decal("Bay line", 66.3f + i * 3.6f, -4, 66.5f + i * 3.6f, 4, .06f, GB.Marking);
+            if (kit)
             {
-                g.Decal("Bay line", 70 + i * 4.5f - .1f, -18, 70 + i * 4.5f + .1f, -11, .06f, GB.Marking);
-                g.Decal("Bay line", 70 + i * 4.5f - .1f, -4, 70 + i * 4.5f + .1f, 3, .06f, GB.Marking);
+                foreach (var go in new[] { police, custody, stables, memorial }) Greybox.StripVisual(go);
+                d.Memorial(-3, -2);
+                // Police station front on Court Road (faces west), centred on the POLICE STATION point
+                d.KitPiece("PoliceStation", "PoliceStation_Main", new Vector3(43, 0, 13), 90, Vector3.one);
+                d.Row("Police station N wing", Rect.MinMaxRect(43, 13, 56, 20), 3, Facing.West, RowEnds.None);
+                d.Row("Police station S wing", Rect.MinMaxRect(43, -22, 56, -11), 3, Facing.West, RowEnds.None);
+                d.Row("Police station yard range", Rect.MinMaxRect(56.4f, -22, 66, 20), 3, Facing.East, RowEnds.Ends);
+                d.Row("Custody block", Rect.MinMaxRect(68, 12, 86, 21), 2, Facing.South, RowEnds.Ends);
+                d.KitPiece("PoliceStation", "PoliceStation_VanBays", new Vector3(66.2f, 0, -4), 0, Vector3.one);
+                d.KitPiece("PoliceStation", "PoliceStation_Stables", new Vector3(88, 0, 3.6f), 90, Vector3.one);
+                d.KitPiece("PoliceStation", "PoliceStation_YardGate", new Vector3(79, 0, -25), 0, new Vector3(.8f, 1, 1));
+                d.KitRun("PoliceStation", "PoliceStation_YardWall_W10", new Vector3(100, 0, -25), new Vector3(100, 0, 21), 10f);
+                d.Sign("POLICE", new Vector3(42.2f, 4.6f, 1), 90, .9f, Color.white, new Vector2(5.5f, 1.2f), d.Own("M_Police_Navy", new Color(.07f, .1f, .28f)));
             }
 
             g.Zone("Bus station", -88, -22, -49, 18, GB.Asphalt, .04f, true);
@@ -477,8 +495,8 @@ namespace HooliganManager.NewCity.EditorTools
             g.Point(A3_YardGate, P.Gate, "Yard gate", 83, -26.5f, 4f);
             for (int i = 0; i < 6; i++)
             {
-                float x = 72.2f + (i % 3) * 4.5f, z = i < 3 ? -14.5f : -.5f;
-                g.Point(A3_PoliceBay(i + 1), P.PoliceBay, "Bay " + (i + 1), x, z, 2f, new Vector3(4.2f, 0, 7));
+                float x = 68.2f + i * 3.6f, z = 0f;   // WP8: six kit bays in one row under the canopy
+                g.Point(A3_PoliceBay(i + 1), P.PoliceBay, "Bay " + (i + 1), x, z, 2f, new Vector3(3.4f, 0, 7.6f));
             }
             g.Point(A3_BusStation, P.BusStop, "Bus station", -60, -8, 8f);
             g.Point(A3_Square, P.Square, "CIVIC SQUARE", -3, -12, 18f, new Vector3(56, 0, 46));
@@ -490,6 +508,58 @@ namespace HooliganManager.NewCity.EditorTools
             g.Route(A3_RouteBus, "Bus passengers", false, new[] { V(-60, -8), V(-40, -6), V(-22, -8), V(-8, 6) }, A3_BusStation, A3_Square);
             g.Route(A3_RouteSquare, "Square loop", true, new[] { V(-25, -20), V(20, -20), V(20, 16), V(-25, 16) });
             g.Route(A3_RouteProtest, "Protest march", false, new[] { V(95, 30), V(37, 30), V(31, 12), V(14, 2) }, A3_LaneEast, A3_Square);
+
+            if (d != null) DressCivicSquare(d);
+        }
+
+        /// <summary>WP8 visual-only dressing for A3 (no colliders: points, routes and NavMesh stay as designed).</summary>
+        static void DressCivicSquare(Dresser d)
+        {
+            // police yard: five vans reversed into the kit bays (bay 6 empty), riot van and car by the gate
+            for (int i = 0; i < 5; i++) d.Vehicle(i == 2 ? "PoliceRiotVan" : "PoliceVan", 68.2f + i * 3.6f, .6f, 180f);
+            d.Vehicle("PoliceVan", 71.8f, -9.5f, 180f);         // two vans out on the apron, ready to go (the canopy hides the bays from the game camera)
+            d.Vehicle("PoliceVan", 79f, -9.5f, 180f);
+            d.Vehicle("PoliceCar", 74f, -17f, 90f);
+            d.Vehicle("PoliceWaterCannon", 85f, -17f, 90f);
+            d.Vehicle("PoliceCar", 37.6f, -14f, 0f);          // Court Road, outside the front door
+            d.Vehicle("PoliceVan", 37.6f, 12f, 0f);
+            d.Vehicle("PoliceCar", 61f, 24.4f, 90f);           // Hall Street, by the yard
+            // buses in the bus station, parked cars on Union Street and Hall Street
+            d.Vehicle("Bus_SingleDeck", -70f, -8f, 90f);
+            d.Vehicle("Bus_SingleDeck", -66f, 4.6f, 90f);
+            d.Vehicle("Bus_SingleDeck", -80f, -19f, 90f);
+            string[] cars = { "Car_Hatchback_Red", "Car_Saloon_Grey", "Car_Estate_Silver", "Car_Hatchback_Blue", "Car_Saloon_Black", "Car_Estate_Green", "Car_Hatchback_Silver", "Car_Saloon_Maroon" };
+            int k = 0;
+            for (float x = -94f; x < 96f; x += 11.5f, k++)
+            {
+                if (Mathf.Abs(x + 40f) < 10f || Mathf.Abs(x - 34f) < 10f || k % 4 == 3) continue;
+                d.Vehicle(cars[k % cars.Length], x, -38.6f, k % 2 == 0 ? 90f : -90f);
+                if (k % 3 == 0 && Mathf.Abs(x - 70f) > 18f) d.Vehicle(cars[(k + 3) % cars.Length], x + 4f, 34.6f, -90f);
+            }
+            d.Vehicle("Taxi_Cab", -44.4f, 20f, 180f);
+            d.Vehicle("Taxi_Cab", -44.4f, 26f, 180f);
+
+            // Civic Square: trees and lamps round the edge, benches, flags at the town hall, police barriers on Court Road
+            int seed = 31;
+            foreach (var t in new[] { V(-28, -22), V(-14, -22), V(8, -22), V(22, -22), V(-28, 18), V(-14, 18), V(8, 18), V(22, 18), V(-28, -2), V(22, -2) })
+                d.Tree(t.x, t.y, 1f, seed++);
+            foreach (var l in new[] { V(-20, -10), V(14, -10), V(-20, 8), V(14, 8) }) d.Lamp(l.x, l.y);
+            foreach (var b in new[] { V(-9, -8), V(3, -8), V(-9, 4), V(3, 4) }) d.Prop("Bench", b.x, b.y, b.y < 0 ? 0f : 180f);
+            foreach (var p in new[] { V(-22, -14), V(16, -14), V(-22, 12), V(16, 12) }) d.Prop("Planter", p.x, p.y, 0f);
+            foreach (var x in new[] { -24f, -12f, 8f, 20f }) d.Flag(x, 37.5f);
+            d.Sign("TOWN HALL", new Vector3(-2, 10.5f, 38.9f), 0, 1.6f, Color.white, new Vector2(12, 2.2f), d.Lib("M_Stone_Trim"));
+            d.Line("Barrier_Crowd_Police", new Vector3(30.5f, 0, -16), new Vector3(30.5f, 0, 10));
+            d.Line("Barrier_Crowd", new Vector3(26.5f, 0, -24), new Vector3(26.5f, 0, -6));
+            d.Prop("Police_Tent", 92f, 14f, 180f);
+            d.Prop("Bus_Stop", -70f, 12f, 180f);
+
+            // crowds: a home-firm protest in the square facing the police station, police lines in front of it
+            int[] cheer = { 0, 1, 4, 5, 6, 7 }, taunt = { 2, 3, 5, 4 };
+            d.Crowd("Home: protest in Civic Square", HooliganManager.NewCity.CityCrowd.Kit.Home, Rect.MinMaxRect(-6, -16, 16, 6), 70, new Vector3(43, 0, -1), taunt, 41);
+            d.Crowd("Home: bus station", HooliganManager.NewCity.CityCrowd.Kit.Home, Rect.MinMaxRect(-62, -4, -50, 2), 18, new Vector3(-20, 0, -4), cheer, 42);
+            d.PoliceLine("Police: Court Road line", new Vector3(32.5f, 0, -15), new Vector3(32.5f, 0, 9), 22, Vector3.left, 2, 43);
+            d.PoliceLine("Police: station steps", new Vector3(41.4f, 0, -4.5f), new Vector3(41.4f, 0, 6.5f), 6, Vector3.left, 1, 44);
+            d.PoliceLine("Police: yard briefing", new Vector3(70, 0, 7.5f), new Vector3(82, 0, 7.5f), 10, Vector3.back, 1, 45);
         }
 
         // =====================================================================================
@@ -506,31 +576,39 @@ namespace HooliganManager.NewCity.EditorTools
             g.Road("Station Approach", -120, -34, 120, -34, 12);
             g.Road("Brunel Street", -10, -80, -10, -40, 10);
             g.Road("Goods Yard Road", -120, 66, 120, 66, 10);
+            var d = g.Dress;   // WP8 dressing (null = plain greybox)
+            bool kit = d != null && d.HasStationKit;
+            var strip = new List<GameObject>();
 
             // Railway (at grade, no bridge, no footbridge).
             g.Zone("Track bed", -120, 28, 120, 58, GB.Ballast, .08f);
-            g.Zone("Platform 1", -70, 22, 50, 28, GB.Platform, .32f);
-            g.Zone("Platform 2", -70, 41.5f, 50, 47.5f, GB.Platform, .32f);
+            strip.Add(g.Zone("Platform 1", -70, 22, 50, 28, GB.Platform, .32f));
+            strip.Add(g.Zone("Platform 2", -70, 41.5f, 50, 47.5f, GB.Platform, .32f));
             foreach (var zr in new[] { 30.8f, 32.3f, 36.8f, 38.3f, 51.5f, 53f })
             {
-                g.Decal("Rail", -120, zr - .04f, 64, zr + .04f, .2f, GB.Rail);
-                g.Decal("Rail", 76, zr - .04f, 120, zr + .04f, .2f, GB.Rail);
-                g.Decal("Rail (crossing, flush)", 64, zr - .04f, 76, zr + .04f, .1f, GB.Rail);
+                strip.Add(g.Decal("Rail", -120, zr - .04f, 64, zr + .04f, .2f, GB.Rail));
+                strip.Add(g.Decal("Rail", 76, zr - .04f, 120, zr + .04f, .2f, GB.Rail));
+                strip.Add(g.Decal("Rail (crossing, flush)", 64, zr - .04f, 76, zr + .04f, .1f, GB.Rail));
             }
-            g.Zone("Level crossing deck", 64, 28, 76, 58, GB.Asphalt, .09f);
+            strip.Add(g.Zone("Level crossing deck", 64, 28, 76, 58, GB.Asphalt, .09f));
             g.Fence("Railway fence S west", -120, 22, -44, 22, 2f);
             g.Fence("Railway fence S east", 36, 22, 61, 22, 2f);
             g.Fence("Railway fence S far", 79, 22, 120, 22, 2f);
             g.Fence("Railway fence N west", -120, 58, 61, 58, 2f);
             g.Fence("Railway fence N east", 79, 58, 120, 58, 2f);
-            g.Prop("Crossing barrier S", 62.5f, 20.5f, new Vector3(.4f, 1.2f, .4f), GB.Barrier);
-            g.Prop("Crossing barrier N", 77.5f, 59.5f, new Vector3(.4f, 1.2f, .4f), GB.Barrier);
-            g.Decal("Crossing boom S", 64, 20.4f, 70, 20.6f, 1.1f, GB.Barrier);
-            g.Decal("Crossing boom N", 70, 59.4f, 76, 59.6f, 1.1f, GB.Barrier);
+            strip.Add(g.Prop("Crossing barrier S", 62.5f, 20.5f, new Vector3(.4f, 1.2f, .4f), GB.Barrier));
+            strip.Add(g.Prop("Crossing barrier N", 77.5f, 59.5f, new Vector3(.4f, 1.2f, .4f), GB.Barrier));
+            strip.Add(g.Decal("Crossing boom S", 64, 20.4f, 70, 20.6f, 1.1f, GB.Barrier));
+            strip.Add(g.Decal("Crossing boom N", 70, 59.4f, 76, 59.6f, 1.1f, GB.Barrier));
 
-            g.Building("Station building W", -36, 6, -4, 22, 9.4f, GB.Station, "HARBOURNE STATION");
-            g.Building("Station building E", 4, 6, 36, 22, 9.4f, GB.Station);
-            g.Building("Clock tower", -44, 8, -36, 22, 28f, GB.Station, "CLOCK TOWER");
+            // WP8: station sized to the WP4c kit building (30.5 x 11.5 m, clock tower over the central
+            // entrance). The booking-hall passage x -4..4 runs under the tower to platform 1; brick
+            // wings either side fill the old footprint to the railway fence.
+            strip.Add(g.Building("Station building W", -15, 10.5f, -4, 22, 9.4f, GB.Station, "HARBOURNE STATION"));
+            strip.Add(g.Building("Station building E", 4, 10.5f, 15, 22, 9.4f, GB.Station));
+            strip.Add(g.Decal("Clock tower", -3, 14, 3, 20, 21f, GB.Station));   // no collider: the passage stays open
+            g.Row("Station wing W", -44, 6, -15, 22, 2, 5f, Facing.South, RowEnds.Ends);
+            g.Row("Station wing E", 15, 6, 36, 22, 2, 5f, Facing.South, RowEnds.Ends);
             g.Zone("Booking hall passage", -4, 6, 4, 22, GB.Plaza, .05f);
             g.Zone("Station forecourt", -36, -25, 61, 6, GB.Plaza, .05f, true);
             g.Zone("Taxi rank", 56, -20, 61, 2, GB.Asphalt, .06f);
@@ -544,7 +622,41 @@ namespace HooliganManager.NewCity.EditorTools
             g.Row("Goods sheds W", -120, 74, 61, 80, 2, 12f);
             g.Row("Goods sheds E", 79, 74, 120, 80, 2, 12f);
 
-            g.Point(A4_ClockTower, P.Landmark, "Clock tower", -40, 5.5f, 4f);
+            if (kit)
+            {
+                foreach (var go in strip) Greybox.StripVisual(go);
+                d.KitPiece("Station", "Station_Building", new Vector3(-15.25f, 0, 10.5f), 0, Vector3.one);
+                // platforms: kit 5 x 0.9 m scaled to the greybox 6 x 0.32 m so the walkable top is unchanged
+                var plat = new Vector3(1, .32f / .9f, 1.2f);
+                for (float x = -70; x < 50; x += 10)
+                {
+                    d.KitPiece("Station", "Station_Platform_W10", new Vector3(x, 0, 22), 0, plat);
+                    d.KitPiece("Station", "Station_Platform_W10", new Vector3(x + 10, 0, 47.5f), 180, plat);
+                }
+                for (float x = -40; x < 40; x += 10) d.KitPiece("Station", "Station_PlatformCanopy_W10", new Vector3(x, .32f, 22), 0, Vector3.one);
+                for (float x = -30; x < 30; x += 10) d.KitPiece("Station", "Station_PlatformCanopy_W10", new Vector3(x + 10, .32f, 47.5f), 180, Vector3.one);
+                foreach (var x in new[] { -30f, 26f }) d.KitPiece("Station", "Station_NameBoard", new Vector3(x, .32f, 26.6f), 180, Vector3.one);
+                foreach (var x in new[] { -20f, 34f }) d.KitPiece("Station", "Station_NameBoard", new Vector3(x, .32f, 42.9f), 0, Vector3.one);
+                // two running lines through the level crossing, a goods siding with buffer stops each side of Station Road
+                foreach (var zc in new[] { 31.55f, 37.55f })
+                {
+                    d.KitRun("Station", "Station_RailStraight_10m", new Vector3(-120, 0, zc), new Vector3(64, 0, zc), 10f);
+                    d.KitRun("Station", "Station_RailStraight_10m", new Vector3(76, 0, zc), new Vector3(120, 0, zc), 10f);
+                }
+                d.KitRun("Station", "Station_RailStraight_10m", new Vector3(-120, 0, 52.25f), new Vector3(54, 0, 52.25f), 10f);
+                d.KitPiece("Station", "Station_BufferStop", new Vector3(58, 0, 52.25f), 180, Vector3.one);
+                d.KitRun("Station", "Station_RailStraight_10m", new Vector3(82, 0, 52.25f), new Vector3(120, 0, 52.25f), 10f);
+                d.KitPiece("Station", "Station_BufferStop", new Vector3(78, 0, 52.25f), 0, Vector3.one);
+                // level crossing: kit road 10 m / tracks 4 m apart, scaled to Station Road 12 m / tracks 6 m apart
+                d.KitPiece("Station", "Station_LevelCrossing", new Vector3(64, 0, 31.55f), 0, new Vector3(1.2f, 1, 1.5f));
+                foreach (var (p, yaw) in new[] { (new Vector3(63.16f, 1, 27.05f), 0f), (new Vector3(76.84f, 1, 42.05f), 180f) })
+                {
+                    var arm = d.KitPiece("Station", "Station_CrossingBarrierArm", p, yaw, Vector3.one);
+                    if (arm) arm.transform.Rotate(0, 0, -85f, Space.Self);   // raised: the road is open (the boom runs along local -X)
+                }
+            }
+
+            g.Point(A4_ClockTower, P.Landmark, "Clock tower", 0, 4.5f, 4f);   // WP8: the kit tower stands over the entrance
             g.Point(A4_Platform1, P.Platform, "Platform 1", -10, 25, 3f, new Vector3(120, 0, 6));
             g.Point(A4_Platform2, P.Platform, "Platform 2", -10, 44.5f, 3f, new Vector3(120, 0, 6));
             g.Point(A4_Arrival, P.Arrival, "ARRIVAL (train doors)", 0, 25, 5f);
@@ -565,6 +677,54 @@ namespace HooliganManager.NewCity.EditorTools
             g.Route(A4_RouteTaxi, "Forecourt to taxi rank", false, new[] { V(10, -8), V(35, -9), V(54, -9) }, A4_Extraction, A4_TaxiRank);
             g.Route(A4_RouteCrossing, "Pedestrians over the crossing", false,
                 new[] { V(66, -26), V(66, 10), V(66, 40), V(66, 63), V(66, 76) }, A4_LevelCrossing);
+
+            if (d != null) DressRailwayStationYard(d);
+        }
+
+        /// <summary>WP8 visual-only dressing for A4 (no colliders: points, routes and NavMesh stay as designed).</summary>
+        static void DressRailwayStationYard(Dresser d)
+        {
+            // police: escort van in its bay, riot van and cars on Station Road, van at the crossing
+            d.Vehicle("PoliceVan", 40f, -22f, 90f);
+            d.Vehicle("PoliceRiotVan", 30f, -22f, 90f);
+            d.Vehicle("PoliceCar", 73.6f, -10f, 180f);
+            d.Vehicle("PoliceVan", 66.4f, 14f, 0f);
+            d.Vehicle("PoliceCar", 66.4f, 64f, 0f);
+            // taxi rank, bus and parked cars on Station Approach
+            foreach (var z in new[] { -16f, -10.5f, -5f, .5f }) d.Vehicle("Taxi_Cab", 58.5f, z, 0f);
+            d.Vehicle("Bus_SingleDeck", -30f, -30.4f, 90f);
+            string[] cars = { "Car_Hatchback_Red", "Car_Saloon_Grey", "Car_Estate_Silver", "Car_Hatchback_Blue", "Car_Saloon_Black", "Car_Estate_Green", "Car_Hatchback_Silver", "Car_Saloon_Maroon" };
+            int k = 0;
+            for (float x = -114f; x < 116f; x += 11.5f, k++)
+            {
+                if (Mathf.Abs(x + 10f) < 9f || Mathf.Abs(x - 70f) < 10f || Mathf.Abs(x + 30f) < 8f || k % 4 == 3) continue;
+                d.Vehicle(cars[k % cars.Length], x, -38.6f, k % 2 == 0 ? 90f : -90f);
+            }
+            for (float x = -100f; x < 50f; x += 13f, k++) if (k % 3 != 0) d.Vehicle(cars[k % cars.Length], x, 62.4f, -90f);
+
+            // forecourt: trees, lamps, benches and planters clear of the away route; barrier lines funnel
+            // arrivals from the booking hall towards the police escort and the taxi rank
+            int seed = 61;
+            foreach (var t in new[] { V(-32, -22), V(-20, -22), V(-8, -22), V(44, -23), V(52, 3), V(-32, 2) }) d.Tree(t.x, t.y, 1f, seed++);
+            foreach (var l in new[] { V(-24, -4), V(24, -2), V(46, -14), V(-24, -18) }) d.Lamp(l.x, l.y);
+            foreach (var b in new[] { V(-28, -10), V(-16, 3) }) d.Prop("Bench", b.x, b.y, 0f);
+            foreach (var p in new[] { V(-12, 3), V(12, 3) }) d.Prop("Planter", p.x, p.y, 0f);
+            d.Prop("Phone_Box", -34f, -6f, 90f);
+            d.Prop("Post_Box", -34f, -12f, 90f);
+            d.Line("Barrier_Crowd_Police", new Vector3(-6, 0, 5), new Vector3(-6, 0, -12));
+            d.Line("Barrier_Crowd_Police", new Vector3(6, 0, 5), new Vector3(6, 0, -4));
+            d.Line("Barrier_Crowd", new Vector3(14, 0, -24), new Vector3(36, 0, -24));
+            d.Line("Barrier_Crowd_Police", new Vector3(62.5f, 0, 26), new Vector3(62.5f, 0, 20));
+            d.Prop("Cone", 63f, 18f, 0f); d.Prop("Cone", 63f, 16f, 0f);
+
+            // crowds: blue away firm off the train and on the forecourt, police escort lines
+            int[] taunt = { 2, 3, 5, 4 }, walk = { 9 };
+            d.Crowd("Away: platform 1 arrivals", HooliganManager.NewCity.CityCrowd.Kit.Rival, Rect.MinMaxRect(-14, 23, 14, 27.4f), 60, new Vector3(0, 0, 10), walk, 61);
+            d.Crowd("Away: forecourt", HooliganManager.NewCity.CityCrowd.Kit.Rival, Rect.MinMaxRect(-4, -16, 22, -2), 70, new Vector3(0, 0, 20), taunt, 62);
+            d.PoliceLine("Police: forecourt escort", new Vector3(-4, 0, -18.5f), new Vector3(24, 0, -18.5f), 16, Vector3.forward, 1, 63);
+            d.PoliceLine("Police: booking hall", new Vector3(-7, 0, -13), new Vector3(-7, 0, 4), 8, Vector3.right, 1, 64);
+            d.PoliceLine("Police: crossing", new Vector3(65, 0, 18), new Vector3(75, 0, 18), 8, Vector3.forward, 1, 65);
+            d.PoliceLine("Police: platform 1", new Vector3(-14, .32f, 22.8f), new Vector3(14, .32f, 22.8f), 10, Vector3.forward, 1, 66);
         }
     }
 }

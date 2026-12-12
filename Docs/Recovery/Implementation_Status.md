@@ -1,3 +1,28 @@
+# New city WP8 part 1: A3 Civic Square + A4 Railway Station Yard dressed - 12 December 2026
+
+- Both areas are dressed to the A2 standard with the WP4c kits.
+  - **A4:** the Victorian station with the clock tower over the booking-hall passage,
+    platforms, canopies, track, the level crossing with raised booms, buffer stops; no bridge.
+  - **A3:** the police station front on Court Road, the 6-bay van canopy, stables, yard gate
+    and walls.
+  - Both: building kit, vehicles, props, trees, lamps, Day/Dusk presets, instanced crowds with
+    impostors.
+- Greybox changes that follow the kit (checks still pass):
+  - A4 station cores, wings and an open passage; the `ClockTower` point is now (0, 4.5).
+  - A3 `PoliceBay.1-6` are on the kit bays at (68.2 + 3.6 n, 0); the stable block is shrunk
+    to the kit.
+- **Evidence (editor Play mode only):**
+  - checks PASS 71/0 (13:47);
+  - 30 captures `A3_dressed_*` / `A4_dressed_*`;
+  - 121-293k tris per frame (within 400k);
+  - batches 1,000-2,300 as built, 151-249 with static batching (budget 250).
+  - **No Android/iOS validation.**
+- **Open:**
+  - Android static batching is off in Player settings: it needs a decision to enable it
+    (project-wide).
+  - Town Hall still greybox; no horses yet; police are tinted civilians.
+- Details are in `Docs/Recovery/New_City/WP8_A3_A4_Dressing.md`. Local commit only.
+
 # New city: station + police station kits - 12 December 2026
 
 - WP4c (session city-buildings): railway station (clock tower, canopy, platforms at grade, level crossing, track) and police station (blue lamp, custody yard, van bays, 4-stall stable): 16 FBX with LODs; renders `Artifacts/NewCity/Art/station/`, `.../policestation/`; doc `New_City/WP4c_Station_Police.md`. Not yet placed in A3/A4 scenes. Local commit only.
