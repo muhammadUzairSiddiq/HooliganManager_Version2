@@ -11,7 +11,7 @@ Every finished step is logged with evidence in `../Implementation_Status.md`.
 | --- | --- |
 | Unity 6000.0.80f1 editor, Unity Hub | Computer-use control granted (full) |
 | Blender | Store build 5.3.1 cannot be started from scripts ("Access is denied"). Portable `blender-5.3.1-windows-x64.zip` from download.blender.org, approved, unpacked to `D:\Tools\Blender` |
-| Downloads | Approved: blender.org, Poly Haven, ambientCG, Kenney, Quaternius (CC0). Anything else needs the developer |
+| Downloads | Approved: blender.org, Poly Haven, ambientCG, Kenney, Quaternius (CC0), plus itch.io and Google Drive for Quaternius files (developer, 12 Dec), Mixamo characters/animations. Anything else needs the developer |
 | Mixamo | Developer signed in to the built-in browser pane on 11 Dec (Adobe via Google) |
 | Git | Commit + push to `m3-new-city` approved |
 | Storage | D: 788 GB free, C: only 9 GB free (11 Dec). All downloads and Blender files go to D:. If space runs out, only remove unused files of this project; never touch other Unity projects or other software (developer, 11 Dec) |
