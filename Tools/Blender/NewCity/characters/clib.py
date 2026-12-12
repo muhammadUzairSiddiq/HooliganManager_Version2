@@ -94,15 +94,40 @@ def copy_obj(obj, name):
     return o
 
 
-def decimate(obj, ratio):
+def cut_planes(obj, planes):
+    """Bisects obj by (point, normal) planes and returns the vertex indices lying on the cuts."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    for co, no in planes:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=no)
+    on = []
+    for v in bm.verts:
+        if any(abs((v.co - Vector(co)).dot(Vector(no))) < 1e-4 for co, no in planes):
+            on.append(v.index)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return on
+
+
+def decimate(obj, ratio, keep=None):
+    """Collapse decimation. keep: vertex indices to protect (region borders)."""
     if ratio >= 0.999:
         return obj
     mod = obj.modifiers.new("dec", "DECIMATE")
     mod.ratio = ratio
     mod.use_collapse_triangulate = True
+    if keep:
+        vg = obj.vertex_groups.new(name="_keep")
+        vg.add(keep, 1.0, "REPLACE")
+        mod.vertex_group = vg.name
+        mod.invert_vertex_group = True
+        mod.vertex_group_factor = 1.0
     with override(obj):
         bpy.ops.object.modifier_move_to_index(modifier=mod.name, index=0)
         bpy.ops.object.modifier_apply(modifier=mod.name)
+    vg = obj.vertex_groups.get("_keep")
+    if vg:
+        obj.vertex_groups.remove(vg)
     return obj
 
 
@@ -162,6 +187,43 @@ def join(objs, name):
     return main
 
 
+def strip_leaf_bones(arm, meshes=()):
+    """Deletes *_leaf end bones (no deform use; 65 -> 53 bones for GPU skinning), merging any weights
+    into the parent bone's group."""
+    leaves = [b.name for b in arm.data.bones if "leaf" in b.name]
+    parent = {n: arm.data.bones[n].parent.name for n in leaves}
+    for m in meshes:
+        for n in leaves:
+            g = m.vertex_groups.get(n)
+            if not g:
+                continue
+            pg = m.vertex_groups.get(parent[n]) or m.vertex_groups.new(name=parent[n])
+            for v in m.data.vertices:
+                for e in v.groups:
+                    if e.group == g.index and e.weight > 0:
+                        pg.add([v.index], e.weight, "ADD")
+            m.vertex_groups.remove(g)
+    for act in bpy.data.actions:
+        for layer in act.layers:
+            for strip in layer.strips:
+                for cb in strip.channelbags:
+                    for fc in [fc for fc in cb.fcurves if any(f'"{n}"' in fc.data_path for n in leaves)]:
+                        cb.fcurves.remove(fc)
+    vl = bpy.context.view_layer
+    for o in [o for o in bpy.data.objects if o.name in vl.objects]:
+        o.select_set(False)
+    arm.hide_set(False)
+    arm.select_set(True)
+    vl.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for n in leaves:
+        eb = arm.data.edit_bones.get(n)
+        if eb:
+            arm.data.edit_bones.remove(eb)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return len(arm.data.bones)
+
+
 def limit_weights(obj, limit=4):
     if not obj.vertex_groups:
         return
@@ -203,11 +265,17 @@ def mat_guid():
 
 
 def write_model_meta(fbx_path, animation_type, clips=None):
-    """Writes a ModelImporter .meta before Unity first sees the FBX (never overwrites one).
-    animation_type: 2 = Generic, 3 = Humanoid. clips: [(name, take, first, last, loop)]."""
+    """Writes the ModelImporter .meta. An existing meta keeps its guid (references survive) and gets
+    our importer settings again. animation_type: 2 = Generic, 3 = Humanoid.
+    clips: [(name, take, first, last, loop)]."""
     meta = fbx_path + ".meta"
+    guid = new_guid()
     if os.path.exists(meta):
-        return False
+        with open(meta, encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("guid:"):
+                    guid = line.split()[1]
+                    break
     clip_yaml = ""
     for name, take, first, last, loop in clips or []:
         clip_yaml += (
@@ -222,7 +290,7 @@ def write_model_meta(fbx_path, animation_type, clips=None):
             "      curves: []\n      events: []\n      transformMask: []\n      maskType: 3\n      maskSource: {instanceID: 0}\n"
             "      additiveReferencePoseFrame: 0\n")
     text = f"""fileFormatVersion: 2
-guid: {new_guid()}
+guid: {guid}
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
@@ -250,7 +318,7 @@ ModelImporter:
     animationDoRetargetingWarnings: 0
     importAnimatedCustomProperties: 0
     importConstraints: 0
-    animationCompression: 1
+    animationCompression: 3
     animationRotationError: 0.5
     animationPositionError: 0.5
     animationScaleError: 0.5

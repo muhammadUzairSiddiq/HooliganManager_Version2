@@ -1,0 +1,117 @@
+{
+ "PoliceStation_Main": {
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   7586,
+   2374,
+   366
+  ],
+  "materials": [
+   10,
+   10,
+   10
+  ],
+  "size_m": [
+   24.63,
+   14.09,
+   18.4
+  ],
+  "within": true
+ },
+ "PoliceStation_Stables": {
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   788,
+   494,
+   108
+  ],
+  "materials": [
+   9,
+   9,
+   6
+  ],
+  "size_m": [
+   18.8,
+   8.42,
+   8.38
+  ],
+  "within": true
+ },
+ "PoliceStation_VanBays": {
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   300,
+   180,
+   138
+  ],
+  "materials": [
+   4,
+   4,
+   3
+  ],
+  "size_m": [
+   22.0,
+   8.89,
+   4.8
+  ],
+  "within": true
+ },
+ "PoliceStation_YardGate": {
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   840,
+   288,
+   70
+  ],
+  "materials": [
+   6,
+   6,
+   2
+  ],
+  "size_m": [
+   10.05,
+   0.8,
+   3.4
+  ],
+  "within": true
+ },
+ "PoliceStation_YardWall_W10": {
+  "budget": [
+   1500,
+   500,
+   120
+  ],
+  "lods": [
+   150,
+   66,
+   22
+  ],
+  "materials": [
+   3,
+   3,
+   1
+  ],
+  "size_m": [
+   10.06,
+   0.73,
+   3.12
+  ],
+  "within": true
+ }
+}

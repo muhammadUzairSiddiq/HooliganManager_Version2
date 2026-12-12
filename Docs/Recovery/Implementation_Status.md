@@ -1,3 +1,7 @@
+# New city: station + police station kits - 12 December 2026
+
+- WP4c (session city-buildings): railway station (clock tower, canopy, platforms at grade, level crossing, track) and police station (blue lamp, custody yard, van bays, 4-stall stable): 16 FBX with LODs; renders `Artifacts/NewCity/Art/station/`, `.../policestation/`; doc `New_City/WP4c_Station_Police.md`. Not yet placed in A3/A4 scenes. Local commit only.
+
 # New city WP7 pass 4: billboard impostors for the A2 crowd - 12 December 2026
 
 - `CityCrowd` now draws only the nearest people in frame as meshes: up to 120, within 50 m.
