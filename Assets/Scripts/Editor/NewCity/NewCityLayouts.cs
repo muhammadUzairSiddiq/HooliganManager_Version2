@@ -55,6 +55,59 @@ namespace HooliganManager.NewCity.EditorTools
         // Streets: High Street z=0 (14 m), Mill Lane z=62 (10 m), Victoria Street z=-58 (12 m),
         // Church Street x=-62, Market Street x=5 (z -58..62), Albert Road x=70 (12 m each).
         // =====================================================================================
+        /// <summary>WP9b Firm Yard (A1): walled former works yard behind the kit HQ with concrete build pads, a
+        /// vehicle gate on Victoria Street, a pedestrian gate on Market Street and a yard lane.
+        /// See Docs/Recovery/New_City/WP9b_Hooligan_City_Fit.md.</summary>
+        public static readonly Rect FirmYardLot = Rect.MinMaxRect(-53, -49, -4, -22);
+        public static readonly Rect PadTraining = Rect.MinMaxRect(-52, -33, -38, -23);
+        public static readonly Rect PadSupply = Rect.MinMaxRect(-30, -47, -18, -35);
+        public static readonly Rect PadExpansion = Rect.MinMaxRect(-30, -33, -18, -23);
+        public static readonly Rect PadHqExtension = Rect.MinMaxRect(-47, -37, -32, -34);
+        public static readonly Rect[] FirmYardPads = { PadTraining, PadSupply, PadExpansion, PadHqExtension };
+
+        static void FirmYard(Greybox g, Dresser d)
+        {
+            g.Zone("Firm Yard", -53, -49, -4, -22, GB.Yard, .04f);
+            g.Zone("Firm Yard lane", -16, -49, -10, -23, GB.Asphalt, .06f);
+            var names = new[] { "Pad 2 Training", "Pad 3 Supply", "Pad 4 Expansion", "Pad HQ extension" };
+            for (int p = 0; p < FirmYardPads.Length; p++)
+            {
+                var r = FirmYardPads[p]; string name = names[p];
+                g.Zone(name, r.xMin, r.yMin, r.xMax, r.yMax, GB.Platform, .08f);
+                if (d == null) continue;
+                var paint = d.Own("M_Pad_Yellow", new Color(.92f, .74f, .08f), .25f);
+                float y = .1f, w = .25f; var c = r.center;
+                d.Block(name + " edge S", new Vector3(c.x, y, r.yMin + w * .5f), new Vector3(r.width, .02f, w), Vector3.zero, paint);
+                d.Block(name + " edge N", new Vector3(c.x, y, r.yMax - w * .5f), new Vector3(r.width, .02f, w), Vector3.zero, paint);
+                d.Block(name + " edge W", new Vector3(r.xMin + w * .5f, y, c.y), new Vector3(w, .02f, r.height), Vector3.zero, paint);
+                d.Block(name + " edge E", new Vector3(r.xMax - w * .5f, y, c.y), new Vector3(w, .02f, r.height), Vector3.zero, paint);
+                if (r.height < 5) continue;
+                for (int i = 0; i < 4; i++)   // hatched apron on the lane side
+                    d.Block(name + " hatch " + i, new Vector3(r.xMax - .9f, y, r.yMin + 1.4f + i * 1.8f), new Vector3(.3f, .02f, 1.6f), new Vector3(0, 45, 0), paint);
+            }
+            // brick yard walls (police-yard wall kit when dressed); the gaps are the gates
+            g.Fence("Yard wall Victoria W", -53, -49, -47, -49, 2.2f);
+            g.Fence("Yard wall Victoria E", -32, -49, -16.2f, -49, 2.2f);
+            g.Fence("Yard wall Victoria corner", -9.8f, -49, -4, -49, 2.2f);
+            g.Fence("Yard wall Market S", -4, -49, -4, -33.2f, 2.2f);
+            g.Fence("Yard wall Market N", -4, -28.8f, -4, -22, 2.2f);
+            g.Fence("Yard wall North", -4, -22, -53, -22, 2.2f);
+            g.Fence("Yard wall West", -53, -22, -53, -49, 2.2f);
+            if (d == null) return;
+            var green = d.Own("M_Gate_Green", new Color(.08f, .26f, .14f), .3f);
+            // Gate 1: double steel vehicle gate on Victoria Street, both leaves swung open inward
+            d.Block("Gate 1 leaf W", new Vector3(-16f, 1.1f, -47.5f), new Vector3(.12f, 2.2f, 3f), Vector3.zero, green);
+            d.Block("Gate 1 leaf E", new Vector3(-10f, 1.1f, -47.5f), new Vector3(.12f, 2.2f, 3f), Vector3.zero, green);
+            d.Block("Gate 1 post W", new Vector3(-16f, 1.4f, -49f), new Vector3(.4f, 2.8f, .4f), Vector3.zero, green);
+            d.Block("Gate 1 post E", new Vector3(-10f, 1.4f, -49f), new Vector3(.4f, 2.8f, .4f), Vector3.zero, green);
+            d.Block("Gate 1 lintel", new Vector3(-13f, 3f, -49f), new Vector3(6.4f, .25f, .25f), Vector3.zero, green);
+            d.Sign("FIRM YARD", new Vector3(-13f, 3.6f, -49.2f), 0f, .55f, Color.white, new Vector2(4.6f, .8f), d.Own("M_Firm_Red", new Color(.55f, .05f, .06f), .35f));
+            // Gate 2: pedestrian gate on Market Street, open
+            d.Block("Gate 2 post S", new Vector3(-4f, 1.3f, -33f), new Vector3(.4f, 2.6f, .4f), Vector3.zero, green);
+            d.Block("Gate 2 post N", new Vector3(-4f, 1.3f, -29f), new Vector3(.4f, 2.6f, .4f), Vector3.zero, green);
+            d.Block("Gate 2 leaf", new Vector3(-5.5f, 1f, -29.2f), new Vector3(3f, 2f, .1f), Vector3.zero, green);
+        }
+
         static void MarketStreet(Greybox g)
         {
             var d = g.Dress;
@@ -132,7 +185,7 @@ namespace HooliganManager.NewCity.EditorTools
 
             // Lower mid-west (x -53..-4, z -49..-10): Firm HQ faces Victoria Street, yards behind.
             g.Row("LMW N", -53, -19, -15, -10, 2, 5f, Facing.North);
-            g.Zone("Market Cross square", -15, -25, -4, -10, GB.Plaza, .05f);
+            g.Zone("Market Cross square", -15, -22, -4, -10, GB.Plaza, .05f);
             var cross = g.Prop("Market cross", -9.5f, -19.5f, new Vector3(2.2f, 7.5f, 2.2f), GB.Church);
             if (d != null)
             {
@@ -150,22 +203,17 @@ namespace HooliganManager.NewCity.EditorTools
                 Greybox.StripVisual(g.Building("Firm HQ (Riverside Supporters Club)", -47, -49, -32, -37, 7.2f, GB.HQ));
                 d.KitPiece("Buildings", "HQ_SupportersClub", new Vector3(-47, 0, -49), 0f, Vector3.one);
                 d.Sign("FIRM HQ", new Vector3(-39.5f, 6.4f, -49.45f), 0f, .8f, Color.white, new Vector2(6.5f, 1.15f), d.Own("M_Firm_Red", new Color(.55f, .05f, .06f), .35f));
-                g.Row("HQ row", -31.5f, -49, -16, -40, 2);
             }
-            else g.Building("Firm HQ (Riverside Supporters Club)", -46, -49, -16, -37, 7.2f, GB.HQ, "FIRM HQ");
-            g.Zone("Training yard", -50, -35, -32, -21, GB.Yard, .05f, true);
-            g.Zone("Supply yard", -31, -35, -16, -21, GB.Yard, .05f, true);
-            g.Fence("Yard wall W", -52, -36, -52, -21, 2f);
-            g.Row("LMW S2", -15, -49, -4, -40, 3);
-            g.Row("LMW E", -13, -38, -4, -27, 2, 5f, Facing.East);
+            else g.Building("Firm HQ (Riverside Supporters Club)", -47, -49, -32, -37, 7.2f, GB.HQ, "FIRM HQ");
+            FirmYard(g, d);   // WP9b: the Home territory lot behind the HQ (replaces the HQ row, LMW S2/E and the old yards)
 
             // Lower mid-east (x 14..61, z -49..-10).
             g.PerimeterBlock("LME", 14, -49, 61, -10);
 
             // ---- gameplay points
             g.Point(A1_HQ, P.HQ, "FIRM HQ", -31, -51, 6f, Vector3.zero, 0, A1_TrainingYard, A1_SupplyYard);
-            g.Point(A1_TrainingYard, P.Yard, "Training yard", -41, -28, 6f, new Vector3(17, 0, 13));
-            g.Point(A1_SupplyYard, P.Yard, "Supply yard", -23.5f, -28, 6f, new Vector3(14, 0, 13));
+            g.Point(A1_TrainingYard, P.Yard, "Training yard", -45, -28, 6f, new Vector3(14, 0, 10));
+            g.Point(A1_SupplyYard, P.Yard, "Supply yard", -24, -41, 6f, new Vector3(12, 0, 12));
             g.Point(A1_CornerChurchStreet, P.Corner, "CHURCH STREET corner", -54.5f, 55.5f, 5f);
             g.Point(A1_CornerAlbertRoad, P.Corner, "ALBERT ROAD corner", 62.5f, -50.5f, 5f);
             g.Point(A1_CornerMarketCross, P.Corner, "MARKET CROSS corner", -8f, -14f, 5f);

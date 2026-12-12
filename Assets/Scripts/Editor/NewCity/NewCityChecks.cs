@@ -125,6 +125,21 @@ namespace HooliganManager.NewCity.EditorTools
                     var lines = System.IO.File.Exists(rc) ? System.IO.File.ReadAllLines(rc) : new string[0];
                     Check(lines.Length > 0 && lines[0].EndsWith(" still 0"), "No trees or street props on the road", lines.Length > 0 ? string.Join("; ", lines.Take(6)) : "no road-clear report: rebuild the area");
                 }
+                if (id == CityAreaId.A1_MarketStreet)
+                {   // WP9b Firm Yard: pads clear of buildings and walls, reachable from Victoria Street through Gate 1
+                    var gateOut = new Vector3(-13, 0, -51); int clearPads = 0, reachPads = 0; var padNotes = new List<string>();
+                    foreach (var r in NewCityLayouts.FirmYardPads)
+                    {
+                        var hits = Physics.OverlapBox(new Vector3(r.center.x, 1.8f, r.center.y), new Vector3(r.width * .5f - .4f, 1.2f, r.height * .5f - .4f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+                        if (hits.Length == 0) clearPads++; else padNotes.Add($"pad {r.center}: {hits[0].name}");
+                        var path = new NavMeshPath();
+                        bool ok = NavMesh.SamplePosition(gateOut, out var a, 3f, NavMesh.AllAreas) && NavMesh.SamplePosition(new Vector3(r.center.x, 0, r.center.y), out var b, 2f, NavMesh.AllAreas)
+                            && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+                        if (ok) reachPads++; else padNotes.Add($"pad {r.center} unreachable");
+                    }
+                    Check(clearPads == NewCityLayouts.FirmYardPads.Length, "Firm Yard pads clear of buildings and walls", string.Join("; ", padNotes));
+                    Check(reachPads == NewCityLayouts.FirmYardPads.Length, "Firm Yard pads reachable from Victoria Street via Gate 1", reachPads + "/" + NewCityLayouts.FirmYardPads.Length);
+                }
                 Check(fader && fader.Alpha < .01f, "Fade-in finished", "alpha " + (fader ? fader.Alpha : -1).ToString("0.00"));
 
                 // Points
