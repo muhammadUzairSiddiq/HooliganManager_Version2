@@ -1,0 +1,12 @@
+Fan_Home_A	LOD0 6257	LOD1 2276	LOD2 746	height 1.81 m	bones 53
+Fan_Home_B	LOD0 6788	LOD1 2483	LOD2 812	height 1.81 m	bones 53
+Fan_Home_C	LOD0 6820	LOD1 2513	LOD2 820	height 1.81 m	bones 53
+Fan_Home_F	LOD0 6996	LOD1 2614	LOD2 852	height 1.77 m	bones 53
+Fan_Rival_A	LOD0 6257	LOD1 2276	LOD2 746	height 1.81 m	bones 53
+Fan_Rival_B	LOD0 6820	LOD1 2513	LOD2 820	height 1.81 m	bones 53
+Police_Patrol	LOD0 6592	LOD1 2425	LOD2 829	height 1.81 m	bones 53
+Police_Patrol_F	LOD0 7506	LOD1 2839	LOD2 959	height 1.77 m	bones 53
+Police_Riot	LOD0 6204	LOD1 2301	LOD2 801	height 1.81 m	bones 53
+Police_Mounted	LOD0 6096	LOD1 2200	LOD2 741	height 1.81 m	bones 53
+Steward	LOD0 6338	LOD1 2310	LOD2 763	height 1.81 m	bones 53
+Police_Horse	LOD0 5526	LOD1 1880	LOD2 710	saddle top 1.77 m	clips Horse_Idle, Horse_Jump, Horse_Gallop, Horse_Walk, Horse_WalkSlow

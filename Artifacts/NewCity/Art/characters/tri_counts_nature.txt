@@ -1,0 +1,8 @@
+Tree_Street_Plane	LOD0 1468	LOD1 628	LOD2 90	height 10.5 m
+Tree_Street_Lime	LOD0 1288	LOD1 628	LOD2 90	height 9.0 m
+Tree_Street_Tall	LOD0 1468	LOD1 628	LOD2 90	height 12.0 m
+Tree_Young	LOD0 838	LOD1 452	LOD2 70	height 5.5 m
+Bush_Round	LOD0 320	LOD1 160	LOD2 20
+Hedge_Block	LOD0 108	LOD1 48	LOD2 12
+Planter_Tree	LOD0 488	LOD1 140	LOD2 92
+Planter_Bush	LOD0 540	LOD1 140	LOD2 100

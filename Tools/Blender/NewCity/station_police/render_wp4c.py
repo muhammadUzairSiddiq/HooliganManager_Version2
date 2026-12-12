@@ -136,26 +136,30 @@ def _extent(name, mats):
     return min(xs), max(xs), min(ys), max(ys)
 
 
-def sheet(kit, rows, yaw=200.0, pitch=42.0):
+def sheet(kit, rows, yaw=180.0, pitch=52.0):
     rr.clear()
     mats = tint_lights(rr.make_materials(False))
     rr.box(mats["M_Pavement"], -300, 300, -300, 300, -0.02, 0.0)
     y = 0.0
     xmax = 0.0
+    xs_all, ys_all = [], []
     for row in rows:
         x = 0.0
         depth = 0.0
         for name in row:
             x0, x1, y0, y1 = _extent(name, mats)
             rr.place(name, mats, x - x0, y - y1, 0, 0)
-            rr.label(name, x + (x1 - x0) / 2, y + 2.5, 0.05, mats, size=1.1, rot=(0, 0, 0))
+            xs_all += [x, x + (x1 - x0)]
+            ys_all += [y, y - (y1 - y0)]
+            rr.label(name, x + (x1 - x0) / 2, y + 2.5, 0.05, mats, size=1.1, rot=(0, 0, 180))
             x += (x1 - x0) + 6.0
             depth = max(depth, y1 - y0)
         xmax = max(xmax, x)
         y -= depth + 9.0
-    span = max(xmax, -y)
+    cx, cy = (min(xs_all) + max(xs_all)) / 2, (min(ys_all) + max(ys_all)) / 2
+    span = max(max(xs_all) - min(xs_all), max(ys_all) - min(ys_all))
     rr.lights(False, sun_az=200.0)
-    rr.camera((xmax / 2, y / 2, 3.0), pitch=pitch, yaw=yaw, dist=span * 1.45 + 15.0, fov=35.0)
+    rr.camera((cx, cy - 3.0, 3.0), pitch=pitch, yaw=yaw, dist=span * 1.2 + 16.0, fov=35.0)
     rr.setup_render(False)
     outdir(kit)
     rr.render("sheet_" + kit)
@@ -169,9 +173,9 @@ def lod_compare():
         rr.place("Station_Building", mats, k * 40.0, 0.0, 0, k)
         rr.place("PoliceStation_Main", mats, k * 40.0 - 3.0, -26.0, 0, k)
         rr.place("PoliceStation_Stables", mats, k * 40.0 - 4.0, -46.0, 0, k)
-        rr.label(f"LOD{k}", k * 40.0 - 15.0, 8.0, 0.05, mats, size=2.0, rot=(0, 0, 0))
+        rr.label(f"LOD{k}", k * 40.0 - 15.0, 6.0, 0.05, mats, size=2.0, rot=(0, 0, 180))
     rr.lights(False, sun_az=200.0)
-    rr.camera((25.0, -22.0, 4.0), pitch=40.0, yaw=200.0, dist=125.0, fov=35.0)
+    rr.camera((25.0, -19.0, 4.0), pitch=40.0, yaw=200.0, dist=128.0, fov=35.0)
     rr.setup_render(False)
     for kit in ("station", "policestation"):
         outdir(kit)

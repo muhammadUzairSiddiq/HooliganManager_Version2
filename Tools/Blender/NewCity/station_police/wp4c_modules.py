@@ -571,11 +571,12 @@ def police_station(mb, *, seed=11):
     P = lf.fr
     fbox(mb, P, 10.0, 14.0, 3.38, 3.93, 0.0, 0.14, STONE, STONE_T, skip=("back",))
     fquad(mb, P, 10.12, 13.88, 3.45, 3.86, 0.145, SIGN, NAVY, uv="u")
-    for u in (10.4, 13.6):
-        blue_lamp(mb, P, u, 2.55, lod)
-    # custody canopy and sign at the rear
-    fbox(mb, lb.fr, 19.1, 21.5, 2.85, 3.0, 0.0, 1.4, METAL, WHITE, skip=("back",))
+    # LOD2 (under 12 % of the screen) drops the lamps, the custody canopy and the flag: fewer slots
     if lod < 2:
+        for u in (10.4, 13.6):
+            blue_lamp(mb, P, u, 2.55, lod)
+        # custody canopy and sign at the rear
+        fbox(mb, lb.fr, 19.1, 21.5, 2.85, 3.0, 0.0, 1.4, METAL, WHITE, skip=("back",))
         fbox(mb, lb.fr, 19.4, 21.2, 3.05, 3.45, 0.0, 0.05, SIGN, NAVY, skip=("back",), uv="u")
     # hipped roof behind the parapet, chimneys, flagpole
     inset = [(0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, D - 0.3), (0.3, D - 0.3)]
@@ -586,13 +587,14 @@ def police_station(mb, *, seed=11):
     ridge = rh(12.0, 6.0)
     for cx, cy in ((3.0, 6.0), (21.0, 6.0), (12.0, 8.6)):
         chimney(mb, cx - 0.45, cx + 0.45, cy - 0.4, cy + 0.4, rh(cx, cy) - 0.3, ridge + 1.0, brick_tint=BRICK_T, pots=3)
-    fz = ze + ph + 1.6
-    cyl(mb, (12.0, 1.2, ze + ph), (12.0, 1.2, fz + 5.0), 0.05, 4 if lod < 2 else 3, GALV, WHITE, cap_b=True,
-        smooth=False)
-    flag = [Vector((12.05, 1.2, fz + 3.8)), Vector((13.9, 1.2, fz + 3.8)), Vector((13.9, 1.2, fz + 4.9)),
-            Vector((12.05, 1.2, fz + 4.9))]
-    mb.face(flag, FABRIC, NAVY, (0, -1, 0), uv="u")
-    mb.face(flag, FABRIC, NAVY, (0, 1, 0), uv="u")
+    if lod < 2:
+        fz = ze + ph + 1.6
+        cyl(mb, (12.0, 1.2, ze + ph), (12.0, 1.2, fz + 5.0), 0.05, 4 if lod < 2 else 3, GALV, WHITE, cap_b=True,
+            smooth=False)
+        flag = [Vector((12.05, 1.2, fz + 3.8)), Vector((13.9, 1.2, fz + 3.8)), Vector((13.9, 1.2, fz + 4.9)),
+                Vector((12.05, 1.2, fz + 4.9))]
+        mb.face(flag, FABRIC, NAVY, (0, -1, 0), uv="u")
+        mb.face(flag, FABRIC, NAVY, (0, 1, 0), uv="u")
     if lod < 2:
         for u in (6.0, 18.0):
             lantern(mb, P, u, 2.9, out=0.3)

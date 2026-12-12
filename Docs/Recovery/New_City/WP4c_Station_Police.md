@@ -18,9 +18,9 @@ Station Road is at ground level, via platform ramps and the level crossing.
 | Item | State | Evidence |
 | --- | --- | --- |
 | 11 station FBX + 5 police station FBX | exported | `Assets/NewCity/Art/Models/Station/`, `.../PoliceStation/` |
-| Triangle budgets | STATUS_BUDGETS | `Artifacts/NewCity/Art/station/tri_report.json`, `.../policestation/tri_report.json`, table below |
+| Triangle budgets | 16 of 16 within the spec budgets | `Artifacts/NewCity/Art/station/tri_report.json`, `.../policestation/tri_report.json`, table below |
 | Review renders from the exported FBX | done, reviewed | `Artifacts/NewCity/Art/station/*.png`, `.../policestation/*.png` |
-| Unity import | not yet imported when written | editor not driven by this session |
+| Unity import | `.meta` files generated for all 16 FBX; no import errors in Editor.log | editor not driven by this session |
 | Look in Unity with the real materials, LOD Groups, lighting | **not checked** | needs the shared `M_*` materials (WP3) |
 | Device performance | **not checked** | no Android/iOS run; the numbers below are triangle and slot counts only |
 
@@ -85,6 +85,8 @@ None of these steps changes what the renders show.
 - **No transparent roofs.** Platform canopy and entrance canopy glazing is opaque
   `M_Metal_Galvanised` with a pale blue tint. It reads as patent glazing, adds no transparent
   overdraw, and never lights up like the windows do at dusk.
+- **Fewer draw calls far away.** The police station's LOD2 (under 12 % of the screen) drops the
+  blue lamps, custody canopy and flag: 6 slots instead of 10.
 - **Fewer draw calls.** Every slot is one draw call per instance (column in the table).
   Rails, platforms, canopies and yard walls repeat many times, so mark them static (static
   batching) or combine them per area. 19 rail pieces then cost 2 draw calls instead of 38.
@@ -174,8 +176,55 @@ Options:
 | `policestation/police_yard_close.png` | Van bays and stables |
 | `policestation/sheet_policestation.png`, `lod_compare_policestation.png` | All police modules; LOD comparison (same image as the station one) |
 
-REVIEW_NOTES
+### Honest comparison with the brief and the area design
+
+Matches:
+- **Station (A4).** Reads as a Victorian English market-town station from the game camera: red brick, slate hipped roofs,
+  stone quoins and bands, and a clock tower visible over the whole yard (the A4 landmark). It
+  has a glazed entrance canopy on the forecourt, two platforms with cast-iron canopies and
+  valances, ramps instead of a footbridge, and a UK half-barrier level crossing with wig-wags
+  (red lamps visible at dusk).
+- **Police station (A3).** Reads as a civic building, the tallest block around the square,
+  with the classic blue lamps, a POLICE board, pediment and flag. The yard behind has all the
+  items A3 asks for: 6 van bays, custody door, briefing room window band, stable block with 4
+  stalls, plus hay, tack and a trough.
+- Both kits use the town's slots and vertex colours, so they match the terraces and the
+  stadium in the same scene.
+
+Gaps:
+- No text or graphics yet: "HARBOURNE" boards and fascia, clock dials (a flat white face with
+  hands), the POLICE board lettering and the custody sign are blank `M_Signage` faces with
+  0-1 UVs for Unity.
+- Preview materials only. In the review the patent glazing is a pale opaque strip.
+- The dusk shots show lit windows, but the station canopies and police yard have no lamp light
+  pools. Those need Unity lights or baked lighting.
+- No train, taxi rank, cafe, horses, police vehicles, town hall or bus station. These are
+  other work packages (vehicles, characters, the A3 square).
+- The station building's platform-side "doors" are tall glazed openings starting at
+  platform level, not modelled doors. They read as doors from the platform but have no leaves.
+- The level crossing deck is flat concrete; no rubber panels or road markings beyond the stop
+  lines.
+- Not checked in Unity with real materials or on a device. Unity generated the `.meta` files
+  (all 16 FBX imported); Editor.log has no lines about them, so no import errors were seen.
+- No files were downloaded; nothing was added to `Asset_Sources.md`.
 
 ## Triangles, budgets and draw calls
 
-TRI_TABLE
+| Module | Bounds W x D x H (m) | LOD0 | LOD1 | LOD2 | Budget | Draw calls (slots, LOD0) | OK |
+| --- | --- | ---: | ---: | ---: | --- | ---: | --- |
+| `Station_BufferStop` | 5.0 x 3.4 x 1.5 | 252 | 156 | 78 | 1500/500/120 | 4 | yes |
+| `Station_Building` | 31.0 x 15.7 x 21.3 | 7937 | 2267 | 448 | 8000/2500/600 | 9 | yes |
+| `Station_CrossingBarrierArm` | 6.3 x 0.2 x 0.3 | 106 | 106 | - | 600/200/cull | 3 | yes |
+| `Station_LevelCrossing` | 14.1 x 12.8 x 3.2 | 646 | 354 | 214 | 3000/1000/250 | 6 | yes |
+| `Station_NameBoard` | 3.2 x 0.1 x 2.6 | 34 | 34 | - | 600/200/cull | 2 | yes |
+| `Station_PlatformCanopy_W10` | 10.0 x 5.2 x 4.7 | 366 | 182 | 72 | 3000/1000/250 | 5 | yes |
+| `Station_PlatformRamp` | 6.1 x 5.0 x 1.9 | 46 | 46 | 4 | 1500/500/120 | 4 | yes |
+| `Station_PlatformRamp_R` | 6.1 x 5.0 x 1.9 | 46 | 46 | 4 | 1500/500/120 | 4 | yes |
+| `Station_Platform_W10` | 10.0 x 5.0 x 0.9 | 14 | 14 | 10 | 1500/500/120 | 4 | yes |
+| `Station_RailCurve_R60_15deg` | 16.0 x 5.4 x 0.2 | 696 | 132 | 42 | 1500/500/120 | 2 | yes |
+| `Station_RailStraight_10m` | 10.0 x 3.4 x 0.2 | 136 | 44 | 14 | 1500/500/120 | 2 | yes |
+| `PoliceStation_Main` | 24.6 x 14.1 x 18.4 | 7586 | 2374 | 325 | 8000/2500/600 | 10 | yes |
+| `PoliceStation_Stables` | 18.8 x 8.4 x 8.4 | 788 | 494 | 108 | 8000/2500/600 | 9 | yes |
+| `PoliceStation_VanBays` | 22.0 x 8.9 x 4.8 | 300 | 180 | 138 | 3000/1000/250 | 4 | yes |
+| `PoliceStation_YardGate` | 10.1 x 0.8 x 3.4 | 840 | 288 | 70 | 3000/1000/250 | 6 | yes |
+| `PoliceStation_YardWall_W10` | 10.1 x 0.7 x 3.1 | 150 | 66 | 22 | 1500/500/120 | 3 | yes |

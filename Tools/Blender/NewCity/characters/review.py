@@ -127,6 +127,9 @@ def lib(path):
     objs = C.import_fbx(path)
     apply_vc(objs)
     for o in objs:
+        if o.animation_data:
+            o.animation_data.action = None
+    for o in objs:
         if o.parent is None:
             o.location.z -= 500
     _lib[path] = objs
@@ -213,11 +216,11 @@ def shot_looks():
     rows = [[n for n in LOOKS if n.startswith("Fan")], [n for n in LOOKS if not n.startswith("Fan")]]
     for r, names in enumerate(rows):
         for i, n in enumerate(names):
-            x, y = (i - (len(names) - 1) / 2) * 1.6, r * 2.4
+            x, y = (i - (len(names) - 1) / 2) * 1.6 + r * 0.8, r * 3.0
             clip = "Shield_Idle" if n == "Police_Riot" else "Idle"
             instance(char(n), (x, y, 0), yaw=28, act=A.get(clip), t=0.3)
             label(n.replace("_", " "), x - 0.55, y - 0.75, size=0.13)
-    camera((0, 1.6, 0.9), pitch=12, yaw=0, dist=13, fov=35)
+    camera((0.0, 1.5, 0.9), pitch=13, yaw=0, dist=18, fov=35)
     bpy.context.scene.frame_set(1)
     render("looks_close")
 
@@ -286,14 +289,14 @@ def shot_horse():
     setup()
     ground()
     A = actions()
-    for k, (clip, x) in enumerate((("Horse_Idle", -3.2), ("Horse_Walk", 0.0), ("Horse_Gallop", 3.2))):
+    for k, (clip, x) in enumerate((("Horse_Idle", -4.6), ("Horse_Walk", 0.0), ("Horse_Gallop", 4.6))):
         h, r = mounted((x, 0, 0), -90 + 0 * k, A, clip)
         label(clip, x, -2.4, size=0.22)
-    instance(char("Police_Horse"), (6.6, 0, 0), yaw=-90, act=A.get("Horse_Walk"), lod=1)
-    instance(char("Police_Horse"), (9.4, 0, 0), yaw=-90, act=A.get("Horse_Walk"), lod=2)
-    label("LOD1 / LOD2", 8.0, -2.4, size=0.22)
+    instance(char("Police_Horse"), (9.2, 0, 0), yaw=-90, act=A.get("Horse_Walk"), lod=1)
+    instance(char("Police_Horse"), (13.8, 0, 0), yaw=-90, act=A.get("Horse_Walk"), lod=2)
+    label("LOD1 / LOD2", 10.5, -2.4, size=0.3)
     bpy.context.scene.frame_set(1)
-    camera((3.0, 0, 1.1), pitch=16, yaw=-25, dist=15, fov=35)
+    camera((4.6, 0, 1.2), pitch=14, yaw=-8, dist=25, fov=35)
     render("horse_mounted")
 
 
