@@ -1,3 +1,21 @@
+# New city WP8 part 5: triangle budget + St Mary's church - 12 December 2026
+
+- **Every A1-A4 capture view is now under 400k tris and 250 batches** (day + dusk, High tier, shadows included):
+  A1 170-260k / 139-220; A2 207-374k / 156-213; A3 159-237k / 145-219; A4 255-269k / 190-215.
+  Before: A1 413-480k, A2 409-538k, A4 324-430k.
+- How (`NewCityCombine`, `CityCrowd`): merged cells drop to the low LOD earlier (`NearFactor` .2);
+  shadow proxies only from pieces 3 m+ tall, built from the lowest LOD (trees forced, the low tree
+  LOD had shadows off); mesh crowd capped at 48 people within 40 m, impostors beyond.
+  No visible loss at the closest A2 zoom (capture checked).
+- **St Mary's church** is a kit model now (`Church_StMarys`, Blender `modules.st_marys_church`):
+  buff stone nave with buttresses and lancets, chancel with east window, south porch, west tower with
+  belfry louvres, pinnacles and a slate broach spire to 30 m; LOD0/1/2 2,043 / 1,395 / 489 tris.
+  Greybox boxes replaced by collider-only footprints; the church keeps its own textures in the merge.
+- **WP9 plan written** (`Docs/Recovery/New_City/WP9_Hooligan_Mode_Plan.md`); no WP9 code yet.
+- Checks PASS 71/0 (20:23). Editor only, **no device validation**. Local commit only.
+- Caveat: the capture stats for some view pairs are identical (A1 highstreet/hq, A4
+  forecourt/crossing); the stats pass may read one frame for both; worth a look in the capture tool.
+
 # New city WP8 part 4: A1 Market Street dressed - 12 December 2026
 
 - **A1 dressed with the kit:**

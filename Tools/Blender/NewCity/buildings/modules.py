@@ -8,7 +8,7 @@ from mathutils import Vector
 
 from kitlib import (BRICK, BRICK_BROWN, CONCRETE, FLAT, FRONT, Frame, GALV, GLASS, LIGHT, METAL,
                     PAINTED, PAVEMENT, SIGN, SLATE, STONE, WHITE, WOOD, ZUP, cyl, fbox, fquad,
-                    offset_poly, scale_col, wbox)
+                    offset_poly, prism_along, scale_col, wbox)
 from parts import (AWNING_STRIPES, BRICK_TINTS, DARK, DOOR_COLS, FRAME_CREAM, FRAME_WHITE,
                    RENDER_COLS, RIDGE_GREY, RIDGE_RED, SHOP_COLS, STONE_PAINT, STONE_T, _shop_bay,
                    _shop_door, bay_window, chimney, corner_chamfer, dentils, downpipe, fband,
@@ -775,3 +775,147 @@ def chippy_block(mb, seed=31):
         lantern(mb, f_front.fr, 5.1, 2.8, out=0.25)
     downpipe(mb, f_back.fr, 0.3, z_e, gutter_out=0.45)
     downpipe(mb, f_side.fr, Ls - 0.2, z_e, gutter_out=0.45)
+
+
+# ---------------------------------------------------------------- St Mary's church (WP8 part 5, A1 landmark)
+
+def _gable_wall(mb, fr, L, z_e, z_r, mat, tint):
+    """Triangle infill above an end wall (frame fr spans u 0..L), apex at L/2, z_r."""
+    P = fr.p
+    mb.face([P(0, z_e), P(L, z_e), P(L / 2, z_r)], mat, tint, fr.N)
+
+
+def _gable_roof(mb, x0, x1, y0, y1, z_e, pitch, tint=WHITE, ov=0.35):
+    """Slate gable roof running along x (ridge at mid y), with stone copings on both gables."""
+    hw = (y1 - y0) / 2.0
+    yc = (y0 + y1) / 2.0
+    rise = hw * math.tan(math.radians(pitch))
+    drop = ov * math.tan(math.radians(pitch))
+    prof = [(-(hw + ov), z_e - drop), (0.0, z_e + rise), (hw + ov, z_e - drop)]
+    prism_along(mb, (x0 - 0.15, yc, 0), (x1 + 0.15, yc, 0), prof, SLATE, tint)
+    # underside so the eaves do not show through from below
+    prism_along(mb, (x0 - 0.15, yc, 0), (x1 + 0.15, yc, 0), [(hw + ov, z_e - drop - 0.12), (0.0, z_e + rise - 0.12),
+                                                             (-(hw + ov), z_e - drop - 0.12)], SLATE, (0.5, 0.5, 0.5))
+    return z_e + rise
+
+
+def _lancet(mb, fr, uc, w, z1, _unused, lod):
+    """Pointed stone head over a tall window (the window itself comes from the Facade)."""
+    if lod == 2:
+        return
+    P = fr.p
+    h = w * 0.75
+    mb.face([P(uc - w / 2 - 0.12, z1, 0.03), P(uc + w / 2 + 0.12, z1, 0.03), P(uc, z1 + h + 0.12, 0.03)], STONE, STONE_T, fr.N)
+    mb.face([P(uc - w / 2, z1, 0.04), P(uc + w / 2, z1, 0.04), P(uc, z1 + h, 0.04)], GLASS, WHITE, fr.N)
+
+
+def _buttress(mb, fr, u, z1, tint, depth=0.75, w=0.6):
+    fbox(mb, fr, u - w / 2, u + w / 2, 0.0, z1 * 0.55, 0.0, depth, STONE, tint, skip=("back",))
+    fbox(mb, fr, u - w / 2 + 0.06, u + w / 2 - 0.06, z1 * 0.55, z1 - 0.4, 0.0, depth * 0.6, STONE, tint, skip=("back",))
+
+
+def st_marys_church(mb, seed=31):
+    """Victorian Gothic-revival parish church, 30 x 12 m: west tower (6.5 m square, 17 m) with belfry
+    openings, corner pinnacles and an octagonal slate broach spire to 29 m; 5-bay nave with buttresses
+    and lancet windows; lower chancel with a big east window; south porch facing the street."""
+    lod = mb.lod
+    wall = (0.86, 0.82, 0.74)        # buff sandstone (M_Stone_Trim)
+    dark = (0.62, 0.6, 0.56)
+    # ---- nave x 6.5..24, y 0..11.5
+    nx0, nx1, ny0, ny1, nz = 6.5, 24.0, 0.0, 11.5, 8.5
+    poly = [(nx0, ny0), (nx1, ny0), (nx1, ny1), (nx0, ny1)]
+    fr = _poly_frames(poly)
+    front = Facade(mb, fr[0][0], fr[0][1], 0.0, nz, STONE, wall, frame_tint=(0.18, 0.18, 0.2))
+    back = Facade(mb, fr[2][0], fr[2][1], 0.0, nz, STONE, wall, frame_tint=(0.18, 0.18, 0.2))
+    bays = [2.2, 5.6, 9.0, 12.4, 15.2]
+    for i, uc in enumerate(bays):
+        if i != 1:   # porch bay
+            front.win(uc, 1.2, 2.4, 6.2, bars="fixed", simple=True, lintel="stone")
+        back.win(fr[2][1] - uc, 1.2, 2.4, 6.2, bars="fixed", simple=True, lintel="stone")
+    front.build(); back.build()
+    for uc in bays:
+        if uc != bays[1]:
+            _lancet(mb, fr[0][0], uc, 1.2, 6.2, 0, lod)
+        _lancet(mb, fr[2][0], fr[2][1] - uc, 1.2, 6.2, 0, lod)
+    for u in (0.6, 3.9, 7.3, 10.7, 13.8, 17.0):
+        _buttress(mb, fr[0][0], u, nz, wall)
+        _buttress(mb, fr[2][0], fr[2][1] - u, nz, wall)
+    # nave end walls (west one is hidden behind the tower up to 17 m) and gables
+    for k in (1, 3):
+        f, L = fr[k]
+        fquad(mb, f, 0.0, L, 0.0, nz, 0.0, STONE, wall)
+    zr = _gable_roof(mb, nx0, nx1, ny0, ny1, nz, 50.0)
+    _gable_wall(mb, fr[1][0], fr[1][1], nz, zr, STONE, wall)
+    ring_band(mb, poly, 0.0, 0.6, 0.05, [True] * 4, STONE, dark)
+    ring_band(mb, poly, nz - 0.3, nz, 0.08, [True, False, True, False], STONE, STONE_T)
+    # ---- chancel x 24..30, y 2..9.5, lower
+    cx0, cx1, cy0, cy1, cz = 24.0, 30.0, 2.0, 9.5, 7.0
+    cpoly = [(cx0, cy0), (cx1, cy0), (cx1, cy1), (cx0, cy1)]
+    cf = _poly_frames(cpoly)
+    east = Facade(mb, cf[1][0], cf[1][1], 0.0, cz, STONE, wall, frame_tint=(0.18, 0.18, 0.2))
+    east.win(cf[1][1] / 2, 2.4, 2.0, 5.4, bars="fixed", simple=True, lintel="stone")
+    east.build()
+    _lancet(mb, cf[1][0], cf[1][1] / 2, 2.4, 5.4, 0, lod)
+    for k in (0, 2):
+        f, L = cf[k]
+        fc = Facade(mb, f, L, 0.0, cz, STONE, wall, frame_tint=(0.18, 0.18, 0.2))
+        fc.win(L / 2, 1.0, 2.2, 5.0, bars="fixed", simple=True, lintel="stone")
+        fc.build()
+        _lancet(mb, f, L / 2, 1.0, 5.0, 0, lod)
+    czr = _gable_roof(mb, cx0, cx1, cy0, cy1, cz, 50.0)
+    _gable_wall(mb, cf[1][0], cf[1][1], cz, czr, STONE, wall)
+    ring_band(mb, cpoly, 0.0, 0.6, 0.05, [True, True, True, False], STONE, dark)
+    # ---- south porch x 8.7..12.3, y -3..0 with a gable to the street
+    px0, px1, py0, pz = 8.7, 12.3, -3.0, 3.6
+    ppoly = [(px0, py0), (px1, py0), (px1, 0.0), (px0, 0.0)]
+    pf = _poly_frames(ppoly)
+    pd = Facade(mb, pf[0][0], pf[0][1], 0.0, pz, STONE, wall)
+    pd.door(0.9, 2.7, 2.9, door_tint=(0.3, 0.16, 0.08), glazed=False, fan_h=0.0001)
+    pd.build()
+    for k in (1, 3):
+        f, L = pf[k]
+        fquad(mb, f, 0.0, L, 0.0, pz, 0.0, STONE, wall)
+    hw = (px1 - px0) / 2
+    rise = hw * math.tan(math.radians(50))
+    prism_along(mb, ((px0 + px1) / 2, py0 - 0.25, 0), ((px0 + px1) / 2, 0.2, 0),
+                [(-(hw + 0.25), pz - 0.2), (0.0, pz + rise), (hw + 0.25, pz - 0.2)], SLATE, WHITE)
+    _gable_wall(mb, pf[0][0], pf[0][1], pz, pz + rise, STONE, wall)
+    # ---- tower x 0..6.5, y 2.5..9, 17 m, set back from the street
+    tx0, tx1, ty0, ty1, tz = 0.0, 6.5, 2.5, 9.0, 17.0
+    tpoly = [(tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)]
+    tf = _poly_frames(tpoly)
+    for k, (f, L) in enumerate(tf):
+        ft = Facade(mb, f, L, 0.0, tz, STONE, wall, frame_tint=(0.18, 0.18, 0.2))
+        if k == 0:
+            ft.door(2.35, 4.15, 3.2, door_tint=(0.3, 0.16, 0.08), glazed=False, fan_h=0.0001)
+            ft.win(L / 2, 1.1, 6.0, 8.8, bars="fixed", simple=True, lintel="stone")
+        elif k != 1:
+            ft.win(L / 2, 1.1, 6.0, 8.8, bars="fixed", simple=True, lintel="stone")
+        ft.build()
+        if k != 1:
+            _lancet(mb, f, L / 2, 1.1, 8.8, 0, lod)
+        # belfry openings (louvred, dark) on every face
+        if lod != 2:
+            for uc in (L / 2 - 0.85, L / 2 + 0.85):
+                fquad(mb, f, uc - 0.45, uc + 0.45, 12.6, 15.0, 0.02, METAL, (0.12, 0.12, 0.13))
+                mb.face([f.p(uc - 0.55, 15.0, 0.03), f.p(uc + 0.55, 15.0, 0.03), f.p(uc, 15.75, 0.03)], STONE, STONE_T, f.N)
+                for z in (12.9, 13.5, 14.1, 14.7):
+                    fbox(mb, f, uc - 0.45, uc + 0.45, z, z + 0.08, 0.0, 0.06, STONE, dark, skip=("back",))
+        else:
+            fquad(mb, f, L / 2 - 1.3, L / 2 + 1.3, 12.6, 15.0, 0.02, METAL, (0.12, 0.12, 0.13))
+    ring_band(mb, tpoly, 0.0, 0.7, 0.06, [True] * 4, STONE, dark)
+    ring_band(mb, tpoly, 5.6, 5.8, 0.06, [True] * 4, STONE, STONE_T)
+    ring_band(mb, tpoly, 11.9, 12.1, 0.06, [True] * 4, STONE, STONE_T)
+    # parapet with corner pinnacles, then the broach spire
+    ring_band(mb, tpoly, tz, tz + 0.9, 0.08, [True] * 4, STONE, wall)
+    flat_roof(mb, tpoly, tz + 0.02, tint=(0.6, 0.6, 0.6))
+    for (x, y) in ((tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)):
+        wbox(mb, x - 0.35, x + 0.35, y - 0.35, y + 0.35, tz, tz + 1.6, STONE, wall)
+        if lod != 2:
+            cyl(mb, (x, y, tz + 1.6), (x, y, tz + 3.0), 0.32, 4, STONE, wall, r2=0.02, phase=math.pi / 4)
+    sx, sy = (tx0 + tx1) / 2, (ty0 + ty1) / 2
+    cyl(mb, (sx, sy, tz), (sx, sy, 29.0), 2.9, 8, SLATE, WHITE, r2=0.04, phase=math.pi / 8, smooth=False)
+    cyl(mb, (sx, sy, 29.0), (sx, sy, 30.2), 0.05, 4, METAL, (0.2, 0.2, 0.2))
+    # buttresses at the tower corners
+    for (f, L) in (tf[0], tf[3]):
+        _buttress(mb, f, 0.45, 11.0, wall, depth=0.9, w=0.7)

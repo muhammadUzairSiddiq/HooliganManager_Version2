@@ -56,9 +56,9 @@ namespace HooliganManager.NewCity
         [Tooltip("Impostor material (Hooligan/NewCity Crowd Impostor) with the baked atlas; empty = meshes only.")]
         public Material impostorMaterial;
         [Tooltip("Most people drawn as meshes (the High-tier budget allows 120 animated characters on screen).")]
-        public int maxMeshPeople = 120;
+        public int maxMeshPeople = 48;   // WP8 part 5: triangle budget (48 x ~740 = 36k at the closest zoom)
         [Tooltip("People farther from the camera than this are always impostors (metres).")]
-        public float meshDistance = 50f;
+        public float meshDistance = 40f;
         [Tooltip("Camera that decides mesh or impostor; empty = Camera.main.")]
         public Camera viewCamera;
 

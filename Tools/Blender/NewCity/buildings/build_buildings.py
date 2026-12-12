@@ -92,6 +92,7 @@ for s in (3, 4):
     reg(f"CornerFlats_{s}S_L", M.corner_flats, BIG, mirror_w=10.0, storeys=s)
 reg("Pub_TheCrown", M.crown_pub, BIG)
 reg("HQ_SupportersClub", M.firm_hq, BIG)
+reg("Church_StMarys", M.st_marys_church, (12000, 4000, 1000))
 reg("CornerShop_Chippy_R", M.chippy_block, BIG)
 reg("CornerShop_Chippy_L", M.chippy_block, BIG, mirror_w=11.0)
 

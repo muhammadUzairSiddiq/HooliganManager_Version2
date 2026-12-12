@@ -37,7 +37,7 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 ("highstreet", new Vector3(-10, 0, 4), 58f),   // High Street: named shops, The Crown on the Market Street corner, police car stop
                 ("hq", new Vector3(-30, 0, -46), 55f),         // Firm HQ, its yards and the Market Cross corner
-                ("church", new Vector3(-48, 0, 52), 62f),      // St Mary's and the Church Street corner
+                ("church", new Vector3(-40, 0, 72), 62f),      // St Mary's and the Church Street corner
             },
             [CityAreaId.A3_CivicSquare] = new[]
             {

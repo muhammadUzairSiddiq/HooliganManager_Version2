@@ -1,1 +1,1 @@
-Station_CrossingBarrierArm (Station): LODs 0.35/0.12, mats M_Brick_Painted,M_Emissive_Lights,M_Metal_Dark; root rot (0.00, 0.00, 0.00), children ; bounds min (-5.60, -0.15, -0.10) max (0.70, 0.16, 0.10)
+Pub_TheCrown HQ_SupportersClub Shop_Classic_W5 Upper_2F_W5_Brick CornerShop_Chippy_L: not found in Buildings

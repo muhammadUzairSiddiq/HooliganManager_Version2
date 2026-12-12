@@ -80,9 +80,21 @@ namespace HooliganManager.NewCity.EditorTools
 
             // North band: St Mary's church (landmark, far side) and terraces.
             g.Zone("Churchyard", -53, 70, -18, 100, GB.Grass, .05f);
-            var nave = g.Building("St Mary's nave", -48, 78, -24, 92, d != null ? 11f : 13f, d != null ? GB.Pub : GB.Church, "ST MARY'S CHURCH");   // dressed: textured brick (stone trim is a flat colour in the merged meshes)
-            var tower = g.Building("St Mary's tower", -53, 74, -45, 82, d != null ? 22f : 34f, d != null ? GB.Pub : GB.Church);   // dressed: lower, so it does not fill the game camera
-if (d != null) foreach (var b in new[] { nave, tower }) b.GetComponent<MeshFilter>().sharedMesh = Dresser.MetricCube(b.transform.position, b.transform.localScale);   // life-size bricks
+            if (d != null)
+            {
+                // WP8 part 5: the kit church (Church_StMarys, Blender) faces Mill Lane, tower at the west end by the
+                // Church Street corner; collider-only footprints match its tower, nave, chancel and porch
+                foreach (var (n, x1, z1, x2, z2, h) in new[] { ("St Mary's tower", -53f, 75.5f, -46.5f, 82f, 17f), ("St Mary's nave", -46.5f, 73f, -29f, 84.5f, 8.5f),
+                                                                 ("St Mary's chancel", -29f, 75f, -23f, 82.5f, 7f), ("St Mary's porch", -44.3f, 70f, -40.7f, 73f, 3.6f) })
+                    Greybox.StripVisual(g.Building(n, x1, z1, x2, z2, h, GB.Church));
+                var church = d.KitPiece("Buildings", "Church_StMarys", new Vector3(-53, 0, 73), 0f, Vector3.one);
+                if (church) church.name = "Church_StMarys";
+            }
+            else
+            {
+                g.Building("St Mary's nave", -48, 78, -24, 92, 13f, GB.Church, "ST MARY'S CHURCH");
+                g.Building("St Mary's tower", -53, 74, -45, 82, 34f, GB.Church);
+            }
             g.Row("N1 S", -16, 70, 61, 79, 3);
             g.Row("N1 N", -53, 91, -16, 100, 2);
             g.Row("N1 N2", -16, 91, 61, 100, 2);
@@ -193,11 +205,6 @@ if (d != null) foreach (var b in new[] { nave, tower }) b.GetComponent<MeshFilte
         /// <summary>WP8 part 4 visual-only dressing for A1 (no colliders: points, routes and NavMesh stay as designed).</summary>
         static void DressMarketStreet(Dresser d)
         {
-            // St Mary's: slate gable roof on the nave, slate cap and parapet on the tower
-            var slate = d.Lib("M_Roof_Slate"); var stone = d.Lib("M_Stone_Trim");
-            d.Block("St Mary's roof", new Vector3(-36, 11, 85), new Vector3(24.4f, 9.9f, 9.9f), new Vector3(45, 0, 0), slate);
-            d.Block("St Mary's tower cap", new Vector3(-49, 22.4f, 78), new Vector3(8.6f, .8f, 8.6f), Vector3.zero, stone);
-            d.Block("St Mary's spire", new Vector3(-49, 22.8f, 78), new Vector3(5.6f, 5.6f, 5.6f), new Vector3(45, 0, 35.26f), slate);   // cube on its corner = low pyramid cap
 
             // trees: churchyard, Market Cross, the corners and the side streets
             int seed = 51;

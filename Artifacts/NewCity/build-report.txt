@@ -1,36 +1,29 @@
-New city build 2026-12-12 17:53:20
+New city build 2026-12-12 20:19:33
 settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
   preset lighting: reflection cubemaps day=baked dusk=baked, window glow and dusk light pools via CityPresetSwitch
-scene Assets/NewCity/Scenes/NewCity_A1_MarketStreet.unity: ground 240x200 m, buildings 403, points 20, crowd routes 3, navmesh 684 verts / 324 tris -> Assets/NewCity/Scenes/NewCity_A1_MarketStreet/NavMesh.asset
-  road High Street 240x14 m
-  road Mill Lane 240x10 m
-  road Victoria Street 240x12 m
-  road Church Street 200x12 m
-  road Market Street 120x12 m
-  road Albert Road 200x12 m
-  point A1.HQ HQ (-31,-51) r6
-  point A1.HQ.TrainingYard Yard (-41,-28) r6
-  point A1.HQ.SupplyYard Yard (-23.5,-28) r6
-  point A1.Corner.ChurchStreet Corner (-54.5,55.5) r5
-  point A1.Corner.AlbertRoad Corner (62.5,-50.5) r5
-  point A1.Corner.MarketCross Corner (-8,-14) r5
-  point A1.Pub.TheCrown Pub (12.5,8.5) r4
-  point A1.Shop.PatelsCornerShop Shop (-49,8.5) r2.5
-  point A1.Shop.HarbourneBakery Shop (-41.5,8.5) r2.5
-  point A1.Shop.SalsPizza Shop (-34.5,8.5) r2.5
-  point A1.Shop.Launderette Shop (-27.5,8.5) r2.5
-  point A1.Shop.GoldenFry Shop (41.5,8.5) r2.5
-  point A1.Shop.CornerCafe Shop (48.5,8.5) r2.5
-  point A1.Shop.Ladbrook Shop (56.5,8.5) r2.5
-  point A1.Lane.North SpawnLane (-62,95) r6
-  point A1.Lane.East SpawnLane (115,0) r6
-  point A1.Lane.South SpawnLane (70,-95) r6
-  point A1.PoliceBay.HighStreet PoliceBay (-20,4.6) r3
-  point A1.Landmark.StMarysChurch Landmark (-49,71.5) r5
-  point A1.CameraStart CameraStart (-10,-22) r2
-  route A1.Route.HighStreetShoppers 4 knots 264 m closed=True
-  route A1.Route.AlbertRoadShoppers 4 knots 218 m closed=True
-  route A1.Route.MatchdayFans 6 knots 189 m closed=False
-  dressing: 406 kit building modules, 27 vehicles, 104 props (78 lamps), 36 trees, 374 zebra stripes, 0 stadium kit pieces, 4 station/police kit pieces, 49 crowd people
-  combine: 2144 renderers / 577 LODGroups -> 48 cell meshes (64 m cells, 231 material draws in total, cell LODs e.g. 0.800/0.168)
+scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 m, buildings 226, points 15, crowd routes 3, navmesh 380 verts / 180 tris -> Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/NavMesh.asset
+  road Station Road 160x12 m
+  road Station Approach 240x12 m
+  road Brunel Street 40x10 m
+  road Goods Yard Road 240x10 m
+  point A4.Landmark.ClockTower Landmark (0,4.5) r4
+  point A4.Platform.1 Platform (-10,25) r3
+  point A4.Platform.2 Platform (-10,44.5) r3
+  point A4.Arrival Arrival (0,25) r5
+  point A4.Extraction Extraction (10,-8) r12
+  point A4.LevelCrossing LevelCrossing (70,40) r8
+  point A4.TaxiRank TaxiRank (58.5,-9) r3
+  point A4.Shop.StationCafe Shop (-49,-19.5) r2.5
+  point A4.Corner.CrossingCorner Corner (59.5,59.6) r3
+  point A4.AwayEnd.LevelCrossingRoute AwayEnd (70,12) r7
+  point A4.PoliceBay.Forecourt PoliceBay (40,-22) r3
+  point A4.Lane.SouthStadium SpawnLane (70,-76) r6
+  point A4.Lane.West SpawnLane (-115,-34) r6
+  point A4.Lane.RivalNorth SpawnLane (70,76) r5
+  point A4.CameraStart CameraStart (18,-2) r2
+  route A4.Route.AwayFansToStadium 6 knots 149 m closed=False
+  route A4.Route.TaxiRank 3 knots 44 m closed=False
+  route A4.Route.CrossingPedestrians 5 knots 102 m closed=False
+  dressing: 223 kit building modules, 31 vehicles, 288 props (48 lamps), 25 trees, 115 zebra stripes, 0 stadium kit pieces, 113 station/police kit pieces, 172 crowd people
+  combine: 2198 renderers / 680 LODGroups -> 48 cell meshes (64 m cells, 229 material draws in total, cell LODs e.g. 0.900/0.214)
 RESULT OK

@@ -27,6 +27,9 @@ namespace HooliganManager.NewCity.EditorTools
     {
         public const string Folder = "Assets/NewCity/Dressing/Combined/";
         const int First = 1;
+        const float RefSize = .25f;     // LODGroup.size as a fraction of the cell (see the thresholds)
+        const float NearFactor = .2f;
+        const float SmallProp = 2.5f;   // m, bounds size below which a prop leaves the far level
 
         struct Piece { public Mesh mesh; public int sub; public Matrix4x4 m; }
 
@@ -34,6 +37,7 @@ namespace HooliganManager.NewCity.EditorTools
         // colour x tint (x the piece's own vertex colour where the material uses it). Textured hero
         // materials (brick, slate, glass, window lights, signage, livery, paving) keep their own.
         static readonly HashSet<string> Flat = new HashSet<string> { "M_Metal_Dark", "M_Metal_Galvanised", "M_Concrete", "M_Roof_Flat", "GB_Marking", "M_Stadium_Red", "M_Fabric_Awning", "M_Grass", "M_Flag_White", "M_Asphalt", "M_Character", "M_Stone_Trim", "M_Wood_Paint" };
+        static bool Hero(Renderer r) { for (var t = r.transform; t; t = t.parent) if (t.name.StartsWith("Church_")) return true; return false; }
         static bool IsFlat(Material m) => Flat.Contains(m.name) || m.name.StartsWith("M_Sign") || m.name == "M_Firm_Red" || m.name == "M_Police_Navy";   // plain sign boards too
         static readonly Dictionary<Material, Color> average = new Dictionary<Material, Color>();
         static readonly Dictionary<(Mesh, int, Material), Mesh> flatCache = new Dictionary<(Mesh, int, Material), Mesh>();
@@ -116,19 +120,20 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) return;
                 var mesh = r.GetComponent<MeshFilter>().sharedMesh; var mats = r.sharedMaterials;
+                bool hero = Hero(r);   // landmarks keep every texture
                 var key = (c.Item1, c.Item2, level);
                 if (!buckets.TryGetValue(key, out var byMat)) buckets[key] = byMat = new Dictionary<Material, List<Piece>>();
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
                     var mat = mats[Mathf.Min(s, mats.Length - 1)]; if (!mat) continue;
-                    if (IsFlat(mat)) { var fm = FlatMaterial(); if (!byMat.TryGetValue(fm, out var fl)) byMat[fm] = fl = new List<Piece>(); fl.Add(new Piece { mesh = FlatPiece(mesh, s, mat), sub = 0, m = r.localToWorldMatrix }); continue; }
+                    if (IsFlat(mat) && !hero) { var fm = FlatMaterial(); if (!byMat.TryGetValue(fm, out var fl)) byMat[fm] = fl = new List<Piece>(); fl.Add(new Piece { mesh = FlatPiece(mesh, s, mat), sub = 0, m = r.localToWorldMatrix }); continue; }
                     if (!byMat.TryGetValue(mat, out var list)) byMat[mat] = list = new List<Piece>();
                     list.Add(new Piece { mesh = mesh, sub = s, m = r.localToWorldMatrix });
                 }
             }
-            void Shadow(Renderer r, (int, int) c)
+            void Shadow(Renderer r, (int, int) c, bool force = false)
             {
-                if (r.shadowCastingMode == ShadowCastingMode.Off || r.bounds.size.y < 2f) return;   // props under 2 m: no shadow proxy (bollards, benches, kerbs)
+                if ((!force && r.shadowCastingMode == ShadowCastingMode.Off) || r.bounds.size.y < 3f) return;   // props under 3 m: no shadow proxy (bollards, benches, kerbs, cars)
                 var mesh = r.GetComponent<MeshFilter>().sharedMesh;
                 if (!shadows.TryGetValue(c, out var list)) shadows[c] = list = new List<Piece>();
                 for (int s = 0; s < mesh.subMeshCount; s++) list.Add(new Piece { mesh = mesh, sub = s, m = r.localToWorldMatrix });
@@ -147,10 +152,15 @@ namespace HooliganManager.NewCity.EditorTools
                 for (int level = 0; level < levels; level++)
                 {
                     int src = Mathf.Min(level + First, lods.Length - 1);
-                    foreach (var r in lods[src].renderers) if (r) Add(r, c, level);
+                    // small props (bins, bollards, benches, cones) are culled from the far level (triangle budget)
+                    if (!(level == levels - 1 && levels > 1 && size < SmallProp)) foreach (var r in lods[src].renderers) if (r) Add(r, c, level);
                     d[level].Add(size / Mathf.Max(1e-4f, lods[src].screenRelativeTransitionHeight));   // where the piece leaves this level
                 }
-                foreach (var r in lods[lods.Length - 1].renderers) if (r) Shadow(r, c);
+                // shadow proxy from the lowest LOD that still casts (some tree LODs do not)
+                int sl = lods.Length - 1;
+                bool force = !lods[sl].renderers.Any(r => r && r.shadowCastingMode != ShadowCastingMode.Off);
+                // e.g. trees: the low LOD has shadows off in the prefab; force its (cheap) shadow anyway
+                foreach (var r in lods[sl].renderers) if (r) Shadow(r, c, force);
                 foreach (var r in all) handled.Add(r);
                 Object.DestroyImmediate(g); removedGroups++;
             }
@@ -159,7 +169,8 @@ namespace HooliganManager.NewCity.EditorTools
                 if (handled.Contains(r) || !Usable(r)) continue;
                 var c = CellOf(r.bounds.center);
                 // pieces without LODs go into every LOD mesh of their cell (one draw per material, not two)
-                if (distances.ContainsKey(c)) for (int level = 0; level < levels; level++) Add(r, c, level); else Add(r, c, -1);
+                if (distances.ContainsKey(c)) { for (int level = 0; level < levels; level++) if (!(level == levels - 1 && levels > 1 && r.bounds.size.magnitude < SmallProp)) Add(r, c, level); }
+                else Add(r, c, -1);
                 Shadow(r, c); handled.Add(r);
             }
 
@@ -213,11 +224,13 @@ namespace HooliganManager.NewCity.EditorTools
                 {
                     if (lodRenderers[level] == null || d[level].Count == 0) break;
                     float median = d[level].OrderBy(x => x).ElementAt(d[level].Count / 2);
-                    // a whole cell switches at once, so it drops detail at 60% of the pieces' median distance (triangle budget)
-                    float h = Mathf.Min(cellSize / Mathf.Max(1f, median * (level < levels - 1 ? .6f : 1f)), prev * .8f);
+                    // the cell switches where its pieces switched (median distance). LOD heights cannot exceed 1, so the
+                    // group's reference size is a quarter of the cell: thresholds stay in range under the narrow RTS field of view
+                    // near level only to NearFactor of that distance: a whole cell switches at once, where its far part was culled piece by piece before
+                    float h = Mathf.Min(RefSize * cellSize / Mathf.Max(1f, median * (level < levels - 1 ? NearFactor : 1f)), prev * .9f);
                     lodArr.Add(new LOD(h, lodRenderers[level].ToArray())); prev = h;
                 }
-                lg.SetLODs(lodArr.ToArray()); lg.RecalculateBounds();
+                lg.SetLODs(lodArr.ToArray()); lg.RecalculateBounds(); lg.size = RefSize * cellSize;
                 lodSample ??= string.Join("/", lodArr.Select(l => l.screenRelativeTransitionHeight.ToString("0.000")));
             }
             foreach (var r in handled) Object.DestroyImmediate(r);

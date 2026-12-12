@@ -1,4 +1,20 @@
 {
+ "Church_StMarys": {
+  "budget": [
+   12000,
+   4000,
+   1000
+  ],
+  "lod0": 2043,
+  "lod1": 1395,
+  "lod2": 489,
+  "size_m": [
+   31.05,
+   15.51,
+   30.2
+  ],
+  "within": true
+ },
  "CornerFlats_3S_L": {
   "budget": [
    8000,
