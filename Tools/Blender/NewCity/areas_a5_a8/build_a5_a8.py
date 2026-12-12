@@ -47,6 +47,7 @@ MEDIUM = (3000, 1000, 250)      # spec row "Terrace module"
 TRACK = (1500, 500, 120)        # long runs (quay, sea wall), never culled; as in WP4c
 PROP = (600, 200)               # spec row "Street prop": LOD0/LOD1, culled after
 BIGPROP = (600, 200, 24)        # containers: prop budget but kept as a box when far (they stack in rows)
+GONDOLA = (600, 200, 60)        # prop budget, but a far LOD instead of culling: the wheel must keep its cars
 
 REGISTRY = []
 
@@ -81,7 +82,7 @@ reg("A8", "OldTown_MarketCross", M.market_cross, CORNER)
 reg("A5", "Seafront_BigWheel_Frame", M.wheel_frame, CORNER)
 reg("A5", "Seafront_BigWheel_Rotor", M.wheel_rotor, CORNER)
 for i in range(4):
-    reg("A5", f"Seafront_BigWheel_Gondola_{'ABCD'[i]}", M.wheel_gondola, PROP, seed=i)
+    reg("A5", f"Seafront_BigWheel_Gondola_{'ABCD'[i]}", M.wheel_gondola, GONDOLA, seed=i)
 reg("A5", "Seafront_Arcade_W16", M.arcade, CORNER)
 reg("A5", "Seafront_BeachHuts_Row5", M.beach_huts, MEDIUM)
 reg("A5", "Seafront_LifeguardHut", M.lifeguard_hut, MEDIUM)

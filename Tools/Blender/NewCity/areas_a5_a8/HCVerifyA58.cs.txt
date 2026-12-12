@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// Batch check of the A5-A8 FBX import (WP4d): importer scale, material slots remapped to the shared library,
+// LOD groups, triangle counts per LOD, bounds, vertex colour, lightmap UVs. Writes a report and a preview sheet.
+public static class HCVerifyA58
+{
+    const string Dir = "Assets/NewCity/Art/Models/Areas_A5_A8";
+
+    public static void Run()
+    {
+        AssetDatabase.Refresh();
+        string outDir = System.Environment.GetEnvironmentVariable("HC_OUT");
+        var paths = Directory.GetFiles(Dir, "*.fbx").Select(p => p.Replace(Path.DirectorySeparatorChar, '/')).OrderBy(p => p).ToArray();
+        var sb = new StringBuilder();
+        sb.AppendLine("name\tscale\tuseFileScale\tlodGroups\tlods\ttransitions\ttris\tslots\tnonLibrary\tnoColour\tuv2\tsizeXYZ\trootScale");
+        int problems = 0;
+        var placed = new List<GameObject>();
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        foreach (var path in paths)
+        {
+            var mi = (ModelImporter)AssetImporter.GetAtPath(path);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var groups = prefab.GetComponentsInChildren<LODGroup>(true);
+            var tris = new List<string>();
+            var trans = new List<string>();
+            if (groups.Length == 1)
+            {
+                foreach (var l in groups[0].GetLODs())
+                {
+                    long t = 0;
+                    foreach (var r in l.renderers)
+                    {
+                        var mf = r ? r.GetComponent<MeshFilter>() : null;
+                        if (mf && mf.sharedMesh) for (int s = 0; s < mf.sharedMesh.subMeshCount; s++) t += mf.sharedMesh.GetIndexCount(s) / 3;
+                    }
+                    tris.Add(t.ToString());
+                    trans.Add(l.screenRelativeTransitionHeight.ToString("0.00"));
+                }
+            }
+            var rends = prefab.GetComponentsInChildren<Renderer>(true);
+            var mats = rends.SelectMany(r => r.sharedMaterials).ToArray();
+            int nonLib = mats.Count(m => m == null || !AssetDatabase.GetAssetPath(m).StartsWith("Assets/NewCity/Art/Materials/"));
+            var slotNames = mats.Where(m => m != null).Select(m => m.name).Distinct().OrderBy(n => n);
+            var meshes = rends.Select(r => r.GetComponent<MeshFilter>()).Where(f => f && f.sharedMesh).Select(f => f.sharedMesh).ToArray();
+            int noCol = meshes.Count(m => !m.HasVertexAttribute(VertexAttribute.Color));
+            bool uv2 = meshes.All(m => m.HasVertexAttribute(VertexAttribute.TexCoord1));
+            var lod0 = rends.FirstOrDefault(r => r.name.EndsWith("_LOD0"));
+            Vector3 size = lod0 ? lod0.GetComponent<MeshFilter>().sharedMesh.bounds.size : Vector3.zero;
+            bool bad = groups.Length != 1 || nonLib > 0 || noCol > 0 || !uv2 || mi.globalScale != 1f || prefab.transform.localScale != Vector3.one;
+            if (bad) problems++;
+            sb.AppendLine($"{Path.GetFileNameWithoutExtension(path)}\t{mi.globalScale}\t{mi.useFileScale}\t{groups.Length}\t{tris.Count}\t{string.Join("/", trans)}\t{string.Join("/", tris)}\t{string.Join(",", slotNames)}\t{nonLib}\t{noCol}\t{uv2}\t{size.x:0.00}x{size.y:0.00}x{size.z:0.00}\t{prefab.transform.localScale}{(bad ? "\tPROBLEM" : "")}");
+            placed.Add((GameObject)PrefabUtility.InstantiatePrefab(prefab));
+        }
+        sb.AppendLine($"checked {paths.Length} problems {problems}");
+        File.WriteAllText(outDir + "/unity_import_check.tsv", sb.ToString());
+        Debug.Log("HCA58 " + sb.ToString().Replace("\n", " | "));
+        Sheet(placed, outDir);
+    }
+
+    static void Sheet(List<GameObject> objs, string outDir)
+    {
+        // rows of about 110 m, pieces side by side, facades towards the camera (-Z)
+        float x = 0f, z = 0f, rowDepth = 0f, maxX = 0f;
+        foreach (var go in objs.OrderByDescending(o => o.name.StartsWith("Seafront_BigWheel_Rotor")).ThenBy(o => o.name))
+        {
+            foreach (var g in go.GetComponentsInChildren<LODGroup>()) g.ForceLOD(0);
+            var b = new Bounds(go.transform.position, Vector3.zero);
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+            if (x + b.size.x > 110f) { z += rowDepth + 6f; x = 0f; rowDepth = 0f; }
+            go.transform.position = new Vector3(x - b.min.x, -b.min.y, z - b.min.z);
+            x += b.size.x + 4f; rowDepth = Mathf.Max(rowDepth, b.size.z); maxX = Mathf.Max(maxX, x);
+        }
+        var sh = new SphericalHarmonicsL2();
+        sh.AddAmbientLight(new Color(0.32f, 0.34f, 0.4f));
+        sh.AddDirectionalLight(Vector3.up, new Color(0.22f, 0.26f, 0.34f), 1f);
+        RenderSettings.ambientMode = AmbientMode.Custom;
+        RenderSettings.ambientProbe = sh;
+        var sun = new GameObject("Sun").AddComponent<Light>();
+        sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.intensity = 1.4f;
+        sun.color = new Color(1f, 0.92f, 0.8f); sun.transform.rotation = Quaternion.Euler(40f, -30f, 0f);
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.transform.position = new Vector3(maxX / 2f, -0.01f, (z + rowDepth) / 2f);
+        ground.transform.localScale = new Vector3(maxX / 8f, 1f, (z + rowDepth) / 8f);
+        ground.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/NewCity/Art/Materials/M_Pavement.mat");
+        var cam = new GameObject("Cam").AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.58f, 0.66f, 0.78f);
+        cam.fieldOfView = 35f; cam.farClipPlane = 2000f;
+        var c = new Vector3(maxX * 0.5f, 4f, (z + rowDepth) * 0.5f);
+        cam.transform.position = c + Quaternion.Euler(42f, 0f, 0f) * new Vector3(0f, 0f, -Mathf.Max(maxX, z + rowDepth) * 1.45f);
+        cam.transform.LookAt(c);
+        var rt = new RenderTexture(1672, 941, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+        cam.targetTexture = rt;
+        for (int i = 0; i < 2; i++)
+        {
+            var req = new RenderPipeline.StandardRequest { destination = rt };
+            if (RenderPipeline.SupportsRenderRequest(cam, req)) RenderPipeline.SubmitRenderRequest(cam, req); else cam.Render();
+        }
+        RenderTexture.active = rt;
+        var tex = new Texture2D(1672, 941, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, 1672, 941), 0, 0); tex.Apply();
+        File.WriteAllBytes(outDir + "/unity_import_sheet.png", tex.EncodeToPNG());
+        Debug.Log("HCA58 sheet written");
+    }
+}

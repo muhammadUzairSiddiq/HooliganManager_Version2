@@ -19,7 +19,8 @@ if BLD not in sys.path:
     sys.path.insert(0, BLD)
 
 from kitlib import (BRICK, BRICK_BROWN, CONCRETE, FABRIC, FLAT, GALV, GLASS, LIGHT, METAL, PAINTED,  # noqa
-                    PAVEMENT, SIGN, SLATE, STONE, WHITE, WOOD, ZUP, Frame, cyl, fbox, fquad, prism_along, wbox)
+                    PAVEMENT, SIGN, SLATE, STONE, WHITE, WOOD, ZUP, Frame, bevel_fbox, cyl, fbox, fquad, prism_along,
+                    wbox)
 from parts import (DOOR_COLS, FRAME_WHITE, RIDGE_GREY, RIDGE_RED, STONE_T, chimney, downpipe, flat_roof,  # noqa
                    hanging_sign, hip_roof, lantern, quoins, ring_band, roof_height_fn, roof_z, wall_grid)
 from modules import Facade, _poly_frames, pediment  # noqa
@@ -542,6 +543,19 @@ def steel_shed(mb, *, seed=72):
             cyl(mb, (p.x, p.y, 0.0), (p.x, p.y, 1.1), 0.1, 6, GALV, CRANE_YELLOW)
     if lod < 2:
         fbox(mb, ff, 11.0, 14.2, 3.0, 3.9, 0.0, 0.05, SIGN, (0.95, 0.95, 0.95), uv="u", skip=("back",))
+        fbox(mb, ff, 11.6, 13.5, 2.45, 2.55, 0.0, 1.0, GALV, (0.3, 0.32, 0.35), skip=("back",))
+        for frm in (ff, fb):
+            fbox(mb, frm, -ov, W + ov, ze - 0.5, ze - 0.3, 0.25, 0.45, GALV, (0.3, 0.32, 0.35), skip=("back",))
+            for u in (0.4, W - 0.4):
+                cyl(mb, frm.p(u, ze - 0.4, 0.35), frm.p(u, 0.0, 0.35), 0.06, 6 if lod == 0 else 4, GALV,
+                    (0.3, 0.32, 0.35), cap_b=False)
+        for u0 in (3.0, 17.0):
+            for u in (u0 - 0.25, u0 + 6.0):
+                fbox(mb, ff, u, u + 0.25, 0.0, 5.7, 0.0, 0.15, GALV, CRANE_YELLOW, skip=("back",))
+        for x in (6.0, 15.0, 24.0):
+            cyl(mb, (x, D / 2, zr), (x, D / 2, zr + 0.6), 0.3, 8 if lod == 0 else 6, GALV, (0.7, 0.72, 0.74))
+            cyl(mb, (x, D / 2, zr + 0.6), (x, D / 2, zr + 0.75), 0.42, 8 if lod == 0 else 6, GALV, (0.7, 0.72, 0.74),
+                cap_a=True)
 
 
 def _member(mb, a, b, w, mat, tint, segs=4):
@@ -720,6 +734,17 @@ def timber_house(mb, *, W=5.0, gable=True, paint=0, seed=81, arch=False):
                    frame=TIMBER)
         front.win(1.9, 0.8, W - 0.6, 2.0, sill=(WOOD, TIMBER), **dict(lead, bars=4 if W > 4.5 else 3))
         fquad(mb, gb, 0.0, W, 0.0, z1, 0.0, PAINTED, lw)
+        fbox(mb, gf, 0.38, 1.57, 0.0, 0.12, -0.12, 0.3, STONE, (0.78, 0.76, 0.72), skip=("back", "bottom"))
+        if lod < 2:
+            hood = [(0.0, 2.32), (0.55, 2.22), (0.55, 2.3), (0.0, 2.45)]
+            prism_along(mb, gf.p(0.3, 0, 0), gf.p(1.65, 0, 0), [(dd, zz) for dd, zz in hood], SLATE,
+                        (0.72, 0.6, 0.55), caps=True)
+            fbox(mb, gf, 1.95, W - 0.65, 0.6, 0.78, 0.0, 0.24, WOOD, (0.15, 0.3, 0.2), skip=("back",))
+            mb.face([gf.p(1.98, 0.86, 0.02), gf.p(W - 0.68, 0.86, 0.02), gf.p(W - 0.68, 0.86, 0.22),
+                     gf.p(1.98, 0.86, 0.22)], GRASS, (0.95, 0.5, 0.6), ZUP)
+            if lod == 0:
+                for u in (0.45, 1.5):
+                    cyl(mb, gf.p(u, 2.3, 0.0), gf.p(u, 1.95, 0.0), 0.03, 3, WOOD, TIMBER)
     front.build()
     for frm in (gr, gl):
         fquad(mb, frm, 0.0, D, 0.0, z1, 0.0, PAINTED, lw)
@@ -751,9 +776,29 @@ def timber_house(mb, *, W=5.0, gable=True, paint=0, seed=81, arch=False):
             inside = any(a < u < b for a, b in wins)
             spans = [(z1 + 0.2, z1 + 0.95), (z1 + 2.25, z2)] if inside else [(z1 + 0.2, z2)]
             for za, zb in spans:
-                fbox(mb, uf, u - 0.08, u + 0.08, za, zb, d, d + 0.04, WOOD, TIMBER, skip=("back", "top", "bottom"))
+                if lod == 0:
+                    bevel_fbox(mb, uf, u - 0.08, u + 0.08, za, zb, d - 0.01, d + 0.045, WOOD, TIMBER, b=0.018)
+                else:
+                    fbox(mb, uf, u - 0.08, u + 0.08, za, zb, d, d + 0.04, WOOD, TIMBER, skip=("back", "top", "bottom"))
         for z in (z1 + 0.95, z1 + 2.25):
-            fbox(mb, uf, 0.0, W, z - 0.08, z + 0.08, d, d + 0.04, WOOD, TIMBER, skip=("back", "left", "right"))
+            if lod == 0:
+                bevel_fbox(mb, uf, 0.0, W, z - 0.08, z + 0.08, d - 0.01, d + 0.04, WOOD, TIMBER, b=0.018)
+            else:
+                fbox(mb, uf, 0.0, W, z - 0.08, z + 0.08, d, d + 0.04, WOOD, TIMBER, skip=("back", "left", "right"))
+        # side walls: corner posts, studs and a mid rail; ground-floor corner posts and door step
+        for frm, L in ((ur, D + j), (ul, D + j)):
+            n = int(L / 1.4)
+            for k in range(n + 1):
+                u = 0.08 + (L - 0.16) * k / n
+                fbox(mb, frm, u - 0.08, u + 0.08, z1 + 0.2, z2, 0.0, 0.04, WOOD, TIMBER, skip=("back", "top", "bottom"))
+            fbox(mb, frm, 0.0, L, z1 + 1.55, z1 + 1.7, 0.0, 0.04, WOOD, TIMBER, skip=("back", "left", "right"))
+        for u in (0.0, W - 0.16):
+            fbox(mb, gf, u, u + 0.16, 0.3, z1 - 0.05, 0.0, 0.04, WOOD, TIMBER, skip=("back", "bottom"))
+        if lod == 0:
+            # jetty brackets
+            for u in ([0.2, W - 0.2] + ([W / 2] if W > 4.5 else [])):
+                cyl(mb, gf.p(u, z1 - 0.8, 0.0), gf.p(u, z1 - 0.06, j - 0.05), 0.055, 4, WOOD, TIMBER, cap_b=False,
+                    smooth=False, phase=math.pi / 4)
         fbox(mb, uf, 0.0, W, z2 - 0.14, z2, d, d + 0.05, WOOD, TIMBER, skip=("back",))
         if lod == 0:
             for (ua, ub_) in ((0.1, 0.9), (W - 0.1, W - 0.9)):
@@ -784,6 +829,14 @@ def timber_house(mb, *, W=5.0, gable=True, paint=0, seed=81, arch=False):
                      **dict(lead, recess=0.002))
         ridge = z2 + rise
         cx, cy = W - 0.6, D * 0.65
+        if lod < 2:
+            prism_along(mb, a, b, [(-0.13, ridge - 0.06), (0.0, ridge + 0.07), (0.13, ridge - 0.06)], SLATE,
+                        (0.55, 0.38, 0.3))
+            for x in (-ov + 0.05, W + ov - 0.05):
+                cyl(mb, (x, -j - 0.3, z2 - dz - 0.06), (x, D + 0.15, z2 - dz - 0.06), 0.065, 6 if lod == 0 else 4,
+                    METAL, WHITE, cap_a=True)
+            cyl(mb, (W + ov - 0.05, D + 0.1, z2 - dz - 0.06), (W + ov - 0.05, D + 0.1, 0.0), 0.045, 6 if lod == 0 else 4,
+                METAL, WHITE)
     else:
         hd = (D + j) / 2
         rise = hd * math.tan(math.radians(pitch))
@@ -812,6 +865,14 @@ def timber_house(mb, *, W=5.0, gable=True, paint=0, seed=81, arch=False):
             prism_along(mb, (dc, ydf - 0.15, 0), (dc, ydf + 1.6, 0),
                         [(-0.85, zd + 1.25), (0.0, zd + 1.85), (0.85, zd + 1.25)], SLATE, (0.72, 0.6, 0.55))
         cx, cy = 0.6, yc
+        if lod < 2:
+            prism_along(mb, (-0.05, yc, 0), (W + 0.05, yc, 0), [(-0.13, ridge - 0.06), (0.0, ridge + 0.07),
+                                                              (0.13, ridge - 0.06)], SLATE, (0.55, 0.38, 0.3))
+            for y in (-j - ov + 0.05, D + ov - 0.05):
+                cyl(mb, (-0.05, y, z2 - dz - 0.06), (W + 0.05, y, z2 - dz - 0.06), 0.065, 6 if lod == 0 else 4, METAL,
+                    WHITE, cap_a=True)
+            cyl(mb, (W - 0.15, D + ov - 0.05, z2 - dz - 0.06), (W - 0.15, D + ov - 0.05, 0.0), 0.045,
+                6 if lod == 0 else 4, METAL, WHITE)
     chimney(mb, cx - 0.4, cx + 0.4, cy - 0.35, cy + 0.35, z2, ridge + 0.9, brick_tint=(0.95, 0.88, 0.85), pots=2)
     if lod < 2 and rnd.random() < 0.5 and not arch:
         hanging_sign(mb, gf, W - 0.3, 2.3, out=0.8, w=0.55, h=0.65, sign_tint=(0.12, 0.2, 0.15),
@@ -920,6 +981,30 @@ def wheel_frame(mb, *, seed=51):
     if lod < 2:
         rail_run(mb, (-4.0, -6.0, 0), (-1.6, -6.0, 0), zp, 1.0, GALV, SEA_RAIL)
         rail_run(mb, (1.6, -6.0, 0), (4.0, -6.0, 0), zp, 1.0, GALV, SEA_RAIL)
+    if lod < 2:
+        for y in (-2.2, 2.2):
+            for t in (0.22, 0.45, 0.68):
+                ya = y * 2.2 + (y - y * 2.2) * t
+                za = WHEEL_HUB * t
+                _member(mb, (-7.0 * (1 - t), ya, za), (7.0 * (1 - t), ya, za), 0.12, GALV, (0.95, 0.95, 0.95), 4)
+            for a, b in ((0.22, 0.45), (0.45, 0.68)):
+                for sx in (-1, 1):
+                    pa = Vector((sx * 7.0 * (1 - a), y * 2.2 + (y - y * 2.2) * a, WHEEL_HUB * a))
+                    pb = Vector((-sx * 7.0 * (1 - b), y * 2.2 + (y - y * 2.2) * b, WHEEL_HUB * b))
+                    _member(mb, pa, pb, 0.08, GALV, (0.95, 0.95, 0.95), 4)
+        for x in (-7.0, 7.0):
+            for t in (0.3, 0.6):
+                _member(mb, (x * (1 - t), -4.84 + 2.64 * t, WHEEL_HUB * t), (x * (1 - t), 4.84 - 2.64 * t, WHEEL_HUB * t),
+                        0.1, GALV, (0.95, 0.95, 0.95), 4)
+        # boarding canopy on four posts
+        for (x, y) in ((-3.0, -5.6), (3.0, -5.6), (-3.0, -2.6), (3.0, -2.6)):
+            cyl(mb, (x, y, zp), (x, y, zp + 2.6), 0.06, 6, GALV, SEA_RAIL)
+        mb.face([Vector((-3.3, -5.9, zp + 2.75)), Vector((3.3, -5.9, zp + 2.75)), Vector((3.3, -2.3, zp + 2.6)),
+                 Vector((-3.3, -2.3, zp + 2.6))], FABRIC, (0.9, 0.15, 0.2), ZUP)
+        mb.face([Vector((-3.3, -5.9, zp + 2.75)), Vector((3.3, -5.9, zp + 2.75)), Vector((3.3, -2.3, zp + 2.6)),
+                 Vector((-3.3, -2.3, zp + 2.6))], FABRIC, (0.9, 0.15, 0.2), -ZUP)
+        rail_run(mb, (-4.0, -6.0, 0), (-4.0, -1.0, 0), zp, 1.0, GALV, SEA_RAIL)
+        rail_run(mb, (4.0, -1.0, 0), (4.0, -6.0, 0), zp, 1.0, GALV, SEA_RAIL)
     wbox(mb, 4.6, 7.0, -6.5, -4.3, 0.0, 2.5, WOOD, (0.9, 0.2, 0.2), skip=("-z",))
     prism_along(mb, (4.4, -5.4, 0), (7.2, -5.4, 0), [(-1.4, 2.4), (0.0, 3.0), (1.4, 2.4)], WOOD, (0.95, 0.95, 0.93))
     if lod < 2:
@@ -974,9 +1059,15 @@ def wheel_gondola(mb, *, seed=53):
     col = HUT_COLS[seed % len(HUT_COLS)]
     hw, hd = 1.1, 0.9
     zt, zb = -0.5, -2.8
+    if lod == 2:
+        # far: one coloured box with a glazed band (keeps the wheel readable; never culled before 3 %)
+        wbox(mb, -hw, hw, -hd, hd, zb, zt, GALV, col, skip=("-z",))
+        fquad(mb, Frame((-hw, -hd, 0), (1, 0)), 0.1, 2 * hw - 0.1, zb + 1.0, zt - 0.25, 0.01, GLASS, WHITE, uv="u")
+        fquad(mb, Frame((hw, hd, 0), (-1, 0)), 0.1, 2 * hw - 0.1, zb + 1.0, zt - 0.25, 0.01, GLASS, WHITE, uv="u")
+        return
     wbox(mb, -hw, hw, -hd, hd, zb, zb + 1.0, GALV, col)
     wbox(mb, -hw, hw, -hd, hd, zt - 0.25, zt, GALV, col, skip=("-z",))
-    if lod < 2:
+    if lod == 0:
         for frm, L in _poly_frames(rect(-hw, -hd, hw, hd)):
             fquad(mb, frm, 0.06, L - 0.06, zb + 1.0, zt - 0.25, -0.03, GLASS, WHITE, uv="u")
             for u in (0.0, L):
@@ -984,6 +1075,7 @@ def wheel_gondola(mb, *, seed=53):
         cyl(mb, (0, 0, zt), (0, 0, 0.0), 0.06, 4, METAL, WHITE)
     else:
         wbox(mb, -hw + 0.03, hw - 0.03, -hd + 0.03, hd - 0.03, zb + 1.0, zt - 0.25, GLASS, WHITE, skip=("-z", "+z"))
+        cyl(mb, (0, 0, zt), (0, 0, 0.0), 0.06, 3, METAL, WHITE, cap_b=False)
     prism_along(mb, (-hw - 0.1, 0, 0), (hw + 0.1, 0, 0), [(-hd - 0.1, zt), (0.0, zt + 0.25), (hd + 0.1, zt)], GALV,
                 (0.95, 0.95, 0.93))
 
@@ -1006,13 +1098,19 @@ def arcade(mb, *, seed=54):
         front.door(u, 0.0, u + 3.2, 3.0, tint=(0.25, 0.25, 0.28), dmat=GLASS, recess=0.5, frame=(0.85, 0.85, 0.85))
     for k in range(5):
         u = 1.0 + k * 3.0
-        front.win(u, zg + 1.6, u + 2.0, zg + 3.0, bars=2, rows=1, frame=WHITE, fmat=WOOD)
+        front.win(u, zg + 1.6, u + 2.0, zg + 3.0, bars=2, rows=1, frame=WHITE, fmat=WOOD, sill=(PAINTED, accent),
+                  lintel=(PAINTED, accent))
     front.build()
     for frm, L in ((fr_r, D), (fl, D)):
         w = Wall(mb, frm, L, 0.0, ze, PAINTED, rt)
         for u in (3.0, 7.0, 11.0):
-            w.win(u - 0.7, zg + 1.6, u + 0.7, zg + 3.0, bars=2, frame=WHITE)
+            w.win(u - 0.7, zg + 1.6, u + 0.7, zg + 3.0, bars=2, frame=WHITE, sill=(PAINTED, accent))
+        if frm is fl:
+            w.door(D - 2.2, 0.0, D - 1.2, 2.2, tint=(0.3, 0.32, 0.35), dmat=GALV)
         w.build()
+        if lod < 2:
+            for z in (zg + 0.5, zg + 0.75, zg + 1.0):
+                fbox(mb, frm, 0.0, L - 0.4, z, z + 0.1, 0.0, 0.05, PAINTED, accent, skip=("back", "left"))
     fquad(mb, fb, 0.0, W, 0.0, ze, 0.0, PAINTED, (0.9, 0.89, 0.86))
     # fascia band for the name, with bulbs
     fbox(mb, ff, 0.0, W, 3.1, zg + 1.2, 0.0, 0.25, PAINTED, accent, skip=("back",))
@@ -1026,7 +1124,27 @@ def arcade(mb, *, seed=54):
     # pilasters
     for k in range(5):
         u = k * 3.8
-        fbox(mb, ff, u, min(W, u + 0.6), 0.0, 3.1, 0.0, 0.2, PAINTED, accent, skip=("back",))
+        if lod == 0:
+            bevel_fbox(mb, ff, u, min(W, u + 0.6), 0.0, 3.1, -0.01, 0.2, PAINTED, accent, b=0.03)
+            bevel_fbox(mb, ff, u - 0.08, min(W, u + 0.6) + 0.08, 2.75, 3.1, 0.15, 0.32, PAINTED, rt, b=0.025)
+        else:
+            fbox(mb, ff, u, min(W, u + 0.6), 0.0, 3.1, 0.0, 0.2, PAINTED, accent, skip=("back",))
+    # vertical fin sign on the left corner (ARCADE, TextMeshPro on both faces) with bulbs on its edge
+    fin = Frame((0.0, 0.0, 0.0), (0.0, -1.0))
+    fbox(mb, fin, -0.2, 1.4, zg + 0.2, ze + 2.4, -0.55, -0.3, PAINTED, accent)
+    for side in (1, -1):
+        fquad(mb, fin, -0.1, 1.3, zg + 0.4, ze + 2.2, -0.295 if side > 0 else -0.555, SIGN, (0.98, 0.9, 0.3), uv="u",
+              facing=side)
+    if lod < 2:
+        for k in range(14 if lod == 0 else 7):
+            z = zg + 0.4 + (ze + 1.8 - zg) * k / (13 if lod == 0 else 6)
+            fquad(mb, Frame((0.3, -1.42, 0.0), (1.0, 0.0)), 0.07, 0.18, z, z + 0.11, 0.0, LIGHT, (1.0, 0.82, 0.55))
+        # roof plant
+        for x in (4.0, 11.0):
+            wbox(mb, x, x + 1.6, 9.0, 10.2, ze, ze + 1.1, GALV, (0.85, 0.86, 0.86), skip=("-z",))
+        cyl(mb, (7.5, 11.5, ze), (7.5, 11.5, ze + 1.4), 0.25, 6, GALV, WHITE)
+        downpipe(mb, fb, 0.3, ze, gutter_out=0.3)
+        downpipe(mb, fb, W - 0.3, ze, gutter_out=0.3)
     # art-deco stepped parapet
     ring_band(mb, poly, ze - 0.25, ze, 0.08, [True, True, False, True], PAINTED, accent)
     for (a, b, h) in ((W / 2 - 4.0, W / 2 + 4.0, 1.7), (W / 2 - 2.0, W / 2 + 2.0, 2.6)):
@@ -1198,6 +1316,24 @@ def beach_bar(mb, *, seed=58):
         fbox(mb, ff, 5.4, 5.95, 0.0, 1.2, 0.3, 0.35, SIGN, (0.08, 0.1, 0.09), uv="u")
         for u in (-0.4, W + 0.4):
             cyl(mb, ff.p(u, 0.0, 0.9), ff.p(u, zw + 0.27, 0.9), 0.06, 4, WOOD, (0.9, 0.9, 0.88))
+        for k in range(16):
+            u = -0.3 + (W + 0.6) * (k + 0.5) / 16
+            sag = 0.25 * math.sin(math.pi * ((k + 0.5) / 16 * 2 % 1))
+            fquad(mb, ff, u - 0.06, u + 0.06, zw - 0.05 - sag, zw + 0.07 - sag, 0.92, LIGHT,
+                  (1.0, 0.8, 0.45) if k % 3 else (0.6, 0.85, 1.0))
+        for u in (1.4, 2.6, 3.8, 5.0):
+            p = ff.p(u, 0.0, 0.95)
+            cyl(mb, (p.x, p.y, 0.0), (p.x, p.y, 0.72), 0.035, 4, METAL, WHITE)
+            cyl(mb, (p.x, p.y, 0.72), (p.x, p.y, 0.78), 0.2, 8 if lod == 0 else 6, WOOD, (0.6, 0.45, 0.3), cap_a=True)
+    if lod == 0:
+        for frm, L in ((ff, W), (fr_r, D), (fb, W), (fl, D)):
+            for k in range(1, int(L / 0.45)):
+                u = k * 0.45
+                if frm is ff and 0.7 < u < 5.3:
+                    continue
+                if frm is fl and 1.4 < u < 2.5:
+                    continue
+                fbox(mb, frm, u - 0.025, u + 0.025, 0.05, zw - 0.05, 0.0, 0.025, WOOD, col, skip=("back", "top", "bottom"))
 
 
 def groyne(mb, *, L=12.0, seed=59):

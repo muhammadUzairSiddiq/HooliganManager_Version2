@@ -213,6 +213,8 @@ ALL.update({
     # close 3/4 views (LOD0)
     "a8_close": lambda: shot("old_town", "a8_close", (-6.0, -10.0, 4.0), 16.0, 205.0, 34.0, lod=0),
     "a6_close": lambda: shot("north_end", "a6_close", (6.0, -6.0, 4.0), 18.0, 215.0, 38.0, lod=0),
+    "a5_close": lambda: shot("seafront", "a5_close", (8.0, -12.0, 4.0), 20.0, 200.0, 40.0, lod=0),
+    "a7_close": lambda: shot("east_docks", "a7_close", (-26.0, -24.0, 5.0), 18.0, 200.0, 48.0, lod=0),
 })
 
 os.makedirs(rr.OUT, exist_ok=True)
