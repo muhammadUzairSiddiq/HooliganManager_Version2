@@ -64,7 +64,7 @@ namespace HooliganManager.NewCity
 
         class Bucket
         {
-            public Material mat, impostor; public CrowdPoseLibrary.Variant variant; public int action, phase; public bool still;
+            public Material mat, impostor; public CrowdPoseLibrary.Variant variant; public int kit, action, phase; public bool still;
             public readonly List<Matrix4x4> list = new List<Matrix4x4>(), near = new List<Matrix4x4>(), far = new List<Matrix4x4>();
             public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         }
@@ -76,6 +76,10 @@ namespace HooliganManager.NewCity
         readonly List<Candidate> candidates = new List<Candidate>();
         readonly Plane[] planes = new Plane[6];
         readonly Matrix4x4[] batch = new Matrix4x4[1023];
+        readonly Vector4[] cellBatch = new Vector4[1023];
+        readonly List<Matrix4x4>[] farMatrices = Enumerable.Range(0, 5).Select(_ => new List<Matrix4x4>()).ToArray();
+        readonly List<Vector4>[] farCells = Enumerable.Range(0, 5).Select(_ => new List<Vector4>()).ToArray();
+        MaterialPropertyBlock farBlock;
         const int Kits = 5;
         readonly Material[] mats = new Material[Kits], impostorMats = new Material[Kits];
         readonly CrowdPoseLibrary[] libraries = new CrowdPoseLibrary[Kits];
@@ -159,7 +163,7 @@ namespace HooliganManager.NewCity
                     var key = ((int)g.kit, action, g.still ? -1 : phase);
                     if (!map.TryGetValue(key, out var bucket))
                     {
-                        bucket = new Bucket { mat = mats[(int)g.kit], impostor = impostorMats[(int)g.kit], variant = library.variants[action], action = action, phase = phase, still = g.still };
+                        bucket = new Bucket { kit = (int)g.kit, mat = mats[(int)g.kit], impostor = impostorMats[(int)g.kit], variant = library.variants[action], action = action, phase = phase, still = g.still };
                         map.Add(key, bucket); buckets.Add(bucket);
                     }
                     bucket.list.Add(Matrix4x4.TRS(pos, rot, Vector3.one * displayScale));
@@ -214,6 +218,7 @@ namespace HooliganManager.NewCity
 
         void Update()
         {
+if (farBlock == null) farBlock = new MaterialPropertyBlock();
             var cam = viewCamera ? viewCamera : Camera.main;
             foreach (var b in buckets) { b.near.Clear(); b.far.Clear(); }
             if (cam)
@@ -227,6 +232,7 @@ namespace HooliganManager.NewCity
             }
             else foreach (var b in buckets) b.near.AddRange(b.list);
 
+            for (int k = 0; k < Kits; k++) { farMatrices[k].Clear(); farCells[k].Clear(); }
             foreach (var b in buckets)
             {
                 var poses = b.variant.poses;
@@ -234,8 +240,21 @@ namespace HooliganManager.NewCity
                 Draw(poses[pose], b.mat, b.near, null);
                 if (b.far.Count == 0 || !b.impostor) continue;
                 int frames = Mathf.Max(1, Mathf.RoundToInt(b.impostor.GetVector(GridId).w));
-                b.block.SetVector(CellId, new Vector4(b.action, pose * frames / poses.Length, 0, 0));
-                Draw(quad, b.impostor, b.far, b.block);
+                var cell = new Vector4(b.action, pose * frames / poses.Length, 0, 0);
+                farMatrices[b.kit].AddRange(b.far);
+                for (int i = 0; i < b.far.Count; i++) farCells[b.kit].Add(cell);
+            }
+            // impostors: one instanced draw per kit (per-instance _Cell), not one per variant/phase bucket
+            for (int k = 0; k < Kits; k++)
+            {
+                var list = farMatrices[k]; if (list.Count == 0 || !impostorMats[k]) continue;
+                for (int start = 0; start < list.Count; start += batch.Length)
+                {
+                    int n = Mathf.Min(batch.Length, list.Count - start);
+                    list.CopyTo(start, batch, 0, n); farCells[k].CopyTo(start, cellBatch, 0, n);
+                    farBlock.SetVectorArray(CellId, cellBatch);
+                    Graphics.DrawMeshInstanced(quad, 0, impostorMats[k], batch, n, farBlock, ShadowCastingMode.Off, false, gameObject.layer, null, LightProbeUsage.Off);
+                }
             }
         }
 

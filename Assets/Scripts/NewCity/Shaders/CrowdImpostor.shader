@@ -26,8 +26,10 @@ Shader "Hooligan/NewCity Crowd Impostor"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
-                float4 _MainTex_ST; half4 _BaseColor; float4 _Grid; float4 _Size; float4 _Cell;
+                float4 _MainTex_ST; half4 _BaseColor; float4 _Grid; float4 _Size;
             CBUFFER_END
+            // per-instance cell: one instanced draw per kit carries every variant/frame (batch budget)
+            UNITY_INSTANCING_BUFFER_START(Props) UNITY_DEFINE_INSTANCED_PROP(float4, _Cell) UNITY_INSTANCING_BUFFER_END(Props)
             struct Attributes { float4 positionOS:POSITION; float2 uv:TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; };
             Varyings Vert(Attributes input)
@@ -45,7 +47,8 @@ Shader "Hooligan/NewCity Crowd Impostor"
                 float angle = atan2(dot(toCamera, right), dot(toCamera, forward));
                 float dirs = _Grid.z;
                 float d = fmod(round(angle / (6.2831853 / dirs)) + dirs, dirs);
-                float2 cell = float2(_Cell.y * dirs + d, _Cell.x);
+                float4 c4 = UNITY_ACCESS_INSTANCED_PROP(Props, _Cell);
+                float2 cell = float2(c4.y * dirs + d, c4.x);
                 output.uv = (cell + input.uv) / _Grid.xy;
                 return output;
             }
