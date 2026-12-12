@@ -1,0 +1,28 @@
+batch report Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter.unity
+renderers 2826: static 2809 (22 materials, 10296 submesh draws), non-static 17, under LODGroups 2608
+static materials by use:
+   1382 M_Wood_Paint [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Wood_Paint.mat
+   1258 M_Window_Glass [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Window_Glass.mat
+   1181 M_Stone_Trim [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Stone_Trim.mat
+   1155 M_Metal_Dark [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Metal_Dark.mat
+   1146 M_Brick_Red [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Brick_Red.mat
+   1044 M_Roof_Slate [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Roof_Slate.mat
+    526 M_Brick_Brown [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Brick_Brown.mat
+    430 M_Metal_Galvanised [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Metal_Galvanised.mat
+    351 M_Emissive_Lights [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Emissive_Lights.mat
+    317 M_Brick_Painted [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Brick_Painted.mat
+    307 M_Livery_Police [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Livery_Police.mat
+    290 M_Signage [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Signage.mat
+    270 M_Character [HooliganCity/Lit] Assets/NewCity/Art/Characters/Materials/M_Character.mat
+    202 M_Concrete [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Concrete.mat
+    129 M_Roof_Flat [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Roof_Flat.mat
+    126 GB_Marking [Universal Render Pipeline/Lit] Assets/NewCity/Greybox/Materials/GB_Marking.mat
+    115 M_Fabric_Awning [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Fabric_Awning.mat
+     29 M_Stadium_Red [Universal Render Pipeline/Lit] Assets/NewCity/Dressing/Materials/M_Stadium_Red.mat
+     16 M_Grass [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Grass.mat
+      9 M_Flag_White [Universal Render Pipeline/Lit] Assets/NewCity/Dressing/Materials/M_Flag_White.mat
+      7 M_Asphalt [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Asphalt.mat
+      6 M_Pavement [HooliganCity/Lit] Assets/NewCity/Art/Materials/M_Pavement.mat
+non-static by group:
+     16 Area A2 Stadium Quarter/Dressing/Signs (MeshRenderer)
+      1 Area A2 Stadium Quarter/Dressing/Road markings (MeshRenderer)

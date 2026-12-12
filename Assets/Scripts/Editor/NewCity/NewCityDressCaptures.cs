@@ -105,24 +105,26 @@ namespace HooliganManager.NewCity.EditorTools
                     }
                 }
             }
-            // What build-time static batching would give (Android has it off project-wide): combine the
-            // area's static kit renderers at runtime (meshes are readable in the editor) and measure again.
+            // Batch breakdown: the same framings with real-time shadows off and the crowd hidden.
             lighting.Apply(CityLightingPresetId.Day);
             yield return .3f;
-            if (area)
+            List<Light> casters = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.shadows != LightShadows.None).ToList();
+            var shadowModes = casters.Select(l => l.shadows).ToList();
+            var crowdHost = UnityEngine.Object.FindFirstObjectByType<CityCrowd>();
+            for (int pass = 0; pass < 2; pass++)
             {
-                var statics = area.GetComponentsInChildren<MeshRenderer>(true).Where(r => GameObjectUtility.AreStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic)).Select(r => r.gameObject).ToArray();
-                StaticBatchingUtility.Combine(statics, area.gameObject);
-                lines.Add($"static batching test: {statics.Length} static kit renderers combined (StaticBatchingUtility, editor Play mode)");
+                foreach (var l in casters) l.shadows = LightShadows.None;
+                if (pass == 1 && crowdHost) crowdHost.enabled = false;
                 foreach (var f in AreaFramings[target])
                 {
                     rig.SetDistance(f.distance, true); rig.FocusOn(f.focus, true); rig.ApplyPose();
                     yield return .3f;
-                    string path = $"{Folder}{Prefix}_dressed_{f.tag}_day_staticbatched_1672x941.png";
-                    NewCityPlayRunner.Capture(rig.Camera, path, 1672, 941);
-                    lines.Add($"{path}  static-batched frame stats {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.drawCalls} draw calls, {UnityEditor.UnityStats.setPassCalls} set-pass");
+                    rig.Camera.Render(); yield return .1f;
+                    lines.Add($"breakdown {f.tag} day, shadows off{(pass == 1 ? ", crowd off" : "")}: {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityEditor.UnityStats.batches} batches");
                 }
             }
+            for (int i = 0; i < casters.Count; i++) casters[i].shadows = shadowModes[i];
+            if (crowdHost) crowdHost.enabled = true;
             lighting.Apply(CityLightingPresetId.Day);
             rig.ResetZoom();
         }

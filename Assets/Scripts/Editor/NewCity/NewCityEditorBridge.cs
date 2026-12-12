@@ -86,6 +86,26 @@ namespace HooliganManager.NewCity.EditorTools
                     if (SceneManager.GetActiveScene().isDirty) throw new InvalidOperationException("Active scene has unsaved changes.");
                     EditorSceneManager.OpenScene(NewCityBuilder.PersistentPath, OpenSceneMode.Single);
                 }
+                else if (command.StartsWith("batch-report:"))
+                {
+                    // batch-report:A2 ... which renderers can static-batch, which cannot, and material counts
+                    string area = command.Substring(13);
+                    var path = Directory.GetFiles(NewCityBuilder.ScenesFolder, "NewCity_" + area + "_*.unity").First().Replace(Path.DirectorySeparatorChar, '/');
+                    var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                    var lines = new System.Collections.Generic.List<string> { "batch report " + path };
+                    var rs = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(true)).Where(r => r.enabled && r.gameObject.activeInHierarchy).ToList();
+                    string Group(Transform t) { var parts = new System.Collections.Generic.List<string>(); for (var p = t; p != null; p = p.parent) parts.Insert(0, p.name); return string.Join("/", parts.Take(3)); }
+                    bool St(Renderer r) => GameObjectUtility.AreStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic);
+                    var st = rs.Where(r => St(r) && r is MeshRenderer).ToList(); var dyn = rs.Except(st).ToList();
+                    var lods = rs.Count(r => r.GetComponentInParent<LODGroup>());
+                    lines.Add($"renderers {rs.Count}: static {st.Count} ({st.SelectMany(r => r.sharedMaterials).Distinct().Count()} materials, {st.Sum(r => r.sharedMaterials.Length)} submesh draws), non-static {dyn.Count}, under LODGroups {lods}");
+                    lines.Add("static materials by use:");
+                    foreach (var m in st.SelectMany(r => r.sharedMaterials).Where(m => m).GroupBy(m => m).OrderByDescending(x => x.Count()).Take(60)) lines.Add($"  {m.Count(),5} {m.Key.name} [{(m.Key.shader ? m.Key.shader.name : "-")}] {AssetDatabase.GetAssetPath(m.Key)}");
+                    lines.Add("non-static by group:");
+                    foreach (var grp in dyn.GroupBy(r => Group(r.transform)).OrderByDescending(x => x.Count()).Take(30)) lines.Add($"  {grp.Count(),5} {grp.Key} ({grp.First().GetType().Name})");
+                    File.WriteAllLines("Artifacts/NewCity/batch-report-" + area + ".txt", lines);
+                    EditorSceneManager.CloseScene(scene, true);
+                }
                 else if (command == "refresh") AssetDatabase.Refresh();
                 else if (command == "editor-state")
                 {

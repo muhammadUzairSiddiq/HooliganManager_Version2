@@ -1,19 +1,21 @@
-A4 DRESSED CAPTURES 2026-12-12 14:09:56  (editor Play mode, High tier, reference camera; no device claim)
+A4 DRESSED CAPTURES 2026-12-12 17:36:42  (editor Play mode, High tier, reference camera; no device claim)
 crowd: 165 people instanced, 2214 vertices each (365k vertices, scale 1.5)
-A4 load 4.56 s incl. fades; renderers 2247; LOD groups 680; preset switch present, glass swapped True
-Artifacts/NewCity/Captures/A4_dressed_forecourt_day_2400x1080.png  focus (4,4) 58 m, pitch 49.8; frame stats 164k tris, 363 batches, 1666 draw calls, 36 set-pass; crowd in frame 156 people: 8 meshes = 5k tris + 148 impostors = 296 tris
-Artifacts/NewCity/Captures/A4_dressed_forecourt_day_1672x941.png  focus (4,4) 58 m, pitch 49.8; frame stats 164k tris, 363 batches, 1666 draw calls, 36 set-pass; crowd in frame 156 people: 8 meshes = 5k tris + 148 impostors = 296 tris
-Artifacts/NewCity/Captures/A4_dressed_crossing_day_2400x1080.png  focus (62,34) 55 m, pitch 49.5; frame stats 122k tris, 282 batches, 1256 draw calls, 28 set-pass; crowd in frame 8 people: 0 meshes = 0k tris + 8 impostors = 16 tris
-Artifacts/NewCity/Captures/A4_dressed_crossing_day_1672x941.png  focus (62,34) 55 m, pitch 49.5; frame stats 122k tris, 282 batches, 1256 draw calls, 28 set-pass; crowd in frame 8 people: 0 meshes = 0k tris + 8 impostors = 16 tris
-Artifacts/NewCity/Captures/A4_dressed_platforms_day_2400x1080.png  focus (-30,34) 55 m, pitch 49.5; frame stats 154k tris, 358 batches, 1594 draw calls, 45 set-pass; crowd in frame 68 people: 0 meshes = 0k tris + 68 impostors = 136 tris
-Artifacts/NewCity/Captures/A4_dressed_platforms_day_1672x941.png  focus (-30,34) 55 m, pitch 49.5; frame stats 154k tris, 358 batches, 1594 draw calls, 45 set-pass; crowd in frame 68 people: 0 meshes = 0k tris + 68 impostors = 136 tris
-Artifacts/NewCity/Captures/A4_dressed_forecourt_dusk_2400x1080.png  focus (4,4) 58 m, pitch 49.8; frame stats 206k tris, 378 batches, 1937 draw calls, 37 set-pass; crowd in frame 156 people: 8 meshes = 5k tris + 148 impostors = 296 tris
-Artifacts/NewCity/Captures/A4_dressed_forecourt_dusk_1672x941.png  focus (4,4) 58 m, pitch 49.8; frame stats 206k tris, 378 batches, 1937 draw calls, 37 set-pass; crowd in frame 156 people: 8 meshes = 5k tris + 148 impostors = 296 tris
-Artifacts/NewCity/Captures/A4_dressed_crossing_dusk_2400x1080.png  focus (62,34) 55 m, pitch 49.5; frame stats 195k tris, 302 batches, 1886 draw calls, 29 set-pass; crowd in frame 8 people: 0 meshes = 0k tris + 8 impostors = 16 tris
-Artifacts/NewCity/Captures/A4_dressed_crossing_dusk_1672x941.png  focus (62,34) 55 m, pitch 49.5; frame stats 195k tris, 302 batches, 1886 draw calls, 29 set-pass; crowd in frame 8 people: 0 meshes = 0k tris + 8 impostors = 16 tris
-Artifacts/NewCity/Captures/A4_dressed_platforms_dusk_2400x1080.png  focus (-30,34) 55 m, pitch 49.5; frame stats 188k tris, 363 batches, 1743 draw calls, 46 set-pass; crowd in frame 68 people: 0 meshes = 0k tris + 68 impostors = 136 tris
-Artifacts/NewCity/Captures/A4_dressed_platforms_dusk_1672x941.png  focus (-30,34) 55 m, pitch 49.5; frame stats 188k tris, 363 batches, 1743 draw calls, 46 set-pass; crowd in frame 68 people: 0 meshes = 0k tris + 68 impostors = 136 tris
-static batching test: 2198 static kit renderers combined (StaticBatchingUtility, editor Play mode)
-Artifacts/NewCity/Captures/A4_dressed_forecourt_day_staticbatched_1672x941.png  static-batched frame stats 164k tris, 363 batches, 1655 draw calls, 36 set-pass
-Artifacts/NewCity/Captures/A4_dressed_crossing_day_staticbatched_1672x941.png  static-batched frame stats 164k tris, 363 batches, 1655 draw calls, 36 set-pass
-Artifacts/NewCity/Captures/A4_dressed_platforms_day_staticbatched_1672x941.png  static-batched frame stats 154k tris, 358 batches, 1590 draw calls, 43 set-pass
+A4 load 3.94 s incl. fades; renderers 97; LOD groups 16; preset switch present, glass swapped True
+Artifacts/NewCity/Captures/A4_dressed_forecourt_day_2400x1080.png  focus (4,4) 58 m, pitch 49.8; frame stats 425k tris, 217 batches, 217 draw calls, 34 set-pass; crowd in frame 156 people: 8 meshes = 5k tris + 148 impostors = 296 tris
+Artifacts/NewCity/Captures/A4_dressed_forecourt_day_1672x941.png  focus (4,4) 58 m, pitch 49.8; frame stats 425k tris, 217 batches, 217 draw calls, 34 set-pass; crowd in frame 156 people: 8 meshes = 5k tris + 148 impostors = 296 tris
+Artifacts/NewCity/Captures/A4_dressed_crossing_day_2400x1080.png  focus (62,34) 55 m, pitch 49.5; frame stats 324k tris, 185 batches, 185 draw calls, 24 set-pass; crowd in frame 8 people: 0 meshes = 0k tris + 8 impostors = 16 tris
+Artifacts/NewCity/Captures/A4_dressed_crossing_day_1672x941.png  focus (62,34) 55 m, pitch 49.5; frame stats 324k tris, 185 batches, 185 draw calls, 24 set-pass; crowd in frame 8 people: 0 meshes = 0k tris + 8 impostors = 16 tris
+Artifacts/NewCity/Captures/A4_dressed_platforms_day_2400x1080.png  focus (-30,34) 55 m, pitch 49.5; frame stats 386k tris, 219 batches, 219 draw calls, 28 set-pass; crowd in frame 157 people: 0 meshes = 0k tris + 157 impostors = 314 tris
+Artifacts/NewCity/Captures/A4_dressed_platforms_day_1672x941.png  focus (-30,34) 55 m, pitch 49.5; frame stats 386k tris, 219 batches, 219 draw calls, 28 set-pass; crowd in frame 157 people: 0 meshes = 0k tris + 157 impostors = 314 tris
+Artifacts/NewCity/Captures/A4_dressed_forecourt_dusk_2400x1080.png  focus (4,4) 58 m, pitch 49.8; frame stats 430k tris, 237 batches, 237 draw calls, 35 set-pass; crowd in frame 156 people: 8 meshes = 5k tris + 148 impostors = 296 tris
+Artifacts/NewCity/Captures/A4_dressed_forecourt_dusk_1672x941.png  focus (4,4) 58 m, pitch 49.8; frame stats 430k tris, 237 batches, 237 draw calls, 35 set-pass; crowd in frame 156 people: 8 meshes = 5k tris + 148 impostors = 296 tris
+Artifacts/NewCity/Captures/A4_dressed_crossing_dusk_2400x1080.png  focus (62,34) 55 m, pitch 49.5; frame stats 430k tris, 237 batches, 237 draw calls, 35 set-pass; crowd in frame 8 people: 0 meshes = 0k tris + 8 impostors = 16 tris
+Artifacts/NewCity/Captures/A4_dressed_crossing_dusk_1672x941.png  focus (62,34) 55 m, pitch 49.5; frame stats 430k tris, 237 batches, 237 draw calls, 35 set-pass; crowd in frame 8 people: 0 meshes = 0k tris + 8 impostors = 16 tris
+Artifacts/NewCity/Captures/A4_dressed_platforms_dusk_2400x1080.png  focus (-30,34) 55 m, pitch 49.5; frame stats 386k tris, 232 batches, 232 draw calls, 29 set-pass; crowd in frame 157 people: 0 meshes = 0k tris + 157 impostors = 314 tris
+Artifacts/NewCity/Captures/A4_dressed_platforms_dusk_1672x941.png  focus (-30,34) 55 m, pitch 49.5; frame stats 386k tris, 232 batches, 232 draw calls, 29 set-pass; crowd in frame 157 people: 0 meshes = 0k tris + 157 impostors = 314 tris
+breakdown forecourt day, shadows off: 382k tris, 194 batches
+breakdown crossing day, shadows off: 292k tris, 168 batches
+breakdown platforms day, shadows off: 349k tris, 199 batches
+breakdown forecourt day, shadows off, crowd off: 375k tris, 185 batches
+breakdown crossing day, shadows off, crowd off: 292k tris, 167 batches
+breakdown platforms day, shadows off, crowd off: 349k tris, 197 batches

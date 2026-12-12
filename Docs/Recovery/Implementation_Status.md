@@ -1,3 +1,14 @@
+# New city WP8 part 3: draw-call budget - 12 December 2026
+
+- A2/A3/A4 static city geometry is merged at build time into 64 m cells by `NewCityCombine`:
+  - per-cell LOD meshes;
+  - a shadow proxy per cell;
+  - 14 low-detail materials flattened to a single vertex-colour material.
+- The far crowd uses one instanced draw per kit.
+- **Batches now 185-242 in every area and capture view, day and dusk** (were 209-384).
+- Tris 324-538k: above 400k in A2/A4 views. The trade-off is in `WP8_A3_A4_Dressing.md`.
+- Checks PASS 71/0. Editor only, no device validation. Local commit only.
+
 # New city WP8 part 2: WP6 crowd characters, Android static batching, greenery - 12 December 2026
 
 - A2/A3/A4 crowds are rebaked from the WP6 characters: per-kit instanced poses plus impostor

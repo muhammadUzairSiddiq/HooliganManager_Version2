@@ -357,11 +357,13 @@ namespace HooliganManager.NewCity.EditorTools
 
             var tri = NavMesh.CalculateTriangulation();
             if (g.Dressed) PresetLighting(root, g, navFolder, NewCityLayouts.Ground(id));
+            string combine = g.Dressed ? NewCityCombine.Run(root, entry.Scene) : null;   // after NavMesh + probe bakes: draw-call budget (WP8 part 3)
             if (!EditorSceneManager.SaveScene(scene, entry.ScenePath)) throw new InvalidOperationException("Could not save " + entry.ScenePath);
 
             var points = root.GetComponentsInChildren<CityPoint>(true);
             report.Add($"scene {entry.ScenePath}: ground {entry.Size.x}x{entry.Size.y} m, buildings {g.BuildingCount}, points {points.Count(p => p.Type != CityPointType.CrowdRoute)}, crowd routes {points.Count(p => p.Type == CityPointType.CrowdRoute)}, navmesh {tri.vertices.Length} verts / {tri.indices.Length / 3} tris -> {navPath}");
             foreach (var line in g.Log) report.Add("  " + line);
+            if (combine != null) report.Add("  " + combine);
         }
 
         /// <summary>Areas built with the WP7 dressing (kit buildings, props) instead of plain greybox.</summary>

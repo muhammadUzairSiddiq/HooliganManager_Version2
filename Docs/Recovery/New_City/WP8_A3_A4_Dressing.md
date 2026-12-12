@@ -181,3 +181,46 @@ turned 180 degrees; `Dresser.Place` handles it, so the layout code uses the doc 
     - a shared phase cohort for impostors;
     - check the tree LOD materials for SRP Batcher and static-batching compatibility.
 - Checks PASS 71/0 (14:08). 50 captures regenerated. No device test.
+
+## WP8 part 3: batches under the 250 budget (12 December 2026)
+
+- **Diagnosis** (new bridge command `batch-report:<area>`).
+  - A2 has 2,809 static renderers over only 22 materials; 2,608 of them sit under 822 small kit
+    LODGroups.
+  - Static batching interleaves the pieces' LOD levels in the shared buffers, so each material's
+    visible pieces split into hundreds of draw runs.
+  - The capture breakdown (shadows off, crowd off) shows shadows cost about 25 batches and the
+    crowd about 3. The rest is static city geometry.
+- **Fix: `NewCityCombine`,** run by the builder after the NavMesh and reflection-probe bakes.
+  - Every static MeshRenderer is merged into 64 m cells. Each cell holds one mesh per LOD level,
+    with one submesh per material, under one cell LODGroup.
+  - Cells start from the pieces' LOD1. The pieces left LOD0 within about 25-30 m, closer than the
+    RTS zoom.
+  - A cell switches to the pieces' LOD2 at 60 % of the median distance of the pieces it replaced.
+  - Pieces without LODs are folded into each LOD mesh.
+  - One shadow-only proxy per cell is built from the lowest LOD, skipping props under 2 m.
+  - 14 low-detail materials share one vertex-colour material (`M_Combined_Flat`), coloured from
+    the material's average texture colour × tint: metal, concrete, flat roofs, stone trim, painted
+    wood, asphalt, grass, markings, awnings, flags, stadium red, static characters.
+  - Hero materials keep their textures: brick, slate, paving, glass, window lights, signage,
+    police livery.
+  - Replaced renderers are removed. Colliders, transforms and points stay, so NavMesh and checks
+    are unchanged.
+  - Meshes are saved in `Assets/NewCity/Dressing/Combined/<scene>.asset`.
+- **Billboard crowd:** one instanced draw per kit. `_Cell` is now an instanced property.
+- **Measured** (editor Play mode, 1672×941, day/dusk):
+
+  | Area | Batches before | Batches now | Tris now |
+  | --- | --- | --- | --- |
+  | A2 | 323-384 | 193-241 | 409-538k |
+  | A3 | 209-314 | 198-242 | 330-382k |
+  | A4 | 282-363 | 185-237 | 324-430k |
+
+  - The A2 tris include 89k of crowd meshes at the 38 m zoom.
+  - Rejected: 48 m cells (321-395 batches) and 80 m cells (LOD too coarse).
+- **Cost of the change.**
+  - Triangles rose from 241-314k to 409-436k at the A2 reference angles, because a whole 64 m
+    cell switches LOD at once. That is above the 400k High-tier line in A2 and A4.
+  - Flat-coloured trim and wood lose their texture detail at RTS distance.
+  - The static-batching capture test was removed (it no longer applies).
+- Checks PASS 71/0 (17:37). Editor only, no device test.
