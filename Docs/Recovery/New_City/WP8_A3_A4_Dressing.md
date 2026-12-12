@@ -224,3 +224,43 @@ turned 180 degrees; `Dresser.Place` handles it, so the layout code uses the doc 
   - Flat-coloured trim and wood lose their texture detail at RTS distance.
   - The static-batching capture test was removed (it no longer applies).
 - Checks PASS 71/0 (17:37). Editor only, no device test.
+
+## WP8 part 4: A1 Market Street dressed (12 December 2026)
+
+A1 is now built with the kit (`DressedAreas` includes A1) and dressed by `DressMarketStreet`.
+
+- **High Street.**
+  - Seven named shops on the north side use kit shopfronts plus 2 floors above, stretched to their
+    plots: Patel's, Bakery, Sal's Pizza, Launderette, Golden Fry, Corner Cafe, Ladbrook.
+  - Each has its name on a coloured fascia board (`Dresser.NamedShop`).
+  - Every other High Street frontage is a kit shop row with flats above: UMW S, LMW N, Crown row,
+    and the N/S rows of LME, W2, W3, E2 and E3.
+  - The street rows now face their streets.
+- **The Crown.**
+  - `Pub_TheCrown` faces Market Street. Its chamfered corner door sits on the High Street corner,
+    at the pub point, with the beer garden to the north.
+  - The greybox footprint was moved to match (collider x 14-26.2, z 10-30.7), and UME W starts
+    at z 31.
+  - "THE CROWN" sign; regulars outside.
+- **Firm HQ.**
+  - `HQ_SupportersClub` on Victoria Street. Its walled yard sits on the training yard.
+  - Red "FIRM HQ" panel; terraces fill the rest of the plot; the firm gathers out front.
+- **Three named corners.**
+  - Market Cross: stepped stone cross, trees, planters, benches.
+  - Church Street: St Mary's, lowered to a 22 m tower and an 11 m nave, in metric-UV brick with
+    a slate gable roof and a slate cap.
+  - Albert Road: trees and parked cars.
+- **Street life.**
+  - 36 trees (WP6), 78 lamps (auto).
+  - Parked cars on Victoria Street, Mill Lane, Albert Road and Church Street, clear of junctions.
+  - Police car at its stop, taxi, bus stops.
+  - Crowds: 49 people, plus a 3-officer patrol.
+- **Sign boards** are static and merged as flat colour in every area, which saves one draw per
+  sign.
+- **Measured** (editor Play mode, 1672×941, `highstreet` / `hq` / `church` framings):
+  - Batches: 194-209 day, 214-224 dusk.
+  - Triangles: 413-480k.
+  - After the sign change: A2 169-223, A3 157-232, A4 177-229 batches.
+- Checks PASS 71/0 (17:55). Editor only, no device test.
+- **Gap.** St Mary's is still a box landmark with no windows or tracery. It needs a church kit
+  model (WP4 follow-up).

@@ -298,6 +298,30 @@ namespace HooliganManager.NewCity.EditorTools
             }
         }
 
+
+        // ------------------------------------------------------------------ A1 Market Street (WP8 part 4)
+
+        /// <summary>A named High Street shop on a greybox plot: kit shopfront + floors above, stretched to the plot, name on the fascia.</summary>
+        public void NamedShop(string text, float x1, float x2, float zFront, int storeys, Color board)
+        {
+            float w = x2 - x1; int kw = w >= 6.5f ? 6 : 5; var sc = new Vector3(w / kw, 1, 1);
+            string type = ShopTypes[Hash(text, 1) % ShopTypes.Length], upper = UpperVariants[Hash(text, 2) % UpperVariants.Length];
+            Place("Buildings", $"Shop_{type}_W{kw}", kit, new Vector3(x1, 0, zFront), 0, sc);
+            Place("Buildings", $"Upper_{(storeys >= 3 ? "2F" : "1F")}_W{kw}_{upper}", kit, new Vector3(x1, 0, zFront), 0, sc);
+            Modules += 2;
+            Sign(text, new Vector3((x1 + x2) * .5f, 3.25f, zFront - .32f), 0, Mathf.Min(.5f, 1.6f * w / Mathf.Max(4, text.Length)), Color.white, new Vector2(w - .8f, .72f), Own("M_Sign_" + Hash(text, 3) % 997, board, .35f));
+        }
+
+        /// <summary>A visual-only primitive block (landmark details: church roof, parapets) with a library material.</summary>
+        public GameObject Block(string name, Vector3 centre, Vector3 size, Vector3 euler, Material mat)
+        {
+            var b = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(b.GetComponent<Collider>());
+            b.name = name; b.transform.SetParent(kit, false);
+            b.transform.SetPositionAndRotation(centre, Quaternion.Euler(euler)); b.transform.localScale = size;
+            b.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            GameObjectUtility.SetStaticEditorFlags(b, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.BatchingStatic);
+            return b;
+        }
         // ------------------------------------------------------------------ landmarks and stadium
 
         public void FirmPub(float x, float z)
@@ -321,6 +345,7 @@ namespace HooliganManager.NewCity.EditorTools
                 b.name = "Board"; b.transform.SetParent(go.transform, false);
                 b.transform.localPosition = new Vector3(0, 0, .08f); b.transform.localScale = new Vector3(board.x, board.y, .12f);
                 b.GetComponent<MeshRenderer>().sharedMaterial = boardMat;
+                GameObjectUtility.SetStaticEditorFlags(b, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.BatchingStatic);   // merged by NewCityCombine (flat colour)
             }
             var t = new GameObject("Text"); t.transform.SetParent(go.transform, false);
             t.transform.localPosition = new Vector3(0, 0, -.02f);

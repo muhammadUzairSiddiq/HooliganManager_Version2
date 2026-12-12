@@ -1,3 +1,16 @@
+# New city WP8 part 4: A1 Market Street dressed - 12 December 2026
+
+- **A1 dressed with the kit:**
+  - seven named High Street shops with fascia signs, plus shop rows;
+  - The Crown (kit pub) on the Market Street corner with its beer garden;
+  - Firm HQ (kit supporters' club) with its walled yard;
+  - Market Cross, Church Street and Albert Road corners;
+  - trees, lamps, parked cars, crowds.
+- **Measured:** A1 batches 194-224, tris 413-480k (day + dusk captures from three framings).
+- Sign boards are merged in all areas: A2-A4 now 157-232 batches.
+- Checks PASS 71/0. Editor only, no device validation. Local commit only.
+- **Gap:** St Mary's needs a real church model.
+
 # New city WP8 part 3: draw-call budget - 12 December 2026
 
 - A2/A3/A4 static city geometry is merged at build time into 64 m cells by `NewCityCombine`:

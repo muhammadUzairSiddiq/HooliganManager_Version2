@@ -44,6 +44,7 @@ namespace HooliganManager.NewCity.EditorTools
                     NewCityBuilder.BuildAll(id);
                 }
                 else if (command == "checks") NewCityChecks.Begin();
+                else if (command == "captures-a1") NewCityDressCaptures.Begin(CityAreaId.A1_MarketStreet);
                 else if (command == "captures-a2") NewCityDressCaptures.Begin();
                 else if (command == "captures-a3") NewCityDressCaptures.Begin(CityAreaId.A3_CivicSquare);
                 else if (command == "captures-a4") NewCityDressCaptures.Begin(CityAreaId.A4_RailwayStationYard);

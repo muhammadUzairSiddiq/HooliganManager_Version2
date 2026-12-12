@@ -57,6 +57,9 @@ namespace HooliganManager.NewCity.EditorTools
         // =====================================================================================
         static void MarketStreet(Greybox g)
         {
+            var d = g.Dress;
+            // WP8 part 4: High Street frontages become kit shop rows (ground-floor shops, flats above)
+            if (d != null) d.ShopRows.UnionWith(new[] { "UMW S", "LMW N", "Crown row", "LME N", "W2 S", "W3 N", "E2 S", "E3 N" });
             g.Road("High Street", -120, 0, 120, 0, 14);
             g.Road("Mill Lane", -120, 62, 120, 62, 10);
             g.Road("Victoria Street", -120, -58, 120, -58, 12);
@@ -77,43 +80,72 @@ namespace HooliganManager.NewCity.EditorTools
 
             // North band: St Mary's church (landmark, far side) and terraces.
             g.Zone("Churchyard", -53, 70, -18, 100, GB.Grass, .05f);
-            g.Building("St Mary's nave", -48, 78, -24, 92, 13f, GB.Church, "ST MARY'S CHURCH");
-            g.Building("St Mary's tower", -53, 74, -45, 82, 34f, GB.Church);
+            var nave = g.Building("St Mary's nave", -48, 78, -24, 92, d != null ? 11f : 13f, d != null ? GB.Pub : GB.Church, "ST MARY'S CHURCH");   // dressed: textured brick (stone trim is a flat colour in the merged meshes)
+            var tower = g.Building("St Mary's tower", -53, 74, -45, 82, d != null ? 22f : 34f, d != null ? GB.Pub : GB.Church);   // dressed: lower, so it does not fill the game camera
+if (d != null) foreach (var b in new[] { nave, tower }) b.GetComponent<MeshFilter>().sharedMesh = Dresser.MetricCube(b.transform.position, b.transform.localScale);   // life-size bricks
             g.Row("N1 S", -16, 70, 61, 79, 3);
             g.Row("N1 N", -53, 91, -16, 100, 2);
             g.Row("N1 N2", -16, 91, 61, 100, 2);
 
             // Upper mid-west (x -53..-4, z 10..54): shops face south onto High Street.
-            g.Building("Patel's Corner Shop", -53, 10, -45, 22, Shop3, GB.Shop, "PATEL'S");
-            g.Building("Harbourne Bakery", -45, 10, -38, 22, Shop3 - .4f, GB.Shop, "BAKERY");
-            g.Building("Sal's Pizza", -38, 10, -31, 22, Shop3 + .3f, GB.Shop, "SAL'S PIZZA");
-            g.Building("Launderette", -31, 10, -24, 22, Shop3, GB.Shop, "LAUNDERETTE");
+            Shop(g, "Patel's Corner Shop", -53, -45, "PATEL'S", new Color(.12f, .3f, .55f));
+            Shop(g, "Harbourne Bakery", -45, -38, "BAKERY", new Color(.45f, .25f, .12f));
+            Shop(g, "Sal's Pizza", -38, -31, "SAL'S PIZZA", new Color(.1f, .42f, .2f));
+            Shop(g, "Launderette", -31, -24, "LAUNDERETTE", new Color(.2f, .45f, .6f));
             g.Row("UMW S", -24, 10, -4, 19, 3);
             g.Row("UMW W", -53, 22, -44, 45, 3);
-            g.Row("UMW E", -13, 19, -4, 45, 2);
-            g.Row("UMW N", -53, 45, -4, 54, 2);
+            g.Row("UMW E", -13, 19, -4, 45, 2, 5f, Facing.East);
+            g.Row("UMW N", -53, 45, -4, 54, 2, 5f, Facing.North);
 
             // Upper mid-east (x 14..61, z 10..54): The Crown on the Market Cross corner, more shops.
+            if (d != null)
+            {
+                // kit Crown faces Market Street with its chamfered corner door on the High Street corner, beer garden to the north
+                Greybox.StripVisual(g.Building("The Crown", 14, 10, 26.2f, 30.7f, 8.6f, GB.Pub));
+                d.KitPiece("Buildings", "Pub_TheCrown", new Vector3(14, 0, 30.7f), 90f, Vector3.one);
+                d.Sign("THE CROWN", new Vector3(13.25f, 3.95f, 16.7f), 90f, .95f, new Color(1f, .84f, .55f), new Vector2(8.6f, 1.25f), d.Own("M_Sign_Board", new Color(.07f, .07f, .08f), .4f));
+                g.Row("Crown row", 26.2f, 10, 38, 19, 2);
+            }
+            else {
             g.Building("The Crown", 14, 10, 30, 24, 8.6f, GB.Pub, "THE CROWN");
             g.Zone("Crown beer garden", 30, 10, 38, 22, GB.Grass, .05f);
             g.Fence("Beer garden S", 30, 10.2f, 38, 10.2f, 1f);
-            g.Building("The Golden Fry", 38, 10, 45, 22, Shop3, GB.Shop, "GOLDEN FRY");
-            g.Building("Corner Cafe", 45, 10, 52, 22, Shop3 - .3f, GB.Shop, "CORNER CAFE");
-            g.Building("Ladbrook", 52, 10, 61, 22, Shop3 + .2f, GB.Shop, "LADBROOK");
-            g.Row("UME W", 14, 24, 23, 45, 3);
-            g.Row("UME E", 52, 22, 61, 45, 2);
-            g.Row("UME N", 14, 45, 61, 54, 2);
+            }
+            Shop(g, "The Golden Fry", 38, 45, "GOLDEN FRY", new Color(.75f, .55f, .08f));
+            Shop(g, "Corner Cafe", 45, 52, "CORNER CAFE", new Color(.55f, .12f, .15f));
+            Shop(g, "Ladbrook", 52, 61, "LADBROOK", new Color(.05f, .2f, .45f));
+            g.Row("UME W", 14, d != null ? 31 : 24, 23, 45, 3);
+            g.Row("UME E", 52, 22, 61, 45, 2, 5f, Facing.East);
+            g.Row("UME N", 14, 45, 61, 54, 2, 5f, Facing.North);
 
             // Lower mid-west (x -53..-4, z -49..-10): Firm HQ faces Victoria Street, yards behind.
-            g.Row("LMW N", -53, -19, -15, -10, 2);
+            g.Row("LMW N", -53, -19, -15, -10, 2, 5f, Facing.North);
             g.Zone("Market Cross square", -15, -25, -4, -10, GB.Plaza, .05f);
-            g.Prop("Market cross", -9.5f, -19.5f, new Vector3(2.2f, 7.5f, 2.2f), GB.Church);
-            g.Building("Firm HQ (Riverside Supporters Club)", -46, -49, -16, -37, 7.2f, GB.HQ, "FIRM HQ");
+            var cross = g.Prop("Market cross", -9.5f, -19.5f, new Vector3(2.2f, 7.5f, 2.2f), GB.Church);
+            if (d != null)
+            {
+                // stepped base, shaft and head of an old market cross (collider stays as the greybox block)
+                Greybox.StripVisual(cross); var st = d.Lib("M_Stone_Trim");
+                d.Block("Market cross step 1", new Vector3(-9.5f, .25f, -19.5f), new Vector3(3.4f, .5f, 3.4f), Vector3.zero, st);
+                d.Block("Market cross step 2", new Vector3(-9.5f, .7f, -19.5f), new Vector3(2.4f, .4f, 2.4f), Vector3.zero, st);
+                d.Block("Market cross plinth", new Vector3(-9.5f, 1.4f, -19.5f), new Vector3(1.1f, 1f, 1.1f), Vector3.zero, st);
+                d.Block("Market cross shaft", new Vector3(-9.5f, 4.2f, -19.5f), new Vector3(.45f, 4.6f, .45f), new Vector3(0, 45, 0), st);
+                d.Block("Market cross arm", new Vector3(-9.5f, 6.1f, -19.5f), new Vector3(1.5f, .35f, .35f), new Vector3(0, 45, 0), st);
+            }
+            if (d != null)
+            {
+                // kit supporters' club on Victoria Street, its walled yard behind it is the training yard; terraces fill the rest of the plot
+                Greybox.StripVisual(g.Building("Firm HQ (Riverside Supporters Club)", -47, -49, -32, -37, 7.2f, GB.HQ));
+                d.KitPiece("Buildings", "HQ_SupportersClub", new Vector3(-47, 0, -49), 0f, Vector3.one);
+                d.Sign("FIRM HQ", new Vector3(-39.5f, 6.4f, -49.45f), 0f, .8f, Color.white, new Vector2(6.5f, 1.15f), d.Own("M_Firm_Red", new Color(.55f, .05f, .06f), .35f));
+                g.Row("HQ row", -31.5f, -49, -16, -40, 2);
+            }
+            else g.Building("Firm HQ (Riverside Supporters Club)", -46, -49, -16, -37, 7.2f, GB.HQ, "FIRM HQ");
             g.Zone("Training yard", -50, -35, -32, -21, GB.Yard, .05f, true);
             g.Zone("Supply yard", -31, -35, -16, -21, GB.Yard, .05f, true);
             g.Fence("Yard wall W", -52, -36, -52, -21, 2f);
             g.Row("LMW S2", -15, -49, -4, -40, 3);
-            g.Row("LMW E", -13, -38, -4, -27, 2);
+            g.Row("LMW E", -13, -38, -4, -27, 2, 5f, Facing.East);
 
             // Lower mid-east (x 14..61, z -49..-10).
             g.PerimeterBlock("LME", 14, -49, 61, -10);
@@ -146,6 +178,63 @@ namespace HooliganManager.NewCity.EditorTools
                 new[] { V(62.5f, 50), V(62.5f, -44), V(77.5f, -44), V(77.5f, 50) });
             g.Route(A1_RouteFans, "Matchday fans to the stadium", false,
                 new[] { V(-31, -52), V(-10, -55), V(4, -50), V(5, -8), V(20, -3), V(115, -3) }, A1_HQ, A1_LaneEast);
+
+            if (d != null) DressMarketStreet(d);
+        }
+
+        /// <summary>A named shop plot on the north side of High Street (front at z 10): greybox box, or kit shop + fascia sign when dressed.</summary>
+        static void Shop(Greybox g, string name, float x1, float x2, string label, Color board)
+        {
+            if (g.Dress == null) { g.Building(name, x1, 10, x2, 22, Shop3, GB.Shop, label); return; }
+            Greybox.StripVisual(g.Building(name, x1, 10, x2, 22, Shop3, GB.Shop));
+            g.Dress.NamedShop(label, x1, x2, 10, 3, board);
+        }
+
+        /// <summary>WP8 part 4 visual-only dressing for A1 (no colliders: points, routes and NavMesh stay as designed).</summary>
+        static void DressMarketStreet(Dresser d)
+        {
+            // St Mary's: slate gable roof on the nave, slate cap and parapet on the tower
+            var slate = d.Lib("M_Roof_Slate"); var stone = d.Lib("M_Stone_Trim");
+            d.Block("St Mary's roof", new Vector3(-36, 11, 85), new Vector3(24.4f, 9.9f, 9.9f), new Vector3(45, 0, 0), slate);
+            d.Block("St Mary's tower cap", new Vector3(-49, 22.4f, 78), new Vector3(8.6f, .8f, 8.6f), Vector3.zero, stone);
+            d.Block("St Mary's spire", new Vector3(-49, 22.8f, 78), new Vector3(5.6f, 5.6f, 5.6f), new Vector3(45, 0, 35.26f), slate);   // cube on its corner = low pyramid cap
+
+            // trees: churchyard, Market Cross, the corners and the side streets
+            int seed = 51;
+            foreach (var t in new[] { V(-22, 74), V(-22, 96), V(-30, 97), V(-40, 97), V(-52, 97), V(-14, -13), V(-14, -22),
+                                      V(-58, 30), V(-58, -30), V(66, 30), V(66, -30), V(-66, 80), V(74, 84), V(9, 30), V(9, -30) })
+                d.Tree(t.x, t.y, 1f, seed++);
+            foreach (var p in new[] { V(-6, -12), V(-12, -24) }) d.Nature("Planter_Bush", p.x, p.y, 0f);
+            foreach (var b in new[] { V(-12, -16), V(-6, -22) }) d.Prop("Bench", b.x, b.y, 90f);
+            d.Prop("Bus_Stop", -40f, -6.2f, 0f);
+            d.Prop("Bus_Stop", 30f, 6.2f, 180f);
+
+            // parked cars on the side streets, clear of the junctions; police car at its stop on High Street
+            string[] cars = { "Car_Hatchback_Red", "Car_Saloon_Grey", "Car_Estate_Silver", "Car_Hatchback_Blue", "Car_Saloon_Black", "Car_Estate_Green", "Car_Hatchback_Silver", "Car_Saloon_Maroon" };
+            int k = 0;
+            bool Clear(float v, float[] at) { foreach (var a in at) if (Mathf.Abs(v - a) < 12f) return false; return true; }
+            var crossX = new[] { -62f, 5f, 70f }; var crossZ = new[] { -58f, 0f, 62f };
+            for (float x = -112f; x < 115f; x += 9.5f, k++)
+            {
+                if (k % 3 == 2) continue;
+                if (Clear(x, crossX)) d.Vehicle(cars[k % cars.Length], x, -53.4f, 90f);       // Victoria Street, north kerb
+                if (Clear(x + 4, crossX) && k % 2 == 0) d.Vehicle(cars[(k + 3) % cars.Length], x + 4, 65.6f, -90f);   // Mill Lane
+            }
+            for (float z = -92f; z < 95f; z += 10f, k++)
+            {
+                if (k % 3 == 2) continue;
+                if (Clear(z, crossZ)) d.Vehicle(cars[k % cars.Length], 74.6f, z, 0f);          // Albert Road
+                if (Clear(z + 3, crossZ) && k % 2 == 1) d.Vehicle(cars[(k + 5) % cars.Length], -66.6f, z + 3, 180f);   // Church Street
+            }
+            d.Vehicle("PoliceCar", -20f, 4.6f, 90f);
+            d.Vehicle("Taxi_Cab", 9.4f, 24f, 0f);
+
+            // people: regulars outside The Crown, the firm gathering at the HQ, stewards-free High Street
+            int[] cheer = { 0, 1, 4, 5, 6, 7 }, idle = { 5, 1, 0 };
+            d.Crowd("Home: The Crown", HooliganManager.NewCity.CityCrowd.Kit.Home, Rect.MinMaxRect(8.5f, 12, 12.5f, 24), 14, new Vector3(14, 0, 18), idle, 61);
+            d.Crowd("Home: firm at the HQ", HooliganManager.NewCity.CityCrowd.Kit.Home, Rect.MinMaxRect(-46, -56, -33, -51), 22, new Vector3(-39.5f, 0, -49), cheer, 62);
+            d.Crowd("Home: Market Cross", HooliganManager.NewCity.CityCrowd.Kit.Home, Rect.MinMaxRect(-14, -24, -5, -12), 10, new Vector3(-9.5f, 0, -19.5f), idle, 63);
+            d.PoliceLine("Police: High Street patrol", new Vector3(-24, 0, 6.2f), new Vector3(-16, 0, 6.2f), 3, Vector3.back, 1, 64);
         }
 
         // =====================================================================================

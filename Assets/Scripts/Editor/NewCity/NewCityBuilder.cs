@@ -367,7 +367,7 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         /// <summary>Areas built with the WP7 dressing (kit buildings, props) instead of plain greybox.</summary>
-        public static readonly CityAreaId[] DressedAreas = { CityAreaId.A2_StadiumQuarter, CityAreaId.A3_CivicSquare, CityAreaId.A4_RailwayStationYard };
+        public static readonly CityAreaId[] DressedAreas = { CityAreaId.A1_MarketStreet, CityAreaId.A2_StadiumQuarter, CityAreaId.A3_CivicSquare, CityAreaId.A4_RailwayStationYard };
 
         /// <summary>
         /// Per-preset lighting for a dressed area: a reflection cubemap baked under each preset (sun,

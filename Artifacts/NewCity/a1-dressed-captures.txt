@@ -1,0 +1,21 @@
+A1 DRESSED CAPTURES 2026-12-12 17:53:53  (editor Play mode, High tier, reference camera; no device claim)
+crowd: 35 people instanced, 2214 vertices each (77k vertices, scale 1.5)
+A1 load 4.27 s incl. fades; renderers 136; LOD groups 16; preset switch present, glass swapped True
+Artifacts/NewCity/Captures/A1_dressed_highstreet_day_2400x1080.png  focus (-10,4) 58 m, pitch 49.8; frame stats 413k tris, 194 batches, 194 draw calls, 33 set-pass; crowd in frame 21 people: 0 meshes = 0k tris + 21 impostors = 42 tris
+Artifacts/NewCity/Captures/A1_dressed_highstreet_day_1672x941.png  focus (-10,4) 58 m, pitch 49.8; frame stats 413k tris, 194 batches, 194 draw calls, 33 set-pass; crowd in frame 21 people: 0 meshes = 0k tris + 21 impostors = 42 tris
+Artifacts/NewCity/Captures/A1_dressed_hq_day_2400x1080.png  focus (-30,-46) 55 m, pitch 49.5; frame stats 480k tris, 209 batches, 209 draw calls, 32 set-pass; crowd in frame 17 people: 13 meshes = 9k tris + 4 impostors = 8 tris
+Artifacts/NewCity/Captures/A1_dressed_hq_day_1672x941.png  focus (-30,-46) 55 m, pitch 49.5; frame stats 480k tris, 209 batches, 209 draw calls, 32 set-pass; crowd in frame 17 people: 13 meshes = 9k tris + 4 impostors = 8 tris
+Artifacts/NewCity/Captures/A1_dressed_church_day_2400x1080.png  focus (-48,52) 62 m, pitch 50.4; frame stats 431k tris, 190 batches, 190 draw calls, 39 set-pass; crowd in frame 17 people: 0 meshes = 0k tris + 17 impostors = 34 tris
+Artifacts/NewCity/Captures/A1_dressed_church_day_1672x941.png  focus (-48,52) 62 m, pitch 50.4; frame stats 431k tris, 190 batches, 190 draw calls, 39 set-pass; crowd in frame 17 people: 0 meshes = 0k tris + 17 impostors = 34 tris
+Artifacts/NewCity/Captures/A1_dressed_highstreet_dusk_2400x1080.png  focus (-10,4) 58 m, pitch 49.8; frame stats 418k tris, 224 batches, 224 draw calls, 34 set-pass; crowd in frame 21 people: 0 meshes = 0k tris + 21 impostors = 42 tris
+Artifacts/NewCity/Captures/A1_dressed_highstreet_dusk_1672x941.png  focus (-10,4) 58 m, pitch 49.8; frame stats 418k tris, 224 batches, 224 draw calls, 34 set-pass; crowd in frame 21 people: 0 meshes = 0k tris + 21 impostors = 42 tris
+Artifacts/NewCity/Captures/A1_dressed_hq_dusk_2400x1080.png  focus (-30,-46) 55 m, pitch 49.5; frame stats 418k tris, 224 batches, 224 draw calls, 34 set-pass; crowd in frame 17 people: 13 meshes = 9k tris + 4 impostors = 8 tris
+Artifacts/NewCity/Captures/A1_dressed_hq_dusk_1672x941.png  focus (-30,-46) 55 m, pitch 49.5; frame stats 418k tris, 224 batches, 224 draw calls, 34 set-pass; crowd in frame 17 people: 13 meshes = 9k tris + 4 impostors = 8 tris
+Artifacts/NewCity/Captures/A1_dressed_church_dusk_2400x1080.png  focus (-48,52) 62 m, pitch 50.4; frame stats 428k tris, 214 batches, 214 draw calls, 40 set-pass; crowd in frame 17 people: 0 meshes = 0k tris + 17 impostors = 34 tris
+Artifacts/NewCity/Captures/A1_dressed_church_dusk_1672x941.png  focus (-48,52) 62 m, pitch 50.4; frame stats 428k tris, 214 batches, 214 draw calls, 40 set-pass; crowd in frame 17 people: 0 meshes = 0k tris + 17 impostors = 34 tris
+breakdown highstreet day, shadows off: 349k tris, 171 batches
+breakdown hq day, shadows off: 423k tris, 189 batches
+breakdown church day, shadows off: 380k tris, 172 batches
+breakdown highstreet day, shadows off, crowd off: 348k tris, 169 batches
+breakdown hq day, shadows off, crowd off: 413k tris, 179 batches
+breakdown church day, shadows off, crowd off: 380k tris, 170 batches

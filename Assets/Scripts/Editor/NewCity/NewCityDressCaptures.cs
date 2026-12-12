@@ -33,6 +33,12 @@ namespace HooliganManager.NewCity.EditorTools
         static readonly Dictionary<CityAreaId, (string tag, Vector3 focus, float distance)[]> AreaFramings = new Dictionary<CityAreaId, (string, Vector3, float)[]>
         {
             [CityAreaId.A2_StadiumQuarter] = Framings,
+            [CityAreaId.A1_MarketStreet] = new[]
+            {
+                ("highstreet", new Vector3(-10, 0, 4), 58f),   // High Street: named shops, The Crown on the Market Street corner, police car stop
+                ("hq", new Vector3(-30, 0, -46), 55f),         // Firm HQ, its yards and the Market Cross corner
+                ("church", new Vector3(-48, 0, 52), 62f),      // St Mary's and the Church Street corner
+            },
             [CityAreaId.A3_CivicSquare] = new[]
             {
                 ("square", new Vector3(10, 0, -6), 58f),    // Civic Square, war memorial and the police station front on Court Road
@@ -48,8 +54,8 @@ namespace HooliganManager.NewCity.EditorTools
         };
         // survives the domain reload when Play mode starts
         static CityAreaId target { get => (CityAreaId)SessionState.GetInt("HM.NewCityDressCaptures.area", (int)CityAreaId.A2_StadiumQuarter); set => SessionState.SetInt("HM.NewCityDressCaptures.area", (int)value); }
-        static string Prefix => target == CityAreaId.A3_CivicSquare ? "A3" : target == CityAreaId.A4_RailwayStationYard ? "A4" : "A2";
-        public static string ReportFor(CityAreaId id) => id == CityAreaId.A3_CivicSquare ? "Artifacts/NewCity/a3-dressed-captures.txt" : id == CityAreaId.A4_RailwayStationYard ? "Artifacts/NewCity/a4-dressed-captures.txt" : ReportPath;
+        static string Prefix => target == CityAreaId.A1_MarketStreet ? "A1" : target == CityAreaId.A3_CivicSquare ? "A3" : target == CityAreaId.A4_RailwayStationYard ? "A4" : "A2";
+        public static string ReportFor(CityAreaId id) => id == CityAreaId.A1_MarketStreet ? "Artifacts/NewCity/a1-dressed-captures.txt" : id == CityAreaId.A3_CivicSquare ? "Artifacts/NewCity/a3-dressed-captures.txt" : id == CityAreaId.A4_RailwayStationYard ? "Artifacts/NewCity/a4-dressed-captures.txt" : ReportPath;
 
         static NewCityDressCaptures()
         {

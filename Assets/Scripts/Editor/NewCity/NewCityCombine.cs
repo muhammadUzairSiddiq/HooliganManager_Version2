@@ -34,6 +34,7 @@ namespace HooliganManager.NewCity.EditorTools
         // colour x tint (x the piece's own vertex colour where the material uses it). Textured hero
         // materials (brick, slate, glass, window lights, signage, livery, paving) keep their own.
         static readonly HashSet<string> Flat = new HashSet<string> { "M_Metal_Dark", "M_Metal_Galvanised", "M_Concrete", "M_Roof_Flat", "GB_Marking", "M_Stadium_Red", "M_Fabric_Awning", "M_Grass", "M_Flag_White", "M_Asphalt", "M_Character", "M_Stone_Trim", "M_Wood_Paint" };
+        static bool IsFlat(Material m) => Flat.Contains(m.name) || m.name.StartsWith("M_Sign") || m.name == "M_Firm_Red" || m.name == "M_Police_Navy";   // plain sign boards too
         static readonly Dictionary<Material, Color> average = new Dictionary<Material, Color>();
         static readonly Dictionary<(Mesh, int, Material), Mesh> flatCache = new Dictionary<(Mesh, int, Material), Mesh>();
         static Material flatMat;
@@ -120,7 +121,7 @@ namespace HooliganManager.NewCity.EditorTools
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
                     var mat = mats[Mathf.Min(s, mats.Length - 1)]; if (!mat) continue;
-                    if (Flat.Contains(mat.name)) { var fm = FlatMaterial(); if (!byMat.TryGetValue(fm, out var fl)) byMat[fm] = fl = new List<Piece>(); fl.Add(new Piece { mesh = FlatPiece(mesh, s, mat), sub = 0, m = r.localToWorldMatrix }); continue; }
+                    if (IsFlat(mat)) { var fm = FlatMaterial(); if (!byMat.TryGetValue(fm, out var fl)) byMat[fm] = fl = new List<Piece>(); fl.Add(new Piece { mesh = FlatPiece(mesh, s, mat), sub = 0, m = r.localToWorldMatrix }); continue; }
                     if (!byMat.TryGetValue(mat, out var list)) byMat[mat] = list = new List<Piece>();
                     list.Add(new Piece { mesh = mesh, sub = s, m = r.localToWorldMatrix });
                 }

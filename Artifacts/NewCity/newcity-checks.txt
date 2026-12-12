@@ -1,15 +1,15 @@
-NEW CITY CHECKS PASS  (71 passed, 0 failed)  2026-12-12 17:37:58
+NEW CITY CHECKS PASS  (71 passed, 0 failed)  2026-12-12 17:55:13
 Editor Play mode, Unity 6000.0.80f1, start scene Assets/NewCity/Scenes/NewCity_Persistent.unity. Editor evidence only, no device claim. No save data read or written.
 
 == Persistent scene
 PASS Persistent scene has loader, camera rig, lighting manager, quality tiers, fader, HUD hook, event system
-PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 5.30 s]
+PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 8.11 s]
 PASS A quality tier is applied at start  [High -> NewCity_High_RPAsset]
 PASS Day lighting preset applied at start
 PASS Reference camera: vertical FOV 35, yaw 45  [fov 35.0 yaw 45.0]
 
 == A1 Market Street
-PASS Area loads through AreaLoader  [5.30 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [8.11 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Area scene is the active scene
 PASS Fade-in finished  [alpha 0.00]
@@ -22,7 +22,7 @@ PASS No duplicate point ids
      SpawnLane: A1.Lane.East, A1.Lane.North, A1.Lane.South
      PoliceBay: A1.PoliceBay.HighStreet
      CrowdRoute: A1.Route.AlbertRoadShoppers, A1.Route.HighStreetShoppers, A1.Route.MatchdayFans
-PASS Baked NavMesh loaded with the area  [675 verts, 321 tris]
+PASS Baked NavMesh loaded with the area  [684 verts, 324 tris]
      path A1.HQ -> A1.Corner.ChurchStreet: 122 m, 6 corners
      path A1.HQ -> A1.Corner.AlbertRoad: 94 m, 2 corners
      path A1.HQ -> A1.Corner.MarketCross: 64 m, 5 corners
@@ -31,18 +31,18 @@ PASS Baked NavMesh loaded with the area  [675 verts, 321 tris]
      path A1.Lane.East -> A1.Corner.AlbertRoad: 82 m, 4 corners
      path A1.Lane.East -> A1.HQ: 173 m, 7 corners
      path A1.Lane.South -> A1.HQ: 123 m, 4 corners
-     path A1.HQ -> A1.HQ.TrainingYard: 38 m, 6 corners
-     path A1.HQ -> A1.HQ.SupplyYard: 53 m, 6 corners
-     path A1.HQ -> A1.Shop.Launderette: 88 m, 8 corners
+     path A1.HQ -> A1.HQ.TrainingYard: 40 m, 6 corners
+     path A1.HQ -> A1.HQ.SupplyYard: 55 m, 6 corners
+     path A1.HQ -> A1.Shop.Launderette: 89 m, 8 corners
 PASS NavMesh reachable between 11 key point pairs
 PASS Camera clamped to the area camera rect  [x -98..98, z -78..78]
 PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height 46.0 m]
 PASS Camera starts on the area camera start point  [focus (-10.0,-22.0)]
 PASS Camera focus outside the area is clamped to the edge  [(98.0,-78.0)]
-     renderers 599, buildings 380
+     renderers 58, buildings 66
 
 == A2 Stadium Quarter
-PASS Area loads through AreaLoader  [3.49 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [4.52 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A1 unloaded
 PASS Registry holds no points of A1
@@ -75,10 +75,10 @@ PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height
 PASS Camera starts on the area camera start point  [focus (12.0,6.0)]
 PASS Camera focus outside the area is clamped to the edge  [(108.0,-98.0)]
 PASS Zoom range 38-85 m with pitch 48-55  [near 38 m / 48.0 deg, far 85 m / 55.0 deg]
-     renderers 65, buildings 60
+     renderers 64, buildings 60
 
 == A3 Civic Square
-PASS Area loads through AreaLoader  [6.18 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [3.19 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A2 unloaded
 PASS Registry holds no points of A2
@@ -107,10 +107,10 @@ PASS Camera clamped to the area camera rect  [x -78..78, z -68..68]
 PASS Camera arrives at default zoom: 60 m, pitch 50  [60.0 m, pitch 50.0, height 46.0 m]
 PASS Camera starts on the area camera start point  [focus (18.0,-4.0)]
 PASS Camera focus outside the area is clamped to the edge  [(78.0,-68.0)]
-     renderers 53, buildings 29
+     renderers 51, buildings 29
 
 == A4 Railway Station Yard
-PASS Area loads through AreaLoader  [6.50 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [3.65 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A3 unloaded
 PASS Registry holds no points of A3
@@ -153,7 +153,7 @@ PASS Day preset restores
 
 == Camera input (Input System events)
      Game view 737x148
-     mouse drag trace: 3.7m/f100 7.5m/f105 11.3m/f111 15.1m/f116 19.0m/f121 22.9m/f126 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
+     mouse drag trace: 3.7m/f95 7.5m/f100 11.3m/f105 15.1m/f110 19.0m/f115 22.9m/f120 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
 PASS Mouse drag pans; the grabbed ground point follows the pointer  [moved 22.9 m, expected 22.9 m, error 0 %]
 PASS Mouse wheel zooms in and out  [60.0 -> 46.5 -> 77.5 m]
 PASS A short tap (under the 12 px drag threshold) does not move the camera
@@ -162,4 +162,4 @@ PASS One-finger touch drag pans  [moved 67.1 m]
 PASS Two-finger pinch out zooms in  [60.0 -> 38.0 m]
 
 == Summary
-     Captures: A1_overview.png, A1_reference_1672x941.png, A1_reference_2400x1080.png, A2_dressed_bays_day_1672x941.png, A2_dressed_bays_day_2400x1080.png, A2_dressed_bays_day_staticbatched_1672x941.png, A2_dressed_bays_dusk_1672x941.png, A2_dressed_bays_dusk_2400x1080.png, A2_dressed_ref3_day_1672x941.png, A2_dressed_ref3_day_2400x1080.png, A2_dressed_ref3_day_staticbatched_1672x941.png, A2_dressed_ref3_dusk_1672x941.png, A2_dressed_ref3_dusk_2400x1080.png, A2_dressed_ref4_day_1672x941.png, A2_dressed_ref4_day_2400x1080.png, A2_dressed_ref4_day_staticbatched_1672x941.png, A2_dressed_ref4_dusk_1672x941.png, A2_dressed_ref4_dusk_2400x1080.png, A2_dressed_zoom_day_1672x941.png, A2_dressed_zoom_day_2400x1080.png, A2_dressed_zoom_day_staticbatched_1672x941.png, A2_dressed_zoom_dusk_1672x941.png, A2_dressed_zoom_dusk_2400x1080.png, A2_overview.png, A2_reference_1672x941.png, A2_reference_2400x1080.png, A2_reference_dusk_1672x941.png, A2_zoom_max.png, A2_zoom_min.png, A3_dressed_bus_day_1672x941.png, A3_dressed_bus_day_2400x1080.png, A3_dressed_bus_day_staticbatched_1672x941.png, A3_dressed_bus_dusk_1672x941.png, A3_dressed_bus_dusk_2400x1080.png, A3_dressed_square_day_1672x941.png, A3_dressed_square_day_2400x1080.png, A3_dressed_square_day_staticbatched_1672x941.png, A3_dressed_square_dusk_1672x941.png, A3_dressed_square_dusk_2400x1080.png, A3_dressed_yard_day_1672x941.png, A3_dressed_yard_day_2400x1080.png, A3_dressed_yard_day_staticbatched_1672x941.png, A3_dressed_yard_dusk_1672x941.png, A3_dressed_yard_dusk_2400x1080.png, A3_medium_tier.png, A3_overview.png, A3_reference_1672x941.png, A3_reference_2400x1080.png, A4_dressed_crossing_day_1672x941.png, A4_dressed_crossing_day_2400x1080.png, A4_dressed_crossing_day_staticbatched_1672x941.png, A4_dressed_crossing_dusk_1672x941.png, A4_dressed_crossing_dusk_2400x1080.png, A4_dressed_forecourt_day_1672x941.png, A4_dressed_forecourt_day_2400x1080.png, A4_dressed_forecourt_day_staticbatched_1672x941.png, A4_dressed_forecourt_dusk_1672x941.png, A4_dressed_forecourt_dusk_2400x1080.png, A4_dressed_platforms_day_1672x941.png, A4_dressed_platforms_day_2400x1080.png, A4_dressed_platforms_day_staticbatched_1672x941.png, A4_dressed_platforms_dusk_1672x941.png, A4_dressed_platforms_dusk_2400x1080.png, A4_overview.png, A4_reference_1672x941.png, A4_reference_2400x1080.png
+     Captures: A1_dressed_church_day_1672x941.png, A1_dressed_church_day_2400x1080.png, A1_dressed_church_dusk_1672x941.png, A1_dressed_church_dusk_2400x1080.png, A1_dressed_highstreet_day_1672x941.png, A1_dressed_highstreet_day_2400x1080.png, A1_dressed_highstreet_dusk_1672x941.png, A1_dressed_highstreet_dusk_2400x1080.png, A1_dressed_hq_day_1672x941.png, A1_dressed_hq_day_2400x1080.png, A1_dressed_hq_dusk_1672x941.png, A1_dressed_hq_dusk_2400x1080.png, A1_overview.png, A1_reference_1672x941.png, A1_reference_2400x1080.png, A2_dressed_bays_day_1672x941.png, A2_dressed_bays_day_2400x1080.png, A2_dressed_bays_dusk_1672x941.png, A2_dressed_bays_dusk_2400x1080.png, A2_dressed_ref3_day_1672x941.png, A2_dressed_ref3_day_2400x1080.png, A2_dressed_ref3_dusk_1672x941.png, A2_dressed_ref3_dusk_2400x1080.png, A2_dressed_ref4_day_1672x941.png, A2_dressed_ref4_day_2400x1080.png, A2_dressed_ref4_dusk_1672x941.png, A2_dressed_ref4_dusk_2400x1080.png, A2_dressed_zoom_day_1672x941.png, A2_dressed_zoom_day_2400x1080.png, A2_dressed_zoom_dusk_1672x941.png, A2_dressed_zoom_dusk_2400x1080.png, A2_overview.png, A2_reference_1672x941.png, A2_reference_2400x1080.png, A2_reference_dusk_1672x941.png, A2_zoom_max.png, A2_zoom_min.png, A3_dressed_bus_day_1672x941.png, A3_dressed_bus_day_2400x1080.png, A3_dressed_bus_dusk_1672x941.png, A3_dressed_bus_dusk_2400x1080.png, A3_dressed_square_day_1672x941.png, A3_dressed_square_day_2400x1080.png, A3_dressed_square_dusk_1672x941.png, A3_dressed_square_dusk_2400x1080.png, A3_dressed_yard_day_1672x941.png, A3_dressed_yard_day_2400x1080.png, A3_dressed_yard_dusk_1672x941.png, A3_dressed_yard_dusk_2400x1080.png, A3_medium_tier.png, A3_overview.png, A3_reference_1672x941.png, A3_reference_2400x1080.png, A4_dressed_crossing_day_1672x941.png, A4_dressed_crossing_day_2400x1080.png, A4_dressed_crossing_dusk_1672x941.png, A4_dressed_crossing_dusk_2400x1080.png, A4_dressed_forecourt_day_1672x941.png, A4_dressed_forecourt_day_2400x1080.png, A4_dressed_forecourt_dusk_1672x941.png, A4_dressed_forecourt_dusk_2400x1080.png, A4_dressed_platforms_day_1672x941.png, A4_dressed_platforms_day_2400x1080.png, A4_dressed_platforms_dusk_1672x941.png, A4_dressed_platforms_dusk_2400x1080.png, A4_overview.png, A4_reference_1672x941.png, A4_reference_2400x1080.png
