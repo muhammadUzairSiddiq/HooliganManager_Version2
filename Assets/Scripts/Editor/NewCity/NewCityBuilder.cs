@@ -347,6 +347,7 @@ namespace HooliganManager.NewCity.EditorTools
             if (DressedAreas.Contains(id) && Dresser.KitAvailable) g.EnableDressing();
             NewCityLayouts.Build(id, g);
             g.FinishDressing();
+            if (g.Dressed) System.IO.File.WriteAllLines($"Artifacts/NewCity/road-clear-{entry.Code}.txt", new[] { $"moved {g.Dress.MovedOffRoad} removed {g.Dress.RemovedOnRoad} still {g.Dress.StillOnRoad.Count}" }.Concat(g.Dress.StillOnRoad));   // WP9b: read by the new-city checks
 
             surface.BuildNavMesh();
             string navFolder = ScenesFolder + "/" + entry.Scene;

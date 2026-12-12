@@ -120,6 +120,11 @@ namespace HooliganManager.NewCity.EditorTools
                     Check(!CityPointRegistry.All.Any(p => p && p.Id.StartsWith(prevEntry.Code + ".")), "Registry holds no points of " + prevEntry.Code);
                 }
                 Check(SceneManager.GetActiveScene().name == entry.Scene, "Area scene is the active scene");
+                {   // WP9b: trees and street props stay off the carriageway (written by the builder before the cell merge)
+                    string rc = $"Artifacts/NewCity/road-clear-{entry.Code}.txt";
+                    var lines = System.IO.File.Exists(rc) ? System.IO.File.ReadAllLines(rc) : new string[0];
+                    Check(lines.Length > 0 && lines[0].EndsWith(" still 0"), "No trees or street props on the road", lines.Length > 0 ? string.Join("; ", lines.Take(6)) : "no road-clear report: rebuild the area");
+                }
                 Check(fader && fader.Alpha < .01f, "Fade-in finished", "alpha " + (fader ? fader.Alpha : -1).ToString("0.00"));
 
                 // Points

@@ -1,7 +1,7 @@
-New city build 2026-12-12 20:19:33
+New city build 2026-12-12 23:35:47
 settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
   preset lighting: reflection cubemaps day=baked dusk=baked, window glow and dusk light pools via CityPresetSwitch
-scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 m, buildings 226, points 15, crowd routes 3, navmesh 380 verts / 180 tris -> Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/NavMesh.asset
+scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 m, buildings 226, points 15, crowd routes 3, navmesh 592 verts / 278 tris -> Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/NavMesh.asset
   road Station Road 160x12 m
   road Station Approach 240x12 m
   road Brunel Street 40x10 m
@@ -24,6 +24,6 @@ scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 
   route A4.Route.AwayFansToStadium 6 knots 149 m closed=False
   route A4.Route.TaxiRank 3 knots 44 m closed=False
   route A4.Route.CrossingPedestrians 5 knots 102 m closed=False
-  dressing: 223 kit building modules, 31 vehicles, 288 props (48 lamps), 25 trees, 115 zebra stripes, 0 stadium kit pieces, 113 station/police kit pieces, 172 crowd people
+  dressing: 223 kit building modules, 31 vehicles, 288 props (48 lamps), 25 trees, 115 zebra stripes, 0 stadium kit pieces, 113 station/police kit pieces, 172 crowd people; off-road: moved 0, removed 0, still on road 0
   combine: 2198 renderers / 680 LODGroups -> 48 cell meshes (64 m cells, 229 material draws in total, cell LODs e.g. 0.900/0.214)
 RESULT OK

@@ -1,3 +1,16 @@
+# New city: trees and street props kept off the roads, WP9b city-fit doc - 12 December 2026
+
+- Developer report: trees standing on the roads (e.g. by YARD WATCH in WP9_flow1/2). New dressing pass `Dresser.ClearRoads()`
+  before the zebras: every tree, planter and street prop whose footprint (+0.8 m kerb clearance) touches a road rectangle is
+  moved to the nearest clear pavement/verge spot (within 12 m, clear of roads and buildings) or removed. Planned road
+  furniture (barriers, cones, booms, signals, lamps, signs, track) is exempt. A1: 8 moved, 2 removed; A2: 4 moved, 2 removed;
+  A3/A4: none on roads.
+- New check "No trees or street props on the road" per area (builder writes `Artifacts/NewCity/road-clear-A#.txt`).
+- **Evidence (editor):** A1-A4 rebuilt; new-city checks PASS 75/0; reference captures A1-A4 regenerated.
+- WP9b design doc `Docs/Recovery/New_City/WP9b_Hooligan_City_Fit.md` + layout `WP9b_A1_FirmYard_Layout.svg` (Firm Yard lot
+  49 x 27 m behind the HQ, pads, gates; all tasks mapped for A1/A2/A4; WP12-only UI; WP6 characters with rings). Sent for
+  review; no WP9b code yet. Not device-validated.
+
 # New city WP9 steps 5-6: Matchday on A2, Away arrival on A4 (flag, editor only) - 12 December 2026
 
 - `NewCityHooligan.Begin(area)`: A1 Home, **A2 Matchday**, **A4 Away arrival**, each with its own 9-location table

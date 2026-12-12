@@ -213,6 +213,61 @@ namespace HooliganManager.NewCity.EditorTools
         bool Blocked(Vector2 p, float margin = 0f) => blocked.Any(r => Expand(r, margin).Contains(p));
         static Rect Expand(Rect r, float m) => Rect.MinMaxRect(r.xMin - m, r.yMin - m, r.xMax + m, r.yMax + m);
 
+
+        // ------------------------------------------------------------------ keep trees and street props off the carriageway (WP9b)
+
+        /// <summary>Props that belong on the road by design (closures, crossings, track).</summary>
+        static readonly string[] RoadFurniture = { "Barrier", "Cone", "Boom", "Buffer", "Track", "Rail", "Crossing", "Kerb", "Bollard", "Zebra", "Signal", "Roadblock", "Lamp", "Sign" };
+        public int MovedOffRoad, RemovedOnRoad;
+        public readonly List<string> StillOnRoad = new List<string>();
+
+        static bool IsRoadFurniture(string n) => RoadFurniture.Any(k => n.IndexOf(k, System.StringComparison.OrdinalIgnoreCase) >= 0);
+
+        /// <summary>Moves every tree, planter and street prop whose footprint touches a road (kerb clearance .8 m)
+        /// to the nearest pavement / verge spot that is clear of roads and buildings; removes it if there is none.
+        /// Records what is left for the build report and the new-city checks.</summary>
+        public void ClearRoads()
+        {
+            foreach (var root in new[] { trees, props })
+                foreach (var t in root.Cast<Transform>().ToList())
+                {
+                    if (root == props && IsRoadFurniture(t.name)) continue;
+                    var rs = t.GetComponentsInChildren<Renderer>(true); if (rs.Length == 0) continue;
+                    var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                    float m = (root == trees ? .7f : Mathf.Clamp(Mathf.Max(b.extents.x, b.extents.z), .2f, 3f)) + .8f;
+                    var p = root == trees ? new Vector2(t.position.x, t.position.z) : new Vector2(b.center.x, b.center.z);
+                    if (!OnRoad(p, m)) continue;
+                    var start = p; bool ok = false;
+                    for (int round = 0; round < 4 && !ok; round++)
+                    {
+                        var cands = new List<Vector2>();
+                        foreach (var road in roads)
+                        {
+                            var e = Expand(road, m + .05f); if (!e.Contains(p)) continue;
+                            cands.Add(new Vector2(e.xMin, p.y)); cands.Add(new Vector2(e.xMax, p.y));
+                            cands.Add(new Vector2(p.x, e.yMin)); cands.Add(new Vector2(p.x, e.yMax));
+                        }
+                        var clear = cands.Where(c => !OnRoad(c, m) && !Blocked(c, m * .5f)).OrderBy(c => (c - start).sqrMagnitude).ToList();
+                        if (clear.Count > 0) { p = clear[0]; ok = true; }
+                        else if (cands.Count > 0) p = cands.OrderBy(c => (c - start).sqrMagnitude).First();
+                        else break;
+                    }
+                    if (ok && (p - start).magnitude < 12f) { t.position += new Vector3(p.x - start.x, 0, p.y - start.y); MovedOffRoad++; }
+                    else { Object.DestroyImmediate(t.gameObject); RemovedOnRoad++; }
+                }
+            // verify: anything left whose footprint touches a road
+            StillOnRoad.Clear();
+            foreach (var root in new[] { trees, props })
+                foreach (Transform t in root)
+                {
+                    if (root == props && IsRoadFurniture(t.name)) continue;
+                    var rs = t.GetComponentsInChildren<Renderer>(true); if (rs.Length == 0) continue;
+                    var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                    var p = root == trees ? new Vector2(t.position.x, t.position.z) : new Vector2(b.center.x, b.center.z);
+                    float m = root == trees ? .7f : Mathf.Clamp(Mathf.Max(b.extents.x, b.extents.z), .2f, 3f);
+                    if (OnRoad(p, m)) StillOnRoad.Add($"{t.name} ({p.x:0.0}, {p.y:0.0})");
+                }
+        }
         // ------------------------------------------------------------------ terraces and shop parades
 
         static void Frame(Facing f, Rect r, out Vector3 origin, out Vector3 dir, out float yaw, out float length)
@@ -649,6 +704,7 @@ namespace HooliganManager.NewCity.EditorTools
         /// <summary>Kerbs, lamps (with dusk light pools) and bins along every road; call after the layout.</summary>
         public void Finish(float lampSpacing = 26f)
         {
+            ClearRoads();
             Zebras();
             var kerbMat = Lib("M_Stone_Trim") ?? Lib("M_Concrete");
             var kerbs = Child("Kerbs");
@@ -939,7 +995,7 @@ namespace HooliganManager.NewCity.EditorTools
             CrowdHost().groups.Add(new HooliganManager.NewCity.CityCrowd.Group
             { name = name, kit = HooliganManager.NewCity.CityCrowd.Kit.Mounted, a = a, b = b, line = true, rows = 1, count = count, face = faceDir, actions = new[] { 0 }, seed = seed });
         public string Summary() =>
-            $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees, {Crossings} zebra stripes, {StadiumPieces} stadium kit pieces, {LandmarkPieces} station/police kit pieces, {CrowdPeople} crowd people" +
+            $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees, {Crossings} zebra stripes, {StadiumPieces} stadium kit pieces, {LandmarkPieces} station/police kit pieces, {CrowdPeople} crowd people; off-road: moved {MovedOffRoad}, removed {RemovedOnRoad}, still on road {StillOnRoad.Count}" + (StillOnRoad.Count > 0 ? " [" + string.Join("; ", StillOnRoad.Take(8)) + "]" : "") +
             (Missing.Count > 0 ? "; MISSING " + string.Join(", ", Missing.Distinct()) : "");
     }
 }
