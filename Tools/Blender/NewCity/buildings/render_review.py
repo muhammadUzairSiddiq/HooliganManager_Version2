@@ -34,6 +34,7 @@ OUT = arg("--out", os.path.join(ROOT, "Artifacts", "NewCity", "Art", "buildings"
 ENGINE = arg("--engine", "EEVEE")
 RES = [int(v) for v in arg("--res", "1672x941").split("x")]
 SAMPLES = int(arg("--samples", "64"))
+EXTRA_FBX = []  # further folders searched by load() (used by the stadium review)
 SHOTS = [s for s in (arg("--shots", "") or "").split(",") if s]
 
 
@@ -232,7 +233,8 @@ def load(name, mats):
     """Import one FBX once; returns {lod: mesh data} for instancing."""
     if name in LIB:
         return LIB[name]
-    path = os.path.join(FBX, name + ".fbx")
+    path = next((os.path.join(d, name + ".fbx") for d in [FBX] + EXTRA_FBX
+                 if os.path.exists(os.path.join(d, name + ".fbx"))), os.path.join(FBX, name + ".fbx"))
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=path, axis_forward="-Z", axis_up="Y", use_custom_normals=True)
     new = [o for o in bpy.data.objects if o not in before]
@@ -571,8 +573,9 @@ ALL = {
     "lod_compare": shot_lod_compare,
 }
 
-os.makedirs(OUT, exist_ok=True)
-for key, fn in ALL.items():
-    if SHOTS and key not in SHOTS:
-        continue
-    fn()
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for key, fn in ALL.items():
+        if SHOTS and key not in SHOTS:
+            continue
+        fn()

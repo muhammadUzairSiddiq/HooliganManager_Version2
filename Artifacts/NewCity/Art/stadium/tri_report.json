@@ -1,0 +1,230 @@
+{
+ "Stadium_BannerHanger": {
+  "budget": [
+   600,
+   200
+  ],
+  "lods": [
+   44,
+   30
+  ],
+  "size_m": [
+   2.44,
+   0.73,
+   6.82
+  ],
+  "within": true
+ },
+ "Stadium_ConcourseWall_W10": {
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   324,
+   188,
+   52
+  ],
+  "size_m": [
+   10.0,
+   3.8,
+   9.05
+  ],
+  "within": true
+ },
+ "Stadium_CrestPanel": {
+  "budget": [
+   600,
+   200
+  ],
+  "lods": [
+   38,
+   24
+  ],
+  "size_m": [
+   2.91,
+   0.26,
+   3.85
+  ],
+  "within": true
+ },
+ "Stadium_Floodlight": {
+  "budget": [
+   3000,
+   1000,
+   300
+  ],
+  "lods": [
+   1530,
+   676,
+   48
+  ],
+  "size_m": [
+   6.4,
+   4.46,
+   38.63
+  ],
+  "within": true
+ },
+ "Stadium_Gate_East": {
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   420,
+   228,
+   70
+  ],
+  "size_m": [
+   10.1,
+   5.6,
+   5.7
+  ],
+  "within": true
+ },
+ "Stadium_Gate_Main": {
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   804,
+   428,
+   122
+  ],
+  "size_m": [
+   20.1,
+   7.4,
+   8.7
+  ],
+  "within": true
+ },
+ "Stadium_Gate_North": {
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   618,
+   300,
+   76
+  ],
+  "size_m": [
+   10.1,
+   5.6,
+   5.7
+  ],
+  "within": true
+ },
+ "Stadium_PerimeterFence_W10": {
+  "budget": [
+   600,
+   250
+  ],
+  "lods": [
+   472,
+   182
+  ],
+  "size_m": [
+   10.05,
+   0.3,
+   1.55
+  ],
+  "within": true
+ },
+ "Stadium_StandBay_W10": {
+  "budget": [
+   8000,
+   2500,
+   800
+  ],
+  "lods": [
+   3100,
+   486,
+   60
+  ],
+  "size_m": [
+   10.0,
+   25.24,
+   21.13
+  ],
+  "within": true
+ },
+ "Stadium_StandBay_W5": {
+  "budget": [
+   8000,
+   2500,
+   800
+  ],
+  "lods": [
+   1514,
+   408,
+   40
+  ],
+  "size_m": [
+   5.0,
+   25.24,
+   21.13
+  ],
+  "within": true
+ },
+ "Stadium_StandCorner": {
+  "budget": [
+   8000,
+   2500,
+   800
+  ],
+  "lods": [
+   6204,
+   2054,
+   140
+  ],
+  "size_m": [
+   25.24,
+   25.24,
+   21.13
+  ],
+  "within": true
+ },
+ "Stadium_StandEndCap_L": {
+  "budget": [
+   600,
+   200,
+   60
+  ],
+  "lods": [
+   54,
+   54,
+   54
+  ],
+  "size_m": [
+   0.0,
+   25.2,
+   17.85
+  ],
+  "within": true
+ },
+ "Stadium_StandEndCap_R": {
+  "budget": [
+   600,
+   200,
+   60
+  ],
+  "lods": [
+   54,
+   54,
+   54
+  ],
+  "size_m": [
+   0.0,
+   25.2,
+   17.85
+  ],
+  "within": true
+ }
+}
