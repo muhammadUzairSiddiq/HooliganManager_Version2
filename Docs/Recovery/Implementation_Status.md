@@ -1,3 +1,29 @@
+# New city WP7 pass 3: A2 stadium kit + first crowds - 12 December 2026
+
+- The WP4b Riverside Stadium kit replaces the red-box stands. Details are in
+  `Docs/Recovery/New_City/WP7_A2_Dressing.md` (pass 3).
+  - 4 corners and 30 bays on the same outline, depth scaled to 16 m, so the colliders, pitch
+    and points are unchanged.
+  - Main, East and North gate blocks with name boards; "RIVERSIDE STADIUM" on the name band.
+  - Crests and red banners, 4 kit floodlights (blooming at dusk) and perimeter fence:
+    71 pieces in total.
+- **First crowds:** the new `CityCrowd` draws the project's baked supporter poses instanced.
+  - Red home fans at the Main and North gates, the fan zone and The Firm Pub.
+  - Blue rivals penned at the East Gate.
+  - Hi-vis police lines by the vans, the pen and the junction.
+  - 465 people, display scale 1.5, visual only (no agents or colliders).
+- **Evidence (editor Play mode only):**
+  - checks PASS 71/0 (07:21); the 07:20 run had 4 input-simulation flakes and passed on
+    re-run with no change;
+  - NavMesh unchanged; 12 captures `A2_dressed_{ref3|ref4|bays}_{day|dusk}_*`.
+  - **No Android/iOS validation.**
+- **Open:**
+  - The crowd costs 95-151k triangles in frame (up to 194 people against the 120-character
+    budget). Billboard impostors are needed.
+  - Crowds are static idles, and police use tinted civilian models.
+  - The pitch is not lit; stadium text is TextMesh.
+- Local commit only (not pushed).
+
 # New city WP7 pass 2: A2 after manager review - 12 December 2026
 
 - These are the fixes from the manager review. Details are in

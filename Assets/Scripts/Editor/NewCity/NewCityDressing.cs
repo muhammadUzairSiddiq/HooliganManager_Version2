@@ -170,7 +170,7 @@ namespace HooliganManager.NewCity.EditorTools
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
             go.transform.localScale = scale;
             foreach (var t in go.GetComponentsInChildren<Transform>(true))
-                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccludeeStatic);
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.BatchingStatic);
             return go;
         }
 
@@ -341,7 +341,7 @@ namespace HooliganManager.NewCity.EditorTools
             go.transform.localScale = size;
             if (!rot.HasValue) go.GetComponent<MeshFilter>().sharedMesh = MetricCube(centre, size);
             go.GetComponent<MeshRenderer>().sharedMaterial = mat;
-            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccludeeStatic);
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.BatchingStatic);
             return go;
         }
 
@@ -473,7 +473,7 @@ namespace HooliganManager.NewCity.EditorTools
                 c.transform.localScale = new Vector3(s, s * .85f, s);
                 c.GetComponent<MeshRenderer>().sharedMaterial = leaves[(h >> (i + 3)) % 2];
             }
-            foreach (var g in t.GetComponentsInChildren<Transform>()) GameObjectUtility.SetStaticEditorFlags(g.gameObject, StaticEditorFlags.ReflectionProbeStatic);
+            foreach (var g in t.GetComponentsInChildren<Transform>()) GameObjectUtility.SetStaticEditorFlags(g.gameObject, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.BatchingStatic);
             TreeCount++;
         }
 
@@ -639,8 +639,159 @@ namespace HooliganManager.NewCity.EditorTools
             }
         }
 
+
+        // ------------------------------------------------------------------ WP4b stadium kit + crowds
+
+        public int StadiumPieces;
+        public bool HasStadiumKit => Model("Stadium", "Stadium_StandBay_W10");
+
+        /// <summary>One stadium kit piece. Stand LOD Groups follow the WP4b advice (0.9/0.15/0.03), so the
+        /// game camera uses LOD1 and LOD0 only for close-ups.</summary>
+        public GameObject StadiumPiece(string name, Vector3 pos, float yaw, Vector3 scale, bool standLods = false)
+        {
+            var go = Place("Stadium", "Stadium_" + name, Child("Stadium"), pos, yaw, scale);
+            if (!go) return null;
+            StadiumPieces++;
+            if (standLods && go.GetComponent<LODGroup>() is LODGroup lg)
+            {
+                var lods = lg.GetLODs(); float[] t = { .9f, .15f, .03f };
+                for (int i = 0; i < lods.Length && i < t.Length; i++) lods[i].screenRelativeTransitionHeight = t[i];
+                lg.SetLODs(lods);
+            }
+            return go;
+        }
+
+        /// <summary>
+        /// Stands round a rectangular outline: four corner modules plus bay runs between them, facades
+        /// on the outline. The kit is 24 m deep; it is scaled to <paramref name="depth"/> so the greybox
+        /// footprints, colliders and pitch stay as designed (the rake gets steeper, closer to the refs).
+        /// </summary>
+        public void KitStands(Rect o, float depth)
+        {
+            float k = depth / 24f; var cs = new Vector3(k, 1, k);
+            StadiumPiece("StandCorner", new Vector3(o.xMin, 0, o.yMin), 0, cs, true);
+            StadiumPiece("StandCorner", new Vector3(o.xMax, 0, o.yMin), -90, cs, true);
+            StadiumPiece("StandCorner", new Vector3(o.xMax, 0, o.yMax), 180, cs, true);
+            StadiumPiece("StandCorner", new Vector3(o.xMin, 0, o.yMax), 90, cs, true);
+            void Run(Vector3 start, Vector3 dir, float yaw, float length)
+            {
+                int n = Mathf.Max(1, Mathf.RoundToInt(length / 10f)); float w = length / n;
+                for (int i = 0; i < n; i++) StadiumPiece("StandBay_W10", start + dir * (i * w), yaw, new Vector3(w / 10f, 1, k), true);
+            }
+            Run(new Vector3(o.xMin + depth, 0, o.yMin), Vector3.right, 0, o.width - 2 * depth);
+            Run(new Vector3(o.xMax - depth, 0, o.yMax), Vector3.left, 180, o.width - 2 * depth);
+            Run(new Vector3(o.xMin, 0, o.yMax - depth), Vector3.back, 90, o.height - 2 * depth);
+            Run(new Vector3(o.xMax, 0, o.yMin + depth), Vector3.forward, -90, o.height - 2 * depth);
+        }
+
+        /// <summary>Kit floodlight mast with its lamp head aimed at <paramref name="target"/>.</summary>
+        public void KitFloodlight(Vector3 at, Vector3 target)
+        {
+            var d = target - at;
+            StadiumPiece("Floodlight", at, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, Vector3.one);
+        }
+
+        /// <summary>Perimeter railing from a to b (faces the right-hand side of the a-to-b direction).</summary>
+        public void KitFence(Vector3 a, Vector3 b)
+        {
+            var dir = b - a; float length = dir.magnitude; dir /= length;
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / 10f)); float w = length / n;
+            float yaw = Mathf.Atan2(-dir.z, dir.x) * Mathf.Rad2Deg;
+            for (int i = 0; i < n; i++) StadiumPiece("PerimeterFence_W10", a + dir * (i * w), yaw, new Vector3(w / 10f, 1, 1));
+        }
+
+        /// <summary>Club banner on a facade (pivot on the wall plane), recoloured red, with the club mark.</summary>
+        public void KitBanner(Vector3 at, float yaw)
+        {
+            var go = StadiumPiece("BannerHanger", at, yaw, Vector3.one);
+            if (!go) return;
+            Recolour(go, "M_Fabric_Awning", Own("M_Stadium_Red", new Color(.70f, .08f, .09f), .3f));
+            var rot = Quaternion.Euler(0, yaw, 0);
+            Sign("RFC", at + Vector3.up * 4.2f + rot * new Vector3(0, 0, -.8f), yaw, .75f, Color.white, Vector2.zero, null);
+        }
+
+        /// <summary>Crest panel on a facade: red shield face with the club mark.</summary>
+        public void KitCrest(Vector3 at, float yaw)
+        {
+            var go = StadiumPiece("CrestPanel", at, yaw, Vector3.one);
+            if (!go) return;
+            Recolour(go, "M_Signage", Own("M_Stadium_Red", new Color(.70f, .08f, .09f), .3f));
+            var rot = Quaternion.Euler(0, yaw, 0);
+            Sign("RFC", at + Vector3.up * 2.1f + rot * new Vector3(0, 0, -.32f), yaw, .62f, new Color(1f, .86f, .4f), Vector2.zero, null);
+        }
+
+        static void Recolour(GameObject go, string materialName, Material with)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials; bool hit = false;
+                for (int i = 0; i < mats.Length; i++) if (mats[i] && mats[i].name == materialName) { mats[i] = with; hit = true; }
+                if (hit) r.sharedMaterials = mats;
+            }
+        }
+
+
+        /// <summary>
+        /// Low-poly copy of the project's supporter pose library for distant city crowds: about
+        /// <paramref name="targetTris"/> triangles per person instead of ~1,060. Vertex colours and the kit
+        /// mask (uv0) are kept. Built once into Assets/NewCity/Dressing/Crowd/Poses_Low.asset.
+        /// </summary>
+        public static CrowdPoseLibrary LowPoseLibrary(float targetTris = 320f)
+        {
+            string folder = DressFolder + "Crowd", path = folder + "/Poses_Low.asset";
+            var low = AssetDatabase.LoadAssetAtPath<CrowdPoseLibrary>(path);
+            if (low && low.variants != null && low.variants.Length > 0) return low;
+            var source = Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");
+            if (!source || source.variants == null) return null;
+            Directory.CreateDirectory(folder);
+            if (!low) { low = ScriptableObject.CreateInstance<CrowdPoseLibrary>(); AssetDatabase.CreateAsset(low, path); }
+            var variants = new List<CrowdPoseLibrary.Variant>();
+            foreach (var v in source.variants)
+            {
+                var copy = new CrowdPoseLibrary.Variant { name = v.name, duration = v.duration, poses = new Mesh[v.poses.Length] };
+                for (int i = 0; i < v.poses.Length; i++)
+                {
+                    var simplifier = new UnityMeshSimplifier.MeshSimplifier();
+                    var options = UnityMeshSimplifier.SimplificationOptions.Default;
+                    options.PreserveBorderEdges = options.PreserveUVSeamEdges = options.PreserveUVFoldoverEdges = false;
+                    simplifier.SimplificationOptions = options;
+                    options.PreserveSurfaceCurvature = false; options.MaxIterationCount = 400; options.Agressiveness = 14;
+                    simplifier.SimplificationOptions = options;
+                    simplifier.Initialize(v.poses[i]);
+                    simplifier.SimplifyMesh(Mathf.Clamp01(targetTris / Mathf.Max(1f, v.poses[i].GetIndexCount(0) / 3f)));
+                    var mesh = simplifier.ToMesh(); mesh.name = v.poses[i].name + "_low";
+                    AssetDatabase.AddObjectToAsset(mesh, low);
+                    copy.poses[i] = mesh;
+                }
+                variants.Add(copy);
+            }
+            low.variants = variants.ToArray();
+            EditorUtility.SetDirty(low); AssetDatabase.SaveAssets();
+            return low;
+        }
+        HooliganManager.NewCity.CityCrowd crowd;
+        public int CrowdPeople => crowd ? crowd.groups.Sum(g => g.count) : 0;
+        HooliganManager.NewCity.CityCrowd CrowdHost()
+        {
+            if (!crowd) { var go = new GameObject("Crowds (instanced, visual only)"); go.transform.SetParent(Child("Crowds"), false); crowd = go.AddComponent<HooliganManager.NewCity.CityCrowd>(); crowd.poseLibrary = LowPoseLibrary(); }
+            return crowd;
+        }
+
+        /// <summary>An idle crowd filling a rectangle, turned towards <paramref name="faceTowards"/>.</summary>
+        public void Crowd(string name, HooliganManager.NewCity.CityCrowd.Kit kit, Rect area, int count, Vector3 faceTowards, int[] actions, int seed)
+        {
+            CrowdHost().groups.Add(new HooliganManager.NewCity.CityCrowd.Group
+            { name = name, kit = kit, a = new Vector3(area.xMin, 0, area.yMin), b = new Vector3(area.xMax, 0, area.yMax), count = count, face = faceTowards, actions = actions, seed = seed });
+        }
+
+        /// <summary>A police line (hi-vis kit) from a to b, facing <paramref name="faceDir"/>, holding one pose.</summary>
+        public void PoliceLine(string name, Vector3 a, Vector3 b, int count, Vector3 faceDir, int rows = 1, int seed = 7)
+        {
+            CrowdHost().groups.Add(new HooliganManager.NewCity.CityCrowd.Group
+            { name = name, kit = HooliganManager.NewCity.CityCrowd.Kit.Police, a = a, b = b, line = true, rows = rows, count = count, face = faceDir, actions = new[] { 9 }, still = true, seed = seed });
+        }
         public string Summary() =>
-            $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees, {Crossings} zebra stripes" +
+            $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees, {Crossings} zebra stripes, {StadiumPieces} stadium kit pieces, {CrowdPeople} crowd people" +
             (Missing.Count > 0 ? "; MISSING " + string.Join(", ", Missing.Distinct()) : "");
     }
 }

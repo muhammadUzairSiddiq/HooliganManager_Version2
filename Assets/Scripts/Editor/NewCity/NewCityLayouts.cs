@@ -181,9 +181,34 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var c in floodlights)
             {
                 var mast = g.Building("Floodlight", c.x - 1, c.y - 1, c.x + 1, c.y + 1, 36f, GB.Industrial);
-                if (d != null) { Greybox.StripVisual(mast); d.Floodlight(new Vector3(c.x, 0, c.y), new Vector3(20, 0, 67), 36f); }
+                if (d != null)
+                {
+                    Greybox.StripVisual(mast);
+                    if (d.HasStadiumKit) d.KitFloodlight(new Vector3(c.x, 0, c.y), new Vector3(20, 0, 67));
+                    else d.Floodlight(new Vector3(c.x, 0, c.y), new Vector3(20, 0, 67), 36f);
+                }
             }
-            if (d != null)
+            if (d != null && d.HasStadiumKit)
+            {
+                // WP4b Riverside Stadium kit on the same outline; depth scaled 24 -> 16 m so the greybox
+                // stand colliders and the pitch keep their size
+                foreach (var s in stands) Greybox.StripVisual(s);
+                d.KitStands(Rect.MinMaxRect(-42, 22, 82, 112), 16f);
+                d.StadiumPiece("Gate_Main", new Vector3(10, 0, 17), 0, Vector3.one);
+                d.StadiumPiece("Gate_East", new Vector3(65, 0, 17.5f), 0, Vector3.one);
+                d.StadiumPiece("Gate_North", new Vector3(-46.5f, 0, 89), 90, Vector3.one);
+                d.Sign("RIVERSIDE STADIUM", new Vector3(20, 14.2f, 21.85f), 0, 2.2f, Color.white, Vector2.zero, null);
+                d.Sign("MAIN GATE", new Vector3(20, 7.5f, 14.45f), 0, .8f, Color.white, Vector2.zero, null);
+                d.Sign("EAST GATE", new Vector3(70, 4.9f, 16.3f), 0, .6f, Color.white, Vector2.zero, null);
+                d.Sign("NORTH GATE", new Vector3(-47.7f, 4.9f, 84), 90, .6f, Color.white, Vector2.zero, null);
+                foreach (var x in new[] { -2f, 42f }) d.KitCrest(new Vector3(x, 12.45f, 22), 0);
+                d.KitCrest(new Vector3(-42, 12.45f, 60), 90);
+                foreach (var x in new[] { -30f, -18f, 40f, 52f }) d.KitBanner(new Vector3(x, 4.9f, 22), 0);
+                foreach (var z in new[] { 46f, 58f, 70f }) d.KitBanner(new Vector3(-42, 4.9f, z), 90);
+                d.KitFence(new Vector3(90, 0, 119.5f), new Vector3(-48, 0, 119.5f));
+                d.KitFence(new Vector3(90.5f, 0, 60), new Vector3(90.5f, 0, 118));
+            }
+            else if (d != null)
             {
                 // greybox-plus stadium: same collider footprints, visual stands with rakes, roofs, banners
                 foreach (var s in stands) Greybox.StripVisual(s);
@@ -307,16 +332,16 @@ namespace HooliganManager.NewCity.EditorTools
             d.Line("Barrier_Crowd", new Vector3(-50.5f, 0, 70), new Vector3(-50.5f, 0, 98), "Barrier_Crowd_Police");
             d.Line("Barrier_Crowd", new Vector3(92.5f, 0, 23), new Vector3(92.5f, 0, 59), "Barrier_Crowd_Police");
             d.Line("Barrier_Crowd", new Vector3(8, 0, -10.6f), new Vector3(46, 0, -10.6f));
-            d.Line("Barrier_Crowd", new Vector3(-38, 0, 19.4f), new Vector3(14, 0, 19.4f));
-            d.Line("Barrier_Crowd", new Vector3(26, 0, 19.4f), new Vector3(62, 0, 19.4f));
+            d.Line("Barrier_Crowd", new Vector3(-38, 0, 19.4f), new Vector3(9, 0, 19.4f));
+            d.Line("Barrier_Crowd", new Vector3(31, 0, 19.4f), new Vector3(62, 0, 19.4f));
 
             // fan zone and guard post
             d.Prop("Police_Tent", 4f, -7f, 0f);
             // fan zone, tighter (manager review 12 Dec): queue pen to the Main Gate, holding pen, lamps,
             // trees, planters, club flags in front of the stand, police vans inside the zone
-            d.Line("Barrier_Crowd", new Vector3(14, 0, 4), new Vector3(14, 0, 19.2f), "Barrier_Crowd_Police");
-            d.Line("Barrier_Crowd", new Vector3(26, 0, 4), new Vector3(26, 0, 19.2f), "Barrier_Crowd_Police");
-            d.Line("Barrier_Crowd", new Vector3(20, 0, 8), new Vector3(20, 0, 18));
+            d.Line("Barrier_Crowd", new Vector3(14, 0, 4), new Vector3(14, 0, 14f), "Barrier_Crowd_Police");
+            d.Line("Barrier_Crowd", new Vector3(26, 0, 4), new Vector3(26, 0, 14f), "Barrier_Crowd_Police");
+            d.Line("Barrier_Crowd", new Vector3(20, 0, 6), new Vector3(20, 0, 13.5f));
             d.Line("Barrier_Crowd", new Vector3(-18, 0, -2), new Vector3(-6, 0, -2));
             d.Line("Barrier_Crowd", new Vector3(-6, 0, -2), new Vector3(-6, 0, 10));
             d.Line("Barrier_Crowd", new Vector3(-6, 0, 10), new Vector3(-18, 0, 10));
@@ -326,7 +351,7 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var p in new[] { V(-2, -8), V(30, -8), V(52, -6), V(12, 14), V(28, 14) }) d.Prop("Bin", p.x, p.y, 0f);
             foreach (var p in new[] { V(-18, -9), V(-12, -9), V(54, 12), V(8, 16.5f), V(32, 16.5f), V(47, 16.5f) }) d.Prop("Planter", p.x, p.y, 0f);
             foreach (var x in new[] { -16f, -2f, 12f, 26f, 40f }) d.Lamp(x, -8.6f);
-            foreach (var x in new[] { -16f, -2f, 10f, 30f, 44f }) d.Lamp(x, 16.6f);
+            foreach (var x in new[] { -16f, -2f, 6f, 34f, 44f }) d.Lamp(x, 16.6f);
             foreach (var x in new[] { -36f, -24f, -12f, 0f, 8f, 32f, 40f, 52f, 60f }) d.Flag(x, 18.4f);
             d.Vehicle("PoliceVan", 10f, -4f, 0f);
             d.Vehicle("PoliceVan", 53f, 9f, 180f);
@@ -340,7 +365,25 @@ namespace HooliganManager.NewCity.EditorTools
             d.Vehicle("PoliceVan", -61.4f, 44f, 0f);
             d.Vehicle("PoliceCar", -74f, 54.6f, 90f);
             foreach (var p in new[] { V(-50.5f, 33), V(-62, 66.5f), V(-48, 60) }) d.Tree(p.x, p.y, 1f, ft++);
-            foreach (var p in new[] { V(18, 20.6f), V(20, 20.6f), V(22, 20.6f), V(67.5f, 20.3f), V(72.5f, 20.3f) }) d.Prop("Turnstile", p.x, p.y, 0f);
+
+            // first crowds (visual, instanced): red home fans at the Main and North gates, the fan zone
+            // and the pub; the blue away support penned at the East Gate; hi-vis police lines by the vans
+            var H = CityCrowd.Kit.Home; int[] cheer = { 0, 1, 4, 5, 6, 7 }, taunt = { 2, 3, 5, 4 };
+            var mainGate = new Vector3(20, 0, 22);
+            d.Crowd("Home: Main Gate queue pen", H, Rect.MinMaxRect(14.7f, 4.5f, 25.3f, 13.8f), 70, mainGate, cheer, 11);
+            d.Crowd("Home: fan zone", H, Rect.MinMaxRect(-4, -2, 12, 13), 80, mainGate, cheer, 12);
+            d.Crowd("Home: Main Gate forecourt", H, Rect.MinMaxRect(27, 11.5f, 48, 14.2f), 30, mainGate, cheer, 13);
+            d.Crowd("Home: North Gate apron", H, Rect.MinMaxRect(-50, 70, -47.8f, 97), 45, new Vector3(-42, 0, 84), cheer, 14);
+            d.Crowd("Home: West Stand apron", H, Rect.MinMaxRect(-49.8f, 40, -46.5f, 66), 50, new Vector3(-42, 0, 60), cheer, 15);
+            d.Crowd("Home: The Firm Pub", H, Rect.MinMaxRect(-86, 62.3f, -68, 64.6f), 35, new Vector3(-77, 0, 50), cheer, 16);
+            d.Crowd("Away: East Gate pen", CityCrowd.Kit.Rival, Rect.MinMaxRect(60, 9, 90, 15.5f), 140, new Vector3(70, 0, 22), taunt, 21);
+            d.PoliceLine("Police: away pen south fence", new Vector3(60, 0, 6.6f), new Vector3(92, 0, 6.6f), 24, Vector3.forward, 1, 31);
+            d.PoliceLine("Police: fan zone split", new Vector3(51.4f, 0, -8), new Vector3(51.4f, 0, 15), 18, Vector3.left, 1, 32);
+            d.PoliceLine("Police: lay-by vans", new Vector3(-46, 0, -26.2f), new Vector3(-11, 0, -26.2f), 24, Vector3.forward, 1, 33);
+            d.PoliceLine("Police: Stadium Road at the pub junction", new Vector3(-63, 0, 68), new Vector3(-53, 0, 68), 20, Vector3.back, 2, 34);
+            d.PoliceLine("Police: fan zone van", new Vector3(12.5f, 0, -8), new Vector3(17, 0, -8), 6, Vector3.forward, 1, 35);
+            d.PoliceLine("Police: North Gate barrier", new Vector3(-51.4f, 0, 72), new Vector3(-51.4f, 0, 96), 12, Vector3.right, 1, 36);
+            if (!d.HasStadiumKit) foreach (var p in new[] { V(18, 20.6f), V(20, 20.6f), V(22, 20.6f), V(67.5f, 20.3f), V(72.5f, 20.3f) }) d.Prop("Turnstile", p.x, p.y, 0f);
             foreach (var p in new[] { V(-49, -28), V(-49, -32) }) d.Prop("Cordon_Post", p.x, p.y, 0f);
             foreach (var p in new[] { V(-46, -27.2f), V(-37.5f, -27.2f), V(-28.5f, -27.2f), V(-19.5f, -27.2f), V(-11, -27.2f) }) d.Prop("Cone", p.x, p.y, 0f);
             d.Prop("Bus_Stop", -100f, -11.4f, 0f);
@@ -361,18 +404,21 @@ namespace HooliganManager.NewCity.EditorTools
         static void GatePillars(Greybox g, string name, float x, float z, bool westFace)
         {
             // Two pillars and a lintel just outside the facade, so the gate reads from the camera.
+            // With the WP4b stadium kit the kit gate blocks replace them visually (colliders stay).
+            bool kit = g.Dress != null && g.Dress.HasStadiumKit;
+            GameObject Gb(GameObject go) { if (kit) Greybox.StripVisual(go); return go; }
             if (westFace)
             {
-                g.Building(name + " pillar", x - 2f, z - 4.5f, x, z - 3.5f, 7f, GB.Civic);
-                g.Building(name + " pillar", x - 2f, z + 3.5f, x, z + 4.5f, 7f, GB.Civic);
-                g.Building(name + " sign", x - 2f, z - 4.5f, x, z + 4.5f, 1.2f, GB.Civic).transform.localPosition = new Vector3(x - 1f, 7.4f, z);
+                Gb(g.Building(name + " pillar", x - 2f, z - 4.5f, x, z - 3.5f, 7f, GB.Civic));
+                Gb(g.Building(name + " pillar", x - 2f, z + 3.5f, x, z + 4.5f, 7f, GB.Civic));
+                Gb(g.Building(name + " sign", x - 2f, z - 4.5f, x, z + 4.5f, 1.2f, GB.Civic)).transform.localPosition = new Vector3(x - 1f, 7.4f, z);
                 g.Label(name.ToUpperInvariant(), new Vector3(x - 3f, 9.5f, z), 2f, Color.white);
             }
             else
             {
-                g.Building(name + " pillar", x - 4.5f, z - 2f, x - 3.5f, z, 7f, GB.Civic);
-                g.Building(name + " pillar", x + 3.5f, z - 2f, x + 4.5f, z, 7f, GB.Civic);
-                g.Building(name + " sign", x - 4.5f, z - 2f, x + 4.5f, z, 1.2f, GB.Civic).transform.localPosition = new Vector3(x, 7.4f, z - 1f);
+                Gb(g.Building(name + " pillar", x - 4.5f, z - 2f, x - 3.5f, z, 7f, GB.Civic));
+                Gb(g.Building(name + " pillar", x + 3.5f, z - 2f, x + 4.5f, z, 7f, GB.Civic));
+                Gb(g.Building(name + " sign", x - 4.5f, z - 2f, x + 4.5f, z, 1.2f, GB.Civic)).transform.localPosition = new Vector3(x, 7.4f, z - 1f);
                 g.Label(name.ToUpperInvariant(), new Vector3(x, 9.5f, z - 3f), 2f, Color.white);
             }
         }

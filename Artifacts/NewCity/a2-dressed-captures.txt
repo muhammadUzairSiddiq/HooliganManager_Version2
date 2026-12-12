@@ -1,14 +1,15 @@
-A2 DRESSED CAPTURES 2026-12-12 06:55:52  (editor Play mode, High tier, reference camera; no device claim)
-A2 load 2.66 s incl. fades; renderers 2869; LOD groups 720; preset switch present, glass swapped True
-Artifacts/NewCity/Captures/A2_dressed_ref3_day_2400x1080.png  focus (-52,60) 58 m, pitch 49.8
-Artifacts/NewCity/Captures/A2_dressed_ref3_day_1672x941.png  focus (-52,60) 58 m, pitch 49.8
-Artifacts/NewCity/Captures/A2_dressed_ref4_day_2400x1080.png  focus (38,-2) 55 m, pitch 49.5
-Artifacts/NewCity/Captures/A2_dressed_ref4_day_1672x941.png  focus (38,-2) 55 m, pitch 49.5
-Artifacts/NewCity/Captures/A2_dressed_bays_day_2400x1080.png  focus (-28,-30) 55 m, pitch 49.5
-Artifacts/NewCity/Captures/A2_dressed_bays_day_1672x941.png  focus (-28,-30) 55 m, pitch 49.5
-Artifacts/NewCity/Captures/A2_dressed_ref3_dusk_2400x1080.png  focus (-52,60) 58 m, pitch 49.8
-Artifacts/NewCity/Captures/A2_dressed_ref3_dusk_1672x941.png  focus (-52,60) 58 m, pitch 49.8
-Artifacts/NewCity/Captures/A2_dressed_ref4_dusk_2400x1080.png  focus (38,-2) 55 m, pitch 49.5
-Artifacts/NewCity/Captures/A2_dressed_ref4_dusk_1672x941.png  focus (38,-2) 55 m, pitch 49.5
-Artifacts/NewCity/Captures/A2_dressed_bays_dusk_2400x1080.png  focus (-28,-30) 55 m, pitch 49.5
-Artifacts/NewCity/Captures/A2_dressed_bays_dusk_1672x941.png  focus (-28,-30) 55 m, pitch 49.5
+A2 DRESSED CAPTURES 2026-12-12 07:19:18  (editor Play mode, High tier, reference camera; no device claim)
+crowd: 465 people instanced, 773 vertices each (359k vertices, scale 1.5)
+A2 load 3.92 s incl. fades; renderers 2955; LOD groups 777; preset switch present, glass swapped True
+Artifacts/NewCity/Captures/A2_dressed_ref3_day_2400x1080.png  focus (-52,60) 58 m, pitch 49.8; frame stats 507k tris, 1777 batches, 32 set-pass; crowd in frame 122 people = 95k tris
+Artifacts/NewCity/Captures/A2_dressed_ref3_day_1672x941.png  focus (-52,60) 58 m, pitch 49.8; frame stats 507k tris, 1777 batches, 32 set-pass; crowd in frame 122 people = 95k tris
+Artifacts/NewCity/Captures/A2_dressed_ref4_day_2400x1080.png  focus (44,2) 55 m, pitch 49.5; frame stats 540k tris, 2139 batches, 35 set-pass; crowd in frame 194 people = 151k tris
+Artifacts/NewCity/Captures/A2_dressed_ref4_day_1672x941.png  focus (44,2) 55 m, pitch 49.5; frame stats 540k tris, 2139 batches, 35 set-pass; crowd in frame 194 people = 151k tris
+Artifacts/NewCity/Captures/A2_dressed_bays_day_2400x1080.png  focus (-28,-30) 55 m, pitch 49.5; frame stats 637k tris, 2887 batches, 37 set-pass; crowd in frame 24 people = 18k tris
+Artifacts/NewCity/Captures/A2_dressed_bays_day_1672x941.png  focus (-28,-30) 55 m, pitch 49.5; frame stats 637k tris, 2887 batches, 37 set-pass; crowd in frame 24 people = 18k tris
+Artifacts/NewCity/Captures/A2_dressed_ref3_dusk_2400x1080.png  focus (-52,60) 58 m, pitch 49.8; frame stats 547k tris, 2000 batches, 35 set-pass; crowd in frame 122 people = 95k tris
+Artifacts/NewCity/Captures/A2_dressed_ref3_dusk_1672x941.png  focus (-52,60) 58 m, pitch 49.8; frame stats 547k tris, 2000 batches, 35 set-pass; crowd in frame 122 people = 95k tris
+Artifacts/NewCity/Captures/A2_dressed_ref4_dusk_2400x1080.png  focus (44,2) 55 m, pitch 49.5; frame stats 639k tris, 2814 batches, 36 set-pass; crowd in frame 194 people = 151k tris
+Artifacts/NewCity/Captures/A2_dressed_ref4_dusk_1672x941.png  focus (44,2) 55 m, pitch 49.5; frame stats 639k tris, 2814 batches, 36 set-pass; crowd in frame 194 people = 151k tris
+Artifacts/NewCity/Captures/A2_dressed_bays_dusk_2400x1080.png  focus (-28,-30) 55 m, pitch 49.5; frame stats 663k tris, 2923 batches, 36 set-pass; crowd in frame 24 people = 18k tris
+Artifacts/NewCity/Captures/A2_dressed_bays_dusk_1672x941.png  focus (-28,-30) 55 m, pitch 49.5; frame stats 663k tris, 2923 batches, 36 set-pass; crowd in frame 24 people = 18k tris

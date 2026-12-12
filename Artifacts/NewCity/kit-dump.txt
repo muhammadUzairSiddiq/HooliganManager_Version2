@@ -1,6 +1,8 @@
-PoliceVan (Vehicles): root rot (0.00, 0.00, 0.00), children Door_FrontLeft(0.98, 1.66, -1.77) Door_FrontRight(-0.98, 1.66, -1.77) Light_Head_L(0.71, 0.91, -2.94) Light_Head_R(-0.71, 0.91, -2.94); bounds min (-1.21, 0.00, -3.03) max (1.21, 2.76, 3.05)
-PoliceCar (Vehicles): root rot (0.00, 0.00, 0.00), children Door_FrontLeft(0.83, 0.86, -0.53) Door_FrontRight(-0.83, 0.86, -0.53) Light_Head_L(0.59, 0.61, -2.33) Light_Head_R(-0.59, 0.61, -2.33); bounds min (-1.05, 0.00, -2.44) max (1.05, 1.62, 2.44)
-Car_Saloon_Grey (Vehicles): root rot (0.00, 0.00, 0.00), children Door_FrontLeft(0.82, 0.84, -0.60) Door_FrontRight(-0.82, 0.84, -0.60) Light_Head_L(0.59, 0.61, -2.31) Light_Head_R(-0.59, 0.61, -2.31); bounds min (-1.05, 0.00, -2.43) max (1.05, 1.47, 2.43)
-Market_Stall: not found in Buildings
-Bus_Stop: not found in Buildings
-Police_Tent: not found in Vehicles
+Stadium_StandBay_W10 (Stadium): LODs 0.35/0.12/0.03, mats M_Concrete,M_Wood_Paint,M_Window_Glass,M_Metal_Dark,M_Brick_Painted,M_Signage,M_Metal_Galvanised; root rot (0.00, 0.00, 0.00), children ; bounds min (-10.00, 0.00, -24.04) max (0.00, 21.13, 1.20)
+Stadium_StandCorner (Stadium): LODs 0.35/0.12/0.03, mats M_Concrete,M_Wood_Paint,M_Window_Glass,M_Metal_Dark,M_Brick_Painted,M_Metal_Galvanised; root rot (0.00, 0.00, 0.00), children ; bounds min (-24.08, 0.00, -24.08) max (1.20, 21.13, 1.20)
+Stadium_Gate_Main (Stadium): LODs 0.35/0.12/0.03, mats M_Concrete,M_Metal_Dark,M_Metal_Galvanised,M_Emissive_Lights,M_Window_Glass,M_Signage,M_Brick_Painted,M_Roof_Flat; root rot (0.00, 0.00, 0.00), children ; bounds min (-20.05, 0.00, -5.00) max (0.05, 8.70, 2.40)
+Stadium_Gate_East (Stadium): LODs 0.35/0.12/0.03, mats M_Concrete,M_Metal_Dark,M_Metal_Galvanised,M_Emissive_Lights,M_Window_Glass,M_Signage,M_Roof_Flat; root rot (0.00, 0.00, 0.00), children ; bounds min (-10.05, 0.00, -4.50) max (0.05, 5.70, 1.10)
+Stadium_Floodlight (Stadium): LODs 0.35/0.12/0.03, mats M_Concrete,M_Metal_Galvanised,M_Metal_Dark,M_Emissive_Lights; root rot (0.00, 0.00, 0.00), children ; bounds min (-3.20, 0.00, -2.56) max (3.20, 38.63, 1.90)
+Stadium_PerimeterFence_W10 (Stadium): LODs 0.35/0.12, mats M_Concrete,M_Metal_Dark; root rot (0.00, 0.00, 0.00), children ; bounds min (-10.05, 0.00, -0.15) max (0.00, 1.55, 0.15)
+Stadium_BannerHanger (Stadium): LODs 0.35/0.12, mats M_Metal_Dark,M_Fabric_Awning; root rot (0.00, 0.00, 0.00), children ; bounds min (-1.22, 0.31, 0.00) max (1.22, 7.15, 0.74)
+Stadium_CrestPanel (Stadium): LODs 0.35/0.12, mats M_Wood_Paint,M_Signage; root rot (0.00, 0.00, 0.00), children Stadium_CrestPanel_LOD0(0.00, 1.93, 0.13) Stadium_CrestPanel_LOD1(0.00, 1.93, 0.13); bounds min (-1.46, 0.00, 0.00) max (1.46, 3.85, 0.26)

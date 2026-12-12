@@ -25,7 +25,7 @@ namespace HooliganManager.NewCity.EditorTools
         static readonly (string tag, Vector3 focus, float distance)[] Framings =
         {
             ("ref3", new Vector3(-52, 0, 60), 58f),   // The Firm Pub junction + West Stand edge
-            ("ref4", new Vector3(38, 0, -2), 55f),    // Main Stand / East Gate facade over the fan zone and Riverside Road
+            ("ref4", new Vector3(44, 0, 2), 55f),     // Main Stand, Main and East gates over the fan zone, away pen
             ("bays", new Vector3(-28, 0, -30), 55f),
         };
         static readonly Vector2Int[] Sizes = { new Vector2Int(2400, 1080), new Vector2Int(1672, 941) };
@@ -59,6 +59,8 @@ namespace HooliganManager.NewCity.EditorTools
             var area = CityArea.Current;
             var renderers = area ? area.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
             var sw = area ? area.GetComponent<CityPresetSwitch>() : null;
+            var crowd = area ? area.GetComponentInChildren<CityCrowd>(true) : null;
+            lines.Add(crowd && crowd.enabled ? $"crowd: {crowd.Population} people instanced, {crowd.VerticesPerPerson} vertices each ({crowd.Population * crowd.VerticesPerPerson / 1000}k vertices, scale {crowd.displayScale})" : "crowd: MISSING or disabled");
             lines.Add($"A2 load {loader.LastLoadSeconds:0.00} s incl. fades; renderers {renderers.Length}; LOD groups {(area ? area.GetComponentsInChildren<LODGroup>(true).Length : 0)}; preset switch {(sw ? "present" : "MISSING")}, glass swapped {(sw && sw.GlassSwapped)}");
 
             foreach (var preset in new[] { CityLightingPresetId.Day, CityLightingPresetId.MatchdayDusk })
@@ -76,7 +78,8 @@ namespace HooliganManager.NewCity.EditorTools
                     {
                         string path = $"{Folder}A2_dressed_{f.tag}_{p}_{s.x}x{s.y}.png";
                         NewCityPlayRunner.Capture(rig.Camera, path, s.x, s.y);
-                        lines.Add($"{path}  focus ({f.focus.x:0},{f.focus.z:0}) {f.distance:0} m, pitch {rig.Pitch:0.0}");
+                        int seen = crowd && crowd.enabled ? crowd.VisibleIn(rig.Camera) : 0;
+                        lines.Add($"{path}  focus ({f.focus.x:0},{f.focus.z:0}) {f.distance:0} m, pitch {rig.Pitch:0.0}; frame stats {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.setPassCalls} set-pass; crowd in frame {seen} people = {seen * (crowd ? crowd.TrianglesPerPerson : 0) / 1000}k tris");
                     }
                 }
             }

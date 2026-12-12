@@ -52,7 +52,7 @@ namespace HooliganManager.NewCity.EditorTools
                     var preview = EditorSceneManager.NewPreviewScene();   // never touches the open scene
                     foreach (var name in command.Substring(9).Split(','))
                     {
-                        string folder = name.StartsWith("Police") || name.StartsWith("Car_") ? "Vehicles" : (name.Contains("_") && !name.StartsWith("Barrier") && !name.StartsWith("Lamp") && !name.StartsWith("Fence") ? "Buildings" : "Props");
+                        string folder = name.StartsWith("Stadium") ? "Stadium" : name.StartsWith("Police") || name.StartsWith("Car_") ? "Vehicles" : (name.Contains("_") && !name.StartsWith("Barrier") && !name.StartsWith("Lamp") && !name.StartsWith("Fence") ? "Buildings" : "Props");
                         var model = AssetDatabase.LoadAssetAtPath<GameObject>(Dresser.ArtRoot + "Models/" + folder + "/" + name + ".fbx");
                         if (!model) { lines.Add(name + ": not found in " + folder); continue; }
                         var go = (GameObject)PrefabUtility.InstantiatePrefab(model, preview);
@@ -60,7 +60,8 @@ namespace HooliganManager.NewCity.EditorTools
                         var b = new Bounds(); bool any = false;
                         foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                         { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
-                        lines.Add($"{name} ({folder}): root rot {go.transform.rotation.eulerAngles}, children {string.Join(" ", go.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Door_Front") || r.name.StartsWith("Light_Head") || r.name.Contains("Panel") || r.name.Contains("Roof")).Take(4).Select(r => r.name + r.bounds.center))}; bounds min {b.min} max {b.max}");
+                        var lg = go.GetComponent<LODGroup>();
+                        lines.Add($"{name} ({folder}): LODs {(lg ? string.Join("/", lg.GetLODs().Select(l => l.screenRelativeTransitionHeight.ToString("0.###"))) : "none")}, mats {string.Join(",", go.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m).Select(m => m.name).Distinct())}; root rot {go.transform.rotation.eulerAngles}, children {string.Join(" ", go.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Door_Front") || r.name.StartsWith("Light_Head") || r.name.Contains("Panel") || r.name.Contains("Roof")).Take(4).Select(r => r.name + r.bounds.center))}; bounds min {b.min} max {b.max}");
                         UnityEngine.Object.DestroyImmediate(go);
                     }
                     EditorSceneManager.ClosePreviewScene(preview);
