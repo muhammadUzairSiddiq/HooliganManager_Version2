@@ -1,31 +1,28 @@
-New city build 2026-12-12 13:45:54
+New city build 2026-12-12 14:07:26
 settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
   preset lighting: reflection cubemaps day=baked dusk=baked, window glow and dusk light pools via CityPresetSwitch
-scene Assets/NewCity/Scenes/NewCity_A3_CivicSquare.unity: ground 200x180 m, buildings 202, points 18, crowd routes 3, navmesh 413 verts / 191 tris -> Assets/NewCity/Scenes/NewCity_A3_CivicSquare/NavMesh.asset
-  road Hall Street 200x12 m
-  road Union Street 200x12 m
-  road West Road 180x12 m
-  road Court Road 180x12 m
-  point A3.Landmark.TownHall Landmark (-2,36.5) r6
-  point A3.PoliceStation PoliceStation (41.5,-1) r4
-  point A3.Briefing Briefing (69.5,8) r3
-  point A3.Custody Custody (77,10.5) r3
-  point A3.Stable Stable (86,-5) r4
-  point A3.Gate.Yard Gate (83,-26.5) r4
-  point A3.PoliceBay.1 PoliceBay (68.2,0) r2
-  point A3.PoliceBay.2 PoliceBay (71.8,0) r2
-  point A3.PoliceBay.3 PoliceBay (75.4,0) r2
-  point A3.PoliceBay.4 PoliceBay (79,0) r2
-  point A3.PoliceBay.5 PoliceBay (82.6,0) r2
-  point A3.PoliceBay.6 PoliceBay (86.2,0) r2
-  point A3.BusStation BusStop (-60,-8) r8
-  point A3.Square.Civic Square (-3,-12) r18
-  point A3.Lane.North SpawnLane (-40,85) r6
-  point A3.Lane.East SpawnLane (95,30) r6
-  point A3.Lane.South SpawnLane (-40,-85) r6
-  point A3.CameraStart CameraStart (18,-4) r2
-  route A3.Route.BusToSquare 4 knots 58 m closed=False
-  route A3.Route.SquareLoop 4 knots 162 m closed=True
-  route A3.Route.ProtestMarch 4 knots 97 m closed=False
-  dressing: 213 kit building modules, 32 vehicles, 98 props (52 lamps), 32 trees, 176 zebra stripes, 0 stadium kit pieces, 14 station/police kit pieces, 126 crowd people
+scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 m, buildings 226, points 15, crowd routes 3, navmesh 380 verts / 180 tris -> Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/NavMesh.asset
+  road Station Road 160x12 m
+  road Station Approach 240x12 m
+  road Brunel Street 40x10 m
+  road Goods Yard Road 240x10 m
+  point A4.Landmark.ClockTower Landmark (0,4.5) r4
+  point A4.Platform.1 Platform (-10,25) r3
+  point A4.Platform.2 Platform (-10,44.5) r3
+  point A4.Arrival Arrival (0,25) r5
+  point A4.Extraction Extraction (10,-8) r12
+  point A4.LevelCrossing LevelCrossing (70,40) r8
+  point A4.TaxiRank TaxiRank (58.5,-9) r3
+  point A4.Shop.StationCafe Shop (-49,-19.5) r2.5
+  point A4.Corner.CrossingCorner Corner (59.5,59.6) r3
+  point A4.AwayEnd.LevelCrossingRoute AwayEnd (70,12) r7
+  point A4.PoliceBay.Forecourt PoliceBay (40,-22) r3
+  point A4.Lane.SouthStadium SpawnLane (70,-76) r6
+  point A4.Lane.West SpawnLane (-115,-34) r6
+  point A4.Lane.RivalNorth SpawnLane (70,76) r5
+  point A4.CameraStart CameraStart (18,-2) r2
+  route A4.Route.AwayFansToStadium 6 knots 149 m closed=False
+  route A4.Route.TaxiRank 3 knots 44 m closed=False
+  route A4.Route.CrossingPedestrians 5 knots 102 m closed=False
+  dressing: 223 kit building modules, 31 vehicles, 288 props (48 lamps), 25 trees, 115 zebra stripes, 0 stadium kit pieces, 113 station/police kit pieces, 172 crowd people
 RESULT OK

@@ -1,3 +1,16 @@
+# New city WP8 part 2: WP6 crowd characters, Android static batching, greenery - 12 December 2026
+
+- A2/A3/A4 crowds are rebaked from the WP6 characters: per-kit instanced poses plus impostor
+  atlases. New Steward and Mounted kits; 3 mounted police at the A2 East Gate.
+- Android static batching enabled in Player settings (project-wide).
+- WP6 trees everywhere; planters and hedges on the A4 forecourt.
+- **Evidence (editor only):**
+  - checks PASS 71/0;
+  - tris 122-314k per frame;
+  - **batches 209-384: above the 250 budget in most frames** (tree prefabs, more crowd
+    buckets); next steps are listed in `WP8_A3_A4_Dressing.md`.
+  - No device validation. Local commit only.
+
 # New city WP8 part 1: A3 Civic Square + A4 Railway Station Yard dressed - 12 December 2026
 
 - Both areas are dressed to the A2 standard with the WP4c kits.

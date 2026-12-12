@@ -141,3 +141,43 @@ turned 180 degrees; `Dresser.Place` handles it, so the layout code uses the doc 
 - The checks now delete only their own reference shots (names without `_dressed_`).
 - All 50 dressed captures (A2, A3, A4) were regenerated after the last checks run and are in
   this commit.
+
+## WP8 part 2: WP6 characters, Android static batching, greenery (12 December 2026)
+
+- **Crowds now use the WP6 characters** (commit 06e8a0e5). `NewCityCrowdPoses` bakes each look +
+  clip into 16 instanced poses from the LOD2 skins: about 740 triangles per person, with the
+  vertex colour carrying the look.
+  - One library per `CityCrowd.Kit`:
+    - Home: Fan_Home_A/B/C/F with Cheer, Chant, Celebrate, Idle_Talk;
+    - Rival: Fan_Rival_A/B with Chant, Cheer, Push, Idle_No, Celebrate;
+    - Police: Patrol, Patrol_F and Riot with shields, on idle clips;
+    - **Steward** (new kit);
+    - **Mounted** (new kit): Police_Horse_Mounted, horse on Horse_Idle and rider on Ride_Idle.
+  - Each kit except Mounted gets its own impostor atlas (`WP6Impostors_<Kit>.png`). The
+    near-120 mesh / billboard scheme is unchanged. The 3 mounted units stay meshes.
+  - A2 adds stewards at the Main, East and North gates, and 3 mounted police on the East Gate
+    approach.
+- **Android static batching is ON** (Player settings, set through the bridge command
+  `static-batching-android`, on the manager's decision). It is project-wide, so it also applies
+  to the old city's static objects.
+- **Greenery.**
+  - All street trees are now the WP6 tree prefabs (4 kinds).
+  - A4 forecourt: 8 tree planters, 3 bush planters, a hedge line and 4 more trees.
+- **Measured** (editor Play mode, scenes as built, so static batching comes from the setting):
+
+  | Area | Tris per frame | Batches |
+  | --- | --- | --- |
+  | A2 | 241-314k | 323-384 |
+  | A3 | 122-277k | 209-314 |
+  | A4 | 122-164k | 282-363 |
+
+  At default zoom the crowd still costs under 0.4k tris; at 38 m zoom, 120 meshes = 89k.
+- **Not in budget yet.** Batches are now above 250 in most frames, against 151-249 in part 1.
+  - Causes: the WP6 tree prefabs (LOD meshes with their own materials, about 45 trees in A2),
+    and more crowd buckets (5 kits x variants x 3 phases, each one instanced draw for meshes
+    and one for impostors).
+  - Next steps:
+    - fewer crowd variants per kit (for example 4 instead of 8);
+    - a shared phase cohort for impostors;
+    - check the tree LOD materials for SRP Batcher and static-batching compatibility.
+- Checks PASS 71/0 (14:08). 50 captures regenerated. No device test.

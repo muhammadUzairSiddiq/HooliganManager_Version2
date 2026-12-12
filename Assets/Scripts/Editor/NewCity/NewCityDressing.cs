@@ -466,8 +466,33 @@ namespace HooliganManager.NewCity.EditorTools
             }
         }
 
+        /// <summary>WP6 vegetation prefab (planters, bushes, hedges); false when it is not imported.</summary>
+        public bool Nature(string name, float x, float z, float yaw)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/Art/Prefabs/Nature/" + name + ".prefab");
+            if (!prefab) return false;
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, trees);
+            go.transform.SetPositionAndRotation(new Vector3(x, 0, z), Quaternion.Euler(0, yaw, 0));
+            foreach (var g in go.GetComponentsInChildren<Transform>()) GameObjectUtility.SetStaticEditorFlags(g.gameObject, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.BatchingStatic);
+            PropCount++;
+            return true;
+        }
+
+        static readonly string[] TreeKinds = { "Tree_Street_Lime", "Tree_Street_Plane", "Tree_Street_Tall", "Tree_Young" };
+
         public void Tree(float x, float z, float size, int seed)
         {
+            var kitTree = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/Art/Prefabs/Nature/" + TreeKinds[Hash("treekind", seed) % TreeKinds.Length] + ".prefab");
+            if (kitTree)
+            {
+                // WP6 street tree (LODs, shared materials) instead of the primitive placeholder
+                var tree = (GameObject)PrefabUtility.InstantiatePrefab(kitTree, trees);
+                tree.transform.SetPositionAndRotation(new Vector3(x, 0, z), Quaternion.Euler(0, Hash("treeyaw", seed) % 360, 0));
+                tree.transform.localScale = Vector3.one * Mathf.Lerp(.9f, 1.1f, (Hash("treesize", seed) % 100) / 100f) * size;
+                foreach (var g in tree.GetComponentsInChildren<Transform>()) GameObjectUtility.SetStaticEditorFlags(g.gameObject, StaticEditorFlags.ReflectionProbeStatic | StaticEditorFlags.BatchingStatic);
+                TreeCount++;
+                return;
+            }
             var t = new GameObject("Tree").transform; t.SetParent(trees, false);
             t.localPosition = new Vector3(x, 0, z);
             var bark = Own("M_Tree_Bark", new Color(.27f, .21f, .16f), .1f);
@@ -782,11 +807,11 @@ namespace HooliganManager.NewCity.EditorTools
         /// (rows = 10 variants, columns = 4 frames x 8 view directions, 64 x 128 px cells) seen from the
         /// game camera's ~50 degree elevation, once, into Assets/NewCity/Dressing/Crowd.
         /// </summary>
-        public static Material ImpostorMaterial(bool rebake = false)
+        public static Material ImpostorMaterial(CrowdPoseLibrary library = null, string key = "CrowdImpostors", bool rebake = false)
         {
             const int dirs = 8, frames = 4, cellW = 64, cellH = 128; const float elevation = 50f;
-            string folder = DressFolder + "Crowd", png = folder + "/CrowdImpostors.png", matPath = folder + "/M_CrowdImpostor.mat";
-            var source = Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");
+            string folder = DressFolder + "Crowd", png = folder + "/" + key + ".png", matPath = folder + "/M_" + key + ".mat";
+            var source = library ? library : Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");
             var runtime = Shader.Find("Hooligan/NewCity Crowd Impostor");
             if (!source || source.variants == null || !runtime) return null;
             int rows = source.variants.Length, cols = dirs * frames;
@@ -849,7 +874,7 @@ namespace HooliganManager.NewCity.EditorTools
         public int CrowdPeople => crowd ? crowd.groups.Sum(g => g.count) : 0;
         HooliganManager.NewCity.CityCrowd CrowdHost()
         {
-            if (!crowd) { var go = new GameObject("Crowds (instanced, visual only)"); go.transform.SetParent(Child("Crowds"), false); crowd = go.AddComponent<HooliganManager.NewCity.CityCrowd>(); crowd.impostorMaterial = ImpostorMaterial(); }
+            if (!crowd) { var go = new GameObject("Crowds (instanced, visual only)"); go.transform.SetParent(Child("Crowds"), false); crowd = go.AddComponent<HooliganManager.NewCity.CityCrowd>(); crowd.impostorMaterial = ImpostorMaterial(); WireWp6(crowd); }
             return crowd;
         }
 
@@ -864,8 +889,30 @@ namespace HooliganManager.NewCity.EditorTools
         public void PoliceLine(string name, Vector3 a, Vector3 b, int count, Vector3 faceDir, int rows = 1, int seed = 7)
         {
             CrowdHost().groups.Add(new HooliganManager.NewCity.CityCrowd.Group
-            { name = name, kit = HooliganManager.NewCity.CityCrowd.Kit.Police, a = a, b = b, line = true, rows = rows, count = count, face = faceDir, actions = new[] { 9 }, still = true, seed = seed });
+            { name = name, kit = HooliganManager.NewCity.CityCrowd.Kit.Police, a = a, b = b, line = true, rows = rows, count = count, face = faceDir, actions = new[] { 0, 1, 2, 3, 4, 5 }, still = false, seed = seed });
         }
+
+        /// <summary>WP6 characters (when imported): per-kit pose libraries and impostor atlases baked from the new looks.</summary>
+        static void WireWp6(HooliganManager.NewCity.CityCrowd crowd)
+        {
+            if (!NewCityCrowdPoses.Available) return;
+            var libs = NewCityCrowdPoses.Libraries();
+            var names = System.Enum.GetNames(typeof(HooliganManager.NewCity.CityCrowd.Kit));
+            crowd.kitLibraries = libs;
+            crowd.kitImpostors = new Material[libs.Length];
+            for (int i = 0; i < libs.Length; i++)
+                if (libs[i] && names[i] != "Mounted") crowd.kitImpostors[i] = ImpostorMaterial(libs[i], "WP6Impostors_" + names[i]);   // 2-4 mounted units stay meshes
+        }
+
+        /// <summary>Stewards in hi-vis tabards along a line (gates, barriers).</summary>
+        public void StewardLine(string name, Vector3 a, Vector3 b, int count, Vector3 faceDir, int seed = 9) =>
+            CrowdHost().groups.Add(new HooliganManager.NewCity.CityCrowd.Group
+            { name = name, kit = HooliganManager.NewCity.CityCrowd.Kit.Steward, a = a, b = b, line = true, rows = 1, count = count, face = faceDir, actions = new[] { 0, 1, 2 }, seed = seed });
+
+        /// <summary>Mounted police (horse + rider) along a line.</summary>
+        public void Mounted(string name, Vector3 a, Vector3 b, int count, Vector3 faceDir, int seed = 11) =>
+            CrowdHost().groups.Add(new HooliganManager.NewCity.CityCrowd.Group
+            { name = name, kit = HooliganManager.NewCity.CityCrowd.Kit.Mounted, a = a, b = b, line = true, rows = 1, count = count, face = faceDir, actions = new[] { 0 }, seed = seed });
         public string Summary() =>
             $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees, {Crossings} zebra stripes, {StadiumPieces} stadium kit pieces, {LandmarkPieces} station/police kit pieces, {CrowdPeople} crowd people" +
             (Missing.Count > 0 ? "; MISSING " + string.Join(", ", Missing.Distinct()) : "");

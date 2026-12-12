@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using System.Linq;
 using UnityEngine.Rendering;
 
 namespace HooliganManager.NewCity
@@ -20,7 +21,7 @@ namespace HooliganManager.NewCity
     [DisallowMultipleComponent]
     public sealed class CityCrowd : MonoBehaviour
     {
-        public enum Kit { Home, Rival, Police }
+        public enum Kit { Home, Rival, Police, Steward, Mounted }
 
         [Serializable]
         public class Group
@@ -44,7 +45,11 @@ namespace HooliganManager.NewCity
         [Tooltip("Pose library to draw (the dressing assigns a low-poly copy); empty = Resources/FloreswaCrowd/Poses.")]
         public CrowdPoseLibrary poseLibrary;
         public float displayScale = 1.5f;
-        public Color home = new Color(.80f, .07f, .08f), rival = new Color(.10f, .24f, .78f), police = new Color(.86f, .95f, .10f);
+        public Color home = new Color(.80f, .07f, .08f), rival = new Color(.10f, .24f, .78f), police = new Color(.86f, .95f, .10f), steward = new Color(.95f, .45f, .08f);
+        [Tooltip("Per-kit pose libraries (WP6 characters, index = Kit); empty entries fall back to poseLibrary.")]
+        public CrowdPoseLibrary[] kitLibraries = new CrowdPoseLibrary[0];
+        [Tooltip("Per-kit impostor materials baked from kitLibraries; a kit with its own library but no impostor is always drawn as meshes.")]
+        public Material[] kitImpostors = new Material[0];
         public List<Group> groups = new List<Group>();
 
         [Header("Distant people as billboard impostors")]
@@ -71,13 +76,15 @@ namespace HooliganManager.NewCity
         readonly List<Candidate> candidates = new List<Candidate>();
         readonly Plane[] planes = new Plane[6];
         readonly Matrix4x4[] batch = new Matrix4x4[1023];
-        readonly Material[] mats = new Material[3], impostorMats = new Material[3];
+        const int Kits = 5;
+        readonly Material[] mats = new Material[Kits], impostorMats = new Material[Kits];
+        readonly CrowdPoseLibrary[] libraries = new CrowdPoseLibrary[Kits];
         Mesh quad;
 
         public int Population { get; private set; }
         public int VerticesPerPerson { get; private set; }
         public int TrianglesPerPerson { get; private set; }
-        public bool HasImpostors => impostorMats[0];
+        public bool HasImpostors => impostorMats.Any(m => m);
 
         /// <summary>People inside the camera frustum (for budget reports).</summary>
         public int VisibleIn(Camera cam) { Split(cam); return candidates.Count; }
@@ -112,26 +119,38 @@ namespace HooliganManager.NewCity
 
         void OnEnable()
         {
-            var library = poseLibrary ? poseLibrary : Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");
+            var fallback = poseLibrary ? poseLibrary : Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");
             var shader = Shader.Find("Hooligan/Supplied Instanced Supporter");
-            if (!library || library.variants == null || library.variants.Length == 0 || !shader || !SystemInfo.supportsInstancing) { enabled = false; return; }
-            var colours = new[] { home, rival, police };
-            for (int i = 0; i < 3; i++) { mats[i] = new Material(shader) { enableInstancing = true, name = "CityCrowd " + (Kit)i }; mats[i].SetColor(ColourId, colours[i]); }
-            if (impostorMaterial)
+            if (!shader || !SystemInfo.supportsInstancing) { enabled = false; return; }
+            var colours = new[] { home, rival, police, steward, police };
+            bool anyImpostor = false;
+            for (int i = 0; i < Kits; i++)
             {
-                for (int i = 0; i < 3; i++) { impostorMats[i] = new Material(impostorMaterial) { enableInstancing = true, name = "CityCrowd impostor " + (Kit)i }; impostorMats[i].SetColor(ColourId, colours[i]); }
+                var own = i < kitLibraries.Length && kitLibraries[i] && kitLibraries[i].variants != null && kitLibraries[i].variants.Length > 0 ? kitLibraries[i] : null;
+                libraries[i] = own ? own : fallback;
+                mats[i] = new Material(shader) { enableInstancing = true, name = "CityCrowd " + (Kit)i }; mats[i].SetColor(ColourId, colours[i]);
+                // an impostor atlas must come from the same library the meshes use
+                var imp = own ? (i < kitImpostors.Length ? kitImpostors[i] : null) : impostorMaterial;
+                if (imp) { impostorMats[i] = new Material(imp) { enableInstancing = true, name = "CityCrowd impostor " + (Kit)i }; impostorMats[i].SetColor(ColourId, colours[i]); anyImpostor = true; }
+            }
+            if (anyImpostor)
+            {
                 quad = new Mesh { name = "CityCrowd impostor quad" };
                 quad.SetVertices(new[] { new Vector3(-.5f, -.5f), new Vector3(.5f, -.5f), new Vector3(.5f, .5f), new Vector3(-.5f, .5f) });
                 quad.SetUVs(0, new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) });
                 quad.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
                 quad.bounds = new Bounds(Vector3.zero, Vector3.one * 4f);
             }
-            VerticesPerPerson = library.variants[0].poses[0].vertexCount;
-            TrianglesPerPerson = (int)(library.variants[0].poses[0].GetIndexCount(0) / 3);
+            var first = libraries.FirstOrDefault(l => l && l.variants != null && l.variants.Length > 0);
+            if (!first) { enabled = false; return; }
+            VerticesPerPerson = first.variants[0].poses[0].vertexCount;
+            TrianglesPerPerson = (int)(first.variants[0].poses[0].GetIndexCount(0) / 3);
             var map = new Dictionary<(int, int, int), Bucket>();
             Population = 0;
             foreach (var g in groups)
             {
+                var library = libraries[(int)g.kit];
+                if (!library || library.variants == null || library.variants.Length == 0) continue;
                 var random = new System.Random(g.seed);
                 foreach (var (pos, rot) in Spots(g, random))
                 {
@@ -152,7 +171,7 @@ namespace HooliganManager.NewCity
         void OnDisable()
         {
             buckets.Clear();
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < Kits; i++)
             {
                 if (mats[i]) { Destroy(mats[i]); mats[i] = null; }
                 if (impostorMats[i]) { Destroy(impostorMats[i]); impostorMats[i] = null; }
@@ -203,7 +222,7 @@ namespace HooliganManager.NewCity
                 for (int i = 0; i < candidates.Count; i++)
                 {
                     var c = candidates[i]; var b = buckets[c.bucket];
-                    (i < mesh ? b.near : b.far).Add(b.list[c.person]);
+                    (i < mesh || !b.impostor ? b.near : b.far).Add(b.list[c.person]);   // kits without an impostor (mounted) stay meshes
                 }
             }
             else foreach (var b in buckets) b.near.AddRange(b.list);

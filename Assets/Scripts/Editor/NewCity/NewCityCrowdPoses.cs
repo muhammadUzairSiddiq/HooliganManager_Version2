@@ -1,0 +1,142 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+namespace HooliganManager.NewCity.EditorTools
+{
+    /// <summary>
+    /// Bakes the WP6 characters (Assets/NewCity/Art/Prefabs/Characters, clips in HM_Anims.fbx) into
+    /// instanced pose libraries for CityCrowd: one library per CityCrowd.Kit, 16 poses per look+clip
+    /// variant from the LOD2 skins (~800 triangles per person). Vertex colour carries the look (RGB x
+    /// baked AO), uv0 is zero so the instanced shader does not tint it. Output:
+    /// Assets/NewCity/Dressing/Crowd/WP6_&lt;Kit&gt;.asset (built once; delete to rebake).
+    /// </summary>
+    public static class NewCityCrowdPoses
+    {
+        const string Prefabs = "Assets/NewCity/Art/Prefabs/Characters/", Clips = "Assets/NewCity/Art/Characters/Animations/HM_Anims.fbx";
+        const string Folder = "Assets/NewCity/Dressing/Crowd/";
+        const int Poses = 16;
+
+        static readonly (string look, string clip)[][] Sets =
+        {
+            // Home (red)
+            new[] { ("Fan_Home_A", "Cheer"), ("Fan_Home_B", "Chant"), ("Fan_Home_C", "Celebrate"), ("Fan_Home_F", "Cheer"), ("Fan_Home_A", "Chant"), ("Fan_Home_B", "Idle_Talk"), ("Fan_Home_C", "Cheer"), ("Fan_Home_F", "Chant") },
+            // Rival (blue)
+            new[] { ("Fan_Rival_A", "Chant"), ("Fan_Rival_B", "Cheer"), ("Fan_Rival_A", "Push"), ("Fan_Rival_B", "Idle_No"), ("Fan_Rival_A", "Celebrate"), ("Fan_Rival_B", "Chant") },
+            // Police (hi-vis patrol and riot with shields)
+            new[] { ("Police_Patrol", "Idle"), ("Police_Patrol_F", "Idle_FoldArms"), ("Police_Riot", "Shield_Idle"), ("Police_Patrol", "Idle_Talk"), ("Police_Riot", "Shield_Idle"), ("Police_Patrol_F", "Idle") },
+            // Steward
+            new[] { ("Steward", "Idle"), ("Steward", "Idle_FoldArms"), ("Steward", "Idle_Talk") },
+            // Mounted (horse + rider)
+            new[] { ("Police_Horse_Mounted", "Horse_Idle") },
+        };
+
+        public static bool Available => File.Exists(Prefabs + "Fan_Home_A.prefab") && File.Exists(Clips);
+
+        /// <summary>One library per CityCrowd.Kit (Home, Rival, Police, Steward, Mounted).</summary>
+        public static CrowdPoseLibrary[] Libraries()
+        {
+            var names = System.Enum.GetNames(typeof(CityCrowd.Kit));
+            var result = new CrowdPoseLibrary[names.Length];
+            if (!Available) return result;
+            var clips = AssetDatabase.LoadAllAssetsAtPath(Clips).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToList();
+            var horseClips = AssetDatabase.LoadAllAssetsAtPath("Assets/NewCity/Art/Characters/Police_Horse.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToList();
+            for (int k = 0; k < names.Length && k < Sets.Length; k++)
+            {
+                string path = Folder + "WP6_" + names[k] + ".asset";
+                var lib = AssetDatabase.LoadAssetAtPath<CrowdPoseLibrary>(path);
+                if (lib && lib.variants != null && lib.variants.Length == Sets[k].Length) { result[k] = lib; continue; }
+                Directory.CreateDirectory(Folder);
+                if (!lib) { lib = ScriptableObject.CreateInstance<CrowdPoseLibrary>(); AssetDatabase.CreateAsset(lib, path); }
+                var variants = new List<CrowdPoseLibrary.Variant>();
+                foreach (var (look, clipName) in Sets[k])
+                {
+                    var v = Bake(look, clipName, clips, horseClips);
+                    if (v == null) continue;
+                    foreach (var m in v.poses) AssetDatabase.AddObjectToAsset(m, lib);
+                    variants.Add(v);
+                }
+                lib.variants = variants.ToArray();
+                EditorUtility.SetDirty(lib); AssetDatabase.SaveAssets();
+                result[k] = lib.variants.Length > 0 ? lib : null;
+            }
+            return result;
+        }
+
+        static AnimationClip Find(List<AnimationClip> clips, string name) =>
+            clips.FirstOrDefault(c => c.name == name) ?? clips.FirstOrDefault(c => c.name.EndsWith("|" + name) || c.name.EndsWith(name));
+
+        static CrowdPoseLibrary.Variant Bake(string look, string clipName, List<AnimationClip> clips, List<AnimationClip> horseClips)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + look + ".prefab");
+            if (!prefab) { Debug.LogWarning("NewCityCrowdPoses: missing " + look); return null; }
+            var instance = (GameObject)Object.Instantiate(prefab);
+            var graphs = new List<PlayableGraph>(); var players = new List<AnimationClipPlayable>();
+            try
+            {
+                instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                float duration = 1f;
+                foreach (var animator in instance.GetComponentsInChildren<Animator>(true))
+                {
+                    bool horse = animator.avatar == null || !animator.avatar.isHuman;
+                    var clip = horse ? Find(horseClips, clipName) ?? Find(horseClips, "Horse_Idle") : Find(clips, horse ? clipName : (look.Contains("Mounted") ? "Ride_Idle" : clipName));
+                    if (!clip) continue;
+                    animator.runtimeAnimatorController = null;
+                    animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    var player = AnimationPlayableUtilities.PlayClip(animator, clip, out var graph);
+                    graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+                    graphs.Add(graph); players.Add(player);
+                    if (!horse || look.Contains("Mounted")) duration = Mathf.Max(duration, clip.length);
+                }
+                if (players.Count == 0) { Debug.LogWarning($"NewCityCrowdPoses: no clip {clipName} for {look}"); return null; }
+                var skins = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                var lod2 = skins.Where(s => s.name.Contains("LOD2")).ToArray();
+                if (lod2.Length > 0) skins = lod2;
+                var variant = new CrowdPoseLibrary.Variant { name = look + " / " + clipName, duration = duration, poses = new Mesh[Poses] };
+                for (int p = 0; p < Poses; p++)
+                {
+                    for (int i = 0; i < players.Count; i++)
+                    {
+                        var c = players[i].GetAnimationClip();
+                        players[i].SetTime(c.length * p / Poses);
+                        graphs[i].Evaluate(0);
+                    }
+                    var verts = new List<Vector3>(); var normals = new List<Vector3>(); var colours = new List<Color>(); var tris = new List<int>();
+                    foreach (var skin in skins)
+                    {
+                        var baked = new Mesh(); skin.BakeMesh(baked, true);
+                        var m = Matrix4x4.TRS(skin.transform.position, skin.transform.rotation, Vector3.one);
+                        var v = baked.vertices; var n = baked.normals; var col = baked.colors;
+                        var tint = skin.sharedMaterial && skin.sharedMaterial.HasProperty("_BaseColor") ? skin.sharedMaterial.GetColor("_BaseColor") : Color.white;
+                        int start = verts.Count;
+                        for (int i = 0; i < v.Length; i++)
+                        {
+                            verts.Add(m.MultiplyPoint3x4(v[i]));
+                            normals.Add(n.Length == v.Length ? m.MultiplyVector(n[i]).normalized : Vector3.up);
+                            var c = col.Length == v.Length ? col[i] : Color.white;
+                            colours.Add(new Color(c.r * c.a * tint.r, c.g * c.a * tint.g, c.b * c.a * tint.b, 1f));   // RGB x baked AO, opaque
+                        }
+                        foreach (int t in baked.triangles) tris.Add(start + t);
+                        Object.DestroyImmediate(baked);
+                    }
+                    var mesh = new Mesh { name = $"{look}_{clipName}_{p:00}", indexFormat = verts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+                    mesh.SetVertices(verts); mesh.SetNormals(normals); mesh.SetColors(colours);
+                    mesh.SetUVs(0, new Vector2[verts.Count]); mesh.SetTriangles(tris, 0); mesh.RecalculateBounds();
+                    variant.poses[p] = mesh;
+                }
+                return variant;
+            }
+            finally
+            {
+                foreach (var g in graphs) if (g.IsValid()) g.Destroy();
+                Object.DestroyImmediate(instance);
+            }
+        }
+    }
+}
+#endif

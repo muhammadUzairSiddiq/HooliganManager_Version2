@@ -47,6 +47,15 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "captures-a2") NewCityDressCaptures.Begin();
                 else if (command == "captures-a3") NewCityDressCaptures.Begin(CityAreaId.A3_CivicSquare);
                 else if (command == "captures-a4") NewCityDressCaptures.Begin(CityAreaId.A4_RailwayStationYard);
+                else if (command == "static-batching-android")
+                {
+                    // Player settings: static batching on for Android (manager decision, WP8). Public in Unity 6, internal before.
+                    var t = typeof(PlayerSettings);
+                    var pub = t.GetMethod("SetStaticBatchingForPlatform", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static, null, new[] { typeof(BuildTarget), typeof(bool) }, null);
+                    if (pub != null) pub.Invoke(null, new object[] { BuildTarget.Android, true });
+                    else t.GetMethod("SetBatchingForPlatform", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).Invoke(null, new object[] { BuildTarget.Android, 1, 0 });
+                    AssetDatabase.SaveAssets();
+                }
                 else if (command.StartsWith("dump-kit:"))
                 {
                     // dump-kit:<model name> ... world bounds of kit models placed at the origin, yaw 0 (pivot check)

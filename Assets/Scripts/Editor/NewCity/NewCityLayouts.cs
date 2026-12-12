@@ -384,6 +384,7 @@ namespace HooliganManager.NewCity.EditorTools
             d.PoliceLine("Police: Stadium Road at the pub junction", new Vector3(-63, 0, 68), new Vector3(-53, 0, 68), 20, Vector3.back, 2, 34);
             d.PoliceLine("Police: fan zone van", new Vector3(12.5f, 0, -8), new Vector3(17, 0, -8), 6, Vector3.forward, 1, 35);
             d.PoliceLine("Police: North Gate barrier", new Vector3(-51.4f, 0, 72), new Vector3(-51.4f, 0, 96), 12, Vector3.right, 1, 36);
+// WP6: stewards at the turnstiles, mounted police on the away approach by the East Gate pen            d.StewardLine("Stewards: Main Gate", new Vector3(14, 0, 15.2f), new Vector3(26, 0, 15.2f), 6, Vector3.back, 37);            d.StewardLine("Stewards: East Gate", new Vector3(62, 0, 16), new Vector3(70, 0, 16), 4, Vector3.back, 38);            d.StewardLine("Stewards: North Gate", new Vector3(-48.6f, 0, 80), new Vector3(-48.6f, 0, 88), 3, Vector3.left, 39);            d.Mounted("Mounted: East Gate approach", new Vector3(94, 0, 2), new Vector3(94, 0, 14), 3, Vector3.left, 40);
             if (!d.HasStadiumKit) foreach (var p in new[] { V(18, 20.6f), V(20, 20.6f), V(22, 20.6f), V(67.5f, 20.3f), V(72.5f, 20.3f) }) d.Prop("Turnstile", p.x, p.y, 0f);
             foreach (var p in new[] { V(-49, -28), V(-49, -32) }) d.Prop("Cordon_Post", p.x, p.y, 0f);
             foreach (var p in new[] { V(-46, -27.2f), V(-37.5f, -27.2f), V(-28.5f, -27.2f), V(-19.5f, -27.2f), V(-11, -27.2f) }) d.Prop("Cone", p.x, p.y, 0f);
@@ -709,6 +710,11 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var l in new[] { V(-24, -4), V(24, -2), V(46, -14), V(-24, -18) }) d.Lamp(l.x, l.y);
             foreach (var b in new[] { V(-28, -10), V(-16, 3) }) d.Prop("Bench", b.x, b.y, 0f);
             foreach (var p in new[] { V(-12, 3), V(12, 3) }) d.Prop("Planter", p.x, p.y, 0f);
+            // WP6 greenery: tree planters and hedges break up the open forecourt (clear of the away route and the police funnel)
+            foreach (var p in new[] { V(-30, -14), V(-18, -14), V(-30, -4), V(36, -4), V(46, -4), V(46, -20), V(-14, -22), V(26, 2) }) d.Nature("Planter_Tree", p.x, p.y, 0f);
+            foreach (var p in new[] { V(-22, 2), V(30, -14), V(52, -12) }) d.Nature("Planter_Bush", p.x, p.y, 0f);
+            foreach (var x in new[] { -34f, -26f, -18f }) d.Nature("Hedge_Block", x, -24f, 0f);
+            foreach (var t in new[] { V(-50, 4), V(-44, -22), V(30, 4), V(40, 4) }) d.Tree(t.x, t.y, 1f, seed++);
             d.Prop("Phone_Box", -34f, -6f, 90f);
             d.Prop("Post_Box", -34f, -12f, 90f);
             d.Line("Barrier_Crowd_Police", new Vector3(-6, 0, 5), new Vector3(-6, 0, -12));
