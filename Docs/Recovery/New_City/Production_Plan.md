@@ -63,3 +63,4 @@ sessions write only their own folders (`Tools/Blender/NewCity/`, `Assets/NewCity
 4. Lighting: dusk reads muddy brown. Need baked lightmaps, bloom on lamps/floodlights, bluer sky ambient vs warm lamps, grading LUT like ref 3/4.
 5. Camera framing still tighter than ref 3/4; shows one plaza, not a junction + stadium edge.
 Next order: stadium kit (Blender) + lighting/grading pass, then crowds (characters WP6), then fan-zone density.
+| 12 Dec | Mobile optimisation is a hard requirement with no visible quality loss: LODs on everything, shared atlases/one material per character, SRP Batcher + GPU instancing, baked lighting, crowd impostors beyond 50 m (done in A2), <= 60 bones per character, ASTC textures, per-area budgets from City_Layout_Design.md section 7 checked each pass | Developer, 12 Dec |
