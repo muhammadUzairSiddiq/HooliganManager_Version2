@@ -256,7 +256,7 @@ setting and re-export, or keep the +180. Do not do both.
 
 ## Gaps after pass 3
 
-- **The crowd is over budget.** Crowd triangles in frame reach 95-151k, and up to 194 people
+- ~~The crowd is over budget.~~ Fixed in pass 4 with billboard impostors (see below).
   are on screen, against a 120-character design budget. Impostors (or lower counts on the
   Medium tier) are needed. Nothing is measured on a device.
 - **Crowds are static idles.** They do not walk the crowd routes, have no flags, scarves or
@@ -266,3 +266,45 @@ setting and re-export, or keep the +180. Do not do both.
   of the pitch from the street camera anyway.
 - **Stadium text is TextMesh, the crest is "RFC" text, and the banners carry no logo
   texture.** There is still no upper tier or roof-mounted lights like the refs.
+
+## Pass 4: billboard impostors for the distant crowd (12 December 2026)
+
+- **Atlas bake.** `Dresser.ImpostorMaterial` renders the full supporter pose library once into
+  `Assets/NewCity/Dressing/Crowd/CrowdImpostors.png` and writes `M_CrowdImpostor.mat`.
+  - It uses the editor-only shader `Hidden/NewCity/Crowd Impostor Bake`.
+  - Layout: 2048 x 1280; 10 variant rows, 32 columns (4 animation frames x 8 view directions);
+    64 x 128 px cells; orthographic, seen from the game camera's 50 degree elevation.
+  - RGB holds the shaded albedo with white clothing. Alpha is 0 for empty, 0.5 for skin and
+    hair and 1 for clothing, so the kit colour still tints clothing only.
+- **Runtime shader** `Hooligan/NewCity Crowd Impostor` (`Assets/Scripts/NewCity/Shaders`).
+  - It draws a camera-facing quad: 2 triangles per person, instanced.
+  - It picks the view-direction cell from each person's facing, and the frame from the same
+    pose clock as the meshes.
+- **`CityCrowd` level of detail.** Each frame it:
+  - culls people outside the camera frustum;
+  - draws the nearest people within 50 m as full meshes, capped at 120 (the High-tier limit
+    for animated characters);
+  - draws everyone else in frame as an impostor.
+
+  Because impostors now carry the distance, the near meshes are back on the full-quality pose
+  library. The pass-3 low-poly copy (`Poses_Low.asset`) had stray triangles and is removed.
+- **Measured** (`a2-dressed-captures.txt`, editor Play mode):
+
+  | Frame | Camera | Crowd in frame | Crowd cost | Editor UnityStats total (day / dusk) |
+  |---|---|---|---|---|
+  | ref3 | 58 m | 124 impostors | 248 tris | was 624k / 665k in pass 3 |
+  | ref4 | 55 m | 197 impostors | 394 tris | 325k at dusk |
+  | bays | 55 m | 24 impostors | 48 tris | |
+  | zoom (new; Main Gate pen) | 38 m | 120 meshes + 28 impostors | 127k tris | 329k / 438k |
+
+  At default zoom the crowd went from 95-151k to under 0.4k triangles.
+  - At closest zoom, the 120-mesh cap keeps the crowd at about 127k.
+  - The UnityStats totals still sum every pass, so they are not a device number.
+- **Look.** In `A2_dressed_zoom_*` the mesh/impostor boundary cannot be seen, and impostors at
+  55-60 m read as clearly as the meshes.
+  - Impostors use 4 frames per action (meshes use 16) and 8 facing steps.
+  - A hand stretched far out can clip at the cell edge.
+- **Open.**
+  - No device test.
+  - The 50 m mesh distance and 120 cap are inspector fields to tune on device.
+  - The Medium tier should use a lower cap.

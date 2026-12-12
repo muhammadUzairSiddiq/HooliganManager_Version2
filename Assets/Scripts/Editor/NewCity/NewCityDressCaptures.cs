@@ -27,6 +27,7 @@ namespace HooliganManager.NewCity.EditorTools
             ("ref3", new Vector3(-52, 0, 60), 58f),   // The Firm Pub junction + West Stand edge
             ("ref4", new Vector3(44, 0, 2), 55f),     // Main Stand, Main and East gates over the fan zone, away pen
             ("bays", new Vector3(-28, 0, -30), 55f),
+            ("zoom", new Vector3(16, 0, 6), 38f),     // zoomed in on the Main Gate pen: nearest people as meshes, the rest impostors
         };
         static readonly Vector2Int[] Sizes = { new Vector2Int(2400, 1080), new Vector2Int(1672, 941) };
 
@@ -78,8 +79,8 @@ namespace HooliganManager.NewCity.EditorTools
                     {
                         string path = $"{Folder}A2_dressed_{f.tag}_{p}_{s.x}x{s.y}.png";
                         NewCityPlayRunner.Capture(rig.Camera, path, s.x, s.y);
-                        int seen = crowd && crowd.enabled ? crowd.VisibleIn(rig.Camera) : 0;
-                        lines.Add($"{path}  focus ({f.focus.x:0},{f.focus.z:0}) {f.distance:0} m, pitch {rig.Pitch:0.0}; frame stats {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.setPassCalls} set-pass; crowd in frame {seen} people = {seen * (crowd ? crowd.TrianglesPerPerson : 0) / 1000}k tris");
+                        var (meshes, impostors) = crowd && crowd.enabled ? crowd.DrawnIn(rig.Camera) : (0, 0);
+                        lines.Add($"{path}  focus ({f.focus.x:0},{f.focus.z:0}) {f.distance:0} m, pitch {rig.Pitch:0.0}; frame stats {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.setPassCalls} set-pass; crowd in frame {meshes + impostors} people: {meshes} meshes = {meshes * (crowd ? crowd.TrianglesPerPerson : 0) / 1000}k tris + {impostors} impostors = {impostors * 2} tris");
                     }
                 }
             }

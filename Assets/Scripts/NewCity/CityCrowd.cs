@@ -11,6 +11,10 @@ namespace HooliganManager.NewCity
     /// models and animations) and the "Hooligan/Supplied Instanced Supporter" kit-tint shader.
     /// - People are drawn with GPU instancing in three phase cohorts per action, so neighbours do
     ///   not move in step.
+    /// - Level of detail: only the nearest <see cref="maxMeshPeople"/> people inside the frustum and
+    ///   within <see cref="meshDistance"/> are drawn as meshes. Everyone else in frame is a
+    ///   camera-facing billboard from a baked impostor atlas (2 triangles per person). People
+    ///   outside the frustum are not drawn.
     /// - There is no Animator, NavMeshAgent or collider per person: this is scenery, not gameplay.
     /// </summary>
     [DisallowMultipleComponent]
@@ -43,20 +47,67 @@ namespace HooliganManager.NewCity
         public Color home = new Color(.80f, .07f, .08f), rival = new Color(.10f, .24f, .78f), police = new Color(.86f, .95f, .10f);
         public List<Group> groups = new List<Group>();
 
-        class Bucket { public Material mat; public CrowdPoseLibrary.Variant variant; public int phase; public bool still; public List<Matrix4x4> list = new List<Matrix4x4>(); public Matrix4x4[] batch; }
+        [Header("Distant people as billboard impostors")]
+        [Tooltip("Impostor material (Hooligan/NewCity Crowd Impostor) with the baked atlas; empty = meshes only.")]
+        public Material impostorMaterial;
+        [Tooltip("Most people drawn as meshes (the High-tier budget allows 120 animated characters on screen).")]
+        public int maxMeshPeople = 120;
+        [Tooltip("People farther from the camera than this are always impostors (metres).")]
+        public float meshDistance = 50f;
+        [Tooltip("Camera that decides mesh or impostor; empty = Camera.main.")]
+        public Camera viewCamera;
+
+        class Bucket
+        {
+            public Material mat, impostor; public CrowdPoseLibrary.Variant variant; public int action, phase; public bool still;
+            public readonly List<Matrix4x4> list = new List<Matrix4x4>(), near = new List<Matrix4x4>(), far = new List<Matrix4x4>();
+            public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+        }
+        struct Candidate { public float distance; public int bucket, person; }
+
+        static readonly Comparison<Candidate> ByDistance = (x, y) => x.distance.CompareTo(y.distance);
+        static readonly int CellId = Shader.PropertyToID("_Cell"), ColourId = Shader.PropertyToID("_BaseColor"), GridId = Shader.PropertyToID("_Grid");
         readonly List<Bucket> buckets = new List<Bucket>();
-        readonly Material[] mats = new Material[3];
+        readonly List<Candidate> candidates = new List<Candidate>();
+        readonly Plane[] planes = new Plane[6];
+        readonly Matrix4x4[] batch = new Matrix4x4[1023];
+        readonly Material[] mats = new Material[3], impostorMats = new Material[3];
+        Mesh quad;
+
         public int Population { get; private set; }
         public int VerticesPerPerson { get; private set; }
         public int TrianglesPerPerson { get; private set; }
+        public bool HasImpostors => impostorMats[0];
 
         /// <summary>People inside the camera frustum (for budget reports).</summary>
-        public int VisibleIn(Camera cam)
+        public int VisibleIn(Camera cam) { Split(cam); return candidates.Count; }
+
+        /// <summary>How a camera draws the crowd: people in frame as meshes and as impostors.</summary>
+        public (int mesh, int impostor) DrawnIn(Camera cam) { int mesh = Split(cam); return (mesh, candidates.Count - mesh); }
+
+        /// <summary>Collects the people inside the frustum, nearest first, into <see cref="candidates"/>;
+        /// returns how many of them are drawn as meshes.</summary>
+        int Split(Camera cam)
         {
-            var planes = GeometryUtility.CalculateFrustumPlanes(cam); int n = 0;
-            foreach (var b in buckets) foreach (var m in b.list)
-                if (GeometryUtility.TestPlanesAABB(planes, new Bounds((Vector3)m.GetColumn(3) + Vector3.up, new Vector3(1, 2.6f, 1)))) n++;
-            return n;
+            candidates.Clear();
+            GeometryUtility.CalculateFrustumPlanes(cam, planes);
+            var eye = cam.transform.position;
+            var size = new Vector3(displayScale, displayScale * 2f, displayScale);
+            for (int b = 0; b < buckets.Count; b++)
+            {
+                var list = buckets[b].list;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    Vector3 p = list[i].GetColumn(3);
+                    if (GeometryUtility.TestPlanesAABB(planes, new Bounds(p + Vector3.up * (displayScale * .9f), size)))
+                        candidates.Add(new Candidate { distance = (p - eye).sqrMagnitude, bucket = b, person = i });
+                }
+            }
+            if (!HasImpostors) return candidates.Count;
+            candidates.Sort(ByDistance);
+            float limit = meshDistance * meshDistance; int mesh = 0;
+            while (mesh < candidates.Count && mesh < maxMeshPeople && candidates[mesh].distance < limit) mesh++;
+            return mesh;
         }
 
         void OnEnable()
@@ -65,7 +116,16 @@ namespace HooliganManager.NewCity
             var shader = Shader.Find("Hooligan/Supplied Instanced Supporter");
             if (!library || library.variants == null || library.variants.Length == 0 || !shader || !SystemInfo.supportsInstancing) { enabled = false; return; }
             var colours = new[] { home, rival, police };
-            for (int i = 0; i < 3; i++) { mats[i] = new Material(shader) { enableInstancing = true, name = "CityCrowd " + (Kit)i }; mats[i].SetColor("_BaseColor", colours[i]); }
+            for (int i = 0; i < 3; i++) { mats[i] = new Material(shader) { enableInstancing = true, name = "CityCrowd " + (Kit)i }; mats[i].SetColor(ColourId, colours[i]); }
+            if (impostorMaterial)
+            {
+                for (int i = 0; i < 3; i++) { impostorMats[i] = new Material(impostorMaterial) { enableInstancing = true, name = "CityCrowd impostor " + (Kit)i }; impostorMats[i].SetColor(ColourId, colours[i]); }
+                quad = new Mesh { name = "CityCrowd impostor quad" };
+                quad.SetVertices(new[] { new Vector3(-.5f, -.5f), new Vector3(.5f, -.5f), new Vector3(.5f, .5f), new Vector3(-.5f, .5f) });
+                quad.SetUVs(0, new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) });
+                quad.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
+                quad.bounds = new Bounds(Vector3.zero, Vector3.one * 4f);
+            }
             VerticesPerPerson = library.variants[0].poses[0].vertexCount;
             TrianglesPerPerson = (int)(library.variants[0].poses[0].GetIndexCount(0) / 3);
             var map = new Dictionary<(int, int, int), Bucket>();
@@ -80,20 +140,24 @@ namespace HooliganManager.NewCity
                     var key = ((int)g.kit, action, g.still ? -1 : phase);
                     if (!map.TryGetValue(key, out var bucket))
                     {
-                        bucket = new Bucket { mat = mats[(int)g.kit], variant = library.variants[action], phase = phase, still = g.still };
+                        bucket = new Bucket { mat = mats[(int)g.kit], impostor = impostorMats[(int)g.kit], variant = library.variants[action], action = action, phase = phase, still = g.still };
                         map.Add(key, bucket); buckets.Add(bucket);
                     }
                     bucket.list.Add(Matrix4x4.TRS(pos, rot, Vector3.one * displayScale));
                     Population++;
                 }
             }
-            foreach (var b in buckets) b.batch = new Matrix4x4[Mathf.Min(1023, b.list.Count)];
         }
 
         void OnDisable()
         {
             buckets.Clear();
-            for (int i = 0; i < mats.Length; i++) if (mats[i]) { Destroy(mats[i]); mats[i] = null; }
+            for (int i = 0; i < 3; i++)
+            {
+                if (mats[i]) { Destroy(mats[i]); mats[i] = null; }
+                if (impostorMats[i]) { Destroy(impostorMats[i]); impostorMats[i] = null; }
+            }
+            if (quad) { Destroy(quad); quad = null; }
         }
 
         IEnumerable<(Vector3, Quaternion)> Spots(Group g, System.Random random)
@@ -131,16 +195,38 @@ namespace HooliganManager.NewCity
 
         void Update()
         {
+            var cam = viewCamera ? viewCamera : Camera.main;
+            foreach (var b in buckets) { b.near.Clear(); b.far.Clear(); }
+            if (cam)
+            {
+                int mesh = Split(cam);
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    var c = candidates[i]; var b = buckets[c.bucket];
+                    (i < mesh ? b.near : b.far).Add(b.list[c.person]);
+                }
+            }
+            else foreach (var b in buckets) b.near.AddRange(b.list);
+
             foreach (var b in buckets)
             {
                 var poses = b.variant.poses;
                 int pose = b.still ? 0 : (Mathf.FloorToInt(Time.time * poses.Length / Mathf.Max(.2f, b.variant.duration)) + b.phase * 5) % poses.Length;
-                for (int start = 0; start < b.list.Count; start += b.batch.Length)
-                {
-                    int n = Mathf.Min(b.batch.Length, b.list.Count - start);
-                    b.list.CopyTo(start, b.batch, 0, n);
-                    Graphics.DrawMeshInstanced(poses[pose], 0, b.mat, b.batch, n, null, ShadowCastingMode.Off, false, gameObject.layer, null, LightProbeUsage.Off);
-                }
+                Draw(poses[pose], b.mat, b.near, null);
+                if (b.far.Count == 0 || !b.impostor) continue;
+                int frames = Mathf.Max(1, Mathf.RoundToInt(b.impostor.GetVector(GridId).w));
+                b.block.SetVector(CellId, new Vector4(b.action, pose * frames / poses.Length, 0, 0));
+                Draw(quad, b.impostor, b.far, b.block);
+            }
+        }
+
+        void Draw(Mesh mesh, Material mat, List<Matrix4x4> list, MaterialPropertyBlock block)
+        {
+            for (int start = 0; start < list.Count; start += batch.Length)
+            {
+                int n = Mathf.Min(batch.Length, list.Count - start);
+                list.CopyTo(start, batch, 0, n);
+                Graphics.DrawMeshInstanced(mesh, 0, mat, batch, n, block, ShadowCastingMode.Off, false, gameObject.layer, null, LightProbeUsage.Off);
             }
         }
     }

@@ -1,3 +1,19 @@
+# New city WP7 pass 4: billboard impostors for the A2 crowd - 12 December 2026
+
+- `CityCrowd` now draws only the nearest people in frame as meshes: up to 120, within 50 m.
+  Everyone else in frame is a 2-triangle camera-facing impostor from a baked atlas; people
+  outside the frustum are not drawn.
+  - Atlas: `Assets/NewCity/Dressing/Crowd/CrowdImpostors.png`, with 10 actions x 4 frames
+    x 8 directions, and the kit tint kept.
+  - Shader: `Hooligan/NewCity Crowd Impostor`.
+  - The near meshes are back on the full-quality poses; the low-poly copy is removed.
+- **Evidence (editor Play mode only):**
+  - At default zoom (ref3/ref4/bays) the crowd costs 48-394 tris, down from 19-151k.
+  - At 38 m zoom: 120 meshes + 28 impostors = 127k tris.
+  - Checks PASS 71/0 (07:34). 16 captures, including the new `A2_dressed_zoom_*`.
+  - **No Android/iOS validation.**
+- Details are in `Docs/Recovery/New_City/WP7_A2_Dressing.md` (pass 4). Local commit only.
+
 # New city WP7 pass 3: A2 stadium kit + first crowds - 12 December 2026
 
 - The WP4b Riverside Stadium kit replaces the red-box stands. Details are in

@@ -731,49 +731,80 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
 
+
         /// <summary>
-        /// Low-poly copy of the project's supporter pose library for distant city crowds: about
-        /// <paramref name="targetTris"/> triangles per person instead of ~1,060. Vertex colours and the kit
-        /// mask (uv0) are kept. Built once into Assets/NewCity/Dressing/Crowd/Poses_Low.asset.
+        /// Impostor material for distant crowd people: bakes the supporter pose library into an atlas
+        /// (rows = 10 variants, columns = 4 frames x 8 view directions, 64 x 128 px cells) seen from the
+        /// game camera's ~50 degree elevation, once, into Assets/NewCity/Dressing/Crowd.
         /// </summary>
-        public static CrowdPoseLibrary LowPoseLibrary(float targetTris = 320f)
+        public static Material ImpostorMaterial(bool rebake = false)
         {
-            string folder = DressFolder + "Crowd", path = folder + "/Poses_Low.asset";
-            var low = AssetDatabase.LoadAssetAtPath<CrowdPoseLibrary>(path);
-            if (low && low.variants != null && low.variants.Length > 0) return low;
+            const int dirs = 8, frames = 4, cellW = 64, cellH = 128; const float elevation = 50f;
+            string folder = DressFolder + "Crowd", png = folder + "/CrowdImpostors.png", matPath = folder + "/M_CrowdImpostor.mat";
             var source = Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");
-            if (!source || source.variants == null) return null;
-            Directory.CreateDirectory(folder);
-            if (!low) { low = ScriptableObject.CreateInstance<CrowdPoseLibrary>(); AssetDatabase.CreateAsset(low, path); }
-            var variants = new List<CrowdPoseLibrary.Variant>();
-            foreach (var v in source.variants)
+            var runtime = Shader.Find("Hooligan/NewCity Crowd Impostor");
+            if (!source || source.variants == null || !runtime) return null;
+            int rows = source.variants.Length, cols = dirs * frames;
+            // Box that holds every pose seen from the camera elevation (pivot at mid height).
+            float height = 0, radius = 0;
+            foreach (var v in source.variants) foreach (var m in v.poses)
             {
-                var copy = new CrowdPoseLibrary.Variant { name = v.name, duration = v.duration, poses = new Mesh[v.poses.Length] };
-                for (int i = 0; i < v.poses.Length; i++)
-                {
-                    var simplifier = new UnityMeshSimplifier.MeshSimplifier();
-                    var options = UnityMeshSimplifier.SimplificationOptions.Default;
-                    options.PreserveBorderEdges = options.PreserveUVSeamEdges = options.PreserveUVFoldoverEdges = false;
-                    simplifier.SimplificationOptions = options;
-                    options.PreserveSurfaceCurvature = false; options.MaxIterationCount = 400; options.Agressiveness = 14;
-                    simplifier.SimplificationOptions = options;
-                    simplifier.Initialize(v.poses[i]);
-                    simplifier.SimplifyMesh(Mathf.Clamp01(targetTris / Mathf.Max(1f, v.poses[i].GetIndexCount(0) / 3f)));
-                    var mesh = simplifier.ToMesh(); mesh.name = v.poses[i].name + "_low";
-                    AssetDatabase.AddObjectToAsset(mesh, low);
-                    copy.poses[i] = mesh;
-                }
-                variants.Add(copy);
+                height = Mathf.Max(height, m.bounds.max.y);
+                radius = Mathf.Max(radius, Mathf.Abs(m.bounds.min.x), Mathf.Abs(m.bounds.max.x), Mathf.Abs(m.bounds.min.z), Mathf.Abs(m.bounds.max.z));
             }
-            low.variants = variants.ToArray();
-            EditorUtility.SetDirty(low); AssetDatabase.SaveAssets();
-            return low;
+            radius = Mathf.Min(radius, .3f * height); // bounds include swinging arms and the walk cycle; a stray hand may clip at the cell edge
+            float pivot = height * .5f, e = elevation * Mathf.Deg2Rad;
+            float halfH = 1.04f * (pivot * Mathf.Cos(e) + radius * Mathf.Sin(e)), halfW = halfH * cellW / cellH;
+            if (rebake || !File.Exists(png))
+            {
+                Directory.CreateDirectory(folder);
+                var bake = new Material(Shader.Find("Hidden/NewCity/Crowd Impostor Bake"));
+                var rt = new RenderTexture(cols * cellW, rows * cellH, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                var cmd = new UnityEngine.Rendering.CommandBuffer { name = "Crowd impostor bake" };
+                cmd.SetRenderTarget(rt); cmd.ClearRenderTarget(true, true, Color.clear);
+                var projection = Matrix4x4.Ortho(-halfW, halfW, -halfH, halfH, .1f, 30f);
+                var target = new Vector3(0, pivot, 0);
+                for (int row = 0; row < rows; row++)
+                    for (int f = 0; f < frames; f++)
+                        for (int d = 0; d < dirs; d++)
+                        {
+                            float a = d * 2f * Mathf.PI / dirs;
+                            var toCamera = new Vector3(Mathf.Sin(a) * Mathf.Cos(e), Mathf.Sin(e), Mathf.Cos(a) * Mathf.Cos(e));
+                            var view = Matrix4x4.TRS(target + toCamera * 10f, Quaternion.LookRotation(-toCamera, Vector3.up), new Vector3(1, 1, -1)).inverse;
+                            var poses = source.variants[row].poses;
+                            cmd.SetViewport(new Rect((f * dirs + d) * cellW, row * cellH, cellW, cellH));
+                            cmd.SetViewProjectionMatrices(view, projection);
+                            cmd.DrawMesh(poses[f * poses.Length / frames], Matrix4x4.identity, bake, 0, 0);
+                        }
+                Graphics.ExecuteCommandBuffer(cmd); cmd.Release();
+                var previous = RenderTexture.active; RenderTexture.active = rt;
+                var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false, false);
+                tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+                RenderTexture.active = previous;
+                File.WriteAllBytes(png, tex.EncodeToPNG());
+                Object.DestroyImmediate(tex); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(bake);
+                AssetDatabase.ImportAsset(png, ImportAssetOptions.ForceSynchronousImport);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(png);
+                importer.textureType = TextureImporterType.Default; importer.sRGBTexture = true; importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = false; importer.wrapMode = TextureWrapMode.Clamp; importer.filterMode = FilterMode.Bilinear;
+                importer.npotScale = TextureImporterNPOTScale.None; importer.maxTextureSize = 2048;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.SaveAndReimport();
+            }
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (!mat) { mat = new Material(runtime); AssetDatabase.CreateAsset(mat, matPath); }
+            mat.shader = runtime; mat.enableInstancing = true;
+            mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(png));
+            mat.SetVector("_Grid", new Vector4(cols, rows, dirs, frames));
+            mat.SetVector("_Size", new Vector4(halfW, halfH, pivot, 0));
+            EditorUtility.SetDirty(mat); AssetDatabase.SaveAssets();
+            return mat;
         }
         HooliganManager.NewCity.CityCrowd crowd;
         public int CrowdPeople => crowd ? crowd.groups.Sum(g => g.count) : 0;
         HooliganManager.NewCity.CityCrowd CrowdHost()
         {
-            if (!crowd) { var go = new GameObject("Crowds (instanced, visual only)"); go.transform.SetParent(Child("Crowds"), false); crowd = go.AddComponent<HooliganManager.NewCity.CityCrowd>(); crowd.poseLibrary = LowPoseLibrary(); }
+            if (!crowd) { var go = new GameObject("Crowds (instanced, visual only)"); go.transform.SetParent(Child("Crowds"), false); crowd = go.AddComponent<HooliganManager.NewCity.CityCrowd>(); crowd.impostorMaterial = ImpostorMaterial(); }
             return crowd;
         }
 
