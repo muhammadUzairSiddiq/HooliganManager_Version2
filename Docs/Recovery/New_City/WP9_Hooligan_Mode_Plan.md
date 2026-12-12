@@ -99,3 +99,17 @@ device validation (needs a phone run, not editor checks).
   `new Vector3(` positions in the 44 files before step 4.
 - Cross-area raids: keep them data-only off-area in WP9; live cross-area agents are later.
 - Performance: backend agents add to the 400k / 250-batch budget measured with dressing only.
+
+## Progress
+
+### Steps 1-3 done (12 Dec, editor only)
+
+Change from the plan: the backend host is **the existing Gameplay scene itself**, not a prefab copy. Many
+old systems test `scene.name == "Gameplay"`, so a copy would need edits in many files. Under the flag the
+old-city roots are switched off at runtime (never saved) and A1 is loaded additively. Old backend edits are
+5 guarded lines in `BattleManager` / `CityGameplay` (see Implementation_Status, WP9 steps 1-3).
+Play-mode checks: bridge commands `wp9-home` (new city) and `wp9-oldcity` (regression, flag off), both
+with the isolated save `Artifacts/NewCity/wp9-save.json`.
+
+Next: step 4 (HQ plots on the kit HQ and yards, corners/recruit on A1 points, police from the A1 bay, WP12
+markers for the task UI), then the player-facing entry.

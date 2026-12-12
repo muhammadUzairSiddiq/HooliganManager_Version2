@@ -1,0 +1,12 @@
+WP9 OLD CITY PASS  (9 passed, 0 failed, 0 console errors, 0 known)  2026-12-12 22:07:52
+PASS Old city root on: Demonstration
+PASS Old city root on: Splines
+PASS Old city root on: Traffic
+PASS No new-city area loaded
+PASS Old Home locations unchanged
+PASS Crew WP9 Member 1 on the old city NavMesh
+PASS Crew WP9 Member 2 on the old city NavMesh
+PASS Crew WP9 Member 3 on the old city NavMesh
+PASS Crew WP9 Member 4 on the old city NavMesh
+INFO camera Main Camera at (96.16, 32.00, 53.30) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
+-- console errors --

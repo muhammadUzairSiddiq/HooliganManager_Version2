@@ -44,6 +44,8 @@ namespace HooliganManager.NewCity.EditorTools
                     NewCityBuilder.BuildAll(id);
                 }
                 else if (command == "checks") NewCityChecks.Begin();
+                else if (command == "wp9-home") NewCityHooliganPlaytest.Begin();
+                else if (command == "wp9-oldcity") NewCityHooliganPlaytest.Begin(true);
                 else if (command == "captures-a1") NewCityDressCaptures.Begin(CityAreaId.A1_MarketStreet);
                 else if (command == "captures-a2") NewCityDressCaptures.Begin();
                 else if (command == "captures-a3") NewCityDressCaptures.Begin(CityAreaId.A3_CivicSquare);
@@ -81,6 +83,12 @@ namespace HooliganManager.NewCity.EditorTools
                 }
                 else if (command == "camera-match") NewCityCameraMatch.Begin(null);
                 else if (command.StartsWith("camera-match:")) NewCityCameraMatch.Begin(command.Substring(13));
+                else if (command == "revert-persistent")   // reopen NewCity_Persistent from disk (only that scene; discards its unsaved edits)
+                {
+                    if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode first.");
+                    if (SceneManager.GetActiveScene().path != NewCityBuilder.PersistentPath) throw new InvalidOperationException("Active scene is not NewCity_Persistent.");
+                    EditorSceneManager.OpenScene(NewCityBuilder.PersistentPath, OpenSceneMode.Single);
+                }
                 else if (command == "open-persistent")
                 {
                     if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode first.");

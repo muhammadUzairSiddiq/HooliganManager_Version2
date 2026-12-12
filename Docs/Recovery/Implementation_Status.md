@@ -1,3 +1,23 @@
+# New city WP9 steps 1-3: Hooligan Home runs on A1 Market Street (flag, editor only) - 12 December 2026
+
+- `NewCityHooligan` (new, `Assets/Scripts/NewCity`): off by default. `Begin()` opens the existing Gameplay
+  scene, switches off its old-city roots (Demonstration, Splines, Traffic; nothing deleted, nothing saved),
+  loads A1 additively and maps the 9 Home locations to A1 CityPoints (HQ, The Crown, Market Cross, training
+  and supply yards, St Mary's, Albert Road, and the A1 exit lanes towards the stadium and the station).
+- Old backend edits, all behind `NewCityHooligan.Active`: BattleManager waits for A1, places the crew at
+  `A1.HQ` and rivals at the North End lane, and skips the tall-blocker clearing (it hid whole 64 m merged
+  cells, ground included); CityGameplay takes the A1 locations and skips the old landmark/stadium/rail-tree logic.
+- **Evidence (editor Play mode, isolated save `Artifacts/NewCity/wp9-save.json`):**
+  - `wp9-home` PASS 28/0: old roots off, A1 loaded, 9 locations on their points, NavMesh path HQ -> every
+    location, 4 crew on the NavMesh within 5 m of the HQ, rivals at the North End lane;
+    capture `Captures/WP9_home_a1.png` (crew, HOME TERRITORY plots, rivals, A1 dressing);
+  - `wp9-oldcity` PASS 9/0: flag off, old city roots on, no new-city area, old Home locations, crew on the old NavMesh;
+  - new-city checks PASS 71/0 (22:18).
+- **Known gaps (next steps):** police road routes still use the old splines (1 known console error,
+  "City police route has no road surface"); HomeTerritorySystem draws its own 42 x 30 m HQ plot over the
+  kit HQ site (step 4: put the plots on the kit HQ and its yards); stadium/station are exit lanes until area
+  travel exists; no player-facing entry yet; no device validation. Local commit only.
+
 # New city WP8 part 5: triangle budget + St Mary's church - 12 December 2026
 
 - **Every A1-A4 capture view is now under 400k tris and 250 batches** (day + dusk, High tier, shadows included):

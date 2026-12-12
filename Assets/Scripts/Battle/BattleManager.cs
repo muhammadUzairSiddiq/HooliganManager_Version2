@@ -221,11 +221,12 @@ public class BattleManager : MonoBehaviour
     private IEnumerator StartGame()
     {
         yield return StartCoroutine(mapController.SpawnMap(GetMapIdForSelectedTrip()));
+        if (NewCityHooligan.Active) yield return NewCityHooligan.WaitReady();   // WP9: A1 area scene + CityPoints
         OnMapSpawnedIn?.Invoke();
         _spawnGeometry = null;
         loadSpawnPoint();
         ApplyCityModeSpawnProfile();
-        ClearTallBlockersNearGameplayAnchors();
+        if (!NewCityHooligan.Active) ClearTallBlockersNearGameplayAnchors();   // WP9: A1 is laid out for play; its merged 64 m cells must not be hidden
         if(gameObject.scene.name=="Gameplay") CityGameplay.EnsureExists();
 
         // Subtle, clean lighting + solid city materials (no post FX).
@@ -368,8 +369,11 @@ public class BattleManager : MonoBehaviour
         Vector3 playerTarget = CityGameplay.HomeMode ? new Vector3(120, 0, 90) : GetAwayPlayerSpawn(dest);
         Vector3 enemyTarget = CityGameplay.HomeMode ? new Vector3(195, 0, 60) : GetAwayEnemySpawn(dest);
 
+        if (NewCityHooligan.Active) NewCityHooligan.PlaceSpawnRoots(playerSpawnRoot, enemySpawnRoot);   // WP9: A1 HQ / North End lane
+        else {
         playerSpawnRoot.position = FindOpenReachableSpawn(GetAwaySpawnCandidates(dest, true, playerTarget), playerSpawnRoot.position);
         enemySpawnRoot.position = FindOpenReachableSpawn(GetAwaySpawnCandidates(dest, false, enemyTarget), enemySpawnRoot.position);
+        }
 
         Vector3 facing = enemySpawnRoot.position - playerSpawnRoot.position;
         facing.y = 0f;

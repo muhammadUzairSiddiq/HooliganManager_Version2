@@ -107,9 +107,11 @@ public sealed class CityGameplay : MonoBehaviour
             CityLifeActivity.Ensure("CHURCH",Locations[6],2);
             CityLifeActivity.Ensure("STATION",Locations[7],2);
             CityLifeActivity.Ensure("DOLPHINARIUM",Locations[8],2);
+            if(!NewCityHooligan.Active){   // WP9: no old-city landmark buildings in A1
             CityLifeActivity.Ensure("BARBER",CityLandmarks.Barber(Locations[2]+new Vector3(-14f,0f,10f)).Point,2);
             CityLifeActivity.Ensure("FIRE STATION",CityLandmarks.FireStation(Locations[7]+new Vector3(16f,0f,-12f)).Point,2);
             CityLifeActivity.Ensure("SCHOOL",CityLandmarks.School(Locations[6]+new Vector3(18f,0f,8f)).Point,2);
+            }
             CityLifeActivity.Ensure("STADIUM APPROACH",Locations[5]+new Vector3(0,0,-16),3);
         }
         else if(!HomeMode && Locations.Length>0)
@@ -255,6 +257,7 @@ public sealed class CityGameplay : MonoBehaviour
 
     void ConfigureLocations()
     {
+        if (HomeMode && NewCityHooligan.Active && NewCityHooligan.Fill(out var ncNames, out var ncLocs)) { LocationNames = ncNames; Locations = ncLocs; return; }   // WP9: A1 CityPoints
         if (HomeMode)
         {
             LocationNames = new [] {"HEADQUARTERS","LOCAL PUB","RECRUITMENT","TRAINING","RECOVERY","STADIUM","CENTRAL PARK","RAIL DISTRICT","WATERFRONT"};
@@ -289,7 +292,7 @@ public sealed class CityGameplay : MonoBehaviour
     }
     void ResolveLandmarkLocations()
     {
-        if(Locations==null||Locations.Length<=5)return;
+        if(Locations==null||Locations.Length<=5||NewCityHooligan.Active)return;   // WP9: new-city points are final
         var stadium=FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None)
             .FirstOrDefault(t=>t&&string.Equals(t.name,"stadium_001",System.StringComparison.OrdinalIgnoreCase));
         if(stadium)
@@ -355,7 +358,7 @@ public sealed class CityGameplay : MonoBehaviour
 
     void ClearRailDistrictTrees()
     {
-        if(!HomeMode||Locations==null||Locations.Length<=7)return;
+        if(!HomeMode||NewCityHooligan.Active||Locations==null||Locations.Length<=7)return;
         Vector3 rail=Locations[7];int removed=0;
         foreach(var candidate in FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None))
         {

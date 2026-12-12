@@ -1,0 +1,33 @@
+WP9 HOME PASS  (28 passed, 0 failed, 0 console errors, 1 known)  2026-12-12 22:20:27
+PASS Old city root off: Demonstration
+PASS Old city root off: Splines
+PASS Old city root off: Traffic
+PASS A1 Market Street loaded
+PASS Home has 9 locations
+PASS Location 0 HEADQUARTERS at A1.HQ (off 0.0 m)
+PASS NavMesh path HQ -> HEADQUARTERS
+PASS Location 1 THE CROWN at A1.Pub.TheCrown (off 0.0 m)
+PASS NavMesh path HQ -> THE CROWN
+PASS Location 2 RECRUITMENT at A1.Corner.MarketCross (off 0.0 m)
+PASS NavMesh path HQ -> RECRUITMENT
+PASS Location 3 TRAINING at A1.HQ.TrainingYard (off 0.0 m)
+PASS NavMesh path HQ -> TRAINING
+PASS Location 4 RECOVERY at A1.HQ.SupplyYard (off 0.0 m)
+PASS NavMesh path HQ -> RECOVERY
+PASS Location 5 TO THE STADIUM at A1.Lane.East (off 0.0 m)
+PASS NavMesh path HQ -> TO THE STADIUM
+PASS Location 6 ST MARY'S at A1.Landmark.StMarysChurch (off 0.0 m)
+PASS NavMesh path HQ -> ST MARY'S
+PASS Location 7 TO THE STATION at A1.Lane.South (off 0.0 m)
+PASS NavMesh path HQ -> TO THE STATION
+PASS Location 8 ALBERT ROAD at A1.Corner.AlbertRoad (off 0.0 m)
+PASS NavMesh path HQ -> ALBERT ROAD
+PASS Crew WP9 Member 1 on NavMesh near HQ (5 m)
+PASS Crew WP9 Member 2 on NavMesh near HQ (2 m)
+PASS Crew WP9 Member 3 on NavMesh near HQ (2 m)
+PASS Crew WP9 Member 4 on NavMesh near HQ (5 m)
+PASS Rival spawn at the North End lane
+INFO A1 renderers 136, enabled+active 58, layers Default:136, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled , urp renderer UniversalRenderer
+INFO camera Main Camera at (-52.88, 32.00, -79.01) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
+-- console errors --
+Error: City police route has no road surface near the active arrival area. | UnityEngine.Debug:LogError (object)

@@ -1,0 +1,179 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HooliganManager.NewCity;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// WP9 Play-mode check (bridge command "wp9-home"): isolated save, Hooligan Home on A1 through
+/// <see cref="NewCityHooligan"/>. Writes Artifacts/NewCity/wp9-home.txt and a game-camera capture.
+/// </summary>
+[InitializeOnLoad]
+public static class NewCityHooliganPlaytest
+{
+    const string Key = "HM.NewCityHooliganPlaytest";
+    const string OldKey = "HM.NewCityHooliganPlaytest.Old";
+    static bool OldCity => SessionState.GetBool(OldKey, false);
+    static string Report => OldCity ? "Artifacts/NewCity/wp9-oldcity.txt" : "Artifacts/NewCity/wp9-home.txt";
+    static readonly string[] Known = { "City police route has no road surface" };   // WP9 step 5: police road routes still use the old splines
+    const string SavePath = "Artifacts/NewCity/wp9-save.json";
+    static int stage;
+    static double readyAt;
+    static readonly List<string> rows = new List<string>();
+    static readonly List<string> errors = new List<string>();
+
+    static NewCityHooliganPlaytest()
+    {
+        if (SessionState.GetBool(Key, false)) SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(SavePath);
+        EditorApplication.playModeStateChanged += StateChanged;
+        EditorApplication.update += Tick;
+    }
+
+    public static void Begin(bool oldCity = false)
+    {
+        if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop play first.");
+        SessionState.SetBool(OldKey, oldCity);
+        Directory.CreateDirectory("Artifacts/NewCity");
+        File.Delete(Report);
+        var old = SaveDataInLocal.EditorSaveOverride;
+        SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(SavePath);
+        var d = new PlayerData { Money = 10000, Fans = 4, PlayerName = "QA", AcceptedPrivacyPolicy = true };
+        for (int i = 0; i < 4; i++) d.RecruitedAgents.Add(new AgentData("WP9 Member " + (i + 1), i));
+        SaveDataInLocal.DataSave(d); SaveDataInLocal.EditorSaveOverride = old;
+        SessionState.SetBool(Key, true); EditorApplication.isPlaying = true;
+    }
+
+    static void StateChanged(PlayModeStateChange change)
+    {
+        if (!SessionState.GetBool(Key, false)) return;
+        if (change == PlayModeStateChange.EnteredPlayMode)
+        {
+            stage = 0; rows.Clear(); errors.Clear();
+            readyAt = EditorApplication.timeSinceStartup + 300;
+            Application.logMessageReceived += Log;
+            CityGameplay.HomeMode = true;
+            if (OldCity) { NewCityHooligan.End(); SceneManager.LoadScene("Gameplay"); } else NewCityHooligan.Begin();
+        }
+        if (change == PlayModeStateChange.EnteredEditMode)
+        {
+            Application.logMessageReceived -= Log;
+            SessionState.SetBool(Key, false); SaveDataInLocal.EditorSaveOverride = null;
+            NewCityHooligan.End();
+        }
+    }
+
+    static void Log(string msg, string trace, LogType type)
+    {
+        if ((type == LogType.Error || type == LogType.Exception) && errors.Count < 40)
+            errors.Add(type + ": " + msg.Split('\n')[0] + " | " + (trace ?? "").Split('\n').FirstOrDefault());
+    }
+
+    static void Check(bool pass, string label) => rows.Add((pass ? "PASS " : "FAIL ") + label);
+
+    static void Tick()
+    {
+        if (!SessionState.GetBool(Key, false) || !EditorApplication.isPlaying || EditorApplication.isCompiling) return;
+        try
+        {
+            var bm = BattleManager.instance;
+            var city = CityGameplay.Instance;
+            if (stage == 0)
+            {
+                if (NewCityHooligan.LastError != null) throw new Exception(NewCityHooligan.LastError);
+                if (!bm || !bm.BattleActive || !city || city.Locations == null || bm.PlayerAgents.Count < 4)
+                {
+                    if (EditorApplication.timeSinceStartup > readyAt) throw new Exception($"Gameplay not ready in 300 s: bm {(bool)bm} active {(bm && bm.BattleActive)} city {(bool)city} locs {city?.Locations?.Length} crew {(bm ? bm.PlayerAgents.Count : -1)} ncReady {NewCityHooligan.Ready} ncActive {NewCityHooligan.Active} stage {NewCityHooligan.Stage} hosts {UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t => t.name == "NewCityHooliganHost")} scenes {string.Join(",", Enumerable.Range(0, SceneManager.sceneCount).Select(i => SceneManager.GetSceneAt(i).name))} spawn {(bm && bm.playerSpawnRoot ? bm.playerSpawnRoot.position.ToString() : "-")}");
+                    return;
+                }
+                readyAt = EditorApplication.timeSinceStartup + 12; stage = 1;   // let the city systems spawn
+            }
+            else if (stage == 1 && EditorApplication.timeSinceStartup > readyAt)
+            {
+                var gameplay = SceneManager.GetSceneByName("Gameplay");
+                if (OldCity)
+                {
+                    foreach (var n in new[] { "Demonstration", "Splines", "Traffic" })
+                    {
+                        var r = gameplay.GetRootGameObjects().FirstOrDefault(g => g.name == n);
+                        Check(r && r.activeSelf, "Old city root on: " + n);
+                    }
+                    Check(!SceneManager.GetSceneByName(CityAreaCatalog.Get(NewCityHooligan.HomeArea).Scene).isLoaded, "No new-city area loaded");
+                    Check(!NewCityHooligan.Active && city.LocationNames[0] == "HEADQUARTERS" && city.LocationNames[5].Contains("STADIUM") && city.LocationNames[1] == "LOCAL PUB", "Old Home locations unchanged");
+                    foreach (var a in bm.PlayerAgents)
+                    {
+                        var nav = a.GetComponent<NavMeshAgent>();
+                        Check(nav && nav.isOnNavMesh, $"Crew {a.Data.AgentName} on the old city NavMesh");
+                    }
+                    readyAt = EditorApplication.timeSinceStartup + 2; stage = 2; return;
+                }
+                foreach (var n in new[] { "Demonstration", "Splines", "Traffic" })
+                {
+                    var r = gameplay.GetRootGameObjects().FirstOrDefault(g => g.name == n);
+                    Check(r && !r.activeSelf, "Old city root off: " + n);
+                }
+                Check(SceneManager.GetSceneByName(CityAreaCatalog.Get(NewCityHooligan.HomeArea).Scene).isLoaded, "A1 Market Street loaded");
+                Vector3 hq = NewCityHooligan.Point(CityPointIds.A1_HQ, Vector3.positiveInfinity);
+                Check(city.Locations.Length == NewCityHooligan.HomeLocations.Length, "Home has 9 locations");
+                for (int i = 0; i < city.Locations.Length; i++)
+                {
+                    var (label, id) = NewCityHooligan.HomeLocations[i];
+                    var p = NewCityHooligan.Point(id, Vector3.positiveInfinity);
+                    float off = Vector3.Distance(Flat(city.Locations[i]), Flat(p));
+                    Check(off < 12f, $"Location {i} {label} at {id} (off {off:0.0} m)");
+                    var path = new NavMeshPath();
+                    bool ok = NavMesh.SamplePosition(hq, out var a, 6f, NavMesh.AllAreas) && NavMesh.SamplePosition(city.Locations[i], out var b, 6f, NavMesh.AllAreas)
+                              && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+                    Check(ok, $"NavMesh path HQ -> {label}");
+                }
+                foreach (var a in bm.PlayerAgents)
+                {
+                    var nav = a.GetComponent<NavMeshAgent>();
+                    float d = Vector3.Distance(Flat(a.transform.position), Flat(hq));
+                    Check(nav && nav.isOnNavMesh && d < 30f, $"Crew {a.Data.AgentName} on NavMesh near HQ ({d:0} m)");
+                }
+                Check(Mathf.Abs(Vector3.Distance(Flat(bm.enemySpawnRoot.position), Flat(NewCityHooligan.Point(NewCityHooligan.RivalEntry, Vector3.zero)))) < 30f, "Rival spawn at the North End lane");
+                // camera on the HQ, then capture
+                CameraPanTouchOnly.Instance?.CenterOnSelection();
+                readyAt = EditorApplication.timeSinceStartup + 2; stage = 2;
+            }
+            else if (stage == 2 && EditorApplication.timeSinceStartup > readyAt)
+            {
+                ScreenCapture.CaptureScreenshot(OldCity ? "Artifacts/NewCity/Captures/WP9_oldcity_gameview.png" : "Artifacts/NewCity/Captures/WP9_home_a1_gameview.png");
+                var cam = Camera.main;
+                if (cam)
+                {
+                    var rt = new RenderTexture(1672, 941, 24); var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev;
+                    RenderTexture.active = rt; var tex = new Texture2D(1672, 941, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1672, 941), 0, 0); tex.Apply(); RenderTexture.active = null;
+                    File.WriteAllBytes(OldCity ? "Artifacts/NewCity/Captures/WP9_oldcity.png" : "Artifacts/NewCity/Captures/WP9_home_a1.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex); rt.Release();
+                    if (!OldCity) {
+                    var a1 = SceneManager.GetSceneByName(CityAreaCatalog.Get(NewCityHooligan.HomeArea).Scene);
+                    var rs = a1.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(true)).ToList();
+                    rows.Add($"INFO A1 renderers {rs.Count}, enabled+active {rs.Count(r => r.enabled && r.gameObject.activeInHierarchy)}, layers {string.Join(",", rs.GroupBy(r => LayerMask.LayerToName(r.gameObject.layer)).Select(g => g.Key + ":" + g.Count()))}, cullingMask {cam.cullingMask}, shaders {string.Join(",", rs.Where(r => r.sharedMaterial).Select(r => r.sharedMaterial.shader.name).Distinct().Take(6))}, disabled {string.Join("; ", rs.Where(r => r.name != "Pool" && (!r.enabled || !r.gameObject.activeInHierarchy)).GroupBy(r => (r.enabled ? "inactiveGO " : "rendererOff ") + r.transform.parent?.name).Select(g => g.Key + " x" + g.Count()).Take(12))}, urp renderer {cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>()?.scriptableRenderer?.GetType().Name}");
+                    }
+                    rows.Add($"INFO camera {cam.name} at {cam.transform.position} fov {cam.fieldOfView:0} rot {cam.transform.eulerAngles}; fog {RenderSettings.fog} {RenderSettings.fogColor}; ambient {RenderSettings.ambientLight}");
+                }
+                readyAt = EditorApplication.timeSinceStartup + 2; stage = 3;
+            }
+            else if (stage == 3 && EditorApplication.timeSinceStartup > readyAt) Finish();
+        }
+        catch (Exception e) { rows.Add("FAIL " + e.Message); Finish(); }
+    }
+
+    static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
+
+    static void Finish()
+    {
+        int fail = rows.Count(r => r.StartsWith("FAIL"));
+        int known = errors.Count(e => Known.Any(k => e.Contains(k)));
+        var lines = new List<string> { (OldCity ? "WP9 OLD CITY " : "WP9 HOME ") + $"{(fail == 0 && errors.Count == known ? "PASS" : "FAIL")}  ({rows.Count(r => r.StartsWith("PASS"))} passed, {fail} failed, {errors.Count - known} console errors, {known} known)  {DateTime.Now:yyyy-MM-dd HH:mm:ss}" };
+        lines.AddRange(rows); lines.Add("-- console errors --"); lines.AddRange(errors);
+        File.WriteAllLines(Report, lines);
+        stage = 9; EditorApplication.isPlaying = false;
+    }
+}
+#endif
