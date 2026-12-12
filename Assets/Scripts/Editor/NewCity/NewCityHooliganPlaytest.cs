@@ -19,10 +19,14 @@ public static class NewCityHooliganPlaytest
     const string Key = "HM.NewCityHooliganPlaytest";
     const string OldKey = "HM.NewCityHooliganPlaytest.Old";
     static bool OldCity => SessionState.GetBool(OldKey, false);
-    static string Report => OldCity ? "Artifacts/NewCity/wp9-oldcity.txt" : "Artifacts/NewCity/wp9-home.txt";
+    const string AreaKey = "HM.NewCityHooliganPlaytest.Area";
+    static CityAreaId Area => (CityAreaId)SessionState.GetInt(AreaKey, (int)CityAreaId.A1_MarketStreet);
+    static string Tag => Area == CityAreaId.A2_StadiumQuarter ? "matchday" : Area == CityAreaId.A4_RailwayStationYard ? "away" : "home";
+    static string Report => OldCity ? "Artifacts/NewCity/wp9-oldcity.txt" : $"Artifacts/NewCity/wp9-{Tag}.txt";
     static readonly string[] Known = { "City police route has no road surface" };   // WP9 step 5: police road routes still use the old splines
     const string SavePath = "Artifacts/NewCity/wp9-save.json";
     static int stage;
+    static Vector3 flowTarget; static float flowStart;
     static double readyAt;
     static readonly List<string> rows = new List<string>();
     static readonly List<string> errors = new List<string>();
@@ -34,16 +38,17 @@ public static class NewCityHooliganPlaytest
         EditorApplication.update += Tick;
     }
 
-    public static void Begin(bool oldCity = false)
+    public static void Begin(bool oldCity = false, CityAreaId area = CityAreaId.A1_MarketStreet)
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop play first.");
-        SessionState.SetBool(OldKey, oldCity);
+        SessionState.SetBool(OldKey, oldCity); SessionState.SetInt(AreaKey, (int)area);
         Directory.CreateDirectory("Artifacts/NewCity");
         File.Delete(Report);
         var old = SaveDataInLocal.EditorSaveOverride;
         SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(SavePath);
         var d = new PlayerData { Money = 10000, Fans = 4, PlayerName = "QA", AcceptedPrivacyPolicy = true };
         for (int i = 0; i < 4; i++) d.RecruitedAgents.Add(new AgentData("WP9 Member " + (i + 1), i));
+        if (area == CityAreaId.A4_RailwayStationYard) { d.CurrentLevel = 2; d.LastSelectedDestination = "North End"; d.SelectedAwayAgentIds = d.RecruitedAgents.Select(a => a.AgentId).ToList(); d.ActiveAwayAgentIds = new List<string>(d.SelectedAwayAgentIds); }   // Away needs the earned Home unlock
         SaveDataInLocal.DataSave(d); SaveDataInLocal.EditorSaveOverride = old;
         SessionState.SetBool(Key, true); EditorApplication.isPlaying = true;
     }
@@ -56,8 +61,8 @@ public static class NewCityHooliganPlaytest
             stage = 0; rows.Clear(); errors.Clear();
             readyAt = EditorApplication.timeSinceStartup + 300;
             Application.logMessageReceived += Log;
-            CityGameplay.HomeMode = true;
-            if (OldCity) { NewCityHooligan.End(); SceneManager.LoadScene("Gameplay"); } else NewCityHooligan.Begin();
+            CityGameplay.HomeMode = OldCity || Area != CityAreaId.A4_RailwayStationYard;   // A4 = Away arrival
+            if (OldCity) { NewCityHooligan.End(); SceneManager.LoadScene("Gameplay"); } else NewCityHooligan.Begin(Area);
         }
         if (change == PlayModeStateChange.EnteredEditMode)
         {
@@ -117,8 +122,8 @@ public static class NewCityHooliganPlaytest
                     Check(r && !r.activeSelf, "Old city root off: " + n);
                 }
                 Check(SceneManager.GetSceneByName(CityAreaCatalog.Get(NewCityHooligan.HomeArea).Scene).isLoaded, "A1 Market Street loaded");
-                Vector3 hq = NewCityHooligan.Point(CityPointIds.A1_HQ, Vector3.positiveInfinity);
-                Check(city.Locations.Length == NewCityHooligan.HomeLocations.Length, "Home has 9 locations");
+                Vector3 hq = NewCityHooligan.Point(NewCityHooligan.PlayerEntry, Vector3.positiveInfinity);
+                Check(city.Locations.Length == NewCityHooligan.HomeLocations.Length, "9 locations");
                 for (int i = 0; i < city.Locations.Length; i++)
                 {
                     var (label, id) = NewCityHooligan.HomeLocations[i];
@@ -134,33 +139,34 @@ public static class NewCityHooliganPlaytest
                 {
                     var nav = a.GetComponent<NavMeshAgent>();
                     float d = Vector3.Distance(Flat(a.transform.position), Flat(hq));
-                    Check(nav && nav.isOnNavMesh && d < 30f, $"Crew {a.Data.AgentName} on NavMesh near HQ ({d:0} m)");
+                    Check(nav && nav.isOnNavMesh && d < 30f, $"Crew {a.Data.AgentName} on NavMesh at the entry ({d:0} m)");
                 }
-                Check(Mathf.Abs(Vector3.Distance(Flat(bm.enemySpawnRoot.position), Flat(NewCityHooligan.Point(NewCityHooligan.RivalEntry, Vector3.zero)))) < 30f, "Rival spawn at the North End lane");
+                Check(Mathf.Abs(Vector3.Distance(Flat(bm.enemySpawnRoot.position), Flat(NewCityHooligan.Point(NewCityHooligan.RivalEntry, Vector3.zero)))) < 30f, "Rival spawn at " + NewCityHooligan.RivalEntry);
                 // WP9 step 4: HQ plots on the kit HQ and yards, police road route, WP12 task pins
                 var home = HomeTerritorySystem.Instance;
-                Check(home, "HomeTerritorySystem running");
-                if (home)
+                if (Area != CityAreaId.A1_MarketStreet) Check(!home || !home.enabled, "No Home base plots outside A1");
+                else Check(home, "HomeTerritorySystem running");
+                if (home && Area == CityAreaId.A1_MarketStreet)
                     for (int s = 0; s < 3; s++)
                     {
                         float off = Vector3.Distance(Flat(home.Sites[s]), Flat(NewCityHooligan.HomeSite(s, Vector3.positiveInfinity)));
                         Check(off < 3f, $"Home plot {s} on its A1 point (off {off:0.0} m)");
                     }
-                Check(PoliceRoadSpline.Instance && PoliceRoadSpline.Instance.IsReady, "Police road route ready on A1 roads");
-                Check(NewCityHooligan.TaskPins.Count(p => p) == 5, "5 WP12 Home task pins");
+                Check(PoliceRoadSpline.Instance && PoliceRoadSpline.Instance.IsReady, "Police road route ready on the area roads");
+                Check(NewCityHooligan.TaskPins.Count(p => p) == 5, "5 WP12 task pins");
                 // camera on the HQ, then capture
                 CameraPanTouchOnly.Instance?.CenterOnSelection();
                 readyAt = EditorApplication.timeSinceStartup + 2; stage = 2;
             }
             else if (stage == 2 && EditorApplication.timeSinceStartup > readyAt)
             {
-                ScreenCapture.CaptureScreenshot(OldCity ? "Artifacts/NewCity/Captures/WP9_oldcity_gameview.png" : "Artifacts/NewCity/Captures/WP9_home_a1_gameview.png");
+                ScreenCapture.CaptureScreenshot(OldCity ? "Artifacts/NewCity/Captures/WP9_oldcity_gameview.png" : $"Artifacts/NewCity/Captures/WP9_{Tag}_gameview.png");
                 var cam = Camera.main;
                 if (cam)
                 {
                     var rt = new RenderTexture(1672, 941, 24); var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev;
                     RenderTexture.active = rt; var tex = new Texture2D(1672, 941, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1672, 941), 0, 0); tex.Apply(); RenderTexture.active = null;
-                    File.WriteAllBytes(OldCity ? "Artifacts/NewCity/Captures/WP9_oldcity.png" : "Artifacts/NewCity/Captures/WP9_home_a1.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex); rt.Release();
+                    File.WriteAllBytes(OldCity ? "Artifacts/NewCity/Captures/WP9_oldcity.png" : $"Artifacts/NewCity/Captures/WP9_{Tag}.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex); rt.Release();
                     if (!OldCity) {
                     var a1 = SceneManager.GetSceneByName(CityAreaCatalog.Get(NewCityHooligan.HomeArea).Scene);
                     var rs = a1.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(true)).ToList();
@@ -168,7 +174,7 @@ public static class NewCityHooliganPlaytest
                     }
                     rows.Add($"INFO camera {cam.name} at {cam.transform.position} fov {cam.fieldOfView:0} rot {cam.transform.eulerAngles}; fog {RenderSettings.fog} {RenderSettings.fogColor}; ambient {RenderSettings.ambientLight}");
                 }
-                readyAt = EditorApplication.timeSinceStartup + 2; stage = OldCity ? 3 : 10;
+                readyAt = EditorApplication.timeSinceStartup + 2; stage = OldCity ? 3 : Area == CityAreaId.A1_MarketStreet ? 10 : 20;
             }
             else if (stage == 10 && EditorApplication.timeSinceStartup > readyAt)
             {
@@ -183,6 +189,25 @@ public static class NewCityHooliganPlaytest
                 Shot("WP9_flow2_build_hq", NewCityHooligan.Point(CityPointIds.A1_HQ, Vector3.zero), 45f);
                 Check(HomeTerritorySystem.Instance.IsBuilding || HomeTerritorySystem.Built(GameManager.Data, 0), $"HQ construction under way or done (level {HomeTerritorySystem.Level(GameManager.Data, 0)})");
                 Shot("WP9_flow3_highstreet_police", NewCityHooligan.Point(CityPointIds.A1_PoliceBay, Vector3.zero), 60f);
+                readyAt = EditorApplication.timeSinceStartup + 1; stage = 3;
+            }
+            else if (stage == 20 && EditorApplication.timeSinceStartup > readyAt)
+            {
+                // Matchday (A2) / Away (A4) flow, HD: 1 overview with task pins, 2 crew ordered to location 6
+                // (A2 stadium approach, A4 level crossing), 3 the crew there
+                var c = CityGameplay.Instance;
+                Shot($"WP9_{Tag}_flow1_overview", c.Locations[5] * .5f + c.Locations[0] * .5f, 85f);
+                flowTarget = c.Locations[6];
+                flowStart = bm.PlayerAgents.Where(a => a && a.IsAlive).Average(a => Vector3.Distance(Flat(a.transform.position), Flat(flowTarget)));
+                foreach (var a in bm.PlayerAgents.Where(a => a && a.IsAlive)) a.CommandMoveTo(flowTarget);
+                Shot($"WP9_{Tag}_flow2_order", bm.PlayerAgents[0].transform.position * .5f + flowTarget * .5f, 60f);
+                readyAt = EditorApplication.timeSinceStartup + 20; stage = 21;
+            }
+            else if (stage == 21 && EditorApplication.timeSinceStartup > readyAt)
+            {
+                float now = bm.PlayerAgents.Where(a => a && a.IsAlive).Average(a => Vector3.Distance(Flat(a.transform.position), Flat(flowTarget)));
+                Check(now < flowStart - 10f, $"Crew moved to {NewCityHooligan.HomeLocations[6].label} ({flowStart:0} m -> {now:0} m)");
+                Shot($"WP9_{Tag}_flow3_arrived", flowTarget, 50f);
                 readyAt = EditorApplication.timeSinceStartup + 1; stage = 3;
             }
             else if (stage == 3 && EditorApplication.timeSinceStartup > readyAt) Finish();
@@ -210,7 +235,7 @@ public static class NewCityHooliganPlaytest
     {
         int fail = rows.Count(r => r.StartsWith("FAIL"));
         int known = errors.Count(e => Known.Any(k => e.Contains(k)));
-        var lines = new List<string> { (OldCity ? "WP9 OLD CITY " : "WP9 HOME ") + $"{(fail == 0 && errors.Count == known ? "PASS" : "FAIL")}  ({rows.Count(r => r.StartsWith("PASS"))} passed, {fail} failed, {errors.Count - known} console errors, {known} known)  {DateTime.Now:yyyy-MM-dd HH:mm:ss}" };
+        var lines = new List<string> { (OldCity ? "WP9 OLD CITY " : $"WP9 {Tag.ToUpperInvariant()} ") + $"{(fail == 0 && errors.Count == known ? "PASS" : "FAIL")}  ({rows.Count(r => r.StartsWith("PASS"))} passed, {fail} failed, {errors.Count - known} console errors, {known} known)  {DateTime.Now:yyyy-MM-dd HH:mm:ss}" };
         lines.AddRange(rows); lines.Add("-- console errors --"); lines.AddRange(errors);
         File.WriteAllLines(Report, lines);
         stage = 9; EditorApplication.isPlaying = false;

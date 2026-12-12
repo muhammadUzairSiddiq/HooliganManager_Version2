@@ -46,6 +46,8 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "checks") NewCityChecks.Begin();
                 else if (command == "wp9-home") NewCityHooliganPlaytest.Begin();
                 else if (command == "wp9-oldcity") NewCityHooliganPlaytest.Begin(true);
+                else if (command == "wp9-matchday") NewCityHooliganPlaytest.Begin(false, CityAreaId.A2_StadiumQuarter);
+                else if (command == "wp9-away") NewCityHooliganPlaytest.Begin(false, CityAreaId.A4_RailwayStationYard);
                 else if (command == "captures-a1") NewCityDressCaptures.Begin(CityAreaId.A1_MarketStreet);
                 else if (command == "captures-a2") NewCityDressCaptures.Begin();
                 else if (command == "captures-a3") NewCityDressCaptures.Begin(CityAreaId.A3_CivicSquare);

@@ -1,3 +1,23 @@
+# New city WP9 steps 5-6: Matchday on A2, Away arrival on A4 (flag, editor only) - 12 December 2026
+
+- `NewCityHooligan.Begin(area)`: A1 Home, **A2 Matchday**, **A4 Away arrival**, each with its own 9-location table
+  (index 1 pub, 5 stadium, 7 rail side, as the backend expects), crew entry, rival entry and WP12 task pins:
+  - A2: from Market Street (west lane), The Firm Pub, fan zone, Matchday Grill, North Gate, Riverside Stadium
+    (Main Gate), stadium approach, to the station, East Gate; rivals from the north (away) lane; gold Matchday pins.
+  - A4 (HomeMode off): train arrival, station cafe, taxi rank, platforms, clock tower, to the away end, level
+    crossing, crossing corner; rivals from the north lane; blue Away pins.
+- HomeTerritorySystem (the base) only runs in A1. A2 and A4 rebuilt: their roads are "City Road" for police routes.
+- Away needs the earned Home unlock and a chosen away squad, as in the old game: the isolated test save sets
+  level 2, destination North End and the away squad.
+- **Evidence (editor Play mode, isolated save):** `wp9-matchday` PASS 32/0 and `wp9-away` PASS 32/0, 0 console errors
+  (locations on points, NavMesh paths, crew at the entry, rivals at their lane, no base plots, police route ready,
+  5 pins, crew ordered to the stadium approach / level crossing and moving there); `wp9-home` PASS 36/0;
+  `wp9-oldcity` PASS 9/0; new-city checks PASS 71/0. HD captures `Captures/WP9_matchday_flow1-3_*.png`,
+  `WP9_away_flow1-3_*.png`.
+- **Open:** crew path in A4 runs along the track bed between the platforms (NavMesh allows it); crew colours in
+  the Away capture read red, to be checked against "home crew always green"; no area-to-area travel yet
+  (exit lanes only); no player-facing entry; WP12 pins are editor-loaded; no device validation. Local commit only.
+
 # New city WP9 step 4: Home tasks on the kit HQ, police on A1 roads, WP12 task pins - 12 December 2026
 
 - HomeTerritorySystem plots (HQ, supply yard, training) sit on `A1.HQ` / `A1.HQ.SupplyYard` / `A1.HQ.TrainingYard`;

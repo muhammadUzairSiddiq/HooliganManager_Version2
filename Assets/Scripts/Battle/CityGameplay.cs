@@ -257,7 +257,7 @@ public sealed class CityGameplay : MonoBehaviour
 
     void ConfigureLocations()
     {
-        if (HomeMode && NewCityHooligan.Active && NewCityHooligan.Fill(out var ncNames, out var ncLocs)) { LocationNames = ncNames; Locations = ncLocs; return; }   // WP9: A1 CityPoints
+        if (NewCityHooligan.Active && NewCityHooligan.Fill(out var ncNames, out var ncLocs)) { LocationNames = ncNames; Locations = ncLocs; return; }   // WP9: A1 CityPoints
         if (HomeMode)
         {
             LocationNames = new [] {"HEADQUARTERS","LOCAL PUB","RECRUITMENT","TRAINING","RECOVERY","STADIUM","CENTRAL PARK","RAIL DISTRICT","WATERFRONT"};

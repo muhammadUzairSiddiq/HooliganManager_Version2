@@ -90,7 +90,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     void OnDestroy(){if(Instance==this)Instance=null;if(dustMaterial)Destroy(dustMaterial);if(scaffoldMaterial)Destroy(scaffoldMaterial);}
     void Start()
     {
-        var city=CityGameplay.Instance;if(!CityGameplay.HomeMode||!city){enabled=false;return;}
+        var city=CityGameplay.Instance;if(!CityGameplay.HomeMode||!city||(NewCityHooligan.Active&&NewCityHooligan.Area!=HooliganManager.NewCity.CityAreaId.A1_MarketStreet)){enabled=false;return;}   // WP9: the base lives in A1 only
         var zone=new GameObject("HOME TERRITORY - permanent base");zone.transform.SetParent(transform);zone.transform.position=city.Home;
         sign=ZoneLabelUtil.Create(zone.transform,"HOME TERRITORY",6,9);
         sign.GetComponent<ZoneLabelBillboard>().enabled=false;sign.transform.localPosition=new Vector3(0,5,22);sign.fontSize=15f;

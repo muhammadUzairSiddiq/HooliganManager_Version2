@@ -18,26 +18,43 @@ public static class NewCityHooligan
     public static bool Ready { get; private set; }
     public static string LastError { get; private set; }
     public static string Stage { get; private set; } = "off";
-    public const CityAreaId HomeArea = CityAreaId.A1_MarketStreet;
+    /// <summary>Area this run plays in: A1 Home, A2 Matchday, A4 Away arrival.</summary>
+    public static CityAreaId Area { get; private set; } = CityAreaId.A1_MarketStreet;
+    public static CityAreaId HomeArea => Area;
 
     /// <summary>Old-city scene roots in Gameplay.unity that the new city replaces (switched off, never deleted).</summary>
     static readonly string[] OldCityRoots = { "Demonstration", "Splines", "Traffic" };
 
-    /// <summary>CityGameplay.Locations order (Home): label shown in the game, CityPoint it maps to.
-    /// Stadium and rail sit in other areas; until area travel exists they map to the A1 exit lane towards them.</summary>
-    public static readonly (string label, string point)[] HomeLocations =
+    /// <summary>CityGameplay.Locations order: label shown in the game, CityPoint it maps to. The backend reads
+    /// index 1 as the pub, 5 as the stadium and 7 as the rail side; other areas are reached through exit lanes.</summary>
+    static readonly (string label, string point)[] Home =
     {
-        ("HEADQUARTERS", CityPointIds.A1_HQ),
-        ("THE CROWN", CityPointIds.A1_PubTheCrown),
-        ("RECRUITMENT", CityPointIds.A1_CornerMarketCross),
-        ("TRAINING", CityPointIds.A1_TrainingYard),
-        ("RECOVERY", CityPointIds.A1_SupplyYard),
-        ("TO THE STADIUM", CityPointIds.A1_LaneEast),
-        ("ST MARY'S", CityPointIds.A1_Landmark),
-        ("TO THE STATION", CityPointIds.A1_LaneSouth),
-        ("ALBERT ROAD", CityPointIds.A1_CornerAlbertRoad),
+        ("HEADQUARTERS", CityPointIds.A1_HQ), ("THE CROWN", CityPointIds.A1_PubTheCrown), ("RECRUITMENT", CityPointIds.A1_CornerMarketCross),
+        ("TRAINING", CityPointIds.A1_TrainingYard), ("RECOVERY", CityPointIds.A1_SupplyYard), ("TO THE STADIUM", CityPointIds.A1_LaneEast),
+        ("ST MARY'S", CityPointIds.A1_Landmark), ("TO THE STATION", CityPointIds.A1_LaneSouth), ("ALBERT ROAD", CityPointIds.A1_CornerAlbertRoad),
     };
-    public const string RivalEntry = CityPointIds.A1_LaneNorth;
+    static readonly (string label, string point)[] Matchday =
+    {
+        ("FROM MARKET STREET", CityPointIds.A2_LaneWestHome), ("THE FIRM PUB", CityPointIds.A2_PubFirm), ("FAN ZONE", CityPointIds.A2_FanZone),
+        ("MATCHDAY GRILL", CityPointIds.A2_ShopGrill), ("NORTH GATE", CityPointIds.A2_GateNorth), ("RIVERSIDE STADIUM", CityPointIds.A2_GateMain),
+        ("STADIUM APPROACH", CityPointIds.A2_GuardApproach), ("TO THE STATION", CityPointIds.A2_LaneNorthAway), ("EAST GATE", CityPointIds.A2_GateEast),
+    };
+    static readonly (string label, string point)[] Away =
+    {
+        ("TRAIN ARRIVAL", CityPointIds.A4_Arrival), ("STATION CAFE", CityPointIds.A4_ShopCafe), ("TAXI RANK", CityPointIds.A4_TaxiRank),
+        ("PLATFORM 2", CityPointIds.A4_Platform2), ("CLOCK TOWER", CityPointIds.A4_ClockTower), ("TO THE AWAY END", CityPointIds.A4_LaneSouth),
+        ("LEVEL CROSSING", CityPointIds.A4_LevelCrossing), ("PLATFORM 1", CityPointIds.A4_Platform1), ("CROSSING CORNER", CityPointIds.A4_Corner),
+    };
+    public static (string label, string point)[] HomeLocations =>
+        Area == CityAreaId.A2_StadiumQuarter ? Matchday : Area == CityAreaId.A4_RailwayStationYard ? Away : Home;
+    public static string PlayerEntry =>
+        Area == CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneWestHome : Area == CityAreaId.A4_RailwayStationYard ? CityPointIds.A4_Arrival : CityPointIds.A1_HQ;
+    public static string RivalEntry =>
+        Area == CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneNorthAway : Area == CityAreaId.A4_RailwayStationYard ? CityPointIds.A4_LaneRival : CityPointIds.A1_LaneNorth;
+    /// <summary>Location indices that get a WP12 task pin, and which pin.</summary>
+    static int[] PinIndices => Area == CityAreaId.A1_MarketStreet ? new[] { 0, 1, 2, 3, 4 } : new[] { 1, 2, 5, 6, 8 };
+    static string PinPrefab => "Assets/NewCity/UI/Prefabs/World/UI_TaskPin_" +
+        (Area == CityAreaId.A2_StadiumQuarter ? "Matchday" : Area == CityAreaId.A4_RailwayStationYard ? "Away" : "Home") + ".prefab";
     public static readonly List<GameObject> TaskPins = new List<GameObject>();
 
     /// <summary>HomeTerritorySystem plots: 0 HQ (kit Supporters Club), 1 supply yard, 2 training yard.</summary>
@@ -45,9 +62,9 @@ public static class NewCityHooligan
         Point(site == 0 ? CityPointIds.A1_HQ : site == 1 ? CityPointIds.A1_SupplyYard : CityPointIds.A1_TrainingYard, fallback);
 
     /// <summary>Turns the mode on and opens the Gameplay scene (Home). Call instead of loading "Gameplay" directly.</summary>
-    public static void Begin()
+    public static void Begin(CityAreaId area = CityAreaId.A1_MarketStreet)
     {
-        Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear();
+        Area = area; Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.LoadScene("Gameplay");
@@ -103,7 +120,7 @@ public static class NewCityHooligan
     /// <summary>Spawn roots: crew at the HQ, rivals at the North End lane (BattleManager.ApplyCityModeSpawnProfile).</summary>
     public static void PlaceSpawnRoots(Transform player, Transform enemy)
     {
-        if (player) player.position = Point(CityPointIds.A1_HQ, player.position);
+        if (player) player.position = Point(PlayerEntry, player.position);
         if (enemy) enemy.position = Point(RivalEntry, enemy.position);
     }
 
@@ -114,7 +131,7 @@ public static class NewCityHooligan
             // the old city's NavMesh goes with its roots; drop any other surface that is not in the area
             foreach (var s in NavMeshSurface.activeSurfaces.ToList())
                 if (s && s.gameObject.scene.name == "Gameplay") s.enabled = false;
-            var entry = CityAreaCatalog.Get(HomeArea);
+            var entry = CityAreaCatalog.Get(Area);
             AsyncOperation load = null;
             if (SceneUtility.GetBuildIndexByScenePath(entry.ScenePath) >= 0)
                 load = SceneManager.LoadSceneAsync(entry.ScenePath, LoadSceneMode.Additive);
@@ -142,11 +159,11 @@ public static class NewCityHooligan
         {
             GameObject prefab = null;
 #if UNITY_EDITOR
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/UI/Prefabs/World/UI_TaskPin_Home.prefab");
+            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(PinPrefab);
 #endif
             if (!prefab) { Debug.LogWarning("[NewCityHooligan] WP12 task pin prefab not available in this build"); return; }
-            var root = new GameObject("WP12 Home task pins").transform; root.SetParent(transform, false);
-            for (int i = 0; i < 5; i++)
+            var root = new GameObject("WP12 task pins").transform; root.SetParent(transform, false);
+            foreach (int i in PinIndices)
             {
                 var p = CityPointRegistry.Get(HomeLocations[i].point); if (!p) continue;
                 var pin = Instantiate(prefab, p.Position + Vector3.up * 7f, Quaternion.identity, root);

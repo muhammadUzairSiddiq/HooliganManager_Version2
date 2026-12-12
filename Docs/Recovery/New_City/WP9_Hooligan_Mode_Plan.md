@@ -118,3 +118,8 @@ markers for the task UI), then the player-facing entry.
 
 Home plots on the kit HQ and yards, police route on A1 roads (road area 3), WP12 Home task pins; RtsBuildingVisibility
 off in the new city (it hid merged cells). wp9-home PASS 36/0, wp9-oldcity PASS 9/0, checks 71/0.
+
+### Steps 5-6 done (12 Dec, editor only)
+
+Matchday on A2 and Away arrival on A4 through `NewCityHooligan.Begin(area)`; checks `wp9-matchday` 32/0, `wp9-away` 32/0.
+Next: area travel between A1/A2/A4 (exit lanes -> fade -> entry lane), the player-facing entry, build settings (step 7).
