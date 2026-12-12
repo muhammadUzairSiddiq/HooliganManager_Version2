@@ -1,0 +1,276 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c433d2855027c3b4887fc6134ae1da88, type: 3}
+  m_Name: WorldUI_Atlas
+  m_EditorClassIdentifier: 
+  texture: {fileID: 2800000, guid: 314c908723cca7b41b40927d0e0da626, type: 3}
+  size: 1024
+  entries:
+  - name: band_glow
+    pixels:
+      x: 6
+      y: 954
+      width: 256
+      height: 64
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: band_solid
+    pixels:
+      x: 274
+      y: 954
+      width: 256
+      height: 64
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: fill_radial
+    pixels:
+      x: 542
+      y: 826
+      width: 192
+      height: 192
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: pin_drop
+    pixels:
+      x: 746
+      y: 858
+      width: 128
+      height: 160
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: badge_shield
+    pixels:
+      x: 6
+      y: 664
+      width: 136
+      height: 150
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: chevron
+    pixels:
+      x: 154
+      y: 718
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: disc_soft
+    pixels:
+      x: 262
+      y: 718
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: plate_fill
+    pixels:
+      x: 370
+      y: 750
+      width: 128
+      height: 64
+    border: {x: 28, y: 28, z: 28, w: 28}
+  - name: plate_border
+    pixels:
+      x: 510
+      y: 750
+      width: 128
+      height: 64
+    border: {x: 28, y: 28, z: 28, w: 28}
+  - name: tile
+    pixels:
+      x: 650
+      y: 686
+      width: 128
+      height: 128
+    border: {x: 30, y: 30, z: 30, w: 30}
+  - name: panel
+    pixels:
+      x: 790
+      y: 718
+      width: 96
+      height: 96
+    border: {x: 20, y: 20, z: 20, w: 20}
+  - name: seg_bar
+    pixels:
+      x: 898
+      y: 766
+      width: 24
+      height: 48
+    border: {x: 10, y: 10, z: 10, w: 10}
+  - name: icon_shield
+    pixels:
+      x: 6
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_runner
+    pixels:
+      x: 114
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_horse
+    pixels:
+      x: 222
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_dog
+    pixels:
+      x: 330
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_people
+    pixels:
+      x: 438
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_cross
+    pixels:
+      x: 546
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_alert
+    pixels:
+      x: 654
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_home
+    pixels:
+      x: 762
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_matchday
+    pixels:
+      x: 870
+      y: 556
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_away
+    pixels:
+      x: 6
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_move
+    pixels:
+      x: 114
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_retreat
+    pixels:
+      x: 222
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_arrest
+    pixels:
+      x: 330
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_disperse
+    pixels:
+      x: 438
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_block
+    pixels:
+      x: 546
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_van
+    pixels:
+      x: 654
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_flag
+    pixels:
+      x: 762
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_heat
+    pixels:
+      x: 870
+      y: 448
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_check
+    pixels:
+      x: 6
+      y: 340
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_secure
+    pixels:
+      x: 114
+      y: 340
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_patrol
+    pixels:
+      x: 222
+      y: 340
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_star
+    pixels:
+      x: 330
+      y: 340
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_megaphone
+    pixels:
+      x: 438
+      y: 340
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_skull
+    pixels:
+      x: 546
+      y: 340
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}
+  - name: icon_car
+    pixels:
+      x: 654
+      y: 340
+      width: 96
+      height: 96
+    border: {x: 0, y: 0, z: 0, w: 0}

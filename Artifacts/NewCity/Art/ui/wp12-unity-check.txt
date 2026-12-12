@@ -1,0 +1,31 @@
+2026-12-12T21:24:26 OK wp12-capture
+RESULT PASS
+Atlas: 37 entries, 37 sprites, texture 1024 max, mips True, Android ASTC_4x4
+World prefabs:
+  UI_AreaEdge: elements 1, renderers 1, materials M_WorldUI_Ground
+  UI_Button3D_Arrest: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Button3D_Block: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Button3D_Contain: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Button3D_Disperse: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Button3D_Move: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Button3D_Retreat: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Button3D_Secure: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Button3D_Support: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Label_Area: elements 1, renderers 2, materials M_WorldUI_Overlay,M_WorldUI_Text_Overlay
+  UI_Label_Crowd: elements 1, renderers 2, materials M_WorldUI_Overlay,M_WorldUI_Text_Overlay
+  UI_Label_Group: elements 1, renderers 2, materials M_WorldUI_Overlay,M_WorldUI_Text_Overlay
+  UI_OrderArrow: elements 3, renderers 3, materials M_WorldUI_Ground,M_WorldUI_Overlay
+  UI_Panel3D: elements 1, renderers 2, materials M_WorldUI_Solid,M_WorldUI_Text
+  UI_Pin_Alert: elements 1, renderers 1, materials M_WorldUI_Overlay
+  UI_Pin_Objective: elements 1, renderers 1, materials M_WorldUI_Overlay
+  UI_Pin_Target: elements 1, renderers 1, materials M_WorldUI_Overlay
+  UI_Pin_UnitBadge: elements 1, renderers 1, materials M_WorldUI_Overlay
+  UI_SelectionRing: elements 1, renderers 1, materials M_WorldUI_Ground
+  UI_SquadRings: elements 1, renderers 1, materials M_WorldUI_Ground
+  UI_TaskPin_Away: elements 1, renderers 1, materials M_WorldUI_Overlay
+  UI_TaskPin_Home: elements 1, renderers 1, materials M_WorldUI_Overlay
+  UI_TaskPin_Matchday: elements 1, renderers 1, materials M_WorldUI_Overlay
+  UI_TensionRing: elements 1, renderers 1, materials M_WorldUI_Ground
+  UI_TroubleZone: elements 1, renderers 1, materials M_WorldUI_Ground
+Screen prefabs: UI_ActionBar, UI_ActionButton, UI_ObjectivePanel
+Distinct materials in the world kit: M_WorldUI_Ground, M_WorldUI_Overlay, M_WorldUI_Solid, M_WorldUI_Text, M_WorldUI_Text_Overlay

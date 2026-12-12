@@ -1,0 +1,806 @@
+{
+ "Container_20ft_Blue": {
+  "area": "A7",
+  "budget": [
+   600,
+   200,
+   24
+  ],
+  "lods": [
+   268,
+   44,
+   10
+  ],
+  "materials": [
+   2,
+   2,
+   1
+  ],
+  "size_m": [
+   6.14,
+   2.52,
+   2.6
+  ],
+  "within": true
+ },
+ "Container_20ft_Green": {
+  "area": "A7",
+  "budget": [
+   600,
+   200,
+   24
+  ],
+  "lods": [
+   268,
+   44,
+   10
+  ],
+  "materials": [
+   2,
+   2,
+   1
+  ],
+  "size_m": [
+   6.14,
+   2.52,
+   2.6
+  ],
+  "within": true
+ },
+ "Container_20ft_Red": {
+  "area": "A7",
+  "budget": [
+   600,
+   200,
+   24
+  ],
+  "lods": [
+   268,
+   44,
+   10
+  ],
+  "materials": [
+   2,
+   2,
+   1
+  ],
+  "size_m": [
+   6.14,
+   2.52,
+   2.6
+  ],
+  "within": true
+ },
+ "Container_40ft_Blue": {
+  "area": "A7",
+  "budget": [
+   600,
+   200,
+   24
+  ],
+  "lods": [
+   400,
+   44,
+   10
+  ],
+  "materials": [
+   2,
+   2,
+   1
+  ],
+  "size_m": [
+   12.26,
+   2.52,
+   2.6
+  ],
+  "within": true
+ },
+ "Container_40ft_Grey": {
+  "area": "A7",
+  "budget": [
+   600,
+   200,
+   24
+  ],
+  "lods": [
+   400,
+   44,
+   10
+  ],
+  "materials": [
+   2,
+   2,
+   1
+  ],
+  "size_m": [
+   12.26,
+   2.52,
+   2.6
+  ],
+  "within": true
+ },
+ "Container_40ft_Orange": {
+  "area": "A7",
+  "budget": [
+   600,
+   200,
+   24
+  ],
+  "lods": [
+   400,
+   44,
+   10
+  ],
+  "materials": [
+   2,
+   2,
+   1
+  ],
+  "size_m": [
+   12.26,
+   2.52,
+   2.6
+  ],
+  "within": true
+ },
+ "Docks_Crane": {
+  "area": "A7",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   486,
+   322,
+   200
+  ],
+  "materials": [
+   4,
+   4,
+   1
+  ],
+  "size_m": [
+   11.2,
+   34.25,
+   37.85
+  ],
+  "within": true
+ },
+ "Docks_QuayEdge_W10": {
+  "area": "A7",
+  "budget": [
+   1500,
+   500,
+   120
+  ],
+  "lods": [
+   222,
+   78,
+   6
+  ],
+  "materials": [
+   3,
+   3,
+   1
+  ],
+  "size_m": [
+   10.0,
+   1.19,
+   4.68
+  ],
+  "within": true
+ },
+ "Docks_Shed_Steel": {
+  "area": "A7",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   894,
+   156,
+   22
+  ],
+  "materials": [
+   6,
+   6,
+   2
+  ],
+  "size_m": [
+   30.6,
+   20.89,
+   9.53
+  ],
+  "within": true
+ },
+ "Docks_Warehouse_Brick": {
+  "area": "A7",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   5380,
+   1196,
+   266
+  ],
+  "materials": [
+   10,
+   10,
+   6
+  ],
+  "size_m": [
+   24.38,
+   18.66,
+   19.2
+  ],
+  "within": true
+ },
+ "NorthEnd_EstateBlock_4S": {
+  "area": "A6",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   5776,
+   1332,
+   366
+  ],
+  "materials": [
+   8,
+   8,
+   6
+  ],
+  "size_m": [
+   36.1,
+   12.82,
+   12.98
+  ],
+  "within": true
+ },
+ "NorthEnd_Garages_W15": {
+  "area": "A6",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   340,
+   56,
+   30
+  ],
+  "materials": [
+   6,
+   6,
+   4
+  ],
+  "size_m": [
+   15.1,
+   6.12,
+   2.6
+  ],
+  "within": true
+ },
+ "NorthEnd_TowerBlock_12S": {
+  "area": "A6",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   5582,
+   1182,
+   162
+  ],
+  "materials": [
+   8,
+   8,
+   6
+  ],
+  "size_m": [
+   18.08,
+   16.26,
+   42.1
+  ],
+  "within": true
+ },
+ "OldTown_Archway_W6": {
+  "area": "A8",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   530,
+   224,
+   72
+  ],
+  "materials": [
+   7,
+   7,
+   6
+  ],
+  "size_m": [
+   6.1,
+   9.05,
+   11.91
+  ],
+  "within": true
+ },
+ "OldTown_House_Timber_W4_Gable": {
+  "area": "A8",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   546,
+   238,
+   48
+  ],
+  "materials": [
+   8,
+   8,
+   5
+  ],
+  "size_m": [
+   4.6,
+   9.1,
+   9.25
+  ],
+  "within": true
+ },
+ "OldTown_House_Timber_W5_Eaves": {
+  "area": "A8",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   558,
+   210,
+   50
+  ],
+  "materials": [
+   6,
+   6,
+   5
+  ],
+  "size_m": [
+   5.1,
+   9.05,
+   11.91
+  ],
+  "within": true
+ },
+ "OldTown_House_Timber_W5_Gable": {
+  "area": "A8",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   634,
+   276,
+   50
+  ],
+  "materials": [
+   8,
+   8,
+   5
+  ],
+  "size_m": [
+   5.6,
+   9.1,
+   9.85
+  ],
+  "within": true
+ },
+ "OldTown_House_Timber_W6_Eaves": {
+  "area": "A8",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   574,
+   210,
+   50
+  ],
+  "materials": [
+   6,
+   6,
+   5
+  ],
+  "size_m": [
+   6.1,
+   9.05,
+   11.91
+  ],
+  "within": true
+ },
+ "OldTown_MarketCross": {
+  "area": "A8",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   606,
+   594,
+   232
+  ],
+  "materials": [
+   5,
+   5,
+   4
+  ],
+  "size_m": [
+   8.13,
+   8.13,
+   10.21
+  ],
+  "within": true
+ },
+ "Pub_Docks": {
+  "area": "A7",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   2845,
+   1317,
+   145
+  ],
+  "materials": [
+   10,
+   10,
+   8
+  ],
+  "size_m": [
+   13.06,
+   11.19,
+   11.69
+  ],
+  "within": true
+ },
+ "Pub_NorthEnd": {
+  "area": "A6",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   2825,
+   1297,
+   125
+  ],
+  "materials": [
+   9,
+   9,
+   7
+  ],
+  "size_m": [
+   13.06,
+   11.19,
+   11.69
+  ],
+  "within": true
+ },
+ "Seafront_Arcade_W16": {
+  "area": "A5",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   792,
+   310,
+   148
+  ],
+  "materials": [
+   7,
+   7,
+   4
+  ],
+  "size_m": [
+   16.16,
+   15.64,
+   10.6
+  ],
+  "within": true
+ },
+ "Seafront_BeachBar": {
+  "area": "A5",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   112,
+   86,
+   50
+  ],
+  "materials": [
+   3,
+   3,
+   3
+  ],
+  "size_m": [
+   7.2,
+   5.7,
+   3.65
+  ],
+  "within": true
+ },
+ "Seafront_BeachHuts_Row5": {
+  "area": "A5",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   350,
+   200,
+   180
+  ],
+  "materials": [
+   2,
+   2,
+   2
+  ],
+  "size_m": [
+   12.7,
+   3.5,
+   3.28
+  ],
+  "within": true
+ },
+ "Seafront_BigWheel_Frame": {
+  "area": "A5",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   278,
+   230,
+   132
+  ],
+  "materials": [
+   6,
+   6,
+   4
+  ],
+  "size_m": [
+   15.6,
+   12.69,
+   19.74
+  ],
+  "within": true
+ },
+ "Seafront_BigWheel_Gondola_A": {
+  "area": "A5",
+  "budget": [
+   600,
+   200
+  ],
+  "lods": [
+   92,
+   92
+  ],
+  "materials": [
+   3,
+   3
+  ],
+  "size_m": [
+   2.4,
+   2.0,
+   2.8
+  ],
+  "within": true
+ },
+ "Seafront_BigWheel_Gondola_B": {
+  "area": "A5",
+  "budget": [
+   600,
+   200
+  ],
+  "lods": [
+   92,
+   92
+  ],
+  "materials": [
+   3,
+   3
+  ],
+  "size_m": [
+   2.4,
+   2.0,
+   2.8
+  ],
+  "within": true
+ },
+ "Seafront_BigWheel_Gondola_C": {
+  "area": "A5",
+  "budget": [
+   600,
+   200
+  ],
+  "lods": [
+   92,
+   92
+  ],
+  "materials": [
+   3,
+   3
+  ],
+  "size_m": [
+   2.4,
+   2.0,
+   2.8
+  ],
+  "within": true
+ },
+ "Seafront_BigWheel_Gondola_D": {
+  "area": "A5",
+  "budget": [
+   600,
+   200
+  ],
+  "lods": [
+   92,
+   92
+  ],
+  "materials": [
+   3,
+   3
+  ],
+  "size_m": [
+   2.4,
+   2.0,
+   2.8
+  ],
+  "within": true
+ },
+ "Seafront_BigWheel_Rotor": {
+  "area": "A5",
+  "budget": [
+   8000,
+   2500,
+   600
+  ],
+  "lods": [
+   1436,
+   1212,
+   404
+  ],
+  "materials": [
+   2,
+   2,
+   1
+  ],
+  "size_m": [
+   30.63,
+   4.0,
+   30.63
+  ],
+  "within": true
+ },
+ "Seafront_Groyne_12m": {
+  "area": "A5",
+  "budget": [
+   1500,
+   500,
+   120
+  ],
+  "lods": [
+   172,
+   172,
+   108
+  ],
+  "materials": [
+   1,
+   1,
+   1
+  ],
+  "size_m": [
+   0.32,
+   12.24,
+   1.6
+  ],
+  "within": true
+ },
+ "Seafront_LifeguardHut": {
+  "area": "A5",
+  "budget": [
+   3000,
+   1000,
+   250
+  ],
+  "lods": [
+   322,
+   208,
+   92
+  ],
+  "materials": [
+   6,
+   6,
+   5
+  ],
+  "size_m": [
+   5.1,
+   5.66,
+   7.8
+  ],
+  "within": true
+ },
+ "Seafront_Promenade_Steps_W10": {
+  "area": "A5",
+  "budget": [
+   1500,
+   500,
+   120
+  ],
+  "lods": [
+   284,
+   178,
+   38
+  ],
+  "materials": [
+   3,
+   3,
+   2
+  ],
+  "size_m": [
+   10.0,
+   4.42,
+   4.12
+  ],
+  "within": true
+ },
+ "Seafront_Promenade_W10": {
+  "area": "A5",
+  "budget": [
+   1500,
+   500,
+   120
+  ],
+  "lods": [
+   128,
+   34,
+   8
+  ],
+  "materials": [
+   3,
+   3,
+   2
+  ],
+  "size_m": [
+   10.0,
+   1.9,
+   4.12
+  ],
+  "within": true
+ }
+}
