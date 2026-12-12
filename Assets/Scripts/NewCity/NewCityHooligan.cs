@@ -57,6 +57,61 @@ public static class NewCityHooligan
         (Area == CityAreaId.A2_StadiumQuarter ? "Matchday" : Area == CityAreaId.A4_RailwayStationYard ? "Away" : "Home") + ".prefab";
     public static readonly List<GameObject> TaskPins = new List<GameObject>();
 
+    /// <summary>A WP12 world prefab by name (Assets/NewCity/UI/Prefabs/World). Editor: AssetDatabase; player builds
+    /// need these referenced (WP9 step 7) and get null until then.</summary>
+    public static GameObject WorldUI(string prefabName)
+    {
+#if UNITY_EDITOR
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/UI/Prefabs/World/" + prefabName + ".prefab");
+#else
+        return null;
+#endif
+    }
+
+    public static string TaskPinPrefabName =>
+        "UI_TaskPin_" + (Area == CityAreaId.A2_StadiumQuarter ? "Matchday" : Area == CityAreaId.A4_RailwayStationYard ? "Away" : "Home");
+
+    /// <summary>WP9b: each Home operation at its real place in A1 (pavement in front of the door it uses).
+    /// False outside the new city / other areas, so the old landmark placement stays as it was.</summary>
+    public static bool OperationSpot(CityOperationType type, out Vector3 spot)
+    {
+        spot = default;
+        if (!Active || Area != CityAreaId.A1_MarketStreet) return false;
+        switch (type)
+        {
+            case CityOperationType.ScoutDistrict: spot = Point(CityPointIds.A1_Landmark, new Vector3(-49, 0, 71.5f)); break;   // St Mary's churchyard gate
+            case CityOperationType.SupporterRally: spot = Point(CityPointIds.A1_PubTheCrown, new Vector3(12.5f, 0, 8.5f)); break;   // The Crown
+            case CityOperationType.GatherSupplies: spot = Point(CityPointIds.A1_ShopPatels, new Vector3(-49, 0, 8.5f)); break;   // Patel's Corner Shop
+            case CityOperationType.CollectTickets: spot = Point(CityPointIds.A1_ShopLadbrook, new Vector3(56.5f, 0, 8.5f)); break;   // Ladbrook counter
+            case CityOperationType.CommunityEvent: spot = new Vector3(-12f, 0, -14f); break;   // Market Cross square
+            case CityOperationType.ObservePolice: spot = Point(CityPointIds.A1_ShopLaunderette, new Vector3(-27.5f, 0, 8.5f)); break;   // launderette doorway, police stop opposite
+            case CityOperationType.PrepareTransport: spot = new Vector3(-13f, 0, -40f); break;   // Firm Yard lane by the lock-ups
+            case CityOperationType.FirstAid: spot = new Vector3(-30f, 0, 68.5f); break;   // St Mary's church hall, Mill Lane
+            default: spot = new Vector3(-34f, 0, -28f); break;   // yard training, between the pads
+        }
+        return true;
+    }
+
+    /// <summary>WP9b: Home task display names that match their new places (backend ids and save keys unchanged).</summary>
+    public static bool JobCopy(CityOperationType type, out string title, out string body)
+    {
+        title = body = null;
+        if (!Active || Area != CityAreaId.A1_MarketStreet) return false;
+        switch (type)
+        {
+            case CityOperationType.ScoutDistrict: title = "ST MARY'S LOOKOUT"; body = "Walk St Mary's churchyard, then Church Street, and mark who is watching."; break;
+            case CityOperationType.SupporterRally: title = "CROWN PUB MEET"; body = "Fill The Crown and chant until the High Street answers."; break;
+            case CityOperationType.GatherSupplies: title = "BACK-ALLEY RUN"; body = "Use Patel's back door as the drop and carry three loads through the alley."; break;
+            case CityOperationType.CollectTickets: title = "BOOKIES WINDOW"; body = "Queue at Ladbrook's window, then walk the High Street with the crew."; break;
+            case CityOperationType.CommunityEvent: title = "MARKET CROSS GATHERING"; body = "Gather at the Market Cross and work the crowd in the open."; break;
+            case CityOperationType.ObservePolice: title = "LAUNDERETTE WATCH"; body = "Wait in the launderette doorway and watch the police car stop across the street."; break;
+            case CityOperationType.PrepareTransport: title = "LOCK-UP RUN"; body = "Check the van in the Firm Yard lock-ups, then walk the departure route."; break;
+            case CityOperationType.FirstAid: title = "CHURCH HALL FIRST AID"; body = "Walk the crew to St Mary's church hall and patch whoever is hurt."; break;
+            default: title = "YARD TRAINING"; body = "Three stations in the Firm Yard. The crew punches through each one."; break;
+        }
+        return true;
+    }
+
     /// <summary>HomeTerritorySystem plots: 0 HQ (kit Supporters Club), 1 supply yard, 2 training yard.</summary>
     public static Vector3 HomeSite(int site, Vector3 fallback) =>
         Point(site == 0 ? CityPointIds.A1_HQ : site == 1 ? CityPointIds.A1_SupplyYard : CityPointIds.A1_TrainingYard, fallback);

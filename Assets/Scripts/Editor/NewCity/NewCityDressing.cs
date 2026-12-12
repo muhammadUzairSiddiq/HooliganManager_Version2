@@ -46,7 +46,7 @@ namespace HooliganManager.NewCity.EditorTools
             ignore.ignoreFromBuild = true;   // visual only: the greybox colliders drive the NavMesh
         }
 
-        Transform Child(string name)
+        public Transform Child(string name)
         {
             var t = new GameObject(name).transform;
             t.SetParent(root, false);
@@ -388,7 +388,7 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         /// <summary>A text sign on a board, facing -Z rotated by yaw (towards the street).</summary>
-        public void Sign(string text, Vector3 at, float yaw, float letterHeight, Color color, Vector2 board, Material boardMat)
+        public GameObject Sign(string text, Vector3 at, float yaw, float letterHeight, Color color, Vector2 board, Material boardMat)
         {
             var go = new GameObject("Sign " + text);
             go.transform.SetParent(signs, false);
@@ -411,6 +411,7 @@ namespace HooliganManager.NewCity.EditorTools
             tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = color;
             var mr = t.GetComponent<MeshRenderer>();
             mr.sharedMaterial = font.material; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return go;
         }
 
 
@@ -641,7 +642,7 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         /// <summary>Club flag: 7 m galvanised pole with a red flag (and white band) facing +X turned by yaw.</summary>
-        public void Flag(float x, float z, float yaw = 0f)
+        public GameObject Flag(float x, float z, float yaw = 0f)
         {
             var pole = Lib("M_Metal_Galvanised");
             var red = Own("M_Stadium_Red", new Color(.70f, .08f, .09f), .3f);
@@ -651,7 +652,7 @@ namespace HooliganManager.NewCity.EditorTools
             Slab("Pole", root, new Vector3(0, 3.5f, 0), new Vector3(.12f, 7f, .12f), pole, Quaternion.identity);
             Slab("Flag", root, new Vector3(1.0f, 6.1f, 0), new Vector3(1.8f, 1.1f, .04f), red, Quaternion.identity);
             Slab("Band", root, new Vector3(1.0f, 6.1f, 0), new Vector3(1.82f, .22f, .05f), white, Quaternion.identity);
-            PropCount++;
+            PropCount++; return root.gameObject;
         }
 
         /// <summary>Zebra crossings on every arm of every road junction, one combined mesh.</summary>

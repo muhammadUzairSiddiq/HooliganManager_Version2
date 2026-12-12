@@ -1,4 +1,4 @@
-New city build 2026-12-12 23:49:16
+New city build 2026-12-13 00:04:56
 settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
   preset lighting: reflection cubemaps day=baked dusk=baked, window glow and dusk light pools via CityPresetSwitch
 scene Assets/NewCity/Scenes/NewCity_A1_MarketStreet.unity: ground 240x200 m, buildings 398, points 20, crowd routes 3, navmesh 1144 verts / 534 tris -> Assets/NewCity/Scenes/NewCity_A1_MarketStreet/NavMesh.asset
@@ -31,6 +31,6 @@ scene Assets/NewCity/Scenes/NewCity_A1_MarketStreet.unity: ground 240x200 m, bui
   route A1.Route.HighStreetShoppers 4 knots 264 m closed=True
   route A1.Route.AlbertRoadShoppers 4 knots 218 m closed=True
   route A1.Route.MatchdayFans 6 knots 189 m closed=False
-  dressing: 399 kit building modules, 27 vehicles, 104 props (78 lamps), 36 trees, 374 zebra stripes, 0 stadium kit pieces, 18 station/police kit pieces, 49 crowd people; off-road: moved 8, removed 2, still on road 0
+  dressing: 399 kit building modules, 27 vehicles, 106 props (78 lamps), 36 trees, 374 zebra stripes, 0 stadium kit pieces, 20 station/police kit pieces, 49 crowd people; off-road: moved 8, removed 2, still on road 0
   combine: 2197 renderers / 582 LODGroups -> 48 cell meshes (64 m cells, 239 material draws in total, cell LODs e.g. 0.611/0.039)
 RESULT OK

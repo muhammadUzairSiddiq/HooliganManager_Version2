@@ -65,6 +65,23 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     ReferenceTerritoryWash terrain;
     GameObject scaffold;
     ParticleSystem workDust;
+    // WP9b (new city): real upgrade sets, WP12 outlines and the area label authored in the A1 scene
+    readonly Dictionary<string,GameObject> citySets=new Dictionary<string,GameObject>();
+    readonly float[] highlightUntil=new float[3];
+    bool CityFit=>NewCityHooligan.Active&&citySets.Count>0;
+    GameObject CitySet(string name)=>citySets.TryGetValue(name,out var go)?go:null;
+    void FindCitySets()
+    {
+        citySets.Clear();
+        for(int s=0;s<UnityEngine.SceneManagement.SceneManager.sceneCount;s++)
+        {
+            var scene=UnityEngine.SceneManagement.SceneManager.GetSceneAt(s);if(!scene.isLoaded)continue;
+            foreach(var rootObject in scene.GetRootGameObjects())foreach(var t in rootObject.GetComponentsInChildren<Transform>(true))
+                if(t.name.StartsWith("HomeSet_")||t.name.StartsWith("HomeOutline_")||t.name=="HomeTerritoryLabel")citySets[t.name]=t.gameObject;
+        }
+    }
+    /// <summary>Show a site's WP12 outline for a few seconds (tap on the plot).</summary>
+    public void Highlight(int site){if(site>=0&&site<3)highlightUntil[site]=Time.unscaledTime+4f;}
     Material dustMaterial;
     Material scaffoldMaterial;
     float nextFootprint;
@@ -92,13 +109,25 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     {
         var city=CityGameplay.Instance;if(!CityGameplay.HomeMode||!city||(NewCityHooligan.Active&&NewCityHooligan.Area!=HooliganManager.NewCity.CityAreaId.A1_MarketStreet)){enabled=false;return;}   // WP9: the base lives in A1 only
         var zone=new GameObject("HOME TERRITORY - permanent base");zone.transform.SetParent(transform);zone.transform.position=city.Home;
-        sign=ZoneLabelUtil.Create(zone.transform,"HOME TERRITORY",6,9);
-        sign.GetComponent<ZoneLabelBillboard>().enabled=false;sign.transform.localPosition=new Vector3(0,5,22);sign.fontSize=15f;
+        if(NewCityHooligan.Active)FindCitySets();
+        if(CityFit)CitySet("HomeTerritoryLabel")?.SetActive(true);   // WP9b: WP12 area label over the Firm Yard gate
+        else
+        {
+            sign=ZoneLabelUtil.Create(zone.transform,"HOME TERRITORY",6,9);
+            sign.GetComponent<ZoneLabelBillboard>().enabled=false;sign.transform.localPosition=new Vector3(0,5,22);sign.fontSize=15f;
+        }
         for(int i=0;i<3;i++)
         {
             Sites[i]=NewCityHooligan.Active?NewCityHooligan.HomeSite(i,city.Home):CityGameplay.ReachableApproach(city.Home,city.Home+new Vector3((i-1)*14f,0,14));   // WP9: kit HQ and its yards
             primaryAnchors[i]=FindPrimaryAnchor(i,new Vector3(0,0,7.5f),i==1?10:11);
             var plot=new GameObject(Names[i]);plot.transform.SetParent(zone.transform,true);plot.transform.position=Sites[i];
+            if(CityFit)
+            {   // WP9b: the pad, the real building and a WP12 outline replace the plot label and the corner posts
+                plot.AddComponent<HomePlotInteraction>().Site=i;
+                var padHit=plot.AddComponent<BoxCollider>();padHit.isTrigger=true;padHit.center=new Vector3(0,1,0);padHit.size=new Vector3(8,2,8);
+                if(Built(GameManager.Data,i))ShowFacility(i);
+                continue;
+            }
             plotLabels[i]=ZoneLabelUtil.Create(plot.transform,PlotNames[i]+(Built(GameManager.Data,i)?$" · L{Level(GameManager.Data,i)}":" · BUILD"),4,6);
             plotLabels[i].fontSize=9.5f;plotLabels[i].transform.localPosition=new Vector3(0,3.5f,-2);plotLabels[i].GetComponent<ZoneLabelBillboard>().CommandPriority=true;
             var tap=plot.AddComponent<HomePlotInteraction>();tap.Site=i;
@@ -113,9 +142,9 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         }
         reservedBounds=NewCityHooligan.Active?new Bounds(Sites[0],new Vector3(8,1,8)):new Bounds(city.Home+new Vector3(0,0,8),new Vector3(42,1,30));
         foreach(var site in Sites)reservedBounds.Encapsulate(new Bounds(site+Vector3.forward*3,new Vector3(8,1,12)));
-        terrain=ReferenceTerritoryWash.Attach(zone,ReferenceTerritoryWash.HomeColor);
+        if(!CityFit)terrain=ReferenceTerritoryWash.Attach(zone,ReferenceTerritoryWash.HomeColor);   // WP9b: no translucent wash over the new city
         RefreshFootprint(true);
-        terrain.SetFootprint(WorldBounds);
+        if(terrain)terrain.SetFootprint(WorldBounds);
         StartCoroutine(ResumeWhenReady());
     }
     IEnumerator ResumeWhenReady()
@@ -320,6 +349,12 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     }
     void ShowFacility(int site)
     {
+        if(CityFit)
+        {   // WP9b: switch the authored sets on up to the built level (cumulative); never destroy scene objects
+            int built=Level(GameManager.Data,site);var renderers=new List<MeshRenderer>();
+            for(int l=1;l<=3;l++){var set=CitySet($"HomeSet_{site}_L{l}");if(!set)continue;set.SetActive(l<=built);renderers.AddRange(set.GetComponentsInChildren<MeshRenderer>(true));if(l==1)facilities[site]=set;}
+            facilityRenderers[site]=renderers.ToArray();return;
+        }
         if(facilities[site])Destroy(facilities[site]);int level=Level(GameManager.Data,site);
         var root=new GameObject("BUILT "+Names[site]);root.transform.SetParent(transform);root.transform.position=Sites[site];facilities[site]=root;
         for(int i=0;i<level;i++)
@@ -335,7 +370,8 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     {
         ClearWorkModel();int level=Level(GameManager.Data,site);
         Vector3 offset=level==0?new Vector3(0,0,7.5f):new Vector3(level==1?6.5f:-6.5f,0,10.5f);
-        workModel=Model(site,"HOME CONSTRUCTION IN PROGRESS",offset,level==0?0:4.3f);
+        workModel=CityFit?CitySet($"HomeSet_{site}_L{level+1}"):Model(site,"HOME CONSTRUCTION IN PROGRESS",offset,level==0?0:4.3f);
+        if(CityFit&&workModel)workModel.SetActive(true);   // WP9b: the real next-level set rises out of the pad
         if(workModel){workScale=workModel.transform.localScale;workModel.transform.localScale=new Vector3(workScale.x,.12f*workScale.y,workScale.z);}
         Vector3 workPoint=workModel?workModel.transform.position:Sites[site]+offset;
         if(workModel&&TryModelBounds(workModel,out var workBounds))workPoint=new Vector3(workBounds.center.x,Sites[site].y+.09f,workBounds.center.z);
@@ -343,7 +379,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         var labelHost=new GameObject("Home construction progress");labelHost.transform.SetParent(transform);labelHost.transform.position=Sites[site];
         workLabel=ZoneLabelUtil.Create(labelHost.transform,"CREW EN ROUTE",4,5);workLabel.fontSize=9.5f;workLabel.GetComponent<ZoneLabelBillboard>().CommandPriority=true;
     }
-    void ClearWorkModel(){if(workModel)Destroy(workModel);if(workLabel)Destroy(workLabel.transform.parent.gameObject);if(scaffold)Destroy(scaffold);SetDustWorking(false);workModel=null;workLabel=null;scaffold=null;}
+    void ClearWorkModel(){if(workModel&&CityFit&&workModel.name.StartsWith("HomeSet_")){workModel.transform.localScale=workScale;workModel.SetActive(false);workModel=null;}if(workModel)Destroy(workModel);if(workLabel)Destroy(workLabel.transform.parent.gameObject);if(scaffold)Destroy(scaffold);SetDustWorking(false);workModel=null;workLabel=null;scaffold=null;}
     public bool TryGetFacilityBounds(int site,out Bounds bounds)
     {
         bounds=default;if(site<0||site>=facilities.Length||!facilities[site]||facilityRenderers[site]==null)return false;bool found=false;
@@ -386,6 +422,12 @@ public sealed class HomeTerritorySystem:MonoBehaviour
     }
     void LateUpdate()
     {
+        if(CityFit)
+        {   // WP9b: WP12 outline only on the site being built or just tapped
+            for(int s=0;s<3;s++){var outline=CitySet("HomeOutline_"+s);if(outline){bool show=ActiveSite==s||Time.unscaledTime<highlightUntil[s];if(outline.activeSelf!=show)outline.SetActive(show);}}
+            if(Time.unscaledTime>=nextFootprint){nextFootprint=Time.unscaledTime+.15f;RefreshFootprint(true);}   // territory bounds still grow with upgrades
+            return;
+        }
         if(!CityGameplay.HomeMode||!terrain)return;
         if(Time.unscaledTime>=nextFootprint){nextFootprint=Time.unscaledTime+.15f;RefreshFootprint(false);}
         float blend=1-Mathf.Exp(-3*Time.deltaTime);
@@ -452,5 +494,5 @@ public sealed class HomeTerritorySystem:MonoBehaviour
 public sealed class HomePlotInteraction:MonoBehaviour
 {
     public int Site;
-    public void Open(){ModernCityHud.Instance?.OpenHome();}
+    public void Open(){HomeTerritorySystem.Instance?.Highlight(Site);ModernCityHud.Instance?.OpenHome();}
 }

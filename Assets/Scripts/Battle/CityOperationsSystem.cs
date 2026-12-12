@@ -249,8 +249,10 @@ public sealed class CityOperationsSystem : MonoBehaviour
         CampaignMissions.JobCopy(destination,type,out string title,out string description);
         Vector3 pad=point+Quaternion.Euler(0f,yaw,0f)*new Vector3(0f,0f,7f);
         Vector3 location=CityGameplay.ReachableApproach(CityGameplay.Instance.Home,pad);
+        bool fixedSpot=NewCityHooligan.OperationSpot(type,out var spot);
+        if(fixedSpot)location=NavMesh.SamplePosition(spot,out var onNav,4f,NavMesh.AllAreas)?onNav.position:spot;   // WP9b: the real door, no spreading
         // Keep task footprints distinct even when two buildings share an approach.
-        for(int attempt=0;attempt<12&&nodes.Any(n=>n&&(n.transform.position-location).sqrMagnitude<18f*18f);attempt++)
+        for(int attempt=0;!fixedSpot&&attempt<12&&nodes.Any(n=>n&&(n.transform.position-location).sqrMagnitude<18f*18f);attempt++)
         {
             float angle=(yaw+attempt*55f)*Mathf.Deg2Rad;
             var candidate=pad+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*(18f+attempt*4f);
@@ -492,10 +494,43 @@ public sealed class CityOperationNode:MonoBehaviour
         BuildVisual();
     }
 
-    public void SetLiveStatus(string text){if(label)label.text=text;}
+    public void SetLiveStatus(string text){SetText(text);}
+
+    // WP9b (new city): a WP12 task pin and a camera-facing WP12 label above the real door, no ground volume or text
+    HooliganManager.NewCity.UI.WorldUILabel wpLabel;GameObject wpRoot;
+    bool BuildCityVisual()
+    {
+        if(!NewCityHooligan.Active)return false;
+        var pinPrefab=NewCityHooligan.WorldUI(NewCityHooligan.TaskPinPrefabName);var labelPrefab=NewCityHooligan.WorldUI("UI_Label_Area");
+        if(!pinPrefab||!labelPrefab)return false;
+        wpRoot=new GameObject("WP12 task marker");wpRoot.transform.SetParent(transform,false);
+        Instantiate(pinPrefab,transform.position+Vector3.up*4.2f,Quaternion.identity,wpRoot.transform).name="Task pin";
+        var labelGo=Instantiate(labelPrefab,transform.position+Vector3.up*6.4f,Quaternion.identity,wpRoot.transform);labelGo.name="Task label";
+        wpLabel=labelGo.GetComponent<HooliganManager.NewCity.UI.WorldUILabel>();
+        if(wpLabel)wpLabel.Set(Title,-1,HooliganManager.NewCity.UI.WorldUITeam.Home,"icon_star");
+        var hit=gameObject.AddComponent<SphereCollider>();hit.isTrigger=true;hit.radius=3.2f;hit.center=Vector3.up*1.5f;   // tap target
+        MiniMapIconFactory.Register(transform,MiniMapIconFactory.Kind.Turf,Title);
+        return true;
+    }
+    void SetText(string full)
+    {
+        if(label)label.text=full;
+        if(!wpLabel)return;
+        int cut=full.IndexOf('\n');string sub=cut>=0?full.Substring(cut+1):"";
+        if(sub=="TAP FOR TASK")sub="Ready";
+        if(wpLabel.subtitle!=sub){wpLabel.subtitle=sub;wpLabel.Rebuild();}
+    }
+    void UpdateCityVisual()
+    {
+        if(!wpRoot||!Camera.main)return;
+        // hidden at range unless it is in use (the WP9 task pins keep the next tasks visible)
+        bool show=IsRunning||waitingForArrival||Vector3.Distance(Camera.main.transform.position,transform.position)<95f;
+        if(wpRoot.activeSelf!=show)wpRoot.SetActive(show);
+    }
 
     void BuildVisual()
     {
+        if(BuildCityVisual())return;
         ZoneVolumeFactory.Create(transform,new Color(.10f,.90f,.82f,1),3.2f,.12f);
         label=ZoneLabelUtil.Create(transform,Title,5.2f,6.6f);
         MiniMapIconFactory.Register(transform,MiniMapIconFactory.Kind.Turf,Title);
@@ -565,16 +600,17 @@ public sealed class CityOperationNode:MonoBehaviour
     void Update()
     {
         if(label&&Camera.main)label.transform.rotation=Camera.main.transform.rotation;
+        UpdateCityVisual();
         if(waitingForArrival)
         {
             if(assigned.Any(a=>!a||!a.IsAlive)){Cancel("ASSIGNED MEMBER UNAVAILABLE");return;}
-            if(label)label.text=Title+"\nCREW EN ROUTE";
+            SetText(Title+"\nCREW EN ROUTE");
             if(assigned.All(a=>HorizontalDistance(a.transform.position,transform.position)<=10f))Begin(assigned.ToArray());
             return;
         }
         if(!IsRunning)
         {
-            if(label)label.text=CityOperationsLedger.IsComplete(GameManager.Data,Type)?Title+"\nCOMPLETE":Title+"\nTAP FOR TASK";
+            SetText(CityOperationsLedger.IsComplete(GameManager.Data,Type)?Title+"\nCOMPLETE":Title+"\nTAP FOR TASK");
             return;
         }
         if(LiveWork)
@@ -582,10 +618,10 @@ public sealed class CityOperationNode:MonoBehaviour
             if(assigned.Any(a=>!a||!a.IsAlive))CancelLive("ASSIGNED MEMBER UNAVAILABLE");
             return;
         }
-        if(awaitingDecision){if(label)label.text=Title+"\nCHOOSE EXECUTION PLAN";return;}
+        if(awaitingDecision){SetText(Title+"\nCHOOSE EXECUTION PLAN");return;}
         if(assigned.Any(a=>!a||!a.IsAlive)){Cancel("ASSIGNED MEMBER UNAVAILABLE");return;}
         elapsed+=Time.deltaTime;
-        if(label)label.text=$"{Title}\n{Progress01*100:0}%";
+        SetText($"{Title}\n{Progress01*100:0}%");
         if(elapsed<duration)return;
         IsRunning=false;owner.Complete(this,assigned);
         Release();

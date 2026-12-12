@@ -1,4 +1,4 @@
-WP9 HOME PASS  (36 passed, 0 failed, 0 console errors, 0 known)  2026-12-12 23:28:20
+WP9 HOME PASS  (42 passed, 0 failed, 0 console errors, 0 known)  2026-12-13 00:08:21
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -31,13 +31,19 @@ PASS HomeTerritorySystem running
 PASS Home plot 0 on its A1 point (off 0.0 m)
 PASS Home plot 1 on its A1 point (off 0.0 m)
 PASS Home plot 2 on its A1 point (off 0.0 m)
+PASS WP9b sets in A1: 13 (9 sets, 3 outlines, label)
+PASS Built levels shown on the pads (supply L3, training L2, training L3 hidden)
+PASS No outlines while nothing is selected or building
+PASS HOME TERRITORY WP12 label over Gate 1
+PASS No translucent territory wash in the new city
 PASS Police road route ready on the area roads
 PASS 5 WP12 task pins
-INFO A1 renderers 136, enabled+active 58, layers Default:136, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled , urp renderer UniversalRenderer
+INFO A1 renderers 234, enabled+active 124, layers Default:234, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,HooliganCity/Lit,Universal Render Pipeline/Lit,HM/WorldUI,TextMeshPro/Mobile/Distance Field Overlay, disabled inactiveGO Flag x6; inactiveGO Sign RIVERSIDE FIRM x2; inactiveGO HomeSet_0_L2 x3; inactiveGO HomeSet_0_L3 x13; inactiveGO HomeSet_2_L3 x3; inactiveGO Sign RIVERSIDE BOXING x2; inactiveGO Home upgrades (WP9b) x3, urp renderer UniversalRenderer
 INFO camera Main Camera at (-52.88, 32.00, -79.01) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
-INFO capture WP9_flow1_home_overview
+INFO capture WP9b_home_flow1_yard
 PASS HQ build order accepted (crew go to the kit HQ)
-INFO capture WP9_flow2_build_hq
-PASS HQ construction under way or done (level 1)
-INFO capture WP9_flow3_highstreet_police
+INFO capture WP9b_home_flow2_build_hq
+PASS HQ outline shown while building
+PASS HQ construction under way or done (level 0)
+INFO capture WP9b_home_flow3_reference
 -- console errors --

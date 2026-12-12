@@ -229,6 +229,7 @@ public static class CampaignMissions
 
     public static void JobCopy(string destination,CityOperationType type,out string title,out string body)
     {
+        if(NewCityHooligan.JobCopy(type,out title,out body))return;   // WP9b: names that match the new-city places
         int flavor=JobFlavor(destination);
         switch(type)
         {

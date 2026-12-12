@@ -37,6 +37,7 @@ public static class ZoneLabelUtil
         if (rt != null) rt.sizeDelta = new Vector2(24f, 4.5f);
         var billboard = labelGo.GetComponent<ZoneLabelBillboard>() ?? labelGo.AddComponent<ZoneLabelBillboard>();
         billboard.ForceWhite = true;
+        NewCityWorldUIAdapter.MirrorLabel(label);   // WP9b: WP12 label in the new city
         return label;
     }
 

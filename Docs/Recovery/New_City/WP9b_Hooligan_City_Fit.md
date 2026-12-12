@@ -178,3 +178,7 @@ edges become NavMesh "Not Walkable", except at the level crossing.
 - **No-equivalent tasks:** tasks that had a landmark with no new-city counterpart are re-placed (Barber -> Patel's back
   door, Station window -> Ladbrook, Hospital -> church hall). They keep their backend names in the task list unless
   the names should change too.
+
+## Progress
+
+- 13 Dec: steps 1-3 done in A1 (editor Play mode, isolated save); see Implementation_Status.md. Step 4 next.

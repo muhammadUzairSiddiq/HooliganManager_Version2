@@ -1,15 +1,15 @@
-NEW CITY CHECKS PASS  (77 passed, 0 failed)  2026-12-12 23:51:18
+NEW CITY CHECKS PASS  (77 passed, 0 failed)  2026-12-13 00:06:40
 Editor Play mode, Unity 6000.0.80f1, start scene Assets/NewCity/Scenes/NewCity_Persistent.unity. Editor evidence only, no device claim. No save data read or written.
 
 == Persistent scene
 PASS Persistent scene has loader, camera rig, lighting manager, quality tiers, fader, HUD hook, event system
-PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 15.51 s]
+PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 15.81 s]
 PASS A quality tier is applied at start  [High -> NewCity_High_RPAsset]
 PASS Day lighting preset applied at start
 PASS Reference camera: vertical FOV 35, yaw 45  [fov 35.0 yaw 45.0]
 
 == A1 Market Street
-PASS Area loads through AreaLoader  [15.51 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [15.81 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Area scene is the active scene
 PASS No trees or street props on the road  [moved 8 removed 2 still 0]
@@ -45,7 +45,7 @@ PASS Camera focus outside the area is clamped to the edge  [(98.0,-78.0)]
      renderers 59, buildings 65
 
 == A2 Stadium Quarter
-PASS Area loads through AreaLoader  [7.59 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [3.72 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A1 unloaded
 PASS Registry holds no points of A1
@@ -82,7 +82,7 @@ PASS Zoom range 38-85 m with pitch 48-55  [near 38 m / 48.0 deg, far 85 m / 55.0
      renderers 64, buildings 60
 
 == A3 Civic Square
-PASS Area loads through AreaLoader  [5.97 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [4.13 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A2 unloaded
 PASS Registry holds no points of A2
@@ -115,7 +115,7 @@ PASS Camera focus outside the area is clamped to the edge  [(78.0,-68.0)]
      renderers 51, buildings 29
 
 == A4 Railway Station Yard
-PASS Area loads through AreaLoader  [5.96 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [4.89 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A3 unloaded
 PASS Registry holds no points of A3
@@ -159,7 +159,7 @@ PASS Day preset restores
 
 == Camera input (Input System events)
      Game view 737x148
-     mouse drag trace: 3.7m/f97 7.5m/f102 11.3m/f107 15.1m/f112 19.0m/f117 22.9m/f122 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
+     mouse drag trace: 3.7m/f94 7.5m/f99 11.3m/f104 15.1m/f109 19.0m/f114 22.9m/f119 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
 PASS Mouse drag pans; the grabbed ground point follows the pointer  [moved 22.9 m, expected 22.9 m, error 0 %]
 PASS Mouse wheel zooms in and out  [60.0 -> 46.5 -> 77.5 m]
 PASS A short tap (under the 12 px drag threshold) does not move the camera

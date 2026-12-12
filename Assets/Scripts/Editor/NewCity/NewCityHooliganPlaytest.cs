@@ -48,6 +48,7 @@ public static class NewCityHooliganPlaytest
         SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(SavePath);
         var d = new PlayerData { Money = 10000, Fans = 4, PlayerName = "QA", AcceptedPrivacyPolicy = true };
         for (int i = 0; i < 4; i++) d.RecruitedAgents.Add(new AgentData("WP9 Member " + (i + 1), i));
+        if (area == CityAreaId.A1_MarketStreet && !oldCity) d.HomeBuildings = new List<HomeBuildingState> { new HomeBuildingState { site = 1, level = 3, complete = true }, new HomeBuildingState { site = 2, level = 2, complete = true } };   // WP9b: show built sets; the HQ is built in the flow
         if (area == CityAreaId.A4_RailwayStationYard) { d.CurrentLevel = 2; d.LastSelectedDestination = "North End"; d.SelectedAwayAgentIds = d.RecruitedAgents.Select(a => a.AgentId).ToList(); d.ActiveAwayAgentIds = new List<string>(d.SelectedAwayAgentIds); }   // Away needs the earned Home unlock
         SaveDataInLocal.DataSave(d); SaveDataInLocal.EditorSaveOverride = old;
         SessionState.SetBool(Key, true); EditorApplication.isPlaying = true;
@@ -152,6 +153,21 @@ public static class NewCityHooliganPlaytest
                         float off = Vector3.Distance(Flat(home.Sites[s]), Flat(NewCityHooligan.HomeSite(s, Vector3.positiveInfinity)));
                         Check(off < 3f, $"Home plot {s} on its A1 point (off {off:0.0} m)");
                     }
+                if (home && Area == CityAreaId.A1_MarketStreet)
+                {   // WP9b step 2: real upgrade sets on the Firm Yard pads, WP12 outlines, no translucent wash
+                    var all = new Dictionary<string, GameObject>();
+                    for (int s = 0; s < SceneManager.sceneCount; s++)
+                        if (SceneManager.GetSceneAt(s).isLoaded)
+                            foreach (var r in SceneManager.GetSceneAt(s).GetRootGameObjects())
+                                foreach (var t in r.GetComponentsInChildren<Transform>(true))
+                                    if (t.name.StartsWith("HomeSet_") || t.name.StartsWith("HomeOutline_") || t.name == "HomeTerritoryLabel") all[t.name] = t.gameObject;
+                    Check(all.Keys.Count(k => k.StartsWith("HomeSet_")) == 9 && all.Keys.Count(k => k.StartsWith("HomeOutline_")) == 3 && all.ContainsKey("HomeTerritoryLabel"), $"WP9b sets in A1: {all.Count} (9 sets, 3 outlines, label)");
+                    bool Act(string n) => all.TryGetValue(n, out var g) && g.activeInHierarchy;
+                    Check(Act("HomeSet_1_L1") && Act("HomeSet_1_L2") && Act("HomeSet_1_L3") && Act("HomeSet_2_L1") && Act("HomeSet_2_L2") && !Act("HomeSet_2_L3"), "Built levels shown on the pads (supply L3, training L2, training L3 hidden)");
+                    Check(!Act("HomeOutline_0") && !Act("HomeOutline_1") && !Act("HomeOutline_2"), "No outlines while nothing is selected or building");
+                    Check(Act("HomeTerritoryLabel"), "HOME TERRITORY WP12 label over Gate 1");
+                    Check(UnityEngine.Object.FindObjectsByType<ReferenceTerritoryWash>(FindObjectsSortMode.None).Length == 0, "No translucent territory wash in the new city");
+                }
                 Check(PoliceRoadSpline.Instance && PoliceRoadSpline.Instance.IsReady, "Police road route ready on the area roads");
                 Check(NewCityHooligan.TaskPins.Count(p => p) == 5, "5 WP12 task pins");
                 // camera on the HQ, then capture
@@ -179,16 +195,17 @@ public static class NewCityHooliganPlaytest
             else if (stage == 10 && EditorApplication.timeSinceStartup > readyAt)
             {
                 // task flow, HD: 1 Home overview with task pins, 2 crew sent to build the HQ, 3 High Street with police
-                Shot("WP9_flow1_home_overview", NewCityHooligan.Point(CityPointIds.A1_HQ, Vector3.zero) + new Vector3(10, 0, 18), 75f);
+                Shot("WP9b_home_flow1_yard", new Vector3(-28, 0, -36), 62f);
                 AgentSelectionManager.instance?.SelectAll(false);
                 Check(HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.BeginBuild(0), "HQ build order accepted (crew go to the kit HQ)");
                 readyAt = EditorApplication.timeSinceStartup + 10; stage = 11;
             }
             else if (stage == 11 && EditorApplication.timeSinceStartup > readyAt)
             {
-                Shot("WP9_flow2_build_hq", NewCityHooligan.Point(CityPointIds.A1_HQ, Vector3.zero), 45f);
+                Shot("WP9b_home_flow2_build_hq", new Vector3(-33, 0, -38), 42f);
+                { var o = GameObject.Find("HomeOutline_0"); Check(o && o.activeInHierarchy, "HQ outline shown while building"); }
                 Check(HomeTerritorySystem.Instance.IsBuilding || HomeTerritorySystem.Built(GameManager.Data, 0), $"HQ construction under way or done (level {HomeTerritorySystem.Level(GameManager.Data, 0)})");
-                Shot("WP9_flow3_highstreet_police", NewCityHooligan.Point(CityPointIds.A1_PoliceBay, Vector3.zero), 60f);
+                Shot("WP9b_home_flow3_reference", new Vector3(-12, 0, -24), 70f);
                 readyAt = EditorApplication.timeSinceStartup + 1; stage = 3;
             }
             else if (stage == 20 && EditorApplication.timeSinceStartup > readyAt)

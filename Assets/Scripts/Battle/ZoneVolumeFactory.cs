@@ -24,6 +24,7 @@ public static class ZoneVolumeFactory
         outline.alignment=LineAlignment.View;
         outline.SetPositions(new[]{new Vector3(-outer,0,-outer),new Vector3(-outer,0,outer),new Vector3(outer,0,outer),new Vector3(outer,0,-outer)});
         root.AddComponent<SiteOutlineVisibility>();
+        NewCityWorldUIAdapter.ReplaceRing(root,tint,outer);   // WP9b: WP12 area edge in the new city
         return root;
     }
 

@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
 using HooliganManager.NewCity;
+using UnityEditor;
 using UnityEngine;
 using static HooliganManager.NewCity.CityPointIds;
 using GB = HooliganManager.NewCity.EditorTools.GreyboxMaterials;
@@ -94,6 +95,7 @@ namespace HooliganManager.NewCity.EditorTools
             g.Fence("Yard wall North", -4, -22, -53, -22, 2.2f);
             g.Fence("Yard wall West", -53, -22, -53, -49, 2.2f);
             if (d == null) return;
+            HomeUpgradeSets(d);
             var green = d.Own("M_Gate_Green", new Color(.08f, .26f, .14f), .3f);
             // Gate 1: double steel vehicle gate on Victoria Street, both leaves swung open inward
             d.Block("Gate 1 leaf W", new Vector3(-16f, 1.1f, -47.5f), new Vector3(.12f, 2.2f, 3f), Vector3.zero, green);
@@ -106,6 +108,121 @@ namespace HooliganManager.NewCity.EditorTools
             d.Block("Gate 2 post S", new Vector3(-4f, 1.3f, -33f), new Vector3(.4f, 2.6f, .4f), Vector3.zero, green);
             d.Block("Gate 2 post N", new Vector3(-4f, 1.3f, -29f), new Vector3(.4f, 2.6f, .4f), Vector3.zero, green);
             d.Block("Gate 2 leaf", new Vector3(-5.5f, 1f, -29.2f), new Vector3(3f, 2f, .1f), Vector3.zero, green);
+        }
+
+        /// <summary>WP9b: the real upgrades of the three Home sites (0 HQ, 1 supply yard, 2 training ground), one
+        /// hidden group per level ("HomeSet_{site}_L{level}", cumulative), a WP12 dashed outline per site
+        /// ("HomeOutline_{site}", shown only while selected or building) and the HOME TERRITORY area label over
+        /// Gate 1. HomeTerritorySystem switches them at runtime; inactive objects are not merged by NewCityCombine.</summary>
+        static void HomeUpgradeSets(Dresser d)
+        {
+            var root = new GameObject("Home upgrades (WP9b)").transform; root.SetParent(d.Child("Home upgrades"), false);
+            Transform Set(int site, int level, Vector2 centre)
+            {
+                var t = new GameObject($"HomeSet_{site}_L{level}").transform; t.SetParent(root, false);
+                t.position = new Vector3(centre.x, 0, centre.y); return t;
+            }
+            void Add(Transform set, GameObject go) { if (go) go.transform.SetParent(set, true); }
+            GameObject B(Transform set, string n, float x, float y, float z, float sx, float sy, float sz, Material m, float yaw = 0)
+            { var go = d.Block(n, new Vector3(x, y, z), new Vector3(sx, sy, sz), new Vector3(0, yaw, 0), m); Add(set, go); return go; }
+
+            var brick = d.Lib("M_Brick_Red") ?? d.Lib("M_Brick_Brown");
+            var concrete = d.Lib("M_Concrete");
+            var metal = d.Lib("M_Metal_Galvanised") ?? concrete;
+            var roof = d.Own("M_Roof_Felt", new Color(.16f, .17f, .19f), .15f);
+            var shutter = d.Own("M_Shutter_Grey", new Color(.55f, .57f, .6f), .35f);
+            var red = d.Own("M_Stadium_Red", new Color(.70f, .08f, .09f), .3f);
+            var firm = d.Own("M_Firm_Red", new Color(.55f, .05f, .06f), .35f);
+            var canvas = d.Own("M_Ring_Canvas", new Color(.15f, .25f, .55f), .2f);
+            var tarp = d.Own("M_Tarp_Green", new Color(.12f, .3f, .18f), .2f);
+            var wood = d.Own("M_Pallet_Wood", new Color(.55f, .4f, .24f), .1f);
+            var glow = d.Lib("M_Emissive_Lights") ?? d.Own("M_Lamp_Glow", new Color(1f, .85f, .55f), .5f, new Color(1f, .8f, .45f));
+            var ext = PadHqExtension.center; var sup = PadSupply.center; var trn = PadTraining.center;
+
+            // ---- site 0: HQ (the kit Supporters Club is level 1)
+            Set(0, 1, ext);
+            var hq2 = Set(0, 2, ext);
+            Add(hq2, d.Flag(-45.5f, -35.2f, 180f)); Add(hq2, d.Flag(-33.5f, -35.2f, 180f));
+            Add(hq2, d.Sign("RIVERSIDE FIRM", new Vector3(-39.5f, 4.9f, -36.9f), 180f, .55f, Color.white, new Vector2(6f, .9f), firm));
+            for (int i = 0; i < 3; i++) B(hq2, "HQ wall lamp " + i, -44f + i * 4.5f, 3.4f, -36.9f, .35f, .25f, .25f, glow);
+            var hq3 = Set(0, 3, ext);
+            B(hq3, "Function room", ext.x, 1.7f, ext.y, 15f, 3.4f, 2.9f, brick);
+            B(hq3, "Function room roof", ext.x, 3.48f, ext.y, 15.4f, .16f, 3.3f, roof);
+            B(hq3, "Function room windows", ext.x, 1.9f, PadHqExtension.yMax + .03f, 11f, .9f, .06f, glow);
+            B(hq3, "Function room door", ext.x + 5.8f, 1.1f, PadHqExtension.yMax + .03f, 1.2f, 2.2f, .08f, firm);
+            for (int i = 0; i < 7; i++) B(hq3, "Bunting " + i, -46f + i * 2.2f, 4.4f, -32.6f, .5f, .4f, .04f, i % 2 == 0 ? red : d.Own("M_Flag_White", new Color(.92f, .92f, .9f), .2f));
+            B(hq3, "Yard floodlight pole", -33f, 3f, -33.4f, .18f, 6f, .18f, metal);
+            B(hq3, "Yard floodlight head", -33f, 6.1f, -33.1f, .9f, .4f, .5f, glow, 0);
+
+            // ---- site 1: supply yard, lock-ups along the Victoria Street wall
+            var s1 = Set(1, 1, sup);
+            for (int i = 0; i < 2; i++)
+            {
+                float x = PadSupply.xMin + 2.6f + i * 4.6f;
+                B(s1, "Lock-up " + i, x, 1.4f, -44.4f, 4.4f, 2.8f, 5.2f, brick);
+                B(s1, "Lock-up roof " + i, x, 2.86f, -44.4f, 4.6f, .14f, 5.5f, roof);
+                B(s1, "Lock-up door " + i, x, 1.15f, -41.77f, 3.2f, 2.3f, .06f, shutter);
+            }
+            for (int i = 0; i < 3; i++) B(s1, "Pallet " + i, PadSupply.xMax - 2.2f, .07f + i * .15f, -44.5f, 1.2f, .13f, 1f, wood);
+            var s2 = Set(1, 2, sup);
+            B(s2, "Lock-up 2", PadSupply.xMin + 11.8f - 2.2f, 1.4f, -44.4f, 2.6f, 2.8f, 5.2f, brick);
+            Add(s2, d.KitPiece("Areas_A5_A8", "Container_20ft_Green", new Vector3(PadSupply.xMin + 1.5f, 0, -36.6f), 90f, Vector3.one));
+            B(s2, "CCTV mast", PadSupply.xMax - .8f, 3.5f, PadSupply.yMax - .8f, .16f, 7f, .16f, metal);
+            B(s2, "CCTV floodlight", PadSupply.xMax - .8f, 7.1f, PadSupply.yMax - 1.1f, .8f, .35f, .45f, glow);
+            var s3 = Set(1, 3, sup);
+            Add(s3, d.KitPiece("Vehicles", "Car_Estate_Green", new Vector3(PadSupply.xMax - 3.2f, 0, -38.6f), 90f, Vector3.one));
+            for (int i = 0; i < 4; i++) B(s3, "Crate " + i, PadSupply.xMin + 8f + (i % 2) * 1.1f, .45f + (i / 2) * .9f, -40.2f, 1f, .9f, 1f, wood);
+            Add(s3, d.Sign("FIRM SUPPLIES", new Vector3(PadSupply.xMin + 4.9f, 3.5f, -47.1f), 0f, .45f, Color.white, new Vector2(4.4f, .7f), firm));
+
+            // ---- site 2: training ground, a boxing ring growing into a gym hall
+            var t1 = Set(2, 1, trn);
+            float rx = trn.x - 1.5f, rz = trn.y;
+            B(t1, "Ring floor", rx, .45f, rz, 6f, .9f, 6f, canvas);
+            foreach (var (cx, cz) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) }) B(t1, "Ring post", rx + cx * 2.9f, 1.4f, rz + cz * 2.9f, .2f, 1.9f, .2f, red);
+            for (int h = 0; h < 3; h++)
+            {
+                float y = 1.35f + h * .35f;
+                B(t1, "Rope N", rx, y, rz + 2.9f, 5.8f, .05f, .05f, red); B(t1, "Rope S", rx, y, rz - 2.9f, 5.8f, .05f, .05f, red);
+                B(t1, "Rope E", rx + 2.9f, y, rz, .05f, .05f, 5.8f, red); B(t1, "Rope W", rx - 2.9f, y, rz, .05f, .05f, 5.8f, red);
+            }
+            float bx = PadTraining.xMax - 2.2f;
+            B(t1, "Bag frame post A", bx, 1.3f, rz - 2.2f, .14f, 2.6f, .14f, metal); B(t1, "Bag frame post B", bx, 1.3f, rz + 2.2f, .14f, 2.6f, .14f, metal);
+            B(t1, "Bag frame bar", bx, 2.6f, rz, .14f, .14f, 4.5f, metal);
+            B(t1, "Punch bag A", bx, 1.55f, rz - 1f, .45f, 1.1f, .45f, firm); B(t1, "Punch bag B", bx, 1.55f, rz + 1f, .45f, 1.1f, .45f, firm);
+            B(t1, "Weights bench", trn.x - 1.5f, .3f, PadTraining.yMin + 1f, 1.8f, .6f, .5f, metal);
+            var t2 = Set(2, 2, trn);
+            foreach (var (cx, cz) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) }) B(t2, "Canopy post", rx + cx * 4f, 2.1f, rz + cz * 4f, .16f, 4.2f, .16f, metal);
+            B(t2, "Canopy", rx, 4.25f, rz, 8.6f, .08f, 8.6f, tarp);
+            B(t2, "Canopy lamp A", rx - 2f, 4.1f, rz, .5f, .12f, .5f, glow); B(t2, "Canopy lamp B", rx + 2f, 4.1f, rz, .5f, .12f, .5f, glow);
+            var t3 = Set(2, 3, trn);
+            B(t3, "Gym hall", trn.x, 2.6f, trn.y, PadTraining.width - .8f, 5.2f, PadTraining.height - .8f, metal);
+            B(t3, "Gym hall roof", trn.x, 5.28f, trn.y, PadTraining.width - .4f, .16f, PadTraining.height - .4f, roof);
+            B(t3, "Gym hall door", PadTraining.xMax - .38f, 1.3f, trn.y + 2f, .06f, 2.6f, 2.4f, shutter);
+            Add(t3, d.Sign("RIVERSIDE BOXING", new Vector3(PadTraining.xMax - .36f, 3.9f, trn.y - 1.2f), -90f, .5f, Color.white, new Vector2(5.4f, .8f), firm));
+
+            foreach (Transform set in root) set.gameObject.SetActive(false);
+
+            // ---- WP12 outlines (shown only while a site is selected or building) and the HOME TERRITORY label
+            var edge = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/UI/Prefabs/World/UI_AreaEdge.prefab");
+            var label = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/UI/Prefabs/World/UI_Label_Area.prefab");
+            var outlines = new[] { (0, new Vector2(-39.5f, -40.5f), 8.5f), (1, sup, 6.6f), (2, trn, 5.6f) };
+            foreach (var (site, c, radius) in outlines)
+            {
+                if (!edge) break;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(edge, root); go.name = "HomeOutline_" + site;
+                go.transform.position = new Vector3(c.x, .12f, c.y);
+                var ring = go.GetComponent<HooliganManager.NewCity.UI.WorldUIRing>();
+                if (ring) { ring.overrideColour = false; ring.Set(HooliganManager.NewCity.UI.WorldUITeam.Home, radius); }
+                go.SetActive(false);
+            }
+            if (label)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(label, root); go.name = "HomeTerritoryLabel";
+                go.transform.position = new Vector3(-13f, 5.4f, -49.6f);
+                var l = go.GetComponent<HooliganManager.NewCity.UI.WorldUILabel>();
+                if (l) l.Set("HOME TERRITORY", -1, HooliganManager.NewCity.UI.WorldUITeam.Home, "icon_home");
+                go.SetActive(false);
+            }
         }
 
         static void MarketStreet(Greybox g)

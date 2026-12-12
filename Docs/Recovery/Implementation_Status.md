@@ -1,3 +1,25 @@
+# New city WP9b steps 1-3: Firm Yard, real upgrades, WP12 world UI, renamed Home tasks (A1, editor only) - 13 December 2026
+
+- **Step 1 (9f5c75a3):** the 49 x 27 m walled Firm Yard behind the kit HQ (gates on Victoria Street and Market Street,
+  concrete pads with painted edges); the HQ row, LMW S2/E terraces and the old yard zones are gone. Checks: pads clear of
+  buildings and walls, reachable via Gate 1.
+- **Step 2:** HomeTerritorySystem in the new city switches authored per-level sets on the pads instead of the old plot
+  boxes, corner posts, plot labels and the translucent territory wash: HQ L2 flags/sign/wall lamps, L3 function-room
+  extension, bunting, floodlight; supply L1 lock-ups, L2 lock-up/container/CCTV mast, L3 van/crates/FIRM SUPPLIES sign;
+  training L1 boxing ring and bag frame, L2 canopy, L3 gym hall. Construction raises the next set out of the pad; a WP12
+  dashed outline shows only while a site is building or tapped; HOME TERRITORY is a WP12 area label over Gate 1.
+- **Step 3:** old zone labels and ground rings become WP12 billboarded labels and dashed area edges under the flag
+  (`NewCityWorldUIAdapter`, hooked in ZoneLabelUtil / ZoneVolumeFactory; hidden beyond 110 m). Home operations sit at
+  their real doors with a WP12 task pin and label, and their names match the places (backend ids unchanged):
+  ST MARY'S LOOKOUT, CROWN PUB MEET, BACK-ALLEY RUN (Patel's), BOOKIES WINDOW (Ladbrook), MARKET CROSS GATHERING,
+  LAUNDERETTE WATCH, LOCK-UP RUN, CHURCH HALL FIRST AID, YARD TRAINING. The taxi waits at a Market Street cab bay
+  ("TAXI RANK"). The old city keeps every old name and visual.
+- **Evidence (editor Play mode, isolated save with supply L3 / training L2):** `wp9-home` PASS 42/0, 0 console errors
+  (9 sets, 3 outlines, label found; built levels shown; no outlines idle; no wash; HQ outline while building);
+  `wp9-oldcity` PASS 9/0; new-city checks PASS 77/0. Captures `Captures/WP9b_home_flow1-3_*.png`.
+- **Open:** step 4 (WP6 characters, WP12 rings, squad label, order arrow) and step 5 (street dressing for owned
+  corners); WP12 prefabs still load through the AssetDatabase (player builds: WP9 step 7); no device validation.
+
 # New city: trees and street props kept off the roads, WP9b city-fit doc - 12 December 2026
 
 - Developer report: trees standing on the roads (e.g. by YARD WATCH in WP9_flow1/2). New dressing pass `Dresser.ClearRoads()`
