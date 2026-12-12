@@ -1,0 +1,14 @@
+Fan_Home_A/Fan_Home_A: pos (-6.25, 0.00, 0.00), scale 1.000, body forward dot root forward 0.93, initialized True, state Idle 1.00
+Fan_Home_B/Fan_Home_B: pos (-5.00, 0.00, 0.00), scale 1.000, body forward dot root forward 0.94, initialized True, state Idle_Talk 1.00
+Fan_Home_C/Fan_Home_C: pos (-3.75, 0.00, 0.00), scale 1.000, body forward dot root forward 0.94, initialized True, state Idle_FoldArms 1.00
+Fan_Home_F/Fan_Home_F: pos (-2.50, 0.00, 0.00), scale 1.000, body forward dot root forward 0.94, initialized True, state Idle_Phone 1.00
+Fan_Rival_A/Fan_Rival_A: pos (-1.25, 0.00, 0.00), scale 1.000, body forward dot root forward 0.93, initialized True, state Idle 1.00
+Fan_Rival_B/Fan_Rival_B: pos (0.00, 0.00, 0.00), scale 1.000, body forward dot root forward 0.93, initialized True, state Idle_Talk 1.00
+Police_Patrol/Police_Patrol: pos (1.25, 0.00, 0.00), scale 1.000, body forward dot root forward 0.93, initialized True, state Idle_Talk 1.00
+Police_Patrol_F/Police_Patrol_F: pos (2.50, 0.00, 0.00), scale 1.000, body forward dot root forward 0.93, initialized True, state Idle_Phone 1.00
+Police_Riot/Police_Riot: pos (3.75, 0.00, 0.00), scale 1.000, body forward dot root forward 0.84, initialized True, state Shield_Idle 1.00
+Steward/Steward: pos (5.00, 0.00, 0.00), scale 1.000, body forward dot root forward 0.93, initialized True, state Idle_FoldArms 1.00
+Police_Mounted/Police_Mounted: pos (6.25, 0.00, 0.00), scale 1.000, body forward dot root forward 0.99, initialized True, state Ride_Idle 1.00
+Police_Horse_Mounted/Police_Horse_Mounted: pos (-6.00, 0.00, 5.00), scale 1.000, body forward dot root forward 1.00, initialized True, state Horse_Walk 1.00
+Police_Horse_Mounted/Police_Mounted: pos (-5.96, 1.36, 4.82), scale 1.000, body forward dot root forward 0.99, initialized True, state Ride_Idle 1.00
+Police_Horse/Police_Horse: pos (-1.50, 0.00, 6.00), scale 1.000, body forward dot root forward 1.00, initialized True, state Horse_Gallop 1.00

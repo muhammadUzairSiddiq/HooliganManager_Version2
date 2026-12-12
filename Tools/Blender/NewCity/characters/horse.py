@@ -152,8 +152,16 @@ def main():
     for nm, (act, loop) in keep.items():
         fr = act.frame_range
         clips.append((nm, f"{NAME}|{nm}", int(fr[0]), int(fr[1]), loop))
+    # Turn the whole rig 180 deg so the horse faces +Z in Unity (its source faces Blender -Y, which exports
+    # as -Z). The source clips key the armature object itself, so the turn goes on a parent pivot empty;
+    # the Unity importer uses Preserve Hierarchy so the pivot is not collapsed into the prefab root.
+    pivot = bpy.data.objects.new(NAME + "_Pivot", None)
+    bpy.context.scene.collection.objects.link(pivot)
+    pivot.rotation_euler = (0.0, 0.0, 3.141592653589793)
+    arm.parent = pivot
+    arm.matrix_parent_inverse = Matrix.Identity(4)
     C.write_model_meta(OUT, 2, clips)
-    C.export_fbx([arm] + lods + [seat], OUT, anim=True, actions_all=True)
+    C.export_fbx([pivot, arm] + lods + [seat], OUT, anim=True, actions_all=True)
     C.log_line(os.path.join(C.ART, "tri_counts.txt"),
                f"{NAME}\tLOD0 {C.tri_count(lods[0])}\tLOD1 {C.tri_count(lods[1])}\tLOD2 {C.tri_count(lods[2])}"
                f"\tsaddle top {top:.2f} m\tclips {', '.join(keep)}")

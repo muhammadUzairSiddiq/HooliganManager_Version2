@@ -10,3 +10,5 @@ Police_Riot	LOD0 6204	LOD1 2301	LOD2 801	height 1.81 m	bones 53
 Police_Mounted	LOD0 6096	LOD1 2200	LOD2 741	height 1.81 m	bones 53
 Steward	LOD0 6338	LOD1 2310	LOD2 763	height 1.81 m	bones 53
 Police_Horse	LOD0 5526	LOD1 1880	LOD2 710	saddle top 1.77 m	clips Horse_Idle, Horse_Jump, Horse_Gallop, Horse_Walk, Horse_WalkSlow
+Police_Horse	LOD0 5526	LOD1 1880	LOD2 710	saddle top 1.77 m	clips Horse_Idle, Horse_Jump, Horse_Gallop, Horse_Walk, Horse_WalkSlow
+Police_Horse	LOD0 5526	LOD1 1880	LOD2 710	saddle top 1.77 m	clips Horse_Idle, Horse_Jump, Horse_Gallop, Horse_Walk, Horse_WalkSlow

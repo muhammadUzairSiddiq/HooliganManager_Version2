@@ -212,11 +212,12 @@ def build_small(name, parts_fn):
         used = sorted(set(p.material_index for p in m.data.polygons))
         names = [m.data.materials[i].name for i in used]
         remap = {i: names.index(m.data.materials[i].name) for i in used}
-        for p in m.data.polygons:
-            p.material_index = remap[p.material_index]
-        m.data.materials.clear()
+        idx = [remap[p.material_index] for p in m.data.polygons]
+        m.data.materials.clear()   # clear() resets every face to slot 0, so reassign after
         for nm in names:
             m.data.materials.append(C.get_mat(nm))
+        for p, i in zip(m.data.polygons, idx):
+            p.material_index = i
         for p in m.data.polygons:
             p.use_smooth = False
         P.parent_keep(m, root)

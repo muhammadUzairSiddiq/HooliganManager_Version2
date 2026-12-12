@@ -1,8 +1,9 @@
 # WP6: characters, police horse, street vegetation
 
-Status, 12 Dec 2026: the assets are exported from headless Blender 5.3.1 and reviewed in Blender renders only.
-Nothing has been checked in Unity or on a device. Nothing is placed in scenes; the framework session places them.
-Nothing is committed.
+Status, 12 Dec 2026: the assets are exported from headless Blender 5.3.1, imported and checked in the open
+Unity 6000.0.80f1 editor by an editor script (see **Unity setup** below), with prefabs and Animator Controllers built.
+Nothing has been checked on an Android or iOS device. Nothing is placed in scenes; the framework session places the
+prefabs. Nothing is committed.
 
 ## Sources (all CC0, logged in `Asset_Sources.md`)
 
@@ -44,9 +45,9 @@ Shared helpers are in `clib.py`.
   | Horse | Generic (`animationType 2`) |
   | Clips | Optimal animation compression (`animationCompression 3`), rotation/position/scale error 0.5 |
 
-  None of these import settings have been checked in Unity.
+  Unity now owns these settings: `NewCityCharacterSetup` re-applies them on every build (see **Unity setup**).
 - **Avatar.** The Humanoid avatar is generated from the T-pose. Fingers are mapped by name, if Unity finds them.
-- **Optimize Game Objects.** Left off, because riders and props attach to bones (`Point_RiderSeat`, hand bones). Turn it on per prefab once attachments use exposed transforms.
+- **Optimize Game Objects.** On for the 11 looks and the horse. No bone transforms are created in the scene; the shield and baton are skinned into the mesh, and the horse exposes only `Point_RiderSeat`.
 
 ## Character looks (`Assets/NewCity/Art/Characters/<Name>.fbx`)
 
@@ -98,16 +99,21 @@ Colours are per-face vertex colours. The body is cut along colour borders before
 
 - **Clips.** Horse_Idle ✓, Horse_WalkSlow ✓, Horse_Walk ✓, Horse_Gallop ✓, Horse_Jump. The source clips are 24 fps.
 - **Rider attachment.**
-  1. Instantiate `Police_Mounted`.
-  2. Parent its root to the `Point_RiderSeat` child of the horse, which is bone-parented to `Torso`.
-  3. Set its local position and rotation to zero.
-  4. Play `Ride_Idle`.
-
-  The rider then follows the horse's gait. `horse_mounted.png` shows this.
+  Use the prefab `Prefabs/Characters/Police_Horse_Mounted.prefab`: the horse with `Police_Mounted` already parented to the
+  exposed `Point_RiderSeat` transform (bone-parented to `Torso`), at world scale 1, facing the horse's forward, on
+  `AC_Rider` (`Ride_Idle`). The rider follows the horse's gait; `unity_looks_close.png` shows it in Unity.
+- **Facing.** The rig sits under a `Police_Horse_Pivot` empty turned 180°, so the horse faces +Z like every other
+  character. The importer keeps the hierarchy (Preserve Hierarchy) so the turn is not collapsed into the prefab root.
+  The Blender review renders (`horse_mounted.png`) were made before this turn.
 
 ## Vegetation (`Assets/NewCity/Art/Models/Nature/<Name>.fbx`)
 
-These are static meshes, with `_LOD0/1/2` children under a root empty, following the WP5 conventions. Materials come from the city library (`M_Grass` leaves, `M_Concrete` bark and planters, `M_Wood_Paint`, `M_Sand` soil), so the WP3/WP5 postprocessor remaps them by name.
+These are static meshes, with `_LOD0/1/2` children under a root empty, following the WP5 conventions. The FBX slots use city library names (`M_Grass` leaves, `M_Concrete` bark and planters, `M_Wood_Paint`, `M_Sand` soil), so the WP3/WP5 postprocessor remaps them by name.
+
+In Unity the library `M_Grass` and `M_Concrete` render the leaf clumps as glossy grey stone. So the **prefabs** override
+leaves and bark with `M_Character`: the matte vertex-colour shader the characters use, which shows the painted greens
+and browns. Planter boxes and soil keep the textured library materials. The planters were exporting with a single
+material (Blender `materials.clear()` reset every face to slot 0); `nature.py` is fixed and they now carry 3 materials.
 
 | Asset | LOD0 / LOD1 / LOD2 tris |
 | --- | --- |
@@ -153,10 +159,106 @@ The leaves are solid clumps placed at clustered leaf-card centres. They have no 
 **Lighting**
 - The dusk render is very dark because the test scene has no street lamps. The real scene has them (WP3/WP5).
 
+## Unity setup (12 Dec 2026, editor check, no scene edits)
+
+Editor script `Assets/Scripts/Editor/NewCity/NewCityCharacterSetup.cs`. It is driven like the other new-city bridges:
+write one command into `.utmp/wp6-command.txt`; the report goes to `Artifacts/NewCity/wp6-unity-check.txt`.
+
+| Command | Does |
+| --- | --- |
+| `wp6-check` | report only |
+| `wp6-import` | applies the import settings, then reports |
+| `wp6-build` | import settings, Animator Controllers, prefabs, then reports |
+| `wp6-capture` | renders the prefabs, posed by their controllers, in a preview scene |
+
+Menu item: Hooligan > New City > WP6 Characters. Prefabs are built in a preview scene; no open scene is touched.
+
+**Result: `RESULT PASS`** (last run 12 Dec, 13:57). Checked per asset:
+
+| Check | Result |
+| --- | --- |
+| 11 looks: Humanoid avatar | valid and human, all 11 |
+| Materials | exactly 1 (`M_Character`) per renderer |
+| Bones | 53 (horse 39), limit 60 |
+| LOD0 tris | 6096-7506, budget 8000; LOD1/LOD2 present |
+| Animation compression | Optimal (0.5 error) on looks, clips and horse |
+| Clips | 33 humanoid clips at 30 fps, all human motion; 5 horse clips at 24 fps; loop flags as in the clip table |
+| Controllers | `AC_Fan`, `AC_Police`, `AC_Rider`, `AC_Horse` with no missing motions |
+| Horse | Generic avatar valid, `Point_RiderSeat` exposed and found in the prefab, rider on the seat |
+| Nature | 8 models with LOD0/1/2, no null materials; colliders 0 on foliage, 1 box on each planter |
+
+**Clip import rules.**
+- Every humanoid clip bakes root rotation and height into the pose (based on the original root), so nothing drifts or
+  sinks.
+- Idles, crowd and in-place actions also bake XZ: no root motion at all. Only Walk, Walk_Patrol, Run, Sprint,
+  Hit_Knockback and Shield_Charge keep XZ outside the pose. Every prefab has Apply Root Motion off; the game code moves
+  agents.
+- The clip rig faces -Z (Blender -Y), so every humanoid clip has a 180° root offset: characters face `transform.forward`.
+
+**Prefabs** (`Assets/NewCity/Art/Prefabs/`): these are prefab variants of the FBX, so a re-export updates them.
+
+| Folder | Prefabs |
+| --- | --- |
+| `Characters/` | the 11 looks, `Police_Horse`, `Police_Horse_Mounted` |
+| `Nature/` | the 8 vegetation models |
+
+Mobile settings on the prefabs, with no visible change at game distance:
+- **Animator.** Culling Mode `Cull Completely` (nothing evaluated off screen), Apply Root Motion off.
+- **Skinned renderers.** Update When Offscreen off, motion vectors off, reflection probes off, light probes blended.
+- **LOD2.** Casts no shadow and skins with 2 bones.
+- **LODGroup on each prefab root, sized from the object.** At the game camera (60 m, 35° FOV) a character shows LOD1
+  (about 2.3k tris, about 5% of screen height). LOD0 is used from about 38 m in, LOD2 from about 150 m, and the
+  character is culled past about 360 m. Characters use 0.076/0.020/0.008. Trees and the horse scale with their size, so
+  a hedge or bush is never culled at the game camera; the WP3 default cull of 0.03 would have hidden them.
+- **Nature.** Batching Static and Occludee Static; no motion vectors.
+- **Project settings.** GPU skinning is already on (`meshDeformation` GPU, batched). The Mobile quality level limits
+  skinning to 2 weights per vertex.
+
+**Controllers** (`Assets/NewCity/Art/Characters/Controllers/`):
+- **Shared parameters.** `CycleOffset` (0..1) and `AnimSpeed` (default 1) let a crowd spawner desync instances.
+- **`AC_Fan`.**
+  - `Speed` drives a blend: idles below walking speed, then Walk at 1.4, Run at 3.5, Sprint at 6 m/s.
+  - `IdleStyle` 0-6 picks Idle, Idle_Talk, Idle_FoldArms, Idle_Phone, Idle_No, Crouch_Idle or Sit_Idle.
+  - Bools `Chanting` and `Pushing`.
+  - Triggers Cheer, Celebrate, Throw, Punch_Jab/Cross/Hook, Hit_Chest/Head/Knockback, Point.
+  - Trigger `Fall` (stays down) then `GetUp`.
+- **`AC_Police`** (patrol, riot, steward).
+  - `Speed` blend with Walk_Patrol; `IdleStyle` 0-3.
+  - Bool `Shield` gives the Shield_Idle stance, with triggers Shield_Bash and Shield_Charge.
+  - Bools `Arresting` (Arrest_Kneel) and `Pushing`.
+  - Triggers Baton_Strike, Baton_Swing, Point, Interact, the hits and Punch_Jab.
+  - `Fall` / `GetUp`.
+- **`AC_Rider`.** Ride_Idle, plus a Point trigger.
+- **`AC_Horse`.** `Speed` blend: Idle 0, WalkSlow 0.8, Walk 1.7, Gallop 6; trigger `Horse_Jump`.
+
+Controllers are rebuilt in place, so their GUIDs stay stable across builds.
+
+**Unity renders** (`Artifacts/NewCity/Art/characters/`), made in a preview scene with a sun and fill light on
+`M_Pavement`:
+
+| Render | Shows |
+| --- | --- |
+| `unity_looks_close.png` | every look in its own slot, posed by its controller |
+| `unity_set_wide.png` | the lineup, both horses and the vegetation |
+| `unity_game_camera.png` | the same set from the game camera |
+
+`unity_capture_log.txt` gives each controller's state and the body facing.
+
+**Found and fixed by this check**
+- Everything faced -Z (backwards in Unity). Fixed by the 180° humanoid clip offset and the horse pivot.
+- The mounted rider was invisible: the seat sits on a scaled bone, so the rider shrank. It is now placed at world scale 1.
+- Planter material slots. Fixed in `nature.py` and re-exported.
+- Leaves and bark looked like glossy grey stone with the library materials. The prefabs now use `M_Character`.
+- Controller GUIDs changed on rebuild, which left prefabs without a controller once. They are now rebuilt in place.
+
+Not checked: Play mode with game code driving `Speed` and the triggers; the prefabs inside the real A1-A4 scenes and
+their lighting; frame time on a device.
+
 ## Gaps and next steps
 
-- No Unity import check yet: Humanoid avatar mapping, clip import, `M_Character` remap, horse and rider attachment, compression.
-- No Android or iOS device check yet.
+- No Android or iOS device check yet. Frame time, skinning cost and the LOD switch distances need a device run with a
+  full matchday crowd.
+- The framework session places the prefabs and drives the controller parameters from game code.
 - No true arrest or cuffing pair. `Arrest_Kneel` (officer) plus `Fall` (suspect) is the stand-in. Mixamo "Arrest"/"Handcuff" clips would fill this, with the developer's approval.
 - `Ride_Idle` is a static seated pose. The rider does not bob with the gallop; a small additive bob in Unity, or a Mixamo riding clip, would fix this.
 - Horse clips are 24 fps, not 30.
