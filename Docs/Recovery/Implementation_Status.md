@@ -1,3 +1,20 @@
+# New city WP9 step 4: Home tasks on the kit HQ, police on A1 roads, WP12 task pins - 12 December 2026
+
+- HomeTerritorySystem plots (HQ, supply yard, training) sit on `A1.HQ` / `A1.HQ.SupplyYard` / `A1.HQ.TrainingYard`;
+  the kit Supporters Club is the HQ building (no old HQ model on top); the territory wash starts at the HQ.
+- A1-A4 roads are NavMesh area 3 "City Road" (greybox `Roads` modifier), so the old police patrol builds its
+  route on the new streets: the "no road surface" error is gone.
+- WP12 `UI_TaskPin_Home` pins over HQ, The Crown, Market Cross, training and supply yards (editor-loaded;
+  player builds need the prefab referenced, step 7).
+- RtsBuildingVisibility is off in the new city: it hid whole 64 m merged cells (the HQ block vanished).
+  **Gap:** crew behind buildings get no see-through cue yet (WP12 rings/pins can carry it).
+- **Evidence (editor Play mode, isolated save):** `wp9-home` PASS 36/0, 0 console errors: old roots off,
+  9 locations, paths, crew at HQ, rivals at the North End lane, 3 plots on their points, police road route
+  ready, 5 task pins, HQ build order accepted and HQ built (L1). `wp9-oldcity` PASS 9/0. New-city checks PASS 71/0.
+  HD captures (2400x1080): `Captures/WP9_flow1_home_overview.png`, `WP9_flow2_build_hq.png`,
+  `WP9_flow3_highstreet_police.png`. Editor only, no device validation. Local commit only.
+- Next: Matchday on A2 (step 5), Away arrival on A4 (step 6).
+
 # New city WP9 steps 1-3: Hooligan Home runs on A1 Market Street (flag, editor only) - 12 December 2026
 
 - `NewCityHooligan` (new, `Assets/Scripts/NewCity`): off by default. `Begin()` opens the existing Gameplay

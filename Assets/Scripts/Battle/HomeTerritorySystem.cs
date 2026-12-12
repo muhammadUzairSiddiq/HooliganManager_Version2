@@ -96,7 +96,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         sign.GetComponent<ZoneLabelBillboard>().enabled=false;sign.transform.localPosition=new Vector3(0,5,22);sign.fontSize=15f;
         for(int i=0;i<3;i++)
         {
-            Sites[i]=CityGameplay.ReachableApproach(city.Home,city.Home+new Vector3((i-1)*14f,0,14));
+            Sites[i]=NewCityHooligan.Active?NewCityHooligan.HomeSite(i,city.Home):CityGameplay.ReachableApproach(city.Home,city.Home+new Vector3((i-1)*14f,0,14));   // WP9: kit HQ and its yards
             primaryAnchors[i]=FindPrimaryAnchor(i,new Vector3(0,0,7.5f),i==1?10:11);
             var plot=new GameObject(Names[i]);plot.transform.SetParent(zone.transform,true);plot.transform.position=Sites[i];
             plotLabels[i]=ZoneLabelUtil.Create(plot.transform,PlotNames[i]+(Built(GameManager.Data,i)?$" · L{Level(GameManager.Data,i)}":" · BUILD"),4,6);
@@ -111,7 +111,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
             }
             if(Built(GameManager.Data,i))ShowFacility(i);
         }
-        reservedBounds=new Bounds(city.Home+new Vector3(0,0,8),new Vector3(42,1,30));
+        reservedBounds=NewCityHooligan.Active?new Bounds(Sites[0],new Vector3(8,1,8)):new Bounds(city.Home+new Vector3(0,0,8),new Vector3(42,1,30));
         foreach(var site in Sites)reservedBounds.Encapsulate(new Bounds(site+Vector3.forward*3,new Vector3(8,1,12)));
         terrain=ReferenceTerritoryWash.Attach(zone,ReferenceTerritoryWash.HomeColor);
         RefreshFootprint(true);
@@ -324,6 +324,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         var root=new GameObject("BUILT "+Names[site]);root.transform.SetParent(transform);root.transform.position=Sites[site];facilities[site]=root;
         for(int i=0;i<level;i++)
         {
+            if(NewCityHooligan.Active&&site==0&&i==0)continue;   // WP9: the kit Supporters Club is the HQ building
             Vector3 offset=i==0?new Vector3(0,0,7.5f):new Vector3(i==1?6.5f:-6.5f,0,10.5f);
             var model=Model(site,$"{Names[site]} upgrade {i+1}",offset,i==0?0:4.3f);if(model)model.transform.SetParent(root.transform,true);
         }

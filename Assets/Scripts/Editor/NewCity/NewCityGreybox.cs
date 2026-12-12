@@ -136,6 +136,8 @@ namespace HooliganManager.NewCity.EditorTools
             fenceMod.overrideArea = true; fenceMod.area = 1;
             var propMod = props.gameObject.AddComponent<NavMeshModifier>();
             propMod.overrideArea = true; propMod.area = 1;
+            var roadMod = roads.gameObject.AddComponent<NavMeshModifier>();   // WP9: carriageways are "City Road" (area 3), as the old police/traffic code expects
+            roadMod.overrideArea = true; roadMod.area = 3;
             foreach (var t in new[] { labels, markers, routes })
                 t.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
         }

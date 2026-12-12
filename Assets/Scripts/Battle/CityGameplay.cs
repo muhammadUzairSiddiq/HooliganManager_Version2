@@ -132,7 +132,7 @@ public sealed class CityGameplay : MonoBehaviour
         CityActionSystem.Ensure(this);
         if(!GetComponent<CityDevelopmentSystem>())gameObject.AddComponent<CityDevelopmentSystem>();
         CityActivityStreaming.Ensure();
-        if (!GetComponent<RtsBuildingVisibility>()) gameObject.AddComponent<RtsBuildingVisibility>();
+        if (!NewCityHooligan.Active && !GetComponent<RtsBuildingVisibility>()) gameObject.AddComponent<RtsBuildingVisibility>();   // WP9: it would hide whole 64 m merged cells in the new city
         if (!GetComponent<CityTrainSchedule>()) gameObject.AddComponent<CityTrainSchedule>();
         if (!GetComponent<LivingRivalDirector>()) gameObject.AddComponent<LivingRivalDirector>();
         if (!GetComponent<ConciseCityButtons>()) gameObject.AddComponent<ConciseCityButtons>();

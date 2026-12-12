@@ -1,4 +1,4 @@
-WP9 HOME PASS  (28 passed, 0 failed, 0 console errors, 1 known)  2026-12-12 22:20:27
+WP9 HOME PASS  (36 passed, 0 failed, 0 console errors, 0 known)  2026-12-12 22:35:49
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -27,7 +27,17 @@ PASS Crew WP9 Member 2 on NavMesh near HQ (2 m)
 PASS Crew WP9 Member 3 on NavMesh near HQ (2 m)
 PASS Crew WP9 Member 4 on NavMesh near HQ (5 m)
 PASS Rival spawn at the North End lane
+PASS HomeTerritorySystem running
+PASS Home plot 0 on its A1 point (off 0.0 m)
+PASS Home plot 1 on its A1 point (off 0.0 m)
+PASS Home plot 2 on its A1 point (off 0.0 m)
+PASS Police road route ready on A1 roads
+PASS 5 WP12 Home task pins
 INFO A1 renderers 136, enabled+active 58, layers Default:136, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled , urp renderer UniversalRenderer
 INFO camera Main Camera at (-52.88, 32.00, -79.01) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
+INFO capture WP9_flow1_home_overview
+PASS HQ build order accepted (crew go to the kit HQ)
+INFO capture WP9_flow2_build_hq
+PASS HQ construction under way or done (level 1)
+INFO capture WP9_flow3_highstreet_police
 -- console errors --
-Error: City police route has no road surface near the active arrival area. | UnityEngine.Debug:LogError (object)

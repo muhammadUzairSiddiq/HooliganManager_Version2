@@ -137,6 +137,17 @@ public static class NewCityHooliganPlaytest
                     Check(nav && nav.isOnNavMesh && d < 30f, $"Crew {a.Data.AgentName} on NavMesh near HQ ({d:0} m)");
                 }
                 Check(Mathf.Abs(Vector3.Distance(Flat(bm.enemySpawnRoot.position), Flat(NewCityHooligan.Point(NewCityHooligan.RivalEntry, Vector3.zero)))) < 30f, "Rival spawn at the North End lane");
+                // WP9 step 4: HQ plots on the kit HQ and yards, police road route, WP12 task pins
+                var home = HomeTerritorySystem.Instance;
+                Check(home, "HomeTerritorySystem running");
+                if (home)
+                    for (int s = 0; s < 3; s++)
+                    {
+                        float off = Vector3.Distance(Flat(home.Sites[s]), Flat(NewCityHooligan.HomeSite(s, Vector3.positiveInfinity)));
+                        Check(off < 3f, $"Home plot {s} on its A1 point (off {off:0.0} m)");
+                    }
+                Check(PoliceRoadSpline.Instance && PoliceRoadSpline.Instance.IsReady, "Police road route ready on A1 roads");
+                Check(NewCityHooligan.TaskPins.Count(p => p) == 5, "5 WP12 Home task pins");
                 // camera on the HQ, then capture
                 CameraPanTouchOnly.Instance?.CenterOnSelection();
                 readyAt = EditorApplication.timeSinceStartup + 2; stage = 2;
@@ -157,7 +168,22 @@ public static class NewCityHooliganPlaytest
                     }
                     rows.Add($"INFO camera {cam.name} at {cam.transform.position} fov {cam.fieldOfView:0} rot {cam.transform.eulerAngles}; fog {RenderSettings.fog} {RenderSettings.fogColor}; ambient {RenderSettings.ambientLight}");
                 }
-                readyAt = EditorApplication.timeSinceStartup + 2; stage = 3;
+                readyAt = EditorApplication.timeSinceStartup + 2; stage = OldCity ? 3 : 10;
+            }
+            else if (stage == 10 && EditorApplication.timeSinceStartup > readyAt)
+            {
+                // task flow, HD: 1 Home overview with task pins, 2 crew sent to build the HQ, 3 High Street with police
+                Shot("WP9_flow1_home_overview", NewCityHooligan.Point(CityPointIds.A1_HQ, Vector3.zero) + new Vector3(10, 0, 18), 75f);
+                AgentSelectionManager.instance?.SelectAll(false);
+                Check(HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.BeginBuild(0), "HQ build order accepted (crew go to the kit HQ)");
+                readyAt = EditorApplication.timeSinceStartup + 10; stage = 11;
+            }
+            else if (stage == 11 && EditorApplication.timeSinceStartup > readyAt)
+            {
+                Shot("WP9_flow2_build_hq", NewCityHooligan.Point(CityPointIds.A1_HQ, Vector3.zero), 45f);
+                Check(HomeTerritorySystem.Instance.IsBuilding || HomeTerritorySystem.Built(GameManager.Data, 0), $"HQ construction under way or done (level {HomeTerritorySystem.Level(GameManager.Data, 0)})");
+                Shot("WP9_flow3_highstreet_police", NewCityHooligan.Point(CityPointIds.A1_PoliceBay, Vector3.zero), 60f);
+                readyAt = EditorApplication.timeSinceStartup + 1; stage = 3;
             }
             else if (stage == 3 && EditorApplication.timeSinceStartup > readyAt) Finish();
         }
@@ -165,6 +191,20 @@ public static class NewCityHooliganPlaytest
     }
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
+
+    /// <summary>2400x1080 render from the game's camera angle (pitch 42, yaw 38) looking at focus from dist m.</summary>
+    static void Shot(string name, Vector3 focus, float dist)
+    {
+        var cam = Camera.main; if (!cam) return;
+        var keepPos = cam.transform.position; var keepRot = cam.transform.rotation;
+        var rot = Quaternion.Euler(42f, 38f, 0f);
+        cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * dist, rot);
+        var rt = new RenderTexture(2400, 1080, 24) { antiAliasing = 4 }; var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev;
+        RenderTexture.active = rt; var tex = new Texture2D(2400, 1080, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 2400, 1080), 0, 0); tex.Apply(); RenderTexture.active = null;
+        File.WriteAllBytes($"Artifacts/NewCity/Captures/{name}.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex); rt.Release();
+        cam.transform.SetPositionAndRotation(keepPos, keepRot);
+        rows.Add("INFO capture " + name);
+    }
 
     static void Finish()
     {

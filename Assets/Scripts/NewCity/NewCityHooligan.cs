@@ -38,11 +38,16 @@ public static class NewCityHooligan
         ("ALBERT ROAD", CityPointIds.A1_CornerAlbertRoad),
     };
     public const string RivalEntry = CityPointIds.A1_LaneNorth;
+    public static readonly List<GameObject> TaskPins = new List<GameObject>();
+
+    /// <summary>HomeTerritorySystem plots: 0 HQ (kit Supporters Club), 1 supply yard, 2 training yard.</summary>
+    public static Vector3 HomeSite(int site, Vector3 fallback) =>
+        Point(site == 0 ? CityPointIds.A1_HQ : site == 1 ? CityPointIds.A1_SupplyYard : CityPointIds.A1_TrainingYard, fallback);
 
     /// <summary>Turns the mode on and opens the Gameplay scene (Home). Call instead of loading "Gameplay" directly.</summary>
     public static void Begin()
     {
-        Active = true; Ready = false; LastError = null; Stage = "begin";
+        Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear();
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.LoadScene("Gameplay");
@@ -125,9 +130,29 @@ public static class NewCityHooligan
             yield return null;   // CityPoints register in OnEnable; NavMeshSurface adds its data
             var missing = HomeLocations.Where(l => !CityPointRegistry.Get(l.point)).Select(l => l.point).ToList();
             if (missing.Count > 0) { LastError = "Missing CityPoints: " + string.Join(", ", missing); yield break; }
+            AddTaskPins();
             Ready = true; Stage = "ready";
         }
 
         void OnDestroy() { if (Active) { Ready = false; Stage += " (host destroyed)"; } }
+
+        /// <summary>WP12 task pins over the Home task points (HQ, The Crown, recruitment, training, recovery).
+        /// Prefabs load through the AssetDatabase in the editor; player builds need them referenced (WP9 step 7).</summary>
+        void AddTaskPins()
+        {
+            GameObject prefab = null;
+#if UNITY_EDITOR
+            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/UI/Prefabs/World/UI_TaskPin_Home.prefab");
+#endif
+            if (!prefab) { Debug.LogWarning("[NewCityHooligan] WP12 task pin prefab not available in this build"); return; }
+            var root = new GameObject("WP12 Home task pins").transform; root.SetParent(transform, false);
+            for (int i = 0; i < 5; i++)
+            {
+                var p = CityPointRegistry.Get(HomeLocations[i].point); if (!p) continue;
+                var pin = Instantiate(prefab, p.Position + Vector3.up * 7f, Quaternion.identity, root);
+                pin.name = "TaskPin " + HomeLocations[i].label;
+                TaskPins.Add(pin);
+            }
+        }
     }
 }

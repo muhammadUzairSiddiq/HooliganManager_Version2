@@ -113,3 +113,8 @@ with the isolated save `Artifacts/NewCity/wp9-save.json`.
 
 Next: step 4 (HQ plots on the kit HQ and yards, corners/recruit on A1 points, police from the A1 bay, WP12
 markers for the task UI), then the player-facing entry.
+
+### Step 4 done (12 Dec, editor only)
+
+Home plots on the kit HQ and yards, police route on A1 roads (road area 3), WP12 Home task pins; RtsBuildingVisibility
+off in the new city (it hid merged cells). wp9-home PASS 36/0, wp9-oldcity PASS 9/0, checks 71/0.
