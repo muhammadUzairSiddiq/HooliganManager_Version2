@@ -60,28 +60,67 @@ The other areas stay plain greybox.
   - A bin next to every third lamp.
   - Kerbs along every road, split at crossings.
   - Market stalls, picnic benches, planters, bus stop, phone box and post box.
-  - 32 trees in total.
+  - Trees in courtyards and on wide pavements (45 after pass 2).
   - Parked cars on Dock Street and Riverside Road, a taxi and a bus.
 - **Materials:** greybox materials map onto the WP3 library (asphalt, pavement, concrete,
   grass, brick red/brown, stone trim, galvanised/dark metal, painted wood). Boxes that get a
   textured material are rebuilt with metric UVs and white vertex colours, because HC_Lit
   multiplies by vertex colour.
 
-## Lighting and post (per preset, on one scene)
+## Pass 2: manager review fixes (12 December 2026)
 
-A2 holds both presets, so lighting is realtime, plus per-preset baked pieces:
+The manager review found the first pass "far from refs". The fixes, in the review's order:
+
+1. **Dusk read muddy brown.** The refs are golden hour: a warm low key light, cool blue
+   shadows, saturated colour, wet glossy roads and blooming lights.
+   - Removed the brown colour filter and the warm white balance.
+   - Dusk ambient is now blue: sky (.42, .54, .82), equator (.52, .52, .62).
+   - Fog is blue-lilac and pushed back to 130-430 m.
+   - The sun is warmer and stronger: pitch 20, (1, .70, .44), x1.85.
+   - Dusk post: SplitToning (blue shadows / warm highlights), contrast 24, saturation 30,
+     exposure +0.28, bloom 1.1 at threshold 0.95.
+   - At dusk, `CityPresetSwitch` raises lamp heads and police light bars (`M_Emissive_Lights`)
+     x6 and floodlight heads x3, so they exceed the bloom threshold.
+   - Wetness is 0.8.
+   - **Lightmaps were not baked; SSAO is used instead.** The reasons:
+     - Unity bakes only LOD0 into lightmaps. LOD1, the LOD players see at reference distance
+       (WP4), would get probe lighting and pop against LOD0.
+     - Two presets on one scene would need two swapped lightmap sets.
+   - In their place, the High tier now has its own renderer, `NewCity_Renderer_High`, with an
+     SSAO feature: intensity 1.4, radius 0.6 m, direct-lighting strength 0.3. It gives the
+     contact darkening under cars, kerbs, barriers and walls.
+   - The Medium tier (mobile) keeps the plain renderer.
+2. **The camera showed one plaza.** The capture framings now match the refs' composition: a
+   road junction with zebra crossings plus the stadium edge.
+   - ref3 is The Firm Pub junction (Stadium Road x Gate Street) with the West Stand.
+   - ref4 is the Main Stand / East Gate facade over the fan zone and Riverside Road.
+   - Zebra crossings are generated on every arm of every junction (290 stripes in one mesh).
+3. **The fan zone was empty.** It now has:
+   - a barrier queue pen to the Main Gate, a holding pen, and a barrier line along the West
+     Stand apron;
+   - 10 more lamps with dusk pools, 13 more trees and more planters;
+   - 9 red club flags in front of the Main Stand, and tighter benches and stalls;
+   - two police vans inside the zone, plus a car on Riverside Road;
+   - two vans and a car at the pub junction.
+4. **Stadium kit:** `Assets/NewCity/Art/Models/Stadium/` did not exist when this pass ran, so
+   the stands stay greybox-plus. Swap it in with `Dresser.Stand` once the stadium session
+   delivers.
+
+## Lighting and post (per preset, on one scene)
 
 | | Day | Matchday Dusk |
 |---|---|---|
-| Sun / ambient / fog | realtime, from `Lighting_Day` | realtime, from `Lighting_MatchdayDusk` |
-| `_HC_Wetness` (WP3 shader global) | 0 | 0.7 (wet sheen on roads and pavements) |
-| Window glass emission (runtime copy of `M_Window_Glass`) | 0.35 (as authored) | x2.4/0.35, warm lit windows |
-| Lamp light pools (74 additive quads, `HM_LightPool.shader`, no per-object light limit) | hidden | shown |
-| Reflection probe | baked cubemap `Reflection_Day.exr` | baked cubemap `Reflection_MatchdayDusk.exr` |
-| Post volume (existing WP1 volumes) | Neutral tonemap, bloom 0.25 | Neutral tonemap, bloom 0.6, vignette |
+| Sun / ambient / fog | realtime, `Lighting_Day` | realtime, `Lighting_MatchdayDusk` (golden hour, blue ambient) |
+| `_HC_Wetness` (WP3 shader global) | 0 | 0.8 |
+| Window glass (runtime copy of `M_Window_Glass`) | 0.35 (as authored) | 2.6, warm lit windows |
+| Lamp heads, police light bars, floodlights (runtime copies) | x1 / x0.6 | x6 / x3 (bloom) |
+| Lamp light pools (84 additive quads, `HM_LightPool.shader`) | hidden | shown |
+| Reflection probe | baked `Reflection_Day.exr` | baked `Reflection_MatchdayDusk.exr` |
+| SSAO (High tier only) | on | on |
+| Post volume | Neutral, contrast 16, saturation 22, bloom 0.25 | Neutral, split toning, contrast 24, saturation 30, bloom 1.1, vignette |
 
-`CityPresetSwitch` sits on the A2 root. `CityLightingManager.Apply` drives it, and it swaps all
-of the above on a preset change.
+`CityPresetSwitch` sits on the A2 root. `CityLightingManager.Apply` drives it on every preset
+change.
 
 ## Kit orientation finding (affects anyone placing WP4/WP5 models)
 
@@ -94,50 +133,48 @@ building and WP5 vehicle imports **turned 180 degrees from its doc convention**:
 | Pub_TheCrown | x -20.6..0.1, z -11.6..0.6 |
 | PoliceVan | headlights at z -2.94 |
 
-The bounds show that building facades face +Z and extend along -X, and that vehicles face -Z.
-`Dresser.Place` adds 180 degrees to every kit model, so layout code can keep using the
-documented conventions (building facade -Z, modules along +X; vehicles +Z). The likely cause
-is the Blender FBX axis setting in `Tools/Blender/NewCity`. Either fix it there and re-export,
-or keep the +180. Do not do both.
+`Dresser.Place` adds 180 degrees to every kit model, so layout code keeps the documented
+conventions (building facade -Z, modules along +X; vehicles +Z). Either fix the Blender FBX axis
+setting and re-export, or keep the +180. Do not do both.
 
-## Evidence
+## Evidence (pass 2)
 
 - `Artifacts/NewCity/build-report.txt`:
-  - "dressing: 382 kit building modules, 28 vehicles, 251 props (74 lamps), 32 trees";
+  - "dressing: 382 kit building modules, 34 vehicles, 313 props (84 lamps), 45 trees, 290 zebra stripes";
   - "reflection cubemaps day=baked dusk=baked";
-  - navmesh 816 verts / 384 tris;
+  - navmesh 816 verts / 384 tris (unchanged from the greybox);
   - 26 points, 4 crowd routes.
-- `Artifacts/NewCity/a2-dressed-captures.txt`: A2 loads in 2.4 s including fades, with
-  2555 renderers and 661 LOD groups. The preset switch is present and the glass is swapped.
-- **Captures** in `Artifacts/NewCity/Captures/`: `A2_dressed_{ref3|ref4|pub|bays}_{day|dusk}_{2400x1080|1672x941}.png`
-  (16 images, reference camera yaw 45 / FOV 35 / pitch about 50).
+- `NewCity_Renderer_High.asset` holds the SSAO feature (intensity 1.4, radius 0.6), and only
+  `NewCity_High_RPAsset` references it.
+- `Artifacts/NewCity/a2-dressed-captures.txt`: A2 loads in 2.7 s including fades, with
+  2869 renderers and 720 LOD groups. The preset switch is present and the glass is swapped.
+- **Captures** in `Artifacts/NewCity/Captures/`: `A2_dressed_{ref3|ref4|bays}_{day|dusk}_{2400x1080|1672x941}.png`
+  (12 images, reference camera yaw 45 / FOV 35 / pitch about 50). The pass-1 pub framing was
+  removed because ref3 now covers the pub.
 
   | Framing | Focus | Distance | Shows |
   |---|---|---|---|
-  | ref3 | (6, 4) | 60 m | Main Stand frontage and fan zone |
-  | ref4 | (74, 8) | 45 m | East Gate and away pen |
-  | pub | (-64, 72) | 50 m | The Firm Pub and Gate Street |
+  | ref3 | (-52, 60) | 58 m | The Firm Pub junction, zebra crossings, vans, West Stand with banners |
+  | ref4 | (38, -2) | 55 m | Main Stand / gate facade, fan zone with pens, lamps, flags, Riverside Road |
   | bays | (-28, -30) | 55 m | Police vans in the lay-by and Riverside Road |
-- `Artifacts/NewCity/newcity-checks.txt`: **PASS 71/0** (2026-12-12 03:04, re-run on the dressed A2; the area load, point/route/NavMesh, bay and barrier checks are unchanged from the greybox).
+- `Artifacts/NewCity/newcity-checks.txt`: **PASS 71/0** (2026-12-12 06:56, re-run on the pass-2 build). All four A2 crowd routes are 0.00 m from the NavMesh.
 
 ## Gaps vs the client references (honest)
 
-- **No people.** The references are dominated by fans, police lines and horses; this pass is
-  environment only. The ref3/ref4 framings therefore read as large empty paved areas (the fan
-  zone is 76 x 28 m and the away pen 36 x 14 m by design). The character display-scale
-  decision from `Camera_Match.md` is still open.
-- **No lightmap bake.** Two presets share one scene, so shadows and ambient are realtime. There
-  is no baked GI/AO, and contact shadows under cars, kerbs and walls are weaker than in the
-  references. A per-preset lightmap bake (two lightmap sets) is the next lighting step if the
-  look needs it.
-- **Stadium is greybox-plus.** The stands are bevel-free boxes with a raked seat block and
-  roof. There are no seat rows, stair gangways, roof trusses or corner infills. A real stadium
-  kit (WP6) is still needed for close shots.
-- **Trees are procedural placeholders** (a cylinder and three spheres). Neither the WP4 nor the
-  WP5 kit contains trees, and Kenney placeholders were not needed.
-- **Dusk lamp pools are additive decals,** not real lights, so they do not light walls or
-  vehicles. The floodlight heads are emissive only and the pitch is not lit by them.
-- **Signage is Unity TextMesh** (the legacy runtime font). It is readable at reference distance
-  but not a designed font. "RFC" is a placeholder club mark.
-- **Captures are editor renders.** Performance of 2555 renderers and 661 LOD groups is not
+- **No people.** The refs are dominated by fans, police lines, horses and dogs. Crowds come
+  later, per the manager. Without them the junction and fan zone still read emptier than the
+  refs. The character display-scale decision from `Camera_Match.md` is still open.
+- **Bloom on small lights is subtle** at 55-60 m. The lamp heads and light bars are a few pixels
+  wide, so their halos are small next to the refs' painted glows. The lamp pools carry most of
+  the dusk light. They are additive decals, not real lights, so they do not light walls or
+  vehicles.
+- **No lightmaps** (reasons above). SSAO is High tier only, and the Medium tier has no contact
+  darkening.
+- **The stadium is greybox-plus** (boxes, raked seat block, roof, banners). There is no curved
+  bowl, seat rows, glazed concourse, or floodlight gantries like the refs. It waits for the
+  stadium kit.
+- **Trees are procedural placeholders** (a cylinder and three spheres).
+- **Signage is Unity TextMesh.** It is readable, but not the refs' illuminated signboards.
+  "RFC" is a placeholder mark.
+- **Editor renders only.** Performance of 2869 renderers, 720 LOD groups and SSAO is not
   measured on a device. **No Android/iOS validation.**

@@ -11,7 +11,7 @@ namespace HooliganManager.NewCity.EditorTools
 {
     /// <summary>
     /// WP7 review captures of the dressed A2 (bridge "captures-a2"): reference camera framings like
-    /// police_ref_3 (Main Stand frontage, 60 m), police_ref_4 (East Gate, 45 m) and The Firm Pub (50 m),
+    /// police_ref_3 (The Firm Pub junction + stadium edge), police_ref_4 (stadium facade over a junction) and the police bays,
     /// each under Day and Matchday Dusk, at 2400x1080 and 1672x941. World only (no HUD).
     /// </summary>
     [InitializeOnLoad]
@@ -24,9 +24,8 @@ namespace HooliganManager.NewCity.EditorTools
 
         static readonly (string tag, Vector3 focus, float distance)[] Framings =
         {
-            ("ref3", new Vector3(6, 0, 4), 60f),
-            ("ref4", new Vector3(74, 0, 8), 45f),
-            ("pub", new Vector3(-64, 0, 72), 50f),
+            ("ref3", new Vector3(-52, 0, 60), 58f),   // The Firm Pub junction + West Stand edge
+            ("ref4", new Vector3(38, 0, -2), 55f),    // Main Stand / East Gate facade over the fan zone and Riverside Road
             ("bays", new Vector3(-28, 0, -30), 55f),
         };
         static readonly Vector2Int[] Sizes = { new Vector2Int(2400, 1080), new Vector2Int(1672, 941) };

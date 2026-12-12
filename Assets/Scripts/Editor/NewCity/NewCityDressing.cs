@@ -514,9 +514,78 @@ namespace HooliganManager.NewCity.EditorTools
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
         }
 
+
+        /// <summary>A Victorian lamp with its dusk light pool at an explicit spot (squares, fan zones).</summary>
+        public void Lamp(float x, float z, float yaw = 0f)
+        {
+            if (Prop("Lamp_Victorian", x, z, yaw)) { LampCount++; Pool(new Vector3(x, 0, z)); }
+        }
+
+        /// <summary>Club flag: 7 m galvanised pole with a red flag (and white band) facing +X turned by yaw.</summary>
+        public void Flag(float x, float z, float yaw = 0f)
+        {
+            var pole = Lib("M_Metal_Galvanised");
+            var red = Own("M_Stadium_Red", new Color(.70f, .08f, .09f), .3f);
+            var white = Own("M_Flag_White", new Color(.92f, .92f, .9f), .2f);
+            var root = new GameObject("Flag").transform; root.SetParent(Child("Flags"), false);
+            root.localPosition = new Vector3(x, 0, z); root.localRotation = Quaternion.Euler(0, yaw, 0);
+            Slab("Pole", root, new Vector3(0, 3.5f, 0), new Vector3(.12f, 7f, .12f), pole, Quaternion.identity);
+            Slab("Flag", root, new Vector3(1.0f, 6.1f, 0), new Vector3(1.8f, 1.1f, .04f), red, Quaternion.identity);
+            Slab("Band", root, new Vector3(1.0f, 6.1f, 0), new Vector3(1.82f, .22f, .05f), white, Quaternion.identity);
+            PropCount++;
+        }
+
+        /// <summary>Zebra crossings on every arm of every road junction, one combined mesh.</summary>
+        void Zebras()
+        {
+            var verts = new List<Vector3>(); var tris = new List<int>();
+            void Stripe(float x0, float z0, float x1, float z1)
+            {
+                int b = verts.Count;
+                verts.Add(new Vector3(x0, .045f, z0)); verts.Add(new Vector3(x0, .045f, z1));
+                verts.Add(new Vector3(x1, .045f, z1)); verts.Add(new Vector3(x1, .045f, z0));
+                tris.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
+            }
+            for (int i = 0; i < roads.Count; i++)
+            {
+                if (!roadAlongX[i]) continue;
+                for (int j = 0; j < roads.Count; j++)
+                {
+                    if (roadAlongX[j]) continue;
+                    Rect a = Expand(roads[i], .5f), b = Expand(roads[j], .5f);
+                    float x0 = Mathf.Max(a.xMin, b.xMin), x1 = Mathf.Min(a.xMax, b.xMax), z0 = Mathf.Max(a.yMin, b.yMin), z1 = Mathf.Min(a.yMax, b.yMax);
+                    if (x0 >= x1 || z0 >= z1) continue;
+                    Rect h = roads[i], v = roads[j];
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        // arms of the east-west road (stripes run along X, repeated across its width)
+                        float sx = side < 0 ? x0 - 4.5f : x1 + 1.5f;
+                        if (side < 0 ? h.xMin < x0 - 6f : h.xMax > x1 + 6f)
+                            for (float z = h.yMin + .6f; z + .5f <= h.yMax - .6f; z += 1f) Stripe(sx, z, sx + 3f, z + .5f);
+                        // arms of the north-south road
+                        float sz = side < 0 ? z0 - 4.5f : z1 + 1.5f;
+                        if (side < 0 ? v.yMin < z0 - 6f : v.yMax > z1 + 6f)
+                            for (float x = v.xMin + .6f; x + .5f <= v.xMax - .6f; x += 1f) Stripe(x, sz, x + .5f, sz + 3f);
+                    }
+                }
+            }
+            if (verts.Count == 0) return;
+            var mesh = new Mesh { name = "Zebra crossings", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.SetTriangles(tris, 0);
+            mesh.SetUVs(0, verts.Select(p => new Vector2(p.x, p.z)).ToList());
+            mesh.SetColors(Enumerable.Repeat(Color.white, verts.Count).ToList());
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Zebra crossings"); go.transform.SetParent(Child("Road markings"), false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = Own("M_Road_Paint", new Color(.92f, .92f, .9f), .35f);
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Crossings = verts.Count / 4;
+        }
+        public int Crossings;
         /// <summary>Kerbs, lamps (with dusk light pools) and bins along every road; call after the layout.</summary>
         public void Finish(float lampSpacing = 26f)
         {
+            Zebras();
             var kerbMat = Lib("M_Stone_Trim") ?? Lib("M_Concrete");
             var kerbs = Child("Kerbs");
             for (int i = 0; i < roads.Count; i++)
@@ -571,7 +640,7 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         public string Summary() =>
-            $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees" +
+            $"dressing: {Modules} kit building modules, {VehicleCount} vehicles, {PropCount} props ({LampCount} lamps), {TreeCount} trees, {Crossings} zebra stripes" +
             (Missing.Count > 0 ? "; MISSING " + string.Join(", ", Missing.Distinct()) : "");
     }
 }

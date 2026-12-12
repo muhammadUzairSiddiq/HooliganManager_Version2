@@ -13,19 +13,19 @@ MonoBehaviour:
   m_Name: Lighting_MatchdayDusk
   m_EditorClassIdentifier: 
   id: 1
-  sunPitchYaw: {x: 14, y: 100}
-  sunColor: {r: 1, g: 0.64, b: 0.4, a: 1}
-  sunIntensity: 1.15
-  shadowStrength: 0.65
-  skyColor: {r: 0.5, g: 0.46, b: 0.62, a: 1}
-  equatorColor: {r: 0.66, g: 0.48, b: 0.4, a: 1}
-  groundColor: {r: 0.24, g: 0.2, b: 0.2, a: 1}
+  sunPitchYaw: {x: 20, y: 100}
+  sunColor: {r: 1, g: 0.7, b: 0.44, a: 1}
+  sunIntensity: 1.85
+  shadowStrength: 0.8
+  skyColor: {r: 0.42, g: 0.54, b: 0.82, a: 1}
+  equatorColor: {r: 0.52, g: 0.52, b: 0.62, a: 1}
+  groundColor: {r: 0.19, g: 0.18, b: 0.22, a: 1}
   fog: 1
-  fogColor: {r: 0.78, g: 0.58, b: 0.48, a: 1}
-  fogStart: 90
-  fogEnd: 320
-  background: {r: 0.82, g: 0.58, b: 0.44, a: 1}
+  fogColor: {r: 0.56, g: 0.6, b: 0.74, a: 1}
+  fogStart: 130
+  fogEnd: 430
+  background: {r: 0.42, g: 0.5, b: 0.68, a: 1}
   volume: {fileID: 11400000, guid: 5d242706a3e596d45a1e9cc0ab9ca699, type: 2}
   duskBlend: 1
-  wetness: 0.7
-  windowGlow: 2.4
+  wetness: 0.8
+  windowGlow: 2.6

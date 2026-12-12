@@ -312,10 +312,34 @@ namespace HooliganManager.NewCity.EditorTools
 
             // fan zone and guard post
             d.Prop("Police_Tent", 4f, -7f, 0f);
-            foreach (var p in new[] { V(8, 9), V(14, 9), V(20, 9), V(26, 9), V(-8, 9), V(8, 2), V(14, 2), V(20, 2), V(26, 2) }) d.Prop("Picnic_Bench", p.x, p.y, 0f);
-            foreach (var p in new[] { V(-14, 14), V(-4, 14), V(36, 14), V(-14, -6), V(40, 4) }) d.Prop("Market_Stall", p.x, p.y, p.y > 10 ? 180f : 0f);
-            foreach (var p in new[] { V(-16, 4), V(-16, 10), V(52, -6), V(30, -8), V(-2, -8) }) d.Prop("Bin", p.x, p.y, 0f);
-            foreach (var p in new[] { V(-18, -9), V(-12, -9), V(54, 12) }) d.Prop("Planter", p.x, p.y, 0f);
+            // fan zone, tighter (manager review 12 Dec): queue pen to the Main Gate, holding pen, lamps,
+            // trees, planters, club flags in front of the stand, police vans inside the zone
+            d.Line("Barrier_Crowd", new Vector3(14, 0, 4), new Vector3(14, 0, 19.2f), "Barrier_Crowd_Police");
+            d.Line("Barrier_Crowd", new Vector3(26, 0, 4), new Vector3(26, 0, 19.2f), "Barrier_Crowd_Police");
+            d.Line("Barrier_Crowd", new Vector3(20, 0, 8), new Vector3(20, 0, 18));
+            d.Line("Barrier_Crowd", new Vector3(-18, 0, -2), new Vector3(-6, 0, -2));
+            d.Line("Barrier_Crowd", new Vector3(-6, 0, -2), new Vector3(-6, 0, 10));
+            d.Line("Barrier_Crowd", new Vector3(-6, 0, 10), new Vector3(-18, 0, 10));
+            d.Line("Barrier_Crowd", new Vector3(-50.5f, 0, 40), new Vector3(-50.5f, 0, 66), "Barrier_Crowd_Police");
+            foreach (var p in new[] { V(30, 9), V(36, 9), V(42, 9), V(30, 3), V(36, 3), V(42, 3), V(-2, 12), V(4, 12) }) d.Prop("Picnic_Bench", p.x, p.y, 0f);
+            foreach (var p in new[] { V(-14, 14), V(-3, 15), V(36, 14), V(-14, -6) }) d.Prop("Market_Stall", p.x, p.y, p.y > 10 ? 180f : 0f);
+            foreach (var p in new[] { V(-2, -8), V(30, -8), V(52, -6), V(12, 14), V(28, 14) }) d.Prop("Bin", p.x, p.y, 0f);
+            foreach (var p in new[] { V(-18, -9), V(-12, -9), V(54, 12), V(8, 16.5f), V(32, 16.5f), V(47, 16.5f) }) d.Prop("Planter", p.x, p.y, 0f);
+            foreach (var x in new[] { -16f, -2f, 12f, 26f, 40f }) d.Lamp(x, -8.6f);
+            foreach (var x in new[] { -16f, -2f, 10f, 30f, 44f }) d.Lamp(x, 16.6f);
+            foreach (var x in new[] { -36f, -24f, -12f, 0f, 8f, 32f, 40f, 52f, 60f }) d.Flag(x, 18.4f);
+            d.Vehicle("PoliceVan", 10f, -4f, 0f);
+            d.Vehicle("PoliceVan", 53f, 9f, 180f);
+            d.Vehicle("PoliceCar", -30f, -16.2f, 90f);
+            int ft = 100;
+            foreach (var p in new[] { V(-9, -9), V(19, -9.2f), V(33, -9.2f), V(47, -9.2f), V(-9, 17), V(3, 17), V(37, 17), V(51, 17), V(-19, 0), V(-19, 8) })
+                d.Tree(p.x, p.y, .9f, ft++);
+
+            // the Firm Pub junction (Stadium Road x Gate Street), framed like police_ref_3
+            d.Vehicle("PoliceVan", -54.6f, 72f, 180f);
+            d.Vehicle("PoliceVan", -61.4f, 44f, 0f);
+            d.Vehicle("PoliceCar", -74f, 54.6f, 90f);
+            foreach (var p in new[] { V(-50.5f, 33), V(-62, 66.5f), V(-48, 60) }) d.Tree(p.x, p.y, 1f, ft++);
             foreach (var p in new[] { V(18, 20.6f), V(20, 20.6f), V(22, 20.6f), V(67.5f, 20.3f), V(72.5f, 20.3f) }) d.Prop("Turnstile", p.x, p.y, 0f);
             foreach (var p in new[] { V(-49, -28), V(-49, -32) }) d.Prop("Cordon_Post", p.x, p.y, 0f);
             foreach (var p in new[] { V(-46, -27.2f), V(-37.5f, -27.2f), V(-28.5f, -27.2f), V(-19.5f, -27.2f), V(-11, -27.2f) }) d.Prop("Cone", p.x, p.y, 0f);

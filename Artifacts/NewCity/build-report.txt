@@ -1,4 +1,4 @@
-New city build 2026-12-12 03:03:10
+New city build 2026-12-12 06:55:38
 settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
   preset lighting: reflection cubemaps day=baked dusk=baked, window glow and dusk light pools via CityPresetSwitch
 scene Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter.unity: ground 260x240 m, buildings 399, points 26, crowd routes 4, navmesh 816 verts / 384 tris -> Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter/NavMesh.asset
@@ -38,5 +38,5 @@ scene Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter.unity: ground 260x240 m, b
   route A2.Route.HomeFansNorthGate 5 knots 97 m closed=False
   route A2.Route.AwayFansEastGate 7 knots 127 m closed=False
   route A2.Route.FanZoneLoop 4 knots 138 m closed=True
-  dressing: 382 kit building modules, 28 vehicles, 251 props (74 lamps), 32 trees
+  dressing: 382 kit building modules, 34 vehicles, 313 props (84 lamps), 45 trees, 290 zebra stripes
 RESULT OK

@@ -82,7 +82,10 @@ namespace HooliganManager.NewCity.EditorTools
         public static Settings EnsureSettings()
         {
             var renderer = CopyOnce<UniversalRendererData>("Assets/Settings/Mobile_Renderer.asset", SettingsFolder + "/NewCity_Renderer.asset");
-            var high = Pipeline("NewCity_High_RPAsset", renderer, so =>
+            // High tier gets its own renderer with SSAO (contact darkening under cars, kerbs, walls; WP7).
+            var highRenderer = CopyOnce<UniversalRendererData>("Assets/Settings/Mobile_Renderer.asset", SettingsFolder + "/NewCity_Renderer_High.asset");
+            EnsureSsao(highRenderer);
+            var high = Pipeline("NewCity_High_RPAsset", highRenderer, so =>
             {
                 // High: design budget table, 2022+ upper-mid / flagship.
                 Set(so, "m_RenderScale", 1f); Set(so, "m_MSAA", 2); Set(so, "m_SupportsHDR", true);
@@ -106,7 +109,7 @@ namespace HooliganManager.NewCity.EditorTools
             var dayVolume = Volume("Volume_Day", p =>
             {
                 Comp<Tonemapping>(p, c => c.mode.Override(TonemappingMode.Neutral));
-                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.1f); c.contrast.Override(12f); c.saturation.Override(14f); });
+                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.12f); c.contrast.Override(16f); c.saturation.Override(22f); });
                 Comp<WhiteBalance>(p, c => { c.temperature.Override(8f); c.tint.Override(2f); });
                 Comp<Bloom>(p, c => { c.threshold.Override(1.05f); c.intensity.Override(.25f); c.scatter.Override(.6f); });
                 Comp<Vignette>(p, c => { c.intensity.Override(.18f); c.smoothness.Override(.4f); });
@@ -114,9 +117,11 @@ namespace HooliganManager.NewCity.EditorTools
             var duskVolume = Volume("Volume_MatchdayDusk", p =>
             {
                 Comp<Tonemapping>(p, c => c.mode.Override(TonemappingMode.Neutral));
-                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(-.05f); c.contrast.Override(18f); c.saturation.Override(10f); c.colorFilter.Override(new Color(1f, .9f, .82f)); });
-                Comp<WhiteBalance>(p, c => { c.temperature.Override(18f); c.tint.Override(6f); });
-                Comp<Bloom>(p, c => { c.threshold.Override(.9f); c.intensity.Override(.6f); c.scatter.Override(.65f); });
+                // golden hour like police_ref_3/4: warm key, cool blue shadows, saturated, no brown filter
+                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.28f); c.contrast.Override(24f); c.saturation.Override(30f); c.colorFilter.Override(Color.white); });
+                Comp<SplitToning>(p, c => { c.shadows.Override(new Color(.36f, .46f, .66f)); c.highlights.Override(new Color(.64f, .53f, .42f)); c.balance.Override(-10f); });
+                Comp<WhiteBalance>(p, c => { c.temperature.Override(4f); c.tint.Override(0f); });
+                Comp<Bloom>(p, c => { c.threshold.Override(.95f); c.intensity.Override(1.1f); c.scatter.Override(.72f); });
                 Comp<Vignette>(p, c => { c.intensity.Override(.28f); c.smoothness.Override(.45f); });
             });
 
@@ -134,11 +139,11 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 p.id = CityLightingPresetId.MatchdayDusk;
                 // Golden sky, low sun, street lamps and floodlights read through bloom (police_ref_3/4).
-                p.sunPitchYaw = new Vector2(14f, 100f); p.sunColor = new Color(1f, .64f, .40f); p.sunIntensity = 1.15f; p.shadowStrength = .65f;
-                p.skyColor = new Color(.50f, .46f, .62f); p.equatorColor = new Color(.66f, .48f, .40f); p.groundColor = new Color(.24f, .20f, .20f);
-                p.fog = true; p.fogColor = new Color(.78f, .58f, .48f); p.fogStart = 90f; p.fogEnd = 320f;
-                p.background = new Color(.82f, .58f, .44f); p.volume = duskVolume; p.duskBlend = 1f;
-                p.wetness = .7f; p.windowGlow = 2.4f;
+                p.sunPitchYaw = new Vector2(20f, 100f); p.sunColor = new Color(1f, .70f, .44f); p.sunIntensity = 1.85f; p.shadowStrength = .8f;
+                p.skyColor = new Color(.42f, .54f, .82f); p.equatorColor = new Color(.52f, .52f, .62f); p.groundColor = new Color(.19f, .18f, .22f);
+                p.fog = true; p.fogColor = new Color(.56f, .60f, .74f); p.fogStart = 130f; p.fogEnd = 430f;
+                p.background = new Color(.42f, .50f, .68f); p.volume = duskVolume; p.duskBlend = 1f;
+                p.wetness = .8f; p.windowGlow = 2.6f;
             });
             AssetDatabase.SaveAssets();
             report.Add($"settings: {AssetDatabase.GetAssetPath(high)}, {AssetDatabase.GetAssetPath(medium)}, {AssetDatabase.GetAssetPath(day)}, {AssetDatabase.GetAssetPath(dusk)}");
@@ -153,6 +158,30 @@ namespace HooliganManager.NewCity.EditorTools
             return AssetDatabase.LoadAssetAtPath<T>(to);
         }
 
+
+        /// <summary>SSAO renderer feature on the High-tier renderer (added once, settings re-applied).</summary>
+        static void EnsureSsao(UniversalRendererData data)
+        {
+            var ssao = data.rendererFeatures.OfType<ScreenSpaceAmbientOcclusion>().FirstOrDefault();
+            if (!ssao)
+            {
+                ssao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
+                ssao.name = "ScreenSpaceAmbientOcclusion";
+                AssetDatabase.AddObjectToAsset(ssao, data);
+                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ssao, out string _, out long localId);
+                var so = new SerializedObject(data);
+                var features = so.FindProperty("m_RendererFeatures");
+                features.arraySize++; features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = ssao;
+                var map = so.FindProperty("m_RendererFeatureMap");
+                map.arraySize++; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            var fs = new SerializedObject(ssao);
+            void F(string n, float v) { var p = fs.FindProperty("m_Settings." + n); if (p != null) p.floatValue = v; else report.Add("  (SSAO field missing: " + n + ")"); }
+            F("Intensity", 1.4f); F("Radius", .6f); F("DirectLightingStrength", .3f); F("Falloff", 220f);
+            fs.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(data); EditorUtility.SetDirty(ssao);
+        }
         static UniversalRenderPipelineAsset Pipeline(string name, UniversalRendererData renderer, Action<SerializedObject> configure)
         {
             var asset = CopyOnce<UniversalRenderPipelineAsset>("Assets/Settings/Mobile_RPAsset.asset", SettingsFolder + "/" + name + ".asset");
@@ -384,7 +413,9 @@ namespace HooliganManager.NewCity.EditorTools
             probe.customBakedTexture = dayCube;
             g.Dress.DuskPools.SetActive(false);
             var glass = AssetDatabase.LoadAssetAtPath<Material>(Dresser.ArtRoot + "Materials/M_Window_Glass.mat");
-            root.AddComponent<CityPresetSwitch>().Configure(glass, new[] { g.Dress.DuskPools }, probe, dayCube, duskCube);
+            // lamp heads and police light bars share M_Emissive_Lights; floodlight heads use the dressing M_Floodlight
+            var glow = new[] { AssetDatabase.LoadAssetAtPath<Material>(Dresser.ArtRoot + "Materials/M_Emissive_Lights.mat"), AssetDatabase.LoadAssetAtPath<Material>(Dresser.DressFolder + "Materials/M_Floodlight.mat") };
+            root.AddComponent<CityPresetSwitch>().Configure(glass, glow, new[] { new Vector2(1f, 6f), new Vector2(.6f, 3f) }, new[] { g.Dress.DuskPools }, probe, dayCube, duskCube);
             report.Add($"  preset lighting: reflection cubemaps day={(dayCube ? "baked" : "missing")} dusk={(duskCube ? "baked" : "missing")}, window glow and dusk light pools via CityPresetSwitch");
         }
     }

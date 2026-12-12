@@ -1,3 +1,34 @@
+# New city WP7 pass 2: A2 after manager review - 12 December 2026
+
+- These are the fixes from the manager review. Details are in
+  `Docs/Recovery/New_City/WP7_A2_Dressing.md` (pass 2).
+- **Golden-hour dusk** like police_ref_3/4:
+  - blue ambient against a warm sun, split toning, more contrast and saturation, no brown filter;
+  - lamps, police light bars and floodlights pushed into bloom at dusk;
+  - wetness 0.8.
+- **No lightmaps; SSAO on the High tier instead.** Unity bakes only LOD0, and two presets
+  share one scene. SSAO is on a new-city renderer only, so the Medium tier and the old city
+  are unchanged.
+- **Captures reframed on junctions:**
+  - ref3 is The Firm Pub junction with the West Stand;
+  - ref4 is the stadium facade over the fan zone and Riverside Road;
+  - zebra crossings are generated at every junction.
+- **Fan zone filled:** queue and holding barrier pens, 10 more lamps, 13 more trees, planters,
+  9 flags and police vans. Two vans and a car were added at the pub junction.
+- **Evidence (editor Play mode only):**
+  - checks PASS 71/0 (06:56); A2 routes are 0.00 m from the NavMesh; NavMesh unchanged at
+    816/384;
+  - 12 captures `A2_dressed_{ref3|ref4|bays}_{day|dusk}_*`;
+  - A2 loads in 2.7 s with 2869 renderers.
+  - **No Android/iOS validation.**
+- **Open:**
+  - no people yet (crowds come later);
+  - bloom on small lights is subtle at 55-60 m;
+  - the stadium stays greybox-plus until `Assets/NewCity/Art/Models/Stadium/` exists (it did
+    not when this pass ran);
+  - the trees are placeholders.
+- Local commit only (not pushed).
+
 # New city WP7: A2 Stadium Quarter dressed - 12 December 2026
 
 - Session city-framework, at the manager session's request. Details are in

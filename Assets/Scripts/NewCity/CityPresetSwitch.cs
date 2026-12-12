@@ -4,9 +4,12 @@ using UnityEngine;
 namespace HooliganManager.NewCity
 {
     /// <summary>
-    /// Per-area response to the lighting preset in dressed areas: window glass glow (a runtime
-    /// copy of the glass material, so the asset is never edited), objects shown only at Matchday
-    /// Dusk (lamp light pools) and a baked reflection cubemap per preset.
+    /// Per-area response to the lighting preset in dressed areas.
+    /// - Emissive materials (window glass, lamp heads and police light bars, floodlight heads) are
+    ///   swapped for runtime copies, so the assets are never edited. Their emission is scaled per
+    ///   preset, so lamps and blue lights bloom at Matchday Dusk.
+    /// - Objects shown only at dusk (lamp light pools).
+    /// - A baked reflection cubemap per preset.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CityPresetSwitch : MonoBehaviour
@@ -15,23 +18,27 @@ namespace HooliganManager.NewCity
         static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
 
         [SerializeField] Material windowGlass;
+        [Tooltip("Other emissive materials and their emission multiplier (x = Day, y = Matchday Dusk).")]
+        [SerializeField] Material[] glow = new Material[0];
+        [SerializeField] Vector2[] glowDayDusk = new Vector2[0];
         [SerializeField] GameObject[] duskOnly = new GameObject[0];
         [SerializeField] ReflectionProbe probe;
         [SerializeField] Texture dayReflection, duskReflection;
 
-        Material runtimeGlass;
-        Color glassBase = Color.white;
-        public bool GlassSwapped => runtimeGlass;
+        readonly List<(Material copy, Color baseColor, int index)> copies = new List<(Material, Color, int)>();
+        public bool GlassSwapped => copies.Count > 0 && copies[0].index < 0;
 
-        public void Configure(Material glass, GameObject[] onlyAtDusk, ReflectionProbe reflection, Texture day, Texture dusk)
+        public void Configure(Material glass, Material[] glowMaterials, Vector2[] glowMultipliers, GameObject[] onlyAtDusk,
+            ReflectionProbe reflection, Texture day, Texture dusk)
         {
-            windowGlass = glass; duskOnly = onlyAtDusk; probe = reflection; dayReflection = day; duskReflection = dusk;
+            windowGlass = glass; glow = glowMaterials; glowDayDusk = glowMultipliers; duskOnly = onlyAtDusk;
+            probe = reflection; dayReflection = day; duskReflection = dusk;
         }
 
         void OnEnable()
         {
             active.Add(this);
-            SwapGlass();
+            SwapMaterials();
             var lighting = CityLightingManager.Instance;
             if (lighting && lighting.Current) Apply(lighting.Current);
         }
@@ -39,7 +46,8 @@ namespace HooliganManager.NewCity
         void OnDisable()
         {
             active.Remove(this);
-            if (runtimeGlass) Destroy(runtimeGlass);
+            foreach (var c in copies) if (c.copy) Destroy(c.copy);
+            copies.Clear();
         }
 
         public static void ApplyAll(CityLightingPreset preset)
@@ -47,17 +55,26 @@ namespace HooliganManager.NewCity
             foreach (var s in active) if (s) s.Apply(preset);
         }
 
-        void SwapGlass()
+        void SwapMaterials()
         {
-            if (!windowGlass || runtimeGlass || !Application.isPlaying) return;
-            runtimeGlass = new Material(windowGlass) { name = windowGlass.name + " (runtime)" };
-            if (windowGlass.HasProperty(EmissionColorId)) glassBase = windowGlass.GetColor(EmissionColorId) / Mathf.Max(.01f, .35f);
+            if (copies.Count > 0 || !Application.isPlaying) return;
+            var map = new Dictionary<Material, Material>();
+            void Add(Material source, int index, float authoredScale)
+            {
+                if (!source || map.ContainsKey(source) || !source.HasProperty(EmissionColorId)) return;
+                var copy = new Material(source) { name = source.name + " (runtime)" };
+                map[source] = copy;
+                copies.Add((copy, source.GetColor(EmissionColorId) / Mathf.Max(.01f, authoredScale), index));
+            }
+            Add(windowGlass, -1, .35f);   // glass is authored at the Day glow (0.35)
+            for (int i = 0; i < glow.Length; i++) Add(glow[i], i, 1f);
+            if (map.Count == 0) return;
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
                 var mats = r.sharedMaterials;
                 bool hit = false;
                 for (int i = 0; i < mats.Length; i++)
-                    if (mats[i] == windowGlass) { mats[i] = runtimeGlass; hit = true; }
+                    if (mats[i] && map.TryGetValue(mats[i], out var copy)) { mats[i] = copy; hit = true; }
                 if (hit) r.sharedMaterials = mats;
             }
         }
@@ -67,8 +84,12 @@ namespace HooliganManager.NewCity
             if (!preset) return;
             bool dusk = preset.id == CityLightingPresetId.MatchdayDusk;
             foreach (var go in duskOnly) if (go) go.SetActive(dusk);
-            if (runtimeGlass && runtimeGlass.HasProperty(EmissionColorId))
-                runtimeGlass.SetColor(EmissionColorId, glassBase * preset.windowGlow);
+            foreach (var c in copies)
+            {
+                float k = c.index < 0 ? preset.windowGlow
+                    : c.index < glowDayDusk.Length ? (dusk ? glowDayDusk[c.index].y : glowDayDusk[c.index].x) : 1f;
+                c.copy.SetColor(EmissionColorId, c.baseColor * k);
+            }
             if (probe)
             {
                 var cube = dusk ? duskReflection : dayReflection;
