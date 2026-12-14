@@ -35,6 +35,10 @@ public sealed class AgentAnimController
     readonly List<string> cheers = new(10);
     readonly List<string> downtime = new(4);
     readonly string runState, walkState;
+    /// <summary>WP6 character (AC_Fan / AC_Police): Speed blend plus Punch / Hit / Fall states instead of the old clip names.</summary>
+    readonly bool wp6;
+    public bool IsWp6 => wp6;
+    static readonly int SpeedId = Animator.StringToHash("Speed");
     SupporterGestureAnimation gesture;
     string state, lastAttack, lastReaction, idleGesture;
     float visualLockedUntil, attackLockedUntil, contactAt, reactUntil;
@@ -77,6 +81,8 @@ public sealed class AgentAnimController
         runState = police && Has("Police Run") && (crew && PoliceRifleRun != null ? PoliceRifleRun(crew) : Random.value < .65f) ? "Police Run" :
             Has(AgentAnimParams.States.Running) ? AgentAnimParams.States.Running : AgentAnimParams.States.UnarmedRun;
         walkState = Has(AgentAnimParams.States.Walking) ? AgentAnimParams.States.Walking : "Walking 2";
+        wp6 = Has("Locomotion") && Has("Fall");
+        if (wp6) { runState = walkState = "Locomotion"; }
         if (motions && motions.TryGet(walkState, out var walkMotion)) walkGround = walkMotion.groundSpeed;
         if (motions && motions.TryGet(runState, out var runMotion)) runGround = runMotion.groundSpeed;
         // Rivals/supporters/foot police charge at a jog: use the shorter-stride run so it
@@ -90,11 +96,18 @@ public sealed class AgentAnimController
         Collect(Falls, deaths, motions ? 0 : 4, motions ? 4 : Falls.Length);
         Collect(Cheers, cheers);
         Collect(Downtime, downtime);
+        if (wp6)
+        {   // WP6 states (Docs/Recovery/New_City/WP6_Characters.md)
+            foreach (var s in new[] { "Punch_Jab", "Punch_Cross", "Punch_Hook", "Baton_Strike", "Baton_Swing" }) if (Has(s)) attacks.Add(s);
+            foreach (var s in new[] { "Hit_Chest", "Hit_Head" }) if (Has(s)) hits.Add(s);
+            if (Has("Fall")) deaths.Add("Fall");
+            foreach (var s in new[] { "Cheer", "Chant", "Celebrate" }) if (Has(s)) cheers.Add(s);
+        }
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.CullCompletely;
         animator.speed = 1f;
         visibility = CityCharacterVisibility.Attach(animator);
-        PlayImmediate(AgentAnimParams.States.Idle);
+        PlayImmediate(wp6 ? "Locomotion" : AgentAnimParams.States.Idle);
     }
 
     /// <summary>Where a strike lands: the victim plays the matching reaction (a kick to the ribs no longer snaps the head).</summary>
@@ -172,6 +185,16 @@ public sealed class AgentAnimController
         if (Time.time < visualLockedUntil && (speed < .28f || Time.time < reactUntil)) return;
         speedBlend = Mathf.Lerp(speedBlend, Mathf.Clamp(speed, 0, 1.6f), 1 - Mathf.Exp(-18 * Time.deltaTime));
         bool moving = speedBlend > (locomotion == 0 ? .085f : .045f);
+        if (wp6)
+        {   // WP6 (AC_Fan / AC_Police): one Speed-driven blend for idle, walk, run and sprint
+            float bodyScale = Mathf.Max(.01f, animator.transform.lossyScale.x);
+            float metres = worldSpeed / bodyScale;
+            animator.speed = 1f;
+            animator.SetFloat(SpeedId, moving ? Mathf.Max(metres, .9f) : 0f);
+            locomotion = moving ? (metres > 2.4f ? 2 : 1) : 0;
+            CrossFade(moving ? "Locomotion" : IdleState(isFighting), .18f);
+            return;
+        }
         bool run = speedBlend > (locomotion == 2 ? .54f : .67f);
         float scale = Mathf.Max(.01f, animator.transform.lossyScale.x);
         float walkRef = walkGround * scale * StrideScale, runRef = (runGround > 0 ? runGround : walkGround * 2.4f) * scale * StrideScale;
@@ -249,7 +272,7 @@ public sealed class AgentAnimController
             if (!string.IsNullOrEmpty(idleGesture)) return idleGesture;
         }
         if (Has(requested)) return requested;
-        return AgentAnimParams.States.Idle;
+        return wp6 ? "Locomotion" : AgentAnimParams.States.Idle;   // WP6: idles live inside the Locomotion blend
     }
 
     /// <summary>Returns the contact delay in game seconds, even if this actor is offscreen.</summary>
@@ -312,6 +335,7 @@ public sealed class AgentAnimController
         zoneKnown = false;
         string reaction = strong && motions && Has("Shoulder Hit And Fall") ? "Shoulder Hit And Fall" : matched ?? Choose(hits, lastReaction);
         if (reaction == null) reaction = AgentAnimParams.States.ReadyIdle;
+        if (wp6 && strong && Has("Hit_Knockback")) reaction = "Hit_Knockback";   // WP6: heavy blow
         lastReaction = reaction;
         visualLockedUntil = reactUntil = Time.time + (strong ? .53f : .29f);
         // A staggered fighter cannot swing straight back through its own reaction.

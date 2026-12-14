@@ -118,6 +118,7 @@ namespace HooliganManager.NewCity.EditorTools
                     EditorSceneManager.CloseScene(scene, true);
                 }
                 else if (command == "refresh") AssetDatabase.Refresh();
+                else if (command == "stop-play") EditorApplication.isPlaying = false;   // recover a run stranded by sleep or a reload
                 else if (command == "editor-state")
                 {
                     var s = SceneManager.GetActiveScene();

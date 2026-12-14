@@ -197,14 +197,44 @@ public static class NewCityHooliganPlaytest
                 // task flow, HD: 1 Home overview with task pins, 2 crew sent to build the HQ, 3 High Street with police
                 Shot("WP9b_home_flow1_yard", new Vector3(-28, 0, -36), 62f);
                 AgentSelectionManager.instance?.SelectAll(false);
+                {   // WP9b step 4: WP6 characters, WP12 rings and squad label, no old-city characters
+                    var bm4 = BattleManager.instance;
+                    var crew = bm4.PlayerAgents.Where(a => a && a.IsAlive).ToList();
+                    Check(crew.Count > 0 && crew.All(a => NewCityHooligan.IsWp6(a.transform)), $"Crew are WP6 home fans ({crew.Count(a => NewCityHooligan.IsWp6(a.transform))}/{crew.Count})");
+                    Check(crew.All(a => !a.GetComponent<UnitAffiliationMarker>()), "No old green gear circles on the crew");
+                    Check(crew.All(a => a.transform.Find("WP12 selection ring") && a.transform.Find("WP12 selection ring").gameObject.activeSelf), "WP12 team ring under every selected member");
+                    var oldChars = new List<string>();
+                    for (int s = 0; s < SceneManager.sceneCount; s++)
+                        if (SceneManager.GetSceneAt(s).isLoaded)
+                            foreach (var r in SceneManager.GetSceneAt(s).GetRootGameObjects())
+                                foreach (var an in r.GetComponentsInChildren<Animator>(false))
+                                    if (an.GetComponentInChildren<SkinnedMeshRenderer>() && an.runtimeAnimatorController && Array.IndexOf(NewCityHooligan.Wp6Controllers, an.runtimeAnimatorController.name) < 0)
+                                        oldChars.Add(an.name + " [" + an.runtimeAnimatorController.name + "]");
+                    Check(oldChars.Count == 0, $"No old-city characters in the new city ({oldChars.Count}{(oldChars.Count > 0 ? ": " + string.Join(", ", oldChars.Distinct().Take(5)) : "")})");
+                    var squad = GameObject.Find("WP12 squad label");
+                    Check(squad && squad.activeInHierarchy, "WP12 squad label over the crew");
+                }
                 Check(HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.BeginBuild(0), "HQ build order accepted (crew go to the kit HQ)");
-                readyAt = EditorApplication.timeSinceStartup + 10; stage = 11;
+                readyAt = EditorApplication.timeSinceStartup + 2.5; stage = 12;
+            }
+            else if (stage == 12 && EditorApplication.timeSinceStartup > readyAt)
+            {   // WP9b step 4: sample while the crew walk to the HQ
+                float fastest = BattleManager.instance.PlayerAgents.Where(a => a && a.GetComponentInChildren<Animator>()).Select(a => a.GetComponentInChildren<Animator>().GetFloat("Speed")).DefaultIfEmpty(0).Max();
+                Check(fastest > .5f, $"WP6 locomotion driven by Speed while walking (max {fastest:0.0} m/s)");
+                readyAt = EditorApplication.timeSinceStartup + 7.5; stage = 11;
             }
             else if (stage == 11 && EditorApplication.timeSinceStartup > readyAt)
             {
                 Shot("WP9b_home_flow2_build_hq", new Vector3(-33, 0, -38), 42f);
                 { var o = GameObject.Find("HomeOutline_0"); Check(o && o.activeInHierarchy, "HQ outline shown while building"); }
                 Check(HomeTerritorySystem.Instance.IsBuilding || HomeTerritorySystem.Built(GameManager.Data, 0), $"HQ construction under way or done (level {HomeTerritorySystem.Level(GameManager.Data, 0)})");
+                {   // WP9b step 4 while the crew walk to the HQ: WP6 Speed blend, WP12 order arrow, close capture vs wp12_close
+                    var bm4 = BattleManager.instance;
+                    var lead = bm4.PlayerAgents.FirstOrDefault(a => a && a.IsAlive);
+                    if (lead) AgentSelectionManager.CreateCommandMarker(lead.transform.position + new Vector3(6, 0, 9), Color.green, "MOVE");
+                    Check(GameObject.Find("WP12 order arrow MOVE"), "WP12 order arrow on a move order (no ground cube or text)");
+                    if (lead) Shot("WP9b_home_flow4_close", lead.transform.position + new Vector3(2, 0, 4), 24f);
+                }
                 Shot("WP9b_home_flow3_reference", new Vector3(-12, 0, -24), 70f);
                 readyAt = EditorApplication.timeSinceStartup + 1; stage = 3;
             }

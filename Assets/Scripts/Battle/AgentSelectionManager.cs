@@ -548,6 +548,7 @@ public class AgentSelectionManager : MonoBehaviour
 
     public static void CreateCommandMarker(Vector3 point, Color color, string label)
     {
+        if (CreateCityOrderArrow(point, label)) return;
         var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
         marker.name = label + "OrderFeedback";
         marker.transform.position = point + Vector3.up * 0.08f;
@@ -571,6 +572,28 @@ public class AgentSelectionManager : MonoBehaviour
         var text = ZoneLabelUtil.Create(marker.transform, label, 2.2f, 2.2f);
         if (text) text.color = color;
         Destroy(marker, 1.6f);
+    }
+
+    /// <summary>WP9b (new city): a WP12 chevron arrow from the selected crew to a dashed target ring, instead of the
+    /// flat cube and ground text. Attack orders point at the target in the rival colour.</summary>
+    static GameObject cityOrderArrow;
+    static bool CreateCityOrderArrow(Vector3 point, string label)
+    {
+        if (!NewCityHooligan.Active) return false;
+        var prefab = NewCityHooligan.WorldUI("UI_OrderArrow");
+        var selected = instance ? instance.SelectedAgents.Where(a => a && a.IsAlive).ToList() : null;
+        if (!prefab || selected == null || selected.Count == 0) return false;
+        var from = Vector3.zero; foreach (var a in selected) from += a.transform.position; from /= selected.Count;
+        if (cityOrderArrow) Destroy(cityOrderArrow);
+        cityOrderArrow = Instantiate(prefab); cityOrderArrow.name = "WP12 order arrow " + label;
+        var arrow = cityOrderArrow.GetComponent<HooliganManager.NewCity.UI.WorldUIOrderArrow>();
+        if (arrow)
+        {
+            arrow.team = label == "ATTACK" ? HooliganManager.NewCity.UI.WorldUITeam.Rival : HooliganManager.NewCity.UI.WorldUITeam.Home;
+            arrow.SetPath(new Vector3(from.x, point.y, from.z), point);
+        }
+        Destroy(cityOrderArrow, 3.5f);
+        return true;
     }
 
     private static void NotifyCommand(string message)

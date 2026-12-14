@@ -47,16 +47,22 @@ public class PedestrianController : MonoBehaviour
             int index = CityCharacterBudget.Pick(registry);
             var entry = registry.entries[index];
             GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
+            bool wp6 = false;   // WP9b: WP6 people in the new city
+            if (NewCityHooligan.Active && NewCityHooligan.HomeFan(name + GetInstanceID()) is GameObject fan) { characterPrefab = fan; wp6 = true; }
             if (characterPrefab != null)
             {
                 GameObject spawnedCharacter = _animator?_animator.gameObject:Instantiate(characterPrefab, transform.position, transform.rotation, transform);
-                CityCharacterBudget.Apply(spawnedCharacter);
-                
-                GameplayTuning.ScaleModel(spawnedCharacter.transform);
-                CrewKit.PaintShirt(spawnedCharacter.transform,Color.white);
+                if (wp6) spawnedCharacter.transform.localScale = Vector3.one * NewCityHooligan.CharacterScale;
+                else
+                {
+                    CityCharacterBudget.Apply(spawnedCharacter);
+                    GameplayTuning.ScaleModel(spawnedCharacter.transform);
+                    CrewKit.PaintShirt(spawnedCharacter.transform,Color.white);
+                }
                 _animator = spawnedCharacter.GetComponent<Animator>();
                 if (!_animator) _animator = spawnedCharacter.AddComponent<Animator>();
-                _animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
+                if (!wp6 || !_animator.runtimeAnimatorController)
+                    _animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
                 _animator.Rebind();
                 
                 // Add the anim controller wrapper

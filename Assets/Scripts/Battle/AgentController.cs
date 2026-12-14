@@ -139,8 +139,19 @@ public class AgentController : MonoBehaviour
             selectionCircle.transform.localScale *= 2f;
             selectionCircle.SetActive(false);
         }
-        _affiliationMarker = UnitAffiliationMarker.Attach(transform, new Color(.12f, 1f, .36f, 1f), 1.28f, true);
-        _affiliationMarker?.SetVisible(false);
+        if (NewCityHooligan.Active && NewCityHooligan.WorldUI("UI_SelectionRing") is GameObject ringPrefab)
+        {   // WP9b: thin WP12 team ring at the feet (replaces the green gear circle), shown while selected
+            _wp12Ring = Instantiate(ringPrefab, transform, false); _wp12Ring.name = "WP12 selection ring";
+            _wp12Ring.transform.localPosition = Vector3.up * .05f;
+            var ring = _wp12Ring.GetComponent<HooliganManager.NewCity.UI.WorldUIRing>();
+            if (ring) ring.Set(HooliganManager.NewCity.UI.WorldUITeam.Home, .62f);
+            _wp12Ring.SetActive(false);
+        }
+        else
+        {
+            _affiliationMarker = UnitAffiliationMarker.Attach(transform, new Color(.12f, 1f, .36f, 1f), 1.28f, true);
+            _affiliationMarker?.SetVisible(false);
+        }
 
         // Make controlled people and their tap targets clearly readable on phones.
         // NavMesh spacing stays unchanged so larger visuals do not block streets.
@@ -169,20 +180,28 @@ public class AgentController : MonoBehaviour
             index = CityCharacterBudget.PickIdentity(registry, Data.AgentName);
         var entry = registry.entries[index];
         GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
+        // WP9b: in the new city every crew member is a WP6 home fan in the team kit, with its own AC_Fan controller
+        bool wp6 = false;
+        if (NewCityHooligan.Active && NewCityHooligan.HomeFan(Data != null ? Data.AgentName : name) is GameObject fan) { characterPrefab = fan; wp6 = true; }
         if (characterPrefab == null) return;
 
         modelPrefab = characterPrefab;
 
         GameObject spawnedCharacter = Instantiate(characterPrefab, transform.position, transform.rotation, transform);
-        GameplayTuning.ScaleModel(spawnedCharacter.transform);
-        // Friendly tactical identity is green, matching the squad markers (not the club-brand save color).
-        CrewKit.PaintShirt(spawnedCharacter.transform, new Color(.12f,.85f,.25f));
-        CityCharacterBudget.Apply(spawnedCharacter);
+        if (wp6) spawnedCharacter.transform.localScale = Vector3.one * NewCityHooligan.CharacterScale;
+        else
+        {
+            GameplayTuning.ScaleModel(spawnedCharacter.transform);
+            // Friendly tactical identity is green, matching the squad markers (not the club-brand save color).
+            CrewKit.PaintShirt(spawnedCharacter.transform, new Color(.12f,.85f,.25f));
+            CityCharacterBudget.Apply(spawnedCharacter);
+        }
 
         // Add the Animator component dynamically
         animator = spawnedCharacter.GetComponent<Animator>();
         if (!animator) animator=spawnedCharacter.AddComponent<Animator>();
-        animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
+        if (!wp6 || !animator.runtimeAnimatorController)
+            animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
         animator.Rebind();
 
         // Set rendering layer to match the agent so they receive the same lighting.
@@ -221,8 +240,10 @@ public class AgentController : MonoBehaviour
         RefreshOrderRing();
     }
 
+    GameObject _wp12Ring;
     void RefreshOrderRing()
     {
+        if (_wp12Ring) _wp12Ring.SetActive(IsSelected && IsAlive);
         if (_affiliationMarker == null) return;
         if (IsSelected)
         {
@@ -1083,6 +1104,7 @@ public static class CrewKit
     public static void PaintShirt(Transform model, Color color)
     {
         if (!model) return;
+        if (NewCityHooligan.Active && NewCityHooligan.IsWp6(model)) return;   // WP9b: WP6 characters keep their authored kit
         var enemy=model.GetComponentInParent<EnemyController>();
         if(model.GetComponentInParent<AgentController>())color=GameManager.IsPolicePlayer?PoliceColor:HomeColor;
         else if(enemy)color=enemy.firmName=="POLICE"?PoliceColor:enemy.IsHomeMatchdaySupporter?HomeColor:RivalColor(color,enemy.firmName);

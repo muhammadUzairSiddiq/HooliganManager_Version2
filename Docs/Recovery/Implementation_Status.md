@@ -1,3 +1,28 @@
+# New city WP9b step 4: WP6 characters and the approved WP12 unit presentation (editor only) - 13 December 2026
+
+- Under the new-city flag every Hooligan unit is a WP6 character with its own controller: crew, recruits and
+  pedestrians use Fan_Home_A/B/C/F (red home kit, same member always the same fan), our own supporters Fan_Home, rival
+  firms Fan_Rival_A/B, police Police_Patrol. Real scale (1.1x, the old 2.25x made giants next to the kit); no green
+  shirt repaint (CrewKit.PaintShirt skips WP6 bodies).
+- AgentAnimController WP6 mode (detected from the AC_Fan / AC_Police states, so old-city controllers are unaffected):
+  the Speed blend drives idle/walk/run/sprint, strikes use Punch_Jab/Cross/Hook (police Baton_Strike/Swing), hits
+  Hit_Chest/Head, heavy blows Hit_Knockback, death Fall; supporters cheer/chant/celebrate.
+- Approved presentation (`wp12_close`): thin WP12 team ring at the feet of each selected member (replaces the green
+  gear circle), compact "Firm name (count)" WP12 group label over the squad, WP12 chevron order arrow to a dashed
+  target ring for move/attack orders (no ground cube or text).
+- New check: fails if any animated character in a loaded new-city scene uses a non-WP6 controller.
+- Evidence (editor, isolated save `Artifacts/NewCity/wp9-save.json`): `wp9-home` PASS 49/0, 0 console errors -
+  crew 4/4 WP6 home fans, no gear circles, WP12 ring under every selected member, 0 old-city characters in the
+  loaded scenes, squad label "North City Crew (4)", Speed blend 3.8 m/s while walking, WP12 order arrow on a move
+  order. Capture `WP9b_home_flow4_close.png` (close angle, to compare with `wp12_close_2400x1080.png`).
+- Bridge: new `stop-play` command, to recover a Play-mode run stranded by machine sleep.
+- NOT yet re-verified after this step: `wp9-matchday`, `wp9-away`, `wp9-oldcity` (last PASS was before step 4: 32/0,
+  32/0, 9/0). The reruns were blocked twice: first by machine sleep, then by another Play session in the shared editor
+  (Gameplay.unity, second Unity instance). All changes are behind `NewCityHooligan.Active`; old-city paths unchanged.
+- Remaining: the taxi is still the old camper-van model (now at the A1 cab bay); the old dashed build circle still shows
+  at the HQ build point; GangArea crowd discs with tension bar not done yet; player builds need the WP12/WP6 prefabs
+  outside the AssetDatabase (WP9 step 7).
+
 # New city WP9b steps 1-3: Firm Yard, real upgrades, WP12 world UI, renamed Home tasks (A1, editor only) - 13 December 2026
 
 - **Step 1 (9f5c75a3):** the 49 x 27 m walled Firm Yard behind the kit HQ (gates on Victoria Street and Market Street,

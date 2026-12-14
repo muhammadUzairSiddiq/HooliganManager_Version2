@@ -57,6 +57,29 @@ public static class NewCityHooligan
         (Area == CityAreaId.A2_StadiumQuarter ? "Matchday" : Area == CityAreaId.A4_RailwayStationYard ? "Away" : "Home") + ".prefab";
     public static readonly List<GameObject> TaskPins = new List<GameObject>();
 
+    // ---- WP9b step 4: WP6 characters for every Hooligan unit in the new city
+    public static readonly string[] HomeFans = { "Fan_Home_A", "Fan_Home_B", "Fan_Home_C", "Fan_Home_F" };
+    public static readonly string[] RivalFans = { "Fan_Rival_A", "Fan_Rival_B" };
+    /// <summary>WP6 characters are authored at real scale; the old 2.25x gameplay scale makes them giants next to the kit.</summary>
+    public const float CharacterScale = 1.1f;
+    /// <summary>Controllers of the WP6 characters; any other Animator in a new-city scene is an old-city character.</summary>
+    public static readonly string[] Wp6Controllers = { "AC_Fan", "AC_Police", "AC_Rider", "AC_Horse" };
+
+    public static GameObject Character(string prefabName)
+    {
+#if UNITY_EDITOR
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/Art/Prefabs/Characters/" + prefabName + ".prefab");
+#else
+        return null;   // player builds: WP9 step 7
+#endif
+    }
+    static int StableHash(string s) { unchecked { int h = 23; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; } }
+    /// <summary>The same member always gets the same WP6 home fan.</summary>
+    public static GameObject HomeFan(string key) => Character(HomeFans[StableHash(key) % HomeFans.Length]);
+    public static GameObject RivalFan(string key) => Character(RivalFans[StableHash(key) % RivalFans.Length]);
+    /// <summary>True when the model (or its children) animates with a WP6 controller.</summary>
+    public static bool IsWp6(Transform model) { foreach (var a in model.GetComponentsInChildren<Animator>(true)) if (a.runtimeAnimatorController && System.Array.IndexOf(Wp6Controllers, a.runtimeAnimatorController.name) >= 0) return true; return false; }
+
     /// <summary>A WP12 world prefab by name (Assets/NewCity/UI/Prefabs/World). Editor: AssetDatabase; player builds
     /// need these referenced (WP9 step 7) and get null until then.</summary>
     public static GameObject WorldUI(string prefabName)
@@ -207,6 +230,43 @@ public static class NewCityHooligan
         }
 
         void OnDestroy() { if (Active) { Ready = false; Stage += " (host destroyed)"; } }
+
+        // WP9b step 4: compact WP12 group label over the crew, "Firm name (count)" (selected members, else all living)
+        HooliganManager.NewCity.UI.WorldUILabel squadLabel; int lastCount = -1; float nextSquad;
+        void LateUpdate()
+        {
+            if (!Ready || Time.unscaledTime < nextSquad) { FollowSquad(); return; }
+            nextSquad = Time.unscaledTime + .25f;
+            var bm = BattleManager.instance; if (!bm) return;
+            if (!squadLabel)
+            {
+                var prefab = WorldUI("UI_Label_Group"); if (!prefab) return;
+                var go = Instantiate(prefab, transform); go.name = "WP12 squad label";
+                squadLabel = go.GetComponent<HooliganManager.NewCity.UI.WorldUILabel>(); lastCount = -1;
+            }
+            int count = SquadMembers().Count();
+            if (count != lastCount)
+            {
+                lastCount = count;
+                var firm = GameManager.Data != null && !string.IsNullOrEmpty(GameManager.Data.FirmName) ? GameManager.Data.FirmName : "Your Firm";
+                squadLabel.Set(firm, count, HooliganManager.NewCity.UI.WorldUITeam.Home, "icon_people");
+                squadLabel.gameObject.SetActive(count > 0);
+            }
+            FollowSquad();
+        }
+        IEnumerable<AgentController> SquadMembers()
+        {
+            var bm = BattleManager.instance; if (!bm) return Enumerable.Empty<AgentController>();
+            var selected = AgentSelectionManager.instance ? AgentSelectionManager.instance.SelectedAgents.Where(a => a && a.IsAlive).ToList() : new List<AgentController>();
+            return selected.Count > 0 ? selected : bm.PlayerAgents.Where(a => a && a.IsAlive);
+        }
+        void FollowSquad()
+        {
+            if (!squadLabel || !squadLabel.gameObject.activeSelf) return;
+            Vector3 sum = Vector3.zero; int n = 0;
+            foreach (var a in SquadMembers()) { sum += a.transform.position; n++; }
+            if (n > 0) squadLabel.transform.position = sum / n + Vector3.up * 3.6f;
+        }
 
         /// <summary>WP12 task pins over the Home task points (HQ, The Crown, recruitment, training, recovery).
         /// Prefabs load through the AssetDatabase in the editor; player builds need them referenced (WP9 step 7).</summary>

@@ -312,6 +312,16 @@ public class EnemyController : MonoBehaviour
         int index = CityCharacterBudget.Pick(registry);
         var entry = registry.entries[index];
         GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
+        // WP9b: WP6 characters in the new city (police patrol, home fans for our own supporters, rival fans otherwise)
+        bool wp6 = false;
+        if (NewCityHooligan.Active)
+        {
+            var d = GameManager.Data;
+            bool ours = d != null && !string.IsNullOrEmpty(firmName) && (firmName == d.ClubName || firmName == d.FirmName || firmName == d.ClubShortName);
+            var model = firmName == "POLICE" ? NewCityHooligan.Character("Police_Patrol")
+                : ours ? NewCityHooligan.HomeFan(name + GetInstanceID()) : NewCityHooligan.RivalFan(name + GetInstanceID());
+            if (model) { characterPrefab = model; wp6 = true; }
+        }
         if (characterPrefab == null) return;
 
         if(cachedVisual&&cachedVisualPrefab!=characterPrefab){Destroy(cachedVisual);cachedVisual=null;}
@@ -324,15 +334,20 @@ public class EnemyController : MonoBehaviour
         cachedVisual=spawnedCharacter;cachedVisualPrefab=characterPrefab;
         spawnedCharacter.transform.localPosition=Vector3.zero;spawnedCharacter.transform.localRotation=Quaternion.identity;
         spawnedCharacter.name = "CrewModel";
-        CityCharacterBudget.Apply(spawnedCharacter);
-        GameplayTuning.ScaleModel(spawnedCharacter.transform);
-        Color shirt = firmName == "POLICE" ? new Color(0.15f, 0.35f, 0.95f) : (primaryColor.a > 0.2f ? primaryColor : new Color(0.9f, 0.15f, 0.15f));
-        CrewKit.PaintShirt(spawnedCharacter.transform, shirt);
+        if (wp6) spawnedCharacter.transform.localScale = Vector3.one * NewCityHooligan.CharacterScale;   // WP6 kit colours stay
+        else
+        {
+            CityCharacterBudget.Apply(spawnedCharacter);
+            GameplayTuning.ScaleModel(spawnedCharacter.transform);
+            Color shirt = firmName == "POLICE" ? new Color(0.15f, 0.35f, 0.95f) : (primaryColor.a > 0.2f ? primaryColor : new Color(0.9f, 0.15f, 0.15f));
+            CrewKit.PaintShirt(spawnedCharacter.transform, shirt);
+        }
 
         // Add the Animator component dynamically
         animator = spawnedCharacter.GetComponent<Animator>();
         if (!animator) animator=spawnedCharacter.AddComponent<Animator>();
-        animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
+        if (!wp6 || !animator.runtimeAnimatorController)
+            animator.runtimeAnimatorController = entry.animatorController != null ? entry.animatorController : BattleManager.instance.characterAnimator;
         animator.Rebind();
         simulationActive = true;
         nextInterestCheck = 0;
@@ -996,7 +1011,7 @@ public class EnemyController : MonoBehaviour
         MiniMapIconFactory.Register(transform, kind, firmName);
         GetComponent<UnitAffiliationMarker>()?.SetVisible(false);
         Color shirt = firmName == "POLICE" ? new Color(0.15f, 0.35f, 0.95f) : primaryColor;
-        CrewKit.PaintShirt(transform, shirt);
+        if (!NewCityHooligan.Active) CrewKit.PaintShirt(transform, shirt);   // WP9b: WP6 characters keep their kit
     }
 
     private void OnDestroy()

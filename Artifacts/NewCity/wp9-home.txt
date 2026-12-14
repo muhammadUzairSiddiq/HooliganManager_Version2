@@ -1,4 +1,4 @@
-WP9 HOME PASS  (42 passed, 0 failed, 0 console errors, 0 known)  2026-12-13 00:08:21
+WP9 HOME PASS  (49 passed, 0 failed, 0 console errors, 0 known)  2026-12-13 00:32:02
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -41,9 +41,17 @@ PASS 5 WP12 task pins
 INFO A1 renderers 234, enabled+active 124, layers Default:234, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,HooliganCity/Lit,Universal Render Pipeline/Lit,HM/WorldUI,TextMeshPro/Mobile/Distance Field Overlay, disabled inactiveGO Flag x6; inactiveGO Sign RIVERSIDE FIRM x2; inactiveGO HomeSet_0_L2 x3; inactiveGO HomeSet_0_L3 x13; inactiveGO HomeSet_2_L3 x3; inactiveGO Sign RIVERSIDE BOXING x2; inactiveGO Home upgrades (WP9b) x3, urp renderer UniversalRenderer
 INFO camera Main Camera at (-52.88, 32.00, -79.01) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
 INFO capture WP9b_home_flow1_yard
+PASS Crew are WP6 home fans (4/4)
+PASS No old green gear circles on the crew
+PASS WP12 team ring under every selected member
+PASS No old-city characters in the new city (0)
+PASS WP12 squad label over the crew
 PASS HQ build order accepted (crew go to the kit HQ)
+PASS WP6 locomotion driven by Speed while walking (max 3.8 m/s)
 INFO capture WP9b_home_flow2_build_hq
 PASS HQ outline shown while building
 PASS HQ construction under way or done (level 0)
+PASS WP12 order arrow on a move order (no ground cube or text)
+INFO capture WP9b_home_flow4_close
 INFO capture WP9b_home_flow3_reference
 -- console errors --
