@@ -20,6 +20,8 @@ public sealed class StreetTurfDirector : MonoBehaviour
     public sealed class Corner
     {
         public string name, firm;
+        /// <summary>Save key name (old-city corner name); <see cref="name"/> is the display name.</summary>
+        public string saveName;
         public Vector3 point;
         public int size;
         public bool ours, cleared, retaking, warned;
@@ -155,7 +157,8 @@ public sealed class StreetTurfDirector : MonoBehaviour
             var point = CityGameplay.ReachableApproach(city.Home, site);
             var corner = new Corner
             {
-                name = names[i],
+                name = NewCityHooligan.CornerName(i) ?? names[i],
+                saveName = names[i],
                 firm = PickFirm(i),
                 point = point,
                 size = CityGameplay.HomeMode ? 3 + (i == 2 ? 1 : 0) : 4 + (i == 2 ? 1 : 0),
@@ -180,7 +183,7 @@ public sealed class StreetTurfDirector : MonoBehaviour
         if (Time.deltaTime <= 0) return;
         if (!built) { if (Allowed) Build(); return; }
         bool allowed = Allowed;
-        for (int i = 0; i < corners.Count; i++) UpdateLabel(corners[i], allowed);
+        for (int i = 0; i < corners.Count; i++) { UpdateLabel(corners[i], allowed); if (NewCityHooligan.Active) NewCityHooligan.ShowTurf(corners[i].point, corners[i].ours); }
         if (!allowed || Time.time < nextTick) return;
         nextTick = Time.time + .5f;
         for (int i = 0; i < corners.Count; i++)
@@ -235,7 +238,7 @@ public sealed class StreetTurfDirector : MonoBehaviour
         corner.nextIncome = Time.time + IncomeEvery;
         corner.nextRetake = Time.time + Random.Range(RetakeMin, RetakeMax);
         d.CityCapturedZones ??= new List<string>();
-        string key = SaveKey(Mission, corner.name);
+        string key = SaveKey(Mission, corner.saveName ?? corner.name);
         if (!d.CityCapturedZones.Contains(key)) d.CityCapturedZones.Add(key);
         CampaignMissions.RecordTerritory(d, corner.name);
         int cash = CityGameplay.HomeMode ? HomeCaptureCash : AwayCaptureCash;
@@ -362,7 +365,7 @@ public sealed class StreetTurfDirector : MonoBehaviour
         corner.warned = false;
         corner.cleared = false;
         corner.occupied = 0;
-        d.CityCapturedZones?.Remove(SaveKey(Mission, corner.name));
+        d.CityCapturedZones?.Remove(SaveKey(Mission, corner.saveName ?? corner.name));
         d.Reputation = Mathf.Max(0, d.Reputation - 2);
         // The retake crew now holds the corner: the player has to take it back.
         corner.idleSince = Time.time;

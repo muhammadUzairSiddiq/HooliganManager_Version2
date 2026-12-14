@@ -125,6 +125,16 @@ namespace HooliganManager.NewCity.EditorTools
                     var lines = System.IO.File.Exists(rc) ? System.IO.File.ReadAllLines(rc) : new string[0];
                     Check(lines.Length > 0 && lines[0].EndsWith(" still 0"), "No trees or street props on the road", lines.Length > 0 ? string.Join("; ", lines.Take(6)) : "no road-clear report: rebuild the area");
                 }
+                if (id == CityAreaId.A4_RailwayStationYard)
+                {   // WP9b: nobody walks along the rails; Platform 2 still reaches the level crossing
+                    var bedPoints = new[] { new Vector3(0, 0, 33), new Vector3(-40, 0, 52), new Vector3(30, 0, 36), new Vector3(100, 0, 40) };
+                    int onBed = bedPoints.Count(p => NavMesh.SamplePosition(p, out var h, .5f, NavMesh.AllAreas));
+                    var path = new NavMeshPath();
+                    bool p2 = NavMesh.SamplePosition(new Vector3(0, .3f, 44.5f), out var s2, 1f, NavMesh.AllAreas) && NavMesh.SamplePosition(new Vector3(70, 0, 40), out var sx, 1f, NavMesh.AllAreas)
+                        && NavMesh.CalculatePath(s2.position, sx.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+                    Check(onBed == 0, "Track bed not walkable (A4)", onBed + "/" + bedPoints.Length + " sample points on the NavMesh");
+                    Check(p2, "Platform 2 reaches the level crossing (A4)", path.status.ToString());
+                }
                 if (id == CityAreaId.A1_MarketStreet)
                 {   // WP9b Firm Yard: pads clear of buildings and walls, reachable from Victoria Street through Gate 1
                     var gateOut = new Vector3(-13, 0, -51); int clearPads = 0, reachPads = 0; var padNotes = new List<string>();

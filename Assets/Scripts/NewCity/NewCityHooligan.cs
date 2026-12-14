@@ -77,6 +77,43 @@ public static class NewCityHooligan
     /// <summary>The same member always gets the same WP6 home fan.</summary>
     public static GameObject HomeFan(string key) => Character(HomeFans[StableHash(key) % HomeFans.Length]);
     public static GameObject RivalFan(string key) => Character(RivalFans[StableHash(key) % RivalFans.Length]);
+
+    // ---- WP9b steps 5-6: turf dressing per corner, switched by the existing corner ownership (no new save data)
+    static readonly string[][] CornerNames =
+    {
+        new[] { "MARKET CROSS", "CHURCH STREET", "ALBERT ROAD" },          // A1 Home
+        new[] { "FAN ZONE", "STADIUM APPROACH", "EAST GATE" },             // A2 Matchday
+        new[] { "TAXI RANK", "LEVEL CROSSING", "CROSSING CORNER" },        // A4 Away
+    };
+    /// <summary>New-city display name of turf corner i (save keys keep the old names), or null outside the new city.</summary>
+    public static string CornerName(int i)
+    {
+        if (!Active || i < 0 || i > 2) return null;
+        return CornerNames[Area == CityAreaId.A2_StadiumQuarter ? 1 : Area == CityAreaId.A4_RailwayStationYard ? 2 : 0][i];
+    }
+    static readonly List<Transform> turfSets = new List<Transform>();
+    /// <summary>Show "Ours" or "Rival" dressing on the TurfSet nearest the corner point (within 25 m).</summary>
+    public static void ShowTurf(Vector3 point, bool ours)
+    {
+        if (turfSets.Count == 0 || turfSets.Exists(t => !t))
+        {
+            turfSets.Clear();
+            for (int s = 0; s < UnityEngine.SceneManagement.SceneManager.sceneCount; s++)
+            {
+                var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(s); if (!scene.isLoaded) continue;
+                foreach (var r in scene.GetRootGameObjects())
+                    foreach (var t in r.GetComponentsInChildren<Transform>(true))
+                        if (t.name.StartsWith("TurfSet_")) turfSets.Add(t);
+            }
+            if (turfSets.Count == 0) return;
+        }
+        Transform best = null; float bestD = 25f * 25f;
+        foreach (var t in turfSets) { var dv = t.position - point; dv.y = 0; if (dv.sqrMagnitude < bestD) { bestD = dv.sqrMagnitude; best = t; } }
+        if (!best) return;
+        var o = best.Find("Ours"); var r2 = best.Find("Rival");
+        if (o && o.gameObject.activeSelf != ours) o.gameObject.SetActive(ours);
+        if (r2 && r2.gameObject.activeSelf == ours) r2.gameObject.SetActive(!ours);
+    }
     /// <summary>True when the model (or its children) animates with a WP6 controller.</summary>
     public static bool IsWp6(Transform model) { foreach (var a in model.GetComponentsInChildren<Animator>(true)) if (a.runtimeAnimatorController && System.Array.IndexOf(Wp6Controllers, a.runtimeAnimatorController.name) >= 0) return true; return false; }
 

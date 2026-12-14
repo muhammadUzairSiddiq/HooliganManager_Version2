@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections.Generic;
+using System.Linq;
 using HooliganManager.NewCity;
 using UnityEditor;
 using UnityEngine;
@@ -114,6 +115,68 @@ namespace HooliganManager.NewCity.EditorTools
         /// hidden group per level ("HomeSet_{site}_L{level}", cumulative), a WP12 dashed outline per site
         /// ("HomeOutline_{site}", shown only while selected or building) and the HOME TERRITORY area label over
         /// Gate 1. HomeTerritorySystem switches them at runtime; inactive objects are not merged by NewCityCombine.</summary>
+        /// <summary>WP9b step 5: street dressing per corner, read the way the references read territory. Each
+        /// "TurfSet_*" sits on the backend corner point (CityGameplay.Locations[site] + the turf offset) and holds an "Ours"
+        /// group (red bunting, club flags, painted kerbs) and a "Rival" group (the same in rival blue). Both start
+        /// inactive; StreetTurfDirector switches them from the existing corner ownership (no new save data).</summary>
+        static void TurfSets(Dresser d, params (string name, float x, float z)[] corners)
+        {
+            if (d == null) return;
+            var root = new GameObject("Turf dressing (WP9b)").transform; root.SetParent(d.Child("Turf dressing"), false);
+            var metal = d.Lib("M_Metal_Galvanised") ?? d.Lib("M_Concrete");
+            var white = d.Own("M_Flag_White", new Color(.92f, .92f, .9f), .2f);
+            var home = d.Own("M_Stadium_Red", new Color(.70f, .08f, .09f), .3f);
+            var rival = d.Own("M_Rival_Blue", new Color(.10f, .24f, .62f), .3f);
+            foreach (var c in corners)
+            {
+                var set = new GameObject("TurfSet_" + c.name).transform; set.SetParent(root, false);
+                set.position = new Vector3(c.x, 0, c.z);
+                var centre = new Vector2(c.x, c.z);
+                // pavement spots (off the road, clear of buildings) and kerb-line spots around the corner
+                var clear = new List<Vector2>(); var kerb = new List<Vector2>();
+                for (int r = 3; r <= 11; r += 2)
+                    for (int a = 0; a < 24; a++)
+                    {
+                        var p = centre + new Vector2(Mathf.Cos(a * Mathf.PI / 12), Mathf.Sin(a * Mathf.PI / 12)) * r;
+                        if (d.OnRoad(p) || d.Blocked(p, .4f)) continue;
+                        if (d.OnRoad(p, .7f)) { if (r <= 7) kerb.Add(p); } else clear.Add(p);
+                    }
+                clear = clear.OrderBy(p => (p - centre).sqrMagnitude).ToList();
+                foreach (var (side, team) in new[] { ("Ours", home), ("Rival", rival) })
+                {
+                    var g = new GameObject(side).transform; g.SetParent(set, false); g.gameObject.SetActive(false);
+                    void B(string n, Vector3 at, Vector3 size, Material m, float yaw = 0)
+                    { var go = d.Block(n, at, size, new Vector3(0, yaw, 0), m); if (go) go.transform.SetParent(g, true); }
+                    for (int i = 0; i < kerb.Count && i < 14; i++)
+                        B("Kerb paint " + i, new Vector3(kerb[i].x, .09f, kerb[i].y), new Vector3(.9f, .14f, .9f), i % 2 == 0 ? team : white);
+                    // two club flags on poles, then bunting strung across between the two farthest-apart pavement spots
+                    var picks = clear.Take(2).ToList();
+                    foreach (var p in picks)
+                    {
+                        B("Flag pole", new Vector3(p.x, 3f, p.y), new Vector3(.12f, 6f, .12f), metal);
+                        B("Flag", new Vector3(p.x + .8f, 5.3f, p.y), new Vector3(1.5f, .9f, .04f), team);
+                        B("Flag band", new Vector3(p.x + .8f, 5.3f, p.y), new Vector3(1.52f, .2f, .05f), white);
+                    }
+                    var a0 = clear.FirstOrDefault(); var a1 = clear.Where(p => (p - a0).magnitude is > 7f and < 16f)
+                        .OrderByDescending(p => d.OnRoad((p + a0) * .5f) ? 1 : 0).ThenBy(p => (p - centre).sqrMagnitude).FirstOrDefault();
+                    if (clear.Count > 0 && a1 != default)
+                    {
+                        var from = new Vector3(a0.x, 5.6f, a0.y); var to = new Vector3(a1.x, 5.6f, a1.y);
+                        float yaw = Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg; float len = Vector3.Distance(from, to);
+                        B("Bunting pole A", new Vector3(a0.x, 2.9f, a0.y), new Vector3(.1f, 5.8f, .1f), metal);
+                        B("Bunting pole B", new Vector3(a1.x, 2.9f, a1.y), new Vector3(.1f, 5.8f, .1f), metal);
+                        B("Bunting line", (from + to) * .5f, new Vector3(.03f, .03f, len), metal, yaw);
+                        int n = Mathf.Max(4, Mathf.RoundToInt(len / .8f));
+                        for (int i = 1; i < n; i++)
+                        {
+                            var at = Vector3.Lerp(from, to, i / (float)n) + Vector3.down * (.25f + .35f * Mathf.Sin(Mathf.PI * i / n));
+                            B("Bunting pennant " + i, at, new Vector3(.04f, .42f, .42f), i % 2 == 0 ? team : white, yaw + 45f);
+                        }
+                    }
+                }
+            }
+        }
+
         static void HomeUpgradeSets(Dresser d)
         {
             var root = new GameObject("Home upgrades (WP9b)").transform; root.SetParent(d.Child("Home upgrades"), false);
@@ -357,6 +420,7 @@ namespace HooliganManager.NewCity.EditorTools
                 new[] { V(-31, -52), V(-10, -55), V(4, -50), V(5, -8), V(20, -3), V(115, -3) }, A1_HQ, A1_LaneEast);
 
             if (d != null) DressMarketStreet(d);
+            TurfSets(d, ("MarketCross", 2f, -6f), ("ChurchStreet", -59f, 79.5f), ("AlbertRoad", 72.5f, -42.5f));   // WP9b step 5: on the turf corner points
         }
 
         /// <summary>A named shop plot on the north side of High Street (front at z 10): greybox box, or kit shop + fascia sign when dressed.</summary>
@@ -564,6 +628,7 @@ namespace HooliganManager.NewCity.EditorTools
                 new[] { V(-12, -5), V(40, -5), V(40, 12), V(-12, 12) });
 
             if (d != null) DressStadiumQuarter(d);
+            TurfSets(d, ("FanZone", 28f, 12f), ("StadiumApproach", 10f, 2f), ("EastGate", 80f, 26.5f));   // WP9b step 6
         }
 
         /// <summary>WP7 visual-only dressing for A2 (no colliders, so points, routes and NavMesh stay as designed).</summary>
@@ -843,7 +908,14 @@ namespace HooliganManager.NewCity.EditorTools
             var strip = new List<GameObject>();
 
             // Railway (at grade, no bridge, no footbridge).
-            g.Zone("Track bed", -120, 28, 120, 58, GB.Ballast, .08f);
+            // WP9b: the track bed is Not Walkable (crew walked along the rails), except the level crossing deck and a
+            // ballast walkway from the east end of the island Platform 2 to the crossing (its only way off).
+            foreach (var (x1, z1, x2, z2) in new[] { (-120f, 28f, 64f, 41.5f), (-120f, 47.5f, 64f, 58f), (-120f, 41.5f, -70f, 47.5f), (76f, 28f, 120f, 58f) })
+            {
+                var bed = g.Zone("Track bed", x1, z1, x2, z2, GB.Ballast, .08f);
+                var mod = bed.AddComponent<Unity.AI.Navigation.NavMeshModifier>(); mod.overrideArea = true; mod.area = 1;
+            }
+            g.Zone("Track bed walkway", -70, 41.5f, 64, 47.5f, GB.Ballast, .08f);
             strip.Add(g.Zone("Platform 1", -70, 22, 50, 28, GB.Platform, .32f));
             strip.Add(g.Zone("Platform 2", -70, 41.5f, 50, 47.5f, GB.Platform, .32f));
             foreach (var zr in new[] { 30.8f, 32.3f, 36.8f, 38.3f, 51.5f, 53f })
@@ -941,6 +1013,7 @@ namespace HooliganManager.NewCity.EditorTools
                 new[] { V(66, -26), V(66, 10), V(66, 40), V(66, 63), V(66, 76) }, A4_LevelCrossing);
 
             if (d != null) DressRailwayStationYard(d);
+            TurfSets(d, ("TaxiRank", 68.5f, -1f), ("LevelCrossing", 60f, 48f), ("CrossingCorner", 69.5f, 67.6f));   // WP9b step 6
         }
 
         /// <summary>WP8 visual-only dressing for A4 (no colliders: points, routes and NavMesh stay as designed).</summary>

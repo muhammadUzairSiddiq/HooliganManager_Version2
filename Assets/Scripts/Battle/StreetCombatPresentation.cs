@@ -60,7 +60,15 @@ public sealed class StreetCombatPresentation : MonoBehaviour
             go.transform.localScale=Vector3.one;
             // Skin once in world space from bind poses. BakeMesh(false) on the
             // imported Humanoid retains scale that TransformPoint applied again.
-            var mesh=Instantiate(skin.sharedMesh);
+            Mesh mesh;
+            if(!skin.sharedMesh.isReadable)
+            {   // WP6 characters ship without Read/Write: let the GPU-side skinning bake the pose in the skin's own space
+                mesh=new Mesh{name=skin.sharedMesh.name+" (rest)"};skin.BakeMesh(mesh,true);
+                go.transform.SetPositionAndRotation(skin.transform.position,skin.transform.rotation);
+                go.GetComponent<MeshFilter>().sharedMesh=mesh;
+            }
+            else mesh=Instantiate(skin.sharedMesh);
+            if(skin.sharedMesh.isReadable){
             var vertices=mesh.vertices;var normals=mesh.normals;var weights=mesh.boneWeights;
             var binds=mesh.bindposes;var bones=skin.bones;var matrices=new Matrix4x4[bones.Length];
             for(int b=0;b<bones.Length;b++)matrices[b]=bones[b].localToWorldMatrix*binds[b];
@@ -71,7 +79,7 @@ public sealed class StreetCombatPresentation : MonoBehaviour
                 vertices[i]=(matrices[w.boneIndex0].MultiplyPoint3x4(v)*w.weight0+matrices[w.boneIndex1].MultiplyPoint3x4(v)*w.weight1)/total;
                 normals[i]=(matrices[w.boneIndex0].MultiplyVector(n)*w.weight0+matrices[w.boneIndex1].MultiplyVector(n)*w.weight1).normalized;
             }
-            mesh.vertices=vertices;mesh.normals=normals;mesh.RecalculateBounds();go.GetComponent<MeshFilter>().sharedMesh=mesh;
+            mesh.vertices=vertices;mesh.normals=normals;mesh.RecalculateBounds();go.GetComponent<MeshFilter>().sharedMesh=mesh;}
             var renderer=go.GetComponent<MeshRenderer>();renderer.sharedMaterials=skin.sharedMaterials;renderer.shadowCastingMode=ShadowCastingMode.Off;
             var block=new MaterialPropertyBlock();skin.GetPropertyBlock(block);renderer.SetPropertyBlock(block);
             for(int slot=0;slot<skin.sharedMaterials.Length;slot++)

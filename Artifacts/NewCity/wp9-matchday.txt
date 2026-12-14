@@ -1,4 +1,4 @@
-WP9 MATCHDAY PASS  (32 passed, 0 failed, 0 console errors, 0 known)  2026-12-12 23:06:27
+WP9 MATCHDAY PASS  (37 passed, 0 failed, 0 console errors, 0 known)  2026-12-14 21:46:24
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -36,4 +36,9 @@ INFO capture WP9_matchday_flow1_overview
 INFO capture WP9_matchday_flow2_order
 PASS Crew moved to STADIUM APPROACH (146 m -> 63 m)
 INFO capture WP9_matchday_flow3_arrived
+PASS 3 turf dressing sets in matchday (3)
+PASS Corners use new-city names (FAN ZONE, STADIUM APPROACH, EAST GATE)
+PASS Each corner shows its owner's dressing
+PASS Taking FAN ZONE swaps the dressing
+PASS One turf set per corner (TurfSet_FanZone, TurfSet_StadiumApproach, TurfSet_EastGate)
 -- console errors --

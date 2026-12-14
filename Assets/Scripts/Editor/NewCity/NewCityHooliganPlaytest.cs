@@ -49,6 +49,7 @@ public static class NewCityHooliganPlaytest
         var d = new PlayerData { Money = 10000, Fans = 4, PlayerName = "QA", AcceptedPrivacyPolicy = true };
         for (int i = 0; i < 4; i++) d.RecruitedAgents.Add(new AgentData("WP9 Member " + (i + 1), i));
         if (area == CityAreaId.A1_MarketStreet && !oldCity) d.HomeBuildings = new List<HomeBuildingState> { new HomeBuildingState { site = 1, level = 3, complete = true }, new HomeBuildingState { site = 2, level = 2, complete = true } };   // WP9b: show built sets; the HQ is built in the flow
+        if (area == CityAreaId.A2_StadiumQuarter) d.HomeBuildings = new List<HomeBuildingState> { new HomeBuildingState { site = 0, level = 1, complete = true } };   // WP9b: a base opens the street war (turf corners)
         if (area == CityAreaId.A4_RailwayStationYard) { d.CurrentLevel = 2; d.LastSelectedDestination = "North End"; d.SelectedAwayAgentIds = d.RecruitedAgents.Select(a => a.AgentId).ToList(); d.ActiveAwayAgentIds = new List<string>(d.SelectedAwayAgentIds); }   // Away needs the earned Home unlock
         SaveDataInLocal.DataSave(d); SaveDataInLocal.EditorSaveOverride = old;
         SessionState.SetBool(Key, true); EditorApplication.isPlaying = true;
@@ -236,7 +237,12 @@ public static class NewCityHooliganPlaytest
                     if (lead) Shot("WP9b_home_flow4_close", lead.transform.position + new Vector3(2, 0, 4), 24f);
                 }
                 Shot("WP9b_home_flow3_reference", new Vector3(-12, 0, -24), 70f);
-                readyAt = EditorApplication.timeSinceStartup + 1; stage = 3;
+                {   // finish the HQ build: the firm has a base, so the street war (turf corners) opens
+                    var hb = GameManager.Data.HomeBuildings ??= new List<HomeBuildingState>();
+                    var hq = hb.FirstOrDefault(b => b.site == 0); if (hq == null) hb.Add(hq = new HomeBuildingState { site = 0 });
+                    hq.level = Mathf.Max(1, hq.level); hq.complete = true; hq.constructing = false;
+                }
+                readyAt = EditorApplication.timeSinceStartup + 3; stage = 3;
             }
             else if (stage == 20 && EditorApplication.timeSinceStartup > readyAt)
             {
@@ -257,7 +263,33 @@ public static class NewCityHooliganPlaytest
                 Shot($"WP9_{Tag}_flow3_arrived", flowTarget, 50f);
                 readyAt = EditorApplication.timeSinceStartup + 1; stage = 3;
             }
-            else if (stage == 3 && EditorApplication.timeSinceStartup > readyAt) Finish();
+            else if (stage == 3 && EditorApplication.timeSinceStartup > readyAt)
+            {
+                if (!OldCity)
+                {   // WP9b steps 5-6: corner territory read from street dressing, switched by corner ownership
+                    var turf = StreetTurfDirector.Instance;
+                    var corners = turf ? turf.Corners.ToList() : new List<StreetTurfDirector.Corner>();
+                    var sets = SceneManager.GetSceneByName(CityAreaCatalog.Get(Area).Scene).GetRootGameObjects()
+                        .SelectMany(g => g.GetComponentsInChildren<Transform>(true)).Where(t => t.name.StartsWith("TurfSet_")).ToList();
+                    Check(sets.Count == 3, $"3 turf dressing sets in {Tag} ({sets.Count})");
+                    Check(corners.Count == 3 && corners.All(c => c.name != c.saveName || c.name == "CHURCH STREET"), "Corners use new-city names (" + string.Join(", ", corners.Select(c => c.name)) + ")");
+                    Transform Near(Vector3 p) => sets.OrderBy(t => (t.position - p).sqrMagnitude).FirstOrDefault();
+                    bool Shows(StreetTurfDirector.Corner c, string side) { var s = Near(c.point); var x = s ? s.Find(side) : null; return x && x.gameObject.activeSelf; }
+                    Check(corners.Count > 0 && corners.All(c => Shows(c, c.ours ? "Ours" : "Rival") && !Shows(c, c.ours ? "Rival" : "Ours")), "Each corner shows its owner's dressing");
+                    var first = corners.FirstOrDefault();
+                    if (first != null)
+                    {
+                        bool was = first.ours; first.ours = !was; NewCityHooligan.ShowTurf(first.point, first.ours);
+                        Check(Shows(first, first.ours ? "Ours" : "Rival") && !Shows(first, was ? "Ours" : "Rival"), $"Taking {first.name} swaps the dressing");
+                        Shot($"WP9b_turf_{Tag}_ours", first.point, 30f);
+                        first.ours = was; NewCityHooligan.ShowTurf(first.point, was);
+                        Shot($"WP9b_turf_{Tag}_rival", first.point, 30f);
+                    }
+                    var near = corners.Select(c => Near(c.point)).Where(t => t).Select(t => t.name).ToList();
+                    Check(near.Distinct().Count() == corners.Count, "One turf set per corner (" + string.Join(", ", near) + ")");
+                }
+                Finish();
+            }
         }
         catch (Exception e) { rows.Add("FAIL " + e.Message); Finish(); }
     }

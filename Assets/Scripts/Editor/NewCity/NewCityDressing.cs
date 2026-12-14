@@ -209,8 +209,8 @@ namespace HooliganManager.NewCity.EditorTools
         public void AddRoad(Rect r, bool alongX) { roads.Add(r); roadAlongX.Add(alongX); }
         public void AddBlocked(Rect r) => blocked.Add(r);
 
-        bool OnRoad(Vector2 p, float margin = 0f) => roads.Any(r => Expand(r, margin).Contains(p));
-        bool Blocked(Vector2 p, float margin = 0f) => blocked.Any(r => Expand(r, margin).Contains(p));
+        public bool OnRoad(Vector2 p, float margin = 0f) => roads.Any(r => Expand(r, margin).Contains(p));
+        public bool Blocked(Vector2 p, float margin = 0f) => blocked.Any(r => Expand(r, margin).Contains(p));
         static Rect Expand(Rect r, float m) => Rect.MinMaxRect(r.xMin - m, r.yMin - m, r.xMax + m, r.yMax + m);
 
 

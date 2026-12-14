@@ -208,3 +208,30 @@ edges become NavMesh "Not Walkable", except at the level crossing.
   at the HQ build point; GangArea crowd discs with tension bar not done yet; player builds need the WP12/WP6 prefabs
   outside the AssetDatabase (WP9 step 7).
 
+
+### Steps 5-6 (14 Dec)
+
+- Step 4 reruns, now done: `wp9-matchday` PASS 32/0, `wp9-old city` PASS 9/0 (14 Dec, before steps 5-6).
+- Turf dressing (doc section 2): every turf corner has a `TurfSet_*` built on the backend corner point, with an "Ours"
+  group (red/white bunting strung across the street, two club flags, painted kerbs) and a "Rival" group (the same in
+  rival blue). `StreetTurfDirector` switches them from the existing `corner.ours` state; no new save data.
+  A1: Market Cross, Church Street, Albert Road. A2: Fan Zone, Stadium Approach, East Gate. A4: Taxi Rank,
+  Level Crossing, Crossing Corner.
+- Corner display names in the new city follow those places (old-city names "BARBER CORNER" and "SEAFRONT" are gone);
+  save keys keep the old names (`Corner.saveName`), so existing captured corners still count.
+- A4 track bed: Not Walkable except the level-crossing deck and a ballast walkway from the east end of the island
+  Platform 2 to the crossing (its only way off). A4 station pieces' 180-degree import turn: already compensated by
+  `Dresser.Place` (+180 on every kit piece, WP8 notes), confirmed in the A4 captures; no change needed.
+- Knocked-down WP6 bodies: the resting-pose bake used mesh.vertices, which the non-readable WP6 meshes refuse (10
+  console errors in Away). It now uses `SkinnedMeshRenderer.BakeMesh` for non-readable meshes.
+- Evidence (editor, isolated save): checks PASS 79/0 (new: "Track bed not walkable (A4)" 0/4 sample points,
+  "Platform 2 reaches the level crossing (A4)" PathComplete); `wp9-home` PASS 54/0, `wp9-matchday` PASS 37/0,
+  `wp9-away` PASS 37/0, all with 0 console errors; `wp9-oldcity` PASS 9/0. New checks per area: 3 turf sets,
+  new-city corner names, each corner shows its owner's dressing, taking a corner swaps it, one set per corner.
+  Captures: `WP9b_turf_home_ours/rival.png`, `WP9b_turf_away_ours/rival.png`.
+- The Home flow now finishes the HQ build at the end (the street war opens once the firm has a base); the Matchday
+  test save has HQ level 1.
+- Remaining: painted kerbs are square blocks, not kerb-shaped strips; no scarves in windows or wall tags yet; the
+  taxi is still the old camper van; GangArea crowd discs with a tension bar; player builds need the WP12/WP6
+  prefabs outside the AssetDatabase (WP9 step 7). WP6b will replace the character prefabs under the same names.
+
