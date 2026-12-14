@@ -287,6 +287,9 @@ public static class NewCityHooliganPlaytest
                     }
                     var near = corners.Select(c => Near(c.point)).Where(t => t).Select(t => t.name).ToList();
                     Check(near.Distinct().Count() == corners.Count, "One turf set per corner (" + string.Join(", ", near) + ")");
+                    var held = corners.Where(c => !c.ours && c.Standing > 0).ToList();
+                    Check(held.Count == 0 || GameObject.FindObjectsByType<HooliganManager.NewCity.UI.WorldUIRing>(FindObjectsSortMode.None).Any(r => r.name.StartsWith("WP12 crowd disc") && r.gameObject.activeInHierarchy), $"WP12 crowd disc + tension label on rival crews ({held.Count} held corners)");
+                    rows.Add("INFO turf pieces: " + string.Join(", ", sets.Select(t => t.name + " kerb " + t.GetComponentsInChildren<Transform>(true).Count(x => x.name.StartsWith("Kerb paint")) / 2 + " tags " + t.GetComponentsInChildren<Transform>(true).Count(x => x.name.StartsWith("Wall tag ")) / 2)));
                 }
                 Finish();
             }

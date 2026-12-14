@@ -75,8 +75,40 @@ public static class NewCityHooligan
     }
     static int StableHash(string s) { unchecked { int h = 23; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; } }
     /// <summary>The same member always gets the same WP6 home fan.</summary>
+    /// <summary>A kit model by path under Assets/NewCity/Art/Models (editor: AssetDatabase; player builds: WP9 step 7).</summary>
+    public static GameObject KitModel(string path)
+    {
+#if UNITY_EDITOR
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/Art/Models/" + path + ".fbx");
+#else
+        return null;
+#endif
+    }
     public static GameObject HomeFan(string key) => Character(HomeFans[StableHash(key) % HomeFans.Length]);
     public static GameObject RivalFan(string key) => Character(RivalFans[StableHash(key) % RivalFans.Length]);
+
+    // ---- WP9b: crowds in the approved WP12 style (soft team disc + compact "Name (count)" label with a tension bar)
+    static readonly Dictionary<object, (GameObject disc, HooliganManager.NewCity.UI.WorldUILabel label)> crowds = new Dictionary<object, (GameObject, HooliganManager.NewCity.UI.WorldUILabel)>();
+    public static void ShowCrowd(object key, bool show, Vector3 centre, string title, int count, bool rival, float tension, float radius = 4.5f)
+    {
+        crowds.TryGetValue(key, out var c);
+        if (!show) { if (c.disc) c.disc.SetActive(false); if (c.label) c.label.gameObject.SetActive(false); return; }
+        var team = rival ? HooliganManager.NewCity.UI.WorldUITeam.Rival : HooliganManager.NewCity.UI.WorldUITeam.Home;
+        if (!c.disc && WorldUI("UI_TroubleZone") is GameObject dp) { c.disc = Object.Instantiate(dp); c.disc.name = "WP12 crowd disc " + title; }
+        if (!c.label && WorldUI("UI_Label_Crowd") is GameObject lp) { var go = Object.Instantiate(lp); go.name = "WP12 crowd label " + title; c.label = go.GetComponent<HooliganManager.NewCity.UI.WorldUILabel>(); }
+        crowds[key] = c;
+        if (c.disc)
+        {
+            c.disc.SetActive(true); c.disc.transform.position = centre + Vector3.up * .03f;
+            var ring = c.disc.GetComponent<HooliganManager.NewCity.UI.WorldUIRing>();
+            if (ring && (ring.team != team || Mathf.Abs(ring.radius - radius) > .05f)) ring.Set(team, radius);
+        }
+        if (c.label)
+        {
+            c.label.gameObject.SetActive(true); c.label.transform.position = centre + Vector3.up * 2.4f;
+            c.label.Set(title, count, team, "icon_people"); c.label.SetMeter(Mathf.Clamp01(tension));
+        }
+    }
 
     // ---- WP9b steps 5-6: turf dressing per corner, switched by the existing corner ownership (no new save data)
     static readonly string[][] CornerNames =

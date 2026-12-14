@@ -122,6 +122,7 @@ namespace HooliganManager.NewCity.EditorTools
         static void TurfSets(Dresser d, params (string name, float x, float z)[] corners)
         {
             if (d == null) return;
+            Physics.SyncTransforms();   // raycasts below find the walls built earlier in this pass
             var root = new GameObject("Turf dressing (WP9b)").transform; root.SetParent(d.Child("Turf dressing"), false);
             var metal = d.Lib("M_Metal_Galvanised") ?? d.Lib("M_Concrete");
             var white = d.Own("M_Flag_White", new Color(.92f, .92f, .9f), .2f);
@@ -147,8 +148,29 @@ namespace HooliganManager.NewCity.EditorTools
                     var g = new GameObject(side).transform; g.SetParent(set, false); g.gameObject.SetActive(false);
                     void B(string n, Vector3 at, Vector3 size, Material m, float yaw = 0)
                     { var go = d.Block(n, at, size, new Vector3(0, yaw, 0), m); if (go) go.transform.SetParent(g, true); }
-                    for (int i = 0; i < kerb.Count && i < 14; i++)
-                        B("Kerb paint " + i, new Vector3(kerb[i].x, .09f, kerb[i].y), new Vector3(.9f, .14f, .9f), i % 2 == 0 ? team : white);
+                    // painted kerbs: 1 m strips on the kerb line itself, alternating team colour and white
+                    var kerbSpots = new List<Vector2>();
+                    foreach (var k in kerb)
+                        if (d.KerbLine(k, out var at, out bool alongX) && kerbSpots.TrueForAll(s => (s - at).sqrMagnitude > 1.2f) && kerbSpots.Count < 14)
+                        {
+                            kerbSpots.Add(at);
+                            B("Kerb paint " + kerbSpots.Count, new Vector3(at.x, .13f, at.y), new Vector3(1f, .05f, .32f), kerbSpots.Count % 2 == 0 ? team : white, alongX ? 0 : 90);
+                        }
+                    // tags on the nearest walls and scarves hung in the first-floor windows above them
+                    int tags = 0;
+                    for (int a = 0; a < 16 && tags < 3; a++)
+                    {
+                        var dir = new Vector3(Mathf.Cos(a * Mathf.PI / 8), 0, Mathf.Sin(a * Mathf.PI / 8));
+                        if (!Physics.Raycast(new Vector3(c.x, 1.4f, c.z), dir, out var hit, 16f) || Mathf.Abs(hit.normal.y) > .3f) continue;
+                        if (hit.collider.GetComponentInParent<Transform>().name.Contains("Turf")) continue;
+                        float wy = Mathf.Atan2(hit.normal.x, hit.normal.z) * Mathf.Rad2Deg; var face = hit.point + hit.normal * .04f;
+                        B("Wall tag " + tags, new Vector3(face.x, 1.3f, face.z), new Vector3(1.6f, .8f, .03f), team, wy);
+                        B("Wall tag stripe " + tags, new Vector3(face.x, 1.3f, face.z) + hit.normal * .01f, new Vector3(1.2f, .16f, .03f), white, wy);
+                        var along = Quaternion.Euler(0, wy, 0) * Vector3.right;
+                        for (int s = 0; s < 5; s++)
+                            B("Window scarf " + tags + "." + s, new Vector3(face.x, 4.2f, face.z) + along * (s - 2) * .3f, new Vector3(.3f, .24f, .03f), s % 2 == 0 ? team : white, wy);
+                        tags++;
+                    }
                     // two club flags on poles, then bunting strung across between the two farthest-apart pavement spots
                     var picks = clear.Take(2).ToList();
                     foreach (var p in picks)

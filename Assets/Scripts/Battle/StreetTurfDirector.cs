@@ -57,7 +57,7 @@ public sealed class StreetTurfDirector : MonoBehaviour
 
     readonly List<Corner> corners = new List<Corner>();
     public IReadOnlyList<Corner> Corners => corners;
-    float nextTick;
+    float nextTick, nextCrowd;
     bool built;
 
     /// <summary>Called from the city HUD each frame; creates the director once per city scene.</summary>
@@ -184,6 +184,16 @@ public sealed class StreetTurfDirector : MonoBehaviour
         if (!built) { if (Allowed) Build(); return; }
         bool allowed = Allowed;
         for (int i = 0; i < corners.Count; i++) { UpdateLabel(corners[i], allowed); if (NewCityHooligan.Active) NewCityHooligan.ShowTurf(corners[i].point, corners[i].ours); }
+        if (NewCityHooligan.Active && Time.time >= nextCrowd && (nextCrowd = Time.time + .25f) > 0)
+            foreach (var c in corners)
+            {   // WP9b: the rival crew on a corner reads as a WP12 crowd disc with a tension bar (closer crew = higher)
+                int standing = c.Standing; Vector3 centre = c.point; int n = 0; Vector3 sum = Vector3.zero;
+                foreach (var lad in c.lads) if (lad && lad.IsAlive && lad.gameObject.activeInHierarchy) { sum += lad.transform.position; n++; }
+                if (n > 0) centre = sum / n;
+                var crew = NearestCrew(centre, 40f);
+                float tension = crew ? 1f - CityBusinessSystem.HorizontalDistance(crew.transform.position, centre) / 40f : .12f;
+                NewCityHooligan.ShowCrowd(c, allowed && standing > 0 && !c.ours, centre, c.firm + " · " + c.name, standing, true, tension);
+            }
         if (!allowed || Time.time < nextTick) return;
         nextTick = Time.time + .5f;
         for (int i = 0; i < corners.Count; i++)
@@ -482,7 +492,9 @@ public sealed class StreetTurfDirector : MonoBehaviour
         else if (corner.cleared)
             text = $"TAKE {corner.name}\n{Mathf.RoundToInt(corner.capture / CaptureSeconds * 100)}% · STAND ON IT";
         else
-            text = $"RIVAL CORNER · {corner.name}\n{corner.firm}" + (corner.lads.Count > 0 ? $" ({corner.Standing})" : "") +
+            text = NewCityHooligan.Active && corner.Standing > 0 ? "" :   // new city: the WP12 crowd label carries crew, corner and tension
+                   NewCityHooligan.Active ? $"RIVAL CORNER · {corner.name}" + (CityGameplay.HomeMode ? $"\n+£{Income}/min" : "") :   // new city: the crowd label names the crew
+                   $"RIVAL CORNER · {corner.name}\n{corner.firm}" + (corner.lads.Count > 0 ? $" ({corner.Standing})" : "") +
                    (CityGameplay.HomeMode ? $" · +£{Income}/min" : "");
         if (corner.label.text != text) corner.label.text = text;
         corner.label.color = corner.ours ? (corner.retaking || corner.warned ? new Color(1f, .45f, .2f) : new Color(.35f, 1f, .45f)) : new Color(1f, .35f, .25f);

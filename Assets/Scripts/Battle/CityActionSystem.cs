@@ -542,18 +542,19 @@ public sealed class CityActionSystem : MonoBehaviour
 
     void BuildTaxi()
     {
-        var prefab=LandscapeTheme.Current?.taxiPrefab;
+        var kitCab=NewCityHooligan.Active?NewCityHooligan.KitModel("Vehicles/Taxi_Cab"):null;   // WP9b: the kit black cab, not the old camper van
+        var prefab=kitCab?kitCab:LandscapeTheme.Current?.taxiPrefab;
         taxi=prefab?Instantiate(prefab):new GameObject("Taxi Vehicle");
         taxi.name="MISSION TAXI";
         taxi.transform.position=CityGameplay.ReachableApproach(city.Home,city.Locations[0]+new Vector3(12,0,-8));
         bool cabBay=NewCityHooligan.Active&&NewCityHooligan.Area==HooliganManager.NewCity.CityAreaId.A1_MarketStreet;
         if(cabBay)taxi.transform.position=new Vector3(1.6f,0,-26.5f);   // WP9b: Market Street cab bay beside the Firm Yard side gate
-        taxi.transform.rotation=Quaternion.Euler(0,cabBay?0:135,0);
+        taxi.transform.rotation=Quaternion.Euler(0,(cabBay?0:135)+(kitCab?180:0),0);   // kit models import turned 180 degrees
         foreach(var behaviour in taxi.GetComponentsInChildren<MonoBehaviour>())
             if(behaviour&&behaviour.GetType().Name=="Car")behaviour.enabled=false;
         foreach(var body in taxi.GetComponentsInChildren<Rigidbody>()){body.isKinematic=true;body.useGravity=false;}
         SnapTaxiToGround();
-        ZoneVolumeFactory.Create(taxi.transform,new Color(.12f,1f,.35f,1f),5.2f);
+        if(!NewCityHooligan.Active)ZoneVolumeFactory.Create(taxi.transform,new Color(.12f,1f,.35f,1f),5.2f);   // new city: WP12 label only, no ground circle
         taxiLabel=ZoneLabelUtil.Create(taxi.transform,cabBay?"TAXI RANK\n<size=68%>WALK UP · 5 MAX</size>":"▼  TAXI FAST TRAVEL\n<size=68%>WALK INTO CIRCLE · ENTER · 5 MAX</size>",6.4f,8.2f);
         MiniMapIconFactory.Register(taxi.transform,MiniMapIconFactory.Kind.Turf,"TAXI");
     }

@@ -211,6 +211,21 @@ namespace HooliganManager.NewCity.EditorTools
 
         public bool OnRoad(Vector2 p, float margin = 0f) => roads.Any(r => Expand(r, margin).Contains(p));
         public bool Blocked(Vector2 p, float margin = 0f) => blocked.Any(r => Expand(r, margin).Contains(p));
+        /// <summary>WP9b: for a point near a road edge, the edge line point and whether the kerb runs along X.</summary>
+        public bool KerbLine(Vector2 p, out Vector2 at, out bool alongX)
+        {
+            at = p; alongX = true;
+            foreach (var r in roads)
+            {
+                if (!Expand(r, .8f).Contains(p)) continue;
+                float dx = Mathf.Min(Mathf.Abs(p.x - r.xMin), Mathf.Abs(p.x - r.xMax)), dz = Mathf.Min(Mathf.Abs(p.y - r.yMin), Mathf.Abs(p.y - r.yMax));
+                alongX = dz < dx;
+                at = alongX ? new Vector2(p.x, Mathf.Abs(p.y - r.yMin) < Mathf.Abs(p.y - r.yMax) ? r.yMin - .2f : r.yMax + .2f)
+                            : new Vector2(Mathf.Abs(p.x - r.xMin) < Mathf.Abs(p.x - r.xMax) ? r.xMin - .2f : r.xMax + .2f, p.y);
+                return true;
+            }
+            return false;
+        }
         static Rect Expand(Rect r, float m) => Rect.MinMaxRect(r.xMin - m, r.yMin - m, r.xMax + m, r.yMax + m);
 
 

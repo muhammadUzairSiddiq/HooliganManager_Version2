@@ -235,3 +235,23 @@ edges become NavMesh "Not Walkable", except at the level crossing.
   taxi is still the old camper van; GangArea crowd discs with a tension bar; player builds need the WP12/WP6
   prefabs outside the AssetDatabase (WP9 step 7). WP6b will replace the character prefabs under the same names.
 
+
+### Open items (14 Dec)
+
+- Taxi: in the new city the mission taxi is the kit `Taxi_Cab` (black cab) in the Market Street cab bay, with no
+  ground circle (WP12 label only); the old camper van stays in the old city.
+- Crowds in the approved WP12 style: a rival crew standing on a corner gets a soft team disc (`UI_TroubleZone`) and
+  one compact crowd label "Crew · Corner (count)" with a tension bar (`UI_Label_Crowd`; the nearer our crew, the
+  higher). While that crowd label shows, the corner label is hidden so nothing doubles up. Updated 4 times a second.
+- Painted kerbs: 1 m x 0.32 m strips on the kerb line, aligned to the road edge (`Dresser.KerbLine`), replacing the
+  square blocks. Tags on the nearest walls (team colour with a white stripe) and striped scarves in the
+  first-floor windows above them, found by raycast from each corner at build time; in the Ours and Rival sets.
+- Checks no longer delete the WP9 playtest captures (the capture clean-up now keeps `WP9*` files; the deleted
+  committed captures were restored from HEAD).
+- Evidence (editor, isolated save): checks PASS 79/0; `wp9-home` PASS 55/0, `wp9-matchday` PASS 38/0, `wp9-away` PASS
+  38/0, 0 console errors (new check: WP12 crowd disc + tension label on rival crews, 2/2/3 held corners);
+  `wp9-oldcity` PASS 9/0 (22:21, after the shared-code change; later edits are new-city-only branches).
+  Turf pieces per corner (kerb strips / tags): A1 3/2, 5/6, 4/6; A2 0/6, 0/2, 0/6; A4 5/6, 0/6, 1/6.
+  Captures: `WP9b_turf_home_rival.png`, `WP9b_turf_home_ours.png`, `WP9b_home_flow3_reference.png` (kit cab).
+- Remaining: the A2 corners sit away from road edges, so they get no kerb strips; tags and scarves are flat blocks.
+

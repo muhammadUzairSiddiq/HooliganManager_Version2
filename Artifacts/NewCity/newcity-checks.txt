@@ -1,15 +1,15 @@
-NEW CITY CHECKS PASS  (79 passed, 0 failed)  2026-12-14 21:43:37
+NEW CITY CHECKS PASS  (79 passed, 0 failed)  2026-12-14 22:23:19
 Editor Play mode, Unity 6000.0.80f1, start scene Assets/NewCity/Scenes/NewCity_Persistent.unity. Editor evidence only, no device claim. No save data read or written.
 
 == Persistent scene
 PASS Persistent scene has loader, camera rig, lighting manager, quality tiers, fader, HUD hook, event system
-PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 6.30 s]
+PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 11.77 s]
 PASS A quality tier is applied at start  [High -> NewCity_High_RPAsset]
 PASS Day lighting preset applied at start
 PASS Reference camera: vertical FOV 35, yaw 45  [fov 35.0 yaw 45.0]
 
 == A1 Market Street
-PASS Area loads through AreaLoader  [6.30 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [11.77 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Area scene is the active scene
 PASS No trees or street props on the road  [moved 8 removed 2 still 0]
@@ -45,7 +45,7 @@ PASS Camera focus outside the area is clamped to the edge  [(98.0,-78.0)]
      renderers 59, buildings 65
 
 == A2 Stadium Quarter
-PASS Area loads through AreaLoader  [3.15 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [6.53 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A1 unloaded
 PASS Registry holds no points of A1
@@ -82,7 +82,7 @@ PASS Zoom range 38-85 m with pitch 48-55  [near 38 m / 48.0 deg, far 85 m / 55.0
      renderers 64, buildings 60
 
 == A3 Civic Square
-PASS Area loads through AreaLoader  [7.38 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [7.84 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A2 unloaded
 PASS Registry holds no points of A2
@@ -115,7 +115,7 @@ PASS Camera focus outside the area is clamped to the edge  [(78.0,-68.0)]
      renderers 51, buildings 29
 
 == A4 Railway Station Yard
-PASS Area loads through AreaLoader  [6.11 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [5.78 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A3 unloaded
 PASS Registry holds no points of A3
@@ -161,12 +161,12 @@ PASS Day preset restores
 
 == Camera input (Input System events)
      Game view 737x422
-     mouse drag trace: 1.4m/f102 2.8m/f108 4.2m/f113 5.6m/f118 7.0m/f123 8.5m/f129 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
+     mouse drag trace: 1.4m/f92 2.8m/f97 4.2m/f102 5.6m/f107 7.0m/f112 8.5m/f117 | touches 0 last 0 pressed False drag False ui False pinch 0 target 60.0
 PASS Mouse drag pans; the grabbed ground point follows the pointer  [moved 8.5 m, expected 8.5 m, error 0 %]
 PASS Mouse wheel zooms in and out  [60.0 -> 46.5 -> 77.5 m]
 PASS A short tap (under the 12 px drag threshold) does not move the camera
 PASS One-finger touch drag pans  [moved 19.3 m]
-     pinch trace: touches 1 last 1 pressed True drag False ui False pinch 0 target 60.0 || touches 2 last 2 pressed True drag True ui False pinch 160 target 60.0 || touches 2 last 2 pressed True drag True ui False pinch 210 target 45.7 || touches 2 last 2 pressed True drag True ui False pinch 260 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 260 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 360 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 410 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 460 target 38.0
+     pinch trace: touches 1 last 1 pressed True drag False ui False pinch 0 target 60.0 || touches 2 last 2 pressed True drag True ui False pinch 160 target 60.0 || touches 2 last 2 pressed True drag True ui False pinch 210 target 45.7 || touches 2 last 2 pressed True drag True ui False pinch 260 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 310 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 360 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 410 target 38.0 || touches 2 last 2 pressed True drag True ui False pinch 460 target 38.0
 PASS Two-finger pinch out zooms in  [60.0 -> 38.0 m]
 
 == Summary

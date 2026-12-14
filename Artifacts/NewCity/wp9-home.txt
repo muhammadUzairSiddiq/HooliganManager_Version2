@@ -1,4 +1,4 @@
-WP9 HOME PASS  (54 passed, 0 failed, 0 console errors, 0 known)  2026-12-14 21:54:23
+WP9 HOME PASS  (55 passed, 0 failed, 0 console errors, 0 known)  2026-12-14 23:15:22
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -38,7 +38,7 @@ PASS HOME TERRITORY WP12 label over Gate 1
 PASS No translucent territory wash in the new city
 PASS Police road route ready on the area roads
 PASS 5 WP12 task pins
-INFO A1 renderers 422, enabled+active 124, layers Default:422, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,HooliganCity/Lit,Universal Render Pipeline/Lit,HM/WorldUI,TextMeshPro/Mobile/Distance Field Overlay, disabled inactiveGO Flag x6; inactiveGO Sign RIVERSIDE FIRM x2; inactiveGO HomeSet_0_L2 x3; inactiveGO HomeSet_0_L3 x13; inactiveGO HomeSet_2_L3 x3; inactiveGO Sign RIVERSIDE BOXING x2; inactiveGO Home upgrades (WP9b) x3; inactiveGO Ours x94; inactiveGO Rival x94, urp renderer UniversalRenderer
+INFO A1 renderers 520, enabled+active 124, layers Default:520, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,HooliganCity/Lit,Universal Render Pipeline/Lit,HM/WorldUI,TextMeshPro/Mobile/Distance Field Overlay, disabled inactiveGO Flag x6; inactiveGO Sign RIVERSIDE FIRM x2; inactiveGO HomeSet_0_L2 x3; inactiveGO HomeSet_0_L3 x13; inactiveGO HomeSet_2_L3 x3; inactiveGO Sign RIVERSIDE BOXING x2; inactiveGO Home upgrades (WP9b) x3; inactiveGO Ours x143; inactiveGO Rival x143, urp renderer UniversalRenderer
 INFO camera Main Camera at (-52.88, 32.00, -79.01) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
 INFO capture WP9b_home_flow1_yard
 PASS Crew are WP6 home fans (4/4)
@@ -61,4 +61,6 @@ PASS Taking MARKET CROSS swaps the dressing
 INFO capture WP9b_turf_home_ours
 INFO capture WP9b_turf_home_rival
 PASS One turf set per corner (TurfSet_MarketCross, TurfSet_ChurchStreet, TurfSet_AlbertRoad)
+PASS WP12 crowd disc + tension label on rival crews (2 held corners)
+INFO turf pieces: TurfSet_MarketCross kerb 3 tags 2, TurfSet_ChurchStreet kerb 5 tags 6, TurfSet_AlbertRoad kerb 4 tags 6
 -- console errors --
