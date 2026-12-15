@@ -47,6 +47,12 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         static void Info(string text) => body.Add("     " + text);
+        static float SegmentDistanceXZ(Vector3 p, Vector3 a, Vector3 b)
+        {
+            var ab = new Vector2(b.x - a.x, b.z - a.z); var ap = new Vector2(p.x - a.x, p.z - a.z);
+            float t = ab.sqrMagnitude < 1e-6f ? 0 : Mathf.Clamp01(Vector2.Dot(ap, ab) / ab.sqrMagnitude);
+            return (ap - ab * t).magnitude;
+        }
 
         const string InputBehaviourKey = "HM.NewCityChecks.inputBehaviour";
 
@@ -91,8 +97,8 @@ namespace HooliganManager.NewCity.EditorTools
             if (!loader || !rig) yield break;
             Check(loader.CurrentId == CityAreaId.A1_MarketStreet && loader.CurrentArea, "Bootstrap loads the start area A1 Market Street", "loaded " + loader.CurrentId + " in " + loader.LastLoadSeconds.ToString("0.00") + " s");
             Check(tiers.Applied && QualitySettings.renderPipeline == tiers.AssetFor(tiers.Current), "A quality tier is applied at start", tiers.Current + " -> " + (QualitySettings.renderPipeline ? QualitySettings.renderPipeline.name : "null"));
-            Check(lighting.Current && lighting.Current.id == CityLightingPresetId.Day, "Day lighting preset applied at start");
-            Check(rig.Camera && Mathf.Approximately(rig.Camera.fieldOfView, 35f) && Mathf.Approximately(rig.Yaw, 45f), "Reference camera: vertical FOV 35, yaw 45",
+            Check(lighting.Current && lighting.Current.id == CityLightingPresetId.MatchdayDusk, "Matchday Dusk (bright evening) is the default lighting at start");
+            Check(rig.Camera && Mathf.Approximately(rig.Camera.fieldOfView, CityCameraRig.Design.Fov) && Mathf.Approximately(rig.Yaw, 45f), $"Reference camera: vertical FOV {CityCameraRig.Design.Fov:0}, yaw 45",
                 $"fov {rig.Camera?.fieldOfView:0.0} yaw {rig.Yaw:0.0}");
 
             // ---------------------------------------------------------------- each area
@@ -172,7 +178,7 @@ namespace HooliganManager.NewCity.EditorTools
                             var w = (Vector3)sc.EvaluatePosition((float)i / samples);
                             if (!ground.Contains(new Vector2(w.x, w.z))) { off++; continue; }
                             float d = NavMesh.SamplePosition(w, out var hit, 3f, NavMesh.AllAreas) ? Horizontal(w, hit.position) : 99f;
-                            worst = Mathf.Max(worst, d); if (d > 1f) off++;
+                            worst = Mathf.Max(worst, d); if (d > 2f) off++;   // WP9b: props and parked cars are carved now; routes brush past them
                         }
                         Info($"{spec.Id}: {sc.Spline.Count} knots, {len:0} m, {samples + 1} samples, worst {worst:0.00} m from NavMesh");
                         if (off > 0) { problems.Add($"{spec.Id} {off} samples off the NavMesh/area"); continue; }
@@ -181,7 +187,7 @@ namespace HooliganManager.NewCity.EditorTools
                     {
                         if (!ground.Contains(new Vector2(p.Position.x, p.Position.z))) { problems.Add(spec.Id + " outside area ground"); continue; }
                         float d = NavMesh.SamplePosition(p.Position, out var hit, 4f, NavMesh.AllAreas) ? Horizontal(p.Position, hit.position) : 99f;
-                        if (d > 2.5f) { problems.Add($"{spec.Id} {d:0.0} m from NavMesh"); continue; }
+                        if (d > (spec.Id.Contains("PoliceBay") ? 3.8f : 2.5f)) { problems.Add($"{spec.Id} {d:0.0} m from NavMesh"); continue; }   // a bay holds a carved parked van
                     }
                     okPoints++;
                 }
@@ -214,10 +220,43 @@ namespace HooliganManager.NewCity.EditorTools
                 }
                 Check(reachOk == pairs.Count, $"NavMesh reachable between {pairs.Count} key point pairs", reachBad.Count == 0 ? null : string.Join("; ", reachBad));
 
+                // WP9b strict navigation (a): no NavMesh inside a building, wall, fence, prop or parked car
+                if ((int)id <= (int)CityAreaId.A4_RailwayStationYard)
+                {
+                    var solids = NavIntegrity.Solids(area.transform);
+                    int inside = NavIntegrity.NavMeshInside(solids, out int navSamples, out string worstSolids);
+                    Check(inside == 0, $"No NavMesh inside any building, wall or blocker ({solids.Count} solids)",
+                        $"{inside}/{navSamples} footprint samples on the NavMesh" + (worstSolids == null ? "" : ": " + (worstSolids.Length > 300 ? worstSolids.Substring(0, 300) + "..." : worstSolids)));
+                    if (id == CityAreaId.A1_MarketStreet)
+                    {
+                        // (c) the Firm Yard is reached only through Gate 1 (Victoria Street) or Gate 2 (Market Street);
+                        // the HQ back door opens from the HQ itself, which is solid to agents.
+                        var gates = new[] { new Vector3(-13f, 0, -49f), new Vector3(-4f, 0, -31f) };
+                        var inYard = new Vector3(-24f, 0, -28f);
+                        var outside = new[] { new Vector3(12, 0, -40), new Vector3(-30, 0, -60), new Vector3(-30, 0, -12), new Vector3(-68, 0, -35), new Vector3(12, 0, -15) };
+                        int viaGate = 0; var yardBad = new List<string>();
+                        foreach (var o in outside)
+                        {
+                            if (!NavMesh.SamplePosition(o, out var ho, 6f, NavMesh.AllAreas) || !NavMesh.SamplePosition(inYard, out var hy, 4f, NavMesh.AllAreas)) { yardBad.Add(o + " off NavMesh"); continue; }
+                            var path = new NavMeshPath();
+                            if (!NavMesh.CalculatePath(ho.position, hy.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) { yardBad.Add(o + " " + path.status); continue; }
+                            float best = float.MaxValue; string through = null;
+                            for (int i = 1; i < path.corners.Length; i++)
+                            {
+                                foreach (var gp in gates) best = Mathf.Min(best, SegmentDistanceXZ(gp, path.corners[i - 1], path.corners[i]));
+                                for (float t = 0; t <= 1f && through == null; t += .05f)
+                                    through = NavIntegrity.Inside(solids, Vector3.Lerp(path.corners[i - 1], path.corners[i], t), .05f);
+                            }
+                            if (best < 4f && through == null) viaGate++; else yardBad.Add($"{o}: nearest gate {best:0.0} m{(through != null ? ", crosses " + through : "")}");
+                        }
+                        Check(viaGate == outside.Length, "Firm Yard reachable only via Gate 1 / Gate 2 (A1)", $"{viaGate}/{outside.Length} approaches through a gate" + (yardBad.Count == 0 ? "" : "; " + string.Join("; ", yardBad)));
+                    }
+                }
+
                 // Camera
                 var rect = area.CameraRect;
                 Check(rig.Bounds == rect, "Camera clamped to the area camera rect", $"x {rect.xMin:0}..{rect.xMax:0}, z {rect.yMin:0}..{rect.yMax:0}");
-                Check(Mathf.Abs(rig.Distance - rig.DefaultDistance) < .01f && Mathf.Abs(rig.Pitch - 50f) < .01f, "Camera arrives at default zoom: 60 m, pitch 50", $"{rig.Distance:0.0} m, pitch {rig.Pitch:0.0}, height {rig.Camera.transform.position.y:0.0} m");
+                Check(Mathf.Abs(rig.Distance - rig.DefaultDistance) < .01f && Mathf.Abs(rig.Pitch - CityCameraRig.Design.Pitch.y) < .01f, $"Camera arrives at default zoom: {CityCameraRig.Design.Default:0} m, pitch {CityCameraRig.Design.Pitch.y:0}", $"{rig.Distance:0.0} m, pitch {rig.Pitch:0.0}, height {rig.Camera.transform.position.y:0.0} m");
                 Check(Horizontal(rig.Focus, rig.Clamp(area.CameraStart)) < .05f, "Camera starts on the area camera start point", $"focus ({rig.Focus.x:0.0},{rig.Focus.z:0.0})");
                 Capture(rig.Camera, entry.Code + "_reference_1672x941.png");
                 Capture(rig.Camera, entry.Code + "_reference_2400x1080.png", 2400, 1080);
@@ -232,12 +271,12 @@ namespace HooliganManager.NewCity.EditorTools
                     rig.SetDistance(500, true); float far = rig.Distance, farPitch = rig.Pitch;
                     Capture(rig.Camera, "A2_zoom_max.png");
                     rig.ResetZoom();
-                    Check(Mathf.Approximately(near, 38f) && Mathf.Approximately(far, 85f) && Mathf.Approximately(nearPitch, 48f) && Mathf.Approximately(farPitch, 55f),
-                        "Zoom range 38-85 m with pitch 48-55", $"near {near:0} m / {nearPitch:0.0} deg, far {far:0} m / {farPitch:0.0} deg");
+                    Check(Mathf.Approximately(near, CityCameraRig.Design.Min) && Mathf.Approximately(far, CityCameraRig.Design.Max) && Mathf.Approximately(nearPitch, CityCameraRig.Design.Pitch.x) && Mathf.Approximately(farPitch, CityCameraRig.Design.Pitch.z),
+                        $"Zoom range {CityCameraRig.Design.Min:0}-{CityCameraRig.Design.Max:0} m with pitch {CityCameraRig.Design.Pitch.x:0}-{CityCameraRig.Design.Pitch.z:0}", $"near {near:0} m / {nearPitch:0.0} deg, far {far:0} m / {farPitch:0.0} deg");
                     lighting.Apply(CityLightingPresetId.MatchdayDusk);
                     yield return null;
                     Capture(rig.Camera, "A2_reference_dusk_1672x941.png");
-                    lighting.Apply(CityLightingPresetId.Day);
+                    lighting.Apply(CityLightingPresetId.MatchdayDusk);   // captures stay in dusk (the default)
                 }
                 Info($"renderers {UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Count(r => r.gameObject.scene.name == entry.Scene)}, buildings {area.transform.Find("Buildings")?.childCount}");
                 previous = id;
@@ -275,6 +314,7 @@ namespace HooliganManager.NewCity.EditorTools
             lighting.Apply(CityLightingPresetId.Day);
             yield return null;
             Check(lighting.Current.id == CityLightingPresetId.Day && RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight, "Day preset restores");
+            lighting.Apply(CityLightingPresetId.MatchdayDusk);   // back to the default
 
             // ---------------------------------------------------------------- input
             body.Add("");

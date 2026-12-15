@@ -17,12 +17,21 @@ namespace HooliganManager.NewCity
     {
         [Header("Reference framing")]
         [SerializeField] float yaw = 45f;
-        [SerializeField] float verticalFov = 35f;
-        [SerializeField] float defaultDistance = 60f;
-        [SerializeField] float minDistance = 38f;
-        [SerializeField] float maxDistance = 85f;
+        [SerializeField] float verticalFov = Design.Fov;
+        [SerializeField] float defaultDistance = Design.Default;
+        [SerializeField] float minDistance = Design.Min;
+        [SerializeField] float maxDistance = Design.Max;
         [Tooltip("Pitch at min / default / max distance (degrees down from horizontal).")]
-        [SerializeField] Vector3 pitchNearDefaultFar = new Vector3(48f, 50f, 55f);
+        [SerializeField] Vector3 pitchNearDefaultFar = new Vector3(46f, 40f, 38f);
+
+        /// <summary>WP9b reframe to police_ref_1/3 (Camera_Match.md, 15 Dec): lower oblique pitch, slightly narrower
+        /// FOV, further out so the default frame covers the stadium plus the blocks round it. Awake applies these
+        /// over the values serialised in the persistent scene, so this is the one source.</summary>
+        public static class Design
+        {
+            public const float Yaw = 45f, Fov = 32f, Default = 72f, Min = 34f, Max = 110f;
+            public static readonly Vector3 Pitch = new Vector3(46f, 40f, 38f);
+        }
 
         [Header("Input feel")]
         [SerializeField] float dragThresholdPixels = 12f;
@@ -81,6 +90,8 @@ namespace HooliganManager.NewCity
         void Awake()
         {
             Instance = this;
+            yaw = Design.Yaw; verticalFov = Design.Fov; defaultDistance = Design.Default; minDistance = Design.Min;
+            maxDistance = Design.Max; pitchNearDefaultFar = Design.Pitch;
             if (!cam) cam = GetComponentInChildren<Camera>();
             distance = targetDistance = defaultDistance;
             focus = transform.position; focus.y = 0;

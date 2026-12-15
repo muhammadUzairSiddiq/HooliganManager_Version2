@@ -89,6 +89,7 @@ public static class NewCityHooliganPlaytest
         {
             var bm = BattleManager.instance;
             var city = CityGameplay.Instance;
+            if (stage >= 1 && !OldCity) SampleNav();
             if (stage == 0)
             {
                 if (NewCityHooligan.LastError != null) throw new Exception(NewCityHooligan.LastError);
@@ -240,11 +241,11 @@ public static class NewCityHooliganPlaytest
                     if (lead) Shot("WP9b_home_flow4_close", lead.transform.position + new Vector3(2, 0, 4), 24f);
                     if (lead)
                     {   // option A before/after at the default 60 m camera, same frame
-                        NewCityHooligan.DisplayEnabled = false; Shot("WP9b_scale_before_60m", lead.transform.position, 60f);
-                        NewCityHooligan.DisplayEnabled = true; Shot("WP9b_scale_after_60m", lead.transform.position, 60f);
+                        NewCityHooligan.DisplayEnabled = false; Shot("WP9b_scale_before_default", lead.transform.position, HooliganManager.NewCity.CityCameraRig.Design.Default);
+                        NewCityHooligan.DisplayEnabled = true; Shot("WP9b_scale_after_default", lead.transform.position, HooliganManager.NewCity.CityCameraRig.Design.Default);
                     }
                 }
-                Shot("WP9b_home_flow3_reference", new Vector3(-12, 0, -24), 70f);
+                Shot("WP9b_home_flow3_reference", new Vector3(-12, 0, -24), HooliganManager.NewCity.CityCameraRig.Design.Default);
                 {   // finish the HQ build: the firm has a base, so the street war (turf corners) opens
                     var hb = GameManager.Data.HomeBuildings ??= new List<HomeBuildingState>();
                     var hq = hb.FirstOrDefault(b => b.site == 0); if (hq == null) hb.Add(hq = new HomeBuildingState { site = 0 });
@@ -258,11 +259,18 @@ public static class NewCityHooliganPlaytest
                 // (A2 stadium approach, A4 level crossing), 3 the crew there
                 var c = CityGameplay.Instance;
                 Shot($"WP9_{Tag}_flow1_overview", c.Locations[5] * .5f + c.Locations[0] * .5f, 85f);
+                Shot($"WP9b_{Tag}_reference_default", c.Locations[5] * .5f + c.Locations[0] * .5f, HooliganManager.NewCity.CityCameraRig.Design.Default);
                 flowTarget = c.Locations[6];
                 flowStart = bm.PlayerAgents.Where(a => a && a.IsAlive).Average(a => Vector3.Distance(Flat(a.transform.position), Flat(flowTarget)));
                 foreach (var a in bm.PlayerAgents.Where(a => a && a.IsAlive)) a.CommandMoveTo(flowTarget);
                 Shot($"WP9_{Tag}_flow2_order", bm.PlayerAgents[0].transform.position * .5f + flowTarget * .5f, 60f);
-                readyAt = EditorApplication.timeSinceStartup + 20; stage = 21;
+                readyAt = EditorApplication.timeSinceStartup + 6; stage = 22;
+            }
+            else if (stage == 22 && EditorApplication.timeSinceStartup > readyAt)
+            {   // WP9b strict navigation: the crew mid-route, routing round the blocks on pavements and crossings
+                var live = bm.PlayerAgents.Where(a => a && a.IsAlive).ToList();
+                if (live.Count > 0) Shot($"WP9b_nav_{Tag}_around_block", live.Aggregate(Vector3.zero, (s, a) => s + a.transform.position) / live.Count, 46f);
+                readyAt = EditorApplication.timeSinceStartup + 14; stage = 21;
             }
             else if (stage == 21 && EditorApplication.timeSinceStartup > readyAt)
             {
@@ -307,12 +315,12 @@ public static class NewCityHooliganPlaytest
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
 
-    /// <summary>2400x1080 render from the game's camera angle (pitch 42, yaw 38) looking at focus from dist m.</summary>
+    /// <summary>2400x1080 render from the game camera angle (pitch 40, yaw 38) looking at focus from dist m.</summary>
     static void Shot(string name, Vector3 focus, float dist)
     {
         var cam = Camera.main; if (!cam) return;
         var keepPos = cam.transform.position; var keepRot = cam.transform.rotation;
-        var rot = Quaternion.Euler(42f, 38f, 0f);
+        var rot = Quaternion.Euler(NewCityHooligan.CameraPitch, 38f, 0f);   // the game camera: pitch 40 (WP9b reframe), yaw 38
         cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * dist, rot);
         NewCityHooligan.RefreshDisplayScale();
         var rt = new RenderTexture(2400, 1080, 24) { antiAliasing = 4 }; var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev;
@@ -323,8 +331,30 @@ public static class NewCityHooliganPlaytest
         rows.Add("INFO capture " + name);
     }
 
+    // WP9b strict navigation (b): every NavMesh agent in the new city, sampled 4x a second through the whole run,
+    // must never stand inside a building, wall, fence, prop or parked-car volume.
+    static List<HooliganManager.NewCity.NavIntegrity.Solid> navSolids; static int navSamples; static double navNext;
+    static readonly List<string> navHits = new List<string>();
+    static void SampleNav()
+    {
+        if (EditorApplication.timeSinceStartup < navNext) return; navNext = EditorApplication.timeSinceStartup + .25;
+        if (navSolids == null)
+        {
+            var area = UnityEngine.Object.FindFirstObjectByType<HooliganManager.NewCity.CityArea>(); if (!area) return;
+            navSolids = HooliganManager.NewCity.NavIntegrity.Solids(area.transform); navHits.Clear(); navSamples = 0;
+        }
+        foreach (var ag in UnityEngine.Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None))
+        {
+            if (!ag.enabled || !ag.isOnNavMesh) continue;
+            navSamples++;
+            var hit = HooliganManager.NewCity.NavIntegrity.Inside(navSolids, ag.transform.position);
+            if (hit != null && navHits.Count < 12) navHits.Add($"{ag.name} in {hit} at ({ag.transform.position.x:0.0},{ag.transform.position.z:0.0})");
+        }
+    }
+
     static void Finish()
     {
+        if (!OldCity) Check(navSamples > 0 && navHits.Count == 0, $"No agent entered a building, wall or blocker ({navSamples} agent samples, {navSolids?.Count ?? 0} solids){(navHits.Count > 0 ? ": " + string.Join("; ", navHits) : "")}");
         int fail = rows.Count(r => r.StartsWith("FAIL"));
         int known = errors.Count(e => Known.Any(k => e.Contains(k)));
         var lines = new List<string> { (OldCity ? "WP9 OLD CITY " : $"WP9 {Tag.ToUpperInvariant()} ") + $"{(fail == 0 && errors.Count == known ? "PASS" : "FAIL")}  ({rows.Count(r => r.StartsWith("PASS"))} passed, {fail} failed, {errors.Count - known} console errors, {known} known)  {DateTime.Now:yyyy-MM-dd HH:mm:ss}" };

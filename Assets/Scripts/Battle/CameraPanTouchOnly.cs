@@ -99,6 +99,14 @@ public class CameraPanTouchOnly : MonoBehaviour
             _camera.fieldOfView=PlayerPrefs.GetFloat("CityCameraFov",GameplayTuning.Current.cameraFov);
             _camera.nearClipPlane=.3f; _camera.farClipPlane=2500;
             _camera.useOcclusionCulling=false;
+            if (NewCityHooligan.Active)
+            {   // WP9b reframe to police_ref_1/3 (Camera_Match.md): 40 deg pitch, vFOV 32, default 72 m along the view axis
+                var d = HooliganManager.NewCity.CityCameraRig.Design.Default;
+                isometricEuler = new Vector3(NewCityHooligan.CameraPitch, isometricEuler.y, 0);
+                _camera.fieldOfView = HooliganManager.NewCity.CityCameraRig.Design.Fov;
+                float s = Mathf.Sin(NewCityHooligan.CameraPitch * Mathf.Deg2Rad);
+                defaultHeight = d * s; camMinHeight = HooliganManager.NewCity.CityCameraRig.Design.Min * s; camMaxHeight = HooliganManager.NewCity.CityCameraRig.Design.Max * s;
+            }
         }
         _smoothTime = moveSmoothTime;
     }
@@ -159,7 +167,7 @@ public class CameraPanTouchOnly : MonoBehaviour
         if (gameObject.scene.name == "Gameplay")
         {
             transform.rotation = Quaternion.Euler(isometricEuler);
-            ForceHeight(PlayerPrefs.GetFloat("CityCameraHeight", defaultHeight));
+            ForceHeight(NewCityHooligan.Active ? defaultHeight : PlayerPrefs.GetFloat("CityCameraHeight", defaultHeight));
         }
         else if (!_camera.orthographic && transform.position.y > camMaxHeight * 0.9f)
             ForceHeight(defaultHeight);

@@ -1,4 +1,4 @@
-WP9 HOME PASS  (57 passed, 0 failed, 0 console errors, 0 known)  2026-12-15 20:56:10
+WP9 HOME PASS  (58 passed, 0 failed, 0 console errors, 0 known)  2026-12-15 21:31:51
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -20,7 +20,7 @@ PASS Location 6 ST MARY'S at A1.Landmark.StMarysChurch (off 0.0 m)
 PASS NavMesh path HQ -> ST MARY'S
 PASS Location 7 TO THE STATION at A1.Lane.South (off 0.0 m)
 PASS NavMesh path HQ -> TO THE STATION
-PASS Location 8 ALBERT ROAD at A1.Corner.AlbertRoad (off 0.0 m)
+PASS Location 8 ALBERT ROAD at A1.Corner.AlbertRoad (off 0.1 m)
 PASS NavMesh path HQ -> ALBERT ROAD
 PASS Crew WP9 Member 1 on NavMesh at the entry (5 m)
 PASS Crew WP9 Member 2 on NavMesh at the entry (2 m)
@@ -38,25 +38,25 @@ PASS HOME TERRITORY WP12 label over Gate 1
 PASS No translucent territory wash in the new city
 PASS Police road route ready on the area roads
 PASS 5 WP12 task pins
-INFO A1 renderers 520, enabled+active 124, layers Default:520, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,HooliganCity/Lit,Universal Render Pipeline/Lit,HM/WorldUI,TextMeshPro/Mobile/Distance Field Overlay, disabled inactiveGO Flag x6; inactiveGO Sign RIVERSIDE FIRM x2; inactiveGO HomeSet_0_L2 x3; inactiveGO HomeSet_0_L3 x13; inactiveGO HomeSet_2_L3 x3; inactiveGO Sign RIVERSIDE BOXING x2; inactiveGO Home upgrades (WP9b) x3; inactiveGO Ours x143; inactiveGO Rival x143, urp renderer UniversalRenderer
-INFO camera Main Camera at (-52.88, 32.00, -79.01) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
+INFO A1 renderers 520, enabled+active 202, layers Default:520, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,HooliganCity/Lit,Universal Render Pipeline/Lit,HM/WorldUI,TextMeshPro/Mobile/Distance Field Overlay, disabled inactiveGO Flag x6; inactiveGO Sign RIVERSIDE FIRM x2; inactiveGO HomeSet_0_L2 x3; inactiveGO HomeSet_0_L3 x13; inactiveGO HomeSet_2_L3 x3; inactiveGO Sign RIVERSIDE BOXING x2; inactiveGO Home upgrades (WP9b) x3; inactiveGO Ours x143; inactiveGO Rival x143, urp renderer UniversalRenderer
+INFO camera Main Camera at (-62.64, 46.28, -91.50) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.840, 0.770, 0.700, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
 INFO capture WP9b_home_flow1_yard
 PASS Crew are WP6 home fans (4/4)
 PASS No old green gear circles on the crew
 PASS WP12 team ring under every selected member
 PASS No old-city characters in the new city (0)
 PASS WP12 squad label over the crew
-PASS Character display scale 1.29 at the play camera (visual only, agent roots at true scale)
+PASS Character display scale 1.70 at the play camera (visual only, agent roots at true scale)
 PASS Display scale 1.0 at 38 m, 1.7 at 60 m and beyond
 PASS HQ build order accepted (crew go to the kit HQ)
-PASS WP6 locomotion driven by Speed while walking (max 2.9 m/s)
+PASS WP6 locomotion driven by Speed while walking (max 2.2 m/s)
 INFO capture WP9b_home_flow2_build_hq
 PASS HQ outline shown while building
 PASS HQ construction under way or done (level 0)
 PASS WP12 order arrow on a move order (no ground cube or text)
 INFO capture WP9b_home_flow4_close
-INFO capture WP9b_scale_before_60m
-INFO capture WP9b_scale_after_60m
+INFO capture WP9b_scale_before_default
+INFO capture WP9b_scale_after_default
 INFO capture WP9b_home_flow3_reference
 PASS 3 turf dressing sets in home (3)
 PASS Corners use new-city names (MARKET CROSS, CHURCH STREET, ALBERT ROAD)
@@ -65,6 +65,7 @@ PASS Taking MARKET CROSS swaps the dressing
 INFO capture WP9b_turf_home_ours
 INFO capture WP9b_turf_home_rival
 PASS One turf set per corner (TurfSet_MarketCross, TurfSet_ChurchStreet, TurfSet_AlbertRoad)
-PASS WP12 crowd disc + tension label on rival crews (2 held corners)
+PASS WP12 crowd disc + tension label on rival crews (3 held corners)
 INFO turf pieces: TurfSet_MarketCross kerb 3 tags 2, TurfSet_ChurchStreet kerb 5 tags 6, TurfSet_AlbertRoad kerb 4 tags 6
+PASS No agent entered a building, wall or blocker (496 agent samples, 1635 solids)
 -- console errors --

@@ -88,10 +88,10 @@ namespace HooliganManager.NewCity.EditorTools
             var high = Pipeline("NewCity_High_RPAsset", highRenderer, so =>
             {
                 // High: design budget table, 2022+ upper-mid / flagship.
-                Set(so, "m_RenderScale", 1f); Set(so, "m_MSAA", 2); Set(so, "m_SupportsHDR", true);
+                Set(so, "m_RenderScale", 1f); Set(so, "m_MSAA", 4); Set(so, "m_SupportsHDR", true);   // WP9b clarity: MSAA 4x, full res
                 Set(so, "m_MainLightRenderingMode", 1); Set(so, "m_MainLightShadowsSupported", true); Set(so, "m_MainLightShadowmapResolution", 2048);
                 Set(so, "m_AdditionalLightsRenderingMode", 1); Set(so, "m_AdditionalLightsPerObjectLimit", 4); Set(so, "m_AdditionalLightShadowsSupported", false);
-                Set(so, "m_ShadowDistance", 150f); Set(so, "m_ShadowCascadeCount", 2); Set(so, "m_Cascade2Split", .35f); Set(so, "m_SoftShadowsSupported", true);
+                Set(so, "m_ShadowDistance", 170f); Set(so, "m_ShadowCascadeCount", 2); Set(so, "m_Cascade2Split", .3f);   // WP9b: 72 m oblique camera Set(so, "m_SoftShadowsSupported", true);
                 Set(so, "m_UseSRPBatcher", true); Set(so, "m_RequireDepthTexture", false); Set(so, "m_RequireOpaqueTexture", false);
                 Set(so, "m_ColorGradingMode", 0); Set(so, "m_ColorGradingLutSize", 32);
             });
@@ -117,12 +117,14 @@ namespace HooliganManager.NewCity.EditorTools
             var duskVolume = Volume("Volume_MatchdayDusk", p =>
             {
                 Comp<Tonemapping>(p, c => c.mode.Override(TonemappingMode.Neutral));
-                // golden hour like police_ref_3/4: warm key, cool blue shadows, saturated, no brown filter
-                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.28f); c.contrast.Override(24f); c.saturation.Override(30f); c.colorFilter.Override(Color.white); });
-                Comp<SplitToning>(p, c => { c.shadows.Override(new Color(.36f, .46f, .66f)); c.highlights.Override(new Color(.64f, .53f, .42f)); c.balance.Override(-10f); });
-                Comp<WhiteBalance>(p, c => { c.temperature.Override(4f); c.tint.Override(0f); });
-                Comp<Bloom>(p, c => { c.threshold.Override(.95f); c.intensity.Override(1.1f); c.scatter.Override(.72f); });
-                Comp<Vignette>(p, c => { c.intensity.Override(.28f); c.smoothness.Override(.45f); });
+                // WP9b bright golden-hour evening (police_ref_1/3 'clean and clear'): low warm sun, the scene well lit, gentle
+                // contrast, slight saturation, lifted shadows so tarmac and dark roofs read; bloom only on emissives
+                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.5f); c.contrast.Override(10f); c.saturation.Override(14f); c.colorFilter.Override(Color.white); });
+                Comp<SplitToning>(p, c => { c.shadows.Override(new Color(.46f, .5f, .6f)); c.highlights.Override(new Color(.6f, .54f, .46f)); c.balance.Override(10f); });
+                Comp<WhiteBalance>(p, c => { c.temperature.Override(6f); c.tint.Override(0f); });
+                Comp<LiftGammaGain>(p, c => { c.lift.Override(new Vector4(1f, 1f, 1.02f, .07f)); c.gamma.Override(new Vector4(1f, 1f, 1f, .03f)); });
+                Comp<Bloom>(p, c => { c.threshold.Override(1.25f); c.intensity.Override(.5f); c.scatter.Override(.6f); });
+                Comp<Vignette>(p, c => { c.intensity.Override(.16f); c.smoothness.Override(.45f); });
             });
 
             var day = Preset("Lighting_Day", p =>
@@ -138,12 +140,13 @@ namespace HooliganManager.NewCity.EditorTools
             var dusk = Preset("Lighting_MatchdayDusk", p =>
             {
                 p.id = CityLightingPresetId.MatchdayDusk;
-                // Golden sky, low sun, street lamps and floodlights read through bloom (police_ref_3/4).
-                p.sunPitchYaw = new Vector2(20f, 100f); p.sunColor = new Color(1f, .70f, .44f); p.sunIntensity = 1.85f; p.shadowStrength = .8f;
-                p.skyColor = new Color(.42f, .54f, .82f); p.equatorColor = new Color(.52f, .52f, .62f); p.groundColor = new Color(.19f, .18f, .22f);
-                p.fog = true; p.fogColor = new Color(.56f, .60f, .74f); p.fogStart = 130f; p.fogEnd = 430f;
-                p.background = new Color(.42f, .50f, .68f); p.volume = duskVolume; p.duskBlend = 1f;
-                p.wetness = .8f; p.windowGlow = 2.6f;
+                // WP9b default look: bright golden-hour evening. Sun 27 deg, warm; warm sky / cool ground ambient keeps the
+                // streets readable; lamps and windows are accents; light, distant haze; drying (not soaked) tarmac.
+                p.sunPitchYaw = new Vector2(27f, 100f); p.sunColor = new Color(1f, .82f, .62f); p.sunIntensity = 2.1f; p.shadowStrength = .68f;
+                p.skyColor = new Color(.82f, .74f, .64f); p.equatorColor = new Color(.68f, .64f, .62f); p.groundColor = new Color(.38f, .42f, .50f);
+                p.fog = true; p.fogColor = new Color(.84f, .77f, .70f); p.fogStart = 180f; p.fogEnd = 640f;
+                p.background = new Color(.86f, .74f, .60f); p.volume = duskVolume; p.duskBlend = 1f;
+                p.wetness = .3f; p.windowGlow = 1.8f;
             });
             AssetDatabase.SaveAssets();
             report.Add($"settings: {AssetDatabase.GetAssetPath(high)}, {AssetDatabase.GetAssetPath(medium)}, {AssetDatabase.GetAssetPath(day)}, {AssetDatabase.GetAssetPath(dusk)}");
@@ -272,7 +275,7 @@ namespace HooliganManager.NewCity.EditorTools
             camGo.AddComponent<AudioListener>();
             var rig = rigGo.AddComponent<CityCameraRig>();
             rig.Configure(cam);
-            rig.SetReference(45f, 35f, 60f, 38f, 85f, new Vector3(48f, 50f, 55f));
+            rig.SetReference(CityCameraRig.Design.Yaw, CityCameraRig.Design.Fov, CityCameraRig.Design.Default, CityCameraRig.Design.Min, CityCameraRig.Design.Max, CityCameraRig.Design.Pitch);
 
             var esGo = new GameObject("EventSystem");
             esGo.AddComponent<EventSystem>();
@@ -331,13 +334,49 @@ namespace HooliganManager.NewCity.EditorTools
 
         // =============================================================================== areas
 
+        /// <summary>WP9b strict navigation: the kit dressing is visual-only for the bake, so every kit building module,
+        /// prop, stadium piece and parked car standing on the ground gets a box (Ignore Raycast layer, "Not Walkable")
+        /// fitted to its mesh and extended down to the ground. Overhead pieces (bottom above 1.2 m), flat decals and
+        /// trees are left out. The NavMesh bake then carves them with the 0.5 m agent radius.</summary>
+        static int AddNavBlockers(Transform root)
+        {
+            var dressing = root.Find("Dressing"); if (!dressing) return 0;
+            var holder = new GameObject("Nav Blockers").transform; holder.SetParent(root, false);
+            var mod = holder.gameObject.AddComponent<NavMeshModifier>(); mod.overrideArea = true; mod.area = 1;
+            int n = 0;
+            foreach (var group in new[] { "Buildings (kit)", "Props", "Vehicles", "Stadium" })
+            {
+                var g = dressing.Find(group); if (!g) continue;
+                foreach (var mf in g.GetComponentsInChildren<MeshFilter>(false))
+                {
+                    if (!mf.sharedMesh || !mf.TryGetComponent<MeshRenderer>(out var mr) || !mr.enabled) continue;
+                    var wb = mr.bounds;
+                    if (wb.min.y > 1.2f || wb.size.y < .5f || wb.size.x * wb.size.z < .02f) continue;
+                    var t = mf.transform; var b = mf.sharedMesh.bounds;
+                    var go = new GameObject("NB " + mf.name) { layer = 2 };
+                    go.transform.SetParent(holder, false);
+                    go.transform.SetPositionAndRotation(t.position, Quaternion.Euler(0, t.eulerAngles.y, 0));
+                    var box = go.AddComponent<BoxCollider>();
+                    // fit in the blocker's own (yaw-only, unscaled) space from the mesh's 8 corners
+                    var inv = go.transform.worldToLocalMatrix; var lb = new Bounds(inv.MultiplyPoint3x4(t.TransformPoint(b.min)), Vector3.zero);
+                    for (int i = 0; i < 8; i++)
+                        lb.Encapsulate(inv.MultiplyPoint3x4(t.TransformPoint(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z))));
+                    float groundLocal = inv.MultiplyPoint3x4(new Vector3(t.position.x, 0, t.position.z)).y;
+                    var min = lb.min; min.y = Mathf.Min(min.y, groundLocal); lb.SetMinMax(min, lb.max);
+                    box.center = lb.center; box.size = lb.size;
+                    n++;
+                }
+            }
+            return n;
+        }
+
         static void BuildArea(CityAreaId id)
         {
             var entry = CityAreaCatalog.Get(id);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var root = new GameObject("Area " + entry.Code + " " + entry.DisplayName);
             var area = root.AddComponent<CityArea>();
-            area.Configure(id, NewCityLayouts.Ground(id), 22f, NewCityLayouts.CameraStartId(id), CityLightingPresetId.Day);
+            area.Configure(id, NewCityLayouts.Ground(id), 22f, NewCityLayouts.CameraStartId(id), CityLightingPresetId.MatchdayDusk);
             var surface = root.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
@@ -349,7 +388,10 @@ namespace HooliganManager.NewCity.EditorTools
             g.FinishDressing();
             if (g.Dressed) System.IO.File.WriteAllLines($"Artifacts/NewCity/road-clear-{entry.Code}.txt", new[] { $"moved {g.Dress.MovedOffRoad} removed {g.Dress.RemovedOnRoad} still {g.Dress.StillOnRoad.Count}" }.Concat(g.Dress.StillOnRoad));   // WP9b: read by the new-city checks
 
+            int blockers = AddNavBlockers(root.transform);
             surface.BuildNavMesh();
+            foreach (var bc in root.transform.Find("Nav Blockers")?.GetComponentsInChildren<BoxCollider>(true) ?? new BoxCollider[0]) bc.enabled = false;   // volumes only after the bake
+            if (g.Dressed) System.IO.File.AppendAllText($"Artifacts/NewCity/road-clear-{entry.Code}.txt", $"nav blockers {blockers}" + System.Environment.NewLine);
             string navFolder = ScenesFolder + "/" + entry.Scene;
             Directory.CreateDirectory(navFolder);
             string navPath = navFolder + "/NavMesh.asset";
@@ -379,6 +421,7 @@ namespace HooliganManager.NewCity.EditorTools
         {
             var day = AssetDatabase.LoadAssetAtPath<CityLightingPreset>(SettingsFolder + "/Lighting_Day.asset");
             var dusk = AssetDatabase.LoadAssetAtPath<CityLightingPreset>(SettingsFolder + "/Lighting_MatchdayDusk.asset");
+            root.GetComponent<CityArea>().SetPresets(new[] { day, dusk });
             var probeGo = new GameObject("Reflection Probe (per preset)");
             probeGo.transform.SetParent(root.transform, false);
             probeGo.transform.position = new Vector3(ground.center.x, 14f, ground.center.y);

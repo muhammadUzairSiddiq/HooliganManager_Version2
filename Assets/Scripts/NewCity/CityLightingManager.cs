@@ -16,7 +16,11 @@ namespace HooliganManager.NewCity
         [SerializeField] Volume globalVolume;
         [SerializeField] Camera targetCamera;
         [SerializeField] CityLightingPreset[] presets = new CityLightingPreset[0];
-        [SerializeField] CityLightingPresetId startPreset = CityLightingPresetId.Day;
+        [SerializeField] CityLightingPresetId startPreset = CityLightingPresetId.MatchdayDusk;
+        const string PrefKey = "HM.NewCity.LightingPreset";
+        /// <summary>WP9b: Matchday Dusk (bright evening) is the main look in every area and mode; Day stays a player
+        /// option (HUD toggle), remembered here. Scene-serialised start/area presets no longer decide it.</summary>
+        public static CityLightingPresetId Preferred => (CityLightingPresetId)PlayerPrefs.GetInt(PrefKey, (int)CityLightingPresetId.MatchdayDusk);
 
         public static CityLightingManager Instance { get; private set; }
         public CityLightingPreset Current { get; private set; }
@@ -37,7 +41,7 @@ namespace HooliganManager.NewCity
             if (Instance == this) Instance = null;
             if (runtimeProfile) Destroy(runtimeProfile);
         }
-        void Start() { if (!Current) Apply(startPreset); }
+        void Start() { if (!Current) Apply(Preferred); }
 
         public CityLightingPreset Find(CityLightingPresetId id)
         {
@@ -53,7 +57,12 @@ namespace HooliganManager.NewCity
             return true;
         }
 
-        public void Toggle() => Apply(Current && Current.id == CityLightingPresetId.Day ? CityLightingPresetId.MatchdayDusk : CityLightingPresetId.Day);
+        public void Toggle()
+        {
+            var next = Current && Current.id == CityLightingPresetId.Day ? CityLightingPresetId.MatchdayDusk : CityLightingPresetId.Day;
+            PlayerPrefs.SetInt(PrefKey, (int)next);
+            Apply(next);
+        }
 
         /// <summary>Called by the quality tier: Medium drops the realtime sun shadow and the vignette.</summary>
         public void SetTierFeatures(bool sunShadows, bool useVignette)

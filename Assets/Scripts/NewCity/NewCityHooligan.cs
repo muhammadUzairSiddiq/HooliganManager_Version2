@@ -87,47 +87,117 @@ public static class NewCityHooligan
     public static GameObject HomeFan(string key) => Character(HomeFans[StableHash(key) % HomeFans.Length]);
     public static GameObject RivalFan(string key) => Character(RivalFans[StableHash(key) % RivalFans.Length]);
 
-    // ---- WP9b camera option A (Camera_Match.md): zoom-dependent character DISPLAY scale, visual only.
-    // Registered transforms are the visual model children (and their team rings); the agent roots, colliders and
-    // NavMesh agents keep true scale. One update per frame for all, and only when the factor changes.
-    public const float DisplayNear = 38f, DisplayFar = 60f, DisplayMax = 1.7f;
+    // ---- WP9b camera option A (Camera_Match.md): zoom-dependent DISPLAY scale, visual only.
+    // Registered transforms are visual model children (people, horses, riders, rings) or vehicle models; agent roots,
+    // colliders and NavMesh agents keep true scale. One update for all, and only when the zoom blend changes.
+    public const float DisplayNear = 38f, DisplayFar = 60f, DisplayMax = 1.7f, VehicleMax = 1.4f;
+    /// <summary>Hooligan-mode camera pitch (CityCameraRig.Design default pitch).</summary>
+    public const float CameraPitch = 40f;
     public static float DisplayScale { get; private set; } = 1f;
-    static readonly List<(Transform t, float baseScale)> displayed = new List<(Transform, float)>();
+    public static float DisplayBlend { get; private set; }
+    static readonly List<(Transform t, float baseScale, float max)> displayed = new List<(Transform, float, float)>();
     static readonly HashSet<Transform> displayedSet = new HashSet<Transform>();
     static float nextDiscover;
+    static Transform parkedRoot;
+    /// <summary>Off: parked kit cars are merged into static batches (draw-call budget at the 72 m camera), so they stay
+    /// true scale (per-bay cap 1.0). RegisterParked is kept for when they move to GPU instancing.</summary>
+    public static bool ScaleParkedCars = false;
     /// <summary>Once a second: any body animating with a WP6 controller (crowds, extras, horses, riders, whatever spawned
-    /// it) joins the display scale at its current scale. Survives the WP6b prefab swap (same controllers/names).</summary>
+    /// it) joins the display scale at its current scale; survives the WP6b prefab swap (same controllers/names).
+    /// Vehicles (parked kit cars, police cars/vans, the mission cab) join at <see cref="VehicleMax"/>.</summary>
     static void DiscoverDisplayBodies()
     {
         if (Time.unscaledTime < nextDiscover) return; nextDiscover = Time.unscaledTime + 1f;
         foreach (var a in Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
             if (a.runtimeAnimatorController && !displayedSet.Contains(a.transform) && System.Array.IndexOf(Wp6Controllers, a.runtimeAnimatorController.name) >= 0)
                 RegisterDisplay(a.transform, a.transform.localScale.x);   // found at true scale
+        foreach (var v in Object.FindObjectsByType<PolicePatrolVehicle>(FindObjectsSortMode.None))
+            foreach (Transform c in v.transform)
+                if (c.name.EndsWith(" model") && !displayedSet.Contains(c)) RegisterDisplay(c, c.localScale.x, VehicleMax);
+        foreach (var v in Object.FindObjectsByType<PoliceRecoveryVehicle>(FindObjectsSortMode.None))
+            foreach (Transform c in v.transform)
+                if (c.GetComponentInChildren<Renderer>() && !c.GetComponentInChildren<Collider>() && !displayedSet.Contains(c)) RegisterDisplay(c, c.localScale.x, VehicleMax);
+        var cab = GameObject.Find("MISSION TAXI");
+        if (cab && !displayedSet.Contains(cab.transform)) RegisterDisplay(cab.transform, cab.transform.localScale.x, VehicleMax);
+        if (!parkedRoot && ScaleParkedCars)
+            foreach (var area in Object.FindObjectsByType<HooliganManager.NewCity.CityArea>(FindObjectsSortMode.None))
+                if (area.transform.Find("Dressing/Vehicles") is Transform vr) { parkedRoot = vr; RegisterParked(vr); }
     }
-    /// <summary>Register a character, horse, rider or ring visual; its local scale becomes baseScale x DisplayScale.</summary>
-    public static void RegisterDisplay(Transform visual, float baseScale)
+
+    /// <summary>Parked kit cars: each gets the largest factor up to <see cref="VehicleMax"/> at which its grown box clears
+    /// its neighbours, walls, buildings and kerbs (greybox colliders), so bays never visibly overlap.</summary>
+    static void RegisterParked(Transform root)
+    {
+        var cars = new List<(Transform t, Bounds b, float cap)>();
+        foreach (Transform c in root)
+        {
+            var rs = c.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) continue;
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            cars.Add((c, b, VehicleMax));
+        }
+        Bounds Grown(Transform t, Bounds b, float f)
+        {   // scaled about the pivot, horizontal only matters for overlap
+            var p = t.position; var min = p + (b.min - p) * f; var max = p + (b.max - p) * f;
+            var g = new Bounds(); g.SetMinMax(min, max); return g;
+        }
+        bool Clear(Transform t, Bounds g)
+        {
+            var c = g.center; var e = g.extents; e.x = Mathf.Max(.05f, e.x - .08f); e.z = Mathf.Max(.05f, e.z - .08f);
+            float bottom = .32f, top = g.max.y; c.y = (bottom + top) * .5f; e.y = Mathf.Max(.05f, (top - bottom) * .5f);
+            foreach (var hit in Physics.OverlapBox(c, e, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+                if (!hit.transform.IsChildOf(t) && !hit.transform.IsChildOf(root)) return false;
+            return true;
+        }
+        for (int i = 0; i < cars.Count; i++)
+        {
+            var (t, b, cap) = cars[i];
+            while (cap > 1.001f && !Clear(t, Grown(t, b, cap))) cap = Mathf.Max(1f, cap - .05f);
+            cars[i] = (t, b, cap);
+        }
+        for (int pass = 0; pass < 8; pass++)
+            for (int i = 0; i < cars.Count; i++)
+                for (int j = i + 1; j < cars.Count; j++)
+                {
+                    var gi = Grown(cars[i].t, cars[i].b, cars[i].cap); var gj = Grown(cars[j].t, cars[j].b, cars[j].cap);
+                    gi.Expand(new Vector3(-.1f, 0, -.1f));
+                    if (!gi.Intersects(gj) || cars[i].cap <= 1.001f && cars[j].cap <= 1.001f) continue;
+                    cars[i] = (cars[i].t, cars[i].b, Mathf.Max(1f, cars[i].cap - .05f));
+                    cars[j] = (cars[j].t, cars[j].b, Mathf.Max(1f, cars[j].cap - .05f));
+                }
+        ParkedCaps.Clear();
+        foreach (var (t, _, cap) in cars) { ParkedCaps.Add(cap); RegisterDisplay(t, t.localScale.x, cap); }
+    }
+    /// <summary>Per-bay factor caps of the parked cars in the loaded area (checks/report).</summary>
+    public static readonly List<float> ParkedCaps = new List<float>();
+
+    /// <summary>Register a visual; its local scale becomes baseScale x (1 + (max - 1) x zoom blend).</summary>
+    public static void RegisterDisplay(Transform visual, float baseScale, float max = DisplayMax)
     {
         if (!visual || !displayedSet.Add(visual)) return;
-        displayed.Add((visual, baseScale)); visual.localScale = Vector3.one * baseScale * DisplayScale;
+        displayed.Add((visual, baseScale, max)); visual.localScale = Vector3.one * baseScale * (1f + (max - 1f) * DisplayBlend);
     }
-    /// <summary>1.0 at 38 m, easing to 1.7 at 60 m and beyond (camera distance to the ground along the view axis).</summary>
     /// <summary>Off = true scale everywhere (used for before/after captures).</summary>
     public static bool DisplayEnabled = true;
-    public static float DisplayFactor(float distance) => !DisplayEnabled ? 1f : 1f + (DisplayMax - 1f) * Mathf.SmoothStep(0f, 1f, (distance - DisplayNear) / (DisplayFar - DisplayNear));
+    /// <summary>0 at 38 m easing (smoothstep) to 1 at 60 m and beyond, camera distance to the ground along the view axis.</summary>
+    public static float DisplayBlendAt(float distance) => !DisplayEnabled ? 0f : Mathf.SmoothStep(0f, 1f, (distance - DisplayNear) / (DisplayFar - DisplayNear));
+    /// <summary>People: 1.0 at 38 m, 1.7 at 60 m and beyond.</summary>
+    public static float DisplayFactor(float distance) => 1f + (DisplayMax - 1f) * DisplayBlendAt(distance);
+    /// <summary>Vehicles: 1.0 at 38 m, 1.4 at 60 m and beyond (before any per-bay cap).</summary>
+    public static float VehicleFactor(float distance) => 1f + (VehicleMax - 1f) * DisplayBlendAt(distance);
     /// <summary>Re-evaluate now (captures move the camera and render in the same frame).</summary>
     public static void RefreshDisplayScale() => UpdateDisplayScale();
     static void UpdateDisplayScale()
     {
         var cam = Camera.main; if (!cam) return;
         var f = cam.transform.forward; if (f.y > -.05f) return;
-        float factor = DisplayFactor(cam.transform.position.y / -f.y);
-        if (Mathf.Abs(factor - DisplayScale) < .004f) return;
-        DisplayScale = factor;
+        float blend = DisplayBlendAt(cam.transform.position.y / -f.y);
+        if (Mathf.Abs(blend - DisplayBlend) < .006f) return;
+        DisplayBlend = blend; DisplayScale = 1f + (DisplayMax - 1f) * blend;
         for (int i = displayed.Count - 1; i >= 0; i--)
         {
-            var (t, s) = displayed[i];
+            var (t, s, max) = displayed[i];
             if (!t) { displayed.RemoveAt(i); displayedSet.Remove(t); continue; }
-            t.localScale = Vector3.one * s * factor;
+            t.localScale = Vector3.one * s * (1f + (max - 1f) * blend);
         }
     }
 
@@ -338,10 +408,29 @@ public static class NewCityHooligan
             yield return null;   // CityPoints register in OnEnable; NavMeshSurface adds its data
             var missing = HomeLocations.Where(l => !CityPointRegistry.Get(l.point)).Select(l => l.point).ToList();
             if (missing.Count > 0) { LastError = "Missing CityPoints: " + string.Join(", ", missing); yield break; }
+            LightArea();
             AddTaskPins();
             Ready = true; Stage = "ready";
         }
 
+
+        /// <summary>WP9b: hooligan mode has no persistent new-city scene, so it lights the area itself with the same
+        /// presets: Matchday Dusk (bright evening) by default, Day if the player chose it. The old city's sun is reused
+        /// and our global volume outranks its post stack.</summary>
+        void LightArea()
+        {
+            if (HooliganManager.NewCity.CityLightingManager.Instance) return;
+            var area = Object.FindFirstObjectByType<HooliganManager.NewCity.CityArea>();
+            if (!area || area.Presets == null || area.Presets.Length == 0) return;
+            Light sun = RenderSettings.sun;
+            if (!sun) foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
+            if (!sun) { var s = new GameObject("New city sun"); s.transform.SetParent(transform, false); sun = s.AddComponent<Light>(); sun.type = LightType.Directional; }
+            var go = new GameObject("New city lighting"); go.transform.SetParent(transform, false);
+            var volume = go.AddComponent<UnityEngine.Rendering.Volume>(); volume.isGlobal = true; volume.priority = 100;
+            var mgr = go.AddComponent<HooliganManager.NewCity.CityLightingManager>();
+            mgr.Configure(sun, volume, Camera.main, area.Presets);
+            mgr.Apply(HooliganManager.NewCity.CityLightingManager.Preferred);
+        }
         void OnDestroy() { if (Active) { Ready = false; Stage += " (host destroyed)"; } }
 
         // WP9b step 4: compact WP12 group label over the crew, "Firm name (count)" (selected members, else all living)

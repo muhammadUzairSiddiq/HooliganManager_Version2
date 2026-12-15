@@ -31,6 +31,7 @@ namespace HooliganManager.NewCity
 
         RenderPipelineAsset previousPipeline;
         float previousLodBias;
+        AnisotropicFiltering previousAniso;
         bool captured;
 
         public void Configure(UniversalRenderPipelineAsset high, UniversalRenderPipelineAsset medium, CityLightingManager lights)
@@ -66,10 +67,17 @@ namespace HooliganManager.NewCity
             {
                 previousPipeline = QualitySettings.renderPipeline;
                 previousLodBias = QualitySettings.lodBias;
+                previousAniso = QualitySettings.anisotropicFiltering;
                 captured = true;
             }
             QualitySettings.renderPipeline = asset;
             QualitySettings.lodBias = tier == CityQualityTier.High ? 1f : .7f;
+            // WP9b clarity: anisotropic filtering on the oblique ground and facades (High forced, Medium per texture);
+            // FXAA on Medium (no MSAA there), High relies on 4x MSAA from its URP asset.
+            QualitySettings.anisotropicFiltering = tier == CityQualityTier.High ? AnisotropicFiltering.ForceEnable : AnisotropicFiltering.Enable;
+            var cam = Camera.main;
+            if (cam && cam.TryGetComponent<UniversalAdditionalCameraData>(out var data))
+                data.antialiasing = tier == CityQualityTier.High ? AntialiasingMode.None : AntialiasingMode.FastApproximateAntialiasing;
             if (Application.isMobilePlatform) Application.targetFrameRate = tier == CityQualityTier.High ? 60 : 30;
             if (!lighting) lighting = CityLightingManager.Instance;
             if (lighting) lighting.SetTierFeatures(sunShadows: tier == CityQualityTier.High, useVignette: tier == CityQualityTier.High);
@@ -86,6 +94,7 @@ namespace HooliganManager.NewCity
             if (captured)
             {
                 QualitySettings.renderPipeline = previousPipeline;
+                QualitySettings.anisotropicFiltering = previousAniso;
                 QualitySettings.lodBias = previousLodBias;
             }
         }

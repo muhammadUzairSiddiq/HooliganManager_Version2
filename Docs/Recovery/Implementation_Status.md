@@ -1,3 +1,57 @@
+# New city reframe, strict navigation, vehicle scale, bright-evening default (editor only) - 15 December 2026
+
+Developer feedback relayed by the manager session: the camera reads top-down and zoomed in; characters and cars are
+too small; units must never pass through buildings, walls or fences; the evening look should be the main look, but
+bright and clean like the references. One batch, then one test round, as the developer asked.
+
+- **Camera** (`CityCameraRig.Design`, Camera_Match.md 15 Dec section): vFOV 35 to 32. Default 60 m at pitch 50 becomes
+  72 m at pitch 40 (same 46 m height, so the frame gains depth: the stadium plus the blocks round it). Zoom
+  34-110 m, pitch 46 / 40 / 38. Hooligan mode (`CameraPanTouchOnly`, new city only) uses the same numbers; the old
+  city keeps its own camera.
+- **Display scale**: people 1.0 at 38 m to 1.7 at 60 m and beyond (1.7 at the default, about 53 px per person).
+  Police cars and vans and the mission cab grow to 1.4. Parked kit cars stay true scale, because they are merged
+  into static batches and scaling them doubled the draw calls (A2 bays framing 213 to 555). `RegisterParked`
+  (per-bay cap against kerbs, walls and neighbours) is behind `ScaleParkedCars = false` until those cars move to
+  GPU instancing.
+- **Navigation**: the builder now fits a "Nav Blockers" box (Not Walkable, Ignore Raycast, collider disabled after
+  the bake) to every grounded kit building module, prop, stadium piece and parked car (A1 1563, A2 1934, A3 1052,
+  A4 1442). The bake carves them with the 0.5 m agent radius. A person at 1.7x is about 0.43 m half-width, so the
+  scaled visuals clear walls. The Firm Yard openings are Gate 1 and Gate 2; the HQ is solid to agents.
+- **Dusk default**: `CityLightingManager.Preferred` is Matchday Dusk in every area and mode; Day stays the HUD toggle,
+  remembered in PlayerPrefs. Hooligan mode now lights the area with the same presets (`CityArea.Presets`; it had no
+  lighting manager before, which is why the WP9 shots looked like day).
+- **Look-dev** (builder settings):
+  - sun 27 deg, warm, intensity 2.1;
+  - warm sky with cool ground ambient;
+  - lighter, more distant haze;
+  - drier tarmac (wetness 0.3);
+  - grading: exposure +0.5, contrast 10, saturation 14, shadows lifted (LiftGammaGain);
+  - bloom threshold 1.25, so only emissives bloom;
+  - vignette 0.16.
+- **Clarity and materials**: High tier gets 4x MSAA at render scale 1.0, shadow distance 170 m and anisotropic
+  filtering forced; Medium gets FXAA. Asphalt, pavement and slate albedo go up 12-15 %, flat roofs to 0.95. The
+  character rim is warmer for dusk.
+- **Evidence** (editor, isolated save):
+  - checks PASS 84/0, including the new checks:
+    - "No NavMesh inside any building, wall or blocker": A1 0/42421, A2 0/40066, A3 0/23020, A4 0/22817 samples;
+    - "Firm Yard reachable only via Gate 1 / Gate 2": 5/5 approaches.
+  - Two tolerances changed. Crowd-route samples may sit 2 m from the NavMesh (was 1 m; the worst is 1.83 m beside
+    carved props). Police bays may sit 3.8 m away, because the van in the bay is carved.
+  - `wp9-home` 58/0, `wp9-matchday` 39/0, `wp9-away` 39/0, `wp9-oldcity` 9/0, 0 console errors. Every run has the new
+    "No agent entered a building, wall or blocker" check: 496 / 1796 / 2329 agent samples.
+  - Frame cost at the new default (A2, dusk, High, 1672x941): 167k tris, 132 draw calls. Worst framing: zoom
+    345k tris, 147 draw calls. All within 250 draw calls and 400k tris.
+  - Captures: `A2_dressed_default_dusk_*`, `WP9b_{matchday,away}_reference_default`, `WP9b_nav_*_around_block`,
+    `WP9b_scale_{before,after}_default`, `A3_medium_tier`.
+- **Not done / not verified**:
+  - The instanced CityCrowd follows its splines, not the NavMesh (routes checked to 2 m).
+  - Upgrade sets that appear at runtime (HomeSet) are not carved.
+  - Hooligan mode still uses the old city's URP asset, so it does not get the MSAA/aniso tier settings.
+  - No sharpening pass (URP has no cheap CAS outside FSR upscaling).
+  - Trees: follow-up for a better tree set after the reset.
+  - `ProjectSettings/QualitySettings.asset` changed in the editor (antiAliasing 2 to 4), left uncommitted.
+  - No device check.
+
 # New city camera option A: zoom-dependent character display scale and readability pass (editor only) - 15 December 2026
 
 - Developer feedback: characters too small and hard to read. Camera_Match.md option A implemented: the character

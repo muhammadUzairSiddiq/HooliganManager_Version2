@@ -5,6 +5,26 @@ Tool: bridge command `camera-match` (`Assets/Scripts/Editor/NewCity/NewCityCamer
 Outputs: `Artifacts/NewCity/Camera/` (`camera-match.txt`, `capture_d<distance>.png`,
 `compare_police_ref_<n>_d<distance>.jpg`, the reference on top and the greybox below, both 1672x941).
 
+## 15 Dec 2026 reframe to police_ref_1 / ref_3 (supersedes the values below)
+
+Feedback: the camera reads almost top-down and zoomed in on one plaza, and the ground dominates. The references
+use a lower, more oblique view that shows building fronts and roofs, three or four blocks plus the stadium, and
+fades into the city. One source: `CityCameraRig.Design` (the rig applies it in Awake over the scene values; hooligan
+mode's `CameraPanTouchOnly` uses the same numbers in the new city only).
+
+| Value | Before | Now |
+| --- | --- | --- |
+| Vertical FOV | 35 deg | 32 deg |
+| Default | 60 m, pitch 50 deg (height 46 m) | 72 m, pitch 40 deg (height 46 m) |
+| Zoom range, pitch | 38-85 m, 48 / 50 / 55 deg | 34-110 m, 46 / 40 / 38 deg (near is closer and steeper, far is the wide ref-1 view) |
+| Hooligan mode | 42 deg pitch, FOV 42, height 32 m | 40 deg pitch, FOV 32, height 46 m (72 m along the view axis), zoom 34-110 m |
+| Character display scale (option A) | 1.0 at 38 m to 1.7 at 60 m+ | unchanged, so 1.7 at the default: a standing person is about 50 px on 1672x941 |
+| Vehicle display scale | none | 1.0 at 38 m to 1.4 at 60 m+, parked cars capped per bay so they clear kerbs, walls and each other |
+
+Same height as before, so the far view adds depth instead of zooming out. At pitch 40 a person's screen height is
+1.8 m x cos 40 / (2 x 72 m x tan 16) x 941 px = 31 px at true scale; x 1.7 = 53 px, as in the references (50-55 px).
+Evidence and frame cost: see Implementation_Status.md (15 Dec, reframe entry).
+
 ## Camera values in the persistent scene
 
 | Value | Setting |

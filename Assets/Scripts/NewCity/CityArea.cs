@@ -17,7 +17,7 @@ namespace HooliganManager.NewCity
         [Tooltip("How far inside the ground edge the camera focus may go.")]
         [SerializeField] float cameraEdgeInset = 22f;
         [SerializeField] string cameraStartPointId = "";
-        [SerializeField] CityLightingPresetId defaultPreset = CityLightingPresetId.Day;
+        [SerializeField] CityLightingPresetId defaultPreset = CityLightingPresetId.MatchdayDusk;
 
         public static CityArea Current { get; private set; }
         public static event System.Action<CityArea> Enabled;
@@ -27,6 +27,10 @@ namespace HooliganManager.NewCity
         public string DisplayName => CityAreaCatalog.Get(areaId).DisplayName;
         public Rect GroundRect => groundRect;
         public CityLightingPresetId DefaultPreset => defaultPreset;
+        [SerializeField] CityLightingPreset[] presets = new CityLightingPreset[0];
+        /// <summary>Day + Matchday Dusk, so modes without the persistent scene (hooligan mode) can light the area.</summary>
+        public CityLightingPreset[] Presets => presets;
+        public void SetPresets(CityLightingPreset[] all) { presets = all; }
 
         /// <summary>Rect the camera focus is clamped to.</summary>
         public Rect CameraRect

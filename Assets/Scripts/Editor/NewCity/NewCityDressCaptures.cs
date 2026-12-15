@@ -91,12 +91,12 @@ namespace HooliganManager.NewCity.EditorTools
             lines.Add(crowd && crowd.enabled ? $"crowd: {crowd.Population} people instanced, {crowd.VerticesPerPerson} vertices each ({crowd.Population * crowd.VerticesPerPerson / 1000}k vertices, scale {crowd.displayScale})" : "crowd: MISSING or disabled");
             lines.Add($"{Prefix} load {loader.LastLoadSeconds:0.00} s incl. fades; renderers {renderers.Length}; LOD groups {(area ? area.GetComponentsInChildren<LODGroup>(true).Length : 0)}; preset switch {(sw ? "present" : "MISSING")}, glass swapped {(sw && sw.GlassSwapped)}");
 
-            foreach (var preset in new[] { CityLightingPresetId.Day, CityLightingPresetId.MatchdayDusk })
+            foreach (var preset in new[] { CityLightingPresetId.MatchdayDusk })   // WP9b: dusk is the default look; captures in dusk
             {
                 lighting.Apply(preset);
                 yield return .4f;
                 string p = preset == CityLightingPresetId.Day ? "day" : "dusk";
-                foreach (var f in AreaFramings[target])
+                foreach (var f in AreaFramings[target].Concat(new[] { (tag: "default", focus: AreaFramings[target][0].focus, distance: CityCameraRig.Design.Default) }))
                 {
                     rig.SetDistance(f.distance, true);
                     rig.FocusOn(f.focus, true);
@@ -121,7 +121,7 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 foreach (var l in casters) l.shadows = LightShadows.None;
                 if (pass == 1 && crowdHost) crowdHost.enabled = false;
-                foreach (var f in AreaFramings[target])
+                foreach (var f in AreaFramings[target].Concat(new[] { (tag: "default", focus: AreaFramings[target][0].focus, distance: CityCameraRig.Design.Default) }))
                 {
                     rig.SetDistance(f.distance, true); rig.FocusOn(f.focus, true); rig.ApplyPose();
                     yield return .3f;

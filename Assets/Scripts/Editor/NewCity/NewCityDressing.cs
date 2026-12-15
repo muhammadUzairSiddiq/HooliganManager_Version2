@@ -534,7 +534,7 @@ namespace HooliganManager.NewCity.EditorTools
         public GameObject Vehicle(string name, float x, float z, float yaw)
         {
             var v = Place("Vehicles", name, vehicles, new Vector3(x, 0, z), yaw, Vector3.one);
-            if (v) VehicleCount++;
+            if (v) VehicleCount++;   // parked kit cars stay batching-static (merged by NewCityCombine): the WP9b draw-call budget wins over their display scale
             return v;
         }
 
