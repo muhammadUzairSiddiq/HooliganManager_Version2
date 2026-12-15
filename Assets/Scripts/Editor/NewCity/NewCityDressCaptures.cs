@@ -91,7 +91,7 @@ namespace HooliganManager.NewCity.EditorTools
             lines.Add(crowd && crowd.enabled ? $"crowd: {crowd.Population} people instanced, {crowd.VerticesPerPerson} vertices each ({crowd.Population * crowd.VerticesPerPerson / 1000}k vertices, scale {crowd.displayScale})" : "crowd: MISSING or disabled");
             lines.Add($"{Prefix} load {loader.LastLoadSeconds:0.00} s incl. fades; renderers {renderers.Length}; LOD groups {(area ? area.GetComponentsInChildren<LODGroup>(true).Length : 0)}; preset switch {(sw ? "present" : "MISSING")}, glass swapped {(sw && sw.GlassSwapped)}");
 
-            foreach (var preset in new[] { CityLightingPresetId.MatchdayDusk })   // WP9b: dusk is the default look; captures in dusk
+            foreach (var preset in new[] { CityLightingPresetId.Day })   // WP9b: Day (reference look) is the default; Dusk is an option
             {
                 lighting.Apply(preset);
                 yield return .4f;

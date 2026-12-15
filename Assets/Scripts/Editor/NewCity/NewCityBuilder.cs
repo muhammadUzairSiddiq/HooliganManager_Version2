@@ -109,10 +109,10 @@ namespace HooliganManager.NewCity.EditorTools
             var dayVolume = Volume("Volume_Day", p =>
             {
                 Comp<Tonemapping>(p, c => c.mode.Override(TonemappingMode.Neutral));
-                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.12f); c.contrast.Override(16f); c.saturation.Override(22f); });
-                Comp<WhiteBalance>(p, c => { c.temperature.Override(8f); c.tint.Override(2f); });
-                Comp<Bloom>(p, c => { c.threshold.Override(1.05f); c.intensity.Override(.25f); c.scatter.Override(.6f); });
-                Comp<Vignette>(p, c => { c.intensity.Override(.18f); c.smoothness.Override(.4f); });
+                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.1f); c.contrast.Override(8f); c.saturation.Override(24f); });   // WP9b ref palette: mild contrast, rich natural colour
+                Comp<WhiteBalance>(p, c => { c.temperature.Override(4f); c.tint.Override(1f); });
+                Comp<Bloom>(p, c => { c.threshold.Override(1.2f); c.intensity.Override(.15f); c.scatter.Override(.55f); });
+                Comp<Vignette>(p, c => { c.intensity.Override(.1f); c.smoothness.Override(.4f); });
             });
             var duskVolume = Volume("Volume_MatchdayDusk", p =>
             {
@@ -130,11 +130,12 @@ namespace HooliganManager.NewCity.EditorTools
             var day = Preset("Lighting_Day", p =>
             {
                 p.id = CityLightingPresetId.Day;
-                // Warm late afternoon: sun low in the west-north-west, shadows fall to the screen's lower right (police_ref_1).
-                p.sunPitchYaw = new Vector2(38f, 110f); p.sunColor = new Color(1f, .91f, .78f); p.sunIntensity = 1.65f; p.shadowStrength = .72f;
-                p.skyColor = new Color(.60f, .69f, .82f); p.equatorColor = new Color(.62f, .60f, .55f); p.groundColor = new Color(.33f, .31f, .28f);
-                p.fog = true; p.fogColor = new Color(.76f, .79f, .84f); p.fogStart = 110f; p.fogEnd = 380f;
-                p.background = new Color(.68f, .76f, .86f); p.volume = dayVolume; p.duskBlend = 0f;
+                // WP9b default look = police_ref_1..6: clear late-morning sun, high and warm-white, crisp light shadows falling
+                // to the screen lower right; strong sky fill (no dark sides); almost no haze, only a slight distance fade.
+                p.sunPitchYaw = new Vector2(52f, 110f); p.sunColor = new Color(1f, .96f, .89f); p.sunIntensity = 1.75f; p.shadowStrength = .55f;
+                p.skyColor = new Color(.74f, .80f, .90f); p.equatorColor = new Color(.70f, .70f, .67f); p.groundColor = new Color(.46f, .44f, .40f);
+                p.fog = true; p.fogColor = new Color(.80f, .85f, .91f); p.fogStart = 260f; p.fogEnd = 950f;
+                p.background = new Color(.74f, .82f, .92f); p.volume = dayVolume; p.duskBlend = 0f;
                 p.wetness = 0f; p.windowGlow = .35f;
             });
             var dusk = Preset("Lighting_MatchdayDusk", p =>
@@ -376,7 +377,7 @@ namespace HooliganManager.NewCity.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var root = new GameObject("Area " + entry.Code + " " + entry.DisplayName);
             var area = root.AddComponent<CityArea>();
-            area.Configure(id, NewCityLayouts.Ground(id), 22f, NewCityLayouts.CameraStartId(id), CityLightingPresetId.MatchdayDusk);
+            area.Configure(id, NewCityLayouts.Ground(id), 22f, NewCityLayouts.CameraStartId(id), CityLightingPresetId.Day);
             var surface = root.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
@@ -422,6 +423,7 @@ namespace HooliganManager.NewCity.EditorTools
             var day = AssetDatabase.LoadAssetAtPath<CityLightingPreset>(SettingsFolder + "/Lighting_Day.asset");
             var dusk = AssetDatabase.LoadAssetAtPath<CityLightingPreset>(SettingsFolder + "/Lighting_MatchdayDusk.asset");
             root.GetComponent<CityArea>().SetPresets(new[] { day, dusk });
+            root.GetComponent<CityArea>().SetRenderAsset(AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.RenderPipelineAsset>(SettingsFolder + "/NewCity_High_RPAsset.asset"));
             var probeGo = new GameObject("Reflection Probe (per preset)");
             probeGo.transform.SetParent(root.transform, false);
             probeGo.transform.position = new Vector3(ground.center.x, 14f, ground.center.y);

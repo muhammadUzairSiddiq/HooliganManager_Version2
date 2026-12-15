@@ -1,3 +1,28 @@
+# New city: Day back as the default, matched to police_ref_1..6; wider camera (editor only) - 16 December 2026
+
+- The developer rejected the bright dusk ("more light made the quality worse"). Day is the default again in every
+  area and mode; Dusk is the HUD option (pref key v2, so an earlier Dusk choice is not carried over).
+- **Day look rebuilt toward the references** (builder settings, regenerated volumes):
+  - sun 52 deg, warm-white, intensity 1.75, shadow strength 0.55 (crisp but light);
+  - strong sky fill: sky (.74,.80,.90), equator (.70,.70,.67), ground (.46,.44,.40);
+  - haze only from 260 to 950 m;
+  - grading: exposure +0.1, contrast 8, saturation 24, white balance +4, bloom 0.15 above 1.2, vignette 0.1.
+  - The 15 Dec ground and roof albedo boost is reverted.
+- **Hooligan mode** now switches to the new-city High URP asset (MSAA 4x, soft shadows) with anisotropic filtering
+  forced, and restores the old asset on exit (`CityArea.RenderAsset`). It is lit by the same presets.
+- **Camera**: vFOV 36, default 84 m at pitch 40, zoom 34-120 m. Display scale is people 2.0 and vehicles 1.4 at
+  84 m (Camera_Match.md 16 Dec).
+- **Evidence** (editor, isolated save):
+  - checks PASS 84/0 (strict-navigation checks included);
+  - `wp9-home` 58/0, `wp9-matchday` 39/0, `wp9-away` 39/0, `wp9-oldcity` 9/0, 0 console errors;
+  - A2 Day, High, 1672x941: default framing 136k tris / 124 draw calls; heaviest (zoom) 308k / 138.
+  - Captures: `A2_dressed_*_day_*`, `WP9b_{matchday,away}_reference_default`, `WP9b_nav_*_around_block`.
+- **Not done**:
+  - Colour is still less saturated and the trees less lush than the references; the tree set is being redone by
+    city-assets and had not landed when this ran.
+  - Two crowd labels overlap at the A2 Fan Zone / Stadium Approach corner.
+  - No device check.
+
 # New city reframe, strict navigation, vehicle scale, bright-evening default (editor only) - 15 December 2026
 
 Developer feedback relayed by the manager session: the camera reads top-down and zoomed in; characters and cars are

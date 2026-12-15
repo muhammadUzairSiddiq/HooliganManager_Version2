@@ -97,7 +97,7 @@ namespace HooliganManager.NewCity.EditorTools
             if (!loader || !rig) yield break;
             Check(loader.CurrentId == CityAreaId.A1_MarketStreet && loader.CurrentArea, "Bootstrap loads the start area A1 Market Street", "loaded " + loader.CurrentId + " in " + loader.LastLoadSeconds.ToString("0.00") + " s");
             Check(tiers.Applied && QualitySettings.renderPipeline == tiers.AssetFor(tiers.Current), "A quality tier is applied at start", tiers.Current + " -> " + (QualitySettings.renderPipeline ? QualitySettings.renderPipeline.name : "null"));
-            Check(lighting.Current && lighting.Current.id == CityLightingPresetId.MatchdayDusk, "Matchday Dusk (bright evening) is the default lighting at start");
+            Check(lighting.Current && lighting.Current.id == CityLightingPresetId.Day, "Day (reference look) is the default lighting at start");
             Check(rig.Camera && Mathf.Approximately(rig.Camera.fieldOfView, CityCameraRig.Design.Fov) && Mathf.Approximately(rig.Yaw, 45f), $"Reference camera: vertical FOV {CityCameraRig.Design.Fov:0}, yaw 45",
                 $"fov {rig.Camera?.fieldOfView:0.0} yaw {rig.Yaw:0.0}");
 
@@ -276,7 +276,7 @@ namespace HooliganManager.NewCity.EditorTools
                     lighting.Apply(CityLightingPresetId.MatchdayDusk);
                     yield return null;
                     Capture(rig.Camera, "A2_reference_dusk_1672x941.png");
-                    lighting.Apply(CityLightingPresetId.MatchdayDusk);   // captures stay in dusk (the default)
+                    lighting.Apply(CityLightingPresetId.Day);   // back to the default (Day)
                 }
                 Info($"renderers {UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Count(r => r.gameObject.scene.name == entry.Scene)}, buildings {area.transform.Find("Buildings")?.childCount}");
                 previous = id;
@@ -314,7 +314,7 @@ namespace HooliganManager.NewCity.EditorTools
             lighting.Apply(CityLightingPresetId.Day);
             yield return null;
             Check(lighting.Current.id == CityLightingPresetId.Day && RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight, "Day preset restores");
-            lighting.Apply(CityLightingPresetId.MatchdayDusk);   // back to the default
+            lighting.Apply(CityLightingPresetId.Day);   // back to the default
 
             // ---------------------------------------------------------------- input
             body.Add("");

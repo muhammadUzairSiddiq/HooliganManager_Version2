@@ -5,6 +5,11 @@ Tool: bridge command `camera-match` (`Assets/Scripts/Editor/NewCity/NewCityCamer
 Outputs: `Artifacts/NewCity/Camera/` (`camera-match.txt`, `capture_d<distance>.png`,
 `compare_police_ref_<n>_d<distance>.jpg`, the reference on top and the greybox below, both 1672x941).
 
+## 16 Dec update (developer: wider, like ref 1)
+
+vFOV 32 to 36 and default 72 to 84 m (pitch 40, height 54 m); zoom 34-120 m. People display at 1.0 at 38 m to
+2.0 at 84 m (about 47 px at the default), vehicles to 1.4. The 15 Dec table below has the earlier step.
+
 ## 15 Dec 2026 reframe to police_ref_1 / ref_3 (supersedes the values below)
 
 Feedback: the camera reads almost top-down and zoomed in on one plaza, and the ground dominates. The references

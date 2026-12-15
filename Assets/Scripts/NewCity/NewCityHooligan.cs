@@ -90,7 +90,7 @@ public static class NewCityHooligan
     // ---- WP9b camera option A (Camera_Match.md): zoom-dependent DISPLAY scale, visual only.
     // Registered transforms are visual model children (people, horses, riders, rings) or vehicle models; agent roots,
     // colliders and NavMesh agents keep true scale. One update for all, and only when the zoom blend changes.
-    public const float DisplayNear = 38f, DisplayFar = 60f, DisplayMax = 1.7f, VehicleMax = 1.4f;
+    public const float DisplayNear = 38f, DisplayFar = 84f, DisplayMax = 2.0f, VehicleMax = 1.4f;   // 16 Dec: full at the 84 m default (~47 px people)
     /// <summary>Hooligan-mode camera pitch (CityCameraRig.Design default pitch).</summary>
     public const float CameraPitch = 40f;
     public static float DisplayScale { get; private set; } = 1f;
@@ -178,11 +178,11 @@ public static class NewCityHooligan
     }
     /// <summary>Off = true scale everywhere (used for before/after captures).</summary>
     public static bool DisplayEnabled = true;
-    /// <summary>0 at 38 m easing (smoothstep) to 1 at 60 m and beyond, camera distance to the ground along the view axis.</summary>
+    /// <summary>0 at 38 m easing (smoothstep) to 1 at 84 m and beyond, camera distance to the ground along the view axis.</summary>
     public static float DisplayBlendAt(float distance) => !DisplayEnabled ? 0f : Mathf.SmoothStep(0f, 1f, (distance - DisplayNear) / (DisplayFar - DisplayNear));
-    /// <summary>People: 1.0 at 38 m, 1.7 at 60 m and beyond.</summary>
+    /// <summary>People: 1.0 at 38 m, 2.0 at 84 m (the default) and beyond.</summary>
     public static float DisplayFactor(float distance) => 1f + (DisplayMax - 1f) * DisplayBlendAt(distance);
-    /// <summary>Vehicles: 1.0 at 38 m, 1.4 at 60 m and beyond (before any per-bay cap).</summary>
+    /// <summary>Vehicles: 1.0 at 38 m, 1.4 at 84 m and beyond.</summary>
     public static float VehicleFactor(float distance) => 1f + (VehicleMax - 1f) * DisplayBlendAt(distance);
     /// <summary>Re-evaluate now (captures move the camera and render in the same frame).</summary>
     public static void RefreshDisplayScale() => UpdateDisplayScale();
@@ -422,6 +422,12 @@ public static class NewCityHooligan
             if (HooliganManager.NewCity.CityLightingManager.Instance) return;
             var area = Object.FindFirstObjectByType<HooliganManager.NewCity.CityArea>();
             if (!area || area.Presets == null || area.Presets.Length == 0) return;
+            if (area.RenderAsset)
+            {   // same render settings and AA as the city framework High tier (MSAA 4x, soft shadows, aniso); restored on exit
+                previousPipeline = UnityEngine.QualitySettings.renderPipeline; previousAniso = UnityEngine.QualitySettings.anisotropicFiltering; swappedPipeline = true;
+                UnityEngine.QualitySettings.renderPipeline = area.RenderAsset;
+                UnityEngine.QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+            }
             Light sun = RenderSettings.sun;
             if (!sun) foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
             if (!sun) { var s = new GameObject("New city sun"); s.transform.SetParent(transform, false); sun = s.AddComponent<Light>(); sun.type = LightType.Directional; }
@@ -431,7 +437,12 @@ public static class NewCityHooligan
             mgr.Configure(sun, volume, Camera.main, area.Presets);
             mgr.Apply(HooliganManager.NewCity.CityLightingManager.Preferred);
         }
-        void OnDestroy() { if (Active) { Ready = false; Stage += " (host destroyed)"; } }
+        UnityEngine.Rendering.RenderPipelineAsset previousPipeline; AnisotropicFiltering previousAniso; bool swappedPipeline;
+        void OnDestroy()
+        {
+            if (swappedPipeline) { UnityEngine.QualitySettings.renderPipeline = previousPipeline; UnityEngine.QualitySettings.anisotropicFiltering = previousAniso; }
+            if (Active) { Ready = false; Stage += " (host destroyed)"; }
+        }
 
         // WP9b step 4: compact WP12 group label over the crew, "Firm name (count)" (selected members, else all living)
         HooliganManager.NewCity.UI.WorldUILabel squadLabel; int lastCount = -1; float nextSquad;

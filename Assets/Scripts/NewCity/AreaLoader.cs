@@ -116,7 +116,7 @@ namespace HooliganManager.NewCity
             {
                 // RenderSettings belong to the active scene, so re-apply after the switch.
                 if (lighting.Current) lighting.Apply(lighting.Current);
-                else lighting.Apply(CityLightingManager.Preferred);   // WP9b: dusk by default, Day if the player chose it
+                else lighting.Apply(CityLightingManager.Preferred);   // WP9b: Day (ref look) by default, Dusk if the player chose it
             }
             if (cameraRig && area)
             {

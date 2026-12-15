@@ -217,7 +217,7 @@ public static class NewCityHooliganPlaytest
                     Check(squad && squad.activeInHierarchy, "WP12 squad label over the crew");
                     var body = crew.FirstOrDefault()?.GetComponentInChildren<Animator>()?.transform;
                     Check(body && Mathf.Abs(body.localScale.x - NewCityHooligan.CharacterScale * NewCityHooligan.DisplayScale) < .01f && crew.All(a => Mathf.Abs(a.transform.localScale.x - 1f) < .01f), $"Character display scale {NewCityHooligan.DisplayScale:0.00} at the play camera (visual only, agent roots at true scale)");
-                    Check(Mathf.Abs(NewCityHooligan.DisplayFactor(38f) - 1f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(60f) - 1.7f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(85f) - 1.7f) < .001f, "Display scale 1.0 at 38 m, 1.7 at 60 m and beyond");
+                    Check(Mathf.Abs(NewCityHooligan.DisplayFactor(38f) - 1f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(84f) - 2f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(120f) - 2f) < .001f && Mathf.Abs(NewCityHooligan.VehicleFactor(84f) - 1.4f) < .001f, "Display scale 1.0 at 38 m, people 2.0 / vehicles 1.4 at 84 m and beyond");
                 }
                 Check(HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.BeginBuild(0), "HQ build order accepted (crew go to the kit HQ)");
                 readyAt = EditorApplication.timeSinceStartup + 2.5; stage = 12;

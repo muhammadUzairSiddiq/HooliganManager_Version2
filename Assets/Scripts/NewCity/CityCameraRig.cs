@@ -29,7 +29,7 @@ namespace HooliganManager.NewCity
         /// over the values serialised in the persistent scene, so this is the one source.</summary>
         public static class Design
         {
-            public const float Yaw = 45f, Fov = 32f, Default = 72f, Min = 34f, Max = 110f;
+            public const float Yaw = 45f, Fov = 36f, Default = 84f, Min = 34f, Max = 120f;   // 16 Dec: wider, stadium + 3-4 blocks (ref 1)
             public static readonly Vector3 Pitch = new Vector3(46f, 40f, 38f);
         }
 

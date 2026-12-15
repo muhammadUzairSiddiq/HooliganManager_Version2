@@ -17,7 +17,7 @@ namespace HooliganManager.NewCity
         [Tooltip("How far inside the ground edge the camera focus may go.")]
         [SerializeField] float cameraEdgeInset = 22f;
         [SerializeField] string cameraStartPointId = "";
-        [SerializeField] CityLightingPresetId defaultPreset = CityLightingPresetId.MatchdayDusk;
+        [SerializeField] CityLightingPresetId defaultPreset = CityLightingPresetId.Day;
 
         public static CityArea Current { get; private set; }
         public static event System.Action<CityArea> Enabled;
@@ -31,6 +31,10 @@ namespace HooliganManager.NewCity
         /// <summary>Day + Matchday Dusk, so modes without the persistent scene (hooligan mode) can light the area.</summary>
         public CityLightingPreset[] Presets => presets;
         public void SetPresets(CityLightingPreset[] all) { presets = all; }
+        [SerializeField] UnityEngine.Rendering.RenderPipelineAsset renderAsset;
+        /// <summary>New-city High URP asset (MSAA 4x, shadows), so hooligan mode renders like the city framework.</summary>
+        public UnityEngine.Rendering.RenderPipelineAsset RenderAsset => renderAsset;
+        public void SetRenderAsset(UnityEngine.Rendering.RenderPipelineAsset asset) { renderAsset = asset; }
 
         /// <summary>Rect the camera focus is clamped to.</summary>
         public Rect CameraRect

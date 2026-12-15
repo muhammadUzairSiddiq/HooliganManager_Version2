@@ -16,11 +16,11 @@ namespace HooliganManager.NewCity
         [SerializeField] Volume globalVolume;
         [SerializeField] Camera targetCamera;
         [SerializeField] CityLightingPreset[] presets = new CityLightingPreset[0];
-        [SerializeField] CityLightingPresetId startPreset = CityLightingPresetId.MatchdayDusk;
-        const string PrefKey = "HM.NewCity.LightingPreset";
-        /// <summary>WP9b: Matchday Dusk (bright evening) is the main look in every area and mode; Day stays a player
+        [SerializeField] CityLightingPresetId startPreset = CityLightingPresetId.Day;
+        const string PrefKey = "HM.NewCity.LightingPreset.v2";   // v2: the default went back to Day (16 Dec)
+        /// <summary>WP9b (16 Dec, developer): Day matched to police_ref_1..6 is the main look in every area and mode; Dusk stays a player
         /// option (HUD toggle), remembered here. Scene-serialised start/area presets no longer decide it.</summary>
-        public static CityLightingPresetId Preferred => (CityLightingPresetId)PlayerPrefs.GetInt(PrefKey, (int)CityLightingPresetId.MatchdayDusk);
+        public static CityLightingPresetId Preferred => (CityLightingPresetId)PlayerPrefs.GetInt(PrefKey, (int)CityLightingPresetId.Day);
 
         public static CityLightingManager Instance { get; private set; }
         public CityLightingPreset Current { get; private set; }
