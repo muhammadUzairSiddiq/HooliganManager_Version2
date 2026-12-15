@@ -121,6 +121,7 @@ Varyings HCLitVertex(Attributes input)
 
     // Blender exports colour attributes as sRGB bytes; Unity passes them through raw.
     half3 tint = input.color.rgb;
+    tint = max(0.0h, lerp(dot(tint, half3(0.2126h, 0.7152h, 0.0722h)).xxx, tint, _TintSaturation));   // WP9b team colours
 #if !defined(UNITY_COLORSPACE_GAMMA)
     tint = SRGBToLinear(tint);
 #endif
@@ -206,6 +207,7 @@ void HCLitFragment(
 #endif
 
     half4 color = UniversalFragmentPBR(inputData, s);
+    color.rgb += _RimColor.rgb * pow(1.0h - saturate(dot(inputData.normalWS, inputData.viewDirectionWS)), _RimPower);   // WP9b rim
     color.rgb = MixFog(color.rgb, inputData.fogCoord);
     color.a = 1.0h;
     outColor = color;

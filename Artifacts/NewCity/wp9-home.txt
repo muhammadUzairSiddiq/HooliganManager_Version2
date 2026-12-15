@@ -1,4 +1,4 @@
-WP9 HOME PASS  (55 passed, 0 failed, 0 console errors, 0 known)  2026-12-14 23:15:22
+WP9 HOME PASS  (57 passed, 0 failed, 0 console errors, 0 known)  2026-12-15 20:56:10
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -46,13 +46,17 @@ PASS No old green gear circles on the crew
 PASS WP12 team ring under every selected member
 PASS No old-city characters in the new city (0)
 PASS WP12 squad label over the crew
+PASS Character display scale 1.29 at the play camera (visual only, agent roots at true scale)
+PASS Display scale 1.0 at 38 m, 1.7 at 60 m and beyond
 PASS HQ build order accepted (crew go to the kit HQ)
-PASS WP6 locomotion driven by Speed while walking (max 3.7 m/s)
+PASS WP6 locomotion driven by Speed while walking (max 2.9 m/s)
 INFO capture WP9b_home_flow2_build_hq
 PASS HQ outline shown while building
 PASS HQ construction under way or done (level 0)
 PASS WP12 order arrow on a move order (no ground cube or text)
 INFO capture WP9b_home_flow4_close
+INFO capture WP9b_scale_before_60m
+INFO capture WP9b_scale_after_60m
 INFO capture WP9b_home_flow3_reference
 PASS 3 turf dressing sets in home (3)
 PASS Corners use new-city names (MARKET CROSS, CHURCH STREET, ALBERT ROAD)

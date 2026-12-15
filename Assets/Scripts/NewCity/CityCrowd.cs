@@ -45,6 +45,8 @@ namespace HooliganManager.NewCity
         [Tooltip("Pose library to draw (the dressing assigns a low-poly copy); empty = Resources/FloreswaCrowd/Poses.")]
         public CrowdPoseLibrary poseLibrary;
         public float displayScale = 1.5f;
+        /// <summary>Scale drawn this frame: follows the zoom-dependent character display scale in the new city.</summary>
+        public float Scale { get; private set; } = 1.5f;
         public Color home = new Color(.80f, .07f, .08f), rival = new Color(.10f, .24f, .78f), police = new Color(.86f, .95f, .10f), steward = new Color(.95f, .45f, .08f);
         [Tooltip("Per-kit pose libraries (WP6 characters, index = Kit); empty entries fall back to poseLibrary.")]
         public CrowdPoseLibrary[] kitLibraries = new CrowdPoseLibrary[0];
@@ -103,14 +105,15 @@ namespace HooliganManager.NewCity
             candidates.Clear();
             GeometryUtility.CalculateFrustumPlanes(cam, planes);
             var eye = cam.transform.position;
-            var size = new Vector3(displayScale, displayScale * 2f, displayScale);
+            Scale = NewCityHooligan.Active ? Mathf.Max(displayScale, NewCityHooligan.CharacterScale * NewCityHooligan.DisplayScale) : displayScale;   // WP9b option A
+            var size = new Vector3(Scale, Scale * 2f, Scale);
             for (int b = 0; b < buckets.Count; b++)
             {
                 var list = buckets[b].list;
                 for (int i = 0; i < list.Count; i++)
                 {
                     Vector3 p = list[i].GetColumn(3);
-                    if (GeometryUtility.TestPlanesAABB(planes, new Bounds(p + Vector3.up * (displayScale * .9f), size)))
+                    if (GeometryUtility.TestPlanesAABB(planes, new Bounds(p + Vector3.up * (Scale * .9f), size)))
                         candidates.Add(new Candidate { distance = (p - eye).sqrMagnitude, bucket = b, person = i });
                 }
             }
@@ -166,7 +169,7 @@ namespace HooliganManager.NewCity
                         bucket = new Bucket { kit = (int)g.kit, mat = mats[(int)g.kit], impostor = impostorMats[(int)g.kit], variant = library.variants[action], action = action, phase = phase, still = g.still };
                         map.Add(key, bucket); buckets.Add(bucket);
                     }
-                    bucket.list.Add(Matrix4x4.TRS(pos, rot, Vector3.one * displayScale));
+                    bucket.list.Add(Matrix4x4.TRS(pos, rot, Vector3.one * Scale));
                     Population++;
                 }
             }

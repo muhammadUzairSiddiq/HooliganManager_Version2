@@ -87,6 +87,50 @@ public static class NewCityHooligan
     public static GameObject HomeFan(string key) => Character(HomeFans[StableHash(key) % HomeFans.Length]);
     public static GameObject RivalFan(string key) => Character(RivalFans[StableHash(key) % RivalFans.Length]);
 
+    // ---- WP9b camera option A (Camera_Match.md): zoom-dependent character DISPLAY scale, visual only.
+    // Registered transforms are the visual model children (and their team rings); the agent roots, colliders and
+    // NavMesh agents keep true scale. One update per frame for all, and only when the factor changes.
+    public const float DisplayNear = 38f, DisplayFar = 60f, DisplayMax = 1.7f;
+    public static float DisplayScale { get; private set; } = 1f;
+    static readonly List<(Transform t, float baseScale)> displayed = new List<(Transform, float)>();
+    static readonly HashSet<Transform> displayedSet = new HashSet<Transform>();
+    static float nextDiscover;
+    /// <summary>Once a second: any body animating with a WP6 controller (crowds, extras, horses, riders, whatever spawned
+    /// it) joins the display scale at its current scale. Survives the WP6b prefab swap (same controllers/names).</summary>
+    static void DiscoverDisplayBodies()
+    {
+        if (Time.unscaledTime < nextDiscover) return; nextDiscover = Time.unscaledTime + 1f;
+        foreach (var a in Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
+            if (a.runtimeAnimatorController && !displayedSet.Contains(a.transform) && System.Array.IndexOf(Wp6Controllers, a.runtimeAnimatorController.name) >= 0)
+                RegisterDisplay(a.transform, a.transform.localScale.x);   // found at true scale
+    }
+    /// <summary>Register a character, horse, rider or ring visual; its local scale becomes baseScale x DisplayScale.</summary>
+    public static void RegisterDisplay(Transform visual, float baseScale)
+    {
+        if (!visual || !displayedSet.Add(visual)) return;
+        displayed.Add((visual, baseScale)); visual.localScale = Vector3.one * baseScale * DisplayScale;
+    }
+    /// <summary>1.0 at 38 m, easing to 1.7 at 60 m and beyond (camera distance to the ground along the view axis).</summary>
+    /// <summary>Off = true scale everywhere (used for before/after captures).</summary>
+    public static bool DisplayEnabled = true;
+    public static float DisplayFactor(float distance) => !DisplayEnabled ? 1f : 1f + (DisplayMax - 1f) * Mathf.SmoothStep(0f, 1f, (distance - DisplayNear) / (DisplayFar - DisplayNear));
+    /// <summary>Re-evaluate now (captures move the camera and render in the same frame).</summary>
+    public static void RefreshDisplayScale() => UpdateDisplayScale();
+    static void UpdateDisplayScale()
+    {
+        var cam = Camera.main; if (!cam) return;
+        var f = cam.transform.forward; if (f.y > -.05f) return;
+        float factor = DisplayFactor(cam.transform.position.y / -f.y);
+        if (Mathf.Abs(factor - DisplayScale) < .004f) return;
+        DisplayScale = factor;
+        for (int i = displayed.Count - 1; i >= 0; i--)
+        {
+            var (t, s) = displayed[i];
+            if (!t) { displayed.RemoveAt(i); displayedSet.Remove(t); continue; }
+            t.localScale = Vector3.one * s * factor;
+        }
+    }
+
     // ---- WP9b: crowds in the approved WP12 style (soft team disc + compact "Name (count)" label with a tension bar)
     static readonly Dictionary<object, (GameObject disc, HooliganManager.NewCity.UI.WorldUILabel label)> crowds = new Dictionary<object, (GameObject, HooliganManager.NewCity.UI.WorldUILabel)>();
     public static void ShowCrowd(object key, bool show, Vector3 centre, string title, int count, bool rival, float tension, float radius = 4.5f)
@@ -105,7 +149,7 @@ public static class NewCityHooligan
         }
         if (c.label)
         {
-            c.label.gameObject.SetActive(true); c.label.transform.position = centre + Vector3.up * 2.4f;
+            c.label.gameObject.SetActive(true); c.label.transform.position = centre + Vector3.up * (2.4f * DisplayScale);
             c.label.Set(title, count, team, "icon_people"); c.label.SetMeter(Mathf.Clamp01(tension));
         }
     }
@@ -304,6 +348,12 @@ public static class NewCityHooligan
         HooliganManager.NewCity.UI.WorldUILabel squadLabel; int lastCount = -1; float nextSquad;
         void LateUpdate()
         {
+            DiscoverDisplayBodies();
+            UpdateDisplayScale();
+            SquadAndLabels();
+        }
+        void SquadAndLabels()
+        {
             if (!Ready || Time.unscaledTime < nextSquad) { FollowSquad(); return; }
             nextSquad = Time.unscaledTime + .25f;
             var bm = BattleManager.instance; if (!bm) return;
@@ -334,7 +384,7 @@ public static class NewCityHooligan
             if (!squadLabel || !squadLabel.gameObject.activeSelf) return;
             Vector3 sum = Vector3.zero; int n = 0;
             foreach (var a in SquadMembers()) { sum += a.transform.position; n++; }
-            if (n > 0) squadLabel.transform.position = sum / n + Vector3.up * 3.6f;
+            if (n > 0) squadLabel.transform.position = sum / n + Vector3.up * (3.6f * DisplayScale);
         }
 
         /// <summary>WP12 task pins over the Home task points (HQ, The Crown, recruitment, training, recovery).

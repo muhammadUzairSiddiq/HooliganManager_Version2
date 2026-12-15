@@ -29,6 +29,9 @@ Shader "HooliganCity/Lit"
         _VertexAO("Vertex AO (A)", Range(0, 1)) = 0
         _EmissionVertexTint("Emission x Vertex Colour", Range(0, 1)) = 0
         _WetResponse("Wetness Response (global _HC_Wetness)", Range(0, 1)) = 0
+        _RimColor("Rim Colour (fresnel, black = off)", Color) = (0, 0, 0, 1)
+        _RimPower("Rim Power", Range(0.5, 8)) = 3
+        _TintSaturation("Vertex Colour Saturation", Range(0, 2)) = 1
 
         [HideInInspector] _Cutoff("Alpha Cutoff", Range(0, 1)) = 0.5
     }

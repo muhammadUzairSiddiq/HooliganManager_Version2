@@ -1,4 +1,4 @@
-WP9 AWAY PASS  (38 passed, 0 failed, 0 console errors, 0 known)  2026-12-14 23:18:19
+WP9 AWAY PASS  (38 passed, 0 failed, 0 console errors, 0 known)  2026-12-15 20:59:18
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -34,7 +34,7 @@ INFO A1 renderers 353, enabled+active 177, layers Default:353, cullingMask -1, s
 INFO camera Main Camera at (-21.88, 32.00, -3.31) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.500, 0.500, 0.500, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
 INFO capture WP9_away_flow1_overview
 INFO capture WP9_away_flow2_order
-PASS Crew moved to LEVEL CROSSING (72 m -> 2 m)
+PASS Crew moved to LEVEL CROSSING (72 m -> 1 m)
 INFO capture WP9_away_flow3_arrived
 PASS 3 turf dressing sets in away (3)
 PASS Corners use new-city names (TAXI RANK, LEVEL CROSSING, CROSSING CORNER)

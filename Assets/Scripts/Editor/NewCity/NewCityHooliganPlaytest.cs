@@ -214,6 +214,9 @@ public static class NewCityHooliganPlaytest
                     Check(oldChars.Count == 0, $"No old-city characters in the new city ({oldChars.Count}{(oldChars.Count > 0 ? ": " + string.Join(", ", oldChars.Distinct().Take(5)) : "")})");
                     var squad = GameObject.Find("WP12 squad label");
                     Check(squad && squad.activeInHierarchy, "WP12 squad label over the crew");
+                    var body = crew.FirstOrDefault()?.GetComponentInChildren<Animator>()?.transform;
+                    Check(body && Mathf.Abs(body.localScale.x - NewCityHooligan.CharacterScale * NewCityHooligan.DisplayScale) < .01f && crew.All(a => Mathf.Abs(a.transform.localScale.x - 1f) < .01f), $"Character display scale {NewCityHooligan.DisplayScale:0.00} at the play camera (visual only, agent roots at true scale)");
+                    Check(Mathf.Abs(NewCityHooligan.DisplayFactor(38f) - 1f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(60f) - 1.7f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(85f) - 1.7f) < .001f, "Display scale 1.0 at 38 m, 1.7 at 60 m and beyond");
                 }
                 Check(HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.BeginBuild(0), "HQ build order accepted (crew go to the kit HQ)");
                 readyAt = EditorApplication.timeSinceStartup + 2.5; stage = 12;
@@ -235,6 +238,11 @@ public static class NewCityHooliganPlaytest
                     if (lead) AgentSelectionManager.CreateCommandMarker(lead.transform.position + new Vector3(6, 0, 9), Color.green, "MOVE");
                     Check(GameObject.Find("WP12 order arrow MOVE"), "WP12 order arrow on a move order (no ground cube or text)");
                     if (lead) Shot("WP9b_home_flow4_close", lead.transform.position + new Vector3(2, 0, 4), 24f);
+                    if (lead)
+                    {   // option A before/after at the default 60 m camera, same frame
+                        NewCityHooligan.DisplayEnabled = false; Shot("WP9b_scale_before_60m", lead.transform.position, 60f);
+                        NewCityHooligan.DisplayEnabled = true; Shot("WP9b_scale_after_60m", lead.transform.position, 60f);
+                    }
                 }
                 Shot("WP9b_home_flow3_reference", new Vector3(-12, 0, -24), 70f);
                 {   // finish the HQ build: the firm has a base, so the street war (turf corners) opens
@@ -306,10 +314,12 @@ public static class NewCityHooliganPlaytest
         var keepPos = cam.transform.position; var keepRot = cam.transform.rotation;
         var rot = Quaternion.Euler(42f, 38f, 0f);
         cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * dist, rot);
+        NewCityHooligan.RefreshDisplayScale();
         var rt = new RenderTexture(2400, 1080, 24) { antiAliasing = 4 }; var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev;
         RenderTexture.active = rt; var tex = new Texture2D(2400, 1080, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 2400, 1080), 0, 0); tex.Apply(); RenderTexture.active = null;
         File.WriteAllBytes($"Artifacts/NewCity/Captures/{name}.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex); rt.Release();
         cam.transform.SetPositionAndRotation(keepPos, keepRot);
+        NewCityHooligan.RefreshDisplayScale();
         rows.Add("INFO capture " + name);
     }
 

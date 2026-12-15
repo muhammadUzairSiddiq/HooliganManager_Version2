@@ -143,6 +143,7 @@ public class AgentController : MonoBehaviour
         {   // WP9b: thin WP12 team ring at the feet (replaces the green gear circle), shown while selected
             _wp12Ring = Instantiate(ringPrefab, transform, false); _wp12Ring.name = "WP12 selection ring";
             _wp12Ring.transform.localPosition = Vector3.up * .05f;
+            NewCityHooligan.RegisterDisplay(_wp12Ring.transform, 1f);   // ring grows with the displayed body
             var ring = _wp12Ring.GetComponent<HooliganManager.NewCity.UI.WorldUIRing>();
             if (ring) ring.Set(HooliganManager.NewCity.UI.WorldUITeam.Home, .62f);
             _wp12Ring.SetActive(false);
@@ -188,7 +189,7 @@ public class AgentController : MonoBehaviour
         modelPrefab = characterPrefab;
 
         GameObject spawnedCharacter = Instantiate(characterPrefab, transform.position, transform.rotation, transform);
-        if (wp6) spawnedCharacter.transform.localScale = Vector3.one * NewCityHooligan.CharacterScale;
+        if (wp6) NewCityHooligan.RegisterDisplay(spawnedCharacter.transform, NewCityHooligan.CharacterScale);
         else
         {
             GameplayTuning.ScaleModel(spawnedCharacter.transform);

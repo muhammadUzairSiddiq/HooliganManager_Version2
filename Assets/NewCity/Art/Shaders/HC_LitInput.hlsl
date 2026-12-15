@@ -20,6 +20,9 @@ half _VertexTint;
 half _VertexAO;
 half _EmissionVertexTint;
 half _WetResponse;
+half4 _RimColor;   // WP9b readability: fresnel rim (black = off, so environment materials are unchanged)
+half _RimPower;
+half _TintSaturation;   // WP9b readability: vertex colour saturation (1 = unchanged)
 half _EmissionAtlasCells;
 CBUFFER_END
 

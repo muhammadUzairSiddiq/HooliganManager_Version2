@@ -1,3 +1,26 @@
+# New city camera option A: zoom-dependent character display scale and readability pass (editor only) - 15 December 2026
+
+- Developer feedback: characters too small and hard to read. Camera_Match.md option A implemented: the character
+  DISPLAY scale is 1.0 at 38 m and eases (smoothstep) to 1.7 at 60 m and beyond, from the camera's distance to the
+  ground along its view axis. It is visual only: one central update in `NewCityHooligan` rescales the registered
+  visual model children (and the WP12 selection rings) only when the factor changes. Agent roots, colliders and
+  NavMesh agents stay at true scale (checked). Bodies are registered by the crew, rival, police and pedestrian
+  spawners, and a once-a-second pass also picks up any Animator running a WP6 controller (AC_Fan / AC_Police /
+  AC_Rider / AC_Horse). So horses, riders and the WP6b Mixamo prefabs (same names and controllers) are covered.
+  The instanced `CityCrowd` draws at max(its 1.5 readability scale, 1.1 x display scale). Squad and crowd label
+  heights follow the scale.
+- Readability (`HC_Lit`, opt-in per material, defaults off so environment materials are unchanged): a fresnel rim
+  term (`_RimColor`, `_RimPower`) and vertex-colour saturation (`_TintSaturation`). `M_Character` (every WP6 body)
+  uses rim 0.32 at power 2.6 and saturation 1.4. Stronger team shirts and a light edge against dusk tarmac, with no
+  extra pass.
+- Evidence (editor, isolated save): checks PASS 79/0; `wp9-home` PASS 57/0 (new: "Character display scale 1.29 at
+  the play camera (visual only, agent roots at true scale)", "Display scale 1.0 at 38 m, 1.7 at 60 m and beyond"),
+  `wp9-matchday` PASS 38/0, `wp9-away` PASS 38/0, 0 console errors. Captures: `WP9b_scale_before_60m.png` /
+  `WP9b_scale_after_60m.png` (same frame, crew at the 60 m default camera), `WP9b_scale_before_reference.png`.
+- Not verified: the instanced CityCrowd growth does not show in captures (it sizes itself in its own update for the
+  play camera, about 47 m, before the capture camera moves); the old-city run was not repeated (all changes are
+  behind the new-city flag or in HC_Lit, which the old city does not use); no device check.
+
 # New city WP9b open items: kit cab, crowd discs, kerb strips, tags and scarves (editor only) - 14 December 2026
 
 - Taxi: in the new city the mission taxi is the kit `Taxi_Cab` (black cab) in the Market Street cab bay, with no
