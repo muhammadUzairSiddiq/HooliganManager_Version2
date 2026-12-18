@@ -1,0 +1,42 @@
+{
+ "Tree_Street_Plane": [
+  2086,
+  770,
+  148
+ ],
+ "Tree_Street_Lime": [
+  1922,
+  688,
+  136
+ ],
+ "Tree_Street_Tall": [
+  2126,
+  764,
+  148
+ ],
+ "Tree_Young": [
+  1388,
+  514,
+  100
+ ],
+ "Bush_Round": [
+  336,
+  150,
+  62
+ ],
+ "Hedge_Block": [
+  172,
+  70,
+  10
+ ],
+ "Planter_Tree": [
+  362,
+  196,
+  72
+ ],
+ "Planter_Bush": [
+  396,
+  222,
+  124
+ ]
+}

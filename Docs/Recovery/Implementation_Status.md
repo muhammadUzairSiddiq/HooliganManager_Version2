@@ -1,3 +1,25 @@
+# New city WP6c: ref-quality street trees, hedges and planters (isolated editor check only) - 18 December 2026
+
+- The 8 Nature pieces were rebuilt under the same prefab, FBX and GUID names: Tree_Street_Plane / Lime / Tall,
+  Tree_Young, Bush_Round, Hedge_Block, Planter_Tree, Planter_Bush.
+  - The crowns are now leaf-card puffs over a dark core.
+  - One new 1024 px atlas material, `M_Foliage`, with a new `HooliganCity/Foliage` shader: alpha cutout, volume
+    normals, vertex AO, wind from vertex colour.
+  - Trees are 8.8 / 7.4 / 10.4 / 4.9 m tall, down from 10.5 / 9 / 12 / 5.5 m, to match the refs.
+- **Evidence (an isolated Unity batch project, not the main editor):**
+  - `HCVerifyTrees` found 0 problems: triangles 1.4-2.1k / 0.5-0.8k / 0.1-0.15k per tree, one LODGroup, materials,
+    vertex colours, bounds and colliders.
+  - The real `NewCityCombine` merged a test street and kept `M_Foliage` in every cell LOD.
+  - The game-camera greens match ref 1 at the mid-tones and highlights.
+  - Renders and `review_sheet.png` are in `Artifacts/NewCity/Art/trees/`.
+  - **No Android/iOS validation.**
+- **Open:**
+  - The dressed scenes still hold the old trees inside their combined meshes: re-run the dressing and combine step per
+    area.
+  - `NewCityCharacterSetup.SaveNature` would overwrite `M_Foliage` with `M_Character`: it needs a one-line fix before
+    anyone re-runs it.
+- Details are in `Docs/Recovery/New_City/WP6c_Trees.md`. Nothing committed.
+
 # New city: Day back as the default, matched to police_ref_1..6; wider camera (editor only) - 16 December 2026
 
 - The developer rejected the bright dusk ("more light made the quality worse"). Day is the default again in every

@@ -1,0 +1,60 @@
+  ok   shader compiles
+Tree_Street_Plane
+  ok   one LODGroup, 3 LODs, heights 0.385/0.103/0.041
+  ok   tris 2086/770/148
+  ok   materials M_Foliage
+  ok   vertex colour R 0..255 G 0..255 B 52..178 A 1..255
+  ok   bounds 7.83 x 9.70 x 8.38 m, min y 0.00, vertices 4130
+  ok   collider only on planters
+Tree_Street_Lime
+  ok   one LODGroup, 3 LODs, heights 0.331/0.088/0.035
+  ok   tris 1922/688/136
+  ok   materials M_Foliage
+  ok   vertex colour R 0..255 G 0..255 B 81..215 A 1..255
+  ok   bounds 7.37 x 8.33 x 6.77 m, min y 0.00, vertices 3802
+  ok   collider only on planters
+Tree_Street_Tall
+  ok   one LODGroup, 3 LODs, heights 0.436/0.116/0.046
+  ok   tris 2126/764/148
+  ok   materials M_Foliage
+  ok   vertex colour R 0..255 G 0..255 B 43..168 A 1..255
+  ok   bounds 7.67 x 10.99 x 7.58 m, min y 0.00, vertices 4210
+  ok   collider only on planters
+Tree_Young
+  ok   one LODGroup, 3 LODs, heights 0.213/0.057/0.023
+  ok   tris 1388/514/100
+  ok   materials M_Foliage
+  ok   vertex colour R 0..253 G 0..255 B 105..241 A 1..255
+  ok   bounds 4.09 x 5.37 x 3.78 m, min y 0.00, vertices 2734
+  ok   collider only on planters
+Bush_Round
+  ok   one LODGroup, 3 LODs, heights 0.083/0.022/0.009
+  ok   tris 336/150/62
+  ok   materials M_Foliage
+  ok   vertex colour R 0..64 G 0..255 B 59..185 A 1..255
+  ok   bounds 2.04 x 1.63 x 2.09 m, min y 0.00, vertices 692
+  ok   collider only on planters
+Hedge_Block
+  ok   one LODGroup, 3 LODs, heights 0.089/0.024/0.009
+  ok   tris 172/70/10
+  ok   materials M_Foliage
+  ok   vertex colour R 0..45 G 0..127 B 107..149 A 95..255
+  ok   bounds 2.23 x 1.13 x 1.04 m, min y 0.00, vertices 344
+  ok   collider only on planters
+Planter_Tree
+  ok   one LODGroup, 3 LODs, heights 0.159/0.042/0.017
+  ok   tris 362/196/72
+  ok   materials M_Concrete, M_Sand, M_Foliage
+  ok   vertex colour R 8..176 G 0..254 B 42..227 A 1..255
+  ok   bounds 2.35 x 4.00 x 2.56 m, min y 0.00, vertices 744
+  ok   collider only on planters
+Planter_Bush
+  ok   one LODGroup, 3 LODs, heights 0.095/0.025/0.010
+  ok   tris 396/222/124
+  ok   materials M_Wood_Paint, M_Sand, M_Foliage
+  ok   vertex colour R 10..120 G 0..255 B 42..219 A 2..255
+  ok   bounds 2.40 x 1.39 x 1.11 m, min y 0.00, vertices 852
+  ok   collider only on planters
+problems 0
+combine: 171 renderers / 57 LODGroups -> 12 cell meshes (64 m cells, 55 material draws in total, cell LODs e.g. 0.512/0.026)
+combined renderers using M_Foliage: Cell -1,-1/LOD0, Cell -1,-1/LOD1, Cell 0,0/LOD0, Cell 0,0/LOD1, Cell 0,-1/LOD0, Cell 0,-1/LOD1, Cell -1,0/LOD0, Cell -1,0/LOD1

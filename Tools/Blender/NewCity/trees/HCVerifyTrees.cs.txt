@@ -1,0 +1,162 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text;
+using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using UnityEngine.Rendering; using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
+
+/// WP6c isolated check: imports the foliage atlas, material, FBX and prefabs, measures them, renders previews.
+public static class HCVerifyTrees
+{
+    const string Art = "Assets/NewCity/Art/", Tex = Art + "Foliage/T_Foliage_Atlas.png", Mat = Art + "Materials/M_Foliage.mat";
+    static readonly string[] Names = { "Tree_Street_Plane", "Tree_Street_Lime", "Tree_Street_Tall", "Tree_Young", "Bush_Round", "Hedge_Block", "Planter_Tree", "Planter_Bush" };
+    static string outDir; static int problems; static readonly StringBuilder log = new StringBuilder();
+    static void Check(bool ok, string what) { if (!ok) problems++; log.AppendLine((ok ? "  ok   " : "  FAIL ") + what); }
+
+    public static void Run()
+    {
+        outDir = Environment.GetEnvironmentVariable("HC_OUT"); Directory.CreateDirectory(outDir);
+        AssetDatabase.Refresh(); Setup(); Prefabs(); Measure();
+        File.WriteAllText(outDir + "/unity_import_check.txt", log + $"problems {problems}\n");
+        Shots(); Debug.Log("HCTREES done, problems " + problems);
+    }
+
+    static void Setup()
+    {
+        var ti = (TextureImporter)AssetImporter.GetAtPath(Tex);
+        ti.textureType = TextureImporterType.Default; ti.sRGBTexture = true; ti.alphaSource = TextureImporterAlphaSource.FromInput; ti.alphaIsTransparency = false;
+        ti.mipmapEnabled = true; ti.mipMapsPreserveCoverage = true; ti.alphaTestReferenceValue = .4f; ti.streamingMipmaps = true;
+        ti.wrapMode = TextureWrapMode.Clamp; ti.filterMode = FilterMode.Trilinear; ti.anisoLevel = 1; ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.CompressedHQ;
+        foreach (var p in new[] { "Android", "iPhone" })
+            ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = p, overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.ASTC_6x6, textureCompression = TextureImporterCompression.CompressedHQ, compressionQuality = 50 });
+        ti.SaveAndReimport();
+        var sh = AssetDatabase.LoadAssetAtPath<Shader>(Art + "Shaders/HC_Foliage.shader");
+        Check(sh && !ShaderUtil.ShaderHasError(sh), "shader compiles");
+        var m = AssetDatabase.LoadAssetAtPath<Material>(Mat);
+        if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, Mat); }
+        m.shader = sh; m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex)); m.SetFloat("_Wrap", .15f); m.SetColor("_BaseColor", new Color(.76f, .88f, .92f)); m.enableInstancing = true; m.doubleSidedGI = true;
+        EditorUtility.SetDirty(m); AssetDatabase.SaveAssets();
+        foreach (var n in Names) AssetDatabase.ImportAsset(Art + "Models/Nature/" + n + ".fbx", ImportAssetOptions.ForceUpdate);
+    }
+
+    /// Edits the existing prefabs in place, so their ids (and the scene instances) stay valid.
+    static void Prefabs()
+    {
+        foreach (var n in Names)
+        {
+            string path = Art + "Prefabs/Nature/" + n + ".prefab";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "Models/Nature/" + n + ".fbx");
+            var go = PrefabUtility.LoadPrefabContents(path);
+            var rs = go.GetComponentsInChildren<MeshRenderer>(true);
+            foreach (var r in rs)
+            {
+                r.sharedMaterials = model.GetComponentsInChildren<MeshRenderer>(true).First(x => x.name == r.name).sharedMaterials;
+                r.shadowCastingMode = r.name.EndsWith("_LOD2") ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            }
+            var b = rs.First(r => r.name.EndsWith("_LOD0")).bounds;
+            var box = go.GetComponent<BoxCollider>(); if (box) { box.center = go.transform.InverseTransformPoint(b.center); box.size = b.size; }
+            float at = Mathf.Max(b.size.x, b.size.y, b.size.z) / 37.8f;      // same rule as NewCityCharacterSetup.EnsureLods
+            var g = go.GetComponent<LODGroup>(); var h = new[] { 1.5f, .4f, .16f };
+            g.SetLODs(Enumerable.Range(0, 3).Select(i => new LOD(at * h[i], rs.Where(r => r.name.EndsWith("_LOD" + i)).ToArray<Renderer>())).ToArray()); g.RecalculateBounds();
+            PrefabUtility.SaveAsPrefabAsset(go, path); PrefabUtility.UnloadPrefabContents(go);
+        }
+    }
+
+    static void Measure()
+    {
+        foreach (var n in Names)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "Prefabs/Nature/" + n + ".prefab"); log.AppendLine(n);
+            var g = p.GetComponent<LODGroup>(); var l = g.GetLODs(); bool tree = n.StartsWith("Tree");
+            var t = l.Select(x => x.renderers.Sum(r => { var m = r.GetComponent<MeshFilter>().sharedMesh; return Enumerable.Range(0, m.subMeshCount).Sum(s => (int)m.GetIndexCount(s) / 3); })).ToArray();
+            Check(l.Length == 3 && p.GetComponentsInChildren<LODGroup>(true).Length == 1, $"one LODGroup, 3 LODs, heights {string.Join("/", l.Select(x => x.screenRelativeTransitionHeight.ToString("0.000")))}");
+            Check(t[0] <= (tree ? 2500 : 900) && t[1] <= (tree ? 900 : 400) && t[2] <= 300, "tris " + string.Join("/", t));
+            var mats = p.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r => r.sharedMaterials).Distinct().ToList();
+            Check(mats.All(m => m && AssetDatabase.GetAssetPath(m).StartsWith(Art + "Materials/")) && mats.Any(m => m.name == "M_Foliage") && (!tree || mats.Count == 1), "materials " + string.Join(", ", mats.Select(m => m ? m.name : "null")));
+            var mesh = l[0].renderers[0].GetComponent<MeshFilter>().sharedMesh; var c = new List<Color32>();
+            using (var d = Mesh.AcquireReadOnlyMeshData(mesh)) { var na = new Unity.Collections.NativeArray<Color32>(mesh.vertexCount, Unity.Collections.Allocator.Temp); d[0].GetColors(na); c.AddRange(na.ToArray()); na.Dispose(); }
+            Check(c.Max(x => x.r) > 40 && c.Max(x => x.a) > 200 && c.Min(x => x.a) < 110, $"vertex colour R {c.Min(x => x.r)}..{c.Max(x => x.r)} G {c.Min(x => x.g)}..{c.Max(x => x.g)} B {c.Min(x => x.b)}..{c.Max(x => x.b)} A {c.Min(x => x.a)}..{c.Max(x => x.a)}");
+            var b = mesh.bounds; Check(b.min.y > -.05f, $"bounds {b.size.x:0.00} x {b.size.y:0.00} x {b.size.z:0.00} m, min y {b.min.y:0.00}, vertices {mesh.vertexCount}");
+            Check(p.GetComponentsInChildren<Collider>(true).Length == (n.StartsWith("Planter") ? 1 : 0), "collider only on planters");
+        }
+    }
+
+    static GameObject Put(string path, Vector3 pos, float yaw = 0, float scale = 1, int lod = -1)
+    {
+        var a = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (!a) { Debug.LogWarning("HCTREES missing " + path); return null; }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(a); go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); go.transform.localScale = Vector3.one * scale;
+        if (lod >= 0) foreach (var g in go.GetComponentsInChildren<LODGroup>()) g.ForceLOD(lod);
+        return go;
+    }
+    static GameObject Nature(string n, float x, float z, float yaw = 0, float s = 1, int lod = -1) => Put(Art + "Prefabs/Nature/" + n + ".prefab", new Vector3(x, 0, z), yaw, s, lod);
+    static void Ground(string mat, float x0, float x1, float z0, float z1, float y)
+    {
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.transform.SetPositionAndRotation(new Vector3((x0 + x1) / 2, y, (z0 + z1) / 2), Quaternion.Euler(90, 0, 0)); q.transform.localScale = new Vector3(x1 - x0, z1 - z0, 1);
+        var m = new Material(AssetDatabase.LoadAssetAtPath<Material>(Art + "Materials/" + mat + ".mat")); m.SetTextureScale("_BaseMap", new Vector2((x1 - x0) / 2, (z1 - z0) / 2)); if (m.HasProperty("_VertexTint")) m.SetFloat("_VertexTint", 0); if (m.HasProperty("_VertexAO")) m.SetFloat("_VertexAO", 0);
+        q.GetComponent<MeshRenderer>().sharedMaterial = m;
+    }
+
+    static void NewScene()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        // values of Lighting_Day.asset
+        RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.6f, .69f, .82f); RenderSettings.ambientEquatorColor = new Color(.62f, .6f, .55f); RenderSettings.ambientGroundColor = new Color(.33f, .31f, .28f);
+        var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = .72f; sun.intensity = 1.65f; sun.color = new Color(1, .91f, .78f);
+        sun.transform.rotation = Quaternion.Euler(38, 110, 0); RenderSettings.sun = sun;
+        var v = new GameObject("Volume").AddComponent<Volume>(); v.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/NewCity/Settings/Volume_Day.asset");
+    }
+
+    static void Shots()
+    {
+        var rp = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>("Assets/NewCity/Settings/NewCity_High_RPAsset.asset"); var old = QualitySettings.renderPipeline; QualitySettings.renderPipeline = rp;
+        Street(); DynamicGI.UpdateEnvironment();
+        Render(new Vector3(2, 0, 0), 50, 45, 60, "unity_street_game.png"); Render(new Vector3(2, 0, 0), 38, 35, 38, "unity_street_mid.png");
+        Render(new Vector3(-4, 3.5f, 8), 22, 40, 21, "unity_close.png");
+        Combined();
+        NewScene(); Ground("M_Pavement", -60, 60, -60, 60, 0);
+        for (int lod = 0; lod < 3; lod++)
+            for (int i = 0; i < 8; i++) Nature(Names[i], i < 4 ? -14 + i * 9 : 19.5f + (i - 4) * 3.6f, 13 - lod * 13, 30 * i, 1, lod);
+        Render(new Vector3(6, 2, 0), 40, 0, 62, "unity_lods.png");
+        QualitySettings.renderPipeline = old;
+    }
+
+    /// The shipped path: NewCityCombine merges the street into cells (LOD1 near, LOD2 far, opaque LOD2 shadow proxy).
+    static void Combined()
+    {
+        Directory.CreateDirectory("Assets/NewCity/Dressing/Combined"); AssetDatabase.Refresh();
+        var root = new GameObject("Root");
+        foreach (var g in Object.FindObjectsByType<LODGroup>(FindObjectsSortMode.None).OrderBy(g => g.name.StartsWith("Terrace") || g.name.StartsWith("Shop") ? 0 : 1).ToArray())
+        {
+            if (PrefabUtility.IsPartOfPrefabInstance(g)) PrefabUtility.UnpackPrefabInstance(PrefabUtility.GetOutermostPrefabInstanceRoot(g), PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            g.transform.root.SetParent(root.transform, true);
+            foreach (var t in g.GetComponentsInChildren<Transform>()) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
+        }
+        string r = HooliganManager.NewCity.EditorTools.NewCityCombine.Run(root, "TreeTest"); File.AppendAllText(outDir + "/unity_import_check.txt", r + "\n");
+        var fol = root.GetComponentsInChildren<MeshRenderer>().Where(x => x.sharedMaterials.Any(m => m && m.name == "M_Foliage")).ToList();
+        File.AppendAllText(outDir + "/unity_import_check.txt", $"combined renderers using M_Foliage: {string.Join(", ", fol.Select(x => x.transform.parent.name + "/" + x.name).Take(12))}\n");
+        Render(new Vector3(2, 0, 0), 50, 45, 60, "unity_combined_game.png");
+        foreach (var g in root.GetComponentsInChildren<LODGroup>()) g.ForceLOD(g.lodCount - 1);
+        Render(new Vector3(2, 0, 0), 50, 45, 60, "unity_combined_lod2.png");
+    }
+
+    static void Street()
+    {
+        NewScene(); Ground("M_Asphalt", -90, 90, -90, 90, 0);
+        Ground("M_Pavement", -90, 90, 5, 30, .02f); Ground("M_Pavement", -90, 90, -30, -5, .02f); Ground("M_Grass", -9, 9, 13, 25, .04f);
+        var b = new[] { "Terrace_2S_W5_Bay", "Terrace_2S_W5_Render", "Shop_Classic_W5" };
+        for (int i = 0; i < 12; i++) { if (i < 5 || i > 7) Put(Art + "Models/Buildings/" + b[i % 3] + ".fbx", new Vector3(-32 + i * 5, 0, 12), 180); Put(Art + "Models/Buildings/" + b[(i + 1) % 3] + ".fbx", new Vector3(-30 + i * 5, 0, -12), 0); }
+        string[] k = { "Tree_Street_Plane", "Tree_Street_Lime", "Tree_Street_Tall", "Tree_Street_Lime" };
+        for (int i = 0; i < 9; i++) { Nature(k[i % 4], -36 + i * 9, 7.6f, i * 77, .95f + .03f * (i % 4)); Nature(k[(i + 1) % 4], -32 + i * 9, -7.6f, i * 131, .95f + .03f * (i % 3)); }
+        Nature("Tree_Young", -5, 16, 20); Nature("Tree_Young", 5.5f, 17, 140); Nature("Tree_Street_Plane", 0, 21, 60); Nature("Tree_Young", -6, 22, 200);
+        for (int i = 0; i < 4; i++) { Nature("Hedge_Block", -8 + i * 2, 13, 0); Nature("Hedge_Block", 2 + i * 2, 13, 0); }
+        Nature("Bush_Round", 3, 19, 0); Nature("Bush_Round", -3, 18, 90); Nature("Planter_Tree", -13, 6.6f); Nature("Planter_Bush", 1, 9.6f); Nature("Planter_Tree", 10, -6.6f); Nature("Planter_Bush", -3, 6.2f);
+    }
+
+    static void Render(Vector3 look, float pitch, float yaw, float dist, string file)
+    {
+        var cam = new GameObject("Cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.68f, .76f, .86f); cam.fieldOfView = 35; cam.farClipPlane = 600; cam.nearClipPlane = .3f;
+        cam.transform.rotation = Quaternion.Euler(pitch, yaw, 0); cam.transform.position = look - cam.transform.forward * dist;
+        var data = cam.gameObject.AddComponent<UniversalAdditionalCameraData>(); data.renderPostProcessing = true;
+        var rt = new RenderTexture(1672, 941, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt;
+        for (int i = 0; i < 2; i++) { var req = new RenderPipeline.StandardRequest { destination = rt }; if (RenderPipeline.SupportsRenderRequest(cam, req)) RenderPipeline.SubmitRenderRequest(cam, req); else cam.Render(); }
+        RenderTexture.active = rt; var t = new Texture2D(1672, 941, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1672, 941), 0, 0); t.Apply(); File.WriteAllBytes(outDir + "/" + file, t.EncodeToPNG());
+        RenderTexture.active = null; Object.DestroyImmediate(cam.gameObject);
+    }
+}

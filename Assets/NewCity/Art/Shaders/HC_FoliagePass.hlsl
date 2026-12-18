@@ -1,0 +1,147 @@
+#ifndef HC_FOLIAGE_PASS_INCLUDED
+#define HC_FOLIAGE_PASS_INCLUDED
+
+#define _ALPHATEST_ON 1
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+
+CBUFFER_START(UnityPerMaterial)
+    float4 _BaseMap_ST;
+    half4 _BaseColor;
+    half4 _TintSpread;
+    half _Cutoff;
+    half _AOStrength;
+    half _Wrap;
+    half _Translucency;
+    half _AmbientScale;
+    half _ShadowOffset;
+    half _WindStrength;
+    half _WindFlutter;
+    half _WindSpeed;
+CBUFFER_END
+
+struct Attributes
+{
+    float4 positionOS : POSITION;
+    float3 normalOS   : NORMAL;
+    half4  color      : COLOR;
+    float2 uv         : TEXCOORD0;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+
+struct Varyings
+{
+    float2 uv         : TEXCOORD0;
+    float3 positionWS : TEXCOORD1;
+    half3  normalWS   : TEXCOORD2;
+    half4  tintAO     : TEXCOORD3;
+    half4  ambientFog : TEXCOORD4;
+    float4 positionCS : SV_POSITION;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+    UNITY_VERTEX_OUTPUT_STEREO
+};
+
+float3 HCFoliageWind(float3 p, half4 c)
+{
+    float t = _Time.y * _WindSpeed;
+    float phase = dot(p.xz, float2(0.11, 0.07));                 // a slow gust front across the city
+    float sway = sin(t * 1.1 + phase) * 0.65 + sin(t * 2.7 + phase * 2.3) * 0.25;
+    p.xz += float2(0.8, 0.6) * (sway * _WindStrength * c.r);
+    p += sin(t * 4.3 + p.yzx * 2.1) * (_WindFlutter * c.g);
+    return p;
+}
+
+Varyings FoliageVertex(Attributes input)
+{
+    Varyings o = (Varyings)0;
+    UNITY_SETUP_INSTANCE_ID(input);
+    UNITY_TRANSFER_INSTANCE_ID(input, o);
+    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+    o.positionWS = HCFoliageWind(TransformObjectToWorld(input.positionOS.xyz), input.color);
+    o.positionCS = TransformWorldToHClip(o.positionWS);
+    o.normalWS = (half3)TransformObjectToWorldNormal(input.normalOS);
+    o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+    o.tintAO.rgb = 1.0h + (input.color.b * 2.0h - 1.0h) * _TintSpread.rgb;
+    o.tintAO.a = lerp(1.0h, input.color.a, _AOStrength);
+    o.ambientFog.rgb = SampleSH(o.normalWS) * _AmbientScale;
+    o.ambientFog.a = ComputeFogFactor(o.positionCS.z);
+    return o;
+}
+
+half3 HCFoliageLight(Light l, half3 n, half shadow)
+{
+    half ndl = dot(n, l.direction);
+    half front = saturate((ndl + _Wrap) / (1.0h + _Wrap));
+    half back = saturate(0.5h - ndl * 0.5h) * _Translucency;     // light through the leaves on the far side
+    return l.color * (l.distanceAttenuation * (front * shadow + back * (0.5h + 0.5h * shadow)));
+}
+
+half4 FoliageFragment(Varyings input) : SV_Target0
+{
+    UNITY_SETUP_INSTANCE_ID(input);
+    UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+    half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
+    half alpha = AlphaDiscard(tex.a, _Cutoff);
+    half3 albedo = tex.rgb * _BaseColor.rgb * input.tintAO.rgb;
+    half3 n = normalize(input.normalWS);
+    half ao = input.tintAO.a;
+
+    // Shadows are read slightly outside the crown: the canopy shades its inside, not every leaf its neighbour.
+    Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS + n * _ShadowOffset));
+    half3 light = HCFoliageLight(mainLight, n, mainLight.shadowAttenuation) * lerp(1.0h, ao, 0.75h);
+    light += input.ambientFog.rgb * ao;
+
+#if defined(_ADDITIONAL_LIGHTS) || defined(_FORWARD_PLUS)
+    InputData inputData = (InputData)0;
+    inputData.positionWS = input.positionWS;
+    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+    uint count = GetAdditionalLightsCount();
+#if USE_FORWARD_PLUS
+    for (uint d = 0; d < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); d++)
+        light += HCFoliageLight(GetAdditionalLight(d, input.positionWS), n, 1.0h) * ao;
+#endif
+    LIGHT_LOOP_BEGIN(count)
+        light += HCFoliageLight(GetAdditionalLight(lightIndex, input.positionWS), n, 1.0h) * ao;
+    LIGHT_LOOP_END
+#endif
+
+    half3 color = MixFog(albedo * light, InitializeInputDataFog(float4(input.positionWS, 1.0), input.ambientFog.a));
+    return half4(color, alpha);
+}
+
+half4 FoliageDepthFragment(Varyings input) : SV_Target0
+{
+    clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
+    return input.positionCS.z;
+}
+
+half4 FoliageDepthNormalsFragment(Varyings input) : SV_Target0
+{
+    clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
+    return half4(NormalizeNormalPerPixel(input.normalWS), 0.0h);
+}
+
+float3 _LightDirection;
+float3 _LightPosition;
+
+Varyings FoliageShadowVertex(Attributes input)
+{
+    Varyings o = (Varyings)0;
+    UNITY_SETUP_INSTANCE_ID(input);
+    UNITY_TRANSFER_INSTANCE_ID(input, o);
+    o.positionWS = HCFoliageWind(TransformObjectToWorld(input.positionOS.xyz), input.color);
+    float3 n = TransformObjectToWorldNormal(input.normalOS);
+#if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+    float3 dir = normalize(_LightPosition - o.positionWS);
+#else
+    float3 dir = _LightDirection;
+#endif
+    o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(o.positionWS, n, dir)));
+    o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+    return o;
+}
+
+#endif
