@@ -1,0 +1,536 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.AI;
+using Ids = HooliganManager.NewCity.CityPointIds;
+using Random = UnityEngine.Random;
+
+namespace HooliganManager.NewCity.Police
+{
+    /// <summary>
+    /// WP10 P12: the screenplays of design section 7 as data on the operation clock. A2 "Kick-off" (7.4), A3 "Town Hall
+    /// Protest" with Muster and live custody (7.1, 7.6), A4 "Away Train" with the regional train and the level crossing
+    /// (7.3), A1 "First Shift" (7.6, mission 1). Names marked * are placeholders for client sign-off.
+    /// Clock: one game minute = SecondsPerMinute real seconds (compressed so an operation is 2-4 minutes).
+    /// </summary>
+    public static class PoliceScenarios
+    {
+        public static void Setup(PoliceOperation op, CityArea area, Transform root)
+        {
+            Random.InitState(1009 + (int)area.Id);
+            var vans = AdoptVans(op, area);
+            switch (area.Id)
+            {
+                case CityAreaId.A2_StadiumQuarter: KickOff(op, root, vans); break;
+                case CityAreaId.A3_CivicSquare: TownHallProtest(op, root, vans); break;
+                case CityAreaId.A4_RailwayStationYard: AwayTrain(op, root, vans, area); break;
+                default: FirstShift(op, root, vans); break;
+            }
+        }
+
+        // ------------------------------------------------------------------ spawning
+
+        static string CallSign(string letter)
+        {
+            switch (letter) { case "A": return "Alpha"; case "B": return "Bravo"; case "C": return "Charlie"; case "D": return "Delta"; case "E": return "Echo"; case "M": return "Mike 1"; case "K9": return "Dog 1"; }
+            return letter;
+        }
+
+        /// <summary>Police vans parked by the area dressing (kept out of the static batches) become live vans.</summary>
+        static List<PoliceVanUnit> AdoptVans(PoliceOperation op, CityArea area)
+        {
+            var found = new List<Transform>();
+            foreach (var t in area.GetComponentsInChildren<Transform>(true))
+                if ((t.name == "PoliceVan" || t.name == "PoliceRiotVan") && t.parent && t.parent.name == "Vehicles") found.Add(t);
+            var list = new List<PoliceVanUnit>();
+            int n = 0;
+            foreach (var t in found)
+            {
+                var v = PoliceVanUnit.Adopt(t, (t.name == "PoliceRiotVan" ? "Riot van " : "Van ") + (++n));
+                list.Add(v); op.Vans.Add(v);
+            }
+            op.Note($"adopted {list.Count} parked police vans");
+            return list;
+        }
+
+        static PoliceVanUnit NearestVan(List<PoliceVanUnit> vans, Vector3 p, HashSet<PoliceVanUnit> used, bool riot = false)
+        {
+            var v = vans.Where(x => x && !used.Contains(x) && (!riot || x.Riot)).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault()
+                    ?? vans.Where(x => x && !used.Contains(x)).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
+            if (v) used.Add(v);
+            return v;
+        }
+
+        static PoliceTeam SpawnTeam(PoliceOperation op, Transform root, TeamRecord rec, Vector3 at, float yaw, PoliceVanUnit van)
+        {
+            var go = new GameObject("Team " + rec.letter);
+            go.transform.SetParent(root, false);
+            var t = go.AddComponent<PoliceTeam>();
+            t.Letter = rec.letter; t.CallSign = CallSign(rec.letter); t.Unit = rec.unit; t.Home = at; t.Post = at; t.Van = van;
+            var rot = Quaternion.Euler(0, yaw, 0);
+            int n = Mathf.Max(1, rec.size - rec.injured);
+            for (int i = 0; i < n; i++)
+            {
+                var pos = at + rot * new Vector3(((i % 3) - 1) * 1.5f, 0, -(i / 3) * 1.6f);
+                PoliceBody b;
+                switch (rec.unit)
+                {
+                    case UnitType.Riot:
+                        b = PoliceBody.Spawn($"{t.CallSign} {i + 1}", NewCityHooligan.Character("Police_Riot"), pos, yaw, go.transform);
+                        b.WalkSpeed = 1.2f; b.RunSpeed = 3f; b.SprintSpeed = 3f; break;
+                    case UnitType.Mounted:
+                        pos = at + rot * new Vector3((i - .5f) * 2.6f, 0, 0);
+                        b = PoliceBody.Spawn($"{t.CallSign} rider {i + 1}", NewCityHooligan.Character("Police_Horse_Mounted"), pos, yaw, go.transform, .7f);
+                        b.WalkSpeed = 1.7f; b.RunSpeed = 3.5f; b.SprintSpeed = 6f; break;
+                    default:
+                        b = PoliceBody.Spawn($"{t.CallSign} {i + 1}", NewCityHooligan.Character(i % 2 == 1 && rec.unit == UnitType.Foot ? "Police_Patrol_F" : "Police_Patrol"), pos, yaw, go.transform);
+                        break;
+                }
+                b.IdleStyle(1);
+                t.Officers.Add(b);
+                if (rec.unit == UnitType.Dog)
+                {
+                    var d = PoliceBody.SpawnDog($"{t.CallSign} dog {i + 1}", pos + rot * Vector3.right * .9f, yaw, go.transform);
+                    t.Dogs.Add(d);
+                }
+            }
+            op.Teams.Add(t);
+            return t;
+        }
+
+        static List<PoliceTeam> SpawnForce(PoliceOperation op, Transform root, List<PoliceVanUnit> vans, Func<TeamRecord, (Vector3 at, float yaw)?> place)
+        {
+            var used = new HashSet<PoliceVanUnit>();
+            var teams = new List<PoliceTeam>();
+            foreach (var rec in op.Career.teams)
+            {
+                var p = place(rec);
+                if (p == null) continue;
+                var van = rec.unit == UnitType.Mounted ? null : NearestVan(vans, p.Value.at, used, rec.unit == UnitType.Riot);
+                teams.Add(SpawnTeam(op, root, rec, p.Value.at, p.Value.yaw, van));
+            }
+            return teams;
+        }
+
+        static readonly string[] Protesters = { "Fan_Home_C", "Fan_Home_F", "Fan_Rival_B", "Fan_Home_B" };
+
+        public static CrowdGroup SpawnGroup(PoliceOperation op, Transform root, string title, GroupSide side, int count, Vector3 at, float anger, string ringleader = null, float temper = .22f)
+        {
+            var go = new GameObject("Group " + title);
+            go.transform.SetParent(root, false);
+            go.transform.position = at;
+            var g = go.AddComponent<CrowdGroup>();
+            g.Title = title; g.Side = side; g.Anger = anger;
+            for (int i = 0; i < count; i++)
+            {
+                var off = Random.insideUnitCircle * Mathf.Sqrt(count) * .9f;
+                var pos = at + new Vector3(off.x, 0, off.y);
+                GameObject prefab = side == GroupSide.Away || side == GroupSide.Counter ? NewCityHooligan.RivalFan(title + i) :
+                    side == GroupSide.Protest ? NewCityHooligan.Character(Protesters[i % Protesters.Length]) : NewCityHooligan.HomeFan(title + i);
+                var body = PoliceBody.Spawn($"{title} {i + 1}", prefab, pos, Random.Range(0, 360f), go.transform);
+                var p = CrowdPerson.Create(body, g, Random.Range(0f, temper));
+                if (i == 0 && ringleader != null) { p.Ringleader = true; p.Nickname = ringleader; p.Temper = temper + .1f; }
+                g.Add(p);
+            }
+            PoliceOperation.Groups.Add(g);
+            return g;
+        }
+
+        static Vector3 P(string id, float x, float z) => PoliceMode.Point(id, new Vector3(x, 0, z));
+        static Vector3 V(float x, float z) => new Vector3(x, 0, z);
+
+        static void EnterGate(PoliceOperation op, CrowdGroup g)
+        {   // fans go in: they leave the live cast one by one at the gate
+            op.StartCoroutine(Enter(g));
+        }
+        static IEnumerator Enter(CrowdGroup g)
+        {
+            foreach (var m in g.Members.ToList())
+            {
+                if (!m || !m.Free) continue;
+                m.Current = CrowdPerson.State.Gone; m.gameObject.SetActive(false);
+                yield return new WaitForSeconds(.25f);
+            }
+        }
+
+        static GameObject Flare(Transform holder)
+        {
+            var go = new GameObject("Flare (red smoke)");
+            go.transform.SetParent(holder, false);
+            go.transform.localPosition = new Vector3(.3f, 2.1f, .2f);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main; main.startLifetime = 2.4f; main.startSpeed = 1.2f; main.startSize = 1.1f; main.maxParticles = 36;
+            main.startColor = new Color(.95f, .12f, .08f, .75f); main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = 14f;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 12f; shape.radius = .05f;
+            go.transform.localRotation = Quaternion.Euler(-90, 0, 0);
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (sh) { var m = new Material(sh); m.SetColor("_BaseColor", new Color(1, .2f, .15f, .6f)); r.sharedMaterial = m; }
+            return go;
+        }
+
+        // ------------------------------------------------------------------ A2 Stadium Quarter: "Kick-off" (7.4)
+
+        static void KickOff(PoliceOperation op, Transform root, List<PoliceVanUnit> vans)
+        {
+            op.Title = "KICK-OFF"; op.Card = "RIVERSIDE v PORTGATE* · KO 15:00";
+            op.StartMinute = 14 * 60 + 30; op.EndMinute = 16 * 60 + 50; op.SecondsPerMinute = 1.5f;
+            op.ExitLane = P(Ids.A2_LaneWestHome, -125, -20);
+            var teams = SpawnForce(op, root, vans, r =>
+                r.letter == "A" ? (V(-42, -25), 0f) : r.letter == "B" ? (V(-33, -25), 0f) : r.letter == "C" ? (V(-24, -25), 0f) :
+                r.letter == "K9" ? (V(-15, -25), 0f) : r.unit == UnitType.Mounted ? (P(Ids.A2_HoldingMounted, -36, 3), 90f) : ((Vector3, float)?)null);
+            var A = teams.FirstOrDefault(t => t.Letter == "A"); var C = teams.FirstOrDefault(t => t.Letter == "C");
+            var M = teams.FirstOrDefault(t => t.Unit == UnitType.Mounted);
+
+            var homeRoute = PoliceMode.RoutePoints(Ids.A2_RouteHomeMain);
+            var awayRoute = PoliceMode.RoutePoints(Ids.A2_RouteAway);
+            var home = SpawnGroup(op, root, "HOME FANS", GroupSide.Home, 10, homeRoute.Count > 0 ? homeRoute[0] : V(-120, -15), .1f);
+            var away = SpawnGroup(op, root, "AWAY FANS", GroupSide.Away, 12, awayRoute.Count > 0 ? awayRoute[0] : V(100, 112), .3f, null, .3f);
+            var firm = SpawnGroup(op, root, "RIVERSIDE FIRM", GroupSide.Firm, 14, P(Ids.A2_PubFirm, -66, 63.5f) + V(4, 2), .38f, "Big Col*", .3f);
+            var pen = P(Ids.A2_GateEast, 70, 18.5f);
+            op.EscortDestination[away] = pen;
+            var split = P(Ids.A2_BarrierFanZone, 50, 4);
+
+            var o1 = op.AddObjective("All fans in before kick-off, no gate closed");
+            var o2 = op.AddObjective("Keep the firms apart");
+            var o3 = op.AddObjective("No barrier line breached");
+            op.OnClash += (a, b) => { if (a.Side == GroupSide.Firm || b.Side == GroupSide.Firm) o2.Failed = true; };
+            op.OnBreach += l => o3.Failed = true;
+            op.EvaluateAtEnd = o => o == o2 ? !o2.Failed : o == o3 ? !o3.Failed : o.Done;
+            home.OnArrived = g => EnterGate(op, g);
+            away.OnArrived = g => { g.Hold = true; op.Feed("Away fans in the pen", "icon_check"); };
+
+            op.Urgent("AWAY FANS · STATION ROAD", () => away.Centre, () => op.Minute < 14 * 60 + 40 && !away.Arrived, 1);
+            op.Urgent("FIRM · GATE STREET", () => firm.Centre, () => firm.Moving && !firm.Dispersed && firm.LiveCount > 0 && !firm.BlockedBy, 3);
+
+            op.At("14:30", "gates open", () =>
+            {
+                op.Radio("Control", "Gates open. Away lot coming up Station Road.");
+                home.SetRoute(homeRoute.Skip(1)); away.SetRoute(awayRoute.Skip(1));
+                foreach (var m in firm.Members) if (m) m.Body.SetBoolOnce("Chanting", true);
+                if (C) C.Suggested = TeamTask.Separate;
+                if (M) M.Suggested = TeamTask.Intervene;
+                if (A) A.Suggested = TeamTask.Patrol;
+            });
+            op.At("14:40", "firm leaves the pub", () =>
+            {
+                op.Radio("Mike 1", "Twenty-plus off the pub, heading east.");
+                firm.Anger = Mathf.Max(firm.Anger, .55f);
+                firm.SetRoute(new[] { V(-50, 76), V(-46, 84), V(30, 86), V(96, 80), V(96, 34) }.Select(Snap));
+                op.Feed("Firm leaving the pub", "icon_alert", firm.Centre);
+            });
+            Transform barrier = null; bool barrierUp = false;
+            op.At("14:48", "barrier dragged over", () =>
+            {
+                var model = NewCityHooligan.KitModel("Props/Barrier_Crowd_Police");
+                var at = Snap(split + V(0, 7));
+                if (model)
+                {
+                    var b = UnityEngine.Object.Instantiate(model, root); b.name = "Barrier (dragged)";
+                    b.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 90f, 0) * Quaternion.Euler(85f, 0, 0));
+                    barrier = b.transform;
+                }
+                var lad = home.Members.Concat(firm.Members).FirstOrDefault(m => m && m.Free);
+                if (lad) lad.Body.Trigger("Push");
+                op.Radio("Alpha", "Barrier's down, fan zone.");
+                op.Missiles++;
+                var mk = op.AddMarker(null, "icon_block", "BARRIER", at, t =>
+                {
+                    if (barrier) op.StartCoroutine(PoliceActions.ResetBarrier(op, t, barrier, () => { barrierUp = true; op.Order(+2, "barrier reset"); op.Feed("Barrier reset", "icon_check"); }));
+                }, () => op.NearestFreeTeam(at, t => t.Unit == UnitType.Foot));
+                op.Urgent("BARRIER DOWN · FAN ZONE", () => at, () => !barrierUp && op.Minute < 15 * 60, 4);
+                op.StartCoroutine(AutoReset(op, at, () => barrierUp, t => { mk.Done = true; mk.Send(t); }));
+            });
+            op.At("14:55", "flare in the away queue", () =>
+            {
+                if (!barrierUp) { op.Feed("Home and away routes mixing at the split", "icon_alert"); home.Anger += .15f; away.Anger += .2f; }
+                var holder = away.Members.Where(m => m && m.Free && !m.Ringleader).OrderBy(m => Random.value).FirstOrDefault();
+                if (!holder) return;
+                holder.ForcedMood = (int)PersonMood.Violent; holder.Nickname = "flare holder";
+                holder.Body.Trigger("Cheer");
+                Flare(holder.transform);
+                op.Missiles++; op.Order(-3, "flare");
+                op.Radio("Control", "Pyro, East Gate queue.");
+                op.AddMarker(holder.transform, "icon_alert", "FLARE", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, holder, false)));
+                op.Urgent("FLARE · EAST GATE QUEUE", () => holder ? holder.Position : pen, () => holder && holder.Free, 5);
+                op.At("15:05", "flare left alone", () => { if (holder && holder.Free) { op.Order(-5, "flare left"); away.Anger = Mathf.Min(1, away.Anger + .25f); } });
+            });
+            op.At("15:00", "kick-off", () =>
+            {
+                op.Radio("Control", "Kick-off. Late ones running for the gates.");
+                op.Feed("KICK-OFF", "icon_flag");
+                bool homeIn = home.Arrived || home.LiveCount == 0;
+                bool awayIn = away.Arrived || Vector3.Distance(away.Centre, pen) < 25f;
+                if (homeIn && awayIn) o1.Done = true; else o1.Failed = true;
+                foreach (var m in home.Members) if (m && m.Free) m.Body.Run(homeRoute.Last());
+                if (A) A.Suggested = TeamTask.Patrol;
+            });
+            op.At("15:20", "fight at the Matchday Grill", () =>
+            {
+                var grill = P(Ids.A2_ShopGrill, 0, 2.2f) + V(0, -3);
+                var h = SpawnGroup(op, root, "GRILL QUEUE", GroupSide.Home, 2, grill, .6f);
+                var a = SpawnGroup(op, root, "LATE AWAY FAN", GroupSide.Away, 1, grill + V(1.2f, 0), .6f);
+                var p1 = h.Members[0]; var p2 = a.Members[0];
+                p1.ForcedMood = p2.ForcedMood = (int)PersonMood.Violent;
+                op.Fights.Add((p1, p2, Time.time)); op.FightsStarted++; op.Order(-8, "fight at the grill");
+                op.AddMarker(p1.transform, "icon_alert", "FIGHT", default, t => op.Issue(t, TeamTask.Intervene, grill, h, null));
+                op.Urgent("FIGHT · MATCHDAY GRILL", () => grill, () => op.Fights.Any(f => f.a == p1 || f.b == p2), 6);
+            });
+            op.At("15:45", "half-time", () =>
+            {
+                op.Radio("Bronze", "Half-time. Watch the pub.");
+                if (firm.LiveCount > 0 && !firm.Dispersed) { firm.Anger = Mathf.Min(1, firm.Anger + .15f); foreach (var m in firm.Members) if (m && m.Free) m.Body.SetBoolOnce("Chanting", true); }
+            });
+            op.At("16:20", "goal Riverside", () =>
+            {
+                op.Radio("Mike 1", "They're on the barriers.");
+                op.Feed("GOAL RIVERSIDE", "icon_flag");
+                var zone = SpawnGroup(op, root, "FAN ZONE", GroupSide.Home, 8, P(Ids.A2_FanZone, 18, 4) + V(14, 0), .75f);
+                foreach (var m in zone.Members) m.Body.Trigger("Celebrate");
+                zone.Go(Snap(split + V(18, 2)), true);
+                bool lineAtSplit = PoliceOperation.Lines.Any(l => l && !l.Breached && Vector3.Distance(l.Centre, split) < 20f);
+                if (!lineAtSplit)
+                {
+                    op.Order(-15, "split breached"); o3.Failed = true;
+                    op.Feed("FAN ZONE SPLIT BREACHED", "icon_alert", split);
+                }
+                op.Urgent("GOAL · FAN ZONE SPLIT", () => zone.Centre, () => zone.Moving && zone.LiveCount > 0, 7);
+            });
+            op.At("16:50", "full time", () => op.Radio("Control", "Full time. Checkpoint."));
+        }
+
+        static IEnumerator AutoReset(PoliceOperation op, Vector3 at, Func<bool> done, Action<PoliceTeam> send)
+        {   // patrol pairs reset a fallen barrier on their own if they are close (section 3 PATROL)
+            while (!done() && !op.Finished)
+            {
+                var t = op.Teams.FirstOrDefault(x => x && x.Task == TeamTask.Patrol && x.Available >= 2 && Vector3.Distance(x.Centre, at) < 18f);
+                if (t) { op.Feed($"{t.CallSign} resetting the barrier", "icon_block"); send(t); yield break; }
+                yield return new WaitForSeconds(1f);
+            }
+        }
+
+        static Vector3 Snap(Vector3 p) => NavMesh.SamplePosition(p, out var hit, 10f, NavMesh.AllAreas) ? hit.position : p;
+
+        // ------------------------------------------------------------------ A3 Civic Square: Muster + "Town Hall Protest" (7.1, 7.6)
+
+        static void TownHallProtest(PoliceOperation op, Transform root, List<PoliceVanUnit> vans)
+        {
+            op.Title = "TOWN HALL PROTEST"; op.Card = "MUSTER 11:00 · PROTEST AT NOON";
+            op.StartMinute = 11 * 60; op.EndMinute = 12 * 60; op.SecondsPerMinute = 2.2f;
+            op.ExitLane = P(Ids.A3_LaneEast, 95, 30);
+            op.LiveBooking = true;
+            op.CustodyDoor = Snap(P(Ids.A3_Custody, 77, 10.5f));
+            Vector3 Bay(int i) => P(Ids.A3_PoliceBay(i), 68.2f + (i - 1) * 3.6f, 0) + V(0, -4.5f);
+            var teams = SpawnForce(op, root, vans, r =>
+                r.letter == "A" ? (Bay(1), 0f) : r.letter == "B" ? (Bay(3), 0f) : r.letter == "C" ? (Bay(5), 0f) :
+                r.letter == "K9" ? (Bay(6) + V(2, 0), 0f) : r.unit == UnitType.Mounted ? (P(Ids.A3_Stable, 86, -5) + V(-5, -6), 270f) : ((Vector3, float)?)null);
+            var C = teams.FirstOrDefault(t => t.Letter == "C"); var A = teams.FirstOrDefault(t => t.Letter == "A");
+
+            var march = PoliceMode.RoutePoints(Ids.A3_RouteProtest);
+            var bus = PoliceMode.RoutePoints(Ids.A3_RouteBus);
+            var protest = SpawnGroup(op, root, "TOWN HALL PROTEST", GroupSide.Protest, 14, march.Count > 0 ? march[0] : V(95, 30), .22f, null, .2f);
+            var counter = SpawnGroup(op, root, "COUNTER-PROTEST", GroupSide.Counter, 10, bus.Count > 0 ? bus[0] : V(-60, -8), .42f, "Dazza*", .3f);
+            var westRoad = Snap(V(-32, -8));
+
+            var o1 = op.AddObjective("Keep the march and the counter-protest apart");
+            var o2 = op.AddObjective("No barrier line breached");
+            var o3 = op.AddObjective("Book every prisoner at custody", false);
+            op.OnClash += (a, b) => o1.Failed = true;
+            op.OnBreach += l => o2.Failed = true;
+            op.EvaluateAtEnd = o => o == o1 ? !o1.Failed : o == o2 ? !o2.Failed : o.Done;
+
+            op.Urgent("COUNTER-PROTEST · WEST ROAD", () => counter.Centre, () => counter.LiveCount > 0 && !counter.Dispersed && !counter.BlockedBy, 2);
+
+            op.At("11:00", "muster", () =>
+            {
+                op.Radio("Control", "Town Hall protest at noon. Counter lot gathering at the bus station.");
+                if (CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(V(70, -4), true);
+                foreach (var t in teams) foreach (var o in t.Officers) if (o) o.IdleStyle(1);   // Idle_FoldArms beside the vans
+                if (C) C.Suggested = TeamTask.Separate;
+                if (A) A.Suggested = TeamTask.Patrol;
+            });
+            op.At("11:01", "briefing", () =>
+            {
+                op.Radio("Bronze", "Nobody gets to the square who shouldn't. Nobody.");
+                foreach (var t in teams) if (t.Officers.Count > 0 && t.Officers[0]) t.Officers[0].Trigger("Point");
+            });
+            op.At("11:03", "deploy", () => { if (CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(V(10, -6)); });
+            op.At("11:04", "march sets off", () =>
+            {
+                protest.SetRoute(march.Skip(1));
+                foreach (var m in protest.Members) if (m) m.Body.SetBoolOnce("Chanting", true);
+                op.Feed("Protest march on Hall Street", "icon_people", protest.Centre);
+            });
+            op.At("11:08", "counter-group out of the bus station", () =>
+            {
+                counter.SetRoute(bus.Skip(1));
+                op.Radio("Control", "Counter-group leaving the bus station. Twenty yards from trouble.");
+            });
+            op.At("11:18", "bottle thrown", () =>
+            {
+                var thrower = counter.Members.Where(m => m && m.Free && !m.Ringleader).OrderBy(m => Random.value).FirstOrDefault();
+                if (!thrower) return;
+                thrower.ForcedMood = (int)PersonMood.Violent; thrower.Nickname = "bottle thrower";
+                thrower.Body.Face(protest.Centre); thrower.Body.Trigger("Throw");
+                op.Missiles++; op.Order(-3, "bottle thrown");
+                op.Radio("Charlie", "Bottle over from the counter lot.");
+                op.AddMarker(thrower.transform, "icon_alert", "BOTTLE", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, thrower, false)));
+                op.Urgent("BOTTLE THROWER · CIVIC SQUARE", () => thrower ? thrower.Position : counter.Centre, () => thrower && thrower.Free, 5);
+            });
+            op.At("11:28", "ringleader marked", () =>
+            {
+                var r = counter.Ringleader;
+                if (!r || !r.Free) return;
+                r.Spotted = true; r.ForcedMood = (int)PersonMood.Violent;
+                op.Radio("Bronze", "That's Dazza*. Lift him and the rest go home.");
+                op.Urgent("RINGLEADER · DAZZA*", () => r ? r.Position : counter.Centre, () => r && r.Free, 6);
+            });
+            op.At("11:35", "counter pushes", () =>
+            {
+                if (counter.LiveCount == 0 || counter.Dispersed) return;
+                counter.Anger = Mathf.Min(1, counter.Anger + .2f);
+                counter.Go(Snap(protest.Centre), false);
+            });
+            op.At("11:50", "march disperses", () =>
+            {
+                protest.Disperse(op.ExitLane);
+                op.Feed("March heading home", "icon_check");
+                var r = counter.Ringleader;
+                if (!r || !r.Free || counter.Anger < .4f) { counter.Disperse(Snap(bus.Count > 0 ? bus[0] : V(-60, -8))); }
+            });
+            op.At("11:58", "vans to custody", () => { foreach (var v in op.Vans.ToList()) if (v && v.Count > 0) op.SendVan(v); });
+            op.At("12:00", "end", () => o3.Done = op.Arrests == 0 || op.Booked + op.Bailed >= op.Arrests);
+        }
+
+        // ------------------------------------------------------------------ A4 Railway Station Yard: "Away Train" (7.3)
+
+        static void AwayTrain(PoliceOperation op, Transform root, List<PoliceVanUnit> vans, CityArea area)
+        {
+            op.Title = "AWAY TRAIN"; op.Card = "PORTGATE* TRAIN DUE 13:45";
+            op.StartMinute = 13 * 60 + 44; op.EndMinute = 14 * 60 + 30; op.SecondsPerMinute = 2.4f;
+            op.ExitLane = P(Ids.A4_LaneWest, -115, -34);
+            var teams = SpawnForce(op, root, vans, r =>
+                r.letter == "A" ? (V(20, -16), 0f) : r.letter == "B" ? (V(26, -16), 0f) : r.letter == "C" ? (V(34, -17), 0f) :
+                r.letter == "K9" ? (V(46, -16), 0f) : r.unit == UnitType.Mounted ? (V(12, -20), 0f) : ((Vector3, float)?)null);
+            var train = PoliceTrain.Create(area, root, op);
+            var route = PoliceMode.RoutePoints(Ids.A4_RouteAway);
+            var south = P(Ids.A4_LaneSouth, 67, -76);
+            CrowdGroup away = null, core = null, ambush = null, north = null;
+
+            var o1 = op.AddObjective("Get the away fans to the stadium road: no clash");
+            var o2 = op.AddObjective("Keep the firms apart");
+            op.OnClash += (a, b) => { o2.Failed = true; if (a == away || b == away) o1.Failed = true; };
+            op.OnEscortDelivered += g => { if (g == away && !o1.Failed) o1.Done = true; };
+            op.EvaluateAtEnd = o => o == o2 ? !o2.Failed : o == o1 ? o1.Done || away && away.Arrived && !o1.Failed : o.Done;
+
+            op.Urgent("AWAY TRAIN · PLATFORM 1", () => P(Ids.A4_Arrival, 0, 25), () => away == null, 1);
+            op.At("13:44", "crossing alarm", () =>
+            {
+                op.Radio("Control", "Portgate* train in. Big lot.");
+                train.Arrive(-8f, () =>
+                {
+                    away = SpawnGroup(op, root, "AWAY FANS", GroupSide.Away, 12, Snap(P(Ids.A4_Arrival, 0, 25)), .35f, null, .3f);
+                    foreach (var m in away.Members) if (m) m.Body.SetBoolOnce("Chanting", true);
+                    away.SetRoute(route.Skip(1).Take(2));
+                    away.OnArrived = g => { if (g.Route.Count > 0 && g.Route.Last().z < -60) g.Hold = true; };
+                    op.EscortDestination[away] = south;
+                    op.Urgent("AWAY FANS · FORECOURT", () => away.Centre, () => away && !away.Escort && !away.Arrived, 2);
+                    op.Feed("Away fans off the train", "icon_people", away.Centre);
+                });
+                core = SpawnGroup(op, root, "AWAY CORE", GroupSide.Away, 4, Snap(P(Ids.A4_ShopCafe, -49, -19.5f) + V(3, 3)), .5f, "Portgate* leader", .32f);
+            });
+            op.At("13:50", "core hangs back", () => op.Radio("Mike 1", "Their lads aren't moving with the rest."));
+            op.At("13:55", "Riverside ambush", () =>
+            {
+                int size = Mathf.Clamp(op.Career.Firm("Riverside").strength / 2, 4, 10);
+                ambush = SpawnGroup(op, root, "RIVERSIDE FIRM", GroupSide.Firm, size, Snap(P(Ids.A4_LaneWest, -115, -34) + V(6, 0)), .55f, op.Career.intel ? null : "Big Col*", .3f);
+                ambush.Go(Snap(V(-8, -10)), false);
+                op.Radio("Bronze", "Here they come. Keep them apart.");
+                op.Urgent("RIVERSIDE FIRM · STATION APPROACH", () => ambush.Centre, () => ambush.LiveCount > 0 && !ambush.Dispersed && !ambush.BlockedBy, 4);
+            });
+            op.At("14:00", "North End at the crossing", () =>
+            {
+                north = SpawnGroup(op, root, "NORTH END", GroupSide.Firm, 6, Snap(P(Ids.A4_Corner, 59.5f, 59.6f)), .5f, null, .3f);
+                north.SetRoute(new[] { Snap(V(66, 44)), Snap(V(66, 10)), Snap(P(Ids.A4_TaxiRank, 58.5f, -9)) });
+                op.Radio("Control", "North End lads at the crossing. Train due.");
+                op.Urgent("NORTH END · LEVEL CROSSING", () => north.Centre, () => north.LiveCount > 0 && north.Moving && !north.BlockedBy, 3);
+            });
+            op.At("14:02", "train in three", () => op.Radio("Alpha", "Train in three. Hold them or run them?"));
+            op.At("14:05", "runner to the taxi rank", () =>
+            {
+                if (!core || core.LiveCount == 0) return;
+                var r = core.Ringleader ?? core.Leader;
+                if (!r || !r.Free) return;
+                r.ForcedMood = (int)PersonMood.Violent;
+                r.Current = CrowdPerson.State.Fleeing;
+                r.Body.Sprint(Snap(P(Ids.A4_TaxiRank, 58.5f, -9)));
+                core.Go(Snap(P(Ids.A4_TaxiRank, 58.5f, -9)), true);
+                op.Radio("Dog 1", "Runner, taxi rank.");
+                op.AddMarker(r.transform, "icon_alert", "RUNNER", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, r, false)));
+                op.Urgent("RUNNER · TAXI RANK", () => r ? r.Position : core.Centre, () => r && r.Arrestable && r.Current == CrowdPerson.State.Fleeing, 6);
+            });
+            op.At("14:20", "column leaves", () =>
+            {
+                if (away && !away.Escort && !away.Arrived) { away.SetRoute(route.Skip(3)); op.Feed("Away fans walking on without an escort", "icon_alert"); }
+            });
+        }
+
+        // ------------------------------------------------------------------ A1 Market Street: Mission 1 "First Shift" (7.6)
+
+        static void FirstShift(PoliceOperation op, Transform root, List<PoliceVanUnit> vans)
+        {
+            op.Title = "FIRST SHIFT"; op.Card = "MARKET STREET · CITY SHIFT";
+            op.StartMinute = 12 * 60; op.EndMinute = 12 * 60 + 40; op.SecondsPerMinute = 2.2f;
+            op.ExitLane = P(Ids.A1_LaneSouth, 70, -95);
+            var teams = SpawnForce(op, root, vans, r =>
+                r.letter == "A" ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(-4, -3), 0f) : r.letter == "B" ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(4, -3), 0f) : ((Vector3, float)?)null);
+            if (op.Vans.Count == 0) { var v = PoliceVanUnit.Spawn("Van 1", false, V(-30, 4.6f), 90, root); op.Vans.Add(v); }
+            var o1 = op.AddObjective("Answer every call");
+            int answered = 0, calls = 0;
+            void Call() { calls++; }
+            op.OnArrest += p => answered++;
+            op.EvaluateAtEnd = o => answered + op.Calms >= Mathf.Max(1, calls - 1);
+
+            op.At("12:01", "start of shift", () => op.Radio("Control", "Quiet one, Alpha. Shout if it isn't."));
+            op.At("12:02", "shoplifter", () =>
+            {
+                Call();
+                var g = SpawnGroup(op, root, "SHOPLIFTER", GroupSide.Home, 1, Snap(P(Ids.A1_ShopPatels, -49, 8.5f) + V(0, -3)), .9f);
+                var p = g.Members[0]; p.ForcedMood = (int)PersonMood.Violent; p.Current = CrowdPerson.State.Fleeing; p.Nickname = "shoplifter";
+                p.Body.Sprint(Snap(P(Ids.A1_LaneNorth, -62, 95)));
+                op.Radio("Control", "Shoplifter running from Patel's.");
+                op.AddMarker(p.transform, "icon_alert", "RUNNER", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, p, false)));
+                op.Urgent("RUNNER · PATEL'S", () => p ? p.Position : V(-49, 8), () => p && p.Arrestable, 6);
+            });
+            op.At("12:10", "argument outside the Crown", () =>
+            {
+                Call();
+                var g = SpawnGroup(op, root, "CROWN REGULARS", GroupSide.Home, 4, Snap(P(Ids.A1_PubTheCrown, 12.5f, 8.5f) + V(0, -3)), .56f, null, .12f);
+                op.Radio("Control", "Argument outside the Crown.");
+                op.AddMarker(g.Members[0].transform, "icon_people", "ARGUMENT", default, t => { var p = g.Members.Where(m => m && m.Free).OrderByDescending(m => m.Temper).FirstOrDefault(); if (p) op.StartCoroutine(PoliceActions.Talk(op, t, p)); });
+                op.Urgent("ARGUMENT · THE CROWN", () => g.Centre, () => g.Anger > .45f, 4);
+            });
+            op.At("12:18", "fight in the chippy queue", () =>
+            {
+                Call();
+                var at = Snap(P(Ids.A1_ShopGoldenFry, 41.5f, 8.5f) + V(0, -3));
+                var g = SpawnGroup(op, root, "CHIPPY QUEUE", GroupSide.Home, 2, at, .8f);
+                op.Fights.Add((g.Members[0], g.Members[1], Time.time)); op.FightsStarted++; op.Order(-8, "fight in the queue");
+                foreach (var m in g.Members) m.ForcedMood = (int)PersonMood.Violent;
+                op.AddMarker(g.Members[0].transform, "icon_alert", "FIGHT", default, t => op.Issue(t, TeamTask.Intervene, at, g, null));
+                op.Urgent("FIGHT · GOLDEN FRY", () => at, () => g.LiveCount > 0 && g.Members.Any(m => m && m.Free && m.Mood == PersonMood.Violent), 5);
+            });
+            op.At("12:26", "wanted ringleader", () =>
+            {
+                Call();
+                var g = SpawnGroup(op, root, "MARKET CROSS LADS", GroupSide.Firm, 5, Snap(P(Ids.A1_CornerMarketCross, -8, -14)), .4f, "Tommo* (wanted)", .2f);
+                var r = g.Ringleader; r.Spotted = true;
+                op.Radio("Bronze", "Wanted man at the Market Cross. Lift him while his mates watch.");
+                op.Urgent("WANTED · MARKET CROSS", () => r ? r.Position : g.Centre, () => r && r.Free, 7);
+            });
+        }
+    }
+}

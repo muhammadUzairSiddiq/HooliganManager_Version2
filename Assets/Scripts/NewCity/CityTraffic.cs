@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace HooliganManager.NewCity
+{
+    /// <summary>
+    /// Moving traffic (18 Dec density pass): a few kit cars driving two-way lanes on the roads that cross an area edge
+    /// to edge. Visual only and cheap: kinematic, no physics, no NavMesh. Cars keep their distance, stop for anyone
+    /// on foot in front of them (NavMeshAgents: fans, police, suspects), for cars on a higher-priority lane at a
+    /// junction, and inside <see cref="StopZones"/> (Police mode adds the closed level crossing). A car that reaches
+    /// the end of its lane re-enters at the start, at the area edge outside the camera bounds.
+    /// High tier 8 cars, Medium 4.
+    /// </summary>
+    public sealed class CityTraffic : MonoBehaviour
+    {
+        [Serializable] public class Lane { public Vector3 a, b; public int priority; }
+
+        public List<Lane> lanes = new List<Lane>();
+        public GameObject[] models = new GameObject[0];
+        public int carsHigh = 8, carsMedium = 4;
+        public float speed = 8.5f;
+
+        /// <summary>Areas cars must not enter (world bounds; y ignored). Owners add and remove their own entries.</summary>
+        public static readonly List<Bounds> StopZones = new List<Bounds>();
+        public static CityTraffic Active { get; private set; }
+
+        class Car { public Transform t; public int lane; public float s, v; public float length; }
+        readonly List<Car> cars = new List<Car>();
+        readonly List<Vector3> walkers = new List<Vector3>();
+        float nextScan;
+
+        public int Cars => cars.Count;
+        public int Stopped { get; private set; }
+        public float Driven { get; private set; }
+
+        void OnEnable() => Active = this;
+        void OnDisable() { if (Active == this) Active = null; }
+
+        void Start()
+        {
+            if (lanes.Count == 0 || models.Length == 0) { enabled = false; return; }
+            bool medium = CityQualityTiers.Instance && CityQualityTiers.Instance.Current == CityQualityTier.Medium;
+            int n = medium ? carsMedium : carsHigh;
+            var random = new System.Random(gameObject.scene.name.GetHashCode());
+            for (int i = 0; i < n; i++)
+            {
+                int lane = i % lanes.Count;
+                float len = Vector3.Distance(lanes[lane].a, lanes[lane].b);
+                float s = (float)random.NextDouble() * len;
+                bool tooClose = false;
+                foreach (var c in cars) if (c.lane == lane && Mathf.Abs(c.s - s) < 14f) tooClose = true;
+                if (tooClose) s = (s + len * .5f) % len;
+                var model = models[(i * 3 + random.Next(models.Length)) % models.Length];
+                if (!model) continue;
+                var go = Instantiate(model, transform);
+                go.name = "Traffic " + model.name;
+                foreach (var col in go.GetComponentsInChildren<Collider>()) Destroy(col);
+                var r = go.GetComponentsInChildren<Renderer>();
+                float length = 4.5f;
+                if (r.Length > 0) { var b = r[0].bounds; foreach (var x in r) b.Encapsulate(x.bounds); length = Mathf.Max(b.size.x, b.size.z); }
+                cars.Add(new Car { t = go.transform, lane = lane, s = s, v = speed, length = length });
+            }
+            foreach (var c in cars) Pose(c);
+        }
+
+        void Pose(Car c)
+        {
+            var l = lanes[c.lane]; var dir = (l.b - l.a).normalized;
+            c.t.SetPositionAndRotation(l.a + dir * c.s, Quaternion.LookRotation(-dir, Vector3.up));   // kit vehicles: headlights at -Z
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime; if (dt <= 0f) return;
+            if (Time.time >= nextScan)
+            {
+                nextScan = Time.time + .4f; walkers.Clear();
+                foreach (var a in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None)) if (a.isActiveAndEnabled) walkers.Add(a.transform.position);
+            }
+            int stopped = 0;
+            foreach (var c in cars)
+            {
+                var l = lanes[c.lane]; float len = Vector3.Distance(l.a, l.b); var dir = (l.b - l.a) / Mathf.Max(.01f, len);
+                var pos = l.a + dir * c.s; var right = Vector3.Cross(Vector3.up, dir);
+                float target = speed, reach = c.length * .5f + 7f;
+                foreach (var o in cars)
+                {
+                    if (o == c) continue;
+                    var to = o.t.position - pos; float ahead = Vector3.Dot(to, dir), side = Mathf.Abs(Vector3.Dot(to, right));
+                    if (ahead <= .5f || ahead > reach + o.length * .5f) continue;
+                    bool sameLane = o.lane == c.lane;
+                    if (sameLane || (side < 2.6f && lanes[o.lane].priority < l.priority))
+                    {
+                        float gap = ahead - (c.length + o.length) * .5f;
+                        target = Mathf.Min(target, gap < 2.5f ? 0f : speed * Mathf.Clamp01((gap - 2.5f) / 6f));
+                    }
+                }
+                foreach (var w in walkers)
+                {
+                    var to = w - pos; float ahead = Vector3.Dot(to, dir);
+                    if (ahead > c.length * .5f - .5f && ahead < reach && Mathf.Abs(Vector3.Dot(to, right)) < 2.3f) { target = 0f; break; }
+                }
+                var nose = pos + dir * (c.length * .5f + 2.5f);
+                foreach (var z in StopZones)
+                {
+                    var flat = new Bounds(new Vector3(z.center.x, 0, z.center.z), new Vector3(z.size.x, 10f, z.size.z));
+                    if (flat.Contains(new Vector3(nose.x, 0, nose.z)) && !flat.Contains(new Vector3(pos.x, 0, pos.z))) { target = 0f; break; }
+                }
+                c.v = Mathf.MoveTowards(c.v, target, (target < c.v ? 14f : 3.5f) * dt);
+                if (c.v < .05f) stopped++;
+                c.s += c.v * dt; Driven += c.v * dt;
+                if (c.s > len) c.s -= len;
+                Pose(c);
+            }
+            Stopped = stopped;
+        }
+    }
+}

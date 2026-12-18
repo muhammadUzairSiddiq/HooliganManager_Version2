@@ -1,0 +1,668 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using HooliganManager.NewCity.UI;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace HooliganManager.NewCity.Police
+{
+    /// <summary>
+    /// WP10 P11: one police operation in one area: the clock and its screenplay beats, Public Order, objectives,
+    /// the event feed and radio barks, clashes and fights, trouble markers, the one objective arrow, vans and custody,
+    /// and the grade. Also the one-tap command flow of design section 4 (the HUD and the tap input call in here).
+    /// </summary>
+    public sealed class PoliceOperation : MonoBehaviour
+    {
+        public static PoliceOperation Instance { get; private set; }
+        public static readonly List<CrowdGroup> Groups = new List<CrowdGroup>();
+        public static readonly List<PoliceLine> Lines = new List<PoliceLine>();
+
+        public sealed class Objective { public string Text; public bool Done, Failed; public bool Main = true; }
+        public sealed class Beat { public float Minute; public string Name; public Action Act; public bool Fired; public float FiredAt; }
+        public sealed class FeedLine { public string Text, Icon; public float Time; public Vector3 At; public bool HasPlace; }
+        public sealed class Marker
+        {
+            public Transform Follow; public Vector3 At; public string Icon, Text;
+            public GameObject Pin, Ring; public Action<PoliceTeam> Send; public Func<PoliceTeam> Suggest; public bool Done;
+            public Vector3 Position => Follow ? Follow.position : At;
+        }
+        public enum Context { None, Person, Group, Marker }
+
+        public CityAreaId Area;
+        public string Title = "OPERATION";
+        public string Card = "";
+        public PoliceCareer Career;
+        public float StartMinute = 14 * 60 + 30, EndMinute = 16 * 60 + 50;
+        public float SecondsPerMinute = 1.5f;
+        public float Minute { get; private set; }
+        public float PublicOrder { get; private set; } = 100f;
+        public int ForceCount { get; private set; }
+        public int Arrests, Booked, Bailed, Calms, FightsStarted, FightsStopped, Missiles, Injuries, Escorts;
+        public bool Finished { get; private set; }
+        public bool Failed { get; private set; }
+        public string Grade { get; private set; } = "";
+        public float FleeChance = .3f;
+        public float CuffSeconds = 2f;
+        public readonly List<Objective> Objectives = new List<Objective>();
+        public readonly List<Beat> Beats = new List<Beat>();
+        public readonly List<FeedLine> FeedLines = new List<FeedLine>();
+        public readonly List<string> Log = new List<string>();
+        public readonly List<PoliceTeam> Teams = new List<PoliceTeam>();
+        public readonly List<PoliceVanUnit> Vans = new List<PoliceVanUnit>();
+        public readonly List<Marker> Markers = new List<Marker>();
+        public readonly List<(CrowdPerson a, CrowdPerson b, float since)> Fights = new List<(CrowdPerson, CrowdPerson, float)>();
+        public Vector3 ExitLane;
+        public Vector3 CustodyDoor;
+        public bool LiveBooking;
+        public string RadioWho = "", RadioLine = "";
+        public float RadioUntil;
+        public string ToastText = ""; public float ToastUntil;
+        public event Action Changed;
+
+        // one-tap state (section 4)
+        public PoliceTeam Selected { get; private set; }
+        public TeamTask PendingTask { get; private set; } = TeamTask.Standby;
+        public Context Ctx { get; private set; }
+        public CrowdPerson CtxPerson { get; private set; }
+        public CrowdGroup CtxGroup { get; private set; }
+        public Marker CtxMarker { get; private set; }
+        public CrowdGroup PendingEscort { get; private set; }
+        public bool Following { get; private set; }
+        public PoliceTeam FollowTeam { get; private set; }
+
+        readonly HashSet<CrowdPerson> claimed = new HashSet<CrowdPerson>();
+        readonly HashSet<(CrowdGroup, CrowdGroup)> clashes = new HashSet<(CrowdGroup, CrowdGroup)>();
+        readonly Dictionary<(CrowdGroup, CrowdGroup), float> clashSince = new Dictionary<(CrowdGroup, CrowdGroup), float>();
+        readonly HashSet<CrowdGroup> wasAngry = new HashSet<CrowdGroup>();
+        float started, nextSlow;
+        GameObject arrowPin; WorldUILabel arrowLabel; Func<Vector3> arrowAt; string arrowText;
+        WorldUIOrderArrow orderArrow; float orderUntil;
+        public string ObjectiveArrowText => arrowText;
+        public Vector3 ObjectiveArrowPosition => arrowAt != null ? arrowAt() : Vector3.zero;
+
+        void Awake() { Instance = this; }
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            foreach (var g in Groups.ToList()) if (g) Destroy(g.gameObject);
+            Groups.Clear(); Lines.Clear();
+        }
+
+        public void Begin()
+        {
+            started = Time.time; Minute = StartMinute;
+            var arrow = PoliceMode.WorldUI("UI_OrderArrow", transform);
+            if (arrow) { orderArrow = arrow.GetComponent<WorldUIOrderArrow>(); arrow.SetActive(false); }
+            arrowPin = PoliceMode.WorldUI("UI_Pin_Objective", transform);
+            var l = PoliceMode.WorldUI("UI_Label_Area", transform);
+            if (l) arrowLabel = l.GetComponent<WorldUILabel>();
+            if (arrowPin) arrowPin.SetActive(false);
+            if (arrowLabel) arrowLabel.gameObject.SetActive(false);
+            Note("begin " + Title);
+        }
+
+        public void Note(string line) { Log.Add($"{Clock} {line}"); }
+        public string Clock { get { int m = Mathf.FloorToInt(Minute); return $"{m / 60:00}:{m % 60:00}"; } }
+        public float Elapsed => Time.time - started;
+
+        public Beat At(string hhmm, string name, Action act)
+        {
+            var p = hhmm.Split(':');
+            var b = new Beat { Minute = int.Parse(p[0]) * 60 + int.Parse(p[1]), Name = name, Act = act };
+            Beats.Add(b); return b;
+        }
+
+        public Objective AddObjective(string text, bool main = true) { var o = new Objective { Text = text, Main = main }; Objectives.Add(o); return o; }
+
+        // ------------------------------------------------------------------ the loop
+
+        void Update()
+        {
+            if (Finished) { UpdateArrow(); return; }
+            Minute = Mathf.Min(EndMinute, StartMinute + (Time.time - started) / Mathf.Max(.05f, SecondsPerMinute));
+            for (int i = 0; i < Beats.Count; i++)   // beats may schedule more beats (index loop)
+            {
+                var b = Beats[i];
+                if (!b.Fired && Minute >= b.Minute)
+                {
+                    b.Fired = true; b.FiredAt = Time.time;
+                    Note("beat " + b.Name);
+                    try { b.Act?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+                }
+            }
+            if (Time.time > nextSlow) { nextSlow = Time.time + .5f; SlowTick(.5f); }
+            UpdateArrow();
+            if (orderArrow && orderArrow.gameObject.activeSelf && Time.time > orderUntil) orderArrow.gameObject.SetActive(false);
+            for (int i = Markers.Count - 1; i >= 0; i--)
+            {
+                var m = Markers[i];
+                if (m.Done || m.Follow == null && m.At == Vector3.zero) { RemoveMarker(m); continue; }
+                var p = m.Position;
+                if (m.Pin) m.Pin.transform.position = p + Vector3.up * (2.8f * NewCityHooligan.DisplayScale);
+                if (m.Ring) m.Ring.transform.position = p + Vector3.up * .05f;
+            }
+            if (Following && FollowTeam && CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(FollowTeam.Centre);
+            NewCityHooligan.RefreshDisplayScale();
+            if (Minute >= EndMinute) Finish(false);
+        }
+
+        readonly List<(string text, Func<Vector3> at, Func<bool> active, int priority)> urgent = new List<(string, Func<Vector3>, Func<bool>, int)>();
+        /// <summary>Register an urgent thing; the objective arrow always shows the active one with the highest priority
+        /// and moves on when it is handled (section 4.6).</summary>
+        public void Urgent(string text, Func<Vector3> at, Func<bool> active, int priority) => urgent.Add((text, at, active, priority));
+
+        void PickArrow()
+        {
+            (string text, Func<Vector3> at, Func<bool> active, int priority) best = default; bool any = false;
+            foreach (var u in urgent)
+            {
+                bool on; try { on = u.active(); } catch { on = false; }
+                if (on && (!any || u.priority > best.priority)) { best = u; any = true; }
+            }
+            if (!any) { if (arrowText != null) ClearArrow(); return; }
+            if (best.text != arrowText) ObjectiveArrow(best.text, best.at);
+        }
+
+        void SlowTick(float dt)
+        {
+            PickArrow();
+            // clashes between hostile groups with no line between them (−1 per second, fights start)
+            for (int i = 0; i < Groups.Count; i++)
+                for (int j = i + 1; j < Groups.Count; j++)
+                {
+                    var a = Groups[i]; var b = Groups[j];
+                    if (!a || !b || !a.Hostile(b) || a.LiveCount == 0 || b.LiveCount == 0) continue;
+                    var key = (a, b);
+                    float d = Vector3.Distance(a.Centre, b.Centre);
+                    bool clash = d < Mathf.Max(7f, (a.Radius + b.Radius) * .8f) && !LineBetween(a.Centre, b.Centre) && !a.Dispersed && !b.Dispersed;
+                    if (clash)
+                    {
+                        if (clashes.Add(key)) { clashSince[key] = Time.time; FightsStarted++; Order(-8, $"clash: {a.Title} and {b.Title}"); Feed($"CLASH: {a.Title} v {b.Title}", "icon_alert"); AddMarker(null, "icon_alert", "CLASH", (a.Centre + b.Centre) * .5f); OnClash?.Invoke(a, b); }
+                        Order(-1f * dt, null);
+                        a.Anger = Mathf.Min(1, a.Anger + .03f); b.Anger = Mathf.Min(1, b.Anger + .03f);
+                        foreach (var m in a.Members.Concat(b.Members))
+                            if (m && m.Free && UnityEngine.Random.value < .25f) { m.Body.Trigger(UnityEngine.Random.value < .5f ? "Punch_Jab" : "Punch_Cross"); m.ForcedMood = (int)PersonMood.Violent; }
+                    }
+                    else if (clashes.Remove(key)) { Feed($"{a.Title} and {b.Title} apart", "icon_check"); FightsStopped++; Order(+5, "clash ended"); foreach (var m in a.Members.Concat(b.Members)) if (m) m.ForcedMood = -1; }
+                }
+            // scripted fights (two people): punches; −1 per 5 s; +5 when stopped
+            for (int i = Fights.Count - 1; i >= 0; i--)
+            {
+                var (a, b, since) = Fights[i];
+                bool on = a && b && a.Free && b.Free && !a.Calmed && !b.Calmed;
+                if (!on)
+                {
+                    Fights.RemoveAt(i); FightsStopped++; Order(+5, "fight stopped"); Feed("Fight stopped", "icon_check");
+                    foreach (var m in Markers.Where(x => x.Text == "FIGHT" && (x.Follow == (a ? a.transform : null) || x.Follow == (b ? b.transform : null)))) m.Done = true;
+                    continue;
+                }
+                if (UnityEngine.Random.value < .5f) { a.Body.Face(b.Position); a.Body.Trigger("Punch_Hook"); b.Body.Trigger("Hit_Head"); }
+                else { b.Body.Face(a.Position); b.Body.Trigger("Punch_Jab"); a.Body.Trigger("Hit_Chest"); }
+                if (Mathf.Repeat(Time.time - since, 5f) < dt) Order(-1, null);
+            }
+            // a group calmed or sent home without force (+6)
+            foreach (var g in Groups)
+            {
+                if (!g) continue;
+                if (g.Anger > .5f) wasAngry.Add(g);
+                else if (g.Anger < .2f && wasAngry.Remove(g)) { Order(+6, $"{g.Title} calmed"); Feed($"{g.Title} calmed down", "icon_check"); }
+            }
+            // vans: full ones leave (transport); in A3 the van books live at the custody door
+            foreach (var v in Vans.ToList())
+                if (v && !v.Driving && !v.Gone && v.Count >= v.Capacity) SendVan(v);
+            Changed?.Invoke();
+        }
+
+        public event Action<CrowdGroup, CrowdGroup> OnClash;
+        public bool Clashing(CrowdGroup g) => clashes.Any(c => c.Item1 == g || c.Item2 == g);
+        public int ClashCount => clashes.Count;
+
+        public static bool LineBetween(Vector3 a, Vector3 b) => Lines.Any(l => l && l.Crosses(a, b));
+        public static PoliceLine LineCrossing(Vector3 a, Vector3 b) => Lines.FirstOrDefault(l => l && (l.Formed || l.Team.OnLine || l.BarriersPlanted > 0) && l.Crosses(a, b));
+
+        public float PolicePresence(Vector3 p, float r)
+        {
+            int n = 0; float r2 = r * r;
+            foreach (var t in Teams) foreach (var o in t.Officers) if (o && (o.transform.position - p).sqrMagnitude < r2) n++;
+            return n;
+        }
+
+        public PoliceTeam NearestFreeTeam(Vector3 p, Func<PoliceTeam, bool> filter = null, float within = 1e4f)
+        {
+            PoliceTeam best = null; float bd = within * within;
+            foreach (var t in Teams)
+            {
+                if (!t || t.Available == 0 || filter != null && !filter(t)) continue;
+                float d = (t.Centre - p).sqrMagnitude * (t.Free ? 1f : 2.5f);
+                if (d < bd) { bd = d; best = t; }
+            }
+            return best;
+        }
+
+        // ------------------------------------------------------------------ score
+
+        /// <summary>Public Order change (section 9.1). At 0 the operation fails: the lose rule is PENDING CLIENT
+        /// (open question 1), implemented as written: fail, then retry from the checkpoint.</summary>
+        public void Order(float delta, string why)
+        {
+            if (Finished) return;
+            PublicOrder = Mathf.Clamp(PublicOrder + delta, 0f, 100f);
+            if (why != null) Note($"order {(delta >= 0 ? "+" : "")}{delta:0} {why} -> {PublicOrder:0}");
+            if (PublicOrder <= 0f) Finish(true);
+        }
+
+        public void Force(string why) { ForceCount++; Order(-4, "force: " + why); }
+
+        public void Feed(string text, string icon, Vector3? at = null)
+        {
+            FeedLines.Add(new FeedLine { Text = text, Icon = icon, Time = Time.time, At = at ?? Vector3.zero, HasPlace = at.HasValue });
+            if (FeedLines.Count > 12) FeedLines.RemoveAt(0);
+            Note("feed " + text);
+        }
+
+        public void Radio(string who, string line)
+        {
+            RadioWho = who; RadioLine = line; RadioUntil = Time.time + 3.5f;
+            Note($"radio {who}: {line}");
+        }
+
+        public void Toast(string text) { ToastText = text; ToastUntil = Time.time + 2.2f; Note("toast " + text); }
+
+        public bool Claim(CrowdPerson p) => p && claimed.Add(p);
+        public void Unclaim(CrowdPerson p) { if (p) claimed.Remove(p); }
+        public bool Claimed(CrowdPerson p) => claimed.Contains(p);
+        public bool Chased(CrowdPerson p) => claimed.Contains(p);
+
+        public void Arrested(CrowdPerson p, PoliceTeam team)
+        {
+            Arrests++;
+            Note($"arrested {(p.Nickname ?? p.name)} by {team.CallSign}");
+            Feed($"{team.CallSign}: one in cuffs{(p.Ringleader ? " (ringleader)" : "")}", "icon_arrest", p.Position);
+            if (p.Ringleader && p.Group)
+            {   // a ringleader calms his whole group; half of them go home; intel for the next operation
+                p.Group.Anger = Mathf.Max(0, p.Group.Anger - .4f);
+                if (Career != null) Career.intel = true;
+                Radio("Bronze", "Good. Without him they've got nothing.");
+            }
+            foreach (var m in Markers.Where(x => x.Follow == p.transform)) m.Done = true;
+            OnArrest?.Invoke(p);
+        }
+        public event Action<CrowdPerson> OnArrest;
+
+        public void Calmed(CrowdPerson p) { Calms++; Order(+2, "talked down"); Feed("Talked down", "icon_check", p.Position); foreach (var m in Markers.Where(x => x.Follow == p.transform)) m.Done = true; }
+
+        public void LineBreached(PoliceLine line, CrowdGroup g)
+        {
+            Order(-15, "line breached");
+            Feed($"LINE BREACHED: {line.Team.CallSign}", "icon_alert", line.Centre);
+            Radio(line.Team.CallSign, "We can't hold them!");
+            foreach (var o in Objectives.Where(x => x.Text.Contains("barrier line"))) o.Failed = true;
+            OnBreach?.Invoke(line);
+        }
+        public event Action<PoliceLine> OnBreach;
+
+        public void EscortDelivered(PoliceTeam team, CrowdGroup g)
+        {
+            Escorts++;
+            bool clean = !Clashing(g);
+            Order(clean ? +10 : 0, "escort delivered");
+            Feed($"{team.CallSign}: {g.Title} delivered", "icon_check");
+            OnEscortDelivered?.Invoke(g);
+        }
+        public event Action<CrowdGroup> OnEscortDelivered;
+
+        // ------------------------------------------------------------------ world markers and arrows
+
+        public WorldUITension ProgressRing(Transform over)
+        {
+            var go = PoliceMode.WorldUI("UI_TensionRing", null);
+            if (!go) return null;
+            go.name = "Cuffing progress";
+            go.transform.position = over.position + Vector3.up * .06f;
+            var t = go.GetComponent<WorldUITension>();
+            t.radius = 1.1f; t.width = .22f; t.alarmAt = 1.1f; t.maxFill = .2f; t.Rebuild(); t.SetTension(0);
+            return t;
+        }
+
+        /// <summary>A trouble marker: pulsing red ring with an icon (fist, flare, barrier, runner) that opens SEND.</summary>
+        public Marker AddMarker(Transform follow, string icon, string text, Vector3 at = default, Action<PoliceTeam> send = null, Func<PoliceTeam> suggest = null)
+        {
+            var m = new Marker { Follow = follow, At = at, Icon = icon, Text = text, Send = send, Suggest = suggest };
+            m.Pin = PoliceMode.WorldUI("UI_Pin_Alert", transform);
+            if (m.Pin && m.Pin.GetComponent<WorldUIPin>() is WorldUIPin pin) { pin.customIcon = icon; pin.pulse = true; pin.Rebuild(); }
+            m.Ring = PoliceMode.WorldUI("UI_TroubleZone", transform);
+            if (m.Ring && m.Ring.GetComponent<WorldUIRing>() is WorldUIRing ring) ring.Set(WorldUITeam.Alert, 3f);
+            Markers.Add(m);
+            Note("marker " + text);
+            return m;
+        }
+        void RemoveMarker(Marker m)
+        {
+            if (m.Pin) Destroy(m.Pin);
+            if (m.Ring) Destroy(m.Ring);
+            Markers.Remove(m);
+            if (CtxMarker == m) CloseContext();
+        }
+
+        /// <summary>The one objective arrow (section 4.6): a bobbing pin with words over the most urgent thing.</summary>
+        public void ObjectiveArrow(string text, Func<Vector3> at)
+        {
+            arrowText = text; arrowAt = at;
+            Note("arrow " + text);
+            if (arrowLabel) arrowLabel.Set(text, -1, WorldUITeam.Objective, "icon_flag");
+        }
+        public void ClearArrow() { arrowText = null; arrowAt = null; }
+
+        void UpdateArrow()
+        {
+            bool on = arrowAt != null && !Finished;
+            if (arrowPin && arrowPin.activeSelf != on) arrowPin.SetActive(on);
+            if (arrowLabel && arrowLabel.gameObject.activeSelf != on) arrowLabel.gameObject.SetActive(on);
+            if (!on) return;
+            var p = arrowAt();
+            float s = NewCityHooligan.DisplayScale, bob = Mathf.Sin(Time.time * 3f) * .35f;
+            if (arrowPin) arrowPin.transform.position = p + Vector3.up * ((4.2f + bob) * s);
+            if (arrowLabel) arrowLabel.transform.position = p + Vector3.up * ((6.1f + bob) * s);
+        }
+
+        void ShowOrder(PoliceTeam t, Vector3 target)
+        {
+            if (!orderArrow) return;
+            orderArrow.gameObject.SetActive(true);
+            orderArrow.SetPath(t.Centre + Vector3.up * .05f, target + Vector3.up * .05f);
+            orderUntil = Time.time + 3f;
+        }
+
+        // ------------------------------------------------------------------ vans and custody
+
+        /// <summary>The van that takes a prisoner arrested near `p`: the nearest one with cage room; if none, a van is
+        /// called in from the exit lane (Garage level permitting).</summary>
+        public PoliceVanUnit VanFor(Vector3 p)
+        {
+            var v = Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity && !x.Driving).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
+            if (v) return v;
+            v = Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
+            if (v) return v;
+            int inUse = Vans.Count(x => x && !x.Riot);
+            if (Career != null && inUse >= Career.vans + 2) return null;
+            var nv = PoliceVanUnit.Spawn("Van " + (inUse + 1), false, ExitLane, 0, transform);
+            Vans.Add(nv);
+            var stop = p + (ExitLane - p).normalized * 10f;
+            if (NavMesh.SamplePosition(stop, out var hit, 8f, NavMesh.AllAreas)) stop = hit.position;
+            StartCoroutine(nv.DriveTo(stop, true));
+            Radio("Control", $"{nv.Name} on its way to you.");
+            return nv;
+        }
+
+        /// <summary>SEND VAN (or full): drive out along the exit lane; in A3 it books live at the custody door.</summary>
+        public void SendVan(PoliceVanUnit v)
+        {
+            if (!v || v.Driving || v.Gone || v.Count == 0) return;
+            Feed($"{v.Name} leaving with {v.Count}", "icon_van");
+            StartCoroutine(LiveBooking && CustodyDoor != Vector3.zero ? BookAtCustody(v) : Transport(v));
+        }
+
+        IEnumerator Transport(PoliceVanUnit v)
+        {
+            int n = v.Count;
+            yield return v.DriveOut(ExitLane);
+            if (Career != null) Career.prisonersInTransit += n;
+            Note($"transport {v.Name} {n}");
+        }
+
+        /// <summary>Section 5 step 9 live: the van backs up to custody, each prisoner is walked to the custody door and
+        /// goes in; booked only if a cell is free, otherwise released on bail.</summary>
+        IEnumerator BookAtCustody(PoliceVanUnit v)
+        {
+            var bay = CustodyDoor + (v.transform.position - CustodyDoor).normalized * 7f;
+            yield return v.DriveTo(bay, true);
+            yield return v.Doors(true);
+            foreach (var p in v.Cage.ToList())
+            {
+                if (!p) continue;
+                p.gameObject.SetActive(true);
+                p.Body.Agent.enabled = true;
+                p.Body.Place(v.RearPoint, CustodyDoor);
+                p.Current = CrowdPerson.State.Escorted;
+                float end = Time.time + 25f;
+                while (p && Time.time < end && Vector3.Distance(p.Position, CustodyDoor) > 1.4f) { p.Body.MoveTo(CustodyDoor, 1.3f); yield return null; }
+                Book(p);
+                if (p) p.gameObject.SetActive(false);
+                yield return new WaitForSeconds(.4f);
+            }
+            v.Cage.Clear();
+            yield return v.Doors(false);
+        }
+
+        public void Book(CrowdPerson p)
+        {
+            bool cell = Career == null || Career.cellsUsed < Career.cells;
+            if (cell)
+            {
+                Booked++; if (Career != null) { Career.cellsUsed++; Career.bookedTotal++; if (p && p.Ringleader) Career.ringleadersBooked++; }
+                if (p) { p.Current = CrowdPerson.State.Booked; p.Log("9 booked"); }
+                Order(p && p.Ringleader ? +4 : 0, "booked");
+                Feed("Booked in custody", "icon_check");
+            }
+            else
+            {
+                Bailed++; if (Career != null) Career.bailedTotal++;
+                if (p) { p.Current = CrowdPerson.State.Gone; p.Log("9 bailed"); }
+                Feed("No cell free: released on bail", "icon_cross");
+            }
+        }
+
+        // ------------------------------------------------------------------ end and grade
+
+        public void Finish(bool failed)
+        {
+            if (Finished) return;
+            Finished = true; Failed = failed;
+            foreach (var o in Objectives) if (!o.Done && !o.Failed && o.Main && !failed) o.Done = EvaluateAtEnd?.Invoke(o) ?? true;
+            int missed = Objectives.Count(o => o.Main && (o.Failed || !o.Done));
+            if (failed) Grade = "D";
+            else if (PublicOrder >= 80 && missed == 0 && ForceCount <= 1) Grade = "A";
+            else if (PublicOrder >= 60 && missed <= 1) Grade = "B";
+            else if (PublicOrder >= 40 && missed < 2) Grade = "C";
+            else Grade = "D";
+            Note($"finish grade {Grade} order {PublicOrder:0} missed {missed} force {ForceCount} failed {failed}");
+            if (failed) Radio("Control", "Public Order lost. Operation failed: retry from the checkpoint. (Lose rule pending client.)");
+            if (Career != null)
+            {
+                foreach (var v in Vans) if (v && !v.Gone && v.Count > 0) { Career.prisonersInTransit += v.Count; }
+                Career.history.Add(new OperationRecord { operation = Title, area = Area.ToString(), grade = Grade, publicOrder = Mathf.RoundToInt(PublicOrder), arrests = Arrests, booked = Booked, force = ForceCount, failed = failed, when = DateTime.Now.ToString("s") });
+                Career.budget += failed ? 0 : Mathf.RoundToInt(1000 * (Grade == "A" ? 1.5f : Grade == "B" ? 1.25f : Grade == "C" ? 1.1f : 1f)) + Booked * 50;
+                Career.AddXp(failed ? 20 : 100 + Arrests * 15 + (Grade == "A" ? 120 : Grade == "B" ? 60 : 0));
+                Career.checkpoint = failed ? Title : "";
+                foreach (var g in Groups)
+                    if (g && g.Side == GroupSide.Firm) Career.Firm("Riverside").strength = Mathf.Clamp(Career.Firm("Riverside").strength + (failed ? 2 : -2 * (g.Ringleader && g.Ringleader.Current >= CrowdPerson.State.Cuffed ? 1 : 0)), 6, 40);
+                PoliceSave.Save(Career);
+            }
+            Changed?.Invoke();
+        }
+        public Func<Objective, bool> EvaluateAtEnd;
+
+        // ------------------------------------------------------------------ one-tap command flow (section 4)
+
+        public void SelectTeam(PoliceTeam t)
+        {
+            if (Selected) Selected.Select(false);
+            Selected = Selected == t ? null : t;
+            if (Selected) { Selected.Select(true); Note("select " + t.CallSign); }
+            PendingTask = TeamTask.Standby; CloseContext(false);
+            Changed?.Invoke();
+        }
+
+        public void Deselect() { if (Selected) Selected.Select(false); Selected = null; PendingTask = TeamTask.Standby; Changed?.Invoke(); }
+
+        /// <summary>Task button: arm it; the next world tap is the target. A second tap with no target repeats the last
+        /// target (PATROL again, PUSH the line).</summary>
+        public void TaskButton(TeamTask task)
+        {
+            if (!Selected) return;
+            if (PendingTask == task)
+            {
+                if (task == TeamTask.Separate && Selected.Line && Selected.OnLine) { Selected.Line.Push(); Toast($"{Selected.CallSign.ToUpperInvariant()} · PUSH"); }
+                else if (task == TeamTask.Escort && Selected.TargetGroup && Selected.TargetGroup.Escort == Selected) { var g = Selected.TargetGroup; g.Hold = !g.Hold; Toast(g.Hold ? "COLUMN HOLDING" : "COLUMN MOVING"); }
+                else if (Selected.TargetPoint != Vector3.zero) Issue(Selected, task, Selected.TargetPoint, Selected.TargetGroup, null);
+                PendingTask = TeamTask.Standby; Changed?.Invoke(); return;
+            }
+            if (task == TeamTask.Retreat) { Issue(Selected, task, Selected.Van ? Selected.Van.RearPoint : Selected.Home, null, null); PendingTask = TeamTask.Standby; Changed?.Invoke(); return; }
+            PendingTask = task; Note("task armed " + task);
+            Changed?.Invoke();
+        }
+
+        /// <summary>Whether a team can take a task, and why not (shown on tap).</summary>
+        public string CannotDo(PoliceTeam t, TeamTask task)
+        {
+            if (t.Available == 0) return "BUSY";
+            if (task == TeamTask.Escort && t.Unit == UnitType.Riot) return "RIOT CANNOT ESCORT (TOO SLOW)";
+            if (task == TeamTask.Patrol && t.Unit == UnitType.Riot) return "RIOT DOES NOT PATROL";
+            return null;
+        }
+
+        public void Issue(PoliceTeam t, TeamTask task, Vector3 point, CrowdGroup group, CrowdPerson person)
+        {
+            var why = CannotDo(t, task);
+            if (why != null) { Toast($"{t.CallSign.ToUpperInvariant()} {why}"); return; }
+            if (!NavMesh.SamplePosition(point, out var hit, 8f, NavMesh.AllAreas)) { Toast($"{t.CallSign.ToUpperInvariant()} · NO PATH"); return; }
+            if (task == TeamTask.Separate && t.Line && t.Line.Formed && Vector3.Distance(t.Line.Centre, hit.position) < 6f) { t.Line.Push(); Toast($"{t.CallSign.ToUpperInvariant()} · PUSH"); return; }
+            t.Order(task, hit.position, group, person);
+            ShowOrder(t, hit.position);
+            Toast($"{t.CallSign.ToUpperInvariant()} · {t.Available} GOING");
+            Note($"order {t.CallSign} {task} {hit.position.x:0},{hit.position.z:0}{(group ? " " + group.Title : "")}");
+            OnOrder?.Invoke(t, task);
+            Changed?.Invoke();
+        }
+        public event Action<PoliceTeam, TeamTask> OnOrder;
+
+        public void TapPerson(CrowdPerson p)
+        {
+            if (Selected && PendingTask != TeamTask.Standby) { TapGround(p.Position, p.Group, p); return; }
+            Ctx = Context.Person; CtxPerson = p; CtxGroup = null; CtxMarker = null;
+            Note("tap person " + (p.Nickname ?? p.name) + " " + p.Mood);
+            Changed?.Invoke();
+        }
+
+        public string PersonRead(CrowdPerson p)
+        {
+            if (!p) return "";
+            if (p.Ringleader && (p.Spotted || p.Mood != PersonMood.Calm)) return "RINGLEADER · ARREST (sends 2)";
+            switch (p.Mood)
+            {
+                case PersonMood.Violent: return "VIOLENT · ARREST (sends 2)";
+                case PersonMood.Rowdy: return "ROWDY · TALK calms him";
+            }
+            return "SUPPORTER · leave him";
+        }
+
+        public void PersonAction(string action)
+        {
+            var p = CtxPerson; CloseContext(false);
+            if (!p) return;
+            Note($"person action {action} on {(p.Nickname ?? p.name)}");
+            if (action == "LEAVE") { Changed?.Invoke(); return; }
+            if (action == "ARREST" && p.Mood == PersonMood.Calm && !(p.Ringleader && p.Spotted))
+            { Radio("Bronze", "He's done nothing. We don't nick supporters for walking."); return; }
+            var team = Selected && Selected.Available > 0 ? Selected :
+                NearestFreeTeam(p.Position, t => action == "TALK" ? t.Unit == UnitType.Foot : t.Unit != UnitType.Mounted);
+            if (!team) { Toast("NO TEAM FREE"); return; }
+            if (action == "TALK" && team.Unit != UnitType.Foot)
+            { Toast(team.Unit == UnitType.Dog ? "DOGS CANNOT TALK" : team.Unit == UnitType.Mounted ? "MOUNTED CANNOT TALK" : $"{team.CallSign.ToUpperInvariant()} · RIOT KIT IS NOT CALMING"); if (team.Unit != UnitType.Riot) return; }
+            if (action == "TALK") StartCoroutine(PoliceActions.Talk(this, team, p));
+            else StartCoroutine(PoliceActions.Arrest(this, team, p, false));
+            ShowOrder(team, p.Position);
+            Changed?.Invoke();
+        }
+
+        public void TapGroup(CrowdGroup g)
+        {
+            if (Selected && PendingTask != TeamTask.Standby) { TapGround(g.Centre, g, null); return; }
+            if (PendingEscort == null) { Ctx = Context.Group; CtxGroup = g; CtxPerson = null; CtxMarker = null; Note("tap group " + g.Title); Changed?.Invoke(); }
+            else TapGround(g.Centre, g, null);
+        }
+
+        /// <summary>The best team for a group task pulses and goes on a tap: riot for SEPARATE, foot for ESCORT,
+        /// mounted or riot for INTERVENE.</summary>
+        public PoliceTeam BestFor(CrowdGroup g, TeamTask task)
+        {
+            Func<PoliceTeam, bool> f = task == TeamTask.Separate ? t => t.Unit == UnitType.Riot :
+                task == TeamTask.Escort ? t => t.Unit == UnitType.Foot : (Func<PoliceTeam, bool>)(t => t.Unit == UnitType.Mounted || t.Unit == UnitType.Riot);
+            return (Selected && Selected.Available > 0 ? Selected : null) ?? NearestFreeTeam(g.Centre, f) ?? NearestFreeTeam(g.Centre, t => task != TeamTask.Escort || t.Unit != UnitType.Riot);
+        }
+
+        public void GroupAction(TeamTask task)
+        {
+            var g = CtxGroup; CloseContext(false);
+            if (!g) return;
+            var team = BestFor(g, task);
+            if (!team) { Toast("NO TEAM FREE"); return; }
+            Note($"group action {task} on {g.Title} -> {team.CallSign}");
+            if (task == TeamTask.Separate)
+            {   // the line goes on the street between this group and the nearest rival group (or ahead on its route)
+                var rival = Groups.Where(x => x && x != g && x.Hostile(g) && x.LiveCount > 0).OrderBy(x => (x.Centre - g.Centre).sqrMagnitude).FirstOrDefault();
+                Vector3 at;
+                if (rival && Vector3.Distance(rival.Centre, g.Centre) < 90f) at = Vector3.Lerp(g.Centre, rival.Centre, .4f);
+                else if (g.Moving && g.RouteIndex < g.Route.Count) at = g.Centre + (g.Route[g.RouteIndex] - g.Centre).normalized * Mathf.Min(14f, Vector3.Distance(g.Centre, g.Route[g.RouteIndex]));
+                else at = g.Centre + (team.Centre - g.Centre).normalized * 8f;
+                Issue(team, TeamTask.Separate, at, g, null);
+            }
+            else if (task == TeamTask.Escort)
+            {
+                if (EscortDestination.TryGetValue(g, out var dest)) Issue(team, TeamTask.Escort, dest, g, null);
+                else { PendingEscort = g; Selected = team; team.Select(true); PendingTask = TeamTask.Escort; Toast("TAP WHERE THEY MUST GO"); }
+            }
+            else Issue(team, TeamTask.Intervene, g.Centre, g, null);
+            Changed?.Invoke();
+        }
+        /// <summary>Scenario-known destinations for ESCORT (the away fans to the East Gate...).</summary>
+        public readonly Dictionary<CrowdGroup, Vector3> EscortDestination = new Dictionary<CrowdGroup, Vector3>();
+
+        public void TapMarker(Marker m) { Ctx = Context.Marker; CtxMarker = m; CtxPerson = null; CtxGroup = null; Note("tap marker " + m.Text); Changed?.Invoke(); }
+
+        public void MarkerSend()
+        {
+            var m = CtxMarker; CloseContext(false);
+            if (m == null) return;
+            var team = (Selected && Selected.Available > 0 ? Selected : null) ?? m.Suggest?.Invoke() ?? NearestFreeTeam(m.Position, t => t.Unit != UnitType.Mounted);
+            if (!team) { Toast("NO TEAM FREE"); return; }
+            if (m.Send != null) m.Send(team); else Issue(team, TeamTask.Intervene, m.Position, null, null);
+            ShowOrder(team, m.Position);
+            Toast($"{team.CallSign.ToUpperInvariant()} · SENT");
+            Note($"send {team.CallSign} to {m.Text}");
+        }
+
+        public void TapGround(Vector3 point, CrowdGroup group = null, CrowdPerson person = null)
+        {
+            if (Selected && PendingTask != TeamTask.Standby)
+            {
+                var t = Selected; var task = PendingTask;
+                PendingTask = TeamTask.Standby;
+                if (task == TeamTask.Escort && PendingEscort) { var g = PendingEscort; PendingEscort = null; Issue(t, TeamTask.Escort, point, g, null); }
+                else if (task == TeamTask.Escort && group) { Issue(t, TeamTask.Escort, EscortDestination.TryGetValue(group, out var d) ? d : t.Home, group, null); }
+                else if (task == TeamTask.Intervene && person) Issue(t, task, point, null, person);
+                else Issue(t, task, point, group, null);
+                return;
+            }
+            CloseContext();
+            if (Selected) Deselect();
+        }
+
+        public void CloseContext(bool notify = true)
+        {
+            Ctx = Context.None; CtxPerson = null; CtxGroup = null; CtxMarker = null;
+            if (notify) Changed?.Invoke();
+        }
+
+        public void ToggleFollow(PoliceTeam t = null)
+        {
+            t = t ? t : Selected;
+            Following = !Following && t; FollowTeam = Following ? t : null;
+            Note("follow " + (Following ? t.CallSign : "off"));
+            Changed?.Invoke();
+        }
+        public void StopFollow() { if (Following) { Following = false; FollowTeam = null; Changed?.Invoke(); } }
+    }
+}

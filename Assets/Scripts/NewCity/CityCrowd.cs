@@ -40,6 +40,12 @@ namespace HooliganManager.NewCity
             [Tooltip("Hold one pose instead of animating (police lines).")]
             public bool still;
             public int seed = 1;
+            [Tooltip("Line groups only: people walk along the line (both ways, turning at the ends) instead of standing in it.")]
+            public bool walk;
+            [Tooltip("Walking speed in metres per second.")]
+            public float speed = 1.3f;
+            [Tooltip("Walkers spread across this width either side of the line (pavement).")]
+            public float spread = .8f;
         }
 
         [Tooltip("Pose library to draw (the dressing assigns a low-poly copy); empty = Resources/FloreswaCrowd/Poses.")]
@@ -71,6 +77,10 @@ namespace HooliganManager.NewCity
             public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         }
         struct Candidate { public float distance; public int bucket, person; }
+        /// <summary>A pavement walker: moves along its group's line, turning at the ends (matrix rewritten each frame).</summary>
+        class Walker { public int bucket, person; public Vector3 a, dir, side; public float length, t, speed, lateral, sign; }
+        readonly List<Walker> walkers = new List<Walker>();
+        public int Walkers => walkers.Count;
 
         static readonly Comparison<Candidate> ByDistance = (x, y) => x.distance.CompareTo(y.distance);
         static readonly int CellId = Shader.PropertyToID("_Cell"), ColourId = Shader.PropertyToID("_BaseColor"), GridId = Shader.PropertyToID("_Grid");
@@ -159,6 +169,29 @@ namespace HooliganManager.NewCity
                 var library = libraries[(int)g.kit];
                 if (!library || library.variants == null || library.variants.Length == 0) continue;
                 var random = new System.Random(g.seed);
+                if (g.walk && g.line)
+                {
+                    var dir = g.b - g.a; dir.y = 0; float length = dir.magnitude; if (length < 2f) continue; dir /= length;
+                    var side = Vector3.Cross(Vector3.up, dir);
+                    for (int i = 0; i < g.count; i++)
+                    {
+                        int action = g.actions[random.Next(g.actions.Length)] % library.variants.Length;
+                        int phase = random.Next(3);
+                        var key = ((int)g.kit, action, phase);
+                        if (!map.TryGetValue(key, out var wb))
+                        {
+                            wb = new Bucket { kit = (int)g.kit, mat = mats[(int)g.kit], impostor = impostorMats[(int)g.kit], variant = library.variants[action], action = action, phase = phase };
+                            map.Add(key, wb); buckets.Add(wb);
+                        }
+                        var w = new Walker { bucket = buckets.IndexOf(wb), person = wb.list.Count, a = g.a, dir = dir, side = side, length = length,
+                            t = (float)random.NextDouble() * length, speed = g.speed * (.85f + (float)random.NextDouble() * .3f), sign = random.Next(2) == 0 ? 1f : -1f };
+                        w.lateral = (w.sign > 0 ? 1f : -1f) * (.25f + (float)random.NextDouble() * g.spread);   // keep left: opposite flows pass
+                        walkers.Add(w);
+                        wb.list.Add(WalkerMatrix(w));
+                        Population++;
+                    }
+                    continue;
+                }
                 foreach (var (pos, rot) in Spots(g, random))
                 {
                     int action = g.actions[random.Next(g.actions.Length)] % library.variants.Length;
@@ -175,8 +208,27 @@ namespace HooliganManager.NewCity
             }
         }
 
+        Matrix4x4 WalkerMatrix(Walker w)
+        {
+            var p = w.a + w.dir * w.t + w.side * w.lateral;
+            return Matrix4x4.TRS(p, Quaternion.LookRotation(w.dir * w.sign, Vector3.up), Vector3.one * Scale);
+        }
+
+        void MoveWalkers()
+        {
+            float dt = Time.deltaTime;
+            foreach (var w in walkers)
+            {
+                w.t += w.sign * w.speed * dt;
+                if (w.t > w.length) { w.t = w.length; w.sign = -1f; w.lateral = -w.lateral; }
+                else if (w.t < 0f) { w.t = 0f; w.sign = 1f; w.lateral = -w.lateral; }
+                buckets[w.bucket].list[w.person] = WalkerMatrix(w);
+            }
+        }
+
         void OnDisable()
         {
+            walkers.Clear();
             buckets.Clear();
             for (int i = 0; i < Kits; i++)
             {
@@ -223,6 +275,7 @@ namespace HooliganManager.NewCity
         {
 if (farBlock == null) farBlock = new MaterialPropertyBlock();
             var cam = viewCamera ? viewCamera : Camera.main;
+            if (walkers.Count > 0) MoveWalkers();
             foreach (var b in buckets) { b.near.Clear(); b.far.Clear(); }
             if (cam)
             {

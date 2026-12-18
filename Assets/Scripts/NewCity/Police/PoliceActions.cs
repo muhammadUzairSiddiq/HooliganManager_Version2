@@ -1,0 +1,443 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using HooliganManager.NewCity.UI;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace HooliganManager.NewCity.Police
+{
+    /// <summary>
+    /// WP10 actions as coroutines on the operation: every step is a WP6 clip (trigger/bool) plus a timer in code, so
+    /// it completes off screen too. The paired arrest clips of design section 5 do not exist yet: the stand-ins are
+    /// Interact + Hit_Chest (grab), Fall (down), Arrest_Kneel (cuff), GetUp (up), as the design's "Have" column says.
+    /// </summary>
+    public static class PoliceActions
+    {
+        static IEnumerator Until(System.Func<bool> done, float timeout)
+        {
+            float end = Time.time + timeout;
+            while (!done() && Time.time < end) yield return null;
+        }
+
+        // ------------------------------------------------------------------ TALK
+
+        public static IEnumerator Talk(PoliceOperation op, PoliceTeam team, CrowdPerson p)
+        {
+            if (!op.Claim(p)) yield break;
+            var o = team.Take(1, p.Position).FirstOrDefault();
+            if (!o) { op.Unclaim(p); yield break; }
+            team.TalksGiven++;
+            op.Toast($"{team.CallSign.ToUpperInvariant()} · 1 GOING (TALK)");
+            p.Log("talk:approach");
+            var prev = p.Current;
+            yield return Until(() => { if (!p || !p.Free) return true; o.Walk(p.Position + (o.transform.position - p.Position).normalized * 1.5f); return Vector3.Distance(o.transform.position, p.Position) < 2f; }, 25f);
+            if (!p || !p.Free) { team.Release(o); op.Unclaim(p); yield break; }
+            o.Stop(); p.Body.Stop(); p.Current = CrowdPerson.State.Talking;
+            o.Face(p.Position); p.Body.Face(o.transform.position);
+            o.IdleStyle(2); p.Body.IdleStyle(4);   // Idle_Talk / Idle_No
+            p.Log("talk:talking");
+            yield return new WaitForSeconds(1.6f);
+            o.Trigger("Point");
+            yield return new WaitForSeconds(1.4f);
+            bool riot = team.Unit == UnitType.Riot;
+            if (p.Mood == PersonMood.Violent || riot && Random.value < .5f)
+            {   // TALK fails on a violent man (and riot kit is not calming): he swings, it becomes an arrest
+                p.Body.Trigger("Punch_Jab"); o.Trigger("Hit_Chest");
+                p.Log("talk:failed");
+                p.Current = CrowdPerson.State.Free; p.ForcedMood = (int)PersonMood.Violent;
+                team.Release(o); op.Unclaim(p);
+                op.Feed($"{team.CallSign}: TALK failed, he swung", "icon_alert");
+                op.StartCoroutine(Arrest(op, team, p, false));
+                yield break;
+            }
+            p.Calmed = true; p.ForcedMood = -1; p.Current = CrowdPerson.State.Free;
+            p.Body.IdleStyle(Random.value < .5f ? 0 : 6);
+            p.Log("talk:calmed");
+            if (p.Group) p.Group.Anger = Mathf.Max(0, p.Group.Anger - (p.Ringleader ? .3f : .12f));
+            op.Calmed(p);
+            o.IdleStyle(0);
+            team.Release(o); op.Unclaim(p);
+        }
+
+        // ------------------------------------------------------------------ ARREST → VAN
+
+        /// <summary>Section 5 steps 1-7. `dogFirst`: the dog cuts a runner off and barks until the handler cuffs him.</summary>
+        public static IEnumerator Arrest(PoliceOperation op, PoliceTeam team, CrowdPerson p, bool dogFirst)
+        {
+            if (!p || !p.Arrestable || !op.Claim(p)) yield break;
+            var pair = team.Take(team.Unit == UnitType.Dog ? 1 : 2, p.Position);
+            if (pair.Count == 0) { op.Unclaim(p); yield break; }
+            team.ArrestsStarted++;
+            if (p.Mood != PersonMood.Violent && !p.Ringleader) op.Force("arrest of an amber person");
+            op.Toast($"{team.CallSign.ToUpperInvariant()} · {pair.Count} GOING (ARREST)");
+            var a = pair[0]; var b = pair.Count > 1 ? pair[1] : null;
+            PoliceBody dog = null;
+
+            // 1. close in: two officers jog in from two sides; he may run (dogs chase)
+            p.Log("1 close in");
+            if (!dogFirst && p.Mood == PersonMood.Violent && !p.Ringleader && p.Current == CrowdPerson.State.Free && Random.value < op.FleeChance)
+            {
+                p.Current = CrowdPerson.State.Fleeing;
+                var away = p.Position - a.transform.position; away.y = 0;
+                var runTo = p.Position + away.normalized * 28f;
+                if (NavMesh.SamplePosition(runTo, out var hit, 8f, NavMesh.AllAreas)) runTo = hit.position;
+                p.Body.Sprint(runTo); p.Log("fled");
+                op.AddMarker(p.transform, "icon_alert", "RUNNER");
+                op.Feed("Runner!", "icon_alert");
+            }
+            if (p.Current == CrowdPerson.State.Fleeing)
+            {
+                var dogTeam = team.Unit == UnitType.Dog ? team : op.NearestFreeTeam(p.Position, t => t.Unit == UnitType.Dog && t.FreeDog(p.Position), 40f);
+                dog = dogTeam ? dogTeam.FreeDog(p.Position) : null;
+                if (dog)
+                {   // dog off the lead, cuts him off, holds and barks (no bite in M3)
+                    dogTeam.Busy.Add(dog);
+                    op.Radio("Dog 1", "Runner. Dog's away.");
+                    p.Log("dog chase");
+                    yield return Until(() => { if (!p) return true; dog.Sprint(p.Position + p.transform.forward * 1.6f); return Vector3.Distance(dog.transform.position, p.Position) < 2f; }, 30f);
+                    if (p) { p.Body.Stop(); p.Body.Trigger("Point"); p.Body.IdleStyle(4); dog.Stop(); dog.Face(p.Position); dog.SetBool("Bark", true); p.Log("held by dog"); }
+                }
+                else
+                    yield return Until(() => { if (!p) return true; a.Sprint(p.Position); if (b) b.Sprint(p.Position); return Vector3.Distance(a.transform.position, p.Position) < 1.4f; }, 30f);
+            }
+            if (!p) { Done(team, pair); yield break; }
+            var side = Vector3.Cross(Vector3.up, (p.Position - a.transform.position).normalized);
+            yield return Until(() =>
+            {
+                if (!p) return true;
+                a.Run(p.Position - side * .9f); if (b) b.Run(p.Position + side * .9f);
+                return Vector3.Distance(a.transform.position, p.Position) < 1.5f;
+            }, 25f);
+            if (!p) { Done(team, pair); yield break; }
+
+            // 2. grab: one takes the arm; the suspect bends forward (snapped 0.55 m in front of him)
+            p.Current = CrowdPerson.State.Held; p.Body.Stop(); p.Body.SetBool("Pushing", false); p.Body.SetBool("Chanting", false);
+            a.Stop(); if (b) b.Stop();
+            a.Face(p.Position);
+            p.Body.Place(a.transform.position + a.transform.forward * .55f, a.transform.position + a.transform.forward * 2f);
+            a.Trigger("Interact"); p.Body.Trigger("Hit_Chest");
+            p.Log("2 grab");
+            if (p.Group && p.Group.Anger > .6f) { foreach (var m in p.Group.Members.Where(m => m && m.Free && (m.Position - p.Position).sqrMagnitude < 9f).Take(2)) m.Body.SetBool("Pushing", true); }
+            yield return new WaitForSeconds(.8f);
+
+            // 3. down: guided down
+            p.Body.Trigger("Fall"); p.Log("3 down");
+            yield return new WaitForSeconds(1.1f);
+
+            // 4. cuff: kneel behind, cuffs on, about 2 s, a progress ring over him
+            a.SetBool("Arresting", true); p.Log("4 cuff");
+            var progress = op.ProgressRing(p.transform);
+            float t0 = Time.time, cuffTime = op.CuffSeconds;
+            while (Time.time - t0 < cuffTime && p) { if (progress) progress.SetTension(Mathf.Clamp01((Time.time - t0) / cuffTime)); yield return null; }
+            if (progress) Object.Destroy(progress.gameObject);
+            if (!p) { a.SetBool("Arresting", false); Done(team, pair); yield break; }
+            p.PutOnCuffs(); p.Current = CrowdPerson.State.Cuffed;
+            a.SetBool("Arresting", false);
+            if (dog) { dog.SetBool("Bark", false); }
+            op.Arrested(p, team);
+
+            // 5. up: stood up by the arm
+            p.Body.Trigger("GetUp"); p.Log("5 up");
+            yield return new WaitForSeconds(1.3f);
+
+            // 6. walk: one officer leaves the team for this; the team works one short
+            if (b) team.Release(b);
+            if (dog) { var dt = op.Teams.FirstOrDefault(t => t.Dogs.Contains(dog)); if (dt) dt.Busy.Remove(dog); }
+            p.Current = CrowdPerson.State.Escorted; p.Log("6 walk");
+            p.Body.WalkSpeed = 1.25f;
+            var van = op.VanFor(p.Position);
+            team.Note = "ESCORTING 1";
+            yield return Until(() =>
+            {
+                if (!p || !van) return true;
+                var rear = van.RearPoint;
+                a.MoveTo(rear, 1.3f);
+                p.Body.MoveTo(a.transform.position - a.transform.forward * .7f + a.transform.right * .25f, 1.35f);
+                return van.Parked && Vector3.Distance(a.transform.position, rear) < 1.6f;
+            }, 90f);
+            if (!p) { Done(team, new List<PoliceBody> { a }); team.Note = ""; yield break; }
+
+            // 7. van: the rear doors open; hand on the head; he steps in; doors shut
+            if (van)
+            {
+                yield return van.Doors(true);
+                a.Face(van.transform.position); a.Trigger("Interact");
+                p.Body.Place(van.RearPoint, van.transform.position); p.Log("7 van");
+                yield return new WaitForSeconds(.6f);
+                p.Current = CrowdPerson.State.InVan;
+                p.Body.Agent.enabled = false;
+                p.gameObject.SetActive(false);
+                van.Load(p);
+                yield return van.Doors(false);
+                op.Feed($"{van.Name}: {van.Count}/{van.Capacity} in the cage", "icon_van");
+            }
+            team.Note = "";
+            team.Release(a);
+        }
+
+        static void Done(PoliceTeam team, List<PoliceBody> pair)
+        {
+            foreach (var o in pair) team.Release(o);
+            team.Note = "";
+        }
+
+        // ------------------------------------------------------------------ SEPARATE (riot): barriers out of the van
+
+        public static IEnumerator BuildLine(PoliceTeam team, PoliceLine line)
+        {
+            var van = team.Van;
+            if (!van) yield break;
+            // the van drives to the nearest point behind the line if the line is more than 60 m away
+            if (Vector3.Distance(van.transform.position, line.Centre) > 60f)
+            {
+                var stop = line.Centre - line.Front * 14f;
+                yield return van.DriveTo(stop, true);
+            }
+            yield return van.Doors(true);
+            int n = team.BarrierCount;
+            var carriers = new List<(PoliceBody o, int slot)>();
+            int next = 0;
+            var model = NewCityHooligan.KitModel("Props/Barrier_Crowd_Police");
+            while (line && !line.Breached && line.BarriersPlanted < n && team.Task == TeamTask.Separate && team.Line == line)
+            {
+                // free carriers (officers not yet on the line job) fetch one barrier each
+                foreach (var o in team.Officers.Where(o => o && !team.Busy.Contains(o)).Take(Mathf.Max(0, n - next)).ToList())
+                {
+                    if (next >= n) break;
+                    team.Busy.Add(o);
+                    carriers.Add((o, next++));
+                    team.StartCoroutine(Carry(team, o, line, next - 1, n, model));
+                }
+                yield return new WaitForSeconds(.5f);
+            }
+            if (van) yield return van.Doors(false);
+        }
+
+        static IEnumerator Carry(PoliceTeam team, PoliceBody o, PoliceLine line, int slot, int n, GameObject model)
+        {
+            var van = team.Van;
+            yield return Until(() => { if (!van) return true; o.Run(van.RearPoint); return Vector3.Distance(o.transform.position, van.RearPoint) < 1.6f; }, 60f);
+            o.Stop(); if (van) o.Face(van.transform.position);
+            o.Trigger("Interact");
+            yield return new WaitForSeconds(.7f);
+            GameObject barrier = null;
+            if (model)
+            {
+                barrier = Object.Instantiate(model, o.transform);
+                barrier.name = "Barrier (carried)";
+                barrier.transform.localPosition = new Vector3(0, .25f, .55f);
+                barrier.transform.localRotation = Quaternion.Euler(0, 90f, 0);
+                foreach (var c in barrier.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            }
+            var at = line ? line.BarrierSlot(slot, n) : o.transform.position;
+            yield return Until(() => { if (!line) return true; o.MoveTo(at - line.Front * .8f, 2.6f); return Vector3.Distance(o.transform.position, at - line.Front * .8f) < 1.1f; }, 60f);
+            o.Stop();
+            if (line && !line.Breached)
+            {
+                o.Face(at); o.Trigger("Interact");
+                yield return new WaitForSeconds(.6f);
+                if (barrier)
+                {
+                    barrier.transform.SetParent(line.transform, true);
+                    barrier.transform.position = at;
+                    barrier.transform.rotation = Quaternion.LookRotation(line.Front) * Quaternion.Euler(0, 180f, 0);
+                    barrier.name = "Barrier (planted)";
+                    line.Barriers.Add(barrier);
+                }
+                line.BarriersPlanted++;
+            }
+            else if (barrier) Object.Destroy(barrier);
+            team.Release(o);
+        }
+
+        // ------------------------------------------------------------------ barrier reset (A2 14:48)
+
+        public static IEnumerator ResetBarrier(PoliceOperation op, PoliceTeam team, Transform barrier, System.Action done)
+        {
+            var o = team.Take(2, barrier.position);
+            if (o.Count == 0) yield break;
+            op.Toast($"{team.CallSign.ToUpperInvariant()} · {o.Count} GOING (BARRIER)");
+            yield return Until(() => { foreach (var x in o) x.Run(barrier.position + (x.transform.position - barrier.position).normalized * 1.2f); return o.All(x => Vector3.Distance(x.transform.position, barrier.position) < 2.2f); }, 40f);
+            foreach (var x in o) { x.Stop(); x.Face(barrier.position); x.Trigger("Interact"); }
+            yield return new WaitForSeconds(.8f);
+            float t = 0; var from = barrier.rotation; var to = Quaternion.Euler(0, barrier.eulerAngles.y, 0);
+            while (t < 1f) { t += Time.deltaTime / .6f; barrier.rotation = Quaternion.Slerp(from, to, t); yield return null; }
+            done?.Invoke();
+            foreach (var x in o) team.Release(x);
+        }
+    }
+
+    /// <summary>
+    /// WP10 P7: a police van that drives (kinematic along a NavMesh path), opens its WP5 doors (0.35 s tweens), flashes
+    /// its blue lights, carries up to 4 prisoners in the cage and drives out by the exit lane.
+    /// </summary>
+    public sealed class PoliceVanUnit : MonoBehaviour
+    {
+        public string Name = "Van 1";
+        public int Capacity = 4;
+        public readonly List<CrowdPerson> Cage = new List<CrowdPerson>();
+        public bool Parked = true;
+        public bool Driving;
+        public bool Gone;
+        public bool Riot;
+        Transform rearL, rearR;
+        Quaternion rearL0, rearR0;
+        readonly List<Renderer> blues = new List<Renderer>();
+        bool lights;
+        WorldUILabel label;
+        public int Count => Cage.Count;
+        public int Delivered;
+        /// <summary>True for a van that was parked in the area scene (adopted), false for one that drove in.</summary>
+        public bool Adopted;
+
+        /// <summary>A new van (it drives in from a lane). WP4/WP5 vehicle models import with the headlights at -Z, so the
+        /// model sits turned 180 degrees under a root whose +Z is the van's front.</summary>
+        public static PoliceVanUnit Spawn(string name, bool riot, Vector3 at, float yaw, Transform parent)
+        {
+            var model = NewCityHooligan.KitModel(riot ? "Vehicles/PoliceRiotVan" : "Vehicles/PoliceVan");
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            if (NavMesh.SamplePosition(at, out var hit, 8f, NavMesh.AllAreas)) at = hit.position;
+            root.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            var van = root.AddComponent<PoliceVanUnit>();
+            van.Name = name; van.Riot = riot;
+            if (model)
+            {
+                var m = Instantiate(model, root.transform, false);
+                m.name = "Model";
+                m.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+                van.Rig(m.transform);
+            }
+            return van;
+        }
+
+        /// <summary>A van parked by the area dressing (police vans are kept out of the static batches for this): it
+        /// becomes live in Police mode. The root stays in the area scene, so the area unload removes it.</summary>
+        public static PoliceVanUnit Adopt(Transform model, string name)
+        {
+            var root = new GameObject(name);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, model.gameObject.scene);
+            var front = -model.forward; front.y = 0;
+            root.transform.SetPositionAndRotation(model.position, Quaternion.LookRotation(front.sqrMagnitude > .01f ? front.normalized : Vector3.forward));
+            model.SetParent(root.transform, true);
+            var van = root.AddComponent<PoliceVanUnit>();
+            van.Name = name; van.Riot = model.name.StartsWith("PoliceRiotVan"); van.Adopted = true;
+            van.Rig(model);
+            return van;
+        }
+
+        void Rig(Transform m)
+        {
+            foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);
+            rearL = FindDeep(m, "Door_RearLeft"); rearR = FindDeep(m, "Door_RearRight");
+            if (rearL) rearL0 = rearL.localRotation;
+            if (rearR) rearR0 = rearR.localRotation;
+            foreach (var r in m.GetComponentsInChildren<Renderer>()) if (r.name.StartsWith("Light_Blue")) { blues.Add(r); r.enabled = false; }
+            NewCityHooligan.RegisterDisplay(m, m.localScale.x, NewCityHooligan.VehicleMax);
+        }
+
+        static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            foreach (Transform c in t) { var f = FindDeep(c, name); if (f) return f; }
+            return null;
+        }
+
+        /// <summary>Where prisoners and barriers go in and out: 1.4 m behind the rear doors, on the NavMesh.</summary>
+        public Vector3 RearPoint
+        {
+            get
+            {
+                var p = transform.position - transform.forward * (3.4f * Mathf.Max(1f, NewCityHooligan.DisplayScale * .7f));
+                return NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas) ? hit.position : p;
+            }
+        }
+
+        void Start()
+        {
+            var l = PoliceMode.WorldUI("UI_Label_Group", null);
+            if (l) { l.name = "Van label " + Name; label = l.GetComponent<WorldUILabel>(); PoliceMode.Track(l); }
+        }
+
+        void Update()
+        {
+            if (lights && blues.Count > 0)
+            {
+                bool on = Mathf.Repeat(Time.time, .5f) < .25f;
+                for (int i = 0; i < blues.Count; i++) blues[i].enabled = (i % 2 == 0) == on;
+            }
+            if (label)
+            {
+                bool show = Count > 0 && !Gone;
+                if (label.gameObject.activeSelf != show) label.gameObject.SetActive(show);
+                if (show)
+                {
+                    label.transform.position = transform.position + Vector3.up * (3.6f * NewCityHooligan.DisplayScale);
+                    string title = Name.ToUpperInvariant() + " CAGE";
+                    if (label.count != Count || label.title != title) { label.subtitle = Count >= Capacity ? "FULL" : ""; label.Set(title, Count, WorldUITeam.Police, "icon_van"); }
+                }
+            }
+        }
+
+        public void Lights(bool on)
+        {
+            lights = on;
+            if (!on) foreach (var r in blues) r.enabled = false;
+        }
+
+        public IEnumerator Doors(bool open)
+        {
+            float t = 0;
+            var l0 = rearL ? rearL.localRotation : Quaternion.identity; var r0 = rearR ? rearR.localRotation : Quaternion.identity;
+            // WP5: barn doors hinge at the outer edges, Y +100 / -100 from the closed pose (local, about the hinge pivot)
+            var l1 = rearL0 * Quaternion.Euler(0, open ? 100f : 0f, 0); var r1 = rearR0 * Quaternion.Euler(0, open ? -100f : 0f, 0);
+            while (t < 1f)
+            {
+                t += Time.deltaTime / .35f;
+                if (rearL) rearL.localRotation = Quaternion.Slerp(l0, l1, t);
+                if (rearR) rearR.localRotation = Quaternion.Slerp(r0, r1, t);
+                yield return null;
+            }
+            DoorsOpen = open;
+        }
+        public bool DoorsOpen { get; private set; }
+
+        public void Load(CrowdPerson p) { if (!Cage.Contains(p)) Cage.Add(p); }
+
+        /// <summary>Kinematic drive along a NavMesh path at up to 9 m/s with lights.</summary>
+        public IEnumerator DriveTo(Vector3 target, bool withLights, float speed = 9f)
+        {
+            Parked = false; Driving = true; Lights(withLights);
+            var path = new NavMeshPath();
+            var corners = new List<Vector3>();
+            if (NavMesh.CalculatePath(transform.position, target, NavMesh.AllAreas, path) && path.corners.Length > 1) corners.AddRange(path.corners.Skip(1));
+            else corners.Add(target);
+            float v = 0;
+            foreach (var c in corners)
+            {
+                while (true)
+                {
+                    var d = c - transform.position; d.y = 0;
+                    if (d.magnitude < .6f) break;
+                    v = Mathf.MoveTowards(v, speed, Time.deltaTime * 4f);
+                    var want = Quaternion.LookRotation(d.normalized);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, want, Time.deltaTime * 90f);
+                    transform.position += transform.forward * Mathf.Min(v * Time.deltaTime, d.magnitude);
+                    yield return null;
+                }
+            }
+            Driving = false; Parked = true; Lights(false);
+        }
+
+        /// <summary>Transport (section 5 step 8): drive out with lights along the exit lane, then the prisoners count as
+        /// in transit (booked at A3 custody, or live in A3 by <see cref="PoliceOperation"/>).</summary>
+        public IEnumerator DriveOut(Vector3 lane)
+        {
+            yield return DriveTo(lane, true);
+            Gone = true;
+            Delivered += Count;
+            gameObject.SetActive(false);
+        }
+    }
+}

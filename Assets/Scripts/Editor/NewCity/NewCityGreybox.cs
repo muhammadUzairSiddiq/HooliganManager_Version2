@@ -114,6 +114,7 @@ namespace HooliganManager.NewCity.EditorTools
             if (dress == null) return;
             dress.Finish();
             log.Add(dress.Summary());
+            log.Add(dress.DensitySummary);
             activeDress = null;
         }
 

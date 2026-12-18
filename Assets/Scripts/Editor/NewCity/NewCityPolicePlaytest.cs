@@ -1,0 +1,345 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using HooliganManager.NewCity.Police;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace HooliganManager.NewCity.EditorTools
+{
+    /// <summary>
+    /// WP10 Play-mode playtest (bridge "wp10-a1" .. "wp10-a4"): isolated police save, Police mode on one area through
+    /// <see cref="PoliceMode.Run"/>, a scripted "good commander" that plays through the real tap path (HUD.Tap on
+    /// screen points, task and context buttons), PASS/FAIL checks for design steps P1-P13, and game-camera captures with
+    /// the HUD. Report: Artifacts/NewCity/Police/wp10-&lt;area&gt;.txt. Editor evidence only, no device claim.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class NewCityPolicePlaytest
+    {
+        public const string Folder = "Artifacts/NewCity/Police/";
+        const string SavePath = Folder + "wp10-save.json";
+        static readonly NewCityPlayRunner runner;
+        static readonly List<string> lines = new List<string>();
+        static readonly List<string> errors = new List<string>();
+        static CityAreaId target { get => (CityAreaId)SessionState.GetInt("HM.NewCityPolicePlaytest.area", (int)CityAreaId.A3_CivicSquare); set => SessionState.SetInt("HM.NewCityPolicePlaytest.area", (int)value); }
+        static string Tag => target == CityAreaId.A1_MarketStreet ? "a1" : target == CityAreaId.A2_StadiumQuarter ? "a2" : target == CityAreaId.A4_RailwayStationYard ? "a4" : "a3";
+        static string Report => Folder + "wp10-" + Tag + ".txt";
+        static int pass, fail;
+
+        static NewCityPolicePlaytest()
+        {
+            runner = new NewCityPlayRunner("HM.NewCityPolicePlaytest", Run, error =>
+            {
+                Application.logMessageReceived -= Log;
+                Time.timeScale = 1f;
+                if (error != null) { lines.Add("ERROR " + error); fail++; }
+                lines.Insert(1, $"RESULT {pass} PASS / {fail} FAIL, console errors {errors.Count}");
+                if (errors.Count > 0) { lines.Add("console errors:"); lines.AddRange(errors.Select(e => "  " + e)); }
+                File.WriteAllLines(Report, lines);
+                PoliceSave.OverridePath = null;
+            }) { TimeoutSeconds = 900 };
+        }
+
+        public static void Begin(CityAreaId id)
+        {
+            Directory.CreateDirectory(Folder + "Captures");
+            target = id;
+            File.WriteAllText(Report, "RUNNING " + DateTime.Now.ToString("s"));
+            runner.Begin();
+        }
+
+        static void Log(string msg, string trace, LogType type)
+        {
+            if ((type == LogType.Error || type == LogType.Exception) && errors.Count < 40)
+                errors.Add(type + ": " + msg.Split('\n')[0] + " | " + (trace ?? "").Split('\n').FirstOrDefault());
+        }
+
+        static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; }
+        static void Info(string s) => lines.Add("     " + s);
+
+        static string HashDir(string dir)
+        {
+            if (!Directory.Exists(dir)) return "none";
+            using (var md5 = MD5.Create())
+            {
+                var parts = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".log") && !f.Contains("Unity")).OrderBy(f => f)
+                    .Select(f => { try { return f + ":" + BitConverter.ToString(md5.ComputeHash(File.ReadAllBytes(f))); } catch { return f + ":locked"; } });
+                return BitConverter.ToString(md5.ComputeHash(System.Text.Encoding.UTF8.GetBytes(string.Join("|", parts)))).Replace("-", "").Substring(0, 16);
+            }
+        }
+
+        // ------------------------------------------------------------------ tap helpers (the real input path)
+
+        static PoliceOperation Op => PoliceMode.Op;
+        static PoliceHud Hud => PoliceMode.Hud;
+        static int orders;
+
+        static void Look(Vector3 p, float distance = -1)
+        {
+            var rig = CityCameraRig.Instance; if (!rig) return;
+            if (distance > 0) rig.SetDistance(distance, true);
+            rig.FocusOn(p, true); rig.ApplyPose();
+            NewCityHooligan.RefreshDisplayScale();
+        }
+
+        static void TapWorld(Vector3 p, float up = .9f)
+        {
+            Look(p);
+            Hud.Tap(Hud.ScreenOf(p + Vector3.up * up * NewCityHooligan.DisplayScale));
+        }
+
+        static PoliceTeam TeamOf(string letter) => Op.Teams.FirstOrDefault(t => t && t.Letter == letter);
+
+        static bool Select(string letter)
+        {
+            var t = TeamOf(letter); if (!t) return false;
+            if (Op.Selected == t) return true;
+            if (Op.Selected) Op.Deselect();
+            var o = t.Officers.FirstOrDefault(x => x && !t.Busy.Contains(x)) ?? t.Officers.FirstOrDefault(x => x);
+            if (o) TapWorld(o.transform.position);
+            if (Op.Selected != t) { Info($"tap on {t.CallSign} picked {Hud.LastPick}; selecting from the team card"); Op.SelectTeam(t); }
+            return Op.Selected == t;
+        }
+
+        static void Task(string letter, TeamTask task, Vector3 ground)
+        {
+            if (!Select(letter)) return;
+            Hud.TaskTap(task);
+            TapWorld(ground, 0f);
+            Info($"{Op.Clock} {letter} {task} at {ground.x:0},{ground.z:0} -> {Hud.LastPick}; toast '{Op.ToastText}'");
+        }
+
+        static void TapPerson(CrowdPerson p, string action)
+        {
+            if (!p) return;
+            if (Op.Selected) Op.Deselect();
+            TapWorld(p.Position);
+            if (Op.Ctx != PoliceOperation.Context.Person || Op.CtxPerson != p) { Info($"tap on {p.Nickname ?? p.name} picked {Hud.LastPick}; using the person directly"); Op.TapPerson(p); }
+            Hud.ContextTap(action == "ARREST" ? 0 : action == "TALK" ? 1 : 2);
+            Info($"{Op.Clock} {action} {p.Nickname ?? p.name} ({p.Mood}); toast '{Op.ToastText}'");
+        }
+
+        static void TapGroup(CrowdGroup g, TeamTask task)
+        {
+            if (!g) return;
+            if (Op.Selected) Op.Deselect();
+            TapWorld(g.Centre, 2.6f);
+            if (Op.Ctx != PoliceOperation.Context.Group || Op.CtxGroup != g) { Info($"tap on tag {g.Title} picked {Hud.LastPick}; using the group directly"); Op.TapGroup(g); }
+            Hud.ContextTap(task == TeamTask.Separate ? 0 : task == TeamTask.Escort ? 1 : 2);
+            Info($"{Op.Clock} group {g.Title} {task}; toast '{Op.ToastText}'");
+        }
+
+        static void SendMarker(string text)
+        {
+            var m = Op.Markers.FirstOrDefault(x => x.Text == text && !x.Done);
+            if (m == null) { Info("no marker " + text); return; }
+            if (Op.Selected) Op.Deselect();
+            TapWorld(m.Position, 2.8f);
+            if (Op.Ctx != PoliceOperation.Context.Marker) { Info($"tap on marker {text} picked {Hud.LastPick}; using the marker directly"); Op.TapMarker(m); }
+            Hud.ContextTap(0);
+            Info($"{Op.Clock} SEND to {text}; toast '{Op.ToastText}'");
+        }
+
+        static CrowdGroup Group(string title) => PoliceOperation.Groups.FirstOrDefault(g => g && g.Title == title);
+
+        static void Shot(string name, Vector3 focus, float distance = 58f)
+        {
+            var rig = CityCameraRig.Instance; if (!rig) return;
+            Look(focus, distance);
+            var path = $"{Folder}Captures/WP10_{Tag.ToUpperInvariant()}_{name}_1672x941.png";
+            if (Hud) Hud.ForCapture(rig.Camera, true);
+            NewCityPlayRunner.Capture(rig.Camera, path, 1672, 941);
+            if (Hud) Hud.ForCapture(rig.Camera, false);
+            Info($"shot {path} at {Op?.Clock}: {UnityStats.triangles / 1000}k tris, {UnityStats.batches} batches, {UnityStats.drawCalls} draw calls");
+        }
+
+        // ------------------------------------------------------------------ the run
+
+        static IEnumerator Run()
+        {
+            lines.Clear(); errors.Clear(); pass = fail = 0; orders = 0;
+            lines.Add($"WP10 POLICE PLAYTEST {Tag.ToUpperInvariant()} {DateTime.Now:yyyy-MM-dd HH:mm:ss}  (editor Play mode, High tier, isolated police save; no device claim)");
+            Application.logMessageReceived += Log;
+            string persistentBefore = HashDir(Application.persistentDataPath);
+
+            // P1: save round trip on the isolated file; nothing else written
+            Directory.CreateDirectory(Folder);
+            PoliceSave.OverridePath = Path.GetFullPath(SavePath);
+            if (File.Exists(SavePath)) File.Delete(SavePath);
+            var career = PoliceCareer.NewCareer(); career.xp = 123; career.cellsUsed = 1;
+            PoliceSave.Save(career);
+            var back = PoliceSave.Load();
+            Check(JsonUtility.ToJson(back) == JsonUtility.ToJson(career), "P1 police save round trip equals the input (" + SavePath + ")");
+            File.Delete(SavePath);
+
+            yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && CityCameraRig.Instance, 60);
+            yield return NewCityPlayRunner.Until(() => !AreaLoader.Instance.IsLoading && AreaLoader.Instance.CurrentArea, 120);
+            PoliceMode.Run(target);
+            yield return NewCityPlayRunner.Until(() => PoliceMode.Op && PoliceMode.Hud && PoliceMode.Op.Teams.Count > 0 && AreaLoader.Instance.CurrentArea && AreaLoader.Instance.CurrentArea.Id == target && !AreaLoader.Instance.IsLoading, 180);
+            if (PoliceMode.LastError != null) throw new Exception(PoliceMode.LastError);
+            if (!Op) throw new Exception("Police mode did not start on " + target);
+            yield return 2f;
+            Op.OnOrder += (t, task) => orders++;
+
+            // P2: force, looks, NavMesh, vans
+            var teams = Op.Teams;
+            var expected = target == CityAreaId.A1_MarketStreet ? new[] { "A", "B" } : new[] { "A", "B", "C", "M", "K9" };
+            Check(expected.All(l => TeamOf(l)), $"P2 teams present: {string.Join(", ", teams.Select(t => $"{t.Letter} {t.Unit} {t.Strength}"))}");
+            bool looks = teams.All(t => t.Officers.All(o => o && o.Anim && o.Anim.runtimeAnimatorController && (t.Unit == UnitType.Mounted ? o.Anim.runtimeAnimatorController.name == "AC_Horse" && o.Rider : o.Anim.runtimeAnimatorController.name == "AC_Police")));
+            Check(looks, "P2 every officer has its WP6 look (AC_Police; mounted AC_Horse + AC_Rider)");
+            var dogs = teams.SelectMany(t => t.Dogs).ToList();
+            if (expected.Contains("K9")) Check(dogs.Count == 2 && dogs.All(d => d && d.Dog), $"P2 two police dogs from Police_Dog.fbx animate with the Playables mixer ({dogs.Count(d => d && d.Dog)}/2)");
+            Check(teams.All(t => t.Officers.All(o => o && o.Agent.isOnNavMesh)), "P2 all officers on the NavMesh");
+            Check(Op.Vans.Count > 0, $"P2 vans live: {string.Join(", ", Op.Vans.Select(v => v.Name + (v.Adopted ? " (adopted from the dressing)" : " (driven in)")))}");
+            Check(PoliceOperation.Groups.Count > 0 || target == CityAreaId.A4_RailwayStationYard || target == CityAreaId.A1_MarketStreet, $"P4 crowd groups at start: {string.Join(", ", PoliceOperation.Groups.Select(g => g.Title + " " + g.LiveCount))}");
+            Shot("start_force", teams[0].Centre, 46f);
+            Shot("start_default", teams[0].Centre, CityCameraRig.Design.Default);
+
+            // P3: input — a tap on an officer selects his team; a task + a world tap orders it
+            var first = teams[0];
+            Op.Deselect();
+            TapWorld(first.Officers[0].transform.position);
+            Check(Op.Selected == first, $"P3 tap on an officer selects his team ({Hud.LastPick})");
+            Op.Deselect();
+
+            int cast = teams.Sum(t => t.Strength) + PoliceOperation.Groups.Sum(g => g.LiveCount);
+            Time.timeScale = 3f;
+            float lastMinute = -1;
+            bool shotLine = false, shotCuff = false, shotVan = false, shotBeat = false, shotTrain = false;
+            var done = new HashSet<string>();
+            bool Once(string key) => done.Add(key);
+            while (!Op.Finished)
+            {
+                float m = Op.Minute;
+                if (m != lastMinute)
+                {
+                    lastMinute = m;
+                    try { Policy(m, Once); } catch (Exception e) { Info("policy error " + e.Message); }
+                }
+                // captures of the beats as they happen
+                var line = PoliceOperation.Lines.FirstOrDefault(l => l && l.Formed);
+                if (!shotLine && line && line.BarriersPlanted > 0) { shotLine = true; Shot("line_formed", line.Centre, 40f); }
+                var cuffing = PoliceOperation.Groups.SelectMany(g => g.Members).FirstOrDefault(p => p && p.Chain.Contains("4 cuff") && !p.Chain.Contains("5 up"));
+                if (!shotCuff && cuffing) { shotCuff = true; Shot("arrest_cuff", cuffing.Position, 34f); }
+                var vanOpen = Op.Vans.FirstOrDefault(v => v && v.DoorsOpen);
+                if (!shotVan && vanOpen) { shotVan = true; Shot("van_doors", vanOpen.transform.position, 34f); }
+                if (!shotBeat && Op.ObjectiveArrowText != null && Op.Markers.Count > 0) { shotBeat = true; Shot("beat_marker", Op.Markers[0].Position, 50f); }
+                var train = UnityEngine.Object.FindFirstObjectByType<PoliceTrain>();
+                if (!shotTrain && train && train.Stopped) { shotTrain = true; Shot("train_platform", new Vector3(-6, 0, 22), 58f); }
+                if (Time.frameCount % 30 == 0) cast = Mathf.Max(cast, Op.Teams.Sum(t => t.Strength) + PoliceOperation.Groups.Sum(g => g.LiveCount));
+                yield return null;
+            }
+            Time.timeScale = 1f;
+            // let vans finish (A3 books live at custody)
+            yield return NewCityPlayRunner.Until(() => !Op.Vans.Any(v => v && v.Driving) && (target != CityAreaId.A3_CivicSquare || Op.Booked + Op.Bailed >= Op.Vans.Sum(v => v ? v.Delivered : 0) && !Op.Vans.Any(v => v && v.Count > 0 && !v.Gone)), 90);
+            yield return 1f;
+            Shot("end_report", Op.Teams[0].Centre, CityCameraRig.Design.Default);
+
+            // ---------------------------------------------------------- checks
+            Info("beats fired: " + string.Join(" | ", Op.Beats.Select(b => (b.Fired ? "" : "NOT ") + b.Name)));
+            Check(Op.Beats.All(b => b.Fired), $"P12 every screenplay beat fired ({Op.Beats.Count(b => b.Fired)}/{Op.Beats.Count})");
+            Check(orders >= 2, $"P3 orders through task bar / context bar: {orders}");
+            var people = PoliceOperation.Groups.SelectMany(g => g.Members).Where(p => p).ToList();
+            var arrested = people.Where(p => p.Chain.Contains("4 cuff")).ToList();
+            string[] chain = { "1 close in", "2 grab", "3 down", "4 cuff", "5 up", "6 walk", "7 van" };
+            bool Ordered(CrowdPerson p) { int i = 0; foreach (var s in p.Chain) if (i < chain.Length && s == chain[i]) i++; return i == chain.Length; }
+            var full = arrested.Where(Ordered).ToList();
+            Check(full.Count > 0, $"P6 arrest chain close in > grab > down > cuff > up > walk > van in order: {full.Count} of {arrested.Count} arrests ({string.Join(", ", arrested.Select(p => (p.Nickname ?? p.name) + " [" + string.Join(">", p.Chain) + "]"))})");
+            if (full.Count > 0)
+            {
+                var p = full[0];
+                Check(p.HasCuffs, "P6 cuffs visible on the suspect's wrist from the cuff step on");
+                Check(new[] { "Hit_Chest", "Fall", "GetUp" }.All(a => p.Body.ActionLog.Contains(a)), $"P6 suspect clips: {string.Join(",", p.Body.ActionLog.Where(a => a == "Hit_Chest" || a == "Fall" || a == "GetUp"))}");
+                var officers = Op.Teams.SelectMany(t => t.Officers).Where(o => o && o.ActionLog.Contains("Arresting+")).ToList();
+                Check(officers.Count > 0 && officers.Any(o => o.ActionLog.Contains("Interact") && o.ActionLog.Contains("Arresting-")), $"P6 officer clips Interact > Arrest_Kneel (Arresting) > release on {officers.Count} officers");
+            }
+            var talks = people.Where(p => p.Chain.Contains("talk:talking")).ToList();
+            if (talks.Count > 0)
+                Check(talks.Any(p => p.Chain.Contains("talk:calmed") || p.Chain.Contains("talk:failed")) && Op.Teams.SelectMany(t => t.Officers).Any(o => o && o.ActionLog.Contains("IdleStyle2") && o.ActionLog.Contains("Point")),
+                    $"P5 TALK: Idle_Talk + Point, he calms (or swings): {string.Join(", ", talks.Select(p => (p.Nickname ?? p.name) + " " + p.Chain.Last()))}");
+            else Info("P5 no TALK happened in this run");
+            var lines2 = PoliceOperation.Lines.Where(l => l).ToList();
+            if (lines2.Count > 0 || target != CityAreaId.A1_MarketStreet)
+            {
+                var l = lines2.FirstOrDefault(x => x.Formed);
+                Check(l, $"P8 a police line formed ({string.Join(", ", lines2.Select(x => $"{x.Team.CallSign} {x.Length:0} m, barriers {x.BarriersPlanted}, bashes {x.Bashes}, stress {x.Stress:0.00}, {(x.Breached ? "BREACHED" : "held")}"))})");
+                if (l)
+                {
+                    var path = new NavMeshPath();
+                    var a = l.Closest(l.Centre) + l.Front * 4f; var b = l.Centre - l.Front * 4f;
+                    bool through = false;
+                    if (NavMesh.CalculatePath(a, b, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete)
+                        for (int i = 1; i < path.corners.Length; i++)
+                            if (PoliceLine.SegmentsIntersect(new Vector2(path.corners[i - 1].x, path.corners[i - 1].z), new Vector2(path.corners[i].x, path.corners[i].z), new Vector2(l.A.x, l.A.z), new Vector2(l.B.x, l.B.z))) through = true;
+                    Check(!through || l.Breached, $"P8 no path straight through the held line (path {path.status}, {path.corners.Length} corners)");
+                    if (l.Team.Unit == UnitType.Riot) Check(l.BarriersPlanted > 0 && l.Barriers.All(x => x && x.name == "Barrier (planted)"), $"P8 barriers carried from the van and planted, not spawned ({l.BarriersPlanted})");
+                    if (PoliceOperation.Groups.Any(g => g && g.Pressure > 0) || l.Bashes > 0) Info($"line pressure answered: {l.Bashes} bashes/pushes");
+                }
+            }
+            var spotted = people.Where(p => p.Ringleader && p.Spotted).ToList();
+            if (expected.Contains("M")) Info("P10 ringleaders spotted: " + string.Join(", ", spotted.Select(p => p.Nickname)));
+            var dogged = people.Where(p => p.Chain.Contains("dog chase")).ToList();
+            if (dogged.Count > 0) Check(dogged.Any(p => p.Chain.Contains("held by dog")), $"P10 dog chased a runner and held him barking: {string.Join(", ", dogged.Select(p => p.Nickname ?? p.name))}");
+            var train2 = UnityEngine.Object.FindFirstObjectByType<PoliceTrain>();
+            if (target == CityAreaId.A4_RailwayStationYard)
+            {
+                Check(train2 && train2.Train, "A4 regional train model (PoliceExtra/Train_Regional_2Car) in place");
+                Check(train2 && train2.Closures >= 1, $"A4 level crossing closed for trains: {(train2 ? train2.Closures : 0)} closures, {(train2 ? train2.Passes : 0)} passes");
+            }
+            if (target == CityAreaId.A3_CivicSquare) Check(Op.Booked + Op.Bailed > 0 || Op.Arrests == 0, $"P7 live custody booking at the A3 custody door: booked {Op.Booked}, bail {Op.Bailed}, arrests {Op.Arrests}");
+            Check(Op.Grade.Length == 1, $"P11 operation graded: {Op.Grade} (Public Order {Op.PublicOrder:0}, force {Op.ForceCount}, arrests {Op.Arrests}, fights {Op.FightsStarted}/{Op.FightsStopped} stopped, objectives {string.Join("; ", Op.Objectives.Select(o => (o.Done ? "met " : "MISSED ") + o.Text))})");
+            Check(File.Exists(SavePath) && PoliceSave.Load().history.Count == 1, "P1 operation written to the isolated police save only");
+            Check(HashDir(Application.persistentDataPath) == persistentBefore, "P1 nothing in persistentDataPath changed (Hooligan save and old police save untouched)");
+            Check(cast <= 82, $"P16 live cast within the High budget (82): peak {cast}");
+            var labels = UnityEngine.Object.FindObjectsByType<HooliganManager.NewCity.UI.WorldUILabel>(FindObjectsSortMode.None).Length;
+            Info($"WP12 world UI live at the end: {labels} labels, {UnityEngine.Object.FindObjectsByType<HooliganManager.NewCity.UI.WorldUISquadRings>(FindObjectsSortMode.None).Length} squad rings, {UnityEngine.Object.FindObjectsByType<HooliganManager.NewCity.UI.WorldUITension>(FindObjectsSortMode.None).Length} tension discs");
+            lines.Add("operation log:");
+            lines.AddRange(Op.Log.Select(s => "  " + s));
+            PoliceMode.End();
+        }
+
+        /// <summary>A "good commander" for each screenplay: what a player is expected to tap at each beat.</summary>
+        static void Policy(float m, Func<string, bool> once)
+        {
+            switch (target)
+            {
+                case CityAreaId.A2_StadiumQuarter:
+                    if (m >= 14 * 60 + 30 && once("A patrol split")) Task("A", TeamTask.Patrol, PoliceMode.Point(CityPointIds.A2_BarrierFanZone, new Vector3(50, 0, 4)) + new Vector3(-6, 0, 6));
+                    if (m >= 14 * 60 + 32 && once("escort away")) TapGroup(Group("AWAY FANS"), TeamTask.Escort);
+                    if (m >= 14 * 60 + 41 && once("separate firm")) TapGroup(Group("RIVERSIDE FIRM"), TeamTask.Separate);
+                    if (m >= 14 * 60 + 56 && once("arrest flare")) { var f = Group("AWAY FANS")?.Members.FirstOrDefault(p => p && p.Nickname == "flare holder"); if (f && f.Free) TapPerson(f, "ARREST"); }
+                    if (m >= 15 * 60 + 21 && once("send fight")) SendMarker("FIGHT");
+                    if (m >= 16 * 60 + 10 && once("dogs split")) Task("K9", TeamTask.Separate, PoliceMode.Point(CityPointIds.A2_BarrierFanZone, new Vector3(50, 0, 4)) + new Vector3(4, 0, 0));
+                    if (m >= 16 * 60 + 21 && once("mounted sweep")) { var z = Group("FAN ZONE"); if (z) { Select("M"); Hud.TaskTap(TeamTask.Intervene); TapWorld(z.Centre, 0f); } }
+                    break;
+                case CityAreaId.A3_CivicSquare:
+                    if (m >= 11 * 60 + 2 && once("C west road")) Task("C", TeamTask.Separate, new Vector3(-30, 0, -8));
+                    if (m >= 11 * 60 + 3 && once("A patrol square")) Task("A", TeamTask.Patrol, new Vector3(-6, 0, -14));
+                    if (m >= 11 * 60 + 5 && once("M march")) { Select("M"); Hud.TaskTap(TeamTask.Escort); var g = Group("TOWN HALL PROTEST"); if (g) TapWorld(g.Centre, 2.6f); }
+                    if (m >= 11 * 60 + 6 && once("B patrol hall")) Task("B", TeamTask.Patrol, new Vector3(20, 0, 20));
+                    if (m >= 11 * 60 + 19 && once("arrest bottle")) { var b = Group("COUNTER-PROTEST")?.Members.FirstOrDefault(p => p && p.Nickname == "bottle thrower"); if (b && b.Free) TapPerson(b, "ARREST"); }
+                    if (m >= 11 * 60 + 29 && once("arrest ringleader")) { var r = Group("COUNTER-PROTEST")?.Ringleader; if (r && r.Free) TapPerson(r, "ARREST"); }
+                    if (m >= 11 * 60 + 40 && once("talk rowdy")) { var p = PoliceOperation.Groups.SelectMany(g => g.Members).FirstOrDefault(x => x && x.Free && x.Mood == PersonMood.Rowdy); if (p) TapPerson(p, "TALK"); }
+                    break;
+                case CityAreaId.A4_RailwayStationYard:
+                    if (m >= 13 * 60 + 45 && once("C approach")) Task("C", TeamTask.Separate, new Vector3(-34, 0, -12));
+                    if (m >= 13 * 60 + 47 && Group("AWAY FANS") && once("escort away")) TapGroup(Group("AWAY FANS"), TeamTask.Escort);
+                    if (m >= 13 * 60 + 51 && once("A talk core")) { var c = Group("AWAY CORE")?.Members.FirstOrDefault(p => p && p.Free && p.Mood != PersonMood.Calm); if (c) TapPerson(c, "TALK"); }
+                    if (m >= 14 * 60 + 1 && once("M crossing")) Task("M", TeamTask.Separate, new Vector3(70, 0, 24));
+                    break;
+                default:
+                    if (m >= 12 * 60 + 3 && once("runner")) SendMarker("RUNNER");
+                    if (m >= 12 * 60 + 11 && once("argument")) SendMarker("ARGUMENT");
+                    if (m >= 12 * 60 + 19 && once("fight")) SendMarker("FIGHT");
+                    if (m >= 12 * 60 + 27 && once("wanted")) { var r = Group("MARKET CROSS LADS")?.Ringleader; if (r && r.Free) TapPerson(r, "ARREST"); }
+                    break;
+            }
+        }
+    }
+}
+#endif

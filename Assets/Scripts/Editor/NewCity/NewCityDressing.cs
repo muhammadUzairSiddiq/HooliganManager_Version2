@@ -17,7 +17,7 @@ namespace HooliganManager.NewCity.EditorTools
     /// Kit conventions (WP4/WP5 docs): buildings pivot front-left-bottom, facade -Z, snap along +X;
     /// vehicles face +Z, pivot ground centre; props face -Z, pivot bottom centre.
     /// </summary>
-    public sealed class Dresser
+    public sealed partial class Dresser
     {
         public const string ArtRoot = "Assets/NewCity/Art/";
         public const string DressFolder = "Assets/NewCity/Dressing/";
@@ -535,6 +535,11 @@ namespace HooliganManager.NewCity.EditorTools
         {
             var v = Place("Vehicles", name, vehicles, new Vector3(x, 0, z), yaw, Vector3.one);
             if (v) VehicleCount++;   // parked kit cars stay batching-static (merged by NewCityCombine): the WP9b draw-call budget wins over their display scale
+            // WP10: police vans stay separate objects (not batched) so Police mode can adopt them: rear doors, blue lights,
+            // cage, driving to custody. Only the vans: a few extra draw calls per area.
+            if (v && (name == "PoliceVan" || name == "PoliceRiotVan"))
+                foreach (var t in v.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ReflectionProbeStatic);
             return v;
         }
 
@@ -773,6 +778,7 @@ namespace HooliganManager.NewCity.EditorTools
                     }
                 }
             }
+            Densify();   // 18 Dec density pass toward ref 1 (NewCityDensity.cs)
         }
 
 
@@ -922,6 +928,7 @@ namespace HooliganManager.NewCity.EditorTools
             radius = Mathf.Min(radius, .3f * height); // bounds include swinging arms and the walk cycle; a stray hand may clip at the cell edge
             float pivot = height * .5f, e = elevation * Mathf.Deg2Rad;
             float halfH = 1.04f * (pivot * Mathf.Cos(e) + radius * Mathf.Sin(e)), halfW = halfH * cellW / cellH;
+            if (!rebake && File.Exists(png)) { var head = new byte[24]; using (var fs = File.OpenRead(png)) fs.Read(head, 0, 24); int h = head[20] << 24 | head[21] << 16 | head[22] << 8 | head[23]; if (h != rows * cellH) rebake = true; }   // variants added: rebake the atlas
             if (rebake || !File.Exists(png))
             {
                 Directory.CreateDirectory(folder);

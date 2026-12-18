@@ -83,6 +83,15 @@ namespace HooliganManager.NewCity
             }
             presetButtonText = Button(rt, "DAY", () => { if (lighting) lighting.Toggle(); });
             tierButtonText = Button(rt, "HIGH", () => { if (tiers) tiers.Toggle(); });
+            if (Debug.isDebugBuild || Application.isEditor)
+            {   // WP10 dev entry (flagged like WP9): Police mode on the current area; the old Police card keeps its path
+                rt.sizeDelta = new Vector2(660, 44);
+                Button(rt, "POLICE", () =>
+                {
+                    var area = loader && loader.CurrentArea ? loader.CurrentArea.Id : CityAreaId.A3_CivicSquare;
+                    if (Police.PoliceMode.Active) Police.PoliceMode.End(); else Police.PoliceMode.Run(area);
+                });
+            }
         }
 
         static Text Button(RectTransform parent, string label, UnityEngine.Events.UnityAction onClick)

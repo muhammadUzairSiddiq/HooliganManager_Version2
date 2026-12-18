@@ -1009,6 +1009,8 @@ namespace HooliganManager.NewCity.EditorTools
                 {
                     var arm = d.KitPiece("Station", "Station_CrossingBarrierArm", p, yaw, Vector3.one);
                     if (arm) arm.transform.Rotate(0, 0, -85f, Space.Self);   // raised: the road is open (the boom runs along local -X)
+                    // WP10: the arms come down for trains in Police mode, so they stay out of the static batches
+                    if (arm) foreach (var t in arm.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ReflectionProbeStatic);
                 }
             }
 

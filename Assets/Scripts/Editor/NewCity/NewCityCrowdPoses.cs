@@ -25,7 +25,7 @@ namespace HooliganManager.NewCity.EditorTools
         static readonly (string look, string clip)[][] Sets =
         {
             // Home (red)
-            new[] { ("Fan_Home_A", "Cheer"), ("Fan_Home_B", "Chant"), ("Fan_Home_C", "Celebrate"), ("Fan_Home_F", "Cheer"), ("Fan_Home_A", "Chant"), ("Fan_Home_B", "Idle_Talk"), ("Fan_Home_C", "Cheer"), ("Fan_Home_F", "Chant") },
+            new[] { ("Fan_Home_A", "Cheer"), ("Fan_Home_B", "Chant"), ("Fan_Home_C", "Celebrate"), ("Fan_Home_F", "Cheer"), ("Fan_Home_A", "Chant"), ("Fan_Home_B", "Idle_Talk"), ("Fan_Home_C", "Cheer"), ("Fan_Home_F", "Chant"), ("Fan_Home_B", "Walk"), ("Fan_Home_C", "Walk") },   // 8, 9: pavement walkers
             // Rival (blue)
             new[] { ("Fan_Rival_A", "Chant"), ("Fan_Rival_B", "Cheer"), ("Fan_Rival_A", "Push"), ("Fan_Rival_B", "Idle_No"), ("Fan_Rival_A", "Celebrate"), ("Fan_Rival_B", "Chant") },
             // Police (hi-vis patrol and riot with shields)
@@ -53,6 +53,7 @@ namespace HooliganManager.NewCity.EditorTools
                 if (lib && lib.variants != null && lib.variants.Length == Sets[k].Length) { result[k] = lib; continue; }
                 Directory.CreateDirectory(Folder);
                 if (!lib) { lib = ScriptableObject.CreateInstance<CrowdPoseLibrary>(); AssetDatabase.CreateAsset(lib, path); }
+                else foreach (var old in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().ToArray()) Object.DestroyImmediate(old, true);   // rebake: drop the old pose meshes
                 var variants = new List<CrowdPoseLibrary.Variant>();
                 foreach (var (look, clipName) in Sets[k])
                 {

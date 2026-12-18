@@ -1,3 +1,40 @@
+# New city WP10 Police mode: code landed behind a dev flag, PAUSED before its test round (compile check only) - 18 December 2026
+
+- Paused on the developer's instruction (one session at a time, models first). Nothing here is client-accepted
+  or Play-mode verified yet.
+- **What is in, all in the new city only:** `Assets/Scripts/NewCity/Police/`, ten files: data and save, bodies and
+  dog, crowd groups and persons, teams and police lines, actions, operation, mode, scenarios, train, HUD.
+  - **Entry:** a "POLICE" button in the new-city dev panel. It shows only in the editor and in debug builds; the old
+    Police mode is untouched.
+  - **Scenarios:**
+    - A2 kick-off;
+    - A3 town-hall protest with live custody booking;
+    - A4 away train, using `PoliceExtra/Train_Regional_2Car` and the level-crossing arms;
+    - A1 first shift.
+  - **Units:** foot, riot (barriers carried from the van), mounted, and dog (`Police_Dog.fbx`, driven by Playables).
+  - **Controls:** one-tap select and task, a context bar for a person, a group or a marker, one objective arrow, and
+    WP12 rings, labels, tension discs and order arrows.
+  - **Lose rule:** used as written in the WP10 doc, and marked "pending client" on the report card.
+  - **Save:** isolated at `persistentDataPath/HooliganManager.police-nc.json`; the playtest uses
+    `Artifacts/NewCity/Police/wp10-save.json`.
+- **Builder change:** police vans and the A4 crossing arms are no longer batching-static, so Police mode can animate
+  them. This costs a few draw calls per area.
+- **Editor playtest:** `NewCityPolicePlaytest` with the bridge commands `wp10-a1` to `wp10-a4`. Each runs a scripted
+  commander through the real tap path, checks P1-P16 PASS/FAIL, and takes HUD captures. **It has not been run yet.**
+- **Evidence:** the Roslyn compile check of runtime and editor passed with 0 errors. That is all.
+- **Where it stopped / still to do:**
+  - run `wp10-a2` and `wp10-a3` (then a1 and a4) and fix what they find;
+  - paired arrest clips are stand-ins (Interact / Hit_Chest / Fall / Arrest_Kneel / GetUp);
+  - no tactical map and no tutorial spotlight;
+  - mounted and dog units are unlocked from the start;
+  - player builds need prefab references, because the AssetDatabase loaders are editor-only;
+  - `Police_Dog.fbx` belongs to another session and is still uncommitted;
+  - no device check.
+- **Also in this commit, untested:**
+  - the 18 Dec density-pass code: `NewCityDensity.cs` (kerbside parking, pavement trees and furniture, plaza edges,
+    pavement walkers via the new CityCrowd walk mode and baked Walk poses) and `CityTraffic.cs` (moving cars);
+  - these take effect only on the next area rebuild; their results are logged with the evening-restore batch.
+
 # New city WP6c: ref-quality street trees, hedges and planters (isolated editor check only) - 18 December 2026
 
 - The 8 Nature pieces were rebuilt under the same prefab, FBX and GUID names: Tree_Street_Plane / Lime / Tall,
