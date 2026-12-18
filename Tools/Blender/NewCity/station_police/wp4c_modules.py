@@ -22,6 +22,7 @@ from kitlib import (BRICK, BRICK_BROWN, CONCRETE, FABRIC, GALV, GLASS, LIGHT, ME
 from parts import (FRAME_CREAM, FRAME_WHITE, RIDGE_GREY, STONE_T, chimney, downpipe, fband,  # noqa
                    garden_wall, hip_roof, lantern, pier, quoins, ring_band, roof_height_fn, roof_z, wall_grid)
 from modules import Facade, _poly_frames, parapet_ring, pediment  # noqa
+from parts import flat_roof, helipad, rooftop_kit  # noqa: E402  (WP4e civic roof)
 
 ASPHALT = "M_Asphalt"
 GRAVEL = (0.62, 0.58, 0.52)
@@ -520,8 +521,12 @@ def blue_lamp(mb, fr, u, z, lod, out=0.45, a=0.2):
 def police_station(mb, *, seed=11):
     """Harbourne Police Station: 3-storey civic block 24 x 12 m, stone ground floor, brick
     above, cornice and parapet with a pediment, blue lamps and POLICE board over the entrance.
-    Rear (yard, y=12): custody door with a canopy, long briefing-room window."""
+    Rear (yard, y=12): custody door with a canopy, long briefing-room window.
+    WP4e: flat civic roof behind the parapet (as the HQ in police_ref_1) with a painted
+    helipad, a plant room, condenser units and vents; deeper windows and weathering."""
     lod = mb.lod
+    mb.hq = True
+    mb.weather = seed
     W, D = 24.0, 12.0
     poly = [(0.0, 0.0), (W, 0.0), (W, D), (0.0, D)]
     frames = _poly_frames(poly)
@@ -578,15 +583,13 @@ def police_station(mb, *, seed=11):
         # custody canopy and sign at the rear
         fbox(mb, lb.fr, 19.1, 21.5, 2.85, 3.0, 0.0, 1.4, METAL, WHITE, skip=("back",))
         fbox(mb, lb.fr, 19.4, 21.2, 3.05, 3.45, 0.0, 0.05, SIGN, NAVY, skip=("back",), uv="u")
-    # hipped roof behind the parapet, chimneys, flagpole
-    inset = [(0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, D - 0.3), (0.3, D - 0.3)]
-    zr = ze + 0.3
-    hip_roof(mb, inset, zr, 30.0, offsets=[0.0] * 4, sloped=[True] * 4, gutter=False, soffit=False,
-             ridge_tint=RIDGE_GREY)
-    rh = roof_height_fn(inset, zr, 30.0, [True] * 4)
-    ridge = rh(12.0, 6.0)
-    for cx, cy in ((3.0, 6.0), (21.0, 6.0), (12.0, 8.6)):
-        chimney(mb, cx - 0.45, cx + 0.45, cy - 0.4, cy + 0.4, rh(cx, cy) - 0.3, ridge + 1.0, brick_tint=BRICK_T, pots=3)
+    # WP4e: flat roof behind the parapet with a helipad and rooftop plant, flagpole
+    zr = ze + 0.03
+    flat_roof(mb, [(0.25, 0.25), (W - 0.25, 0.25), (W - 0.25, D - 0.25), (0.25, D - 0.25)], zr,
+              tint=(0.66, 0.66, 0.68))
+    helipad(mb, 6.6, 6.2, zr, r=3.6)
+    rooftop_kit(mb, 13.0, W - 0.6, 0.9, D - 0.6, zr, seed, plant=True, units=3, vents=2, hatch=True,
+                light=GALV, light_tint=(0.86, 0.87, 0.88), dark=METAL, dark_tint=(0.25, 0.26, 0.28))
     if lod < 2:
         fz = ze + ph + 1.6
         cyl(mb, (12.0, 1.2, ze + ph), (12.0, 1.2, fz + 5.0), 0.05, 4 if lod < 2 else 3, GALV, WHITE, cap_b=True,

@@ -9,6 +9,9 @@ from mathutils import Vector
 from kitlib import (BRICK, BRICK_BROWN, CONCRETE, FLAT, FRONT, Frame, GALV, GLASS, LIGHT, METAL,
                     PAINTED, PAVEMENT, SIGN, SLATE, STONE, WHITE, WOOD, ZUP, cyl, fbox, fquad,
                     offset_poly, prism_along, scale_col, wbox)
+from parts import (AWNING_STRIPES_E, BRICK_BROWN_TINTS, BRICK_RED_TINTS, FRAME_DARK, POT_TINTS,  # noqa: F401
+                   RENDER_COLS_E, ROOF_TINTS, SHOP_COLS_E, SIGN_COLS, dormer, rooflight, rooftop_kit,
+                   sat_dish, tv_aerial)
 from parts import (AWNING_STRIPES, BRICK_TINTS, DARK, DOOR_COLS, FRAME_CREAM, FRAME_WHITE,
                    RENDER_COLS, RIDGE_GREY, RIDGE_RED, SHOP_COLS, STONE_PAINT, STONE_T, _shop_bay,
                    _shop_door, bay_window, chimney, corner_chamfer, dentils, downpipe, fband,
@@ -161,14 +164,48 @@ def terrace(mb, *, W=5, storeys=2, variant="plain", side=None, base_z=0.0, upper
     painted = variant == "render"
     parapet = variant == "parapet"
     st = _style(variant, r, painted)
-    brick_tint = r.choice(BRICK_TINTS)
-    wall_mat = PAINTED if painted else BRICK
-    wall_tint = r.choice(RENDER_COLS) if painted else brick_tint
-    frame_tint = FRAME_WHITE if r.random() < 0.75 else FRAME_CREAM
-    door_tint = r.choice(DOOR_COLS)
-    stone_tint = STONE_PAINT if painted else STONE_T
-    slate_tint = (r.uniform(0.9, 1.05),) * 3
-    ridge_tint = RIDGE_RED if r.random() < 0.5 else RIDGE_GREY
+    hq = getattr(mb, "hq", False)
+    if hq:
+        # WP4e: two brick families with warm/deep tints, slate tint families, more render
+        # colours, and per-seed trims (window surrounds, sill courses, painted ground floor)
+        brick_mat = BRICK if r.random() < 0.55 else BRICK_BROWN
+        brick_tint = r.choice(BRICK_RED_TINTS if brick_mat == BRICK else BRICK_BROWN_TINTS)
+        wall_mat = PAINTED if painted else brick_mat
+        wall_tint = r.choice(RENDER_COLS_E) if painted else brick_tint
+        fr_roll = r.random()
+        frame_tint = FRAME_WHITE if fr_roll < 0.8 else (FRAME_CREAM if fr_roll < 0.92 else FRAME_DARK)
+        door_tint = r.choice(DOOR_COLS)
+        stone_tint = STONE_PAINT if painted else STONE_T
+        slate_tint = r.choice(ROOF_TINTS)
+        ridge_tint = RIDGE_RED if r.random() < 0.5 else RIDGE_GREY
+        p_arch = {"plain": 0.4, "render": 0.5, "parapet": 0.65}.get(variant, 0.0)
+        surr = "architrave" if r.random() < p_arch else None
+        surr_tint = STONE_PAINT if (painted or r.random() < 0.7) else STONE_T
+        sill_course = (not painted) and r.random() < 0.35
+        rustic = variant == "plain" and not upper and r.random() < 0.3
+        rustic_tint = r.choice(RENDER_COLS_E[:1] + RENDER_COLS_E[4:5] + RENDER_COLS_E[6:])
+        want_dormer = r.random() < 0.45
+        want_rooflight = r.random() < 0.5
+        want_dish = r.random() < 0.35
+        want_aerial = r.random() < 0.5
+        want_quoins = (not painted) and r.random() < 0.5
+        pot_tint = r.choice(POT_TINTS)
+        chim_h = r.uniform(0.65, 1.2)
+        if st["band_mat"] == BRICK_BROWN and brick_mat == BRICK_BROWN:
+            st = dict(st, band_mat=BRICK, dentil_mat=BRICK)
+    else:
+        brick_mat = BRICK
+        brick_tint = r.choice(BRICK_TINTS)
+        wall_mat = PAINTED if painted else BRICK
+        wall_tint = r.choice(RENDER_COLS) if painted else brick_tint
+        frame_tint = FRAME_WHITE if r.random() < 0.75 else FRAME_CREAM
+        door_tint = r.choice(DOOR_COLS)
+        stone_tint = STONE_PAINT if painted else STONE_T
+        slate_tint = (r.uniform(0.9, 1.05),) * 3
+        ridge_tint = RIDGE_RED if r.random() < 0.5 else RIDGE_GREY
+        surr, surr_tint, sill_course, rustic = None, None, False, False
+        want_dormer = want_rooflight = want_dish = want_aerial = want_quoins = False
+        pot_tint, chim_h = None, 0.9
     band_tint = scale_col(wall_tint, 0.86) if st["band_mat"] == PAINTED else (
         stone_tint if st["band_mat"] == STONE else WHITE)
     z_e = base_z + storeys * STOREY + 0.15
@@ -186,30 +223,46 @@ def terrace(mb, *, W=5, storeys=2, variant="plain", side=None, base_z=0.0, upper
     ul = 2 if W >= 6 else 1
     odw = {4: 0.75, 5: 0.85, 6: 0.9}[W]
     top_z = z_e + (0.8 if parapet else 0.0)
-    fac = Facade(mb, FRONT, W, base_z, top_z, wall_mat, wall_tint, stone_tint=stone_tint,
-                 frame_tint=frame_tint, extra_z=(0.45,) if has_ground else ())
+    if rustic:
+        # painted stucco ground floor under brick upper floors (seam hidden by the 3.04 band)
+        fac0 = Facade(mb, FRONT, W, base_z, 3.1, STONE, rustic_tint, stone_tint=STONE_PAINT,
+                      frame_tint=frame_tint, extra_z=(0.45,))
+        fac = Facade(mb, FRONT, W, 3.1, top_z, wall_mat, wall_tint, stone_tint=stone_tint, frame_tint=frame_tint)
+    else:
+        fac = Facade(mb, FRONT, W, base_z, top_z, wall_mat, wall_tint, stone_tint=stone_tint,
+                     frame_tint=frame_tint, extra_z=(0.45,) if has_ground else ())
+        fac0 = fac
+    wkw = dict(surround=surr, surround_tint=surr_tint) if surr else {}
     bay = None
+    sills = []
     for k, zb in enumerate(floors):
         level = k + (1 if upper else 0)
         if level == 0:
-            fac.door(du0, du1, 2.75, door_tint=door_tint, surround=st["surround"],
-                     lintel=st["lintel"], glazed=(variant == "render"))
+            fac0.door(du0, du1, 2.75, door_tint=door_tint, surround=st["surround"],
+                      lintel=st["lintel"], glazed=(variant == "render" or rustic))
             if variant == "bay":
                 bay = (mc, {4: 1.0, 5: 1.35, 6: 1.8}[W], {4: 0.5, 5: 0.6, 6: 0.65}[W])
             else:
-                fac.win(mc, gw, 0.9, 2.7, lights=gl, bars=st["bars"], lintel=st["lintel"])
+                fac0.win(mc, gw, 0.9, 2.7, lights=gl, bars=st["bars"], lintel=st["lintel"],
+                         **({} if rustic else wkw))
             continue
         head = zb + (2.5 if level == 1 else 2.3)
         sill = zb + 0.85
+        sills.append(sill)
         if upper:
             n = {4: 1, 5: 2, 6: 3}[W]
             w = {4: 1.2, 5: 1.1, 6: 0.95}[W]
             for j in range(n):
-                fac.win(W * (j + 0.5) / n, w, sill, head, bars=st["bars"], lintel=st["lintel"])
+                fac.win(W * (j + 0.5) / n, w, sill, head, bars=st["bars"], lintel=st["lintel"], **wkw)
         else:
-            fac.win(dc, odw, sill, head, bars=st["bars"], lintel=st["lintel"])
-            fac.win(mc, uw, sill, head, lights=ul, bars=st["bars"], lintel=st["lintel"])
+            fac.win(dc, odw, sill, head, bars=st["bars"], lintel=st["lintel"], **wkw)
+            fac.win(mc, uw, sill, head, lights=ul, bars=st["bars"], lintel=st["lintel"], **wkw)
     fac.build()
+    if fac0 is not fac:
+        fac0.build()
+    if sill_course:
+        for sz in sills:
+            fband(mb, FRONT, 0.0, W, sz - 0.13, sz - 0.02, 0.035, STONE, stone_tint)
     if bay:
         uc, wf, proj = bay
         bay_window(mb, FRONT, uc, wf, proj, 2.55, wall_mat=wall_mat, wall_tint=wall_tint,
@@ -222,8 +275,8 @@ def terrace(mb, *, W=5, storeys=2, variant="plain", side=None, base_z=0.0, upper
             uc, wf, proj = bay
             a, b = uc - wf / 2 - proj, uc + wf / 2 + proj
             segs = [(0.0, du0 - 0.02), (du1 + 0.02, a), (b, W)]
-        pl_mat = PAINTED if painted else BRICK_BROWN
-        pl_tint = scale_col(wall_tint, 0.7) if painted else (0.75, 0.75, 0.8)
+        pl_mat = PAINTED if painted else (STONE if rustic else BRICK_BROWN)
+        pl_tint = scale_col(rustic_tint if rustic else wall_tint, 0.7) if (painted or rustic) else (0.75, 0.75, 0.8)
         for (a, b) in segs:
             if b - a > 0.05:
                 fband(mb, FRONT, a, b, 0.0, 0.45, 0.03, pl_mat, pl_tint, ends=(a > 0.01 or b < W - 0.01))
@@ -249,7 +302,7 @@ def terrace(mb, *, W=5, storeys=2, variant="plain", side=None, base_z=0.0, upper
     sloped = [True, side == "corner", True, False]
     offs = [0.0 if parapet else 0.32, 0.32 if side == "corner" else (0.18 if side == "end" else 0.0), 0.32, 0.0]
     z_roof = roof_z(z_e, 0.32, 0.18, PITCH)
-    hip_roof(mb, poly, z_roof, PITCH, wall_top=z_e, offsets=offs, sloped=sloped, tint=slate_tint, gable_mat=BRICK,
+    hip_roof(mb, poly, z_roof, PITCH, wall_top=z_e, offsets=offs, sloped=sloped, tint=slate_tint, gable_mat=brick_mat,
              gable_tint=brick_tint, fascia_tint=frame_tint, ridge_tint=ridge_tint,
              verge_mat=WOOD if side == "end" else None, verge_tint=frame_tint)
     rh = roof_height_fn(poly, z_roof, PITCH, sloped)
@@ -263,21 +316,41 @@ def terrace(mb, *, W=5, storeys=2, variant="plain", side=None, base_z=0.0, upper
         if x == W and exposed_right:
             continue
         o = (x, DM) if x == 0.0 else (x, 0.0)
-        fquad(mb, Frame(o, U), 0.0, DM, base_z, z_e, 0.0, BRICK, brick_tint)
+        fquad(mb, Frame(o, U), 0.0, DM, base_z, z_e, 0.0, brick_mat, brick_tint)
     # chimneys: left party wall (shared stack), plus gable stack on an end house
     pots = 2 if W == 4 else 3
-    chimney(mb, -0.02, 0.78, ridge_y - 0.34, ridge_y + 0.34, rh(0.78, ridge_y - 0.34) - 0.1, ridge_z + 0.9,
-            brick_tint=brick_tint, pots=pots)
+    ckw = dict(brick_mat=brick_mat, brick_tint=brick_tint)
+    if pot_tint:
+        ckw["pot_tint"] = pot_tint
+    chim_top = ridge_z + chim_h
+    chimney(mb, -0.02, 0.78, ridge_y - 0.34, ridge_y + 0.34, rh(0.78, ridge_y - 0.34) - 0.1, chim_top,
+            pots=pots, **ckw)
     if side == "end":
-        chimney(mb, W - 0.72, W + 0.04, ridge_y - 0.32, ridge_y + 0.32, z_e + 1.0, ridge_z + 0.9,
-                brick_tint=brick_tint, pots=2)
+        chimney(mb, W - 0.72, W + 0.04, ridge_y - 0.32, ridge_y + 0.32, z_e + 1.0, chim_top,
+                pots=2, **ckw)
+    tpitch = math.tan(math.radians(PITCH))
+    if want_dormer and not parapet and side in (None, "end") and W >= 5:
+        dw = 1.3 if W == 5 else 1.55
+        dormer(mb, mc - dw / 2, mc + dw / 2, 0.75, rh, tpitch, frame_tint=frame_tint, cheek_tint=slate_tint,
+               bars="1over1" if painted else "2over2", stone_tint=stone_tint)
+    if want_rooflight:
+        ow_ = min(2.8, W * 0.55)
+        rx = ow_ + max(0.25, (W - ow_ - 0.7) * 0.5)
+        rooflight(mb, rx, rx + 0.7, DM - 2.3, DM - 1.3, rh)
+    if want_aerial:
+        tv_aerial(mb, 0.6, ridge_y + 0.24, chim_top, h=1.1 + (seed % 3) * 0.2, boom=0.9, ang=math.radians(20 + seed % 50))
+    if want_dish:
+        sat_dish(mb, (0.8, ridge_y - 0.1, chim_top - 0.4), (1.0, -0.7, 0.15))
+    if want_quoins and exposed_right:
+        quoins(mb, FRONT, W, Frame((W, 0.0), (0, 1)), base_z + (0.45 if has_ground else 0.16), z_e - 0.2,
+               tint=STONE_PAINT if r.random() < 0.5 else STONE_T)
     # front downpipe at the right party wall
     downpipe(mb, FRONT, W - 0.14, z_e + 0.13, gutter_out=0.4)
 
     # ---- exposed right side
     if exposed_right:
         sfr = Frame((W, 0.0), (0, 1))
-        sf = Facade(mb, sfr, DM, base_z, z_e, BRICK, brick_tint, stone_tint=stone_tint,
+        sf = Facade(mb, sfr, DM, base_z, z_e, brick_mat, brick_tint, stone_tint=stone_tint,
                     frame_tint=frame_tint, extra_z=(0.45,) if has_ground else ())
         for k, zb in enumerate(floors):
             level = k + (1 if upper else 0)
@@ -309,16 +382,16 @@ def terrace(mb, *, W=5, storeys=2, variant="plain", side=None, base_z=0.0, upper
     n_out = 1 if upper else min(2, storeys)
     z_out = base_z + n_out * STOREY
     bfr = Frame((W, DM), (-1, 0))
-    bf = Facade(mb, bfr, W - ow, base_z, z_e, BRICK, brick_tint, frame_tint=frame_tint)
+    bf = Facade(mb, bfr, W - ow, base_z, z_e, brick_mat, brick_tint, frame_tint=frame_tint)
     for k, zb in enumerate(floors):
         level = k + (1 if upper else 0)
         bf.win((W - ow) * 0.5, 0.85, zb + 0.95, zb + 2.3, simple=True, lintel="soldier", bars="1over1")
     bf.build()
     if z_e - z_out > 0.05:
-        fquad(mb, bfr, W - ow, W, z_out, z_e, 0.0, BRICK, brick_tint)
+        fquad(mb, bfr, W - ow, W, z_out, z_e, 0.0, brick_mat, brick_tint)
     # outrigger walls
     rfr = Frame((ow, DM), (0, 1))
-    rf = Facade(mb, rfr, DEPTH - DM, base_z, z_out, BRICK, brick_tint, frame_tint=frame_tint)
+    rf = Facade(mb, rfr, DEPTH - DM, base_z, z_out, brick_mat, brick_tint, frame_tint=frame_tint)
     for k in range(n_out):
         zb = base_z + k * STOREY
         level = k + (1 if upper else 0)
@@ -328,7 +401,7 @@ def terrace(mb, *, W=5, storeys=2, variant="plain", side=None, base_z=0.0, upper
             rf.win(1.25, 0.8, zb + 0.95, zb + 2.25, simple=True, lintel="soldier", bars="1over1")
     rf.build()
     kfr = Frame((ow, DEPTH), (-1, 0))
-    kf = Facade(mb, kfr, ow, base_z, z_out, BRICK, brick_tint, frame_tint=frame_tint)
+    kf = Facade(mb, kfr, ow, base_z, z_out, brick_mat, brick_tint, frame_tint=frame_tint)
     for k in range(n_out):
         zb = base_z + k * STOREY
         kf.win(ow * 0.5, 0.8, zb + 1.0, zb + 2.25, simple=True, lintel="soldier", bars="1over1")
@@ -336,16 +409,16 @@ def terrace(mb, *, W=5, storeys=2, variant="plain", side=None, base_z=0.0, upper
     # party-wall side of the outrigger: no overhang into the neighbour's plot, wall runs up to
     # the fascia so the eave sits flush on the plot line
     z_oroof = roof_z(z_out, 0.2, 0.18, PITCH)
-    fquad(mb, Frame((0.0, DEPTH), (0, -1)), 0.0, DEPTH - DM, base_z, z_oroof - 0.18, 0.0, BRICK, brick_tint)
+    fquad(mb, Frame((0.0, DEPTH), (0, -1)), 0.0, DEPTH - DM, base_z, z_oroof - 0.18, 0.0, brick_mat, brick_tint)
     opoly = [(0.0, DM), (ow, DM), (ow, DEPTH), (0.0, DEPTH)]
     hip_roof(mb, opoly, z_oroof, PITCH, wall_top=z_out, offsets=[0.0, 0.2, 0.12, 0.0], sloped=[False, True, False, True],
-             tint=slate_tint, gable_mat=BRICK, gable_tint=brick_tint, gable_edges_draw=[False, False, True, False],
+             tint=slate_tint, gable_mat=brick_mat, gable_tint=brick_tint, gable_edges_draw=[False, False, True, False],
              fascia_tint=frame_tint, ridge_tint=ridge_tint, verge_mat=WOOD, verge_tint=frame_tint,
              gutter=[False, True, False, False])
     o_ridge = z_oroof + math.tan(math.radians(PITCH)) * ow * 0.5
     if lod != 2:
         chimney(mb, ow * 0.5 - 0.3, ow * 0.5 + 0.3, DEPTH - 0.75, DEPTH - 0.2, o_ridge - 0.3, o_ridge + 0.75,
-                brick_tint=brick_tint, pots=1)
+                brick_mat=brick_mat, brick_tint=brick_tint, pots=1, **({"pot_tint": pot_tint} if pot_tint else {}))
         downpipe(mb, rfr, DEPTH - DM - 0.12, z_out + 0.13, gutter_out=0.33)
 
 
@@ -356,14 +429,16 @@ def shop_unit(mb, *, W=5, style="classic", seed=1, awning=None):
     Upper_* terrace module placed at the same pivot."""
     r = random.Random(seed)
     lod = mb.lod
-    paint = r.choice(SHOP_COLS)
-    stripes = r.choice(AWNING_STRIPES)
+    hq = getattr(mb, "hq", False)
+    paint = r.choice(SHOP_COLS_E if hq else SHOP_COLS)
+    stripes = r.choice(AWNING_STRIPES_E if hq else AWNING_STRIPES)
     brick_tint = r.choice(BRICK_TINTS)
+    sign_tint = r.choice(SIGN_COLS) if hq else (0.08, 0.08, 0.08)
     if awning is None:
         awning = {"classic": "extended", "twin_door": "retracted", "takeaway": "canopy", "pentice": "pentice"}[style]
     riser = "tile" if style in ("twin_door",) else "panel"
     shopfront(mb, FRONT, 0.0, W, style=style, paint=paint, stripes=stripes, awning=awning, riser=riser,
-              z_top=SHOP_H)
+              z_top=SHOP_H, sign_tint=sign_tint)
     for (o, U) in (((0.0, DEPTH), (0, -1)), ((W, 0.0), (0, 1))):
         fquad(mb, Frame(o, U), 0.0, DEPTH, 0.0, SHOP_H, 0.0, BRICK, brick_tint)
     bfr = Frame((W, DEPTH), (-1, 0))
@@ -374,6 +449,22 @@ def shop_unit(mb, *, W=5, style="classic", seed=1, awning=None):
     flat_roof(mb, [(0, 0), (W, 0), (W, DEPTH), (0, DEPTH)], SHOP_H)
     if lod != 2:
         fbox(mb, bfr, 0.0, W, SHOP_H, SHOP_H + 0.25, -0.25, 0.03, STONE, STONE_T, skip=("left", "right"))
+    if hq:
+        # WP4e: plant on the exposed back roof (beside the upper floors' outrigger), a blade
+        # sign on some shops, and the takeaway's kitchen extract duct up the back wall
+        ow = min(2.8, W * 0.55)
+        rooftop_kit(mb, ow + 0.2, W - (0.8 if style == "takeaway" else 0.2), DM + 0.2, DEPTH - 0.35, SHOP_H, seed, units=1,
+                    vents=0 if style == "takeaway" else 1, hatch=False, light=STONE, dark=WOOD)
+        if r.random() < 0.5 or style == "takeaway":
+            hanging_sign(mb, FRONT, W - 0.3, SHOP_H + 1.05, out=0.7, w=0.55, h=0.55, sign_tint=r.choice(SIGN_COLS),
+                         frame_tint=(0.08, 0.08, 0.08), bracket_mat=WOOD)
+        if style == "takeaway" and lod != 2:
+            x = W - 0.45
+            wbox(mb, x - 0.16, x + 0.16, DM + 0.02, DEPTH - 0.4, SHOP_H + 0.12, SHOP_H + 0.44, STONE, (0.8, 0.81, 0.82))
+            wbox(mb, x - 0.16, x + 0.16, DM + 0.02, DM + 0.34, SHOP_H + 0.44, SHOP_H + 2.4, STONE, (0.8, 0.81, 0.82),
+                 skip=("-z", "-y"))
+            wbox(mb, x - 0.24, x + 0.24, DM - 0.02, DM + 0.42, SHOP_H + 2.4, SHOP_H + 2.52, STONE, (0.66, 0.66, 0.68),
+                 skip=("-y",))
 
 
 # ---------------------------------------------------------------- landmark helpers

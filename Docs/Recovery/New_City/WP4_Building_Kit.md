@@ -229,3 +229,125 @@ plot; the plot is the width in the name by 9 m for houses and shops.
 | `HQ_SupportersClub` | 15.0 x 23.6 x 11.5 | 5788 | 1746 | 334 | 8000/2500/600 | yes |
 | `CornerShop_Chippy_L` | 11.6 x 10.6 x 11.8 | 3342 | 1258 | 140 | 8000/2500/600 | yes |
 | `CornerShop_Chippy_R` | 11.6 x 10.6 x 11.8 | 3342 | 1258 | 140 | 8000/2500/600 | yes |
+
+## WP4e: building quality pass to the client refs (19 Dec 2026)
+
+Session city-buildings (models lane). The brief asked for these changes, measured against `police_ref_1..6`:
+facade variety, window depth and frames, trims, roof and shopfront variety, and vertex-colour weathering. The
+rules: the kit is upgraded in place with the same names, pivots and grid, it stays within the spec budgets and
+the 20 shared materials, and it goes mobile first with no visible quality loss. Only the isolated Unity check
+was used; the main editor was not opened or driven. Nothing is committed.
+
+### Status
+
+| Item | State | Evidence |
+| --- | --- | --- |
+| 59 building FBX + `PoliceStation_Main` rebuilt in place | done | `Assets/NewCity/Art/Models/Buildings/*.fbx`, `.../PoliceStation/PoliceStation_Main.fbx` (no `.meta` touched) |
+| Names, pivots, grid | unchanged | Blender read-back of the old and new FBX: root transforms are identical on all 60 files, and the x footprint and the back line are unchanged (see "Rules held") |
+| Budgets | 59/59 within, plus the station | `Artifacts/NewCity/Art/buildings/tri_report.json`, `.../policestation/tri_report.json`, table below |
+| Material slots (draw calls) | equal to or fewer than before on every module and LOD | Blender read-back of the slot lists, before against after (below) |
+| Review sheet next to `police_ref_1` | done | `Artifacts/NewCity/Art/buildings/wp4e_review_vs_ref1.png` (ref left, kit right, game LOD1) |
+| Before / after at the same camera | done | `Artifacts/NewCity/Art/buildings/wp4e_before_after.png` (from a copy of the pre-WP4e FBX) |
+| Isolated Unity import check | **pass: 60 of 60 files, 0 problems**; Unity triangle counts equal Blender on every LOD | `HCVerifyWP4e` in the isolated URP project (see "Unity check") |
+| Main editor / scenes | **not opened, not re-dressed** | the Unity lane (city-framework) owns the rebuild and the scene pass |
+| Device performance | **not checked** | no Android/iOS run; the evidence above is editor and Blender only |
+
+### What changed
+
+All changes sit behind `MB.hq` and `MB.weather`. `build_buildings.py` turns them on, and `--legacy` rebuilds
+the pre-WP4e look. The other kits that share `parts.py` (stadium, station and the A5-A8 areas) are unchanged
+until they opt in. The one exception is `PoliceStation_Main`, which opts in inside `police_station()`.
+
+| Area | Change | Visible at the game camera (LOD1)? |
+| --- | --- | --- |
+| Facade variety | Per seed: two brick families. `M_Brick_Red` (55%) takes 5 warm or deep tints; `M_Brick_Brown` (45%) takes 4. The family now also covers gables, party walls, the back, the outrigger and its chimney, which were always red before. There are 10 render colours (was 6). Joinery is white 80%, cream 12% or dark green 8%. | yes: rows no longer read as one brick |
+| Trims | Per seed: white stucco or stone **architrave surrounds** (Plain 40%, Render 50%, Parapet 65%; Bay keeps its keystones). **Stone sill courses** on 35% of brick fronts. A **stucco ground floor under brick** on 30% of Plain houses (in `M_Stone_Trim`, so no new slot). **Quoins** on 50% of exposed brick ends. | yes |
+| Windows | The reveal goes from 0.14 to **0.18 m** (bays 0.09 to 0.12). The **top reveal now exists at LOD1**; it was LOD0 only. Frames go from 75 to 90 mm. Sills project 0.09 m instead of 0.06, overhang 0.10 instead of 0.07, and are 0.12 deep instead of 0.10. | yes: deeper shadow under each head |
+| Roofs | Slate tint comes from **6 families** (pale, mid, blue-grey, dark, weathered brown, grey) instead of one grey at ±8%. Lead-capped **box dormers** go on 45% of 5-6 m mid and end houses, and **rooflights** on 50% of back slopes. **Chimneys** stand 0.65-1.2 m above the ridge (was a fixed 0.9), and the oversailing course and **stone cap now show at LOD1**. Pots come in 4 colours. Seeded **TV aerials** (50%) and **satellite dishes** (35%) are added. | yes |
+| Shopfronts | Paint colours go from 7 to 11. Awnings go from 4 to 8, adding the yellow and white of ref 1, plain green, plain red and teal. There are 6 fascia sign colours (was always black). **Blade signs** project on 50% of shops and every takeaway. A condenser unit and vent sit on the exposed back roof. The takeaway gets a kitchen extract duct up the back wall. | yes |
+| Civic flat roof | `PoliceStation_Main` (WP4c) drops the hipped roof and its 3 chimneys for a **flat roof inside the parapet**. It carries a painted **helipad**, a plant room, 3 condenser units, 2 vents and a hatch, like the HQ in ref 1. The name, pivot, footprint and slot count (10/10/6) are unchanged. | yes: the strongest single match to ref 1 |
+| Weathering | A per-corner vertex-colour RGB multiply in `kitlib.make_object` (`weather_rgb`). Walls get **ground grime**: -15% at the pavement, gone by 1.4 m, slightly browner. They also get large, soft patchiness of -7%. Slate gets patches of -14% with a slight lichen shift; flat roofs get -20%. Frames, glass, metal and signs stay clean. AO alpha is unchanged. It adds **0 triangles, no material and no texture.** | subtle, by design |
+
+### Budgets (triangles, LOD0 / LOD1 / LOD2)
+
+| Group | LOD1 mean before -> after | LOD1 max before -> after | Highest share of its budget |
+| --- | --- | --- | --- |
+| Terrace mid (18) | 651 -> 731 | 801 -> 925 | LOD0 86%, LOD1 92%, LOD2 47% (`Terrace_3S_W6_Bay`) |
+| Terrace End / Corner (12) | 866 -> 964 | 1065 -> 1139 | LOD1 94% (`Terrace_3S_W5_End_L`, 937/1000) |
+| `Shop_*` (8) | 238 -> 345 | 270 -> 382 | LOD1 38% |
+| `Upper_*` (12) | 450 -> 531 | 559 -> 667 | LOD1 67% |
+| Landmarks (9) | 1725 -> 1778 | 2358 -> 2404 | LOD1 96% (`Pub_TheCrown`, 2404/2500): windows only, nothing more fits |
+| `PoliceStation_Main` | 7586 / 2374 / 325 -> **7250 / 2462 / 301** | | LOD1 98% of 2500 |
+
+The 59 kit modules total 44,947 LOD1 triangles before and 49,873 after (+11%). LOD2 is nearly unchanged. Per-module numbers are in
+`tri_report.json`; the tables in "Triangle counts" above are the original WP4 numbers, kept as history.
+
+### Rules held
+
+- **Names:** the same 59 files plus `PoliceStation_Main`. No module was added, renamed or removed, and the `.meta` files were not touched (GUIDs and import settings kept).
+- **Pivots and grid:** root transforms are identical on all 60 files. The LOD0 x min/max and the back line are unchanged on all 60, and every module still snaps at its nominal width. Heights grow: aerials add up to +1.2 m, dormers stay under the ridge, and the takeaway duct rises 2.3 m above the shop roof against the back wall of the upper floors. On `Shop_TwinDoor_*` the blade sign now sets the front extent, 0.51 m over the pavement; awnings elsewhere already project 1.45 m.
+- **Materials:** only the 20 shared names are used. The slot count per module and LOD is **equal to or lower than before on all 59** (a few brown-family houses drop one slot). The station swaps `M_Roof_Slate` for `M_Roof_Flat` at the same count. The first trial build added `M_Metal_Galvanised` and other slots to about 45 modules, through aerials, dishes, shop plant and the stucco ground floor. Those parts were re-mapped onto materials each module already uses before the final build, because each slot is a draw call on mobile.
+- **Mobile:** LOD1 grows by 11% in triangles with no new draw calls, textures or shader features. Weathering is free because it rides the existing vertex colour.
+
+### Unity check
+
+An isolated URP project was used: Unity 6000.0.80f1 in batch mode, `HCVerifyWP4e.Run`. This was not the main
+project and not the main editor. Before the run, the current `HC_Lit` shader files and 4 materials that had
+changed in the main project were synced into it. The result is in
+`Artifacts/NewCity/Art/buildings/wp4e_unity_check/unity_import_check.tsv`.
+
+- 60 files checked, **0 problems**. There were no compile, shader or import errors in the log.
+- Every file has importer scale 1, root scale 1, **one LODGroup with 3 LODs** at 0.35/0.12/0.03, and lightmap UVs.
+- Every slot is remapped to `Assets/NewCity/Art/Materials/` (0 non-library slots).
+- **Triangles per LOD in Unity are equal to Blender's `tri_report` on all 60 files.**
+- Vertex colour is present on every mesh. LOD1 meshes carry 56-246 distinct colours each, which shows the weathering gradient survives import. The pre-WP4e kit had one flat tint per face.
+- Sheets rendered with the real `HC_Lit` materials:
+  - `wp4e_unity_check/unity_wp4e_game_lod1.png` (LOD1 forced);
+  - `wp4e_unity_check/unity_wp4e_close_lod0.png`.
+
+  In Unity the brick families, the slate tint families, the dormers and the helipad all read. The glass atlas
+  already lights some windows warm. The ground is a plain asphalt plane: this is a check sheet, not a dressed scene.
+
+Not covered: the main project's dressed scenes, the LOD cross-fade, lighting bakes and device performance.
+
+### Honest comparison with police_ref_1
+
+- **Closer now:**
+  - The civic block reads like the ref's HQ: flat roof, helipad, plant.
+  - Roofs vary in tone, with brown and blue-grey slate, dormers, rooflights, taller and varied chimneys, aerials and dishes.
+  - Brick varies along a row.
+  - Windows sit deeper, with white surrounds and sills.
+  - Shop parades carry more colour, including the ref's yellow awning, plus blade signs.
+- **Still behind the ref:**
+  - **Warm interior lights.** The ref's daytime windows glow yellow. `M_Window_Glass` is not vertex-tinted, so the meshes cannot do this. This is a material change for the Unity lane:
+    - raise `_EmissionColor` by day from about 0.35 grey to a warm value, around (1.0, 0.8, 0.55) at 0.6-0.8;
+    - optionally bias the 16-cell interior atlas towards warm cells.
+
+    Not done here, because the material belongs to the Unity lane.
+  - **Saturation and lighting.** The ref is a saturated, high-contrast painting. The match needs the Volume/LUT and sun settings of the scene, not more geometry.
+  - **Street life and density.** Trees, cars, people and denser blocks drive much of the ref's look. That is the dressing and layout passes, not the building kit.
+  - **The scale of the variety depends on placement.** One name is always one look. A row varies only if the layout mixes names; 18 mid-terrace names plus ends and corners give enough choice. More named variants (such as `_B` seeds) would need a layout change, so none were added.
+
+### Rebuild
+
+```
+blender -b --factory-startup --python Tools/Blender/NewCity/buildings/build_buildings.py            # WP4e kit (default)
+blender -b --factory-startup --python Tools/Blender/NewCity/buildings/build_buildings.py -- --legacy # pre-WP4e look
+blender -b --factory-startup --python Tools/Blender/NewCity/station_police/build_wp4c.py -- --only PoliceStation_Main
+blender -b --factory-startup --python Tools/Blender/NewCity/buildings/render_review.py -- --shots wp4e_ref1_sheet,wp4e_close_shops,wp4e_close_terraces
+```
+
+Review images are in `Artifacts/NewCity/Art/buildings/`:
+- `wp4e_review_vs_ref1.png` (the sheet);
+- `wp4e_ref1_match.png`;
+- `wp4e_ref1_before.png`;
+- `wp4e_before_after.png`;
+- `wp4e_close_shops.png` and `wp4e_close_terraces.png` (LOD0);
+- `street_game_dusk.png`, re-rendered.
+
+### For the Unity lane (hand-over)
+
+1. Let the main editor re-import `Models/Buildings/*.fbx` and `Models/PoliceStation/PoliceStation_Main.fbx`. Names, GUIDs, pivots and slot names are unchanged, so placed instances should update in place. Check one dressed scene for z-fighting where the new dormers, plant or signs meet dressing props.
+2. Warm daytime glass on `M_Window_Glass`, as above. This is the largest remaining gap to ref 1.
+3. Shops should keep an `Upper_*` at the same pivot. The takeaway duct runs up the upper floors' back wall; on a single-storey shop with no upper it stands free.
+4. The WP4c note about station pieces arriving rotated 180 degrees about Y is unchanged by this pass. This pass did not change the root transform of `PoliceStation_Main`.

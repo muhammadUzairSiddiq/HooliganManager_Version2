@@ -31,6 +31,22 @@ SHOP_COLS = [(0.08, 0.24, 0.16), (0.08, 0.12, 0.27), (0.36, 0.06, 0.08), (0.08, 
 AWNING_STRIPES = [((0.78, 0.1, 0.1), (0.96, 0.94, 0.9)), ((0.1, 0.4, 0.2), (0.96, 0.94, 0.9)),
                   ((0.1, 0.2, 0.5), (0.96, 0.94, 0.9)), ((0.75, 0.55, 0.1), (0.3, 0.12, 0.08))]
 
+# ---- WP4e palettes (police_ref_1: warm red and brown brick, cream render, dark grey and
+# blue-grey slate, a few weathered brown roofs, white joinery, colourful shop signs)
+BRICK_RED_TINTS = [(1.0, 0.96, 0.93), (1.0, 0.9, 0.82), (0.9, 0.78, 0.74), (0.96, 0.86, 0.84),
+                   (0.84, 0.74, 0.72)]
+BRICK_BROWN_TINTS = [(1.0, 1.0, 1.0), (1.0, 0.92, 0.86), (0.9, 0.86, 0.84), (1.0, 0.96, 0.84)]
+ROOF_TINTS = [(0.74, 0.76, 0.8), (0.62, 0.66, 0.74), (0.56, 0.57, 0.6), (0.82, 0.8, 0.8),
+              (0.78, 0.64, 0.56), (0.66, 0.68, 0.72)]
+RENDER_COLS_E = RENDER_COLS + [(0.96, 0.91, 0.8), (0.86, 0.81, 0.72), (0.78, 0.84, 0.87), (0.97, 0.95, 0.88)]
+FRAME_DARK = (0.12, 0.2, 0.16)
+POT_TINTS = [TERRACOTTA, (0.84, 0.66, 0.48), (0.36, 0.34, 0.33), (0.72, 0.36, 0.24)]
+SHOP_COLS_E = SHOP_COLS + [(0.6, 0.08, 0.06), (0.86, 0.66, 0.12), (0.08, 0.36, 0.34), (0.3, 0.12, 0.3)]
+AWNING_STRIPES_E = AWNING_STRIPES + [((0.92, 0.72, 0.12), (0.96, 0.94, 0.9)), ((0.14, 0.32, 0.18), (0.14, 0.32, 0.18)),
+                                     ((0.6, 0.08, 0.08), (0.6, 0.08, 0.08)), ((0.12, 0.42, 0.52), (0.96, 0.94, 0.9))]
+SIGN_COLS = [(0.08, 0.08, 0.08), (0.06, 0.14, 0.32), (0.5, 0.06, 0.06), (0.06, 0.24, 0.12), (0.92, 0.88, 0.76),
+             (0.85, 0.62, 0.1)]
+
 
 # ---------------------------------------------------------------- walls
 
@@ -157,18 +173,27 @@ def quoins(mb, frA, LA, frB, z0, z1, mat=STONE, tint=STONE_T, course=0.3, long=0
 
 def sash_window(mb, fr, u0, u1, z0, z1, *, wall_mat, wall_tint=WHITE, frame_tint=FRAME_WHITE,
                 stone_tint=STONE_T, recess=0.14, lights=1, bars="2over2", sill=True,
-                lintel="stone", reveal=True, simple=False, sill_mat=STONE, lintel_mat=STONE):
+                lintel="stone", reveal=True, simple=False, sill_mat=STONE, lintel_mat=STONE,
+                surround=None, surround_tint=None):
     lod = mb.lod
+    hq = getattr(mb, "hq", False)
+    if hq:
+        # WP4e: deeper reveals (spec 0.12-0.2 m), chunkier frames and sills, top reveal at LOD1
+        recess = 0.18 if recess >= 0.12 else 0.12
+    if surround == "architrave":
+        architrave(mb, fr, u0, u1, z0, z1, wall_mat, surround_tint or stone_tint, sill_mat)
+        lintel = None
     if lod == 2:
         fquad(mb, fr, u0, u1, z0, z1, 0.012, GLASS, WHITE, uv="u")
         if sill:
             fquad(mb, fr, u0 - 0.06, u1 + 0.06, z0 - 0.08, z0, 0.03, sill_mat, stone_tint)
         return
     if reveal:
+        top = "t" if (lod == 0 or hq) else ""
         reveals(mb, fr, u0, z0, u1, z1, recess, wall_mat, wall_tint,
-                sides=("lr" + ("t" if lod == 0 else "") + ("" if sill else "b")), bottom_mat=sill_mat, bottom_tint=stone_tint)
+                sides=("lr" + top + ("" if sill else "b")), bottom_mat=sill_mat, bottom_tint=stone_tint)
     ff = -recess
-    fw = 0.075
+    fw = 0.09 if hq else 0.075
     if lod == 0 and not simple:
         fbox(mb, fr, u0, u0 + fw, z0, z1, ff - 0.06, ff, WOOD, frame_tint, skip=("back", "left", "top", "bottom"))
         fbox(mb, fr, u1 - fw, u1, z0, z1, ff - 0.06, ff, WOOD, frame_tint, skip=("back", "right", "top", "bottom"))
@@ -193,12 +218,35 @@ def sash_window(mb, fr, u0, u1, z0, z1, *, wall_mat, wall_tint=WHITE, frame_tint
                 fquad(mb, fr, ua - mw, ua, zi0, zi1, ff, WOOD, frame_tint)
         _sash_pair(mb, fr, ua, ub, zi0, zi1, ff, frame_tint, bars, simple)
     if sill:
+        se, sp, sh = (0.1, 0.09, 0.12) if hq else (0.07, 0.06, 0.1)
         if lod == 0:
-            chamfer_sill(mb, fr, u0 - 0.07, u1 + 0.07, z0, 0.1, -recess, 0.06, sill_mat, stone_tint)
+            chamfer_sill(mb, fr, u0 - se, u1 + se, z0, sh, -recess, sp, sill_mat, stone_tint)
         else:
-            fbox(mb, fr, u0 - 0.07, u1 + 0.07, z0 - 0.1, z0, -recess, 0.06, sill_mat, stone_tint,
+            fbox(mb, fr, u0 - se, u1 + se, z0 - sh, z0, -recess, sp, sill_mat, stone_tint,
                  skip=("back", "bottom", "left", "right"))
     _lintel(mb, fr, u0, u1, z1, lintel, wall_mat, wall_tint, stone_tint, lintel_mat)
+
+
+def architrave(mb, fr, u0, u1, z0, z1, wall_mat, tint, mat=STONE, w=0.13, proud=0.035):
+    """WP4e: painted stucco / stone surround framing a window opening (jambs + a deeper
+    head with a small cornice), the white window surrounds of police_ref_1. LOD1 keeps the
+    front and outer faces only (12-16 tris); LOD2 a single head band quad."""
+    lod = mb.lod
+    if lod == 2:
+        fquad(mb, fr, u0 - w, u1 + w, z1, z1 + 0.2, 0.02, mat, tint)
+        return
+    hz = 0.24
+    if lod == 0:
+        fbox(mb, fr, u0 - w, u0, z0 - 0.02, z1, 0.0, proud, mat, tint, skip=("back", "bottom", "top"))
+        fbox(mb, fr, u1, u1 + w, z0 - 0.02, z1, 0.0, proud, mat, tint, skip=("back", "bottom", "top"))
+        fbox(mb, fr, u0 - w, u1 + w, z1, z1 + hz, 0.0, proud, mat, tint, skip=("back",))
+        fbox(mb, fr, u0 - w - 0.05, u1 + w + 0.05, z1 + hz, z1 + hz + 0.07, 0.0, proud + 0.05, mat, tint,
+             skip=("back",))
+        return
+    fbox(mb, fr, u0 - w, u0, z0 - 0.02, z1, 0.0, proud, mat, tint, skip=("back", "bottom", "top", "right"))
+    fbox(mb, fr, u1, u1 + w, z0 - 0.02, z1, 0.0, proud, mat, tint, skip=("back", "bottom", "top", "left"))
+    fbox(mb, fr, u0 - w - 0.04, u1 + w + 0.04, z1, z1 + hz + 0.06, 0.0, proud + 0.03, mat, tint,
+         skip=("back", "bottom"))
 
 
 def _sash_pair(mb, fr, ua, ub, zi0, zi1, ff, tint, bars, simple):
@@ -393,7 +441,7 @@ def bay_window(mb, fr, uc, wf, proj, z_win_top, *, wall_mat, wall_tint=WHITE, fr
             continue
         wall_grid(mb, sf, 0, L, 0, z_band, [(m, sill_z, L - m, z_win_top)], wall_mat, wall_tint)
         sash_window(mb, sf, m, L - m, sill_z, z_win_top, wall_mat=wall_mat, wall_tint=wall_tint,
-                    frame_tint=frame_tint, stone_tint=stone_tint, recess=0.09,
+                    frame_tint=frame_tint, stone_tint=stone_tint, recess=0.11 if getattr(mb, "hq", False) else 0.09,
                     lights=(lights_front if si == 1 else 1), sill=False, lintel=None)
     if lod != 2:
         # stone sill band + lintel band around the bay (mitred through ring bands)
@@ -648,6 +696,11 @@ def chimney(mb, x0, x1, y0, y1, z0, z1, *, brick_mat=BRICK, brick_tint=WHITE, po
         wbox(mb, x0 - e, x1 + e, y0 - e, y1 + e, z1 - 0.32, z1 - 0.2, brick_mat, brick_tint)
         wbox(mb, x0, x1, y0, y1, z1 - 0.2, z1 - 0.1, brick_mat, brick_tint, skip=("-z", "+z"))
         wbox(mb, x0 - 0.03, x1 + 0.03, y0 - 0.03, y1 + 0.03, z1 - 0.1, z1, STONE, cap_tint)
+    elif getattr(mb, "hq", False):
+        # WP4e: oversailing course + stone cap reads at the game camera
+        wbox(mb, x0, x1, y0, y1, z0, z1 - 0.3, brick_mat, brick_tint, skip=("-z", "+z"))
+        wbox(mb, x0 - 0.06, x1 + 0.06, y0 - 0.06, y1 + 0.06, z1 - 0.3, z1 - 0.12, brick_mat, brick_tint, skip=("+z",))
+        wbox(mb, x0 - 0.03, x1 + 0.03, y0 - 0.03, y1 + 0.03, z1 - 0.12, z1, STONE, cap_tint, skip=("-z",))
     else:
         wbox(mb, x0, x1, y0, y1, z0, z1 - 0.3, brick_mat, brick_tint, skip=("-z",))
         wbox(mb, x0 - 0.05, x1 + 0.05, y0 - 0.05, y1 + 0.05, z1 - 0.3, z1, brick_mat, brick_tint, skip=())
@@ -1048,12 +1101,13 @@ def lantern(mb, fr, u, z, *, out=0.32, tint=(0.08, 0.08, 0.08)):
     wbox(mb, c.x - s, c.x + s, c.y - s, c.y + s, z - 0.25, z - 0.2, METAL, tint, skip=("+z",))
 
 
-def hanging_sign(mb, fr, u, z, *, out=1.1, w=0.8, h=1.0, sign_tint=(0.1, 0.1, 0.1), frame_tint=(0.08, 0.08, 0.08)):
+def hanging_sign(mb, fr, u, z, *, out=1.1, w=0.8, h=1.0, sign_tint=(0.1, 0.1, 0.1), frame_tint=(0.08, 0.08, 0.08),
+                 bracket_mat=METAL):
     """Pub sign hanging from a wall bracket, board perpendicular to the wall."""
     lod = mb.lod
     if lod == 2:
         return
-    fbox(mb, fr, u - 0.03, u + 0.03, z, z + 0.07, 0.0, out + 0.1, METAL, frame_tint, skip=("back",))
+    fbox(mb, fr, u - 0.03, u + 0.03, z, z + 0.07, 0.0, out + 0.1, bracket_mat, frame_tint, skip=("back",))
     if lod == 0:
         cyl(mb, fr.p(u, z - 0.55, 0.02), fr.p(u, z + 0.01, out * 0.65), 0.018, 4, METAL, frame_tint, smooth=False)
     c0 = (out + 0.1 - w) * 0.5 + 0.1
@@ -1070,7 +1124,7 @@ def hanging_sign(mb, fr, u, z, *, out=1.1, w=0.8, h=1.0, sign_tint=(0.1, 0.1, 0.
     fbox(mb, sf, -0.03, 0.0, za, zb, -0.035, 0.035, WOOD, frame_tint, skip=("top", "bottom"))
     fbox(mb, sf, w, w + 0.03, za, zb, -0.035, 0.035, WOOD, frame_tint, skip=("top", "bottom"))
     for uu in (0.08, w - 0.08):
-        fbox(mb, sf, uu - 0.01, uu + 0.01, zb + 0.04, z, -0.01, 0.01, METAL, frame_tint, skip=("top", "bottom"))
+        fbox(mb, sf, uu - 0.01, uu + 0.01, zb + 0.04, z, -0.01, 0.01, bracket_mat, frame_tint, skip=("top", "bottom"))
 
 
 def roof_vent(mb, x, y, z, s=0.5, h=0.45):
@@ -1079,3 +1133,156 @@ def roof_vent(mb, x, y, z, s=0.5, h=0.45):
     wbox(mb, x - s / 2, x + s / 2, y - s / 2, y + s / 2, z, z + h, GALV, WHITE, skip=("-z",))
     wbox(mb, x - s / 2 - 0.05, x + s / 2 + 0.05, y - s / 2 - 0.05, y + s / 2 + 0.05, z + h, z + h + 0.06, GALV,
          (0.8, 0.8, 0.8))
+
+
+# ---------------------------------------------------------------- WP4e roof and street clutter
+
+def dormer(mb, x0, x1, yf, rh, slope_t, *, frame_tint=FRAME_WHITE, cheek_tint=WHITE, lead_tint=None,
+           height=1.45, bars="1over1", stone_tint=STONE_T):
+    """Flat-roofed (lead) box dormer on a front roof slope that rises towards +y.
+    x0..x1 = dormer width, yf = its front face line, rh(x, y) = main roof height,
+    slope_t = tan(pitch). Painted timber front, tile-hung (slate) cheeks.
+    LOD1 ~45 tris, LOD2 6 tris."""
+    lod = mb.lod
+    # the cap is slate (dark, matte) rather than M_Metal_Dark, which catches the sky as a
+    # white top at the game camera; same slot as the main roof, so no extra draw call
+    lead_tint = lead_tint or scale_col(cheek_tint, 0.78)
+    xc = (x0 + x1) * 0.5
+    zb = rh(xc, yf)
+    zt = zb + height
+    yb = yf + height / slope_t
+    fr = Frame((0.0, yf, 0.0), (1, 0, 0))
+    wa, wb = x0 + 0.14, x1 - 0.14
+    sill, head = zb + 0.16, zt - 0.2
+    if lod == 2:
+        fquad(mb, fr, x0, x1, zb - 0.1, zt, 0.0, STONE, frame_tint)
+        fquad(mb, fr, wa, wb, sill, head, 0.012, GLASS, WHITE, uv="u")
+        wbox(mb, x0 - 0.06, x1 + 0.06, yf - 0.08, yb, zt, zt + 0.08, SLATE, lead_tint, skip=("-z", "+y", "-x", "+x"))
+        return
+    wall_grid(mb, fr, x0, x1, zb - 0.1, zt, [(wa, sill, wb, head)], WOOD, frame_tint)
+    sash_window(mb, fr, wa, wb, sill, head, wall_mat=WOOD, wall_tint=frame_tint, frame_tint=frame_tint,
+                stone_tint=stone_tint, recess=0.1, lights=1, bars=bars, sill=True, lintel=None,
+                sill_mat=WOOD)
+    for (x, n) in ((x0, Vector((-1, 0, 0))), (x1, Vector((1, 0, 0)))):
+        mb.face([Vector((x, yf, zb - 0.1)), Vector((x, yf, zt)), Vector((x, yb, zt)),
+                 Vector((x, yb, zt - 0.1))], SLATE, cheek_tint, n)
+    # lead roof with a front fascia (box open at the back where it meets the slope)
+    wbox(mb, x0 - 0.07, x1 + 0.07, yf - 0.1, yb, zt, zt + 0.1, SLATE, lead_tint, skip=("-z",))
+
+
+def rooflight(mb, x0, x1, ya, yb, rh, *, lift=0.05, frame_tint=(0.3, 0.31, 0.33)):
+    """Conservation rooflight lying on a roof slope (ya..yb across the slope)."""
+    if mb.lod == 2:
+        return
+    pts = [Vector((x0, ya, rh(x0, ya) + lift)), Vector((x1, ya, rh(x1, ya) + lift)),
+           Vector((x1, yb, rh(x1, yb) + lift)), Vector((x0, yb, rh(x0, yb) + lift))]
+    mb.face(pts, METAL, frame_tint, ZUP)
+    e = 0.07
+    gl = [Vector((x0 + e, ya + e, rh(x0 + e, ya + e) + lift + 0.012)), Vector((x1 - e, ya + e, rh(x1 - e, ya + e) + lift + 0.012)),
+          Vector((x1 - e, yb - e, rh(x1 - e, yb - e) + lift + 0.012)), Vector((x0 + e, yb - e, rh(x0 + e, yb - e) + lift + 0.012))]
+    mb.face(gl, GLASS, WHITE, ZUP, uv="u")
+    if mb.lod == 0:
+        # upstand edges so the light has a visible thickness
+        for (p, q) in ((pts[0], pts[1]), (pts[1], pts[2]), (pts[2], pts[3]), (pts[3], pts[0])):
+            mb.face([p - Vector((0, 0, lift)), q - Vector((0, 0, lift)), q, p], METAL, frame_tint,
+                    Vector((((p + q) * 0.5 - (pts[0] + pts[2]) * 0.5).x, ((p + q) * 0.5 - (pts[0] + pts[2]) * 0.5).y, 0)))
+
+
+def sat_dish(mb, base, facing, *, r=0.3, tint=(0.9, 0.9, 0.88)):
+    """Satellite dish on a short arm: base = wall/chimney fixing point, facing = view dir."""
+    if mb.lod == 2:
+        return
+    f = Vector(facing).normalized()
+    b = Vector(base)
+    rim = b + f * 0.32
+    segs = 8 if mb.lod == 0 else 6
+    cyl(mb, rim - f * 0.09, rim, r * 0.25, segs, STONE, tint, r2=r, cap_a=False, cap_b=True, smooth=mb.lod == 0)
+    cyl(mb, b, rim - f * 0.06, 0.025, 4, METAL, (0.5, 0.5, 0.5), cap_b=False, smooth=False)
+    if mb.lod == 0:
+        cyl(mb, rim, rim + f * 0.28 + Vector((0, 0, -0.06)), 0.012, 4, METAL, (0.5, 0.5, 0.5), smooth=False)
+
+
+def tv_aerial(mb, x, y, z, *, h=1.3, boom=1.0, ang=0.0, tint=(0.9, 0.9, 0.9), mat=METAL):
+    """Yagi TV aerial on a chimney: mast, boom and (LOD0) elements."""
+    if mb.lod == 2:
+        return
+    cyl(mb, (x, y, z), (x, y, z + h), 0.02, 3, mat, tint, cap_b=False, smooth=False)
+    d = Vector((math.cos(ang), math.sin(ang), 0.0))
+    a = Vector((x, y, z + h - 0.12)) - d * (boom * 0.3)
+    b = a + d * boom
+    cyl(mb, a, b, 0.014, 3, mat, tint, cap_b=False, smooth=False)
+    if mb.lod == 0:
+        s = Vector((-d.y, d.x, 0.0))
+        for k in range(5):
+            c = a + d * (boom * (k + 0.5) / 5)
+            ln = 0.42 - 0.05 * k
+            cyl(mb, c - s * ln / 2, c + s * ln / 2, 0.006, 3, mat, tint, cap_b=False, smooth=False)
+
+
+def rooftop_kit(mb, x0, x1, y0, y1, z, seed=1, *, plant=False, hatch=True, units=2, vents=2, light=STONE,
+                light_tint=(0.86, 0.87, 0.88), dark=WOOD, dark_tint=(0.2, 0.21, 0.23)):
+    """Flat-roof plant: condenser units (galvanised box, dark fan), vent stacks, a roof
+    hatch and optionally a brick-free plant/stair housing. Items are laid out on a seeded
+    grid inside x0..x1, y0..y1 so they never overhang the roof."""
+    import random as _r
+    lod = mb.lod
+    r = _r.Random(seed)
+    if lod == 2:
+        if plant:
+            wbox(mb, x0, x0 + 2.4, y1 - 2.0, y1, z, z + 2.4, STONE, (0.8, 0.79, 0.77), skip=("-z",))
+        return
+    slots = []
+    W, D = x1 - x0, y1 - y0
+    cols = max(1, int(W // 1.4))
+    rows = max(1, int(D // 1.3))
+    for i in range(cols):
+        for j in range(rows):
+            slots.append((x0 + (i + 0.5) * W / cols, y0 + (j + 0.5) * D / rows))
+    r.shuffle(slots)
+    if plant and W > 3.0 and D > 2.6:
+        px0, py1 = x0 + 0.2, y1 - 0.2
+        wbox(mb, px0, px0 + 2.4, py1 - 2.0, py1, z, z + 2.4, STONE, (0.8, 0.79, 0.77), skip=("-z",))
+        wbox(mb, px0 - 0.06, px0 + 2.46, py1 - 2.06, py1 + 0.06, z + 2.4, z + 2.5, dark, scale_col(dark_tint, 1.6), skip=("-z",))
+        pfr = Frame((px0 + 2.4, py1 - 2.0, 0.0), (0, 1))
+        fquad(mb, pfr, 0.5, 1.4, z, z + 2.05, 0.01, dark, dark_tint)
+        slots = [s for s in slots if not (s[0] < px0 + 3.0 and s[1] > py1 - 2.6)]
+    for k in range(min(units, len(slots))):
+        cx, cy = slots.pop()
+        w, d, h = 0.95, 0.5, 0.75
+        wbox(mb, cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, z, z + h, light, light_tint, skip=("-z",))
+        fquad(mb, Frame((cx - w / 2, cy - d / 2, 0.0), (1, 0)), 0.08, w * 0.62, z + 0.1, z + h - 0.1, 0.012,
+              dark, dark_tint)
+        if lod == 0:
+            cyl(mb, (cx + w * 0.18, cy, z + h), (cx + w * 0.18, cy, z + h + 0.03), 0.17, 8, dark, dark_tint)
+        wbox(mb, cx - 0.04, cx + 0.04, cy + d / 2, cy + d / 2 + 0.35, z, z + 0.08, dark, dark_tint,
+             skip=("-z", "-y"))
+    for k in range(min(vents, len(slots))):
+        cx, cy = slots.pop()
+        cyl(mb, (cx, cy, z), (cx, cy, z + 0.8), 0.07, 6 if lod == 0 else 4, light, scale_col(light_tint, 0.92),
+            cap_b=False, smooth=lod == 0, phase=math.pi / 4)
+        cyl(mb, (cx, cy, z + 0.8), (cx, cy, z + 0.9), 0.13, 6 if lod == 0 else 4, light, scale_col(light_tint, 0.8),
+            cap_a=True, smooth=False, phase=math.pi / 4)
+    if hatch and slots:
+        cx, cy = slots.pop()
+        wbox(mb, cx - 0.45, cx + 0.45, cy - 0.45, cy + 0.45, z, z + 0.28, light, scale_col(light_tint, 0.78), skip=("-z",))
+
+
+def helipad(mb, cx, cy, z, *, r=3.2, ring_tint=(0.92, 0.9, 0.86), h_tint=(0.95, 0.78, 0.12)):
+    """Painted helipad on a flat roof (police_ref_1 HQ): circle ring and an H, as thin
+    M_Signage quads just above the roof (no extra slot over the sign already used)."""
+    if mb.lod == 2:
+        return
+    segs = 16 if mb.lod == 0 else 12
+    zz = z + 0.012
+    w = 0.22
+    for i in range(segs):
+        a0 = 2 * math.pi * i / segs
+        a1 = 2 * math.pi * (i + 1) / segs
+        pa = Vector((math.cos(a0), math.sin(a0), 0))
+        pb = Vector((math.cos(a1), math.sin(a1), 0))
+        c = Vector((cx, cy, zz))
+        mb.face([c + pa * (r - w), c + pb * (r - w), c + pb * r, c + pa * r], SIGN, ring_tint, ZUP)
+    hw, hh, t = 0.9, 1.3, 0.24
+    for (a, b, c_, d) in ((cx - hw, cx - hw + t, cy - hh, cy + hh), (cx + hw - t, cx + hw, cy - hh, cy + hh),
+                          (cx - hw + t, cx + hw - t, cy - t / 2, cy + t / 2)):
+        mb.face([Vector((a, c_, zz)), Vector((b, c_, zz)), Vector((b, d, zz)), Vector((a, d, zz))], SIGN, h_tint, ZUP)

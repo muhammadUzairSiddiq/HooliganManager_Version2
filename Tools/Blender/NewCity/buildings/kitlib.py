@@ -96,6 +96,11 @@ class MB:
 
     def __init__(self, lod=0):
         self.lod = lod
+        # WP4e quality pass (opt-in, so the other kits that share these parts are unchanged
+        # until they ask for it): hq = deeper windows and LOD1 trims, weather = seed of the
+        # vertex-colour weathering pass in make_object (None = off).
+        self.hq = False
+        self.weather = None
         self.v = []
         self.f = []
         self.fm = []
@@ -519,6 +524,48 @@ def get_mat(name):
     return mat
 
 
+WEATHER_WALL = {BRICK, BRICK_BROWN, PAINTED, STONE, CONCRETE}
+WEATHER_ROOF = {SLATE, FLAT}
+
+
+def _wnoise(p, seed):
+    """Smooth, cheap low-frequency noise in 0..1 from a few seeded sines (metres scale)."""
+    a = (seed * 0.6180339) % 1.0 * 6.283
+    b = (seed * 0.4142135) % 1.0 * 6.283
+    c = (seed * 0.7320508) % 1.0 * 6.283
+    n = (math.sin(0.83 * p.x + a) * math.sin(0.61 * p.y + 0.37 * p.z + b) * 0.5
+         + math.sin(0.29 * p.x + 0.47 * p.y + 1.13 * p.z + c) * 0.5)
+    return 0.5 + 0.5 * n
+
+
+def _smooth(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def weather_rgb(mat, p, seed):
+    """WP4e weathering multiply for one corner (sRGB, applied to the face tint):
+    walls get ground grime (warm grey, strongest at the pavement, gone by ~1.4 m) and a
+    soft large-scale patchiness; roofs get weathered patches with a slight lichen shift.
+    Frames, glass, metal and signs stay clean so the white joinery keeps reading."""
+    if mat in WEATHER_WALL:
+        n = _wnoise(p, seed)
+        g = 1.0 - 0.15 * (1.0 - _smooth(0.0, 1.4, p.z))
+        k = g * (0.93 + 0.07 * n)
+        # grime is browner than the brick: pull blue a little more at the base
+        return (k, k * (0.995 - 0.01 * (1.0 - g) * 4), k * (0.985 - 0.02 * (1.0 - g) * 4))
+    if mat == SLATE:
+        n = _wnoise(p * 1.7, seed + 11)
+        k = 0.86 + 0.14 * n
+        lich = (1.0 - n) * 0.05
+        return (k * (1.0 + lich * 0.3), k * (1.0 + lich * 0.6), k * (1.0 - lich))
+    if mat == FLAT:
+        n = _wnoise(p * 2.3, seed + 23)
+        k = 0.8 + 0.2 * n
+        return (k, k, k * 0.98)
+    return None
+
+
 def make_object(mb, name, mirror_w=None, ao=True, rays=20, collection=None):
     verts = [v.copy() for v in mb.v]
     faces = [list(f) for f in mb.f]
@@ -551,8 +598,13 @@ def make_object(mb, name, mirror_w=None, ao=True, rays=20, collection=None):
         for (u, v) in face_uv(pts, mb.fu[fi]):
             uv_flat += (u, v)
         tint = mb.fc[fi]
-        for a in ao_vals[fi]:
-            col_flat += (tint[0], tint[1], tint[2], a)
+        wmat = mb.weather is not None and (mb.fm[fi] in WEATHER_WALL or mb.fm[fi] in WEATHER_ROOF)
+        for ci, a in enumerate(ao_vals[fi]):
+            if wmat:
+                w = weather_rgb(mb.fm[fi], pts[ci], mb.weather)
+                col_flat += (min(1.0, tint[0] * w[0]), min(1.0, tint[1] * w[1]), min(1.0, tint[2] * w[2]), a)
+            else:
+                col_flat += (tint[0], tint[1], tint[2], a)
     uvl.data.foreach_set("uv", uv_flat)
     col.data.foreach_set("color_srgb", col_flat)
     try:

@@ -558,7 +558,125 @@ def shot_lod_compare():
     render("lod_compare")
 
 
+REF1_ROW_A_WEST = [("CornerFlats_4S_L", 10, None), ("Shop_Classic_W5", 5, "Upper_2F_W5_Brick"),
+                   ("Shop_Takeaway_W6", 6, "Upper_1F_W6_Render"), ("Shop_Pentice_W5", 5, "Upper_2F_W5_Parapet"),
+                   ("Shop_TwinDoor_W6", 6, "Upper_2F_W6_Brick"), ("Terrace_3S_W5_Plain", 5, None),
+                   ("Terrace_3S_W6_Render", 6, None), ("Terrace_3S_W5_Bay", 5, None)]
+REF1_ROW_A_EAST = [("Terrace_2S_W5_Bay", 5), ("Terrace_2S_W6_Plain", 6), ("Terrace_2S_W5_Render", 5),
+                   ("Terrace_2S_W4_Plain", 4), ("Terrace_2S_W5_Plain", 5), ("Terrace_2S_W5_End_R", 5)]
+REF1_ROW_B_WEST = [("CornerShop_Chippy_R", 11), ("Terrace_2S_W5_Plain", 5), ("Terrace_2S_W6_Bay", 6),
+                   ("Terrace_2S_W5_Render", 5), ("Terrace_2S_W4_Bay", 4), ("Terrace_2S_W6_Render", 6),
+                   ("Terrace_2S_W5_Bay", 5)]
+REF1_ROW_B_EAST = [("Terrace_3S_W5_Corner_L", 5), ("Terrace_3S_W6_Plain", 6), ("Terrace_3S_W5_Render", 5),
+                   ("Terrace_3S_W4_Bay", 4), ("Terrace_3S_W6_Bay", 6), ("Terrace_3S_W5_Plain", 5),
+                   ("Terrace_3S_W4_Render", 4)]
+REF1_SIDE = [("Terrace_2S_W5_Plain", 5), ("Terrace_2S_W5_Bay", 5), ("Terrace_2S_W6_Render", 6),
+             ("Terrace_2S_W5_Plain", 5), ("Terrace_2S_W4_Bay", 4), ("Terrace_2S_W5_Render", 5)]
+
+
+def build_ref1(mats, lod, station=True):
+    """Denser block for the police_ref_1 comparison: shop parade + corner flats and the police
+    station facing the main road (x), terraces behind and down the side road (y)."""
+    streets(mats, roads=[(-120, 140, 3, 15, True), (0, 12, -80, 80, False)],
+            pavements=[(-120, 0, 0, 3), (12, 140, 0, 3), (-120, 0, 15, 18), (12, 140, 15, 18),
+                       (-3, 0, -80, 0), (12, 15, -80, 0), (-3, 0, 18, 80), (12, 15, 18, 80)])
+    x = -3.0
+    for name, w, upper in REF1_ROW_A_WEST:
+        place(name, mats, x, 0.0, 0, lod)
+        if upper:
+            place(upper, mats, x, 0.0, 0, lod)
+        x -= w
+    x = 15.0
+    if station and "PoliceStation_Main" in LIB_OK:
+        place("PoliceStation_Main", mats, 39.0, 0.0, 0, lod)
+        x = 39.0
+    for name, w in REF1_ROW_A_EAST:
+        x += w
+        place(name, mats, x, 0.0, 0, lod)
+    x = -3.0
+    for name, w in REF1_ROW_B_WEST:
+        x -= w
+        place(name, mats, x, 18.0, 180, lod)
+    x = 15.0
+    for name, w in REF1_ROW_B_EAST:
+        place(name, mats, x, 18.0, 180, lod)
+        x += w
+    # side road south of the junction: east side faces -X (rot 90), west side faces +X (rot -90)
+    y = -14.0
+    for name, w in REF1_SIDE:
+        place(name, mats, 15.0, y, 90, lod)
+        y -= w
+    y = -14.0
+    for name, w in REF1_SIDE[::-1]:
+        y -= w
+        place(name, mats, -3.0, y, -90, lod)
+
+
+LIB_OK = set()
+
+
+def shot_ref1(name="wp4e_ref1_match", lod=1, dusk=False):
+    """WP4e review frame composed like police_ref_1, at the game LOD (LOD1): shop parade,
+    corner flats and the WP4c police station facing the camera, terraces around."""
+    clear()
+    mats = make_materials(dusk)
+    ps = os.path.join(os.path.dirname(FBX), "PoliceStation")
+    if ps not in EXTRA_FBX:
+        EXTRA_FBX.append(ps)
+    if os.path.exists(os.path.join(ps, "PoliceStation_Main.fbx")):
+        LIB_OK.add("PoliceStation_Main")
+    build_ref1(mats, lod)
+    lights(dusk, sun_az=200.0 if not dusk else 250.0)
+    camera((4.0, -2.0, 3.0), pitch=44.0, yaw=225.0, dist=80.0, fov=35.0)
+    setup_render(dusk)
+    render(name)
+
+
+def compose_sheet(left_path, right_path, out_path, height=941, gap=12):
+    """Side-by-side review sheet (numpy only: Blender's Python has no PIL)."""
+    import numpy as np
+
+    def load_px(p):
+        img = bpy.data.images.load(p, check_existing=False)
+        w, h = img.size
+        a = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+        bpy.data.images.remove(img)
+        # nearest-neighbour resample to the sheet height (bottom-up rows, as Blender stores them)
+        nw = int(round(w * height / h))
+        ys = (np.arange(height) * h / height).astype(int)
+        xs = (np.arange(nw) * w / nw).astype(int)
+        return a[ys][:, xs]
+
+    L = load_px(left_path)
+    R = load_px(right_path)
+    W = L.shape[1] + gap + R.shape[1]
+    sheet = np.ones((height, W, 4), dtype=np.float32) * np.array([0.08, 0.08, 0.09, 1.0], dtype=np.float32)
+    sheet[:, :L.shape[1]] = L
+    sheet[:, L.shape[1] + gap:] = R
+    out = bpy.data.images.new("sheet", W, height, alpha=False)
+    out.pixels[:] = sheet.ravel()
+    out.filepath_raw = out_path
+    out.file_format = "PNG"
+    out.save()
+    bpy.data.images.remove(out)
+    print("sheet", out_path, flush=True)
+
+
+def shot_ref1_sheet():
+    ref = os.path.join(ROOT, "Docs", "Recovery", "Sources", "December_09_References", "police_ref_1.jpg")
+    shot_ref1("wp4e_ref1_match")
+    compose_sheet(ref, os.path.join(OUT, "wp4e_ref1_match.png"), os.path.join(OUT, "wp4e_review_vs_ref1.png"))
+
+
 ALL = {
+    "wp4e_ref1_before": lambda: shot_ref1("wp4e_ref1_before"),
+    "wp4e_ref1_sheet": shot_ref1_sheet,
+    # before/after pair: render wp4e_ref1_before with --fbx <pre-WP4e copy> first
+    "wp4e_before_after": lambda: compose_sheet(os.path.join(OUT, "wp4e_ref1_before.png"),
+                                               os.path.join(OUT, "wp4e_ref1_match.png"),
+                                               os.path.join(OUT, "wp4e_before_after.png")),
+    "wp4e_close_shops": lambda: shot_close("wp4e_close_shops", (-16.0, 2.0, 4.0), yaw=210.0, dist=30.0),
+    "wp4e_close_terraces": lambda: shot_close("wp4e_close_terraces", (-28.0, 18.0, 3.5), yaw=20.0, dist=26.0),
     "street_game_day": lambda: shot_street(False, lod=1, yaw=225.0, name="street_game_day"),
     "street_game_dusk": lambda: shot_street(True, lod=1, yaw=45.0, name="street_game_dusk"),
     "street_game_day_b": lambda: shot_street(False, lod=1, yaw=45.0, name="street_game_day_b"),

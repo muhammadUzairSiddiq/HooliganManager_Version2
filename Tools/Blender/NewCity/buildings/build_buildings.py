@@ -40,6 +40,7 @@ def arg(name, default=None):
 OUT = arg("--out", os.path.join(ROOT, "Assets", "NewCity", "Art", "Models", "Buildings"))
 ONLY = [s for s in (arg("--only", "") or "").split(",") if s]
 AO = not arg("--no-ao", False)
+HQ = not arg("--legacy", False)
 REPORT = os.path.join(ROOT, "Artifacts", "NewCity", "Art", "buildings", "tri_report.json")
 
 HOUSE = (3000, 1000, 250)
@@ -105,6 +106,10 @@ def build_one(entry):
     tris = []
     for lod in (0, 1, 2):
         mb = kitlib.MB(lod)
+        # WP4e quality pass: deeper windows, LOD1 trims and vertex-colour weathering
+        # (--legacy rebuilds the pre-WP4e look)
+        mb.hq = HQ
+        mb.weather = kw["seed"] if HQ else None
         entry["fn"](mb, **kw)
         obj = kitlib.make_object(mb, f"{name}_LOD{lod}", mirror_w=entry["mirror_w"], ao=AO,
                                  rays=20 if lod == 0 else 12)
