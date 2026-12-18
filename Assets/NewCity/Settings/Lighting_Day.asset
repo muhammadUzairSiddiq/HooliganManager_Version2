@@ -28,4 +28,4 @@ MonoBehaviour:
   volume: {fileID: 11400000, guid: d73f451294edf7840b882ff7a51cf24b, type: 2}
   duskBlend: 0
   wetness: 0
-  windowGlow: 0.35
+  windowGlow: 0.7

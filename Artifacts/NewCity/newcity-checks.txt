@@ -1,18 +1,18 @@
-NEW CITY CHECKS PASS  (84 passed, 0 failed)  2026-12-19 02:04:24
+NEW CITY CHECKS PASS  (85 passed, 0 failed)  2026-12-19 03:06:22
 Editor Play mode, Unity 6000.0.80f1, start scene Assets/NewCity/Scenes/NewCity_Persistent.unity. Editor evidence only, no device claim. No save data read or written.
 
 == Persistent scene
 PASS Persistent scene has loader, camera rig, lighting manager, quality tiers, fader, HUD hook, event system
-PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 12.17 s]
+PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 16.66 s]
 PASS A quality tier is applied at start  [High -> NewCity_High_RPAsset]
 PASS Matchday Dusk (original evening, 19 Dec) is the default lighting at start
 PASS Reference camera: vertical FOV 40, yaw 45  [fov 40.0 yaw 45.0]
 
 == A1 Market Street
-PASS Area loads through AreaLoader  [12.17 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [16.66 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Area scene is the active scene
-PASS No trees or street props on the road  [moved 8 removed 2 still 0; nav blockers 1896; backdrop ring: 121 blocks, 4k tris, 4 draw calls; density pass: 34 parked cars, 11 trees, 46 props, 42 pavement walkers, 4 traffic lanes (road 0 lane +1 blocked by a crowd at -20,6; road 2 lane +1 blocked by a crowd at -40,-54; road 3 lane +1 blocked by an object at -59,81; road 3 lane -1 blocked by an object at -70,80; road 4 not edge to edge; road 5 lane +1 blocked by an object at 72,-43; road 5 lane -1 blocked by an object at 67,-46)]
+PASS No trees or street props on the road  [moved 8 removed 2 still 0; nav blockers 1896; backdrop ring: 121 blocks, 4k tris, 1 draw call; density pass: 34 parked cars, 11 trees, 46 props, 42 pavement walkers, 4 traffic lanes (road 0 lane +1 blocked by a crowd at -20,6; road 2 lane +1 blocked by a crowd at -40,-54; road 3 lane +1 blocked by an object at -59,81; road 3 lane -1 blocked by an object at -70,80; road 4 not edge to edge; road 5 lane +1 blocked by an object at 72,-43; road 5 lane -1 blocked by an object at 67,-46)]
 PASS Firm Yard pads clear of buildings and walls
 PASS Firm Yard pads reachable from Victoria Street via Gate 1  [4/4]
 PASS Fade-in finished  [alpha 0.00]
@@ -44,15 +44,15 @@ PASS Camera clamped to the area camera rect  [x -98..98, z -78..78]
 PASS Camera arrives at default zoom: 76 m, pitch 37  [76.0 m, pitch 37.0, height 45.7 m]
 PASS Camera starts on the area camera start point  [focus (-10.0,-22.0)]
 PASS Camera panned past the area corner keeps the whole frame inside ground + backdrop ring (19 Dec)  [focus (-16.3,-78.8), view (x:-152.00, y:-132.00, width:304.00, height:264.00)]
-     renderers 197, buildings 65
+     renderers 148, buildings 65
 
 == A2 Stadium Quarter
-PASS Area loads through AreaLoader  [6.07 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [10.80 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A1 unloaded
 PASS Registry holds no points of A1
 PASS Area scene is the active scene
-PASS No trees or street props on the road  [moved 4 removed 2 still 0; nav blockers 2268; backdrop ring: 137 blocks, 5k tris, 4 draw calls; density pass: 34 parked cars, 18 trees, 46 props, 46 pavement walkers, 2 traffic lanes (road 0 lane +1 blocked by an object at -32,-16; road 0 lane -1 blocked by an object at -104,-24; road 2 not edge to edge; road 3 lane +1 blocked by an object at -50,-4; road 3 lane -1 blocked by an object at -61,38; road 4 not edge to edge; road 5 lane +1 blocked by an object at 103,2; road 5 lane -1 blocked by an object at 96,-40)]
+PASS No trees or street props on the road  [moved 4 removed 2 still 0; nav blockers 2268; backdrop ring: 137 blocks, 5k tris, 1 draw call; density pass: 34 parked cars, 16 trees, 46 props, 46 pavement walkers, 2 traffic lanes (road 0 lane +1 blocked by an object at -32,-16; road 0 lane -1 blocked by an object at -104,-24; road 2 not edge to edge; road 3 lane +1 blocked by an object at -50,-4; road 3 lane -1 blocked by an object at -61,38; road 4 not edge to edge; road 5 lane +1 blocked by an object at 103,2; road 5 lane -1 blocked by an object at 96,-40)]
 PASS Fade-in finished  [alpha 0.00]
      A2.Route.HomeFansMainGate: 6 knots, 159 m, 81 samples, worst 0.83 m from NavMesh
      A2.Route.HomeFansNorthGate: 5 knots, 97 m, 50 samples, worst 0.10 m from NavMesh
@@ -64,33 +64,33 @@ PASS No duplicate point ids
      SpawnLane: A2.Lane.NorthAway, A2.Lane.SouthDocks, A2.Lane.WestGate, A2.Lane.WestHome
      PoliceBay: A2.PoliceBay.1, A2.PoliceBay.2, A2.PoliceBay.3, A2.PoliceBay.4
      CrowdRoute: A2.Route.AwayFansEastGate, A2.Route.FanZoneLoop, A2.Route.HomeFansMainGate, A2.Route.HomeFansNorthGate
-PASS Baked NavMesh loaded with the area  [6746 verts, 2964 tris]
+PASS Baked NavMesh loaded with the area  [6730 verts, 2960 tris]
      path A2.Lane.WestHome -> A2.Gate.Main: 158 m, 8 corners
      path A2.Lane.WestGate -> A2.Gate.North: 92 m, 6 corners
      path A2.Lane.NorthAway -> A2.Gate.East: 120 m, 5 corners
      path A2.Lane.SouthDocks -> A2.Raid.Pub: 272 m, 15 corners
      path A2.Lane.SouthDocks -> A2.Raid.HQRoute: 256 m, 13 corners
      path A2.Lane.SouthDocks -> A2.Raid.FanRoute: 188 m, 10 corners
-     path A2.FanZone -> A2.Pub.TheFirmPub: 113 m, 12 corners
-     path A2.Holding.MountedUnit -> A2.Gate.East: 169 m, 17 corners
+     path A2.FanZone -> A2.Pub.TheFirmPub: 116 m, 14 corners
+     path A2.Holding.MountedUnit -> A2.Gate.East: 167 m, 18 corners
      path A2.PoliceBay.1 -> A2.Guard.StadiumApproach: 66 m, 5 corners
      path A2.Gate.East -> A2.Turnstile.A: 3 m, 2 corners
 PASS NavMesh reachable between 10 key point pairs
 PASS No NavMesh inside any building, wall or blocker (2331 solids)  [0/40751 footprint samples on the NavMesh]
 PASS Camera clamped to the area camera rect  [x -108..108, z -98..98]
 PASS Camera arrives at default zoom: 76 m, pitch 37  [76.0 m, pitch 37.0, height 45.7 m]
-PASS Camera starts on the area camera start point  [focus (12.0,6.0)]
+PASS Camera starts on the area camera start point  [focus (-68.0,23.1)]
 PASS Camera panned past the area corner keeps the whole frame inside ground + backdrop ring (19 Dec)  [focus (-6.3,-98.8), view (x:-162.00, y:-152.00, width:324.00, height:304.00)]
 PASS Zoom range 32 m to the area max 90 m (ceiling 90) with pitch 44-35  [near 32 m / 44.0 deg, far 90 m / 35.0 deg]
-     renderers 202, buildings 60
+     renderers 146, buildings 60
 
 == A3 Civic Square
-PASS Area loads through AreaLoader  [4.70 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [7.63 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A2 unloaded
 PASS Registry holds no points of A2
 PASS Area scene is the active scene
-PASS No trees or street props on the road  [moved 0 removed 0 still 0; nav blockers 1370; backdrop ring: 111 blocks, 4k tris, 4 draw calls; density pass: 34 parked cars, 40 trees, 40 props, 6 pavement walkers, 4 traffic lanes (road 0 lane -1 blocked by an object at -45,26; road 2 lane -1 blocked by an object at -44,20; road 3 lane +1 blocked by a crowd at 33,-3; road 3 lane -1 blocked by a crowd at 33,-3)]
+PASS No trees or street props on the road  [moved 0 removed 0 still 0; nav blockers 1370; backdrop ring: 111 blocks, 4k tris, 1 draw call; density pass: 34 parked cars, 40 trees, 40 props, 6 pavement walkers, 4 traffic lanes (road 0 lane -1 blocked by an object at -45,26; road 2 lane -1 blocked by an object at -44,20; road 3 lane +1 blocked by a crowd at 33,-3; road 3 lane -1 blocked by a crowd at 33,-3)]
 PASS Fade-in finished  [alpha 0.00]
      A3.Route.BusToSquare: 4 knots, 58 m, 31 samples, worst 0.19 m from NavMesh
      A3.Route.SquareLoop: 4 knots, 162 m, 82 samples, worst 0.00 m from NavMesh
@@ -116,15 +116,15 @@ PASS Camera clamped to the area camera rect  [x -78..78, z -68..68]
 PASS Camera arrives at default zoom: 76 m, pitch 37  [76.0 m, pitch 37.0, height 45.7 m]
 PASS Camera starts on the area camera start point  [focus (3.1,-6.9)]
 PASS Camera panned past the area corner keeps the whole frame inside ground + backdrop ring (19 Dec)  [focus (-36.3,-68.8), view (x:-132.00, y:-122.00, width:264.00, height:244.00)]
-     renderers 159, buildings 29
+     renderers 132, buildings 29
 
 == A4 Railway Station Yard
-PASS Area loads through AreaLoader  [4.72 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [10.35 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A3 unloaded
 PASS Registry holds no points of A3
 PASS Area scene is the active scene
-PASS No trees or street props on the road  [moved 0 removed 0 still 0; nav blockers 1735; backdrop ring: 123 blocks, 4k tris, 4 draw calls; density pass: 32 parked cars, 9 trees, 37 props, 21 pavement walkers, 1 traffic lanes (road 0 lane +1 blocked by an object at 74,-10; road 0 lane -1 blocked by an object at 67,-4; road 1 lane +1 blocked by an object at -30,-30; road 2 not edge to edge; road 3 lane +1 blocked by an object at 66,64; road 3 lane -1 blocked by an object at 66,65)]
+PASS No trees or street props on the road  [moved 0 removed 0 still 0; nav blockers 1735; backdrop ring: 123 blocks, 4k tris, 1 draw call; density pass: 32 parked cars, 9 trees, 37 props, 21 pavement walkers, 1 traffic lanes (road 0 lane +1 blocked by an object at 74,-10; road 0 lane -1 blocked by an object at 67,-4; road 1 lane +1 blocked by an object at -30,-30; road 2 not edge to edge; road 3 lane +1 blocked by an object at 66,64; road 3 lane -1 blocked by an object at 66,65)]
 PASS Track bed not walkable (A4)  [0/4 sample points on the NavMesh]
 PASS Platform 2 reaches the level crossing (A4)  [PathComplete]
 PASS Fade-in finished  [alpha 0.00]
@@ -152,7 +152,7 @@ PASS Camera clamped to the area camera rect  [x -98..98, z -58..58]
 PASS Camera arrives at default zoom: 76 m, pitch 37  [76.0 m, pitch 37.0, height 45.7 m]
 PASS Camera starts on the area camera start point  [focus (18.0,-16.9)]
 PASS Camera panned past the area corner keeps the whole frame inside ground + backdrop ring (19 Dec)  [focus (-16.3,-58.8), view (x:-152.00, y:-112.00, width:304.00, height:224.00)]
-     renderers 162, buildings 27
+     renderers 141, buildings 27
 
 == Loader behaviour
 PASS Request during a load is queued; last request wins; still one area  [current A3_CivicSquare]
@@ -166,13 +166,14 @@ PASS Day preset restores
 
 == Camera input (Input System events)
      Game view 737x422
-     mouse drag trace: 2.0m/f57 4.1m/f62 6.2m/f67 8.4m/f72 10.6m/f77 12.9m/f82 | touches 0 last 0 pressed False drag False ui False pinch 0 target 76.0
+     mouse drag trace: 2.0m/f46 4.1m/f51 6.2m/f57 8.4m/f62 10.6m/f67 12.9m/f72 | touches 0 last 0 pressed False drag False ui False pinch 0 target 76.0
 PASS Mouse drag pans; the grabbed ground point follows the pointer  [moved 12.9 m, expected 12.9 m, error 0 %]
-PASS Mouse wheel zooms in and out  [76.0 -> 66.7 -> 78.5 m]
+PASS Mouse wheel zooms in and out  [76.0 -> 66.8 -> 78.3 m]
 PASS A short tap (under the 12 px drag threshold) does not move the camera
-PASS One-finger touch drag pans  [moved 31.5 m]
+PASS One-finger touch drag pans  [moved 31.4 m]
+PASS Touch panning at max zoom-out keeps the frame inside ground + backdrop ring (Hooligan pan path, 4 corners)  [drag (1.00, 1.00): focus (-79,-69) inside; drag (-1.00, 1.00): focus (-79,-69) inside; drag (1.00, -1.00): focus (-36,-46) inside; drag (-1.00, -1.00): focus (-36,-46) inside]
      pinch trace: touches 1 last 1 pressed True drag False ui False pinch 0 target 76.0 || touches 2 last 2 pressed True drag True ui False pinch 160 target 76.0 || touches 2 last 2 pressed True drag True ui False pinch 210 target 64.6 || touches 2 last 2 pressed True drag True ui False pinch 260 target 56.8 || touches 2 last 2 pressed True drag True ui False pinch 310 target 51.1 || touches 2 last 2 pressed True drag True ui False pinch 360 target 46.7 || touches 2 last 2 pressed True drag True ui False pinch 410 target 43.2 || touches 2 last 2 pressed True drag True ui False pinch 460 target 40.3
-PASS Two-finger pinch out zooms in  [76.0 -> 54.0 m]
+PASS Two-finger pinch out zooms in  [76.0 -> 51.9 m]
 
 == Summary
      Captures: A1_dressed_church_day_1672x941.png, A1_dressed_church_day_2400x1080.png, A1_dressed_church_dusk_1672x941.png, A1_dressed_church_dusk_2400x1080.png, A1_dressed_highstreet_day_1672x941.png, A1_dressed_highstreet_day_2400x1080.png, A1_dressed_highstreet_dusk_1672x941.png, A1_dressed_highstreet_dusk_2400x1080.png, A1_dressed_hq_day_1672x941.png, A1_dressed_hq_day_2400x1080.png, A1_dressed_hq_dusk_1672x941.png, A1_dressed_hq_dusk_2400x1080.png, A1_overview.png, A1_reference_1672x941.png, A1_reference_2400x1080.png, A2_dressed_bays_day_1672x941.png, A2_dressed_bays_day_2400x1080.png, A2_dressed_bays_dusk_1672x941.png, A2_dressed_bays_dusk_2400x1080.png, A2_dressed_default_day_1672x941.png, A2_dressed_default_day_2400x1080.png, A2_dressed_default_dusk_1672x941.png, A2_dressed_default_dusk_2400x1080.png, A2_dressed_ref3_day_1672x941.png, A2_dressed_ref3_day_2400x1080.png, A2_dressed_ref3_dusk_1672x941.png, A2_dressed_ref3_dusk_2400x1080.png, A2_dressed_ref4_day_1672x941.png, A2_dressed_ref4_day_2400x1080.png, A2_dressed_ref4_dusk_1672x941.png, A2_dressed_ref4_dusk_2400x1080.png, A2_dressed_zoom_day_1672x941.png, A2_dressed_zoom_day_2400x1080.png, A2_dressed_zoom_dusk_1672x941.png, A2_dressed_zoom_dusk_2400x1080.png, A2_overview.png, A2_reference_1672x941.png, A2_reference_2400x1080.png, A2_reference_dusk_1672x941.png, A2_zoom_max.png, A2_zoom_min.png, A3_dressed_bus_day_1672x941.png, A3_dressed_bus_day_2400x1080.png, A3_dressed_bus_dusk_1672x941.png, A3_dressed_bus_dusk_2400x1080.png, A3_dressed_square_day_1672x941.png, A3_dressed_square_day_2400x1080.png, A3_dressed_square_dusk_1672x941.png, A3_dressed_square_dusk_2400x1080.png, A3_dressed_yard_day_1672x941.png, A3_dressed_yard_day_2400x1080.png, A3_dressed_yard_dusk_1672x941.png, A3_dressed_yard_dusk_2400x1080.png, A3_medium_tier.png, A3_overview.png, A3_reference_1672x941.png, A3_reference_2400x1080.png, A4_dressed_crossing_day_1672x941.png, A4_dressed_crossing_day_2400x1080.png, A4_dressed_crossing_dusk_1672x941.png, A4_dressed_crossing_dusk_2400x1080.png, A4_dressed_forecourt_day_1672x941.png, A4_dressed_forecourt_day_2400x1080.png, A4_dressed_forecourt_dusk_1672x941.png, A4_dressed_forecourt_dusk_2400x1080.png, A4_dressed_platforms_day_1672x941.png, A4_dressed_platforms_day_2400x1080.png, A4_dressed_platforms_dusk_1672x941.png, A4_dressed_platforms_dusk_2400x1080.png, A4_overview.png, A4_reference_1672x941.png, A4_reference_2400x1080.png, WP9b_away_reference_default.png, WP9b_home_flow1_yard.png, WP9b_home_flow2_build_hq.png, WP9b_home_flow3_reference.png, WP9b_home_flow4_close.png, WP9b_matchday_reference_default.png, WP9b_nav_away_around_block.png, WP9b_nav_matchday_around_block.png, WP9b_scale_after_60m.png, WP9b_scale_after_default.png, WP9b_scale_before_60m.png, WP9b_scale_before_close.png, WP9b_scale_before_default.png, WP9b_scale_before_reference.png, WP9b_turf_away_ours.png, WP9b_turf_away_rival.png, WP9b_turf_home_ours.png, WP9b_turf_home_rival.png, WP9b_turf_matchday_ours.png, WP9b_turf_matchday_rival.png, WP9_away.png, WP9_away_flow1_overview.png, WP9_away_flow2_order.png, WP9_away_flow3_arrived.png, WP9_away_gameview.png, WP9_flow1_home_overview.png, WP9_flow2_build_hq.png, WP9_flow3_highstreet_police.png, WP9_home.png, WP9_home_a1.png, WP9_home_a1_gameview.png, WP9_home_gameview.png, WP9_matchday.png, WP9_matchday_flow1_overview.png, WP9_matchday_flow2_order.png, WP9_matchday_flow3_arrived.png, WP9_matchday_gameview.png, WP9_oldcity.png, WP9_oldcity_gameview.png

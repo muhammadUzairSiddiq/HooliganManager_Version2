@@ -298,7 +298,7 @@ namespace HooliganManager.NewCity.EditorTools
                 host.models = CivilianCars.Concat(new[] { "Taxi_Cab", "Bus_SingleDeck" }).Select(n => Model("Vehicles", n)).Where(m => m).ToArray();
             }
             BuildBackdrop();
-            dense = $"backdrop ring: {BackdropBlocks} blocks, {BackdropTris / 1000}k tris, 4 draw calls; density pass: {DenseCars} parked cars, {DenseTrees} trees, {DenseProps} props, {DenseWalkers} pavement walkers, {TrafficLanes} traffic lanes" + (laneLog.Count > 0 ? " (" + string.Join("; ", laneLog) + ")" : "");
+            dense = $"backdrop ring: {BackdropBlocks} blocks, {BackdropTris / 1000}k tris, 1 draw call; density pass: {DenseCars} parked cars, {DenseTrees} trees, {DenseProps} props, {DenseWalkers} pavement walkers, {TrafficLanes} traffic lanes" + (laneLog.Count > 0 ? " (" + string.Join("; ", laneLog) + ")" : "");
         }
 
         // ------------------------------------------------------------------ 19 Dec: backdrop ring
@@ -387,9 +387,10 @@ namespace HooliganManager.NewCity.EditorTools
                 else { if (r.yMin <= g.yMin + 16f) exits.Add((2, r.xMin, r.xMax)); if (r.yMax >= g.yMax - 16f) exits.Add((3, r.xMin, r.xMax)); }
             }
             // sides: 0 west, 1 east (z span = ground), 2 south, 3 north (x span = ground + corners)
+            // 19 Dec budget pass: all four sides go into ONE mesh (one draw call per area; ~5k tris, culling gains nothing)
+            var mb = new MeshBuild();
             for (int side = 0; side < 4; side++)
             {
-                var mb = new MeshBuild();
                 bool alongZ = side < 2;
                 float s0 = alongZ ? g.yMin : g.xMin - depth, s1 = alongZ ? g.yMax : g.xMax + depth;
                 float inner = side == 0 ? g.xMin : side == 1 ? g.xMax : side == 2 ? g.yMin : g.yMax, dir = side == 0 || side == 2 ? -1f : 1f;
@@ -428,12 +429,16 @@ namespace HooliganManager.NewCity.EditorTools
                         a = b + (alley ? 6f : 0f); seed++;
                     }
                 }
-                var mesh = new Mesh { name = "Backdrop " + "WESN"[side], indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            }
+            {
+                var mesh = new Mesh { name = "Backdrop ring", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 mesh.SetVertices(mb.v); mesh.SetNormals(mb.n); mesh.SetColors(mb.c); mesh.SetTriangles(mb.t, 0); mesh.RecalculateBounds();
-                string mpath = DressFolder + "Backdrop/" + root.parent.name.Replace(" ", "_") + "_" + "WESN"[side] + ".asset";
+                string stem = DressFolder + "Backdrop/" + root.parent.name.Replace(" ", "_");
+                foreach (char s in "WESN") AssetDatabase.DeleteAsset(stem + "_" + s + ".asset");   // the 4-side meshes of the first pass
+                string mpath = stem + ".asset";
                 System.IO.Directory.CreateDirectory(DressFolder + "Backdrop");
                 AssetDatabase.DeleteAsset(mpath); AssetDatabase.CreateAsset(mesh, mpath);
-                var go = new GameObject("Backdrop " + "WESN"[side]); go.transform.SetParent(host, false);
+                var go = new GameObject("Backdrop ring"); go.transform.SetParent(host, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = true;

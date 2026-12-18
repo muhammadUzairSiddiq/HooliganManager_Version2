@@ -416,13 +416,19 @@ namespace HooliganManager.NewCity.Police
             float v = 0;
             foreach (var c in corners)
             {
+                float t0 = Time.time;
                 while (true)
                 {
                     var d = c - transform.position; d.y = 0;
                     if (d.magnitude < .6f) break;
-                    v = Mathf.MoveTowards(v, speed, Time.deltaTime * 4f);
+                    // 19 Dec: slow for sharp turns so a corner inside the turning circle is reached instead of orbited
+                    // (a live van spawns at any heading); a stuck corner gives up after 12 s
+                    if (Time.time - t0 > 12f) { transform.position = new Vector3(c.x, transform.position.y, c.z); break; }
                     var want = Quaternion.LookRotation(d.normalized);
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, want, Time.deltaTime * 90f);
+                    float angle = Quaternion.Angle(transform.rotation, want);
+                    float k = Mathf.Clamp01(1f - angle / 100f);
+                    v = Mathf.MoveTowards(v, speed * Mathf.Max(.12f, k) * Mathf.Clamp01(d.magnitude / 4f + .25f), Time.deltaTime * 6f);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, want, Time.deltaTime * (90f + 150f * (1f - k)));
                     transform.position += transform.forward * Mathf.Min(v * Time.deltaTime, d.magnitude);
                     yield return null;
                 }

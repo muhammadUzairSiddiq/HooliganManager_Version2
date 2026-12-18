@@ -35,7 +35,7 @@ public static class NewCityMaterialLibrary
         new Spec { Name = "M_Roof_Slate", Set = "Roof_Slate", TileMetres = 1.5f, Wet = 0.5f },
         new Spec { Name = "M_Roof_Flat", Set = "Roof_Flat", TileMetres = 2f, Base = new Color(0.8f, 0.8f, 0.8f), Wet = 1f },
         new Spec { Name = "M_Window_Glass", TileMetres = 0f, Base = new Color(0.10f, 0.12f, 0.14f), Metallic = 0f, Smoothness = 0.95f, VertexTint = 0f,
-                   NoMask = true, NoNormal = true, Emission = "Window_Glass", AtlasCells = 4f, EmissionColor = new Color(0.35f, 0.35f, 0.35f) },
+                   NoMask = true, NoNormal = true, Emission = "Window_Glass", AtlasCells = 4f, EmissionColor = new Color(0.70f, 0.56f, 0.385f) },   // 19 Dec: warm interiors (1, .8, .55) x 0.7 by day (WP4e hand-over)
         new Spec { Name = "M_Wood_Paint", Set = "Wood_Paint", TileMetres = 1f, Smoothness = 0.9f },
         new Spec { Name = "M_Metal_Dark", Set = "Metal_Dark", TileMetres = 1f, Base = new Color(0.2f, 0.2f, 0.21f) },
         new Spec { Name = "M_Metal_Galvanised", Set = "Metal_Galvanised", TileMetres = 1f, Base = new Color(0.9f, 0.92f, 0.94f), Metallic = 0.5f, Smoothness = 0.6f },

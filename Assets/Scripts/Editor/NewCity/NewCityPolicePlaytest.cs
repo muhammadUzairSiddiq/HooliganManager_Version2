@@ -147,15 +147,41 @@ namespace HooliganManager.NewCity.EditorTools
 
         static CrowdGroup Group(string title) => PoliceOperation.Groups.FirstOrDefault(g => g && g.Title == title);
 
-        static void Shot(string name, Vector3 focus, float distance = 58f)
+        static IEnumerator Shot(string name, Vector3 focus, float distance = 58f)
         {
-            var rig = CityCameraRig.Instance; if (!rig) return;
+            var rig = CityCameraRig.Instance; if (!rig) yield break;
             Look(focus, distance);
+            yield return .15f; Look(focus, distance);   // 19 Dec: let a game-view frame render so the stats below are this view's (they were the previous frame's)
+            string stats = $"{UnityStats.triangles / 1000}k tris, {UnityStats.batches} batches, {UnityStats.drawCalls} draw calls";
             var path = $"{Folder}Captures/WP10_{Tag.ToUpperInvariant()}_{name}_1672x941.png";
             if (Hud) Hud.ForCapture(rig.Camera, true);
             NewCityPlayRunner.Capture(rig.Camera, path, 1672, 941);
             if (Hud) Hud.ForCapture(rig.Camera, false);
-            Info($"shot {path} at {Op?.Clock}: {UnityStats.triangles / 1000}k tris, {UnityStats.batches} batches, {UnityStats.drawCalls} draw calls");
+            Info($"shot {path} at {Op?.Clock}: {stats} (game view, HUD on)");
+        }
+
+        /// <summary>19 Dec budget: where the Police-mode draw calls go at the default view (each part switched off in turn).</summary>
+        static IEnumerator Breakdown()
+        {
+            var parts = new List<string>();
+            string Probe(string label) => $"{label}: {UnityStats.drawCalls} dc / {UnityStats.triangles / 1000}k";
+            yield return .2f; parts.Add(Probe("all"));
+            var all = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.enabled && r.gameObject.activeInHierarchy).ToList();
+            var ui = all.Where(r => r.GetComponentInParent<HooliganManager.NewCity.UI.WorldUIElement>()).ToList();
+            var vans = all.Where(r => r.GetComponentInParent<PoliceVanUnit>()).Except(ui).ToList();
+            var people = all.Where(r => r is SkinnedMeshRenderer).Except(ui).Except(vans).ToList();
+            var police = all.Where(r => Op && r.transform.IsChildOf(Op.transform)).Except(ui).Except(vans).Except(people).ToList();
+            foreach (var (label, set) in new[] { ("no world UI", ui), ("no live vans", vans), ("no characters (skinned)", people), ("no other Police-mode renderers", police) })
+            {
+                foreach (var r in set) if (r) r.enabled = false;
+                yield return .2f; parts.Add(Probe(label) + $" ({set.Count} renderers)");
+                foreach (var r in set) if (r) r.enabled = true;
+            }
+            var casting = people.Where(r => r && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off).ToList();
+            foreach (var r in casting) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            yield return .2f; parts.Add(Probe("characters cast no shadow") + $" ({casting.Count} casters)");
+            foreach (var r in casting) if (r) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            Info("budget breakdown at the default view: " + string.Join("; ", parts));
         }
 
         // ------------------------------------------------------------------ the run
@@ -197,8 +223,9 @@ namespace HooliganManager.NewCity.EditorTools
             Check(teams.All(t => t.Officers.All(o => o && o.Agent.isOnNavMesh)), "P2 all officers on the NavMesh");
             Check(Op.Vans.Count > 0, $"P2 vans live: {string.Join(", ", Op.Vans.Select(v => v.Name + (v.Adopted ? " (adopted from the dressing)" : " (driven in)")))}");
             Check(PoliceOperation.Groups.Count > 0 || target == CityAreaId.A4_RailwayStationYard || target == CityAreaId.A1_MarketStreet, $"P4 crowd groups at start: {string.Join(", ", PoliceOperation.Groups.Select(g => g.Title + " " + g.LiveCount))}");
-            Shot("start_force", teams[0].Centre, 46f);
-            Shot("start_default", teams[0].Centre, CityCameraRig.Design.Default);
+            yield return Shot("start_force", teams[0].Centre, 46f);
+            yield return Shot("start_default", teams[0].Centre, CityCameraRig.Design.Default);
+            yield return Breakdown();
 
             // P3: input — a tap on an officer selects his team; a task + a world tap orders it
             var first = teams[0];
@@ -223,14 +250,14 @@ namespace HooliganManager.NewCity.EditorTools
                 }
                 // captures of the beats as they happen
                 var line = PoliceOperation.Lines.FirstOrDefault(l => l && l.Formed);
-                if (!shotLine && line && line.BarriersPlanted > 0) { shotLine = true; Shot("line_formed", line.Centre, 40f); }
+                if (!shotLine && line && line.BarriersPlanted > 0) { shotLine = true; yield return Shot("line_formed", line.Centre, 40f); }
                 var cuffing = PoliceOperation.Groups.SelectMany(g => g.Members).FirstOrDefault(p => p && p.Chain.Contains("4 cuff") && !p.Chain.Contains("5 up"));
-                if (!shotCuff && cuffing) { shotCuff = true; Shot("arrest_cuff", cuffing.Position, 34f); }
+                if (!shotCuff && cuffing) { shotCuff = true; yield return Shot("arrest_cuff", cuffing.Position, 34f); }
                 var vanOpen = Op.Vans.FirstOrDefault(v => v && v.DoorsOpen);
-                if (!shotVan && vanOpen) { shotVan = true; Shot("van_doors", vanOpen.transform.position, 34f); }
-                if (!shotBeat && Op.ObjectiveArrowText != null && Op.Markers.Count > 0) { shotBeat = true; Shot("beat_marker", Op.Markers[0].Position, 50f); }
+                if (!shotVan && vanOpen) { shotVan = true; yield return Shot("van_doors", vanOpen.transform.position, 34f); }
+                if (!shotBeat && Op.ObjectiveArrowText != null && Op.Markers.Count > 0) { shotBeat = true; yield return Shot("beat_marker", Op.Markers[0].Position, 50f); }
                 var train = UnityEngine.Object.FindFirstObjectByType<PoliceTrain>();
-                if (!shotTrain && train && train.Stopped) { shotTrain = true; Shot("train_platform", new Vector3(-6, 0, 22), 58f); }
+                if (!shotTrain && train && train.Stopped) { shotTrain = true; yield return Shot("train_platform", new Vector3(-6, 0, 22), 58f); }
                 if (Time.frameCount % 30 == 0) cast = Mathf.Max(cast, Op.Teams.Sum(t => t.Strength) + PoliceOperation.Groups.Sum(g => g.LiveCount));
                 yield return null;
             }
@@ -238,7 +265,7 @@ namespace HooliganManager.NewCity.EditorTools
             // let vans finish (A3 books live at custody)
             yield return NewCityPlayRunner.Until(() => !Op.Vans.Any(v => v && v.Driving) && (target != CityAreaId.A3_CivicSquare || Op.Booked + Op.Bailed >= Op.Vans.Sum(v => v ? v.Delivered : 0) && !Op.Vans.Any(v => v && v.Count > 0 && !v.Gone)), 90);
             yield return 1f;
-            Shot("end_report", Op.Teams[0].Centre, CityCameraRig.Design.Default);
+            yield return Shot("end_report", Op.Teams[0].Centre, CityCameraRig.Design.Default);
 
             // ---------------------------------------------------------- checks
             Info("beats fired: " + string.Join(" | ", Op.Beats.Select(b => (b.Fired ? "" : "NOT ") + b.Name)));

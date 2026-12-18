@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -20,6 +21,7 @@ namespace HooliganManager.NewCity.EditorTools
         readonly Func<IEnumerator> factory;
         readonly Action<string> onFinish;
         IEnumerator routine;
+        readonly Stack<IEnumerator> outer = new Stack<IEnumerator>();   // 19 Dec: nested coroutines (yield return SomeRoutine())
         double waitUntil, deadline;
         Func<bool> waitFor;
         bool finished;
@@ -57,7 +59,7 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 finished = false; waitFor = null; waitUntil = 0;
                 deadline = EditorApplication.timeSinceStartup + TimeoutSeconds;
-                routine = factory();
+                outer.Clear(); routine = factory();
                 SessionState.SetBool(key + ".running", true);
             }
             else if (state == PlayModeStateChange.EnteredEditMode)
@@ -84,10 +86,11 @@ namespace HooliganManager.NewCity.EditorTools
             if (now < waitUntil) return;
             try
             {
-                if (!routine.MoveNext()) { Finish(null); return; }
+                if (!routine.MoveNext()) { if (outer.Count > 0) { routine = outer.Pop(); return; } Finish(null); return; }
                 var current = routine.Current;
                 if (current is float f) waitUntil = now + f;
                 else if (current is Func<bool> condition) waitFor = condition;
+                else if (current is IEnumerator nested) { outer.Push(routine); routine = nested; }
             }
             catch (Exception e) { Finish(e.ToString()); }
         }

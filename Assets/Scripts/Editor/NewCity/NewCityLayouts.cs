@@ -638,7 +638,7 @@ namespace HooliganManager.NewCity.EditorTools
             g.Point(A2_LaneWestGate, P.SpawnLane, "Gate Street west", -125, 57, 5f);
             g.Point(A2_LaneNorthAway, P.SpawnLane, "From the STATION", 100, 115, 6f);
             g.Point(A2_LaneSouthDocks, P.SpawnLane, "From EAST DOCKS", 100, -115, 6f);
-            g.Point(A2_CameraStart, P.CameraStart, "Camera start", 12, 6, 2f);
+            g.Point(A2_CameraStart, P.CameraStart, "Camera start", -68, 30, 2f);   // 19 Dec: ref 1 framing, Riverside Stadium upper right (was 12, 6: stadium upper left); the view clamp holds z at ~23 at the default zoom
 
             g.Route(A2_RouteHomeMain, "Home fans to the Main Gate", false,
                 new[] { V(-125, -15), V(-60, -15), V(-25, -14), V(0, -4), V(20, 12), V(20, 18) }, A2_LaneWestHome, A2_GateMain);

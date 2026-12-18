@@ -30,6 +30,8 @@ namespace HooliganManager.NewCity.EditorTools
         const float RefSize = .25f;     // LODGroup.size as a fraction of the cell (see the thresholds)
         const float NearFactor = .2f;
         const float SmallProp = 2.5f;   // m, bounds size below which a prop leaves the far level
+        const float FarFlat = 140f;     // m, 19 Dec: beyond this a cell draws flat (fog starts at 130 m at dusk)
+        static readonly HashSet<string> FarKeep = new HashSet<string> { "M_Window_Glass", "M_Emissive_Lights", "M_Floodlight" };
 
         struct Piece { public Mesh mesh; public int sub; public Matrix4x4 m; }
 
@@ -174,6 +176,24 @@ namespace HooliganManager.NewCity.EditorTools
                 Shadow(r, c); handled.Add(r);
             }
 
+            // 19 Dec budget pass: one more cell level beyond FarFlat metres (past the dusk fog start). It is the last level's
+            // geometry with every material except the emissive ones (lit windows, lamp heads, floodlights) flattened into
+            // the vertex-colour material: a far cell costs 2-3 draws instead of ~9. Nearer cells are unchanged.
+            int farLevel = levels;
+            foreach (var k in buckets.Keys.Where(k => k.Item3 == levels - 1).ToList())
+            {
+                var far = new Dictionary<Material, List<Piece>>(); var fm = FlatMaterial();
+                foreach (var kv in buckets[k])
+                {
+                    if (FarKeep.Contains(kv.Key.name)) { far[kv.Key] = kv.Value; continue; }
+                    if (!far.TryGetValue(fm, out var fl)) far[fm] = fl = new List<Piece>();
+                    if (kv.Key == fm) fl.AddRange(kv.Value);
+                    else foreach (var p in kv.Value) fl.Add(new Piece { mesh = FlatPiece(p.mesh, p.sub, kv.Key), sub = 0, m = p.m });
+                }
+                buckets[(k.Item1, k.Item2, farLevel)] = far;
+            }
+            int meshLevels = levels + 1;
+
             var host = new GameObject($"Combined static ({cell:0} m cells)").transform; host.SetParent(root.transform, false);
             string path = Folder + sceneName + ".asset";
             System.IO.Directory.CreateDirectory(Folder);
@@ -190,8 +210,8 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var cellKey in buckets.Keys.Select(k => (k.Item1, k.Item2)).Concat(shadows.Keys).Distinct().ToList())
             {
                 var cellGo = new GameObject($"Cell {cellKey.Item1},{cellKey.Item2}"); cellGo.transform.SetParent(host, false);
-                var lodRenderers = new List<Renderer>[levels];
-                for (int level = -1; level < levels; level++)
+                var lodRenderers = new List<Renderer>[meshLevels];
+                for (int level = -1; level < meshLevels; level++)
                 {
                     if (!buckets.TryGetValue((cellKey.Item1, cellKey.Item2, level), out var byMat)) continue;
                     var mats = byMat.Keys.ToList();
@@ -229,6 +249,20 @@ namespace HooliganManager.NewCity.EditorTools
                     // near level only to NearFactor of that distance: a whole cell switches at once, where its far part was culled piece by piece before
                     float h = Mathf.Min(RefSize * cellSize / Mathf.Max(1f, median * (level < levels - 1 ? NearFactor : 1f)), prev * .9f);
                     lodArr.Add(new LOD(h, lodRenderers[level].ToArray())); prev = h;
+                }
+                if (lodRenderers[farLevel] != null)
+                {
+                    if (lodArr.Count == levels)
+                    {
+                        // relative height at FarFlat metres under the game camera (vFOV 40, High LOD bias 1)
+                        float hFar = RefSize * cellSize / (FarFlat * 2f * Mathf.Tan(20f * Mathf.Deg2Rad));
+                        var last = lodArr[lodArr.Count - 1]; float before = lodArr.Count > 1 ? lodArr[lodArr.Count - 2].screenRelativeTransitionHeight : 1f;
+                        hFar = Mathf.Min(hFar, before * .9f);
+                        float lastH = last.screenRelativeTransitionHeight;
+                        if (hFar > lastH * 1.1f) { lodArr[lodArr.Count - 1] = new LOD(hFar, last.renderers); lodArr.Add(new LOD(lastH, lodRenderers[farLevel].ToArray())); }
+                        else lodArr.Add(new LOD(lastH * .9f, lodRenderers[farLevel].ToArray()));
+                    }
+                    else foreach (var r in lodRenderers[farLevel]) Object.DestroyImmediate(r.gameObject);   // never outside the LODGroup
                 }
                 lg.SetLODs(lodArr.ToArray()); lg.RecalculateBounds(); lg.size = RefSize * cellSize;
                 lodSample ??= string.Join("/", lodArr.Select(l => l.screenRelativeTransitionHeight.ToString("0.000")));

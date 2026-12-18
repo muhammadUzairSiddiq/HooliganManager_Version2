@@ -66,7 +66,7 @@ namespace HooliganManager.NewCity
                 map[source] = copy;
                 copies.Add((copy, source.GetColor(EmissionColorId) / Mathf.Max(.01f, authoredScale), index));
             }
-            Add(windowGlass, -1, .35f);   // glass is authored at the Day glow (0.35)
+            Add(windowGlass, -1, .7f);    // glass is authored at the Day glow: warm (1, .8, .55) x 0.7; dusk keeps its 2.6 multiplier
             for (int i = 0; i < glow.Length; i++) Add(glow[i], i, 1f);
             if (map.Count == 0) return;
             foreach (var r in GetComponentsInChildren<Renderer>(true))

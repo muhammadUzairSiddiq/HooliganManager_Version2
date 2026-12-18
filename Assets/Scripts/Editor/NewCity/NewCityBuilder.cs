@@ -26,6 +26,9 @@ namespace HooliganManager.NewCity.EditorTools
     /// </summary>
     public static class NewCityBuilder
     {
+        /// <summary>19 Dec budget pass: merge cell size (m) for the static combine and the dusk light pools. 64 m gave
+        /// 229-286 draw calls at the default view; bigger cells mean fewer per-material draws. EditorPrefs override for A/B runs.</summary>
+        static float CombineCell => EditorPrefs.GetFloat("HM.NewCity.CombineCell", 64f);   // 96 m tried 19 Dec: -27 draw calls but 2.5x triangles (A1 759k)
         public const string Root = "Assets/NewCity";
         public const string SettingsFolder = Root + "/Settings";
         public const string ScenesFolder = Root + "/Scenes";
@@ -135,7 +138,7 @@ namespace HooliganManager.NewCity.EditorTools
                 p.skyColor = new Color(.74f, .80f, .90f); p.equatorColor = new Color(.70f, .70f, .67f); p.groundColor = new Color(.46f, .44f, .40f);
                 p.fog = true; p.fogColor = new Color(.80f, .85f, .91f); p.fogStart = 260f; p.fogEnd = 950f;
                 p.background = new Color(.74f, .82f, .92f); p.volume = dayVolume; p.duskBlend = 0f;
-                p.wetness = 0f; p.windowGlow = .35f;
+                p.wetness = 0f; p.windowGlow = .7f;   // warm day interiors (WP4e hand-over); dusk 2.6 unchanged
             });
             var dusk = Preset("Lighting_MatchdayDusk", p =>
             {
@@ -400,13 +403,17 @@ namespace HooliganManager.NewCity.EditorTools
 
             var tri = NavMesh.CalculateTriangulation();
             if (g.Dressed) PresetLighting(root, g, navFolder, NewCityLayouts.Ground(id));
-            string combine = g.Dressed ? NewCityCombine.Run(root, entry.Scene) : null;   // after NavMesh + probe bakes: draw-call budget (WP8 part 3)
+            string clash = g.Dressed ? g.Dress.ClashCheck(entry.Code) : null;   // 19 Dec WP4e placement: props vs dormers, signs, roof plant
+            string pools = g.Dressed ? g.Dress.MergePools(entry.Scene, CombineCell) : null;   // 19 Dec budget pass: one additive mesh per merge cell
+            string combine = g.Dressed ? NewCityCombine.Run(root, entry.Scene, CombineCell) : null;   // after NavMesh + probe bakes: draw-call budget (WP8 part 3)
             if (!EditorSceneManager.SaveScene(scene, entry.ScenePath)) throw new InvalidOperationException("Could not save " + entry.ScenePath);
 
             var points = root.GetComponentsInChildren<CityPoint>(true);
             report.Add($"scene {entry.ScenePath}: ground {entry.Size.x}x{entry.Size.y} m, buildings {g.BuildingCount}, points {points.Count(p => p.Type != CityPointType.CrowdRoute)}, crowd routes {points.Count(p => p.Type == CityPointType.CrowdRoute)}, navmesh {tri.vertices.Length} verts / {tri.indices.Length / 3} tris -> {navPath}");
             foreach (var line in g.Log) report.Add("  " + line);
             if (combine != null) report.Add("  " + combine);
+            if (pools != null) report.Add("  " + pools);
+            if (clash != null) report.Add("  " + clash);
         }
 
         /// <summary>Areas built with the WP7 dressing (kit buildings, props) instead of plain greybox.</summary>

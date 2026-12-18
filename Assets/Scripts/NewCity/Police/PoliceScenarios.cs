@@ -20,7 +20,8 @@ namespace HooliganManager.NewCity.Police
         public static void Setup(PoliceOperation op, CityArea area, Transform root)
         {
             Random.InitState(1009 + (int)area.Id);
-            var vans = AdoptVans(op, area);
+            parked = ParkedVanSpots(area);
+            var vans = new List<PoliceVanUnit>();   // live vans come per unit (SpawnForce) or on demand
             switch (area.Id)
             {
                 case CityAreaId.A2_StadiumQuarter: KickOff(op, root, vans); break;
@@ -38,21 +39,36 @@ namespace HooliganManager.NewCity.Police
             return letter;
         }
 
-        /// <summary>Police vans parked by the area dressing (kept out of the static batches) become live vans.</summary>
-        static List<PoliceVanUnit> AdoptVans(PoliceOperation op, CityArea area)
+        /// <summary>19 Dec: the parked police vans of the area dressing are merged static scenery (draw-call budget), so
+        /// they stay parked. Live vans spawn only for the units that use one (riot teams carry their barriers from it;
+        /// custody vans come on demand, see PoliceOperation): a few live vans instead of every parked van.
+        /// This returns the parked spots, so a live van never lands on top of a parked one.</summary>
+        static List<Vector3> ParkedVanSpots(CityArea area)
         {
-            var found = new List<Transform>();
+            var spots = new List<Vector3>();
             foreach (var t in area.GetComponentsInChildren<Transform>(true))
-                if ((t.name == "PoliceVan" || t.name == "PoliceRiotVan") && t.parent && (t.parent.name == "Vehicles" || t.parent.name == "Police Vehicles")) found.Add(t);
-            var list = new List<PoliceVanUnit>();
-            int n = 0;
-            foreach (var t in found)
+                if ((t.name == "PoliceVan" || t.name == "PoliceRiotVan") && t.parent && (t.parent.name == "Vehicles" || t.parent.name == "Police Vehicles")) spots.Add(t.position);
+            return spots;
+        }
+
+        static List<Vector3> parked = new List<Vector3>();
+
+        /// <summary>A live van beside a unit: on the NavMesh, 7-12 m behind or beside its post, clear of parked vans.</summary>
+        static PoliceVanUnit LiveVan(PoliceOperation op, Transform root, Vector3 at, float yaw, bool riot)
+        {
+            var rot = Quaternion.Euler(0, yaw, 0);
+            Vector3[] offsets = { new Vector3(-7, 0, -4), new Vector3(7, 0, -4), new Vector3(0, 0, -9), new Vector3(-10, 0, 2), new Vector3(10, 0, 2), new Vector3(0, 0, -13) };
+            Vector3 best = at + rot * offsets[0];
+            foreach (var o in offsets)
             {
-                var v = PoliceVanUnit.Adopt(t, (t.name == "PoliceRiotVan" ? "Riot van " : "Van ") + (++n));
-                list.Add(v); op.Vans.Add(v);
+                var c = at + rot * o;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(c, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                bool clear = parked.All(s => (s - hit.position).sqrMagnitude > 36f) && op.Vans.All(v => !v || (v.transform.position - hit.position).sqrMagnitude > 36f);
+                if (clear) { best = hit.position; break; }
             }
-            op.Note($"adopted {list.Count} parked police vans");
-            return list;
+            var van = PoliceVanUnit.Spawn((riot ? "Riot van " : "Van ") + (op.Vans.Count + 1), riot, best, yaw + 90f, root);
+            op.Vans.Add(van);
+            return van;
         }
 
         static PoliceVanUnit NearestVan(List<PoliceVanUnit> vans, Vector3 p, HashSet<PoliceVanUnit> used, bool riot = false)
@@ -108,7 +124,7 @@ namespace HooliganManager.NewCity.Police
             {
                 var p = place(rec);
                 if (p == null) continue;
-                var van = rec.unit == UnitType.Mounted ? null : NearestVan(vans, p.Value.at, used, rec.unit == UnitType.Riot);
+                var van = rec.unit == UnitType.Riot ? LiveVan(op, root, p.Value.at, p.Value.yaw, true) : null;   // 19 Dec: only riot units bring a van (barriers)
                 teams.Add(SpawnTeam(op, root, rec, p.Value.at, p.Value.yaw, van));
             }
             return teams;

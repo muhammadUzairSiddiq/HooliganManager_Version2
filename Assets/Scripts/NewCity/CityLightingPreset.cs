@@ -36,7 +36,7 @@ namespace HooliganManager.NewCity
         [Header("Dressed areas (WP3 HC_Lit materials)")]
         [Tooltip("Shader global _HC_Wetness: wet asphalt and pavement (Matchday Dusk about 0.7).")]
         [Range(0, 1)] public float wetness;
-        [Tooltip("Window glass emission multiplier (M_Window_Glass is 0.35 by day).")]
+        [Tooltip("Window glass emission multiplier (M_Window_Glass is warm (1, .8, .55) x 0.7 by day).")]
         public float windowGlow = .35f;
     }
 }

@@ -1,3 +1,99 @@
+# New city: WP4e placed, warm windows, draw-call budget, A2 start, touch clamp, WP10 Police Play-tested on A2/A3 - 19 December 2026 (second batch)
+
+- Asked by the producer session on 19 Dec as one batch with one test round.
+- Evidence comes from editor Play mode only. **This is not an Android/iOS device check and not client acceptance.**
+- The original Matchday Dusk grade is unchanged. Only the window glass hue changed.
+
+**WP4e placed.**
+- The 59 buildings and PoliceStation_Main were re-imported, and A1-A4 were rebuilt with dressing and merge.
+- New `NewCityClash.ClashCheck` (report `Artifacts/NewCity/clash-A1..A4.txt`):
+  - It tests dressing props and trees against building LOD0 meshes, using temporary MeshColliders.
+  - It moves trees and props away from the building in 0.4 m steps up to 2 m, never onto the road. If that fails it
+    shrinks them to 85%, 70% or 55%; if that fails too it drops them.
+
+| Area | Clashes | Moved | Shrunk | Dropped | Left |
+| --- | --- | --- | --- | --- | --- |
+| A1 | 18 | 4 | 1 | 11 | 2 |
+| A2 | 4 | 3 | 0 | 1 | 0 |
+| A3 | 26 | 6 | 0 | 20 | 0 |
+| A4 | 0 | 0 | 0 | 0 | 0 |
+
+- Nearly all drops are street trees on narrow pavements whose canopy reached the new facades.
+- An Upper_* sits at every Shop_* pivot: A1 39/39, A2 40/40.
+- The NamedShop boards moved 0.1 m off the new fascias.
+- **Remaining:**
+  - 2 A1 boards (Signs/Board at (-27.5, 9.7) and (56.5, 9.7)) still touch the Shop_Takeaway canopy. They need the
+    WP4e fascia height to place them.
+  - About 30 dropped street trees could be re-planted at clear spots.
+
+**Warm windows.**
+- `M_Window_Glass` emission is warm (1, .8, .55) x 0.7.
+- `CityPresetSwitch` keeps the dusk multiplier of 2.6, so the intensity is as before with a warmer hue. Day is
+  x0.7.
+- Checked in the dusk captures.
+
+**Budget** (details in `Docs/Recovery/New_City/Camera_Match.md`, second 19 Dec section):
+- Changes:
+  - dusk pools merged per 64 m cell;
+  - the backdrop ring is one mesh, so 1 draw call;
+  - a far, flattened LOD level per cell beyond about 140 m;
+  - 64 m cells kept, because 96 m cost 2.5x the triangles.
+- `zoom-limits` passes 23 PASS / 0 FAIL, with the eased zoom at the 2 s threshold:
+
+| Area | Default view | Max-zoom corners |
+| --- | --- | --- |
+| A1 | 169 dc / 288k | 149-212 dc |
+| A2 (new start) | 193 dc / 195k; stadium framing 174 dc | 120-211 dc |
+| A3 | 235 dc / 292k | 149-237 dc |
+| A4 | 223 dc / 276k | 150-202 dc |
+
+- The A3 before/after image (HEAD vs this build) shows no visible change.
+
+**A2 start and touch clamp.**
+- The A2 camera start is (-68, 30): the stadium sits upper right as in ref 1.
+- New check: at max zoom, hard one-finger flings through the Hooligan pan path keep all four frame corners inside
+  the view rect.
+
+**WP10 Police, from compile-only to Play-tested.**
+- Live vans:
+  - a van spawns only for a riot unit, driven in on the NavMesh;
+  - custody vans spawn on demand from the exit lane;
+  - the dressing police vans stay static and merged.
+- `PoliceVanUnit.DriveTo` slows for sharp turns and gives up on a corner after 12 s. A live van spawned at any
+  heading used to orbit its first corner, so Charlie's line never got its barriers on A3.
+- The playtest shots now read the stats from a fresh game-view frame. Before, they were the previous frame's.
+- `NewCityPlayRunner` supports nested coroutines.
+
+| Playtest | Result | Notes |
+| --- | --- | --- |
+| `wp10-a2` | 23 PASS / 0 FAIL, 0 console errors | Teams A, B, C Riot, M, K9. Arrests 5/5 with the full chain and cuffs. Talk-downs. Riot line with 5 barriers carried from the van. The dog held a runner. Grade C. Peak cast 56/82. Isolated police save only. |
+| `wp10-a3` | 23 PASS / 0 FAIL, 0 console errors | Charlie's line formed with barriers from the van. Live custody booking at the A3 custody door. |
+
+- Police-mode draw calls are over 250, because of the characters.
+- A2 breakdown at the default view: 370 dc in total.
+  - Without the characters (174 skinned renderers) it is 257 dc. Without their shadows it is 322 dc.
+  - The live vans add 34 dc and the world UI 22 dc.
+- A3: 407 dc in total, 301 dc without the characters.
+- Shots: 210-374 dc on A2 and 260-527 dc on A3.
+- **Remaining:**
+  - character LOD and shadow work: LOD1 sooner at the default zoom, shadow casters only near the camera, crowd
+    impostors;
+  - the HUD top bar: the operation card "MUSTER 11:00" overlaps the clock (seen in `WP10_A3_line_formed`).
+
+**Test round** (one round, after all changes):
+
+| Check | Result |
+| --- | --- |
+| `checks` | 85 PASS / 0 FAIL, including the new touch clamp |
+| WP9 Home | 58 / 0 |
+| WP9 Matchday | 39 / 0 |
+| `zoom-limits` | 23 / 0 |
+| WP10 A2 | 23 / 0 |
+| WP10 A3 | 23 / 0 |
+
+- The first `zoom-limits` run of the round stopped at the A3 NE capture on a Windows file lock (IO 1224), not on a
+  check. The re-run passed.
+
 # New city: original Matchday Dusk restored as default, WP6c trees fixed, camera match, zoom limits and backdrop ring - 19 December 2026
 
 - Asked by the developer on 19 Dec:

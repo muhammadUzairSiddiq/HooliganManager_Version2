@@ -1,0 +1,1 @@
+A4: 0 prop/building clashes in 535 props vs 223 building meshes -> moved 0, shrunk 0, dropped 0, left 0; shops with Upper at pivot 0/0

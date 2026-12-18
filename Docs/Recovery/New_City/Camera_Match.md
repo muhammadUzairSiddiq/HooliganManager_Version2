@@ -5,6 +5,45 @@ Tool: bridge command `camera-match` (`Assets/Scripts/Editor/NewCity/NewCityCamer
 Outputs: `Artifacts/NewCity/Camera/` (`camera-match.txt`, `capture_d<distance>.png`,
 `compare_police_ref_<n>_d<distance>.jpg`, the reference on top and the greybox below, both 1672x941).
 
+## 19 Dec (second batch) draw-call budget, A2 start and touch clamp
+
+Editor Play mode only; no Android/iOS device check. Numbers come from `zoom-limits` (`camera-match.txt`),
+using the game-view UnityStats of each capture frame.
+
+Budget changes (no grade or look change):
+- **Dusk light pools.** `NewCityDressing.MergePools` merges the pool quads per 64 m cell into one mesh each.
+  The meshes are saved under `Assets/NewCity/Dressing/Pools/`.
+- **Backdrop ring.** All four sides are one mesh per area (`Assets/NewCity/Dressing/Backdrop/<area>.asset`), so the
+  ring is 1 draw call. The old `_W/_E/_S/_N` assets are deleted.
+- **Far level.** `NewCityCombine` adds a far LOD level per 64 m cell. It is the last level with every material
+  except glass, emissive lights and floodlights flattened into `M_Combined_Flat`, and it is used beyond about 140 m
+  (`FarFlat`).
+  - The A3 before/after at the default view shows no visible difference.
+- **Cells stay 64 m.** A 96 m cell was tried: it saved 27 draw calls, but A1 rose to 759k tris and A3 to 717k, so it
+  was rejected. The size can be overridden with the `HM.NewCity.CombineCell` pref.
+- **Eased zoom.** The check uses the 2 s threshold.
+
+Results by area:
+
+| Area | Default view | Max-zoom corners |
+| --- | --- | --- |
+| A1 | 169 dc / 288k | 149-212 dc |
+| A2 | 200 dc / 196k; stadium framing 174 dc | 120-211 dc |
+| A3 | 235 dc / 292k | 149-237 dc |
+| A4 | 223 dc / 276k | 150-202 dc |
+
+All views are under 250 dc and 400k tris.
+
+**A2 start.**
+- The `A2_CameraStart` point is now (-68, 30), so Riverside Stadium sits upper right as in ref 1, with the Firm pub
+  and terraces on the left. It was (12, 6), which put the stadium upper left.
+- The view clamp holds z at about 23 at the default zoom.
+
+**Touch clamp.**
+- New check in `NewCityChecks`: at MaxZoom, 6 hard one-finger flings toward each screen direction go through the
+  Hooligan pan path (`CityCameraRig.HandleTouches` → `PanBetween` → `Clamp`).
+- All four frame-corner ground hits must stay inside `ViewRect`.
+
 ## 19 Dec camera match, zoom limits and backdrop ring (supersedes 16 Dec values)
 
 Developer asks:

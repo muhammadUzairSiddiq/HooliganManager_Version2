@@ -394,6 +394,37 @@ namespace HooliganManager.NewCity.EditorTools
                 Touch(touch, 2, UnityEngine.InputSystem.TouchPhase.Ended, centre + new Vector2(-180, 72)); yield return .5f;
                 Check(Horizontal(f1, f0) > 2f, "One-finger touch drag pans", $"moved {Horizontal(f1, f0):0.0} m");
 
+                // 19 Dec: touch panning (Hooligan mode's pan path) at max zoom-out, flung hard towards each screen corner:
+                // the frame's ground footprint must stay inside ground + backdrop ring
+                {
+                    var area = CityArea.Current; var v = area.ViewRect; var edgeNotes = new List<string>(); bool allIn = true; int tid = 10;
+                    var dirs = new[] { new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1) };
+                    rig.SetDistance(rig.MaxZoom, true);
+                    foreach (var dir in dirs)
+                    {
+                        rig.FocusOn(area.CameraStart, true); yield return .1f;
+                        for (int s = 0; s < 6; s++)
+                        {
+                            tid++; var p = centre - dir * 300f;
+                            Touch(touch, tid, UnityEngine.InputSystem.TouchPhase.Began, p); yield return null; yield return null;
+                            for (int i = 1; i <= 6; i++) { p += dir * 100f; Touch(touch, tid, UnityEngine.InputSystem.TouchPhase.Moved, p); yield return null; }
+                            Touch(touch, tid, UnityEngine.InputSystem.TouchPhase.Ended, p); yield return null;
+                        }
+                        yield return 1.2f;   // let inertia run out
+                        bool inside = true;
+                        for (int ci = 0; ci < 4; ci++)
+                        {
+                            var ray = rig.Camera.ViewportPointToRay(new Vector3(ci & 1, (ci >> 1) & 1, 0));
+                            if (ray.direction.y >= -1e-3f) { inside = false; continue; }
+                            var hp = ray.GetPoint(-ray.origin.y / ray.direction.y);
+                            if (hp.x < v.xMin - .5f || hp.x > v.xMax + .5f || hp.z < v.yMin - .5f || hp.z > v.yMax + .5f) inside = false;
+                        }
+                        allIn &= inside; edgeNotes.Add($"drag {dir}: focus ({rig.Focus.x:0},{rig.Focus.z:0}) {(inside ? "inside" : "OUTSIDE")}");
+                    }
+                    Check(allIn, "Touch panning at max zoom-out keeps the frame inside ground + backdrop ring (Hooligan pan path, 4 corners)", string.Join("; ", edgeNotes));
+                    rig.ResetZoom();
+                }
+
                 rig.FocusOn(CityArea.Current.CameraStart, true); rig.ResetZoom(); yield return .2f;
                 d0 = rig.TargetDistance;
                 var pinchTrace = new List<string>();

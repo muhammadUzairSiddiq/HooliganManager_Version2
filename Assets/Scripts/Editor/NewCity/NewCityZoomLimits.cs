@@ -28,7 +28,7 @@ namespace HooliganManager.NewCity.EditorTools
         static readonly (CityAreaId id, string tag, Vector3 focus)[] Areas =
         {
             (CityAreaId.A1_MarketStreet, "A1", new Vector3(-10, 0, 4)),
-            (CityAreaId.A2_StadiumQuarter, "A2", new Vector3(-52, 0, 60)),
+            (CityAreaId.A2_StadiumQuarter, "A2", new Vector3(-68, 0, 30)),   // = the A2 camera start (19 Dec)
             (CityAreaId.A3_CivicSquare, "A3", new Vector3(10, 0, -6)),
             (CityAreaId.A4_RailwayStationYard, "A4", new Vector3(4, 0, 4)),
         };
@@ -91,8 +91,8 @@ namespace HooliganManager.NewCity.EditorTools
                 lighting.Apply(CityLightingPresetId.MatchdayDusk);
                 var area = CityArea.Current; var view = area.ViewRect;
                 var ring = area.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.transform.parent && r.transform.parent.name.StartsWith("Backdrop ring")).ToArray();
-                Check(ring.Length == 4 && ring.All(r => r.sharedMaterials.Length == 1 && !r.GetComponent<Collider>()), $"{a.tag} backdrop ring: {ring.Length} meshes, one material each, no colliders ({ring.Sum(r => r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3) / 1000}k tris)");
-                bool offNav = ring.All(r => { var b = r.bounds; return !UnityEngine.AI.NavMesh.SamplePosition(new Vector3(b.center.x, 0, b.center.z), out _, 1f, UnityEngine.AI.NavMesh.AllAreas); });
+                Check(ring.Length == 1 && ring.All(r => r.sharedMaterials.Length == 1 && !r.GetComponent<Collider>()), $"{a.tag} backdrop ring: {ring.Length} mesh (one draw call), one material, no colliders ({ring.Sum(r => r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3) / 1000}k tris)");
+                bool offNav = ring.All(r => { var mf = r.GetComponent<MeshFilter>(); var vs = mf.sharedMesh.vertices; for (int vi = 0; vi < vs.Length; vi += 37) { var w = r.transform.TransformPoint(vs[vi]); if (w.y > 1.5f && UnityEngine.AI.NavMesh.SamplePosition(new Vector3(w.x, 0, w.z), out _, .5f, UnityEngine.AI.NavMesh.AllAreas)) return false; } return true; });   // ring buildings (vertices above 1.5 m) are never on the NavMesh
                 Check(offNav, $"{a.tag} backdrop ring is outside the NavMesh");
                 var traffic = area.GetComponentInChildren<CityTraffic>(true);
                 var crowd = area.GetComponentInChildren<CityCrowd>(true);

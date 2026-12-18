@@ -379,7 +379,7 @@ namespace HooliganManager.NewCity.EditorTools
             Place("Buildings", $"Shop_{type}_W{kw}", kit, new Vector3(x1, 0, zFront), 0, sc);
             Place("Buildings", $"Upper_{(storeys >= 3 ? "2F" : "1F")}_W{kw}_{upper}", kit, new Vector3(x1, 0, zFront), 0, sc);
             Modules += 2;
-            Sign(text, new Vector3((x1 + x2) * .5f, 3.25f, zFront - .32f), 0, Mathf.Min(.5f, 1.6f * w / Mathf.Max(4, text.Length)), Color.white, new Vector2(w - .8f, .72f), Own("M_Sign_" + Hash(text, 3) % 997, board, .35f));
+            Sign(text, new Vector3((x1 + x2) * .5f, type == "Takeaway" ? 3.37f : 3.25f, zFront - .42f), 0, Mathf.Min(.5f, 1.6f * w / Mathf.Max(4, text.Length)), Color.white, new Vector2(w - .8f, .72f), Own("M_Sign_" + Hash(text, 3) % 997, board, .35f));
         }
 
         /// <summary>A visual-only primitive block (landmark details: church roof, parapets) with a library material.</summary>
@@ -649,6 +649,35 @@ namespace HooliganManager.NewCity.EditorTools
             q.transform.localScale = new Vector3(11f, 11f, 1f);
             var mr = q.GetComponent<MeshRenderer>(); mr.sharedMaterial = poolMat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+        }
+
+        /// <summary>19 Dec budget pass: the dusk light-pool quads (one draw call each, up to ~80 per area) become one
+        /// additive mesh per 64 m cell, in the same "Dusk light pools" root the preset switch toggles. Same quads,
+        /// same UVs and material, so the look is unchanged (additive blending does not depend on draw order).</summary>
+        public string MergePools(string sceneName, float cell = 64f)
+        {
+            var quads = pools.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Pool").ToList();
+            if (quads.Count == 0) return null;
+            string folder = DressFolder + "Pools";
+            Directory.CreateDirectory(folder);
+            foreach (var old in AssetDatabase.FindAssets("t:Mesh", new[] { folder }).Select(AssetDatabase.GUIDToAssetPath).Where(p => Path.GetFileName(p).StartsWith(sceneName + "_")))
+                AssetDatabase.DeleteAsset(old);
+            var mat = quads[0].sharedMaterial; int meshes = 0;
+            foreach (var cellGroup in quads.GroupBy(r => (Mathf.FloorToInt(r.transform.position.x / cell), Mathf.FloorToInt(r.transform.position.z / cell))))
+            {
+                var parts = cellGroup.Select(r => new CombineInstance { mesh = r.GetComponent<MeshFilter>().sharedMesh, transform = pools.worldToLocalMatrix * r.transform.localToWorldMatrix }).ToArray();
+                var m = new Mesh { name = $"Pools {cellGroup.Key.Item1},{cellGroup.Key.Item2}" };
+                m.CombineMeshes(parts, true, true, false); m.RecalculateBounds();
+                AssetDatabase.CreateAsset(m, $"{folder}/{sceneName}_{cellGroup.Key.Item1}_{cellGroup.Key.Item2}.asset");
+                var go = new GameObject("Pools " + cellGroup.Key); go.transform.SetParent(pools, false);
+                go.AddComponent<MeshFilter>().sharedMesh = m;
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+                mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                meshes++;
+            }
+            foreach (var q in quads) Object.DestroyImmediate(q.gameObject);
+            return $"dusk light pools: {quads.Count} quads -> {meshes} cell meshes ({cell:0} m)";
         }
 
 
