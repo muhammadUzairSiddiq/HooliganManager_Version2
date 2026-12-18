@@ -63,7 +63,7 @@ PrefabInstance:
     - target: {fileID: -4297186614242165519, guid: 9f6b7795e61fa5641ad8829bb610fbb5, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 919132149155446097, guid: 9f6b7795e61fa5641ad8829bb610fbb5, type: 3}
       propertyPath: m_Name
       value: Bush_Round
@@ -87,7 +87,7 @@ PrefabInstance:
     - target: {fileID: 3364724257423974421, guid: 9f6b7795e61fa5641ad8829bb610fbb5, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 4742473837712756890, guid: 9f6b7795e61fa5641ad8829bb610fbb5, type: 3}
       propertyPath: m_LODs.Array.data[0].screenRelativeHeight
       value: 0.06618911
@@ -115,7 +115,7 @@ PrefabInstance:
     - target: {fileID: 6459324558050876632, guid: 9f6b7795e61fa5641ad8829bb610fbb5, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 7945659118736106310, guid: 9f6b7795e61fa5641ad8829bb610fbb5, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20

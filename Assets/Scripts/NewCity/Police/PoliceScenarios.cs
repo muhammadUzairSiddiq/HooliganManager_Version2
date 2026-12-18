@@ -43,7 +43,7 @@ namespace HooliganManager.NewCity.Police
         {
             var found = new List<Transform>();
             foreach (var t in area.GetComponentsInChildren<Transform>(true))
-                if ((t.name == "PoliceVan" || t.name == "PoliceRiotVan") && t.parent && t.parent.name == "Vehicles") found.Add(t);
+                if ((t.name == "PoliceVan" || t.name == "PoliceRiotVan") && t.parent && (t.parent.name == "Vehicles" || t.parent.name == "Police Vehicles")) found.Add(t);
             var list = new List<PoliceVanUnit>();
             int n = 0;
             foreach (var t in found)

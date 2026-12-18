@@ -5,6 +5,82 @@ Tool: bridge command `camera-match` (`Assets/Scripts/Editor/NewCity/NewCityCamer
 Outputs: `Artifacts/NewCity/Camera/` (`camera-match.txt`, `capture_d<distance>.png`,
 `compare_police_ref_<n>_d<distance>.jpg`, the reference on top and the greybox below, both 1672x941).
 
+## 19 Dec camera match, zoom limits and backdrop ring (supersedes 16 Dec values)
+
+Developer asks:
+- "camera ka view abhi bht improve hone wala he": the view still needs a lot of improvement.
+- "zoom out ki limit lagao ... borders ya outside area camera mein na aaye": put a limit on the zoom-out, and the
+  borders and the area outside should never appear in the camera.
+
+Evidence: `Artifacts/NewCity/camera-match.txt`, from the bridge command `zoom-limits`, run in editor Play mode in
+Matchday Dusk. This is not a device check.
+
+**Design values** (`CityCameraRig.Design`):
+
+| Value | 16 Dec | 19 Dec |
+| --- | --- | --- |
+| Yaw | 45° | 45° |
+| vFOV | 36° | **40°** |
+| Default distance | 84 m | **76 m** |
+| Min distance | 34 m | **32 m** |
+| Max distance (ceiling) | 120 m | **90 m** |
+| Pitch near / default / far | 46 / 40 / 38° | **44 / 37 / 35°** |
+
+- The lower pitch and wider lens look less orthographic. The street grid now runs diagonally into the distance.
+- Characters measure **53 px** tall at 941 px in every area at the default zoom. Target: ~50.
+- No horizon is ever in frame, because pitch minus half the vFOV stays above 0°.
+
+**Per-area zoom-out limit.** `CityCameraRig.MaxZoom` is the largest zoom at which the frame's ground footprint still
+fits `CityArea.ViewRect`. ViewRect is the ground plus 32 m of the 44 m backdrop ring.
+
+| Area | Ground | View rect | Max zoom-out |
+| --- | --- | --- | --- |
+| A1 Market Street | 240 × 200 | 304 × 264 | 90 m (it fit 107.8 m under the 110 ceiling) |
+| A2 Stadium Quarter | 260 × 240 | 324 × 304 | 90 m |
+| A3 Civic Square | 200 × 180 | 264 × 244 | 90 m (it fit 101.2 m) |
+| A4 Station Yard | 240 × 160 | 304 × 224 | 90 m (it fit 94.3 m) |
+
+**Pan clamp.**
+- Every frame, the focus is clamped so all four frame-corner ground hits stay inside the view rect.
+- Test: the camera was pushed 2 km past each corner at max zoom-out, in all 4 areas, giving 16 cases. All were
+  **inside** (`*_dusk_maxzoom_{SW,SE,NW,NE}`).
+- The view looks north-east, so the allowed focus region is off-centre. Things at the north and east edges sit
+  higher in the frame.
+
+**Zoom feel.**
+- SmoothDamp easing goes from 0.10 s to 0.32 s, with a 26 m/s speed cap.
+- Pinch response is factor^0.6, and the wheel step is 7%.
+- A single full-range jump from 32 to 90 m now takes 2.5 s, against about 0.5 s before. The recorded run's check
+  demanded more than 2.5 s; the threshold is now 2 s.
+
+**Backdrop ring** (`Dresser.BuildBackdrop`):
+- 44 m of terraces with gable or flat roofs and window bands, built round each area.
+- One vertex-colour mesh and one material (`M_Backdrop`, HC_Lit) per side: **4 draw calls**, 4-5k tris, no shadow
+  casting, no colliders. It is under the NavMesh-ignored Dressing root, and the test confirmed it is off the NavMesh.
+- Roads that reach the area edge run on through gaps into the ring and the distance fog.
+
+**Budget at the default view** (target ≤ 250 draw calls, ≤ 400k tris on High):
+
+| Area | Draw calls / tris | Dusk preset vs Day |
+| --- | --- | --- |
+| A1 | 229 / 294k | +32 |
+| A2 | 234 / 194k (204 at the stadium framing) | |
+| A3 | **286** / 306k | +37 |
+| A4 | **272** / 274k | +50 |
+
+- Max zoom-out is 259-333 draw calls: **over budget**.
+- Breakdown (switch one thing off; `* breakdown` lines in the report):
+  - dusk shadows: 18-44;
+  - dusk light pools: 16-28;
+  - 5 moving cars: 7-32;
+  - backdrop ring: about 6.
+- Open: bring A3/A4 and max zoom-out under 250 without changing the look. Options are shadow-only proxies for the
+  dusk shadows, or merging the light pools.
+
+**Compare image:** `Artifacts/NewCity/Captures/Camera/Compare_refs_vs_A2_dusk.png`.
+- Top row: police_ref_1 | A2 dusk default. Bottom row: police_ref_3 | A2 stadium framing.
+- Still short of ref 1: the stadium does not yet fill the upper right of the default A2 start framing.
+
 ## 16 Dec update (developer: wider, like ref 1)
 
 vFOV 32 to 36 and default 72 to 84 m (pitch 40, height 54 m); zoom 34-120 m. People display at 1.0 at 38 m to

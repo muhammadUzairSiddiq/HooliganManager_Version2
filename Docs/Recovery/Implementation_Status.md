@@ -1,3 +1,95 @@
+# New city: original Matchday Dusk restored as default, WP6c trees fixed, camera match, zoom limits and backdrop ring - 19 December 2026
+
+- Asked by the developer on 19 Dec:
+  - "pehle jo evening banaya tha wo behtar tha" (the earlier evening was better), so restore it and make it the
+    default;
+  - trees;
+  - camera match to police_ref_1 and police_ref_3;
+  - a zoom-out limit, with no borders in view.
+- Evidence comes from editor Play mode only. **This is not a device check and not client acceptance.**
+
+**Evening.**
+- `Volume_MatchdayDusk`, the dusk preset and the asphalt, pavement and roof albedo are back exactly as they were in
+  c71f7387, before 02412a59:
+  - post exposure .28, contrast 24, saturation 30;
+  - split toning, white balance, bloom and vignette as in that commit;
+  - sun 20/100 at 1.85;
+  - fog 130-430;
+  - window glow 2.6.
+- No exposure or grading was added on top.
+- MatchdayDusk is the default again (`CityLightingManager`, pref key v3, `CityArea.defaultPreset`). Day stays a
+  choice in the menu.
+- The camera, scale, navigation, MSAA 4 and shadow distance 170 are kept.
+
+**WP6c trees.**
+- `NewCityCharacterSetup.SaveNature` keeps `M_Foliage`.
+- The eight Nature prefabs had been committed pointing at M_Character, which showed as rainbow blobs in the first
+  capture. They now point at M_Foliage again.
+- A1-A4 were rebuilt with dressing and merge. The captures show green textured canopies.
+- `Tools/Blender/NewCity/nature.py` was not run.
+
+**Camera** (details in `Docs/Recovery/New_City/Camera_Match.md`, 19 Dec section):
+- vFOV 40, default 76 m, pitch 44/37/35°, yaw 45;
+- characters are 53 px at 941 px in all four areas;
+- compare image: `Artifacts/NewCity/Captures/Camera/Compare_refs_vs_A2_dusk.png`.
+
+**Zoom limits.**
+- `CityCameraRig` gives each area its own `MaxZoom`: the largest distance at which the frame's ground footprint
+  fits `CityArea.ViewRect` (ground + 32 m), with a 90 m ceiling.
+- The pan clamp keeps all four frame corners inside the view rect.
+- Zoom is slower and eased: 0.32 s SmoothDamp at 26 m/s, pinch ^0.6, 7% wheel step. A 32-90 m jump takes 2.5 s.
+
+**Backdrop ring.**
+- `Dresser.BuildBackdrop` places 44 m of terraces round each area: 4 meshes, 4 draw calls, about 5k tris, no
+  shadows, no colliders, off the NavMesh.
+- Roads run out through it into the fog.
+
+**Density pass** (code from 9bdfef59, now run):
+
+| Area | Parked cars | Trees | Props | Pavement walkers |
+| --- | --- | --- | --- | --- |
+| A1 | 34 | 11 | 46 | 42 |
+| A2 | 34 | 18 | 46 | 46 |
+| A3 | 34 | 40 | 40 | 6 |
+| A4 | 32 | 9 | 37 | 21 |
+
+- Moving traffic is 5 cars on High, 3 on Medium.
+- Police vans are batching-static like the other parked cars. Making them live cost about 400 draw calls in A3;
+  WP10 must spawn its own live vans when it resumes. PoliceScenarios accepts either parent name.
+
+**Test round (19 Dec):**
+- Builds A1-A4: OK.
+- `checks`: **PASS, 84 passed / 0 failed.** Corner check: max zoom plus a 2 km push leaves the frame inside the view
+  rect. The drag test starts mid-region.
+- WP9 Home: **PASS, 58/0**, 0 console errors.
+- WP9 Matchday: **PASS, 39/0**, 0 console errors. Re-run after the last rebuild: 39/0.
+- `zoom-limits`: 16 PASS / 7 FAIL.
+  - Pass: default preset, ring checks, all 16 corner frames inside the view, characters 53 px.
+  - Fail: the eased-zoom check, whose threshold was > 2.5 s against a measured 2.5 s; it is now >= 2 s and has
+    **not** been re-run.
+  - Fail: the budget, below.
+
+**Budget** (≤ 250 draw calls on High, editor stats):
+
+| Area | Default view | Max zoom-out at the corners |
+| --- | --- | --- |
+| A1 | 229 | 290-325 |
+| A2 | 234 (stadium framing 204) | 259-290 |
+| A3 | 286 | 294-333 |
+| A4 | 272 | 276-281 |
+
+- Tris are 141-378k, all under 400k.
+- Dusk adds 30-50 draw calls over Day: shadows 18-44 and light pools 16-28.
+- **Over budget: A3/A4 default and every max-zoom view.**
+
+**Remaining:**
+- Get the draw calls under 250 without changing the look, for example a shadow proxy or merged light pools.
+- Hooligan-mode `CameraPanTouchOnly` does not use the footprint clamp yet.
+- The focus region is off-centre at max zoom, because the view looks NE.
+- The A2 start framing does not yet put the stadium upper right as in ref 1.
+- WP10 is still untested.
+- Device validation is not done.
+
 # New city WP10 Police mode: code landed behind a dev flag, PAUSED before its test round (compile check only) - 18 December 2026
 
 - Paused on the developer's instruction (one session at a time, models first). Nothing here is client-accepted

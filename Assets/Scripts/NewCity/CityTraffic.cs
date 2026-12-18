@@ -11,7 +11,7 @@ namespace HooliganManager.NewCity
     /// on foot in front of them (NavMeshAgents: fans, police, suspects), for cars on a higher-priority lane at a
     /// junction, and inside <see cref="StopZones"/> (Police mode adds the closed level crossing). A car that reaches
     /// the end of its lane re-enters at the start, at the area edge outside the camera bounds.
-    /// High tier 8 cars, Medium 4.
+    /// High tier 5 cars, Medium 3.
     /// </summary>
     public sealed class CityTraffic : MonoBehaviour
     {
@@ -19,7 +19,7 @@ namespace HooliganManager.NewCity
 
         public List<Lane> lanes = new List<Lane>();
         public GameObject[] models = new GameObject[0];
-        public int carsHigh = 8, carsMedium = 4;
+        public int carsHigh = 5, carsMedium = 3;   // 19 Dec budget: ~7 draw calls per car
         public float speed = 8.5f;
 
         /// <summary>Areas cars must not enter (world bounds; y ignored). Owners add and remove their own entries.</summary>

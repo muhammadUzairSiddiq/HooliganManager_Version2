@@ -1,4 +1,4 @@
-WP9 MATCHDAY PASS  (39 passed, 0 failed, 0 console errors, 0 known)  2026-12-15 22:03:40
+WP9 MATCHDAY PASS  (39 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 02:06:13
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -30,8 +30,8 @@ PASS Rival spawn at A2.Lane.NorthAway
 PASS No Home base plots outside A1
 PASS Police road route ready on the area roads
 PASS 5 WP12 task pins
-INFO A1 renderers 246, enabled+active 113, layers Default:246, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled inactiveGO Ours x49, urp renderer UniversalRenderer
-INFO camera Main Camera at (-161.92, 53.99, -67.25) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.800, 0.850, 0.910, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
+INFO A1 renderers 300, enabled+active 251, layers Default:300, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled inactiveGO Ours x49, urp renderer UniversalRenderer
+INFO camera Main Camera at (-158.40, 48.85, -62.75) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.560, 0.600, 0.740, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
 INFO capture WP9_matchday_flow1_overview
 INFO capture WP9b_matchday_reference_default
 INFO capture WP9_matchday_flow2_order
@@ -47,5 +47,5 @@ INFO capture WP9b_turf_matchday_rival
 PASS One turf set per corner (TurfSet_FanZone, TurfSet_StadiumApproach, TurfSet_EastGate)
 PASS WP12 crowd disc + tension label on rival crews (3 held corners)
 INFO turf pieces: TurfSet_FanZone kerb 0 tags 6, TurfSet_StadiumApproach kerb 0 tags 2, TurfSet_EastGate kerb 0 tags 6
-PASS No agent entered a building, wall or blocker (1896 agent samples, 1997 solids)
+PASS No agent entered a building, wall or blocker (1828 agent samples, 2331 solids)
 -- console errors --

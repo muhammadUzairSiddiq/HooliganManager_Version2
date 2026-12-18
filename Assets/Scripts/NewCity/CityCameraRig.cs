@@ -29,14 +29,19 @@ namespace HooliganManager.NewCity
         /// over the values serialised in the persistent scene, so this is the one source.</summary>
         public static class Design
         {
-            public const float Yaw = 45f, Fov = 36f, Default = 84f, Min = 34f, Max = 120f;   // 16 Dec: wider, stadium + 3-4 blocks (ref 1)
-            public static readonly Vector3 Pitch = new Vector3(46f, 40f, 38f);
+            // 19 Dec camera match to police_ref_1/3 (Camera_Match.md): lower pitch + wider lens = more perspective, the street grid
+            // running diagonally into the distance; 76 m keeps characters ~50 px. Max is a ceiling: each area lowers it so the
+            // frame never shows past its ground + backdrop ring (MaxFor).
+            public const float Yaw = 45f, Fov = 40f, Default = 76f, Min = 32f, Max = 90f;   // 90: developer asked for a lower zoom-out; mobile draw-call budget
+            public static readonly Vector3 Pitch = new Vector3(44f, 37f, 35f);
         }
 
         [Header("Input feel")]
         [SerializeField] float dragThresholdPixels = 12f;
-        [SerializeField] float wheelZoomPerNotch = .12f;
-        [SerializeField] float zoomSmoothTime = .10f;
+        [SerializeField] float wheelZoomPerNotch = .07f;
+        [SerializeField] float zoomSmoothTime = .32f;   // 19 Dec: eased, a pinch no longer jumps min-max in ~2 s
+        [SerializeField] float zoomMaxSpeed = 26f;      // m/s ceiling on the eased zoom
+        [SerializeField] float pinchResponse = .6f;     // pinch factor exponent (<1 = gentler)
         [SerializeField] float inertiaDamping = 7f;
         [SerializeField] float focusGlideSeconds = .45f;
 
@@ -132,15 +137,69 @@ namespace HooliganManager.NewCity
 
         public void SetDistance(float d, bool instant = false)
         {
-            targetDistance = Mathf.Clamp(d, minDistance, maxDistance);
+            targetDistance = Mathf.Clamp(d, minDistance, MaxZoom);
             if (instant) { distance = targetDistance; zoomVelocity = 0; ApplyPose(); }
+        }
+
+        // ---------------------------------------------------------------- 19 Dec: view bounds (frustum footprint stays inside)
+
+        Rect view; bool hasView; float fitMax = float.MaxValue, fitAspect = -1;
+        /// <summary>Largest zoom-out for this area: the frame's ground footprint fits the area ground + backdrop ring.</summary>
+        public float MaxZoom => Mathf.Min(maxDistance, fitMax);
+        public Rect ViewBounds => view;
+
+        /// <summary>World rect the whole frame must stay inside (area ground plus its backdrop ring).</summary>
+        public void SetViewBounds(Rect world)
+        {
+            view = world; hasView = true; fitAspect = -1;
+            RefitZoom();
+            focus = Clamp(focus);
+            ApplyPose();
+        }
+
+        /// <summary>Ground footprint of the frame relative to the focus (x/z offsets) at a distance.</summary>
+        public Rect Footprint(float d)
+        {
+            float aspect = cam ? cam.aspect : 16f / 9f;
+            var rot = Quaternion.Euler(PitchFor(d), yaw, 0);
+            var pos = -(rot * Vector3.forward) * d;
+            float th = Mathf.Tan(verticalFov * .5f * Mathf.Deg2Rad), tw = th * aspect;
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            for (int i = 0; i < 4; i++)
+            {
+                var dir = rot * new Vector3((i & 1) == 0 ? -tw : tw, (i & 2) == 0 ? -th : th, 1f);
+                float t = dir.y < -1e-3f ? -pos.y / dir.y : 2000f;   // a ray at or above the horizon: treat as very far
+                var g = pos + dir * Mathf.Min(t, 2000f);
+                x0 = Mathf.Min(x0, g.x); x1 = Mathf.Max(x1, g.x); z0 = Mathf.Min(z0, g.z); z1 = Mathf.Max(z1, g.z);
+            }
+            return Rect.MinMaxRect(x0, z0, x1, z1);
+        }
+
+        void RefitZoom()
+        {
+            if (!hasView) { fitMax = float.MaxValue; return; }
+            fitAspect = cam ? cam.aspect : 16f / 9f;
+            float lo = minDistance, hi = maxDistance;
+            if (Fits(hi)) { fitMax = hi; return; }
+            for (int i = 0; i < 24; i++) { float m = (lo + hi) * .5f; if (Fits(m)) lo = m; else hi = m; }
+            fitMax = lo;
+            bool Fits(float d) { var f = Footprint(d); return f.width <= view.width && f.height <= view.height; }
         }
 
         public Vector3 Clamp(Vector3 p)
         {
+            p.y = 0;
+            if (hasView)
+            {
+                if (cam && !Mathf.Approximately(cam.aspect, fitAspect)) { RefitZoom(); if (targetDistance > MaxZoom) targetDistance = MaxZoom; }
+                var f = Footprint(Mathf.Max(distance, 1f));
+                float xa = view.xMin - f.xMin, xb = view.xMax - f.xMax, za = view.yMin - f.yMin, zb = view.yMax - f.yMax;
+                p.x = xa <= xb ? Mathf.Clamp(p.x, xa, xb) : (xa + xb) * .5f;
+                p.z = za <= zb ? Mathf.Clamp(p.z, za, zb) : (za + zb) * .5f;
+                return p;
+            }
             p.x = Mathf.Clamp(p.x, bounds.xMin, bounds.xMax);
             p.z = Mathf.Clamp(p.z, bounds.yMin, bounds.yMax);
-            p.y = 0;
             return p;
         }
 
@@ -161,7 +220,7 @@ namespace HooliganManager.NewCity
             }
             if (!Mathf.Approximately(distance, targetDistance))
             {
-                distance = Mathf.SmoothDamp(distance, targetDistance, ref zoomVelocity, zoomSmoothTime, Mathf.Infinity, dt);
+                distance = Mathf.SmoothDamp(distance, targetDistance, ref zoomVelocity, zoomSmoothTime, zoomMaxSpeed, dt);
                 if (Mathf.Abs(distance - targetDistance) < .01f) distance = targetDistance;
             }
         }
@@ -171,6 +230,7 @@ namespace HooliganManager.NewCity
         public void ApplyPose()
         {
             if (!cam) return;
+            if (hasView && glideT >= 1) focus = Clamp(focus);   // zooming out near an edge eases the focus inwards
             PoseFor(focus, distance, out var pos, out var rot);
             transform.position = focus;
             cam.transform.SetPositionAndRotation(pos, rot);
@@ -225,7 +285,7 @@ namespace HooliganManager.NewCity
                 }
                 else if (!blockedByUi)
                 {
-                    if (pinch > 1f && lastPinch > 1f) ZoomAround(mid, lastPinch / pinch);
+                    if (pinch > 1f && lastPinch > 1f) ZoomAround(mid, Mathf.Pow(lastPinch / pinch, pinchResponse));
                     PanBetween(lastPointer, mid, dt);
                     lastPinch = pinch; lastPointer = mid;
                 }
@@ -273,7 +333,7 @@ namespace HooliganManager.NewCity
         {
             glideT = 1;
             float before = targetDistance;
-            targetDistance = Mathf.Clamp(targetDistance * factor, minDistance, maxDistance);
+            targetDistance = Mathf.Clamp(targetDistance * factor, minDistance, MaxZoom);
             if (Mathf.Approximately(before, targetDistance)) return;
             // Keep the ground point under the pointer roughly fixed while zooming.
             if (GroundPoint(pointer, out var under))

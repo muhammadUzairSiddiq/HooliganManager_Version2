@@ -59,11 +59,11 @@ PrefabInstance:
     - target: {fileID: -6767741368068404257, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: -6767741368068404257, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: -5298811533855995194, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: m_MotionVectors
       value: 2
@@ -75,11 +75,11 @@ PrefabInstance:
     - target: {fileID: -5298811533855995194, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: -5298811533855995194, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: -3993935825911834968, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20
@@ -107,11 +107,11 @@ PrefabInstance:
     - target: {fileID: 1902014501716662241, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 1902014501716662241, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 2193646458616079069, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20

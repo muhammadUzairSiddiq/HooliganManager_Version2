@@ -453,7 +453,8 @@ namespace HooliganManager.NewCity.EditorTools
             bool allFlat = !SolidNature.Contains(name);
             foreach (var r in renderers)
             {
-                r.sharedMaterials = r.sharedMaterials.Select(m => allFlat || (m && m.name == "M_Grass") ? flat : m).ToArray();
+                // WP6c: the leaf-card crowns need their alpha-cutout atlas; M_Foliage is never swapped (it would turn the cards into solid squares)
+                r.sharedMaterials = r.sharedMaterials.Select(m => m && m.name == "M_Foliage" ? m : allFlat || (m && m.name == "M_Grass") ? flat : m).ToArray();
                 r.shadowCastingMode = r.name.EndsWith("_LOD2") ? ShadowCastingMode.Off : ShadowCastingMode.On;
                 r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
                 r.reflectionProbeUsage = ReflectionProbeUsage.Off;

@@ -117,14 +117,13 @@ namespace HooliganManager.NewCity.EditorTools
             var duskVolume = Volume("Volume_MatchdayDusk", p =>
             {
                 Comp<Tonemapping>(p, c => c.mode.Override(TonemappingMode.Neutral));
-                // WP9b bright golden-hour evening (police_ref_1/3 'clean and clear'): low warm sun, the scene well lit, gentle
-                // contrast, slight saturation, lifted shadows so tarmac and dark roofs read; bloom only on emissives
-                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.5f); c.contrast.Override(10f); c.saturation.Override(14f); c.colorFilter.Override(Color.white); });
-                Comp<SplitToning>(p, c => { c.shadows.Override(new Color(.46f, .5f, .6f)); c.highlights.Override(new Color(.6f, .54f, .46f)); c.balance.Override(10f); });
-                Comp<WhiteBalance>(p, c => { c.temperature.Override(6f); c.tint.Override(0f); });
-                Comp<LiftGammaGain>(p, c => { c.lift.Override(new Vector4(1f, 1f, 1.02f, .07f)); c.gamma.Override(new Vector4(1f, 1f, 1f, .03f)); });
-                Comp<Bloom>(p, c => { c.threshold.Override(1.25f); c.intensity.Override(.5f); c.scatter.Override(.6f); });
-                Comp<Vignette>(p, c => { c.intensity.Override(.16f); c.smoothness.Override(.45f); });
+                // 19 Dec: the ORIGINAL evening restored exactly as of c71f7387 (developer: the first evening was the best); no grading on top
+                // golden hour like police_ref_3/4: warm key, cool blue shadows, saturated, no brown filter
+                Comp<ColorAdjustments>(p, c => { c.postExposure.Override(.28f); c.contrast.Override(24f); c.saturation.Override(30f); c.colorFilter.Override(Color.white); });
+                Comp<SplitToning>(p, c => { c.shadows.Override(new Color(.36f, .46f, .66f)); c.highlights.Override(new Color(.64f, .53f, .42f)); c.balance.Override(-10f); });
+                Comp<WhiteBalance>(p, c => { c.temperature.Override(4f); c.tint.Override(0f); });
+                Comp<Bloom>(p, c => { c.threshold.Override(.95f); c.intensity.Override(1.1f); c.scatter.Override(.72f); });
+                Comp<Vignette>(p, c => { c.intensity.Override(.28f); c.smoothness.Override(.45f); });
             });
 
             var day = Preset("Lighting_Day", p =>
@@ -141,13 +140,13 @@ namespace HooliganManager.NewCity.EditorTools
             var dusk = Preset("Lighting_MatchdayDusk", p =>
             {
                 p.id = CityLightingPresetId.MatchdayDusk;
-                // WP9b default look: bright golden-hour evening. Sun 27 deg, warm; warm sky / cool ground ambient keeps the
-                // streets readable; lamps and windows are accents; light, distant haze; drying (not soaked) tarmac.
-                p.sunPitchYaw = new Vector2(27f, 100f); p.sunColor = new Color(1f, .82f, .62f); p.sunIntensity = 2.1f; p.shadowStrength = .68f;
-                p.skyColor = new Color(.82f, .74f, .64f); p.equatorColor = new Color(.68f, .64f, .62f); p.groundColor = new Color(.38f, .42f, .50f);
-                p.fog = true; p.fogColor = new Color(.84f, .77f, .70f); p.fogStart = 180f; p.fogEnd = 640f;
-                p.background = new Color(.86f, .74f, .60f); p.volume = duskVolume; p.duskBlend = 1f;
-                p.wetness = .3f; p.windowGlow = 1.8f;
+                // 19 Dec: original evening restored exactly (c71f7387); the default look again, Day stays an option
+                // Golden sky, low sun, street lamps and floodlights read through bloom (police_ref_3/4).
+                p.sunPitchYaw = new Vector2(20f, 100f); p.sunColor = new Color(1f, .70f, .44f); p.sunIntensity = 1.85f; p.shadowStrength = .8f;
+                p.skyColor = new Color(.42f, .54f, .82f); p.equatorColor = new Color(.52f, .52f, .62f); p.groundColor = new Color(.19f, .18f, .22f);
+                p.fog = true; p.fogColor = new Color(.56f, .60f, .74f); p.fogStart = 130f; p.fogEnd = 430f;
+                p.background = new Color(.42f, .50f, .68f); p.volume = duskVolume; p.duskBlend = 1f;
+                p.wetness = .8f; p.windowGlow = 2.6f;
             });
             AssetDatabase.SaveAssets();
             report.Add($"settings: {AssetDatabase.GetAssetPath(high)}, {AssetDatabase.GetAssetPath(medium)}, {AssetDatabase.GetAssetPath(day)}, {AssetDatabase.GetAssetPath(dusk)}");
@@ -345,7 +344,7 @@ namespace HooliganManager.NewCity.EditorTools
             var holder = new GameObject("Nav Blockers").transform; holder.SetParent(root, false);
             var mod = holder.gameObject.AddComponent<NavMeshModifier>(); mod.overrideArea = true; mod.area = 1;
             int n = 0;
-            foreach (var group in new[] { "Buildings (kit)", "Props", "Vehicles", "Stadium" })
+            foreach (var group in new[] { "Buildings (kit)", "Props", "Vehicles", "Police Vehicles", "Stadium" })
             {
                 var g = dressing.Find(group); if (!g) continue;
                 foreach (var mf in g.GetComponentsInChildren<MeshFilter>(false))
@@ -377,7 +376,7 @@ namespace HooliganManager.NewCity.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var root = new GameObject("Area " + entry.Code + " " + entry.DisplayName);
             var area = root.AddComponent<CityArea>();
-            area.Configure(id, NewCityLayouts.Ground(id), 22f, NewCityLayouts.CameraStartId(id), CityLightingPresetId.Day);
+            area.Configure(id, NewCityLayouts.Ground(id), 22f, NewCityLayouts.CameraStartId(id), CityLightingPresetId.MatchdayDusk);
             var surface = root.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
@@ -387,12 +386,12 @@ namespace HooliganManager.NewCity.EditorTools
             if (DressedAreas.Contains(id) && Dresser.KitAvailable) g.EnableDressing();
             NewCityLayouts.Build(id, g);
             g.FinishDressing();
-            if (g.Dressed) System.IO.File.WriteAllLines($"Artifacts/NewCity/road-clear-{entry.Code}.txt", new[] { g.Dress.DensitySummary, $"moved {g.Dress.MovedOffRoad} removed {g.Dress.RemovedOnRoad} still {g.Dress.StillOnRoad.Count}" }.Concat(g.Dress.StillOnRoad));   // WP9b: read by the new-city checks
+            if (g.Dressed) System.IO.File.WriteAllLines($"Artifacts/NewCity/road-clear-{entry.Code}.txt", new[] { $"moved {g.Dress.MovedOffRoad} removed {g.Dress.RemovedOnRoad} still {g.Dress.StillOnRoad.Count}" }.Concat(g.Dress.StillOnRoad));   // WP9b: read by the new-city checks
 
             int blockers = AddNavBlockers(root.transform);
             surface.BuildNavMesh();
             foreach (var bc in root.transform.Find("Nav Blockers")?.GetComponentsInChildren<BoxCollider>(true) ?? new BoxCollider[0]) bc.enabled = false;   // volumes only after the bake
-            if (g.Dressed) System.IO.File.AppendAllText($"Artifacts/NewCity/road-clear-{entry.Code}.txt", $"nav blockers {blockers}" + System.Environment.NewLine);
+            if (g.Dressed) System.IO.File.AppendAllText($"Artifacts/NewCity/road-clear-{entry.Code}.txt", $"nav blockers {blockers}" + System.Environment.NewLine + g.Dress.DensitySummary + System.Environment.NewLine);
             string navFolder = ScenesFolder + "/" + entry.Scene;
             Directory.CreateDirectory(navFolder);
             string navPath = navFolder + "/NavMesh.asset";

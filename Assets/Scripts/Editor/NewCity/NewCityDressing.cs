@@ -535,11 +535,8 @@ namespace HooliganManager.NewCity.EditorTools
         {
             var v = Place("Vehicles", name, vehicles, new Vector3(x, 0, z), yaw, Vector3.one);
             if (v) VehicleCount++;   // parked kit cars stay batching-static (merged by NewCityCombine): the WP9b draw-call budget wins over their display scale
-            // WP10: police vans stay separate objects (not batched) so Police mode can adopt them: rear doors, blue lights,
-            // cage, driving to custody. Only the vans: a few extra draw calls per area.
-            if (v && (name == "PoliceVan" || name == "PoliceRiotVan"))
-                foreach (var t in v.GetComponentsInChildren<Transform>(true))
-                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ReflectionProbeStatic);
+            // 19 Dec: police vans stay batching-static like every parked car (8 live vans cost ~400 draw calls in the A3 yard);
+            // WP10 Police mode spawns its own live vans when it resumes.
             return v;
         }
 

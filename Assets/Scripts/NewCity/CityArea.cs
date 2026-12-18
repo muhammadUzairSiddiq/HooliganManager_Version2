@@ -17,7 +17,7 @@ namespace HooliganManager.NewCity
         [Tooltip("How far inside the ground edge the camera focus may go.")]
         [SerializeField] float cameraEdgeInset = 22f;
         [SerializeField] string cameraStartPointId = "";
-        [SerializeField] CityLightingPresetId defaultPreset = CityLightingPresetId.Day;
+        [SerializeField] CityLightingPresetId defaultPreset = CityLightingPresetId.MatchdayDusk;
 
         public static CityArea Current { get; private set; }
         public static event System.Action<CityArea> Enabled;
@@ -35,6 +35,11 @@ namespace HooliganManager.NewCity
         /// <summary>New-city High URP asset (MSAA 4x, shadows), so hooligan mode renders like the city framework.</summary>
         public UnityEngine.Rendering.RenderPipelineAsset RenderAsset => renderAsset;
         public void SetRenderAsset(UnityEngine.Rendering.RenderPipelineAsset asset) { renderAsset = asset; }
+
+        /// <summary>19 Dec: depth of the cheap backdrop ring of rooftops built around every area (outside the NavMesh).</summary>
+        public const float BackdropDepth = 44f;
+        /// <summary>The whole camera frame stays inside this: the ground plus most of the backdrop ring.</summary>
+        public Rect ViewRect => new Rect(groundRect.xMin - (BackdropDepth - 12f), groundRect.yMin - (BackdropDepth - 12f), groundRect.width + 2 * (BackdropDepth - 12f), groundRect.height + 2 * (BackdropDepth - 12f));
 
         /// <summary>Rect the camera focus is clamped to.</summary>
         public Rect CameraRect

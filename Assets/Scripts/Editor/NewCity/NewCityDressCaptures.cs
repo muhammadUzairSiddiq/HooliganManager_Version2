@@ -91,7 +91,7 @@ namespace HooliganManager.NewCity.EditorTools
             lines.Add(crowd && crowd.enabled ? $"crowd: {crowd.Population} people instanced, {crowd.VerticesPerPerson} vertices each ({crowd.Population * crowd.VerticesPerPerson / 1000}k vertices, scale {crowd.displayScale})" : "crowd: MISSING or disabled");
             lines.Add($"{Prefix} load {loader.LastLoadSeconds:0.00} s incl. fades; renderers {renderers.Length}; LOD groups {(area ? area.GetComponentsInChildren<LODGroup>(true).Length : 0)}; preset switch {(sw ? "present" : "MISSING")}, glass swapped {(sw && sw.GlassSwapped)}");
 
-            foreach (var preset in new[] { CityLightingPresetId.Day })   // WP9b: Day (reference look) is the default; Dusk is an option
+            foreach (var preset in new[] { CityLightingPresetId.MatchdayDusk })   // WP9b: Day (reference look) is the default; Dusk is an option
             {
                 lighting.Apply(preset);
                 yield return .4f;
@@ -112,7 +112,7 @@ namespace HooliganManager.NewCity.EditorTools
                 }
             }
             // Batch breakdown: the same framings with real-time shadows off and the crowd hidden.
-            lighting.Apply(CityLightingPresetId.Day);
+            lighting.Apply(CityLightingPresetId.MatchdayDusk);
             yield return .3f;
             List<Light> casters = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.shadows != LightShadows.None).ToList();
             var shadowModes = casters.Select(l => l.shadows).ToList();
@@ -131,7 +131,7 @@ namespace HooliganManager.NewCity.EditorTools
             }
             for (int i = 0; i < casters.Count; i++) casters[i].shadows = shadowModes[i];
             if (crowdHost) crowdHost.enabled = true;
-            lighting.Apply(CityLightingPresetId.Day);
+            lighting.Apply(CityLightingPresetId.MatchdayDusk);
             rig.ResetZoom();
         }
     }

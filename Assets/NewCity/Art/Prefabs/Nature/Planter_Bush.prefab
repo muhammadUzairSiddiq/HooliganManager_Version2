@@ -67,7 +67,7 @@ PrefabInstance:
     - target: {fileID: -3964645717601699025, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 866607466783635818, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20
@@ -91,7 +91,7 @@ PrefabInstance:
     - target: {fileID: 2846494346808368599, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 3575548911277104172, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_MotionVectors
       value: 2
@@ -103,7 +103,7 @@ PrefabInstance:
     - target: {fileID: 3575548911277104172, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 4742473837712756890, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_LODs.Array.data[0].screenRelativeHeight
       value: 0.09523828

@@ -97,7 +97,7 @@ namespace HooliganManager.NewCity.EditorTools
             if (!loader || !rig) yield break;
             Check(loader.CurrentId == CityAreaId.A1_MarketStreet && loader.CurrentArea, "Bootstrap loads the start area A1 Market Street", "loaded " + loader.CurrentId + " in " + loader.LastLoadSeconds.ToString("0.00") + " s");
             Check(tiers.Applied && QualitySettings.renderPipeline == tiers.AssetFor(tiers.Current), "A quality tier is applied at start", tiers.Current + " -> " + (QualitySettings.renderPipeline ? QualitySettings.renderPipeline.name : "null"));
-            Check(lighting.Current && lighting.Current.id == CityLightingPresetId.Day, "Day (reference look) is the default lighting at start");
+            Check(lighting.Current && lighting.Current.id == CityLightingPresetId.MatchdayDusk, "Matchday Dusk (original evening, 19 Dec) is the default lighting at start");
             Check(rig.Camera && Mathf.Approximately(rig.Camera.fieldOfView, CityCameraRig.Design.Fov) && Mathf.Approximately(rig.Yaw, 45f), $"Reference camera: vertical FOV {CityCameraRig.Design.Fov:0}, yaw 45",
                 $"fov {rig.Camera?.fieldOfView:0.0} yaw {rig.Yaw:0.0}");
 
@@ -261,9 +261,10 @@ namespace HooliganManager.NewCity.EditorTools
                 Capture(rig.Camera, entry.Code + "_reference_1672x941.png");
                 Capture(rig.Camera, entry.Code + "_reference_2400x1080.png", 2400, 1080);
                 NewCityPlayRunner.CaptureOverview(ground, Captures + entry.Code + "_overview.png", 1600);
-                rig.FocusOn(new Vector3(9999, 0, -9999), true);
-                Check(Mathf.Approximately(rig.Focus.x, rect.xMax) && Mathf.Approximately(rig.Focus.z, rect.yMin), "Camera focus outside the area is clamped to the edge", $"({rig.Focus.x:0.0},{rig.Focus.z:0.0})");
-                rig.FocusOn(area.CameraStart, true);
+                rig.SetDistance(rig.MaxZoom, true); rig.FocusOn(new Vector3(9999, 0, -9999), true);
+                { var v = area.ViewRect; bool inside = true; for (int ci = 0; ci < 4; ci++) { var ray = rig.Camera.ViewportPointToRay(new Vector3(ci & 1, (ci >> 1) & 1, 0)); var hp = ray.direction.y < -1e-3f ? ray.GetPoint(-ray.origin.y / ray.direction.y) : ray.origin + ray.direction * 5000f; inside &= hp.x >= v.xMin - .5f && hp.x <= v.xMax + .5f && hp.z >= v.yMin - .5f && hp.z <= v.yMax + .5f; }
+                  Check(inside, "Camera panned past the area corner keeps the whole frame inside ground + backdrop ring (19 Dec)", $"focus ({rig.Focus.x:0.0},{rig.Focus.z:0.0}), view {v}"); }
+                rig.ResetZoom(); rig.FocusOn(area.CameraStart, true);
                 if (id == CityAreaId.A2_StadiumQuarter)
                 {
                     rig.SetDistance(10, true); float near = rig.Distance, nearPitch = rig.Pitch;
@@ -271,12 +272,12 @@ namespace HooliganManager.NewCity.EditorTools
                     rig.SetDistance(500, true); float far = rig.Distance, farPitch = rig.Pitch;
                     Capture(rig.Camera, "A2_zoom_max.png");
                     rig.ResetZoom();
-                    Check(Mathf.Approximately(near, CityCameraRig.Design.Min) && Mathf.Approximately(far, CityCameraRig.Design.Max) && Mathf.Approximately(nearPitch, CityCameraRig.Design.Pitch.x) && Mathf.Approximately(farPitch, CityCameraRig.Design.Pitch.z),
-                        $"Zoom range {CityCameraRig.Design.Min:0}-{CityCameraRig.Design.Max:0} m with pitch {CityCameraRig.Design.Pitch.x:0}-{CityCameraRig.Design.Pitch.z:0}", $"near {near:0} m / {nearPitch:0.0} deg, far {far:0} m / {farPitch:0.0} deg");
+                    Check(Mathf.Approximately(near, CityCameraRig.Design.Min) && Mathf.Approximately(far, rig.MaxZoom) && far <= CityCameraRig.Design.Max && Mathf.Approximately(nearPitch, CityCameraRig.Design.Pitch.x) && Mathf.Approximately(farPitch, rig.PitchFor(far)),
+                        $"Zoom range {CityCameraRig.Design.Min:0} m to the area max {rig.MaxZoom:0} m (ceiling {CityCameraRig.Design.Max:0}) with pitch {CityCameraRig.Design.Pitch.x:0}-{CityCameraRig.Design.Pitch.z:0}", $"near {near:0} m / {nearPitch:0.0} deg, far {far:0} m / {farPitch:0.0} deg");
                     lighting.Apply(CityLightingPresetId.MatchdayDusk);
                     yield return null;
                     Capture(rig.Camera, "A2_reference_dusk_1672x941.png");
-                    lighting.Apply(CityLightingPresetId.Day);   // back to the default (Day)
+                    lighting.Apply(CityLightingPresetId.MatchdayDusk);   // back to the default (original evening)
                 }
                 Info($"renderers {UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Count(r => r.gameObject.scene.name == entry.Scene)}, buildings {area.transform.Find("Buildings")?.childCount}");
                 previous = id;
@@ -314,7 +315,7 @@ namespace HooliganManager.NewCity.EditorTools
             lighting.Apply(CityLightingPresetId.Day);
             yield return null;
             Check(lighting.Current.id == CityLightingPresetId.Day && RenderSettings.ambientMode == UnityEngine.Rendering.AmbientMode.Trilight, "Day preset restores");
-            lighting.Apply(CityLightingPresetId.Day);   // back to the default
+            lighting.Apply(CityLightingPresetId.MatchdayDusk);   // back to the default (original evening)
 
             // ---------------------------------------------------------------- input
             body.Add("");
@@ -341,7 +342,7 @@ namespace HooliganManager.NewCity.EditorTools
             var mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             var centre = new Vector2(Screen.width * .5f, Screen.height * .45f);
             Info($"Game view {Screen.width}x{Screen.height}");
-            rig.FocusOn(CityArea.Current.CameraStart, true); rig.ResetZoom(); yield return .3f;
+            rig.ResetZoom(); rig.FocusOn((rig.Clamp(new Vector3(-9999, 0, -9999)) + rig.Clamp(new Vector3(9999, 0, 9999))) * .5f, true); yield return .3f;   // 19 Dec: middle of the allowed focus region (footprint clamp)
 
             // mouse drag pan
             rig.GroundPoint(centre, out var grabbed);

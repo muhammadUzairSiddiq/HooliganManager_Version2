@@ -63,7 +63,7 @@ PrefabInstance:
     - target: {fileID: -6122623061082891282, guid: ab2fb67afa460a54aafa6dd106844747, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 919132149155446097, guid: ab2fb67afa460a54aafa6dd106844747, type: 3}
       propertyPath: m_Name
       value: Hedge_Block
@@ -83,7 +83,7 @@ PrefabInstance:
     - target: {fileID: 2506022301144699959, guid: ab2fb67afa460a54aafa6dd106844747, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 3706274354809314345, guid: ab2fb67afa460a54aafa6dd106844747, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -99,7 +99,7 @@ PrefabInstance:
     - target: {fileID: 3706274354809314345, guid: ab2fb67afa460a54aafa6dd106844747, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 380ee106f55eaf3277ce7d3789fdaeeb, type: 2}
+      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 4742473837712756890, guid: ab2fb67afa460a54aafa6dd106844747, type: 3}
       propertyPath: m_LODs.Array.data[0].screenRelativeHeight
       value: 0.08326468

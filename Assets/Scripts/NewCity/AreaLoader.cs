@@ -121,6 +121,7 @@ namespace HooliganManager.NewCity
             if (cameraRig && area)
             {
                 cameraRig.SetBounds(area.CameraRect);
+                cameraRig.SetViewBounds(area.ViewRect);   // 19 Dec: the frame never shows past the ground + backdrop ring
                 cameraRig.ResetZoom();
                 cameraRig.FocusOn(area.CameraStart, true);
             }

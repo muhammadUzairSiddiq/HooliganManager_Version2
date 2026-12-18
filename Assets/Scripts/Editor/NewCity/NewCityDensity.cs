@@ -297,7 +297,149 @@ namespace HooliganManager.NewCity.EditorTools
                 host.lanes = lanes;
                 host.models = CivilianCars.Concat(new[] { "Taxi_Cab", "Bus_SingleDeck" }).Select(n => Model("Vehicles", n)).Where(m => m).ToArray();
             }
-            dense = $"density pass: {DenseCars} parked cars, {DenseTrees} trees, {DenseProps} props, {DenseWalkers} pavement walkers, {TrafficLanes} traffic lanes" + (laneLog.Count > 0 ? " (" + string.Join("; ", laneLog) + ")" : "");
+            BuildBackdrop();
+            dense = $"backdrop ring: {BackdropBlocks} blocks, {BackdropTris / 1000}k tris, 4 draw calls; density pass: {DenseCars} parked cars, {DenseTrees} trees, {DenseProps} props, {DenseWalkers} pavement walkers, {TrafficLanes} traffic lanes" + (laneLog.Count > 0 ? " (" + string.Join("; ", laneLog) + ")" : "");
+        }
+
+        // ------------------------------------------------------------------ 19 Dec: backdrop ring
+
+        public int BackdropBlocks, BackdropTris;
+
+        static Material BackdropMaterial()
+        {
+            string path = DressFolder + "M_Backdrop.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m) return m;
+            m = new Material(Shader.Find("HooliganCity/Lit")) { name = "M_Backdrop", enableInstancing = false };
+            m.SetFloat("_VertexTint", 1f); m.SetFloat("_VertexAO", 0f); m.SetFloat("_Smoothness", .12f); m.SetColor("_BaseColor", Color.white);
+            System.IO.Directory.CreateDirectory(DressFolder);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        sealed class MeshBuild
+        {
+            public readonly List<Vector3> v = new List<Vector3>(); public readonly List<Vector3> n = new List<Vector3>();
+            public readonly List<Color> c = new List<Color>(); public readonly List<int> t = new List<int>();
+            public void Quad(Vector3 a, Vector3 b, Vector3 cc, Vector3 d, Color col)
+            {
+                int i = v.Count; var nn = Vector3.Cross(b - a, d - a).normalized;
+                v.Add(a); v.Add(b); v.Add(cc); v.Add(d); for (int k = 0; k < 4; k++) { n.Add(nn); c.Add(col); }
+                t.Add(i); t.Add(i + 2); t.Add(i + 1); t.Add(i); t.Add(i + 3); t.Add(i + 2);
+            }
+            public void Tri(Vector3 a, Vector3 b, Vector3 cc, Color col)
+            {
+                int i = v.Count; var nn = Vector3.Cross(b - a, cc - a).normalized;
+                v.Add(a); v.Add(b); v.Add(cc); for (int k = 0; k < 3; k++) { n.Add(nn); c.Add(col); }
+                t.Add(i); t.Add(i + 2); t.Add(i + 1);
+            }
+            /// <summary>A terrace block x0..x1 by z0..z1 (world), walls to h, a gable roof along the longer side, window bands.</summary>
+            public void Block(float x0, float z0, float x1, float z1, float h, Color wall, Color roof, Color win, bool flat)
+            {
+                var A = new Vector3(x0, 0, z0); var B = new Vector3(x1, 0, z0); var C = new Vector3(x1, 0, z1); var D = new Vector3(x0, 0, z1); var up = Vector3.up * h;
+                Quad(A, A + up, B + up, B, wall); Quad(B, B + up, C + up, C, wall); Quad(C, C + up, D + up, D, wall); Quad(D, D + up, A + up, A, wall);
+                // window bands on all four faces, one per storey, set 3 cm proud
+                for (float y = 1.4f; y + 1.2f < h; y += 3f)
+                {
+                    float y0 = y, y1 = y + 1.25f, e = .03f;
+                    Quad(new Vector3(x0 + .8f, y0, z0 - e), new Vector3(x0 + .8f, y1, z0 - e), new Vector3(x1 - .8f, y1, z0 - e), new Vector3(x1 - .8f, y0, z0 - e), win);
+                    Quad(new Vector3(x1 - .8f, y0, z1 + e), new Vector3(x1 - .8f, y1, z1 + e), new Vector3(x0 + .8f, y1, z1 + e), new Vector3(x0 + .8f, y0, z1 + e), win);
+                    Quad(new Vector3(x1 + e, y0, z0 + .8f), new Vector3(x1 + e, y1, z0 + .8f), new Vector3(x1 + e, y1, z1 - .8f), new Vector3(x1 + e, y0, z1 - .8f), win);
+                    Quad(new Vector3(x0 - e, y0, z1 - .8f), new Vector3(x0 - e, y1, z1 - .8f), new Vector3(x0 - e, y1, z0 + .8f), new Vector3(x0 - e, y0, z0 + .8f), win);
+                }
+                if (flat) { Quad(A + up, D + up, C + up, B + up, roof); return; }
+                float ridge = Mathf.Min(x1 - x0, z1 - z0) * .32f;
+                if (x1 - x0 >= z1 - z0)
+                {
+                    float zm = (z0 + z1) * .5f; var r0 = new Vector3(x0, h + ridge, zm); var r1 = new Vector3(x1, h + ridge, zm);
+                    Quad(A + up, r0, r1, B + up, roof); Quad(C + up, r1, r0, D + up, roof);
+                    Tri(D + up, r0, A + up, wall); Tri(B + up, r1, C + up, wall);
+                }
+                else
+                {
+                    float xm = (x0 + x1) * .5f; var r0 = new Vector3(xm, h + ridge, z0); var r1 = new Vector3(xm, h + ridge, z1);
+                    Quad(D + up, r1, r0, A + up, roof); Quad(B + up, r0, r1, C + up, roof);
+                    Tri(A + up, r0, B + up, wall); Tri(C + up, r1, D + up, wall);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Cheap city all round the area (developer 19 Dec: no borders, void or mesh ends in frame): rows of terraces
+        /// and rooftops on a pavement/road ground, one vertex-coloured mesh and one material per side (4 draw calls,
+        /// no shadows cast, no colliders, under the NavMesh-ignored Dressing root). Roads that reach the area edge run
+        /// on through gaps in the ring into the distance fog.
+        /// </summary>
+        void BuildBackdrop()
+        {
+            var g = groundRect; float depth = CityArea.BackdropDepth;
+            var host = new GameObject("Backdrop ring (visual only)").transform; host.SetParent(root, false);
+            var mat = BackdropMaterial();
+            Color pave = new Color(.42f, .41f, .40f), asphalt = new Color(.20f, .20f, .22f), slate = new Color(.23f, .25f, .29f), red = new Color(.42f, .20f, .16f);
+            Color[] walls = { new Color(.52f, .26f, .19f), new Color(.60f, .36f, .26f), new Color(.46f, .29f, .23f), new Color(.68f, .60f, .49f), new Color(.55f, .30f, .22f), new Color(.64f, .58f, .52f) };
+            Color win = new Color(.10f, .11f, .14f), warm = new Color(.62f, .48f, .30f);
+            // road exits: (side, from, to) along the side, from the area's road list
+            var exits = new List<(int side, float a, float b)>();
+            for (int i = 0; i < roads.Count; i++)
+            {
+                var r = roads[i];
+                if (roadAlongX[i]) { if (r.xMin <= g.xMin + 16f) exits.Add((0, r.yMin, r.yMax)); if (r.xMax >= g.xMax - 16f) exits.Add((1, r.yMin, r.yMax)); }
+                else { if (r.yMin <= g.yMin + 16f) exits.Add((2, r.xMin, r.xMax)); if (r.yMax >= g.yMax - 16f) exits.Add((3, r.xMin, r.xMax)); }
+            }
+            // sides: 0 west, 1 east (z span = ground), 2 south, 3 north (x span = ground + corners)
+            for (int side = 0; side < 4; side++)
+            {
+                var mb = new MeshBuild();
+                bool alongZ = side < 2;
+                float s0 = alongZ ? g.yMin : g.xMin - depth, s1 = alongZ ? g.yMax : g.xMax + depth;
+                float inner = side == 0 ? g.xMin : side == 1 ? g.xMax : side == 2 ? g.yMin : g.yMax, dir = side == 0 || side == 2 ? -1f : 1f;
+                Vector3 P(float along, float outward) => alongZ ? new Vector3(inner + dir * outward, 0, along) : new Vector3(along, 0, inner + dir * outward);
+                void Ground(float a0, float a1, float o0, float o1, Color col, float y)
+                {
+                    var p0 = P(a0, o0); var p1 = P(a1, o0); var p2 = P(a1, o1); var p3 = P(a0, o1); p0.y = p1.y = p2.y = p3.y = y;
+                    var nrm = Vector3.Cross(p1 - p0, p3 - p0); if (nrm.y < 0) mb.Quad(p0, p1, p2, p3, col); else mb.Quad(p0, p3, p2, p1, col);
+                }
+                Ground(s0, s1, 0, depth + 6f, pave, -.01f);
+                var gaps = exits.Where(e => e.side == side).Select(e => (a: e.a - 3f, b: e.b + 3f)).ToList();
+                foreach (var e in exits.Where(e => e.side == side)) Ground(e.a, e.b, -16f, depth + 6f, asphalt, .012f);
+                // ring streets parallel to the edge at 16-24 m out, crossing alleys every ~46 m
+                Ground(s0, s1, 16f, 23f, asphalt, .006f);
+                int seed = side * 1000;
+                foreach (var (o0, o1) in new[] { (3f, 15f), (24f, depth + 4f) })
+                {
+                    float a = s0;
+                    while (a < s1 - 4f)
+                    {
+                        float len = 7f + Hash("bdlen", seed) % 9;   // 7-15 m blocks, terraced
+                        float b = Mathf.Min(a + len, s1);
+                        bool inGap = gaps.Any(gp => gp.b > a && gp.a < b);
+                        bool alley = Hash("alley", seed) % 6 == 0;
+                        if (!inGap && !alley && b - a > 4f)
+                        {
+                            float h = 6.5f + Hash("bdh", seed) % 7 + (o0 > 20f ? 2f : 0f);
+                            bool flat = Hash("flat", seed) % 5 == 0;
+                            var wall = walls[Hash("wall", seed) % walls.Length];
+                            var w = Hash("win", seed) % 4 == 0 ? warm : win;
+                            var q0 = P(a + .2f, o0); var q1 = P(b - .2f, o1);
+                            mb.Block(Mathf.Min(q0.x, q1.x), Mathf.Min(q0.z, q1.z), Mathf.Max(q0.x, q1.x), Mathf.Max(q0.z, q1.z), h, wall, flat ? slate * 1.1f : (Hash("roof", seed) % 3 == 0 ? red : slate), w, flat);
+                            BackdropBlocks++;
+                        }
+                        else if (inGap) { var gp = gaps.First(x => x.b > a && x.a < b); b = Mathf.Max(b, gp.b); }
+                        a = b + (alley ? 6f : 0f); seed++;
+                    }
+                }
+                var mesh = new Mesh { name = "Backdrop " + "WESN"[side], indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.SetVertices(mb.v); mesh.SetNormals(mb.n); mesh.SetColors(mb.c); mesh.SetTriangles(mb.t, 0); mesh.RecalculateBounds();
+                string mpath = DressFolder + "Backdrop/" + root.parent.name.Replace(" ", "_") + "_" + "WESN"[side] + ".asset";
+                System.IO.Directory.CreateDirectory(DressFolder + "Backdrop");
+                AssetDatabase.DeleteAsset(mpath); AssetDatabase.CreateAsset(mesh, mpath);
+                var go = new GameObject("Backdrop " + "WESN"[side]); go.transform.SetParent(host, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = true;
+                mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                BackdropTris += mb.t.Count / 3;
+            }
         }
 
         string dense = "";
