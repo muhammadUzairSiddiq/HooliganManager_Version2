@@ -1,0 +1,206 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HooliganManager.NewCity;
+using HooliganManager.NewCity.EditorTools;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using PoliceMode = HooliganManager.NewCity.Police.PoliceMode;
+using PoliceSave = HooliganManager.NewCity.Police.PoliceSave;
+
+namespace HooliganManager.Frontend.EditorTools
+{
+    /// <summary>
+    /// WP14 entry check (bridge command "frontend-entry"), Play from Gdpr.unity:
+    /// 1) first launch shows GDPR, ACCEPT ALL stores consent, Splash -> Login -> MainMenu; a second launch skips GDPR.
+    /// 2) menu Hooligan New + Continue and Police New + Continue each really enter the NEW city on A1 (no old-city scene),
+    ///    the right mode controller is active and no live character uses a mesh outside Assets/NewCity/.
+    /// 3) settings popup if one exists in MainMenu (skipped otherwise).
+    /// Isolated campaign + police saves; the consent and NewCityHooligan PlayerPrefs are restored afterwards.
+    /// Editor evidence only, no device claim.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class FrontendEntryCheck
+    {
+        public const string ReportPath = "Artifacts/NewCity/frontend-entry.txt";
+        const string Key = "HM.FrontendEntryCheck";
+        const string SavePath = "Artifacts/NewCity/frontend-entry-save.json", PolicePath = "Artifacts/NewCity/frontend-entry-police.json";
+        static readonly string[] PrefKeys = { "HM.Consent.Choice", "HM.Consent.Ads", "HM.Consent.Analytics", "HM.Consent.Version", "NewCityHooligan" };
+        static readonly string[] OldCityScenes = { "Map", "Map1", "Map2", "Map3", "DashboardScene" };
+        static readonly NewCityPlayRunner runner;
+        static readonly List<string> body = new List<string>();
+        static int passed, failed;
+
+        static FrontendEntryCheck()
+        {
+            runner = new NewCityPlayRunner(Key, Run, Finish) { StartScenePath = "Assets/Scenes/Gdpr.unity", TimeoutSeconds = 900 };
+            if (SessionState.GetBool(Key, false)) Isolate();
+        }
+
+        static void Isolate()
+        {
+            SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(SavePath);
+            PoliceSave.OverridePath = Path.GetFullPath(PolicePath);
+        }
+
+        public static void Begin()
+        {
+            foreach (var p in new[] { SavePath, SavePath + ".police.json", PolicePath }) if (File.Exists(p)) File.Delete(p);
+            // Back up the device prefs this check changes, then start from "first launch".
+            foreach (var k in PrefKeys)
+            {
+                SessionState.SetBool(Key + ".has." + k, PlayerPrefs.HasKey(k));
+                SessionState.SetInt(Key + ".val." + k, PlayerPrefs.GetInt(k, 0));
+                PlayerPrefs.DeleteKey(k);
+            }
+            PlayerPrefs.Save();
+            Isolate();
+            File.WriteAllText(ReportPath, "RUNNING " + DateTime.Now.ToString("s"));
+            runner.Begin();
+        }
+
+        static void Check(bool ok, string what, string detail = null)
+        {
+            if (ok) passed++; else failed++;
+            body.Add((ok ? "PASS " : "FAIL ") + what + (string.IsNullOrEmpty(detail) ? "" : "  [" + detail + "]"));
+        }
+        static void Info(string text) => body.Add("     " + text);
+
+        static void Finish(string error)
+        {
+            SaveDataInLocal.EditorSaveOverride = null; PoliceSave.OverridePath = null;
+            foreach (var k in PrefKeys)
+            {
+                if (SessionState.GetBool(Key + ".has." + k, false)) PlayerPrefs.SetInt(k, SessionState.GetInt(Key + ".val." + k, 0));
+                else PlayerPrefs.DeleteKey(k);
+            }
+            PlayerPrefs.Save();
+            if (error != null) { failed++; body.Add("FAIL runner error: " + error); }
+            var head = new List<string>
+            {
+                $"FRONTEND ENTRY {(failed == 0 ? "PASS" : "FAIL")}  ({passed} passed, {failed} failed)  {DateTime.Now:yyyy-MM-dd HH:mm:ss}",
+                "Editor Play mode from Assets/Scenes/Gdpr.unity; isolated saves " + SavePath + " and " + PolicePath + "; consent prefs restored. Editor evidence only, no device claim.",
+                ""
+            };
+            File.WriteAllLines(ReportPath, head.Concat(body));
+        }
+
+        static string Active => SceneManager.GetActiveScene().name;
+        static bool Loaded(string name) { for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (s.name == name && s.isLoaded) return true; } return false; }
+        static string LoadedList() => string.Join(",", Enumerable.Range(0, SceneManager.sceneCount).Select(i => SceneManager.GetSceneAt(i).name));
+        static string A1 => CityAreaCatalog.Get(CityAreaId.A1_MarketStreet).Scene;
+
+        static IEnumerator Run()
+        {
+            body.Clear(); passed = failed = 0;
+
+            // ── 1. GDPR -> Splash -> Login ──
+            Check(Active == "Gdpr" && !ConsentService.Answered, "first launch opens GDPR with no stored consent", Active);
+            yield return NewCityPlayRunner.Until(() => FindButton("Accept"), 15);
+            var accept = FindButton("Accept");
+            Check(accept, "GDPR shows ACCEPT ALL");
+            if (!accept) yield break;
+            accept.onClick.Invoke();
+            Check(ConsentService.Answered && ConsentService.Choice == ConsentChoice.Accepted && ConsentService.PersonalisedAds, "ACCEPT ALL stores consent (accepted, ads on)", ConsentService.Choice.ToString());
+            yield return NewCityPlayRunner.Until(() => Active == "Splash", 15);
+            Check(Active == "Splash", "GDPR leads to Splash", Active);
+            yield return NewCityPlayRunner.Until(() => Active == "Login" || Active == "MainMenu", 30);
+            Check(Active == "Login" || Active == "MainMenu", "Splash leads to Login", Active);
+            yield return NewCityPlayRunner.Until(() => Active == "MainMenu", 30);
+            Check(Active == "MainMenu", "Login (offline guest) leads to MainMenu", Active);
+
+            // second launch: consent stored, GDPR scene forwards straight to Splash without the popup
+            SceneManager.LoadScene("Gdpr");
+            yield return NewCityPlayRunner.Until(() => Active == "Gdpr", 10);
+            bool popupSeen = false;
+            yield return NewCityPlayRunner.Until(() => { popupSeen |= FindButton("Accept"); return Active == "Splash" || Active == "Login"; }, 20);
+            Check((Active == "Splash" || Active == "Login") && !popupSeen, "second launch skips the GDPR popup", Active + (popupSeen ? ", popup shown" : ""));
+            yield return NewCityPlayRunner.Until(() => Active == "MainMenu", 40);
+            Check(Active == "MainMenu", "second launch reaches MainMenu", Active);
+            yield return 1f;
+
+            // ── 3. settings popup (optional) ──
+            var settings = UnityEngine.Object.FindFirstObjectByType<HooliganManager.UIKit.SettingsPopup>(FindObjectsInactive.Include);
+            if (!settings) Info("settings popup: none in MainMenu yet (its builder is pending) - skipped");
+            else
+            {
+                float before = HooliganManager.UIKit.SettingsService.MusicVolume, target = before > .5f ? .25f : .75f;
+                settings.Open(); yield return .6f;
+                Check(settings.gameObject.activeInHierarchy, "settings popup opens");
+                if (settings.musicSlider) settings.musicSlider.value = target;
+                Check(Mathf.Abs(HooliganManager.UIKit.SettingsService.MusicVolume - target) < .01f, "settings music volume persists", HooliganManager.UIKit.SettingsService.MusicVolume.ToString("0.00"));
+                if (settings.musicSlider) settings.musicSlider.value = before;
+                settings.closeButton?.onClick.Invoke(); yield return .6f;
+                Check(!settings.gameObject.activeInHierarchy || settings.GetComponent<CanvasGroup>()?.alpha < .05f, "settings popup closes");
+            }
+
+            // ── 2. menu entry into the new city ──
+            yield return Enter("Hooligan", "New", false);
+            yield return Enter("Hooligan", "Continue", false);
+            yield return Enter("Police", "New", true);
+            yield return Enter("Police", "Continue", true);
+        }
+
+        static UnityEngine.UI.Button FindButton(string name) =>
+            UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == name && b.isActiveAndEnabled);
+
+        static IEnumerator BackToMenu()
+        {
+            if (Active == "MainMenu") yield break;
+            SceneManager.LoadScene("MainMenu");
+            yield return NewCityPlayRunner.Until(() => Active == "MainMenu" && UnityEngine.Object.FindFirstObjectByType<MainMenuController>(), 60);
+            yield return 1.5f;
+        }
+
+        static IEnumerator Enter(string mode, string pick, bool police)
+        {
+            string tag = mode + " " + pick;
+            yield return BackToMenu();
+            var menu = UnityEngine.Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
+            if (!menu || !menu.choicePanel) { Check(false, tag + ": menu ready", Active); yield break; }
+            menu.newGameBtn?.AfterClickAnimation.Invoke();
+            (police ? menu.policeModeBtn : menu.hooliganModeBtn).onClick.Invoke();
+            yield return .3f;
+            var btn = pick == "New" ? menu.choiceNewBtn : menu.choiceContinueBtn;
+            Check(btn && btn.interactable, tag + ": button available", btn ? (btn.interactable ? "interactable" : "disabled") : "missing");
+            if (!btn || !btn.interactable) yield break;
+            btn.onClick.Invoke();
+            yield return .5f;
+            // a "replace your save?" popup on New: take the destructive option (isolated saves only)
+            var replace = UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                .FirstOrDefault(b => b.isActiveAndEnabled && (b.GetComponentInChildren<TMPro.TextMeshProUGUI>()?.text ?? "").StartsWith("START NEW"));
+            if (replace) { Info(tag + ": confirmed the overwrite popup"); replace.onClick.Invoke(); }
+
+            if (police)
+            {
+                yield return NewCityPlayRunner.Until(() => PoliceMode.Active && PoliceMode.Op && Loaded(A1), 180);
+                Check(PoliceMode.Active && PoliceMode.Op, tag + ": new-city Police mode active with an operation", PoliceMode.LastError);
+                Check(Loaded(CityAreaCatalog.PersistentScene) && Loaded(A1), tag + ": NewCity_Persistent + A1 loaded", LoadedList());
+                Check(!PoliceCityMode.Active, tag + ": old PoliceCityMode not active");
+                if (!File.Exists(PoliceSave.FilePath) && PoliceMode.Op) { PoliceSave.Save(PoliceMode.Op.Career); Info(tag + ": career save written by the check (the operation had not saved yet)"); }
+            }
+            else
+            {
+                yield return NewCityPlayRunner.Until(() => NewCityHooligan.Active && NewCityHooligan.Ready && Loaded(A1), 180);
+                Check(NewCityHooligan.Active && NewCityHooligan.Ready, tag + ": new-city Hooligan mode active and ready", NewCityHooligan.Stage + (NewCityHooligan.LastError != null ? " / " + NewCityHooligan.LastError : ""));
+                Check(Loaded(A1), tag + ": A1 Market Street loaded", LoadedList());
+                Check(!PoliceMode.Active, tag + ": Police mode off");
+                yield return 3f;
+                if (!GameManager.HasSaveData()) { GameManager.Save(); Info(tag + ": campaign saved by the check"); }
+            }
+            Check(!OldCityScenes.Any(Loaded), tag + ": no old-city scene loaded", LoadedList());
+            yield return 2f;
+            var old = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)
+                .Where(r => r.sharedMesh && r.gameObject.activeInHierarchy)
+                .Select(r => (r, path: AssetDatabase.GetAssetPath(r.sharedMesh)))
+                .Where(x => !string.IsNullOrEmpty(x.path) && !x.path.StartsWith("Assets/NewCity/"))
+                .ToList();
+            int total = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None).Length;
+            Check(old.Count == 0, tag + ": no live character mesh outside Assets/NewCity/ (runtime old-character scan)",
+                old.Count == 0 ? total + " skinned renderers" : string.Join("; ", old.Take(3).Select(x => x.r.name + " <- " + x.path)) + (old.Count > 3 ? " (+" + (old.Count - 3) + ")" : ""));
+        }
+    }
+}

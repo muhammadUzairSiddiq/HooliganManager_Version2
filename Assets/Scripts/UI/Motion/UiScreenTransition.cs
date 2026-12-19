@@ -16,7 +16,7 @@ namespace HooliganManager.UIKit
         public static UiScreenTransition Instance { get; private set; }
         public static bool Busy => Instance && Instance.busy;
 
-        CanvasGroup group; RectTransform cover; bool busy;
+        CanvasGroup group; RectTransform cover; bool busy; string target;   // target: the scene the running Load is going to
         LoadingScreen loading;
 
         static UiScreenTransition Get()
@@ -69,8 +69,11 @@ namespace HooliganManager.UIKit
 
         IEnumerator Go(string scene, Style style, float seconds, bool showLoading)
         {
-            if (busy) yield break;
-            busy = true;
+            // 20 Dec: a request during a running transition used to be dropped, so a scene that forwards in Start (GDPR
+            // with stored consent) stayed stuck. Now it waits its turn; only a duplicate request for the same scene is dropped.
+            if (busy && target == scene) yield break;
+            while (busy) yield return null;
+            busy = true; target = scene;
             if (!Application.CanStreamedLevelBeLoaded(scene)) { Debug.LogError("[UiScreenTransition] scene not in build: " + scene); busy = false; yield break; }
             yield return Cover(true, style, seconds);
             if (showLoading) loading.Show(); else loading.Hide();

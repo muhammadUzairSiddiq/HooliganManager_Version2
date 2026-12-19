@@ -1,3 +1,22 @@
+# WP14 entry check: GDPR/Splash hops + menu entry into the NEW city, frontend-entry 32/0 PASS - 20 December 2026 02:16 (unity-lane)
+
+- **Editor Play mode only. Not device validation.**
+- **New check `frontend-entry`** (`Editor/Frontend/FrontendEntryCheck.cs`): Play from `Gdpr.unity`.
+  - Isolated saves: `Artifacts/NewCity/frontend-entry-save.json` (campaign) and `frontend-entry-police.json` (`PoliceSave.OverridePath`).
+  - The consent and `NewCityHooligan` PlayerPrefs are backed up, cleared and restored afterwards.
+- **Results, 32/0:**
+  - First launch: GDPR with no stored consent → ACCEPT ALL stores Accepted with ads on → Splash → Login → offline guest → MainMenu.
+  - Second launch: GDPR forwards to Splash without the popup → MainMenu.
+  - Hooligan New and Hooligan Continue: NewCityHooligan active and ready on Gameplay + `NewCity_A1_MarketStreet`, Police off.
+  - Police New and Police Continue: the new-city `PoliceMode` is active with an operation on `NewCity_Persistent` + A1. The old `PoliceCityMode` is not active.
+  - All four entries: no old-city scene (Map/Map1–3/DashboardScene) loaded. The runtime character scan found no live skinned mesh outside `Assets/NewCity/` (15 renderers for Hooligan, 24 for Police).
+  - Static `old-char-scan`: PASS.
+- **Notes:**
+  - Police New had not written a career save yet when the check left, so the check wrote one so that Police Continue could be tested. The operation saves later in play.
+  - The settings popup was skipped: no builder or scene has one yet.
+- **Bug fixed** (`UI/Motion/UiScreenTransition.cs`): a `Load` that arrived while a transition was still revealing was silently dropped. On a second launch the GDPR scene's forward to Splash was lost, so the player stayed stuck on GDPR (the first run was 30/2).
+  - A request now waits its turn. Only a duplicate request for the same scene is dropped (a double tap).
+
 # WP14 steps 1-3 run in the editor: frontend-build OK, frontend-flow 31/0 PASS - 20 December 2026 02:03 (unity-lane)
 
 - **Editor Play mode only. Not device validation, not client acceptance.**

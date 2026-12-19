@@ -1,0 +1,37 @@
+FRONTEND ENTRY PASS  (32 passed, 0 failed)  2026-12-20 02:16:08
+Editor Play mode from Assets/Scenes/Gdpr.unity; isolated saves Artifacts/NewCity/frontend-entry-save.json and Artifacts/NewCity/frontend-entry-police.json; consent prefs restored. Editor evidence only, no device claim.
+
+PASS first launch opens GDPR with no stored consent  [Gdpr]
+PASS GDPR shows ACCEPT ALL
+PASS ACCEPT ALL stores consent (accepted, ads on)  [Accepted]
+PASS GDPR leads to Splash  [Splash]
+PASS Splash leads to Login  [Login]
+PASS Login (offline guest) leads to MainMenu  [MainMenu]
+PASS second launch skips the GDPR popup  [Splash]
+PASS second launch reaches MainMenu  [MainMenu]
+     settings popup: none in MainMenu yet (its builder is pending) - skipped
+PASS Hooligan New: button available  [interactable]
+PASS Hooligan New: new-city Hooligan mode active and ready  [ready]
+PASS Hooligan New: A1 Market Street loaded  [Gameplay,NewCity_A1_MarketStreet]
+PASS Hooligan New: Police mode off
+PASS Hooligan New: no old-city scene loaded  [Gameplay,NewCity_A1_MarketStreet]
+PASS Hooligan New: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [15 skinned renderers]
+PASS Hooligan Continue: button available  [interactable]
+PASS Hooligan Continue: new-city Hooligan mode active and ready  [ready]
+PASS Hooligan Continue: A1 Market Street loaded  [Gameplay,NewCity_A1_MarketStreet]
+PASS Hooligan Continue: Police mode off
+PASS Hooligan Continue: no old-city scene loaded  [Gameplay,NewCity_A1_MarketStreet]
+PASS Hooligan Continue: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [15 skinned renderers]
+PASS Police New: button available  [interactable]
+PASS Police New: new-city Police mode active with an operation
+PASS Police New: NewCity_Persistent + A1 loaded  [NewCity_Persistent,NewCity_A1_MarketStreet]
+PASS Police New: old PoliceCityMode not active
+     Police New: career save written by the check (the operation had not saved yet)
+PASS Police New: no old-city scene loaded  [NewCity_Persistent,NewCity_A1_MarketStreet]
+PASS Police New: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [24 skinned renderers]
+PASS Police Continue: button available  [interactable]
+PASS Police Continue: new-city Police mode active with an operation
+PASS Police Continue: NewCity_Persistent + A1 loaded  [NewCity_Persistent,NewCity_A1_MarketStreet]
+PASS Police Continue: old PoliceCityMode not active
+PASS Police Continue: no old-city scene loaded  [NewCity_Persistent,NewCity_A1_MarketStreet]
+PASS Police Continue: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [24 skinned renderers]

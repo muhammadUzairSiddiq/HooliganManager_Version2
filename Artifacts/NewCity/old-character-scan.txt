@@ -1,4 +1,4 @@
-WP13 OLD CHARACTER SCAN 2026-12-19 23:46
+WP13 OLD CHARACTER SCAN 2026-12-20 02:11
 allowed root: Assets/NewCity/Art/Characters/WP6b/
 roots: 26 (scenes 5, code literals 1, char prefabs 19)
 

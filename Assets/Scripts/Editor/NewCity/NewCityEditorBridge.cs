@@ -128,6 +128,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "refresh") AssetDatabase.Refresh();
                 else if (command == "frontend-build") { HooliganManager.Frontend.EditorTools.FrontendSceneBuilder.BuildAll(); ShopSceneBuilder.Build(); HooliganManager.Frontend.EditorTools.ConsentSceneBuilder.BuildAll(); }   // WP14: Login + MainMenu wiring + Shop scene + build order
                 else if (command == "frontend-flow") HooliganManager.Frontend.EditorTools.FrontendFlowCheck.Begin();
+                else if (command == "frontend-entry") HooliganManager.Frontend.EditorTools.FrontendEntryCheck.Begin();   // WP14: GDPR/Splash hops + menu entry into the new city
                 else if (command == "stop-play")EditorApplication.isPlaying = false;   // recover a run stranded by sleep or a reload
                 else if (command == "editor-state")
                 {
