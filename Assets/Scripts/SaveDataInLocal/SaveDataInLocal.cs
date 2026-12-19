@@ -20,7 +20,12 @@ public static class SaveDataInLocal
         if (!string.IsNullOrEmpty(EditorSaveOverride))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(EditorSaveOverride)));
-            File.WriteAllText(EditorSaveOverride, json); return;
+            // isolated test save only: another process can hold the file briefly (Win32 IO 1224), so retry instead of throwing
+            for (int attempt = 0; ; attempt++)
+            {
+                try { File.WriteAllText(EditorSaveOverride, json); return; }
+                catch (IOException) when (attempt < 6) { System.Threading.Thread.Sleep(40); }
+            }
         }
 #endif
         var previous = PlayerPrefs.GetString(SaveKey, "");

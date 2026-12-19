@@ -178,11 +178,22 @@ namespace HooliganManager.NewCity.Police
         PairHandIK handIK;
         static readonly Vector3 PairOffset = new Vector3(.42f, 0f, -.20f);
 
+        /// <summary>The suspect this officer is snapped to (null for the suspect side).</summary>
+        public PoliceBody Partner { get; private set; }
+        AnimatorCullingMode pairCulling;
+
         public void PairStart()
         {
             Stop();
             if (Agent) { Agent.updatePosition = false; Agent.updateRotation = false; }
+            // both bodies must advance on the same frame even off-screen, or the pair drifts out of step
+            if (Anim && !Paired) { pairCulling = Anim.cullingMode; Anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
             Paired = true;
+        }
+
+        void LateUpdate()
+        {   // the officer follows his suspect after the suspect's NavMesh move this frame (no one-frame lag on turns)
+            if (Paired && Partner && Partner.gameObject.activeInHierarchy) SnapTo(Partner);
         }
 
         /// <summary>Starts the paired state on this frame with no crossfade (the partner calls it on the same frame).</summary>
@@ -195,6 +206,8 @@ namespace HooliganManager.NewCity.Police
         /// <summary>The officer's place in the pair: suspect.pos + suspect.rot * (0.42, 0, -0.20), the suspect's rotation.</summary>
         public void SnapTo(PoliceBody suspect)
         {
+            if (!suspect) return;
+            Partner = suspect;
             var t = suspect.transform;
             transform.SetPositionAndRotation(t.position + t.rotation * PairOffset, t.rotation);
         }
@@ -219,10 +232,13 @@ namespace HooliganManager.NewCity.Police
         }
 
         public bool HandIKOn => handIK && handIK.Target && handIK.Weight > 0f;
+        /// <summary>The blended IK weight this frame (eases in and out over 0.25 s).</summary>
+        public float HandIKWeight => handIK ? handIK.Current : 0f;
 
         public void PairEnd()
         {
-            Paired = false;
+            if (Anim && Paired) Anim.cullingMode = pairCulling;
+            Paired = false; Partner = null;
             HandTo(null, 0f);
             if (Anim) { Anim.speed = 1f; Anim.Play("Locomotion", 0, 0f); }
             if (Agent) { Agent.updatePosition = true; Agent.updateRotation = true; if (Agent.isOnNavMesh) Agent.Warp(transform.position); }
@@ -337,14 +353,18 @@ namespace HooliganManager.NewCity.Police
     {
         public Transform Target;
         public float Weight;
+        /// <summary>The applied weight: eases toward Weight over 0.25 s so the hand never pops onto or off the cuffs.</summary>
+        public float Current { get; private set; }
         Animator animator;
+        Vector3 lastTarget;
         void Awake() { animator = GetComponent<Animator>(); }
         void OnAnimatorIK(int layer)
         {
             if (layer != 0 || !animator) return;
-            float w = Target ? Weight : 0f;
-            animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, w);
-            if (w > 0f) animator.SetIKPosition(AvatarIKGoal.LeftHand, Target.position);
+            Current = Mathf.MoveTowards(Current, Target ? Weight : 0f, Time.deltaTime * 4f);
+            if (Target) lastTarget = Target.position;
+            animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, Current);
+            if (Current > 0f) animator.SetIKPosition(AvatarIKGoal.LeftHand, lastTarget);
         }
     }
 }

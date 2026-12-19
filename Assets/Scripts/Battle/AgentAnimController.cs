@@ -40,9 +40,9 @@ public sealed class AgentAnimController
     public bool IsWp6 => wp6;
     static readonly int SpeedId = Animator.StringToHash("Speed");
     SupporterGestureAnimation gesture;
-    string state, lastAttack, lastReaction, idleGesture;
+    string state, lastAttack, lastReaction;
     float visualLockedUntil, attackLockedUntil, contactAt, reactUntil;
-    float nextGesture, nextTaskProbe, speedBlend, deathSeconds;
+    float nextTaskProbe, speedBlend, deathSeconds;
     bool terminal, delayedReaction, heavyReaction, zoneKnown;
     Zone pendingZone;
     int locomotion;
@@ -63,7 +63,7 @@ public sealed class AgentAnimController
     /// <summary>Current walk/run playback rate relative to the clip's authored stride (1 = feet planted).</summary>
     public float LocomotionRate => locomotion == 0 || !animator ? 0f : animator.speed;
 
-    /// <summary>Police Mode decides who runs with the rifle (armed officers only, they carry the carbine). Null keeps the 65% random pick.</summary>
+    /// <summary>Police Mode decides who runs with the rifle (armed officers only, they carry the carbine). Null: foot police chase on the Police Run, crew police use the plain run (no random pick).</summary>
     public static System.Func<AgentController, bool> PoliceRifleRun;
     /// <summary>The run clip this body uses (read-only; Police Mode evidence).</summary>
     public string RunState => runState;
@@ -78,7 +78,7 @@ public sealed class AgentAnimController
         legacyProfile = animator.GetComponent<CharacterVisualProfile>();
         motions = animator.GetComponent<CharacterMotionSet>();
         police = (enemy && enemy.firmName == "POLICE") || (crew && GameManager.IsPolicePlayer);
-        runState = police && Has("Police Run") && (crew && PoliceRifleRun != null ? PoliceRifleRun(crew) : Random.value < .65f) ? "Police Run" :
+        runState = police && Has("Police Run") && (crew ? PoliceRifleRun != null && PoliceRifleRun(crew) : true) ? "Police Run" :
             Has(AgentAnimParams.States.Running) ? AgentAnimParams.States.Running : AgentAnimParams.States.UnarmedRun;
         walkState = Has(AgentAnimParams.States.Walking) ? AgentAnimParams.States.Walking : "Walking 2";
         wp6 = Has("Locomotion") && Has("Fall");
@@ -92,6 +92,13 @@ public sealed class AgentAnimController
         { runState = AgentAnimParams.States.UnarmedRun; runGround = jog.groundSpeed; }
         int start = motions ? 0 : 7, end = motions ? 7 : Strikes.Length;
         for (int i = start; i < end; i++) if (Has(Strikes[i])) attacks.Add(Strikes[i]);
+        if (motions)
+        {   // WP13 T2 (WP6b 5.5): combo order Punching -> Cross Punch -> Punch Combo, Mma Kick is the finisher; no random pick
+            var order = new List<string>();
+            foreach (var c in ComboOrder) if (Has(c)) order.Add(c);
+            if (order.Count > 0) { attacks.Clear(); attacks.AddRange(order); }
+            if (Has("Mma Kick")) finisher = "Mma Kick";
+        }
         Collect(Reactions, hits);
         Collect(Falls, deaths, motions ? 0 : 4, motions ? 4 : Falls.Length);
         Collect(Cheers, cheers);
@@ -138,13 +145,29 @@ public sealed class AgentAnimController
             if (Has(names[i])) results.Add(names[i]);
     }
 
-    static string Choose(List<string> options, string previous)
+    static readonly string[] ComboOrder = { "Punching", "Cross Punch", "Punch Combo" };
+    string finisher;
+    int combo; float lastSwingAt;
+    /// <summary>Set by the caller when the target is below 20 % health: the next strike is the Mma Kick finisher.</summary>
+    public bool FinisherNext;
+    bool lastHitStrong, lastHitFromSide;
+    string taskName; float taskSince;
+
+    /// <summary>WP13 T2: one task, one clip. Treat kneels down then holds the kneel; Pickup, Talk and Watch use their MX clips.</summary>
+    string TaskClip(string requested)
     {
-        if (options.Count == 0) return null;
-        int index = Random.Range(0, options.Count);
-        if (options.Count > 1 && options[index] == previous)
-            index = (index + Random.Range(1, options.Count)) % options.Count;
-        return options[index];
+        if (requested != taskName) { taskName = requested; taskSince = Time.time; }
+        switch (requested)
+        {
+            case "Task Treat":
+                if (!Has("MX_Kneel_Down")) return null;
+                float down = motions && motions.TryGet("MX_Kneel_Down", out var m) ? m.seconds : 1.5f;
+                return Time.time - taskSince < down || !Has("MX_Kneel_Idle") ? "MX_Kneel_Down" : "MX_Kneel_Idle";
+            case "Task Pickup": return Has("MX_Pick_Up") ? "MX_Pick_Up" : null;
+            case "Task Talk": return Has("MX_Talk") ? "MX_Talk" : null;
+            case "Task Watch": return Has("MX_Look_Around") ? "MX_Look_Around" : null;
+        }
+        return null;
     }
 
     // ── Police story actions (additive, 09 Dec 2026; Docs/Recovery/Police_Mode_Animations.md) ──
@@ -261,16 +284,17 @@ public sealed class AgentAnimController
         string requested = gesture ? gesture.RequestedState : null;
         bool cheering = requested == "Task Chant";
         bool supporter = enemy && enemy.IsAmbientMatchdayUnit && !enemy.isHostile;
-        if ((cheering || supporter) && !police)
+        // WP13 T2: no random gesture. Task Chant = Rallying (loop); ambient supporters stand in Idle; goal / kick-off / win
+        // clips are played by their events through IdleOverride or CrossFadeTo.
+        if (cheering && !police)
         {
-            if (Time.time >= nextGesture)
-            {
-                nextGesture = Time.time + Random.Range(2.2f, 5.0f);
-                var options = cheering && Random.value > .26f ? cheers : downtime;
-                idleGesture = Choose(options, idleGesture);
-            }
-            if (!string.IsNullOrEmpty(idleGesture)) return idleGesture;
+            if (Has("Rallying")) return "Rallying";
+            if (wp6 && Has("Chant")) return "Chant";
+            if (cheers.Count > 0) return cheers[0];
         }
+        else if (supporter && !police) return wp6 ? "Locomotion" : AgentAnimParams.States.Idle;
+        var task = TaskClip(requested);
+        if (task != null) return task;
         if (Has(requested)) return requested;
         return wp6 ? "Locomotion" : AgentAnimParams.States.Idle;   // WP6: idles live inside the Locomotion blend
     }
@@ -280,7 +304,9 @@ public sealed class AgentAnimController
     {
         float delay = GameplayTuning.Current.impactDelay;
         if (!CanStartAttack) return delay;
-        string strike = Choose(attacks, lastAttack);
+        if (Time.time - lastSwingAt > 2.5f) combo = 0;   // a new fight restarts the combo
+        string strike = FinisherNext && finisher != null ? finisher : attacks.Count == 0 ? null : attacks[combo % attacks.Count];
+        FinisherNext = false; combo++; lastSwingAt = Time.time;
         if (strike == null) return delay;
         lastAttack = strike;
         LastStrikeZone = ZoneOf(strike);
@@ -301,7 +327,7 @@ public sealed class AgentAnimController
             delay = Mathf.Clamp(played * contactFraction, .08f, Mathf.Max(.09f, played - .06f));
         contactAt = Time.time + delay;
         visualLockedUntil = Time.time + Mathf.Max(delay + .07f, played - .10f);
-        attackLockedUntil = visualLockedUntil + Random.Range(.025f, .12f);
+        attackLockedUntil = visualLockedUntil + .07f;
         if (Ready)
         {
             animator.speed = rate;
@@ -313,7 +339,7 @@ public sealed class AgentAnimController
     /// <summary>Plays the hit reaction on the attacker's contact frame. Returns true when it interrupted this actor's own swing (the caller cancels that swing's damage).</summary>
     public bool PlayHit() => React(false);
     /// <summary>Reaction matched to where the blow lands; a blow from the side or behind plays the side flinch.</summary>
-    public bool PlayHit(Zone zone, bool fromSide) { pendingZone = fromSide ? Zone.Ribs : zone; zoneKnown = true; return React(false); }
+    public bool PlayHit(Zone zone, bool fromSide) { pendingZone = fromSide ? Zone.Ribs : zone; zoneKnown = true; lastHitFromSide = fromSide; return React(false); }
     public bool PlayKnockdown() => React(true);
 
     bool React(bool strong)
@@ -330,10 +356,12 @@ public sealed class AgentAnimController
         bool interrupted = untilContact > .12f;
         delayedReaction = false;
         contactAt = 0;
-        string matched = zoneKnown && Has(ReactionFor(pendingZone)) ? ReactionFor(pendingZone) : null;
+        string matched = zoneKnown ? (wp6 ? (pendingZone == Zone.Head ? "Hit_Head" : "Hit_Chest") : ReactionFor(pendingZone)) : null;
+        if (matched != null && !Has(matched)) matched = null;
+        lastHitStrong = strong;
         if (!strong) { if (matched != null) MatchedReactions++; else if (zoneKnown) UnmatchedReactions++; }
         zoneKnown = false;
-        string reaction = strong && motions && Has("Shoulder Hit And Fall") ? "Shoulder Hit And Fall" : matched ?? Choose(hits, lastReaction);
+        string reaction = strong && motions && Has("Shoulder Hit And Fall") ? "Shoulder Hit And Fall" : matched ?? (Has(ReactionFor(Zone.Head)) ? ReactionFor(Zone.Head) : hits.Count > 0 ? hits[0] : null);   // no random fallback
         if (reaction == null) reaction = AgentAnimParams.States.ReadyIdle;
         if (wp6 && strong && Has("Hit_Knockback")) reaction = "Hit_Knockback";   // WP6: heavy blow
         lastReaction = reaction;
@@ -357,7 +385,12 @@ public sealed class AgentAnimController
     public void PlayDie()
     {
         terminal = true;
-        var fall = Choose(deaths, null) ?? AgentAnimParams.States.DeathFallBack;
+        // WP13 T2 (WP6b 5.5): Shoulder Hit And Fall after a heavy hit, DeathFallForward after a blow from behind/side, else Falling Back Death
+        string fall = wp6 && Has("Fall") ? "Fall"
+            : lastHitStrong && Has("Shoulder Hit And Fall") ? "Shoulder Hit And Fall"
+            : lastHitFromSide && Has(AgentAnimParams.States.DeathFallForward) ? AgentAnimParams.States.DeathFallForward
+            : Has("Falling Back Death") ? "Falling Back Death"
+            : deaths.Count > 0 ? deaths[0] : AgentAnimParams.States.DeathFallBack;
         if (motions && motions.TryGet(fall, out var motion))
             deathSeconds = Mathf.Clamp(motion.seconds, .6f, 4f);
         if (visibility) visibility.PreserveVisibleFall();

@@ -59,6 +59,8 @@ namespace HooliganManager.NewCity.EditorTools
                 errors.Add(type + ": " + msg.Split('\n')[0] + " | " + (trace ?? "").Split('\n').FirstOrDefault());
         }
 
+        // state names read from the controller asset: an Animator on a hidden body (suspect loaded in the van) answers HasState false
+        static HashSet<string> StateNames(RuntimeAnimatorController rac) { var ac = rac as UnityEditor.Animations.AnimatorController; return ac ? new HashSet<string>(ac.layers.SelectMany(l => l.stateMachine.states).Select(s => s.state.name)) : new HashSet<string>(); }
         static readonly string[] PoliceArrestStates = { "Arrest_Grab", "Arrest_Takedown", "Arrest_Cuff", "Arrest_Stand", "Arrest_Escort", "Arrest_Van" };
         static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; }
         static void Info(string s) => lines.Add("     " + s);
@@ -284,8 +286,8 @@ namespace HooliganManager.NewCity.EditorTools
             bool looks = teams.All(t => t.Officers.All(o => o && o.Anim && o.Anim.runtimeAnimatorController && (t.Unit == UnitType.Mounted ? o.Anim.runtimeAnimatorController.name == "AC_Horse" && o.Rider : o.Anim.runtimeAnimatorController.name == "AC_Police")));
             string Look(PoliceBody o) { var s = (o.Rider ? o.Rider.gameObject : o.Model.gameObject).GetComponentInChildren<SkinnedMeshRenderer>(true); return s && s.sharedMesh ? System.IO.Path.GetFileNameWithoutExtension(UnityEditor.AssetDatabase.GetAssetPath(s.sharedMesh)) : "none"; }
             var officerLooks = teams.SelectMany(t => t.Officers.Where(o => o).Select(o => (t.Unit, look: Look(o)))).ToList();
-            looks &= officerLooks.All(x => x.look == (x.Unit == UnitType.Riot ? "WP6b_Police_Riot" : x.Unit == UnitType.Dog ? "WP6b_Police_Handler" : "WP6b_Police_Foot"));
-            Check(looks, $"P2 every officer has his WP6b look (riot Police_Riot, handlers Police_Handler, foot and riders Police_Foot; AC_Police, mounted AC_Horse + AC_Rider): {string.Join(", ", officerLooks.GroupBy(x => x.Unit + " " + x.look).Select(g => g.Key + " x" + g.Count()))}");
+            looks &= officerLooks.All(x => x.look == (x.Unit == UnitType.Riot ? "WP6b_Police_Riot" : x.Unit == UnitType.Dog ? "WP6b_Police_Handler" : x.Unit == UnitType.Mounted ? "WP6b_Police_Mounted" : "WP6b_Police_Foot"));
+            Check(looks, $"P2 every officer has his WP6b look (riot Police_Riot, handlers Police_Handler, foot Police_Foot, riders Police_Mounted; AC_Police, mounted AC_Horse + AC_Rider): {string.Join(", ", officerLooks.GroupBy(x => x.Unit + " " + x.look).Select(g => g.Key + " x" + g.Count()))}");
             yield return OldCharacterCheck("at the start");
             var dogs = teams.SelectMany(t => t.Dogs).ToList();
             if (expected.Contains("K9")) Check(dogs.Count == 2 && dogs.All(d => d && d.Dog), $"P2 two police dogs from Police_Dog.fbx animate with the Playables mixer ({dogs.Count(d => d && d.Dog)}/2)");
@@ -307,9 +309,11 @@ namespace HooliganManager.NewCity.EditorTools
             var horses = teams.Where(t => t.Unit == UnitType.Mounted).SelectMany(t => t.Officers).Where(o => o && o.Rider).ToList();
             if (horses.Count > 0)
             {
-                float want = NewCityHooligan.CharacterScale * PoliceScenarios.HorseScale;
-                Check(horses.All(h => Mathf.Abs(h.Model.localScale.x - want) < .01f && h.Rider.transform.IsChildOf(h.Model) && h.Anim.cullingMode == AnimatorCullingMode.AlwaysAnimate),
-                    $"P23 mounted unit at 50% (model scale {horses[0].Model.localScale.x:0.00} = {want:0.00}), rider seated under the horse, horse + rider always animate; foot ring radius .9");
+                var footRef = teams.Where(t => t.Unit == UnitType.Foot || t.Unit == UnitType.Riot).SelectMany(t => t.Officers).FirstOrDefault(o => o && o.Model);
+                float ratio(PoliceBody h) => footRef ? h.Model.localScale.x / footRef.Model.localScale.x : 0f;   // the zoom display scale multiplies both alike
+                float want = PoliceScenarios.HorseScale;
+                Check(horses.All(h => Mathf.Abs(ratio(h) - want) < .01f && h.Rider.transform.IsChildOf(h.Model) && h.Anim.cullingMode == AnimatorCullingMode.AlwaysAnimate),
+                    $"P23 mounted unit at 50% (horse model / foot officer model {ratio(horses[0]):0.00} = {want:0.00}), rider seated under the horse, horse + rider always animate; foot ring radius .9");
             }
             // P3: input — a tap on an officer selects his team; a task + a world tap orders it
             var first = teams[0];
@@ -353,8 +357,7 @@ namespace HooliganManager.NewCity.EditorTools
                 if (Time.frameCount % 10 == 0)
                     foreach (var o in Op.Teams.SelectMany(t => t.Officers).Where(o => o && o.Paired && o.Anim))
                     {
-                        var heldP = PoliceOperation.Groups.SelectMany(g => g.Members).Where(m => m && m.Body && m.Body.Paired)
-                            .OrderBy(m => (m.Position - o.transform.position).sqrMagnitude).FirstOrDefault();
+                        var heldP = PoliceOperation.Groups.SelectMany(g => g.Members).FirstOrDefault(m => m && m.Body && m.Body == o.Partner);
                         if (!heldP) continue;
                         var st = o.Anim.GetCurrentAnimatorStateInfo(0); var ss = heldP.Body.Anim.GetCurrentAnimatorStateInfo(0);
                         if (o.Anim.IsInTransition(0) || heldP.Body.Anim.IsInTransition(0)) continue;
@@ -364,7 +367,7 @@ namespace HooliganManager.NewCity.EditorTools
                         if (!ss.IsName(name)) pairStateMiss++;
                         var want = heldP.transform.position + heldP.transform.rotation * new Vector3(.42f, 0, -.20f);
                         pairOffsetMax = Mathf.Max(pairOffsetMax, Vector3.Distance(o.transform.position, want), Quaternion.Angle(o.transform.rotation, heldP.transform.rotation) > 2f ? 1f : 0f);
-                        if (o.HandIKOn)
+                        if (o.HandIKOn && o.HandIKWeight > .95f)   // the 0.25 s ease in and out is not a gap
                         {
                             var lh = o.Anim.GetBoneTransform(HumanBodyBones.LeftHand); var rh = heldP.Body.Anim.GetBoneTransform(HumanBodyBones.RightHand);
                             if (lh && rh) handGaps.Add(Vector3.Distance(lh.position, rh.position));
@@ -388,8 +391,8 @@ namespace HooliganManager.NewCity.EditorTools
                     string.Join(", ", horseMoving.GroupBy(x => x.clip).Select(g => $"{g.Key} x{g.Count()} at {g.Min(x => x.speed):0.0}-{g.Max(x => x.speed):0.0} m/s rider x{g.Average(x => x.riderSpeed):0.00}")) + $"; standing: {string.Join(", ", horseStill.GroupBy(x => x).Select(g => g.Key + " x" + g.Count()))}");
             }
             var news = Hud.ScreenHud;
-            Check(news && news.NewsRows > 0 && news.NewsRows == Mathf.Min(Op.FeedLines.Count, CityNewsFeed.MaximumEntries) && Op.FeedLines.Any(f => f.Text.Contains("ESCALATION") || f.Text.Contains("rrest") || f.Text.Contains("Booked") || f.Text.Contains("stopped")),
-                $"P22 EVENT FEED (old news feed panel) shows the operation feed: {news?.NewsRows} rows; latest {news?.NewsLatest}");
+            Check(news && news.NewsRows > 0 && news.NewsRows == Mathf.Min(Op.FeedLines.Count, CityNewsFeed.MaximumEntries) && Op.FeedHistory.Any(t => t.Contains("ESCALATION") || t.Contains("rrest") || t.Contains("Booked") || t.Contains("stopped") || t.Contains("Talked down")),
+                $"P22 EVENT FEED (old news feed panel) shows the operation feed: {news?.NewsRows} rows ({Op.FeedHistory.Count} beats this operation); latest {news?.NewsLatest}");
             // ---------------------------------------------------------- checks
             Info("beats fired: " + string.Join(" | ", Op.Beats.Select(b => (b.Fired ? "" : "NOT ") + b.Name)));
             Check(Op.Beats.All(b => b.Fired), $"P12 every screenplay beat fired ({Op.Beats.Count(b => b.Fired)}/{Op.Beats.Count})");
@@ -464,7 +467,7 @@ namespace HooliganManager.NewCity.EditorTools
             var missing = new SortedSet<string>();
             foreach (var body in PoliceBody.All.Where(b => b && b.Anim && b.Anim.runtimeAnimatorController))
                 foreach (var a in body.ActionLog.Select(x => x.TrimEnd('+', '-')).Distinct())
-                    if (a.StartsWith("@") ? !body.Anim.HasState(0, Animator.StringToHash(a.Substring(1))) : !a.StartsWith("IdleStyle") && !body.Has(a)) missing.Add($"{body.Anim.runtimeAnimatorController.name}.{a}");
+                    if (a.StartsWith("@") ? !StateNames(body.Anim.runtimeAnimatorController).Contains(a.Substring(1)) : !a.StartsWith("IdleStyle") && !body.Has(a)) missing.Add($"{body.Anim.runtimeAnimatorController.name}.{a}");
             Check(missing.Count == 0, $"P21 every action sent by the operation has its Animator parameter: {(missing.Count == 0 ? "all present" : "missing " + string.Join(", ", missing))}");
             var empty = new List<string>();
             foreach (var path in new[] { "Assets/NewCity/Art/Characters/Controllers/AC_Police.controller", "Assets/NewCity/Art/Characters/Controllers/AC_Fan.controller" })
@@ -472,7 +475,7 @@ namespace HooliganManager.NewCity.EditorTools
                 var ac = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path);
                 if (!ac) { empty.Add(path + " missing"); continue; }
                 foreach (var s in ac.layers[0].stateMachine.states)
-                    if ((s.state.name.StartsWith("Arrest_") || s.state.name == "MX_Kneel_Idle" || s.state.name == "CuffedKneel" || s.state.name == "Benched") && !s.state.iKOnFeet) empty.Add($"{ac.name}/{s.state.name} Foot IK off");
+                    if (((s.state.name.StartsWith("Arrest_") && s.state.name != "Arrest_Kneel") || s.state.name == "MX_Kneel_Idle" || s.state.name == "CuffedKneel" || s.state.name == "Benched") && !s.state.iKOnFeet) empty.Add($"{ac.name}/{s.state.name} Foot IK off");
                 if (ac.name == "AC_Police" && !ac.layers[0].iKPass) empty.Add("AC_Police base layer IK pass off");
                 foreach (var layer in ac.layers) foreach (var s in layer.stateMachine.states)
                     if (s.state.name != "Empty" && !s.state.motion) empty.Add($"{ac.name}/{layer.name}/{s.state.name}");

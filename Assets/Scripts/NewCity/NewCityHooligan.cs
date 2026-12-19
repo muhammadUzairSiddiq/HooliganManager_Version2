@@ -406,6 +406,72 @@ public static class NewCityHooligan
         SceneManager.LoadScene("Gameplay");
     }
 
+    /// <summary>WP13 T7: player-facing entry. Turns the mode on for a Gameplay scene that is ALREADY loaded (the normal
+    /// game flow loaded it), instead of reloading it. Area follows the saved session: Away trip -> A4, otherwise A1.</summary>
+    public static void BeginInScene(Scene scene)
+    {
+        var d = GameManager.Data;
+        Area = d != null && d.BattleSessionActive && !d.BattleStartHomeMode ? CityAreaId.A4_RailwayStationYard : CityAreaId.A1_MarketStreet;
+        Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        Setup(scene);
+    }
+
+    /// <summary>WP13 T7: area travel (A1 Home <-> A2 Matchday). Saves first, then reopens the Gameplay scene on the target
+    /// area. Crew, cash, reputation, morale and heat live in PlayerData, so they carry over; only the world is rebuilt.</summary>
+    public static bool Travel(CityAreaId target)
+    {
+        if (!Active || !Ready || travelling || target == Area || target == CityAreaId.None) return false;
+        travelling = true;
+        GameManager.Save();
+        Begin(target);
+        SceneManager.sceneLoaded += ClearTravel;
+        return true;
+    }
+    static bool travelling;
+    static void ClearTravel(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name != "Gameplay") return;
+        SceneManager.sceneLoaded -= ClearTravel; travelling = false;
+    }
+
+    /// <summary>Exit lanes: the crew walks to the lane point to travel. Armed only after the crew has been 25 m away from
+    /// it since the area became ready (the crew spawns on the entry lane), 8 s cool-down, one travel at a time.</summary>
+    static (string point, CityAreaId target)[] ExitLanes =>
+        Area == CityAreaId.A1_MarketStreet ? new[] { (CityPointIds.A1_LaneEast, CityAreaId.A2_StadiumQuarter) }
+        : Area == CityAreaId.A2_StadiumQuarter ? new[] { (CityPointIds.A2_LaneWestHome, CityAreaId.A1_MarketStreet) }
+        : new (string, CityAreaId)[0];
+
+    sealed class AreaExit : MonoBehaviour
+    {
+        readonly HashSet<string> armed = new HashSet<string>();
+        float readyAt = -1f, next;
+        void Update()
+        {
+            if (!Active || !Ready || travelling) return;
+            if (readyAt < 0) readyAt = Time.time;
+            if (Time.time < next || Time.time < readyAt + 8f) return;
+            next = Time.time + .4f;
+            var bm = BattleManager.instance; if (!bm) return;
+            foreach (var (id, target) in ExitLanes)
+            {
+                var p = CityPointRegistry.Get(id); if (!p) continue;
+                bool anyNear = false, allFar = true;
+                foreach (var a in bm.PlayerAgents)
+                {
+                    if (!a || !a.IsAlive) continue;
+                    var dv = a.transform.position - p.Position; dv.y = 0;
+                    float m = dv.magnitude;
+                    if (m < 7f) anyNear = true;
+                    if (m < 25f) allFar = false;
+                }
+                if (allFar) armed.Add(id);
+                else if (anyNear && armed.Contains(id) && Travel(target)) return;
+            }
+        }
+    }
+
     public static void End()
     {
         Active = false; Ready = false;
@@ -486,6 +552,7 @@ public static class NewCityHooligan
             LightArea();
             AddTaskPins();
             Ready = true; Stage = "ready";
+            if (!gameObject.GetComponent<AreaExit>()) gameObject.AddComponent<AreaExit>();   // WP13 T7
         }
 
 

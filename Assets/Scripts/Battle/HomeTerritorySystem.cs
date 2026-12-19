@@ -277,14 +277,16 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         if(d.Money<cost||d.CitySupplies<supplies){CancelBuild("Construction funds were spent elsewhere.");return;}
         d.Money-=cost;d.CitySupplies-=supplies;state.level=state.targetLevel;state.complete=true;state.constructing=false;state.workSeconds=0;state.workerIds.Clear();
         if(ActiveSite==1){CityDevelopmentLedger.Ensure(d);d.CityDevelopment.Find(p=>p.site==1).level=Mathf.Max(state.level,d.CityDevelopment.Find(p=>p.site==1).level);}
+        string trainedNote="";   // WP13 T9: the stat change is read in the feed line
         if(ActiveSite==2&&d.HomeTrainingLevel<state.level)
         {
             int upgrades=state.level-d.HomeTrainingLevel;d.HomeTrainingLevel=state.level;
+            trainedNote=$" Every member: +{5*upgrades} max HP, +{upgrades} strength.";
             foreach(var member in d.RecruitedAgents.Where(a=>a!=null)){member.MaxHp+=5*upgrades;member.CurrentHp=Mathf.Min(member.MaxHp,member.CurrentHp+5*upgrades);member.Strength+=upgrades;}
             foreach(var member in BattleManager.instance.PlayerAgents)if(member)member.ApplyRosterStats();
         }
         int done=ActiveSite;assigned=null;pendingDispatch.Clear();ActiveSite=-1;ClearWorkModel();ShowFacility(done);RefreshFootprint(false);
-        Report(Names[done]+$" LEVEL {state.level} COMPLETE. Saved permanent development.");GameFeedback.Emit(GameFeedbackEvent.BuildComplete,Sites[done]);GameManager.Save();
+        Report(Names[done]+$" LEVEL {state.level} COMPLETE. Saved permanent development."+trainedNote);GameFeedback.Emit(GameFeedbackEvent.BuildComplete,Sites[done]);GameManager.Save();
         CityGameplay.Instance?.CheckCampaignCompletion(false);
     }
     public void CancelBuild(string reason="")
@@ -485,7 +487,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         var actor=BattleManager.instance.SpawnRecruitedAgentAt(Sites[0],"Home Recruit");if(!actor){Report("Active crew is full. No payment taken.");return false;}
         d.Money-=price;
         if(GuidedCityTutorial.BlocksInput&&GuidedCityTutorial.Instance.Part==9)d.MobileTutorialRecruitDone=true;
-        GameManager.Save();Report($"ONE MEMBER JOINED AT HOME · £{price}. Assign them independently.");
+        GameManager.Save();Report($"ONE MEMBER JOINED AT HOME · £{price} PAID, £{d.Money} LEFT · CREW {BattleManager.instance.PlayerAgents.Count(a=>a&&a.IsAlive)}. Assign them independently.");   // WP13 T9: cost and roster in one line
         CityGameplay.Instance?.CheckCampaignCompletion(false);return true;
     }
     void Report(string value){Status=value;CityGameplay.Instance?.PostEvent(value);}

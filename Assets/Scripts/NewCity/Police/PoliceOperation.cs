@@ -59,6 +59,8 @@ namespace HooliganManager.NewCity.Police
         public readonly List<Objective> Objectives = new List<Objective>();
         public readonly List<Beat> Beats = new List<Beat>();
         public readonly List<FeedLine> FeedLines = new List<FeedLine>();
+        /// <summary>Every feed text of this operation (FeedLines keeps the last 12 for the panel).</summary>
+        public readonly List<string> FeedHistory = new List<string>();
         public readonly List<string> Log = new List<string>();
         public readonly List<PoliceTeam> Teams = new List<PoliceTeam>();
         public readonly List<PoliceVanUnit> Vans = new List<PoliceVanUnit>();
@@ -348,6 +350,7 @@ namespace HooliganManager.NewCity.Police
         public void Feed(string text, string icon, Vector3? at = null)
         {
             FeedLines.Add(new FeedLine { Text = text, Icon = icon, Time = Time.time, At = at ?? Vector3.zero, HasPlace = at.HasValue });
+            FeedHistory.Add(text);
             if (FeedLines.Count > 12) FeedLines.RemoveAt(0);
             Note("feed " + text);
         }

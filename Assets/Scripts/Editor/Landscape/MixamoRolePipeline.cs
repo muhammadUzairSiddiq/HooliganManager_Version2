@@ -165,7 +165,7 @@ public static class MixamoRolePipeline
             {"Unarmed Run Forward","Running"},{"Right Punching","Punching"},{"Left Punching","Fist Fight A"},
             {"Right Cross Punch","Cross Punch"},{"Right Hook Punch","Fist Fight B"},
             {"Falling Back Death From Right Punch","Dying Backwards"},{"Falling Forward Death From Left Punch","Dying Backwards"},
-            {"Task Chant","Rallying"},{"Task Watch","Standing Fist Pump"},{"Task Treat","Clapping"},{"Task Pickup","Excited"},{"Task Talk","Happy Hand Gesture"}};
+            {"Task Chant","Rallying"},{"Task Watch","Standing Fist Pump"},{"Task Treat","Bouncing Fight Idle"},{"Task Pickup","Bouncing Fight Idle"},{"Task Talk","Happy Hand Gesture"}};
         foreach(var pair in aliases){var state=machine.AddState(pair.Key);state.motion=clips[pair.Value];if(pair.Key=="Idle")machine.defaultState=state;}
         EditorUtility.SetDirty(controller);
         var registries=new List<CharacterPortraitRegistry>();

@@ -29,6 +29,7 @@
     - a Hooligan change runs wp13 plus WP9 Home.
   - Full round (A1–A4 rebuild) only every 3rd batch or before a milestone. No rebuild unless scenes or dressing change.
   - Commit locally, then send the peer "round done" at once.
+  - No screenshots (developer, 19 Dec): take none and send none, except where a check itself needs an image. Spend usage on gameplay fixes.
 - **Key files:**
   - Police: Assets/Scripts/NewCity/Police/PoliceScreenHud.cs, PoliceHud.cs, PoliceBody.cs (pair API, PairHandIK), PoliceActions.cs (arrest chain), PoliceScenarios.cs (HorseScale).
   - Editor: Assets/Scripts/Editor/NewCity/NewCityCharacterSetup.cs (Paired states, foot IK), NewCityPolicePlaytest.cs (P6/P21/P22/P23), NewCityHooliganPlaytest*.cs (P22, wp13-*), NewCityEditorBridge.cs.

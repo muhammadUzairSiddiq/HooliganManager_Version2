@@ -43,7 +43,13 @@ public static partial class NewCityHooliganPlaytest
     /// <summary>Bridge commands wp13-matchday / wp13-away / wp13-rts (WP13 T5, T6, T8).</summary>
     public static void BeginWp13(string kind)
     {
-        if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop play first.");
+        if (EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode)
+        {   // a previous run left the editor in Play: leave Play, then start (no throw, no stalled round)
+            EditorApplication.isPlaying = false;
+            void Retry() { if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) { EditorApplication.delayCall += Retry; return; } BeginWp13(kind); }
+            EditorApplication.delayCall += Retry;
+            return;
+        }
         Begin(false, kind == "matchday" ? CityAreaId.A2_StadiumQuarter : kind == "away" ? CityAreaId.A4_RailwayStationYard : CityAreaId.A1_MarketStreet, kind);
     }
 
@@ -233,7 +239,9 @@ public static partial class NewCityHooliganPlaytest
                     // P22 (19 Dec developer rule): the old city screen UI in Hooligan mode: EVENT FEED and the minimap over the new-city area
                     var feed = CityNewsFeed.Instance; var mini = LiveMiniMap.Instance; var areaNow = AreaLoader.Instance ? AreaLoader.Instance.CurrentArea : null;
                     var mc = mini ? mini.MapCamera : null;
-                    bool overArea = mc && areaNow && areaNow.CameraRect.Contains(new Vector2(mc.transform.position.x, mc.transform.position.z));
+                    // the map camera is tilted: test the ground point it looks at, not its own position
+                    Vector3 mcGround = mc && new Plane(Vector3.up, Vector3.zero).Raycast(new Ray(mc.transform.position, mc.transform.forward), out float mcD) ? mc.transform.position + mc.transform.forward * mcD : (mc ? mc.transform.position : Vector3.zero);
+                    bool overArea = mc && areaNow && areaNow.CameraRect.Contains(new Vector2(mcGround.x, mcGround.z));
                     Check(feed && feed.PanelBounds && feed.PanelBounds.gameObject.activeInHierarchy && mini && overArea,
                         $"P22 old screen UI in Hooligan mode: EVENT FEED {(feed && feed.PanelBounds && feed.PanelBounds.gameObject.activeInHierarchy ? "shown, " + feed.EntryCount + " entries" : "MISSING")}; minimap {(mini ? "live" : "MISSING")} over the new-city area {(areaNow ? areaNow.name : "?")} ({(overArea ? "camera inside the area" : "camera OUTSIDE the area")}); recent task lines: {string.Join(" | ", CityNewsFeed.Recent.Skip(Mathf.Max(0, CityNewsFeed.Recent.Count - 3)))}");
                     var squad = GameObject.Find("WP12 squad label");

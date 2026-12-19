@@ -162,7 +162,7 @@ public static class NewCharacterPipeline
             ["Falling Back Death From Right Punch"] = "Falling Back Death",
             ["Falling Forward Death From Left Punch"] = "Dying", ["Dwarf Walk"] = "Walking 2",
             ["Task Chant"] = "Rallying", ["Task Watch"] = "Relaxed Idle", ["Task Talk"] = "Happy Hand Gesture",
-            ["Task Treat"] = "Clapping", ["Task Pickup"] = "Taunt Gesture"
+            ["Task Treat"] = "Relaxed Idle", ["Task Pickup"] = "Relaxed Idle"
         };
         // The previously shipped neutral idle keyframes still animate compatible bone paths.
         // Prefer the verified humanoid idle when the legacy neutral clip has generic bindings.

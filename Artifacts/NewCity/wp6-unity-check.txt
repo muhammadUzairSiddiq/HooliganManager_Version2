@@ -1,4 +1,4 @@
-2026-12-19T17:11:29 OK wp6b-build
+2026-12-19T19:33:03 OK wp6b-build
 RESULT PASS
 == Characters (Humanoid, budget LOD0 <= 8000 tris, <= 60 bones, 1 material)
 Fan_Home_A: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6257/2276/746, model LODGroup yes

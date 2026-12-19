@@ -35,7 +35,7 @@ public static partial class NewCityHooliganPlaytest
         else if (wp13Script.Current is double secs) wp13Wait = Until(() => false, secs);   // real seconds
     }
 
-    static IEnumerator Wp13Run(string kind) => kind == "matchday" ? Wp13Matchday() : kind == "away" ? Wp13Away() : Wp13Rts();
+    static IEnumerator Wp13Run(string kind) => kind == "matchday" ? Wp13Matchday() : kind == "away" ? Wp13Away() : kind == "manage" ? Wp13Manage() : Wp13Rts();
 
     static List<AgentController> Crew() => BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && a.gameObject.activeInHierarchy).ToList();
     static Vector3 Centroid(IEnumerable<AgentController> l) { var a = l.ToList(); return a.Count == 0 ? Vector3.zero : a.Aggregate(Vector3.zero, (s, x) => s + x.transform.position) / a.Count; }
@@ -57,7 +57,8 @@ public static partial class NewCityHooliganPlaytest
         d.Reputation = 20; d.FanMorale = 50;   // test values in the isolated save, so deltas are not clamped
         Check(HomeTerritorySystem.Built(d, 0), "T5 HQ built in the isolated save (a base opens Matchday)");
         Time.timeScale = 4f;
-        if (!act.HasStarted) act.BeginMatchday();
+        // the city starts Matchday itself (automatic day): MatchdayRaidDirector runs its 3 waves on automatic days only; a player-started day is the manual tactics flow
+        if (!act.HasStarted) d.HomeMatchdayWait = 1e6f;
         yield return Until(() => act.HasStarted, 120);
         Check(act.HasStarted, "T5 prep -> arrival: Matchday started (phase " + act.CurrentPhase + ")");
         yield return Until(() => MatchdayRaidDirector.Instance, 60);

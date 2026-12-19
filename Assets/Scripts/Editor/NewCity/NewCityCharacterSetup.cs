@@ -80,7 +80,7 @@ namespace HooliganManager.NewCity.EditorTools
                 if (command == "wp6-check") { }
                 else if (command == "wp6-import") ApplyImportSettings();
                 else if (command == "wp6-build") { ApplyImportSettings(); BuildControllersAndPrefabs(); }
-                else if (command == "wp6b-build") { ApplyWp6bImport(); BuildControllersAndPrefabs(); }
+                else if (command == "wp6b-build") { HomeKitGreen(); ApplyWp6bImport(); BuildControllersAndPrefabs(); }
                 else if (command == "wp6-capture") Capture();
                 else throw new ArgumentException("Unknown command " + command);
                 File.WriteAllText(ReportPath, $"{DateTime.Now:s} OK {command}\n" + Report());
@@ -706,6 +706,37 @@ namespace HooliganManager.NewCity.EditorTools
             UnityEngine.Object.DestroyImmediate(go);
         }
 
+
+        // WP13 T0 (owner rule 26 Nov, confirmed 19 Dec): the home crew is always GREEN, the rival stays blue.
+        // The kit colour is baked into T_WP6b_<Look>_Home.png; the kit pixels are exactly the ones that differ from the
+        // Neutral texture, so only those are recoloured (red home -> green, shading kept). Idempotent: green pixels are skipped.
+        static readonly Color HomeGreen = new Color(.09f, .46f, .16f);
+        public static int HomeKitGreen()
+        {
+            int changed = 0;
+            foreach (var look in new[] { "Remy", "Brian", "Josh", "Megan" })
+            {
+                string home = Wp6bRoot + "Characters/Textures/T_WP6b_" + look + "_Home.png", neutral = Wp6bRoot + "Characters/Textures/T_WP6b_" + look + "_Neutral.png";
+                if (!File.Exists(home) || !File.Exists(neutral)) continue;
+                var h = new Texture2D(2, 2, TextureFormat.RGBA32, false); h.LoadImage(File.ReadAllBytes(home));
+                var n = new Texture2D(2, 2, TextureFormat.RGBA32, false); n.LoadImage(File.ReadAllBytes(neutral));
+                if (h.width != n.width || h.height != n.height) continue;
+                var hp = h.GetPixels(); var np = n.GetPixels(); int here = 0;
+                for (int i = 0; i < hp.Length; i++)
+                {
+                    var c = hp[i]; var d = np[i];
+                    if (Mathf.Abs(c.r - d.r) + Mathf.Abs(c.g - d.g) + Mathf.Abs(c.b - d.b) < .06f) continue;   // not kit
+                    if (c.r < c.g * 1.8f || c.r < c.b * 1.8f) continue;                                         // not red (already green)
+                    float k = c.r / .66f;                                                                         // shading of the red kit
+                    hp[i] = new Color(Mathf.Clamp01(HomeGreen.r * k), Mathf.Clamp01(HomeGreen.g * k), Mathf.Clamp01(HomeGreen.b * k), c.a);
+                    here++;
+                }
+                if (here > 0) { h.SetPixels(hp); File.WriteAllBytes(home, h.EncodeToPNG()); AssetDatabase.ImportAsset(home); changed += here; }
+                UnityEngine.Object.DestroyImmediate(h); UnityEngine.Object.DestroyImmediate(n);
+                Debug.Log($"WP13 T0 home kit green: {look} {here} pixels");
+            }
+            return changed;
+        }
         /// <summary>
         /// One LODGroup on the prefab root. Transitions are set from the object's size so that at the game camera
         /// (60 m, 35 deg) it shows LOD1, LOD2 from about 2.5x that distance, culled only past about 6x.
