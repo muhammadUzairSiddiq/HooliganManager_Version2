@@ -1,3 +1,24 @@
+# WP14 steps 1-3 run in the editor: frontend-build OK, frontend-flow 31/0 PASS - 20 December 2026 02:03 (unity-lane)
+
+- **Editor Play mode only. Not device validation, not client acceptance.**
+- **`frontend-build` (02:02 OK):**
+  - Rebuilt Login and Shop and rewired MainMenu: motion components, the SHOP button, transitions.
+  - Built `Gdpr.unity` and `Splash.unity`, and created `Resources/Monetization/MonetizationConfig.asset` with placeholder IDs.
+  - Build order: Gdpr, Splash, Login, MainMenu, DashboardScene, Gameplay, Map..Map3, Shop, NewCity_Persistent, NewCity A1–A4.
+- **`frontend-flow` 31/0 PASS**, isolated save `Artifacts/NewCity/frontend-save.json`:
+  - Flow, 18 checks: as before.
+  - Economy, 13 checks on a fresh campaign:
+    - day-1 claim gives £500, and a second claim the same day is refused;
+    - +20 gems; 10 gems → £2,000 (£5,500 → £7,500); 10 gems → 5 supplies; exchange refused at 0 gems with nothing changed; overspend refused;
+    - power package spends cash (packs 0 → 1);
+    - crew POWER upgrade rank 0 → 1 for £400;
+    - 15 wallet events raised;
+    - wallet persisted to the save.
+- **Not covered by this check:**
+  - The GDPR → Splash → Login hops (the check starts on Login).
+  - Pressing New/Continue into the new city from the menu (it would start a campaign). Police New/Continue → `PoliceMode.Begin(A1)` is compile-checked only.
+  - Real IAP or ads (editor, no SDK; AppLovin MAX awaits the developer's approval).
+
 # WP14 step 3: economy connected end to end (compile-checked, NOT run) - 20 December 2026 (unity-lane)
 
 - **Status:** compile-checked only, 0 errors. It runs in the one round after the 02:02 PKT reset.

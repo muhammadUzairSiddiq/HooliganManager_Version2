@@ -1,4 +1,4 @@
-FRONTEND FLOW PASS  (18 passed, 0 failed)  2026-12-20 00:03:23
+FRONTEND FLOW PASS  (31 passed, 0 failed)  2026-12-20 02:03:50
 Editor Play mode from Assets/Scenes/Login.unity, isolated save Artifacts/NewCity/frontend-save.json (absent). Editor evidence only, no device claim.
 
 PASS Play starts on Login  [Login]
@@ -19,3 +19,16 @@ PASS Shop back button present
 PASS Shop back returns to MainMenu  [MainMenu]
 PASS legacy GamePurchasesService not created by the menu/shop flow  [0]
 PASS no campaign save written by the flow
+PASS economy: fresh campaign created (isolated save)
+PASS economy: day-1 daily reward claims into the wallet  [Cash 500]
+PASS economy: second claim the same day refused
+PASS economy: gems granted (IAP/day-7 path)
+PASS economy: gem exchange 10 gems → cash  [gems 10, cash 5500->7500]
+PASS economy: gem exchange 10 gems → supplies
+PASS economy: exchange refused at 0 gems, nothing changed
+PASS economy: overspend refused
+PASS economy: power package spends cash and counts  [bought True, packs 0->1, crew 100]
+PASS economy: crew POWER upgrade spends cash and raises the rank  [rank 0->1, £400]
+PASS economy: wallet listeners notified  [15 events]
+PASS economy: wallet persisted to the isolated save  [53582 bytes]
+PASS economy: cash after new game  [£5000]

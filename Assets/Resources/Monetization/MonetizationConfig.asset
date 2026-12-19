@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfa1d3afb2901a542b5063094b808590, type: 3}
+  m_Name: MonetizationConfig
+  m_EditorClassIdentifier: 
+  iapProducts:
+  - key: gems_small
+    androidId: REPLACE_ME_ANDROID_gems_small
+    iosId: REPLACE_ME_IOS_gems_small
+    nonConsumable: 0
+  - key: gems_medium
+    androidId: REPLACE_ME_ANDROID_gems_medium
+    iosId: REPLACE_ME_IOS_gems_medium
+    nonConsumable: 0
+  - key: gems_large
+    androidId: REPLACE_ME_ANDROID_gems_large
+    iosId: REPLACE_ME_IOS_gems_large
+    nonConsumable: 0
+  - key: cash_pack
+    androidId: REPLACE_ME_ANDROID_cash_pack
+    iosId: REPLACE_ME_IOS_cash_pack
+    nonConsumable: 0
+  - key: remove_ads
+    androidId: REPLACE_ME_ANDROID_remove_ads
+    iosId: REPLACE_ME_IOS_remove_ads
+    nonConsumable: 1
+  maxSdkKey: REPLACE_ME_APPLOVIN_MAX_SDK_KEY
+  android:
+    banner: REPLACE_ME_BANNER_AD_UNIT
+    interstitial: REPLACE_ME_INTERSTITIAL_AD_UNIT
+    rewarded: REPLACE_ME_REWARDED_AD_UNIT
+  ios:
+    banner: REPLACE_ME_BANNER_AD_UNIT
+    interstitial: REPLACE_ME_INTERSTITIAL_AD_UNIT
+    rewarded: REPLACE_ME_REWARDED_AD_UNIT
+  bannerEnabled: 0
+  showMediationDebugger: 0
+  minSecondsBetweenInterstitials: 120
+  maxInterstitialsPerSession: 6
+  noAdsFirstSessions: 2
+  simulatedAdSeconds: 1.5

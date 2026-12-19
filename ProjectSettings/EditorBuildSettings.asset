@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Gdpr.unity
+    guid: b05de8a526d76274da49e2405f360880
+  - enabled: 1
+    path: Assets/Scenes/Splash.unity
+    guid: d478b1b82a5e4d7439db244901204f0f
+  - enabled: 1
     path: Assets/Scenes/Login.unity
     guid: 2f3911d23ceffcd4bbaae27190638012
   - enabled: 1
@@ -32,6 +38,21 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Shop.unity
     guid: 60a98872d0951dc4fa972110d2c304fa
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_Persistent.unity
+    guid: 5161ba46512b50e4fa5c4d4b67ffe324
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A1_MarketStreet.unity
+    guid: cb55ffbb909453946892837c7bafeb86
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter.unity
+    guid: 618ea4a7607cf3148a18a2835acde0a3
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A3_CivicSquare.unity
+    guid: 3c6a362c76f7b224e8d9e47aa6dc3103
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity
+    guid: 47c5311b7f79c3742a326ba21b70d421
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
