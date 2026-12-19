@@ -28,6 +28,35 @@ namespace HooliganManager.UIKit
 
         bool binding;
 
+        // ── Static entry: SettingsPopup.Open() works from any scene ─────────────────────────────────
+        const string PrefabPath = "UI/SettingsPopup";     // Assets/Resources/UI/SettingsPopup.prefab (Hooligan > Front-end > Build Settings Popup)
+        static SettingsPopup shown; static Canvas host;
+
+        /// <summary>Instantiates the settings popup prefab on top of whatever scene is running (own overlay canvas, 1920x1080 match height) and opens it.</summary>
+        public static SettingsPopup Open()
+        {
+            if (shown) { shown.Present(); return shown; }
+            var prefab = Resources.Load<GameObject>(PrefabPath);
+            if (!prefab) { Debug.LogError("[SettingsPopup] missing Resources/" + PrefabPath + ". Run Hooligan > Front-end > Build Settings Popup."); return null; }
+            if (!host)
+            {
+                var go = new GameObject("SettingsPopupCanvas"); DontDestroyOnLoad(go);
+                host = go.AddComponent<Canvas>(); host.renderMode = RenderMode.ScreenSpaceOverlay; host.sortingOrder = 30000;
+                go.AddComponent<CanvasScaler>(); go.AddComponent<CanvasScalerSetup>(); go.AddComponent<GraphicRaycaster>();
+            }
+            if (!UnityEngine.EventSystems.EventSystem.current)
+            {
+                var es = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem)); DontDestroyOnLoad(es);
+                var module = System.Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+                es.AddComponent(module ?? typeof(UnityEngine.EventSystems.StandaloneInputModule));
+            }
+            var instance = Instantiate(prefab, host.transform, false);
+            instance.name = "SettingsPopup";
+            shown = instance.GetComponent<SettingsPopup>();
+            if (shown) shown.onClosed.AddListener(() => { if (shown) { Destroy(shown.gameObject); shown = null; } });
+            return shown;
+        }
+
         void Awake()
         {
             musicSlider?.onValueChanged.AddListener(v => { if (!binding) SettingsService.MusicVolume = v; });
@@ -45,7 +74,8 @@ namespace HooliganManager.UIKit
 
         void OnEnable() => Refresh();
 
-        public void Open()
+        /// <summary>Instance: show this popup (animated) and refresh the controls.</summary>
+        public void Present()
         {
             var anim = GetComponent<UiPopupAnimator>();
             if (anim) anim.Open(); else gameObject.SetActive(true);

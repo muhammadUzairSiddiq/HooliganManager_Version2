@@ -22,14 +22,16 @@ namespace HooliganManager.NewCity.EditorTools
         const int Frames = 300;
         static readonly List<(string name, ProfilerRecorder rec)> markers = new List<(string, ProfilerRecorder)>();
         static ProfilerRecorder mainThread, gcAlloc, gcCount;
-        static string label; static int startFrame; static bool running;
+        static string label; static int startFrame, lastFrame; static bool running;
+        // 20 Dec: the recorder ring returned only ~5 samples at Stop, so the core numbers are now read every frame (LastValue).
+        static readonly List<double> ftLive = new List<double>(), gcLive = new List<double>(), gcnLive = new List<double>();
 
         public static bool Running => running;
 
         public static void Begin(string name)
         {
             if (running || !EditorApplication.isPlaying) return;
-            label = name; running = true; startFrame = Time.frameCount;
+            label = name; running = true; startFrame = lastFrame = Time.frameCount; ftLive.Clear(); gcLive.Clear(); gcnLive.Clear();
             mainThread = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread", Frames);
             gcAlloc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", Frames);
             gcCount = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocation In Frame Count", Frames);
@@ -49,6 +51,13 @@ namespace HooliganManager.NewCity.EditorTools
         static void Tick()
         {
             if (!EditorApplication.isPlaying) { Stop(false); return; }
+            if (Time.frameCount != lastFrame)
+            {
+                lastFrame = Time.frameCount;
+                if (mainThread.Valid && mainThread.LastValue > 0) ftLive.Add(mainThread.LastValue);
+                if (gcAlloc.Valid) gcLive.Add(gcAlloc.LastValue);
+                if (gcCount.Valid) gcnLive.Add(gcCount.LastValue);
+            }
             if (Time.frameCount - startFrame < Frames + 5) return;
             Stop(true);
         }
@@ -67,8 +76,8 @@ namespace HooliganManager.NewCity.EditorTools
             if (write)
             {
                 var sb = new StringBuilder();
-                var ft = Samples(mainThread).Select(v => v * 1e-6).OrderBy(v => v).ToList();
-                var gc = Samples(gcAlloc); var gcn = Samples(gcCount);
+                var ft = (ftLive.Count > Samples(mainThread).Count ? ftLive : Samples(mainThread)).Select(v => v * 1e-6).OrderBy(v => v).ToList();
+                var gc = gcLive.Count > 0 ? gcLive : Samples(gcAlloc); var gcn = gcnLive.Count > 0 ? gcnLive : Samples(gcCount);
                 double avg = ft.Count > 0 ? ft.Average() : 0, p95 = ft.Count > 0 ? ft[(int)(ft.Count * .95f)] : 0, max = ft.Count > 0 ? ft[ft.Count - 1] : 0;
                 sb.AppendLine($"PERF {label}  {System.DateTime.Now:s}  {ft.Count} frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)");
                 sb.AppendLine($"main thread ms: avg {avg:0.00}  p95 {p95:0.00}  max {max:0.00}  spikes >33 ms: {ft.Count(v => v > 33)}");

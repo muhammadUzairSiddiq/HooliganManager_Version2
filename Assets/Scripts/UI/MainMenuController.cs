@@ -135,7 +135,11 @@ public class MainMenuController : MonoBehaviour
     static bool PoliceSaveExists => System.IO.File.Exists(HooliganManager.NewCity.Police.PoliceSave.FilePath);
     static void LaunchNewCityPolice(bool fresh)
     {
-        if (fresh) { try { System.IO.File.Delete(HooliganManager.NewCity.Police.PoliceSave.FilePath); } catch { } }
+        if (fresh)
+        {   // New career: replace the save at once, so Continue is valid from the first minute
+            try { System.IO.File.Delete(HooliganManager.NewCity.Police.PoliceSave.FilePath); } catch { }
+            HooliganManager.NewCity.Police.PoliceSave.Save(HooliganManager.NewCity.Police.PoliceSave.Load());
+        }
         HooliganManager.NewCity.Police.PoliceMode.Begin(HooliganManager.NewCity.CityAreaId.A1_MarketStreet);
     }
     bool SaveExists(Mode mode) => mode == Mode.Police ? PoliceSaveExists : GameManager.HasSaveData();
@@ -183,7 +187,7 @@ public class MainMenuController : MonoBehaviour
         GameManager.instance?.ContinueIntoGameplay();
     }
 
-    void OnSettings() => FindFirstObjectByType<LandscapeFrontEnd>()?.Navigate("settings");
+    void OnSettings() { if (!HooliganManager.UIKit.SettingsPopup.Open()) FindFirstObjectByType<LandscapeFrontEnd>()?.Navigate("settings"); }   // WP14: settings popup prefab, old screen as fallback
 
     void OnExit()
     {

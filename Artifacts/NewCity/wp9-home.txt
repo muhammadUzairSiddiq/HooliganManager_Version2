@@ -1,4 +1,4 @@
-WP9 HOME PASS  (64 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 23:07:32
+WP9 HOME PASS  (64 passed, 0 failed, 0 console errors, 0 known)  2026-12-20 02:33:27
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -73,5 +73,5 @@ INFO capture WP9b_turf_home_rival
 PASS One turf set per corner (TurfSet_MarketCross, TurfSet_ChurchStreet, TurfSet_AlbertRoad)
 PASS WP12 crowd disc + tension label on rival crews (3 held corners)
 INFO turf pieces: TurfSet_MarketCross kerb 3 tags 2, TurfSet_ChurchStreet kerb 5 tags 6, TurfSet_AlbertRoad kerb 4 tags 6
-PASS No agent entered a building, wall or blocker (566 agent samples, 1968 solids)
+PASS No agent entered a building, wall or blocker (600 agent samples, 1968 solids)
 -- console errors --

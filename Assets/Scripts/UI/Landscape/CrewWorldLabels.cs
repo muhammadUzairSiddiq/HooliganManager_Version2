@@ -51,7 +51,7 @@ public sealed class CrewWorldLabels:MonoBehaviour
                 label.outlineColor=Color.black;label.outlineWidth=.24f;
                 labels[member]=label;
             }
-            label.text=(member.Data?.AgentName??"CREW")+(member==tracked?" · PINNED":" · SELECTED")+"\n"+DestinationDetail(member);
+            UiText.Set(label,(member.Data?.AgentName??"CREW")+(member==tracked?" · PINNED":" · SELECTED")+"\n"+DestinationDetail(member));
             label.color=PoliceCityMode.Active?new Color(.45f,.74f,1):CrewTrackingSystem.MemberColor(member);
             LandscapeUI.Place(label.rectTransform,area.x,area.y,area.width,area.height);
             label.gameObject.SetActive(true);occupied.Add(area);if(++VisibleLabelCount>=MaximumVisibleLabels)break;

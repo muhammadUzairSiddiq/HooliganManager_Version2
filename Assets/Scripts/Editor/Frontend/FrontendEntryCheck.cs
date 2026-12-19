@@ -123,18 +123,22 @@ namespace HooliganManager.Frontend.EditorTools
             yield return 1f;
 
             // ── 3. settings popup (optional) ──
-            var settings = UnityEngine.Object.FindFirstObjectByType<HooliganManager.UIKit.SettingsPopup>(FindObjectsInactive.Include);
-            if (!settings) Info("settings popup: none in MainMenu yet (its builder is pending) - skipped");
-            else
+            var menu0 = UnityEngine.Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
+            if (menu0 && menu0.settingsBtn) menu0.settingsBtn.AfterClickAnimation.Invoke(); else HooliganManager.UIKit.SettingsPopup.Open();
+            yield return .8f;
+            var settings = UnityEngine.Object.FindFirstObjectByType<HooliganManager.UIKit.SettingsPopup>();
+            Check(settings && settings.gameObject.activeInHierarchy, "MainMenu SETTINGS opens the settings popup", menu0 && menu0.settingsBtn ? "via menu button" : "via SettingsPopup.Open (no menu button)");
+            if (settings)
             {
                 float before = HooliganManager.UIKit.SettingsService.MusicVolume, target = before > .5f ? .25f : .75f;
-                settings.Open(); yield return .6f;
-                Check(settings.gameObject.activeInHierarchy, "settings popup opens");
                 if (settings.musicSlider) settings.musicSlider.value = target;
-                Check(Mathf.Abs(HooliganManager.UIKit.SettingsService.MusicVolume - target) < .01f, "settings music volume persists", HooliganManager.UIKit.SettingsService.MusicVolume.ToString("0.00"));
-                if (settings.musicSlider) settings.musicSlider.value = before;
-                settings.closeButton?.onClick.Invoke(); yield return .6f;
-                Check(!settings.gameObject.activeInHierarchy || settings.GetComponent<CanvasGroup>()?.alpha < .05f, "settings popup closes");
+                Check(Mathf.Abs(HooliganManager.UIKit.SettingsService.MusicVolume - target) < .01f, "settings music slider changes the stored volume", HooliganManager.UIKit.SettingsService.MusicVolume.ToString("0.00"));
+                settings.closeButton?.onClick.Invoke(); yield return 1f;
+                Check(!settings || !settings.gameObject.activeInHierarchy, "settings CLOSE closes the popup");
+                var again = HooliganManager.UIKit.SettingsPopup.Open(); yield return .8f;
+                Check(again && again.musicSlider && Mathf.Abs(again.musicSlider.value - target) < .01f, "settings value persists after reopening", again && again.musicSlider ? again.musicSlider.value.ToString("0.00") : "no slider");
+                HooliganManager.UIKit.SettingsService.MusicVolume = before;   // restore the editor's setting
+                if (again) { again.Close(); yield return 1f; }
             }
 
             // ── 2. menu entry into the new city ──
@@ -180,7 +184,7 @@ namespace HooliganManager.Frontend.EditorTools
                 Check(PoliceMode.Active && PoliceMode.Op, tag + ": new-city Police mode active with an operation", PoliceMode.LastError);
                 Check(Loaded(CityAreaCatalog.PersistentScene) && Loaded(A1), tag + ": NewCity_Persistent + A1 loaded", LoadedList());
                 Check(!PoliceCityMode.Active, tag + ": old PoliceCityMode not active");
-                if (!File.Exists(PoliceSave.FilePath) && PoliceMode.Op) { PoliceSave.Save(PoliceMode.Op.Career); Info(tag + ": career save written by the check (the operation had not saved yet)"); }
+                Check(File.Exists(PoliceSave.FilePath), tag + ": career save exists (New writes it at start)");
             }
             else
             {

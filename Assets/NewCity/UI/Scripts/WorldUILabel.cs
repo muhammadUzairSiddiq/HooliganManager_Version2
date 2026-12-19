@@ -30,14 +30,25 @@ namespace HooliganManager.NewCity.UI
 
         const float Pad = 0.26f, IconSize = 0.62f, IconGap = 0.16f, BorderUnits = 0.3f;
 
+        // Last built values: Set/SetMeter are called every frame by crowd labels; the mesh and the TMP text are rebuilt only on a real change.
+        bool builtValid; string builtTitle, builtSubtitle, builtIcon; int builtCount, builtLit; WorldUITeam builtTeam; float builtMeter; bool builtPulse;
+
         public void Set(string newTitle, int newCount = -1, WorldUITeam newTeam = WorldUITeam.Police, string newIcon = null)
         {
             title = newTitle; count = newCount; team = newTeam;
             if (newIcon != null) icon = newIcon;
+            if (builtValid && builtTitle == title && builtCount == count && builtSubtitle == subtitle && builtIcon == icon && builtTeam == team && builtPulse == pulse) return;
             Rebuild();
         }
 
-        public void SetMeter(float value) { meter = value; Rebuild(); }
+        static int Lit(float v) => v >= 0 ? Mathf.CeilToInt(v * 10 - 0.001f) : 0;
+
+        public void SetMeter(float value)
+        {
+            meter = value;
+            if (builtValid && (value >= 0) == (builtMeter >= 0) && Mathf.Abs(value - builtMeter) < 0.04f && Lit(value) == builtLit) return;
+            Rebuild();
+        }
 
         string Compose()
         {
@@ -60,7 +71,7 @@ namespace HooliganManager.NewCity.UI
             string s = Compose();
             if (font) text.font = font;
             if (textMaterial) text.fontSharedMaterial = textMaterial;
-            text.text = s;
+            if (text.text != s) text.text = s;
             text.fontSize = fontSize;
             text.fontStyle = FontStyles.Bold;
             text.characterSpacing = -1.5f;
@@ -109,6 +120,8 @@ namespace HooliganManager.NewCity.UI
                     m.QuadXY(new Rect(-total * 0.5f + i * (sw + gap), y, sw, sh), 0f, atlas.UV("seg_bar"), i < lit ? hot : WorldUIStyle.MeterOff);
                 }
             }
+            builtValid = true; builtTitle = title; builtCount = count; builtSubtitle = subtitle; builtIcon = icon; builtTeam = team; builtPulse = pulse; builtMeter = meter;
+            builtLit = Lit(meter);
         }
     }
 }

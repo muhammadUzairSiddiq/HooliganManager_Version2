@@ -1,3 +1,39 @@
+# WP14 batch: GC/TMP fix, settings popup, UI kit, P6 reach fix + Police New saves at start - 20 December 2026 02:20-02:33 (unity-lane)
+
+- **Editor Play mode only. Not device validation.**
+- **Copied in:**
+  - hooligan-spec: `wp14perf` (WorldUILabel, CityMissionHUD, CrewWorldLabels, new `UiText` that sets text only when it changes), `wp14set` (SettingsPopupBuilder, SettingsPopup) and `wp14kit` (UiKitGenerator, UiKitTheme).
+  - hooligan-tests: `p6fix` PoliceBody, where the reach release is now 95–100 % of the arm.
+  - None of them touches the UiScreenTransition fix.
+- **Unity-lane changes:**
+  - The MainMenu SETTINGS button opens `SettingsPopup.Open()`; the old settings screen is kept as a fallback.
+  - Police New writes the fresh career save at once, so Continue is valid at once.
+  - Bridge `frontend-build` also runs the settings builder and the UI kit generator.
+  - `NewCityPerf` read only ~5 samples from the recorder ring. It now records the core numbers every frame, giving 304 frames per sample.
+- **frontend-entry 38/0 PASS:** the 32 earlier checks, plus:
+  - MainMenu SETTINGS opens the popup; the music slider sets the stored volume; CLOSE closes it; the value persists after reopening.
+  - Police New and Continue find the career save written by New itself.
+- **Police (P6 hand IK, threshold 0.05 m):**
+  - A1 33/0 (max 0.016 m).
+  - **A2 37/1: max 0.056 m, mean 0.022 m, 20 samples.** Still over the threshold in A2, though lower than 0.058–0.064 before.
+  - A3 40/0 (max 0.021 m).
+- **WP9 Home:** 64/0.
+- **Perf at the default view** (editor, 304 frames, Animator window open):
+
+  | Run | GC per frame after | GC per frame before (5 frames only) |
+  |---|---|---|
+  | Hooligan home | 63.4 KB | 62.0 KB |
+  | Police A1 | 51.1 KB | 46.4 KB |
+  | Police A2 | 56.8 KB | 59.4 KB |
+  | Police A3 | 56.9 KB | 53.3 KB |
+
+  - **No measurable GC drop.** In editor Play mode the per-frame GC counter includes editor UI allocations: IMGUI/OnGUI is about 9–10 ms and the Animator window about 3.6 ms, and both lead the marker list. A game-only number needs a development build with the profiler attached.
+  - Spikes up to 200–485 ms appear in the longer 304-frame window, alongside editor repaint.
+- **UI kit:** 13 PNGs in `Assets/UI/Kit`, plus `Resources/UiKitTheme.asset`, a settings prefab and `Resources/UI/SettingsPopup.prefab`.
+  - Visual review: the glass panel and the gem icon are acceptable.
+  - `btn_primary` is a flat gold pill.
+  - The £ glyph on `icon_cash` is malformed and needs a redo.
+
 # WP14 entry check: GDPR/Splash hops + menu entry into the NEW city, frontend-entry 32/0 PASS - 20 December 2026 02:16 (unity-lane)
 
 - **Editor Play mode only. Not device validation.**

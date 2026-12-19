@@ -405,8 +405,8 @@ public sealed class CityMissionHUD : MonoBehaviour
         nextRefresh = Time.unscaledTime + .25f;
         var d = GameManager.Data;
         if (d == null) return;
-        if(currentGoal)currentGoal.text=RecoveryProgression.NextGoal(d);
-        if(compactHeat)compactHeat.text=$"POLICE HEAT {d.PoliceHeat}/10";
+        if(currentGoal)UiText.Set(currentGoal,RecoveryProgression.NextGoal(d));
+        if(compactHeat)UiText.Set(compactHeat,$"POLICE HEAT {d.PoliceHeat}/10");
 
         UpdateCommandButtons();
 
@@ -426,30 +426,27 @@ public sealed class CityMissionHUD : MonoBehaviour
             d.SocialMomentum.ToString(),
             "READY"
         };
-        for(int i=0;i<statusValues.Length;i++)if(statusValues[i]){statusValues[i].text=values[i];HudValuePulse.Watch(statusValues[i]);}
+        for(int i=0;i<statusValues.Length;i++)if(statusValues[i]){UiText.Set(statusValues[i],values[i]);HudValuePulse.Watch(statusValues[i]);}
         HudValuePulse.Watch(LandscapeBattleHUD.Instance?LandscapeBattleHUD.Instance.cash:null);
         if(missionButton)
         {
             var label=missionButton.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
-            if(label)label.text=$"MISSION {progress.complete}/{progress.total}";
+            if(label)UiText.Set(label,$"MISSION {progress.complete}/{progress.total}");
         }
         if(heatFill)heatFill.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp01(d.PoliceHeat/10f)*120f);
 
-        var visible = steps.Where(s=>!s.Complete).Take(1);
-        objectives.text = string.Join("\n\n", visible.Select(s =>
-            $"<color=#E8BA5A>{s.title}</color>  <color=#E8F0F4>{Mathf.Min(s.progress,s.target)}/{s.target}</color>"));
-        if (string.IsNullOrEmpty(objectives.text))
-            objectives.text = "MISSION READY TO COMPLETE";
+        string objectiveText = "MISSION READY TO COMPLETE";   // first incomplete step only (was Where/Take/Select/Join per refresh)
+        foreach (var s in steps) if (!s.Complete) { objectiveText = $"<color=#E8BA5A>{s.title}</color>  <color=#E8F0F4>{Mathf.Min(s.progress,s.target)}/{s.target}</color>"; break; }
+        UiText.Set(objectives, objectiveText);
 
         string feed = CityGameplay.Instance?.EventText ?? "";
-        events.text = feed;
-        if (string.IsNullOrEmpty(events.text)) events.text = "<color=#8AA0A8>LOG  District quiet.</color>";
+        UiText.Set(events, string.IsNullOrEmpty(feed) ? "<color=#8AA0A8>LOG  District quiet.</color>" : feed);
         var matchday = StadiumMatchdayActivity.Instance;
-        situation.text = $"{CityOperationsSystem.Instance?.RunningCount ?? 0} crew tasks running\n" +
-            (matchday ? $"{matchday.CurrentPhase} · {matchday.ActiveConflictCount} flashpoints" : "District operations active");
-        advisor.text = d.PoliceHeat >= 7 ? "HIGH HEAT\nObserve police or organize stewards before starting another confrontation." :
+        UiText.Set(situation, $"{CityOperationsSystem.Instance?.RunningCount ?? 0} crew tasks running\n" +
+            (matchday ? $"{matchday.CurrentPhase} · {matchday.ActiveConflictCount} flashpoints" : "District operations active"));
+        UiText.Set(advisor, d.PoliceHeat >= 7 ? "HIGH HEAT\nObserve police or organize stewards before starting another confrontation." :
             CityOperationsSystem.Instance?.RunningCount > 0 ? "CREW AT WORK\nYou can plan upgrades or assign a different member while this task runs." :
-            "PLAN YOUR NEXT MOVE\nSelect a crew member, then choose a task. Take optional supply runs to prepare for upcoming matches.";
+            "PLAN YOUR NEXT MOVE\nSelect a crew member, then choose a task. Take optional supply runs to prepare for upcoming matches.");
 
         // The journal rebuilds only while open; opening it already refreshes it.
         if (!missionPanel.activeSelf) { lastState = null; return; }

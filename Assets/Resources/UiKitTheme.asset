@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b21c77cc384a354e9120958ddd15b98, type: 3}
+  m_Name: UiKitTheme
+  m_EditorClassIdentifier: 
+  panelGlass: {fileID: 21300000, guid: 27db57ae23c2fd04f81876e8acd5d6ce, type: 3}
+  panelAccent: {fileID: 21300000, guid: 8b68b8525302e2445bb5ecca3a98c1f3, type: 3}
+  buttonPrimary: {fileID: 21300000, guid: e5aaa0365b87bd8499accd70d43fba9a, type: 3}
+  buttonSecondary: {fileID: 21300000, guid: 45de6c57a47c93a4a9aedf1e22f7b3df, type: 3}
+  buttonDanger: {fileID: 21300000, guid: 45feb0f5d554e6e45b8d7769c2d328fc, type: 3}
+  badgePill: {fileID: 21300000, guid: ee1e3367e3ec76d47945228a13fd352f, type: 3}
+  barFrame: {fileID: 21300000, guid: 816e91f9567cf5e4fb3e4155162881b1, type: 3}
+  barFill: {fileID: 21300000, guid: 90845ce6412c7654b9e40bbd2b21e80d, type: 3}
+  iconCash: {fileID: 21300000, guid: 06936778be29008428cbedf9af7dc6cc, type: 3}
+  iconGems: {fileID: 21300000, guid: c64ee7ceeb4167b4fbddf076c67492bb, type: 3}
+  iconSupplies: {fileID: 21300000, guid: d2abb801032ab36488f60afefee997a3, type: 3}
+  iconIntel: {fileID: 21300000, guid: 2e3aa94fd4f814344b5d464512d83881, type: 3}
+  vignette: {fileID: 21300000, guid: 19e4500ca48ef0246b55ad7608278fe9, type: 3}
+  navy: {r: 0.03529412, g: 0.05882353, b: 0.078431375, a: 1}
+  navyPanel: {r: 0.07058824, g: 0.105882354, b: 0.13333334, a: 1}
+  amber: {r: 0.9098039, g: 0.7294118, b: 0.3529412, a: 1}
+  red: {r: 0.77254903, g: 0.16862746, b: 0.19215687, a: 1}
+  green: {r: 0.38039216, g: 0.75686276, b: 0.45490196, a: 1}
+  text: {r: 0.93333334, g: 0.94509804, b: 0.91764706, a: 1}
+  textMuted: {r: 0.60784316, g: 0.6784314, b: 0.70980394, a: 1}
