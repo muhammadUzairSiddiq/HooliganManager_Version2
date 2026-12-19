@@ -484,7 +484,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         var d=GameManager.Data;int price=RecruitCost(d);if(!CityGameplay.HomeMode){Report("Home recruitment is available after returning from the Away operation.");return false;}
         if(!Built(d,0)||d.Money<price){Report($"Recruiting needs headquarters and £{price}.");return false;}
         if(AgentSelectionManager.instance?.SelectedAgents.Any(a=>a&&a.IsAlive&&CityBusinessSystem.HorizontalDistance(a.transform.position,CityGameplay.Instance.Home)<32)!=true){Report("Bring a selected crew member inside Home to meet a recruit.");return false;}
-        var actor=BattleManager.instance.SpawnRecruitedAgentAt(Sites[0],"Home Recruit");if(!actor){Report("Active crew is full. No payment taken.");return false;}
+        var actor=BattleManager.instance.SpawnRecruitedAgentAt(Sites[0],"Recruit "+((d.RecruitedAgents?.Count??0)+1));   // WP13 T9: a unique name = a distinct WP6b home look (the look is hashed from the name)if(!actor){Report("Active crew is full. No payment taken.");return false;}
         d.Money-=price;
         if(GuidedCityTutorial.BlocksInput&&GuidedCityTutorial.Instance.Part==9)d.MobileTutorialRecruitDone=true;
         GameManager.Save();Report($"ONE MEMBER JOINED AT HOME · £{price} PAID, £{d.Money} LEFT · CREW {BattleManager.instance.PlayerAgents.Count(a=>a&&a.IsAlive)}. Assign them independently.");   // WP13 T9: cost and roster in one line
