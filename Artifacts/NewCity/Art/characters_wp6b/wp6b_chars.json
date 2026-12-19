@@ -1,0 +1,218 @@
+{
+ "Brian": {
+  "bones": 52,
+  "body_hidden_faces_removed": 295,
+  "tiles": {
+   "Ch01_1001_Diffuse": [
+    0,
+    0.25,
+    1,
+    0.75
+   ]
+  },
+  "source_tris_after_cleanup": 41396,
+  "lod_tris": [
+   7000,
+   3000,
+   999
+  ],
+  "kits": [
+   "Neutral",
+   "Home",
+   "Rival"
+  ],
+  "height_m": 1.764
+ },
+ "Police_Riot": {
+  "bones": 52,
+  "tiles": {
+   "Soldier_Body_diffuse": [
+    0,
+    0.25,
+    1,
+    0.75
+   ],
+   "Soldier_head_diffuse": [
+    0,
+    0,
+    0.5,
+    0.25
+   ]
+  },
+  "source_tris_after_cleanup": 19560,
+  "lod_tris": [
+   6999,
+   2999,
+   998
+  ],
+  "kits": [
+   "Riot"
+  ],
+  "height_m": 1.818
+ },
+ "Remy": {
+  "bones": 52,
+  "body_hidden_faces_removed": 277,
+  "hair_cards_removed": 539,
+  "tiles": {
+   "Remy_Body_Diffuse": [
+    0,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "Remy_Top_Diffuse": [
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "Remy_Bottom_Diffuse": [
+    0,
+    0,
+    0.5,
+    0.5
+   ],
+   "Remy_Shoes_Diffuse": [
+    0.5,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "Remy_Hair_Diffuse": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "source_tris_after_cleanup": 33459,
+  "lod_tris": [
+   6999,
+   3000,
+   998
+  ],
+  "kits": [
+   "Neutral",
+   "Home",
+   "Rival"
+  ],
+  "height_m": 1.781
+ },
+ "Megan": {
+  "bones": 52,
+  "body_hidden_faces_removed": 191,
+  "hair_cards_removed": 4710,
+  "tiles": {
+   "Ch22_1001_Diffuse": [
+    0,
+    0.25,
+    1,
+    0.75
+   ],
+   "Ch22_1002_Diffuse": [
+    0,
+    0,
+    0.5,
+    0.25
+   ]
+  },
+  "source_tris_after_cleanup": 44454,
+  "lod_tris": [
+   7000,
+   3000,
+   1000
+  ],
+  "kits": [
+   "Neutral",
+   "Home",
+   "Rival"
+  ],
+  "height_m": 1.752
+ },
+ "Josh": {
+  "bones": 52,
+  "body_hidden_faces_removed": 155,
+  "hair_cards_removed": 4996,
+  "tiles": {
+   "Ch23_1001_Diffuse": [
+    0,
+    0.25,
+    1,
+    0.75
+   ],
+   "Ch23_1002_Diffuse": [
+    0,
+    0,
+    0.5,
+    0.25
+   ]
+  },
+  "source_tris_after_cleanup": 41289,
+  "lod_tris": [
+   6999,
+   2999,
+   998
+  ],
+  "kits": [
+   "Neutral",
+   "Home",
+   "Rival"
+  ],
+  "height_m": 1.767
+ },
+ "Police_Foot": {
+  "bones": 52,
+  "tiles": {
+   "Soldier_Body_diffuse": [
+    0,
+    0.25,
+    1,
+    0.75
+   ],
+   "Soldier_head_diffuse": [
+    0,
+    0,
+    0.5,
+    0.25
+   ]
+  },
+  "source_tris_after_cleanup": 17742,
+  "lod_tris": [
+   6998,
+   2999,
+   998
+  ],
+  "kits": [
+   "Patrol"
+  ],
+  "height_m": 1.778
+ },
+ "Police_Handler": {
+  "bones": 52,
+  "tiles": {
+   "Soldier_Body_diffuse": [
+    0,
+    0.25,
+    1,
+    0.75
+   ],
+   "Soldier_head_diffuse": [
+    0,
+    0,
+    0.5,
+    0.25
+   ]
+  },
+  "source_tris_after_cleanup": 17838,
+  "lod_tris": [
+   7000,
+   3000,
+   1000
+  ],
+  "kits": [
+   "Handler"
+  ],
+  "height_m": 1.772
+ }
+}

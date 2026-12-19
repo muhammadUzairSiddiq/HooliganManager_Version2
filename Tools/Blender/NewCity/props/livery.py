@@ -31,7 +31,8 @@ def _r(c0, r0, cw, rh):
 REG = {
     "batt2": _r(0, 6, 16, 2), "batt1": _r(0, 7, 16, 1),
     "police": _r(0, 5, 8, 1), "police_mir": _r(8, 5, 8, 1),
-    "police_navy": _r(0, 4, 8, 1), "tape": _r(8, 4, 8, 1),
+    "police_navy": _r(0, 4, 8, 1), "tape": _r(8, 4, 4, 1),
+    "roofid_a": _r(12, 4, 2, 1), "roofid_b": _r(14, 4, 2, 1), "glass_grad": _r(14, 1, 1, 1),
     "chevron": _r(0, 2, 4, 2), "taxi": _r(4, 3, 2, 1), "grille": _r(4, 2, 2, 1),
     "rim": _r(6, 2, 2, 2), "rim_steel": _r(8, 2, 2, 2), "dest": _r(10, 3, 6, 1),
     "plate_f": _r(10, 2, 4, 1), "plate_r": _r(10, 1, 4, 1),
@@ -52,7 +53,14 @@ SW = {
     "lens_amber": ((4, 1), (200, 110, 10), 0.9, 0), "hivis": ((5, 1), (210, 230, 20), 0.4, 0),
     "under": ((6, 1), (20, 20, 21), 0.1, 0), "refl_white": ((7, 1), (245, 245, 245), 0.5, 0),
     "darkgrey": ((8, 1), (52, 54, 58), 0.4, 0.2), "maroon": ((9, 1), (92, 20, 30), 0.8, 0),
-    "glass": ((10, 1), (34, 42, 52), 0.95, 0), "glass_light": ((11, 1), (70, 84, 96), 0.95, 0),
+    # WP5b: 64 px quarter swatches (col, row, quarter) in the two free cells (15,1) and (14,2)/(15,2);
+    # the old glass cells (10,1)/(11,1) lay under the rear plate and are gone.
+    "glass": ((15, 1, 0), (30, 40, 56), 0.95, 0), "glass_light": ((15, 1, 1), (70, 84, 96), 0.95, 0),
+    "yellowp": ((15, 1, 2), (232, 186, 30), 0.8, 0), "skyblue": ((15, 1, 3), (84, 140, 196), 0.8, 0),
+    "orangep": ((14, 2, 0), (214, 96, 30), 0.8, 0), "teal": ((14, 2, 1), (26, 110, 112), 0.8, 0),
+    "beige": ((14, 2, 2), (196, 180, 150), 0.75, 0), "purple": ((14, 2, 3), (78, 40, 98), 0.8, 0),
+    "darkblue": ((15, 2, 0), (20, 30, 74), 0.82, 0), "vanwhite": ((15, 2, 1), (228, 230, 228), 0.7, 0),
+    "lime": ((15, 2, 2), (150, 180, 40), 0.8, 0), "arch": ((15, 2, 3), (30, 31, 34), 0.25, 0),
 }
 
 BLUE = (16, 48, 140)
@@ -62,9 +70,17 @@ NAVY = (24, 30, 50)
 RED = (200, 22, 26)
 
 
+def _cell(pos):
+    """(x0, y0, size) in px of a swatch: whole cell (c, r) or quarter (c, r, q)."""
+    if len(pos) == 2:
+        return pos[0] * C, pos[1] * C, C
+    c, r, q = pos
+    return c * C + (q % 2) * C // 2, r * C + (q // 2) * C // 2, C // 2
+
+
 def sw(name):
-    (c, r) = SW[name][0]
-    return ((c + 0.5) * C / W, (r + 0.5) * C / H)
+    x0, y0, n = _cell(SW[name][0])
+    return ((x0 + n / 2) / W, (y0 + n / 2) / H)
 
 
 def ruv(region, fu, fv, inset=0.004):
@@ -165,8 +181,9 @@ def build(outdir):
         col[y0:y0 + h, x0:x0 + w] = col[y0:y0 + h, x0:x0 + w] * (1 - m) + (np.array(rgb) / 255.0) * m
 
     # swatches
-    for name, ((c, r), rgb, sm, me) in SW.items():
-        fill(c * C, r * C, (c + 1) * C, (r + 1) * C, rgb, sm, me)
+    for name, (pos, rgb, sm, me) in SW.items():
+        x0, y0, n = _cell(pos)
+        fill(x0, y0, x0 + n, y0 + n, rgb, sm, me)
 
     # Battenburg 16 x 2
     for k in range(16):
@@ -187,6 +204,8 @@ def build(outdir):
         "plate_f": ("HB23 RFC", 512, 128, (0.86, 0.66)),
         "plate_r": ("HN71 KXE", 512, 128, (0.86, 0.66)),
         "plate_r2": ("PO19 LCE", 512, 128, (0.86, 0.66)),
+        "roofid_a": ("H21", 256, 128, (0.86, 0.8)),
+        "roofid_b": ("H47", 256, 128, (0.86, 0.8)),
     })
 
     x0, y0, x1, y1 = _px("police")
@@ -202,13 +221,32 @@ def build(outdir):
     # cordon tape: white with blue diagonal bands and POLICE
     x0, y0, x1, y1 = _px("tape")
     fill(x0, y0, x1, y1, WHITE, 0.55)
-    yy, xx = np.mgrid[0:C, 0:1024]
+    yy, xx = np.mgrid[0:C, 0:(x1 - x0)]
     band = ((xx + yy * 0.6) % 512) < 140
-    tape = np.zeros((C, 1024), dtype=np.float32)
+    tape = np.zeros((C, x1 - x0), dtype=np.float32)
     tape[band] = 1.0
     blend(x0, y0, tape, BLUE)
-    for k in range(2):
-        blend(x0 + 512 * k + 150, y0, masks["police_s"], BLUE)
+    blend(x0 + 150, y0, masks["police_s"], BLUE)
+
+    # WP5b roof ID numbers (UK air-support markings): black on white, read from above
+    for reg, key in (("roofid_a", "roofid_a"), ("roofid_b", "roofid_b")):
+        x0, y0, x1, y1 = _px(reg)
+        fill(x0, y0, x1, y1, (236, 236, 232), 0.5)
+        blend(x0, y0, masks[key], (14, 14, 16))
+
+    # WP5b tinted glass: dark navy at the belt, lighter sky reflection at the top, one soft diagonal streak
+    x0, y0, x1, y1 = _px("glass_grad")
+    yy, xx = np.mgrid[0:(y1 - y0), 0:(x1 - x0)]
+    fy = yy / float(y1 - y0 - 1)
+    fx = xx / float(x1 - x0 - 1)
+    base = np.array((18, 28, 46)) / 255.0
+    sky = np.array((96, 124, 152)) / 255.0
+    g = (fy ** 1.6)[:, :, None]
+    img = base * (1 - g) + sky * g
+    streak = np.exp(-((fx - 0.55 + (fy - 0.5) * 0.9) / 0.07) ** 2)[:, :, None] * 0.22
+    col[y0:y1, x0:x1] = np.clip(img + streak, 0, 1)
+    msk[y0:y1, x0:x1, 0] = 0.0
+    msk[y0:y1, x0:x1, 3] = 0.95
 
     # chevrons (pointing up), red / yellow
     x0, y0, x1, y1 = _px("chevron")

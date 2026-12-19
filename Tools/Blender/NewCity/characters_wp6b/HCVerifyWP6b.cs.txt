@@ -1,0 +1,230 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text;
+using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using UnityEngine.Animations; using UnityEngine.Playables;
+using UnityEngine.Rendering; using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
+
+/// WP6b isolated check: Mixamo characters (Humanoid avatar, 52 bones, LOD tris, one material per kit, mobile texture size),
+/// the renamed clips (one Humanoid take each, loop flag, facing, ground contact) retargeted onto the WP6b Mixamo rig AND the
+/// WP6 Quaternius rig (Fan_Home_A), the reused old project clips, and renders (close line-up, game camera crowd, clip sheet).
+public static class HCVerifyWP6b
+{
+    const string Root = "Assets/NewCity/Art/Characters/WP6b/", Chars = Root + "Characters/", Anims = Root + "Anims/";
+    const string Wp6 = "Assets/NewCity/Art/Characters/Fan_Home_A.fbx", Old = "Assets/Generated/PoliceActions/";
+    static readonly (string name, string[] kits)[] Looks =
+    {
+        ("Remy", new[] { "Neutral", "Home", "Rival" }), ("Brian", new[] { "Neutral", "Home", "Rival" }),
+        ("Josh", new[] { "Neutral", "Home", "Rival" }), ("Megan", new[] { "Neutral", "Home", "Rival" }),
+        ("Police_Foot", new[] { "Patrol" }), ("Police_Handler", new[] { "Handler" }), ("Police_Riot", new[] { "Riot" }),
+    };
+    static readonly HashSet<string> Loops = new HashSet<string> { "Carry_Walk", "Drink", "Injured_Idle", "Injured_Walk", "Kneel_Idle", "Pull_Heavy",
+        "Run_LookBack", "Shield_Walk", "Talk", "Walk_Back", "Writhe_Ground", "Surrender" };
+    static readonly HashSet<string> Ground = new HashSet<string> { "Writhe_Ground" };
+    static readonly string[] OldClips = { "Desk Write", "Police Grab Arm", "Police Takedown", "Police Cuff", "Police Lift Up", "Police Escort Walk",
+        "Police Seat Suspect", "Police Radio", "Police Push Back", "Suspect Seized", "Suspect Kneel Cuffed", "Suspect Cuffed Stand", "Suspect Cuffed Walk",
+        "Suspect Into Car", "Suspect Shove", "Suspect Bench Sit" };
+    static string outDir; static int problems; static readonly StringBuilder log = new StringBuilder();
+    static readonly List<PlayableGraph> graphs = new List<PlayableGraph>();
+    static void Check(bool ok, string what) { if (!ok) problems++; log.AppendLine((ok ? "  ok   " : "  FAIL ") + what); }
+    static void Note(string what) => log.AppendLine("  note " + what);
+
+    public static void Run()
+    {
+        outDir = Environment.GetEnvironmentVariable("HC_OUT"); Directory.CreateDirectory(outDir);
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        var rp = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>("Assets/NewCity/Settings/NewCity_High_RPAsset.asset"); if (rp) QualitySettings.renderPipeline = rp;
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        log.AppendLine("== Characters (Assets/NewCity/Art/Characters/WP6b/Characters)");
+        foreach (var (n, kits) in Looks) Character(n, kits);
+        log.AppendLine("== Clips (WP6b/Anims): one Humanoid take, loop flag, sampled at 0/45/100 % on the WP6b rig (Brian) and the WP6 rig (Fan_Home_A)");
+        var clips = new List<AnimationClip>();
+        foreach (var p in Directory.GetFiles(Anims, "*.fbx").OrderBy(p => p)) { var c = Clip(p.Replace('\\', '/')); if (c) clips.Add(c); }
+        log.AppendLine("== Reused project clips (Assets/Generated/PoliceActions, Humanoid muscle clips)");
+        var old = new List<AnimationClip>();
+        foreach (var n in OldClips)
+        {
+            var c = AssetDatabase.LoadAssetAtPath<AnimationClip>(Old + n + ".anim");
+            Check(c && c.isHumanMotion, $"{n}.anim: {(c ? $"human {c.isHumanMotion}, {c.length:0.00} s, loop {c.isLooping}" : "missing")}");
+            if (c) { old.Add(c); Retarget(c, false); }
+        }
+        File.WriteAllText(outDir + "/unity_import_check.txt", log + $"problems {problems}\n");
+        Shots(clips, old);
+        File.WriteAllText(outDir + "/unity_import_check.txt", log + $"problems {problems}\n");
+        Debug.Log("HCWP6B done, problems " + problems);
+    }
+
+    static int Tris(Mesh m) => m ? Enumerable.Range(0, m.subMeshCount).Sum(s => (int)m.GetIndexCount(s) / 3) : 0;
+
+    static void Character(string n, string[] kits)
+    {
+        string path = Chars + "WP6b_" + n + ".fbx";
+        var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+        if (!mi) { Check(false, path + " missing"); return; }
+        var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+        var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        var smr = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        int[] tris = Enumerable.Range(0, 3).Select(i => smr.Where(r => r.name.EndsWith("_LOD" + i)).Sum(r => Tris(r.sharedMesh))).ToArray();
+        var lod0 = smr.FirstOrDefault(r => r.name.EndsWith("_LOD0"));
+        float h = 0; { var g0 = Spawn(path, Vector3.zero, 0); var (lo, hi) = Extent(g0); h = hi - lo; Object.DestroyImmediate(g0); }
+        var mats = smr.SelectMany(r => r.sharedMaterials).Distinct().ToList();
+        Check(mi.animationType == ModelImporterAnimationType.Human && avatar && avatar.isValid && avatar.isHuman,
+            $"{n}: Humanoid avatar valid {(avatar ? avatar.isValid : false)}, bones {(lod0 ? lod0.bones.Length : 0)}, renderers {smr.Length}");
+        Check(smr.Length == 3 && tris[0] >= 6000 && tris[0] <= 8000 && tris[1] <= 3000 && tris[2] <= 1000, $"{n}: tris LOD0/1/2 {string.Join(" / ", tris)} (budget 6-8k / 3k / 1k)");
+        Check(h > 1.6f && h < 1.95f, $"{n}: height {h:0.00} m");
+        var lg = go.GetComponent<LODGroup>();
+        Note($"{n}: model LODGroup from the import postprocessor: {(lg ? string.Join(" / ", lg.GetLODs().Select(l => $"{l.renderers.Length} r @ {l.screenRelativeTransitionHeight:0.000}")) : "none")}");
+        Check(mats.Count == 1 && mats[0] && mats[0].name == $"M_WP6b_{n}_{kits[0]}" && mats[0].shader && mats[0].shader.name == "HooliganCity/Lit",
+            $"{n}: one material {string.Join(",", mats.Select(m => m ? m.name + " (" + m.shader.name + ")" : "null"))}");
+        foreach (var k in kits)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>($"{Chars}Materials/M_WP6b_{n}_{k}.mat");
+            var t = m ? m.GetTexture("_BaseMap") as Texture2D : null;
+            var ti = t ? AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(t)) as TextureImporter : null;
+            int android = ti ? ti.GetPlatformTextureSettings("Android").maxTextureSize : 0, ios = ti ? ti.GetPlatformTextureSettings("iOS").maxTextureSize : 0;
+            Check(t && ti && ti.maxTextureSize == 1024 && android == 512 && ios == 512, $"{n} {k}: _BaseMap {(t ? t.name + " " + t.width + "px" : "missing")}, max {(ti ? ti.maxTextureSize : 0)}, Android {android}, iOS {ios}");
+        }
+    }
+
+    static GameObject Spawn(string path, Vector3 pos, float yaw, Material kit = null)
+    {
+        var go = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+        go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+        if (kit) foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.sharedMaterial = kit;
+        foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.updateWhenOffscreen = true;
+        // show LOD0 only in close shots, LOD per distance through a LODGroup in game shots
+        var byLod = Enumerable.Range(0, 3).Select(i => go.GetComponentsInChildren<Renderer>(true).Where(r => r.name.EndsWith("_LOD" + i)).ToArray()).ToArray();
+        if (byLod.All(l => l.Length > 0))
+        {
+            var g = go.GetComponent<LODGroup>(); if (!g) g = go.AddComponent<LODGroup>(); g.fadeMode = LODFadeMode.None;
+            float atGame = 1.9f / 37.8f;   // NewCityCharacterSetup.EnsureLods rule
+            g.SetLODs(new[] { new LOD(atGame * 1.5f, byLod[0]), new LOD(atGame * .4f, byLod[1]), new LOD(atGame * .16f, byLod[2]) });
+        }
+        return go;
+    }
+
+    static Animator Pose(GameObject go, AnimationClip clip, float t)
+    {
+        var a = go.GetComponentInChildren<Animator>(); if (!a) return null;
+        a.cullingMode = AnimatorCullingMode.AlwaysAnimate; a.applyRootMotion = false;
+        var g = PlayableGraph.Create(go.name + clip.name); g.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+        var o = AnimationPlayableOutput.Create(g, "o", a); var p = AnimationClipPlayable.Create(g, clip); p.SetApplyFootIK(false);   // Unity state default (Foot IK off); the PA key-pose clips carry no IK goals
+        o.SetSourcePlayable(p); p.SetTime(t); p.SetSpeed(0); g.Evaluate(0); graphs.Add(g);
+        return a;
+    }
+
+    static (float minY, float maxY) Extent(GameObject go)
+    {
+        var r = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(s => s.name.EndsWith("_LOD0"));
+        var m = new Mesh(); r.BakeMesh(m, true);
+        var v = m.vertices.Select(p => r.transform.position + r.transform.rotation * p).ToArray(); Object.DestroyImmediate(m);
+        return (v.Min(p => p.y), v.Max(p => p.y));
+    }
+
+    /// Samples the clip on both rigs; logs ground contact, facing and body travel. Returns false on a bad pose.
+    static void Retarget(AnimationClip c, bool mixamo)
+    {
+        foreach (var (rig, path) in new[] { ("WP6b", Chars + "WP6b_Brian.fbx"), ("WP6", Wp6) })
+        {
+            var parts = new List<string>(); bool ok = true; Vector3 b0 = Vector3.zero;
+            foreach (float f in new[] { 0f, .45f, 1f })
+            {
+                var go = Spawn(path, Vector3.zero, 0); var a = Pose(go, c, c.length * f * .999f);
+                var (lo, hi) = Extent(go); var fwd = a.bodyRotation * Vector3.forward; var bp = a.bodyPosition;
+                if (f == 0) b0 = bp;
+                bool ground = Ground.Contains(c.name) ? hi < 1.0f : true;
+                bool feet = lo > -.16f && lo < (c.name == "Tackle" || c.name.Contains("Car") ? .9f : .3f);
+                ok &= feet && ground && (f > 0 || Ground.Contains(c.name) || Vector3.Dot(fwd, Vector3.forward) > .3f);
+                parts.Add($"{f * 100:0}%: low {lo:0.00} high {hi:0.00} fwd {Vector3.Dot(fwd, Vector3.forward):0.0}");
+                if (f == 1) parts.Add($"body travel ({bp.x - b0.x:0.00}, {bp.z - b0.z:0.00}) m");
+                Object.DestroyImmediate(go);
+            }
+            Check(ok, $"  {c.name} on {rig}: {string.Join("; ", parts)}");
+        }
+        foreach (var g in graphs) if (g.IsValid()) g.Destroy(); graphs.Clear();
+    }
+
+    static AnimationClip Clip(string path)
+    {
+        var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+        var file = Path.GetFileNameWithoutExtension(path); var want = file.Substring(3);
+        var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")).ToList();
+        var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+        var c = clips.FirstOrDefault();
+        var meshes = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().Count();
+        Check(mi && mi.animationType == ModelImporterAnimationType.Human && avatar && avatar.isValid && clips.Count == 1 && c.name == want && c.isHumanMotion && meshes == 0,
+            $"{file}: Humanoid {(mi ? mi.animationType.ToString() : "?")}, avatar {(avatar ? avatar.isValid : false)}, takes {clips.Count} '{(c ? c.name : "-")}', {(c ? c.length : 0):0.00} s, meshes {meshes}");
+        if (!c) return null;
+        Check(c.isLooping == Loops.Contains(want), $"  {want}: loop {c.isLooping} (wanted {Loops.Contains(want)})");
+        Retarget(c, true);
+        return c;
+    }
+
+    // ---------------------------------------------------------------- renders
+
+    static void Shots(List<AnimationClip> clips, List<AnimationClip> old)
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.6f, .69f, .82f); RenderSettings.ambientEquatorColor = new Color(.62f, .6f, .55f); RenderSettings.ambientGroundColor = new Color(.33f, .31f, .28f);
+        var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = .72f; sun.intensity = 1.65f; sun.color = new Color(1, .91f, .78f); sun.transform.rotation = Quaternion.Euler(38, 150, 0);
+        var v = new GameObject("Volume").AddComponent<Volume>(); v.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/NewCity/Settings/Volume_Day.asset");
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); ground.transform.localScale = new Vector3(20, 1, 20);
+        var gm = new Material(Shader.Find("Universal Render Pipeline/Lit")); gm.SetColor("_BaseColor", new Color(.46f, .46f, .45f)); gm.SetFloat("_Smoothness", .1f); ground.GetComponent<Renderer>().sharedMaterial = gm;
+        AnimationClip Get(string n) => clips.FirstOrDefault(c => c.name == n);
+        Material Kit(string n, string k) => AssetDatabase.LoadAssetAtPath<Material>($"{Chars}Materials/M_WP6b_{n}_{k}.mat");
+        string P(string n) => Chars + "WP6b_" + n + ".fbx";
+        // 1) close line-up: front row 12 fan kits, back row police + WP6 fan for scale
+        var all = new List<GameObject>();
+        int i = 0;
+        foreach (var (n, kits) in Looks.Take(4)) foreach (var k in kits)
+        {
+            var go = Spawn(P(n), new Vector3((i - 5.5f) * 1.0f, 0, 0), -12, Kit(n, k)); Pose(go, Get(i % 3 == 0 ? "Talk" : i % 3 == 1 ? "Drink" : "Look_Around"), .6f + i * .37f); all.Add(go); i++;
+        }
+        var back = new (string path, string kit, string clip, float t)[] { (P("Police_Foot"), null, "Look_Around", 2.2f), (P("Police_Handler"), null, "Talk", 1.1f),
+            (P("Police_Riot"), null, "Shield_Walk", .3f), (Wp6, null, "Talk", 1.4f) };
+        for (int b = 0; b < back.Length; b++) { var go = Spawn(back[b].path, new Vector3((b - 1.5f) * 1.3f, 0, -2.4f), -12); Pose(go, Get(back[b].clip), back[b].t); all.Add(go); }
+        Render(new Vector3(0, 1.0f, -1.0f), 9, 180, 15.5f, 35, "unity_lineup_close.png", 1672, 941);
+        foreach (var go in all) Object.DestroyImmediate(go); all.Clear(); foreach (var g in graphs) g.Destroy(); graphs.Clear();
+        // 2) game camera: home crowd vs rival crowd split by a riot line, foot officers and a handler (LODGroups live)
+        var rnd = new System.Random(7);
+        for (int k = 0; k < 44; k++)
+        {
+            bool home = k < 22; var (n, kits) = Looks[rnd.Next(4)];
+            var pos = new Vector3((float)(rnd.NextDouble() * 9 - 4.5), 0, (home ? -1 : 1) * (float)(2.6 + rnd.NextDouble() * 4.5));
+            var go = Spawn(P(n), pos, home ? (float)rnd.Next(-30, 30) : 180 + rnd.Next(-30, 30), Kit(n, rnd.NextDouble() < .15 ? "Neutral" : home ? "Home" : "Rival"));
+            var c = Get(new[] { "Taunt", "Talk", "Drink", "Throw_Object", "Look_Around" }[rnd.Next(5)]); Pose(go, c, (float)rnd.NextDouble() * c.length); all.Add(go);
+        }
+        for (int k = 0; k < 6; k++) { var go = Spawn(P("Police_Riot"), new Vector3(-3.75f + k * 1.5f, 0, .9f), 180); Pose(go, Get("Shield_Walk"), k * .17f); all.Add(go); }
+        for (int k = 0; k < 4; k++) { var go = Spawn(P("Police_Foot"), new Vector3(-6.5f + k * 4.3f, 0, -.6f), k * 90); Pose(go, Get("Look_Around"), k * 1.3f); all.Add(go); }
+        { var go = Spawn(P("Police_Handler"), new Vector3(6.2f, 0, .5f), -90); Pose(go, Get("Talk"), 1); all.Add(go); }
+        Render(new Vector3(0, 0, 0), 35, 200, 60, 35, "unity_crowd_game.png", 1672, 941);
+        Render(new Vector3(0, 0, 0), 35, 200, 24, 35, "unity_crowd_mid.png", 1672, 941);
+        foreach (var go in all) Object.DestroyImmediate(go); all.Clear(); foreach (var g in graphs) g.Destroy(); graphs.Clear();
+        // 3) clip sheet: every WP6b clip and the reused project clips at 45 %, WP6b rig (Brian Neutral) over the WP6 rig (Fan_Home_A)
+        var sheet = clips.Concat(old).ToList(); int cols = 14;
+        Object.DestroyImmediate(ground);
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        for (int k = 0; k < sheet.Count; k++)
+        {
+            int col = k % cols, band = k / cols; float x = -(col - (cols - 1) / 2f) * 1.75f, y = -band * 5.6f;
+            float t = sheet[k].length * .45f;
+            var a = Spawn(P("Brian"), new Vector3(x, y + 2.7f, 0), -25); Pose(a, sheet[k], t); all.Add(a);
+            var b = Spawn(Wp6, new Vector3(x, y, 0), -25); Pose(b, sheet[k], t); all.Add(b);
+            var label = new GameObject("L"); var tm = label.AddComponent<TextMesh>(); tm.font = font; tm.text = sheet[k].name.Replace("Police ", "P ").Replace("Suspect ", "S "); tm.characterSize = .05f; tm.fontSize = 48;
+            tm.anchor = TextAnchor.MiddleCenter; tm.color = Color.black; label.GetComponent<MeshRenderer>().sharedMaterial = font.material; label.transform.position = new Vector3(x, y + 4.75f + (col % 2) * .22f, 0); label.transform.rotation = Quaternion.Euler(0, 180, 0); all.Add(label);
+        }
+        int bands = (sheet.Count + cols - 1) / cols;
+        Render(new Vector3(0, 2.4f - (bands - 1) * 2.8f, 0), 0, 180, 60, 0, "unity_clip_sheet.png", 2600, 1300, ortho: bands * 2.85f + .2f);
+        foreach (var go in all) Object.DestroyImmediate(go); foreach (var g in graphs) g.Destroy(); graphs.Clear();
+    }
+
+    static void Render(Vector3 look, float pitch, float yaw, float dist, float fov, string file, int w, int h, float ortho = 0)
+    {
+        var cam = new GameObject("Cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.68f, .76f, .86f); cam.fieldOfView = fov > 0 ? fov : 35; cam.farClipPlane = 600; cam.nearClipPlane = .2f;
+        if (ortho > 0) { cam.orthographic = true; cam.orthographicSize = ortho; }
+        cam.transform.rotation = Quaternion.Euler(pitch, yaw, 0); cam.transform.position = look - cam.transform.forward * dist;
+        cam.gameObject.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
+        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt;
+        for (int i = 0; i < 2; i++) { var req = new RenderPipeline.StandardRequest { destination = rt }; if (RenderPipeline.SupportsRenderRequest(cam, req)) RenderPipeline.SubmitRenderRequest(cam, req); else cam.Render(); }
+        RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); File.WriteAllBytes(outDir + "/" + file, t.EncodeToPNG());
+        RenderTexture.active = null; Object.DestroyImmediate(cam.gameObject);
+    }
+}

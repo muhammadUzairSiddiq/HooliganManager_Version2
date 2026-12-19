@@ -156,7 +156,7 @@ VAN = S(
            ("Light_BlueGrille", "front", 0.22, 0.38, 0.70, 0.76, P.L_BLUE)],
     point_lights=[("Light_BlueRear_L", (0.10, 0.70, 2.62), (0.12, 0.24, 0.09), P.L_BLUE),
                   ("Light_BlueRear_R", (0.10, -0.70, 2.62), (0.12, 0.24, 0.09), P.L_BLUE)],
-    lightbar=(4.15, 0.66, 2.635, 0.30, 0.09),
+    lightbar=(4.15, 0.80, 2.635, 0.34, 0.13), roofid=("roofid_a", 1.55, 2.35, 0.80),
     points={"Point_ExitRear": (-0.9, 0, 0), "Point_ExitSide": (3.55, 1.75, 0), "Point_Driver": (4.7, -1.6, 0)},
 )
 
@@ -165,7 +165,7 @@ RIOT = copy(
     glass_l=[(0.42, 1.52), (1.72, 2.78), (3.08, 4.10), (4.45, 5.06)],
     glass_r=[(0.42, 1.52), (1.72, 2.78), (3.08, 4.10), (4.45, 5.06)],
     rear_cap=dict(cols=[-1, -0.88, 0, 0.88, 1], chev=([1, 2], "si", "bl", 0.58), glass=([1, 2], "bl", "gt")),
-    lightbar=(4.15, 0.82, 2.635, 0.30, 0.09),
+    lightbar=(4.15, 0.84, 2.635, 0.34, 0.13), roofid=("roofid_b", 1.65, 2.35, 0.70),
     extra_parts=[riot_front, roof_rails(0.4, 3.7, 0.86)],
 )
 
@@ -191,7 +191,7 @@ WATER = S(
            ("Light_BlueGrille", "front", 0.30, 0.50, 1.44, 1.52, P.L_BLUE)],
     point_lights=[("Light_BlueRear_L", (0.12, 0.95, 3.27), (0.14, 0.26, 0.10), P.L_BLUE),
                   ("Light_BlueRear_R", (0.12, -0.95, 3.27), (0.14, 0.26, 0.10), P.L_BLUE)],
-    lightbar=(7.25, 0.95, 2.995, 0.30, 0.10),
+    lightbar=(7.25, 0.98, 2.995, 0.34, 0.13), roofid=("roofid_b", 2.0, 2.95, 0.95),
     extra_parts=[wc_extras, roof_rails(0.3, 4.6, 1.12)],
     children=[wc_children],
 )
@@ -227,7 +227,7 @@ POLICE_CAR = copy(
     lamps=ESTATE.lamps + [("Light_BlueGrille", "front", 0.12, 0.26, 0.50, 0.56, P.L_BLUE)],
     point_lights=[("Light_BlueRear_L", (0.16, 0.55, 1.47), (0.08, 0.18, 0.05), P.L_BLUE),
                   ("Light_BlueRear_R", (0.16, -0.55, 1.47), (0.08, 0.18, 0.05), P.L_BLUE)],
-    lightbar=(2.62, 0.56, 1.50, 0.26, 0.08),
+    lightbar=(2.62, 0.64, 1.50, 0.30, 0.11), roofid=("roofid_a", 1.15, 1.75, 0.60),
     points={"Point_ExitRear": (-0.8, 0, 0), "Point_ExitSide": (1.9, 1.4, 0)},
 )
 
@@ -313,14 +313,50 @@ BUS = S(
 )
 
 
+# WP5b civilian panel van: the police van body without livery, light bar or blue lamps
+VAN_PANEL = copy(
+    VAN, name="Van_Panel", text=None, bonnet=None, band_rows=0, lightbar=None, point_lights=None, roofid=None,
+    paint="vanwhite", lamps=VAN.lamps[:2],
+    rear_cap=dict(cols=[-1, -0.88, 0, 0.88, 1], glass=([1, 2], "bl", "e1")),
+    points={"Point_Driver": (4.7, -1.6, 0)},
+)
+
+
+# WP5b SUV / crossover: the estate's loft, taller and shorter, roof rails
+SUV = copy(
+    ESTATE, name="Car_SUV", L=4.55, W=1.86, R=0.35, tw=0.22, ty=0.93 - 0.11 - 0.035, Ra=0.39,
+    wheels=[0.88, 3.55], zsk=0.27, zsi=0.37, zb0=0.64, zb1=0.70,
+    top=[(0, 1.55), (0.10, 1.63), (0.30, 1.68), (2.60, 1.69), (2.92, 1.62), (3.45, 1.13), (4.10, 1.01),
+         (4.48, 0.92), (4.55, 0.86)],
+    belt=[(0, 1.16), (3.25, 1.13), (3.55, 1.09), (4.55, 0.90)],
+    glass_l=[(0.22, 1.20), (1.30, 2.22), (2.32, 3.25)], glass_r=[(0.22, 1.20), (1.30, 2.22), (2.32, 3.25)],
+    glass_top=[(2.93, 3.44)],
+    doors=side_doors(2.27, 3.32) + side_doors(1.24, 2.27, prefix="Rear") + [
+        dict(name="Door_Tailgate", kind="tailgate", end="rear", cols=[1], lo="b0", hi="re")],
+    bumper_f=(0.26, 0.54, 0.18, 0.05, "plastic"), bumper_r=(0.28, 0.56, 0.16, 0.05, "plastic"),
+    grille=(0.42, 0.58, 0.70), mirror=(3.27, 1.15, (0.09, 0.16, 0.11)),
+    plate_f=(0.054, 0.36), plate_r=(0.054, 0.36),
+    lamps=[("Light_Head", "front", 0.42, 0.80, 0.66, 0.77, P.L_WARM),
+           ("Light_Tail", "rear", 0.62, 0.88, 0.92, 1.18, P.L_RED)],
+    extra_parts=[roof_rails(0.35, 2.55, 0.74, 0.06)],
+    points={"Point_ExitSide": (1.8, 1.45, 0)},
+)
+
+
 def all_specs():
     out = [VAN, POLICE_CAR, RIOT, WATER]
-    for nm, paint in (("Red", "red"), ("Blue", "blue"), ("Silver", "silver")):
+    for nm, paint in (("Red", "red"), ("Blue", "blue"), ("Silver", "silver"),
+                      ("Yellow", "yellowp"), ("White", "white"), ("Orange", "orangep")):
         out.append(copy(HATCH, name="Car_Hatchback_" + nm, paint=paint))
-    for nm, paint in (("Black", "black"), ("Grey", "grey"), ("Maroon", "maroon")):
+    for nm, paint in (("Black", "black"), ("Grey", "grey"), ("Maroon", "maroon"),
+                      ("Blue", "darkblue"), ("White", "white")):
         out.append(copy(SALOON, name="Car_Saloon_" + nm, paint=paint))
-    for nm, paint in (("Silver", "silver"), ("Green", "green")):
+    for nm, paint in (("Silver", "silver"), ("Green", "green"), ("Red", "red"), ("Teal", "teal")):
         out.append(copy(ESTATE, name="Car_Estate_" + nm, paint=paint))
+    for nm, paint in (("White", "vanwhite"), ("Silver", "silver"), ("Blue", "darkblue")):
+        out.append(copy(VAN_PANEL, name="Van_Panel_" + nm, paint=paint))
+    for nm, paint in (("Silver", "silver"), ("Black", "black"), ("Blue", "darkblue")):
+        out.append(copy(SUV, name="Car_SUV_" + nm, paint=paint))
     out.append(TAXI)
     out.append(BUS)
     return out

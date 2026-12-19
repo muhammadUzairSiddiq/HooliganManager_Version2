@@ -1,0 +1,335 @@
+{
+ "_dupes": {
+  "Waving": {
+   "frames": 95
+  },
+  "Waving (1)": {
+   "frames": 142
+  },
+  "Soccer Tackle": {
+   "frames": 82
+  },
+  "Soccer Tackle (1)": {
+   "frames": 69
+  }
+ },
+ "Carry_Walk": {
+  "source": "Swat@Carrying.fbx",
+  "frames": 300,
+  "seconds": 10.0,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.102,
+  "hips_z_m": [
+   0.91,
+   0.91
+  ],
+  "in_place": true
+ },
+ "Defeated": {
+  "source": "Swat@Defeated.fbx",
+  "frames": 202,
+  "seconds": 6.73,
+  "loop": false,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.199,
+  "hips_z_m": [
+   0.88,
+   0.92
+  ],
+  "in_place": true
+ },
+ "Dismiss": {
+  "source": "Swat@Dismissing Gesture.fbx",
+  "frames": 67,
+  "seconds": 2.23,
+  "loop": false,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.005,
+  "hips_z_m": [
+   0.95,
+   0.96
+  ],
+  "in_place": true
+ },
+ "Drink": {
+  "source": "Swat@Drinking.fbx",
+  "frames": 266,
+  "seconds": 8.87,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.019,
+  "hips_z_m": [
+   0.95,
+   0.96
+  ],
+  "in_place": true
+ },
+ "Car_Enter": {
+  "source": "Swat@Entering Car.fbx",
+  "frames": 164,
+  "seconds": 5.47,
+  "loop": false,
+  "hips_travel_m": 1.848,
+  "hips_xy_span_m": 1.865,
+  "hips_z_m": [
+   0.81,
+   0.98
+  ],
+  "in_place": false
+ },
+ "Car_Exit": {
+  "source": "Swat@Exiting Car.fbx",
+  "frames": 174,
+  "seconds": 5.8,
+  "loop": false,
+  "hips_travel_m": 1.887,
+  "hips_xy_span_m": 1.89,
+  "hips_z_m": [
+   0.8,
+   0.96
+  ],
+  "in_place": false
+ },
+ "Injured_Idle": {
+  "source": "Swat@Injured Hurting Idle.fbx",
+  "frames": 181,
+  "seconds": 6.03,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.13,
+  "hips_z_m": [
+   0.79,
+   0.92
+  ],
+  "in_place": true
+ },
+ "Injured_Walk": {
+  "source": "Swat@Injured Walk.fbx",
+  "frames": 49,
+  "seconds": 1.63,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.1,
+  "hips_z_m": [
+   0.81,
+   0.96
+  ],
+  "in_place": true
+ },
+ "Kneel_Down": {
+  "source": "Swat@Kneeling Down.fbx",
+  "frames": 83,
+  "seconds": 2.77,
+  "loop": false,
+  "hips_travel_m": 0.01,
+  "hips_xy_span_m": 0.114,
+  "hips_z_m": [
+   0.37,
+   0.96
+  ],
+  "in_place": true
+ },
+ "Kneel_Idle": {
+  "source": "Swat@Kneeling.fbx",
+  "frames": 140,
+  "seconds": 4.67,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.003,
+  "hips_z_m": [
+   0.39,
+   0.39
+  ],
+  "in_place": true
+ },
+ "Look_Around": {
+  "source": "Swat@Looking Around.fbx",
+  "frames": 190,
+  "seconds": 6.33,
+  "loop": false,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.083,
+  "hips_z_m": [
+   0.88,
+   0.93
+  ],
+  "in_place": true
+ },
+ "Pick_Up": {
+  "source": "Swat@Picking Up.fbx",
+  "frames": 287,
+  "seconds": 9.57,
+  "loop": false,
+  "hips_travel_m": 0.041,
+  "hips_xy_span_m": 0.162,
+  "hips_z_m": [
+   0.84,
+   0.95
+  ],
+  "in_place": true
+ },
+ "Pull_Heavy": {
+  "source": "Swat@Pull Heavy Object.fbx",
+  "frames": 33,
+  "seconds": 1.1,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.107,
+  "hips_z_m": [
+   0.75,
+   0.81
+  ],
+  "in_place": true
+ },
+ "Put_Down": {
+  "source": "Swat@Putting Down.fbx",
+  "frames": 310,
+  "seconds": 10.33,
+  "loop": false,
+  "hips_travel_m": 0.044,
+  "hips_xy_span_m": 0.145,
+  "hips_z_m": [
+   0.86,
+   0.95
+  ],
+  "in_place": true
+ },
+ "Run_LookBack": {
+  "source": "Swat@Run Look Back.fbx",
+  "frames": 67,
+  "seconds": 2.23,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.516,
+  "hips_z_m": [
+   0.84,
+   0.96
+  ],
+  "in_place": false
+ },
+ "Salute": {
+  "source": "Swat@Salute.fbx",
+  "frames": 85,
+  "seconds": 2.83,
+  "loop": false,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.008,
+  "hips_z_m": [
+   0.96,
+   0.96
+  ],
+  "in_place": true
+ },
+ "Tackle": {
+  "source": "Swat@Soccer Tackle (1).fbx",
+  "frames": 69,
+  "seconds": 2.3,
+  "loop": false,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.614,
+  "hips_z_m": [
+   0.15,
+   1.09
+  ],
+  "in_place": false
+ },
+ "Shield_Walk": {
+  "source": "Swat@Sword And Shield Walk.fbx",
+  "frames": 33,
+  "seconds": 1.1,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.052,
+  "hips_z_m": [
+   0.87,
+   0.94
+  ],
+  "in_place": true
+ },
+ "Talk": {
+  "source": "Swat@Talking.fbx",
+  "frames": 118,
+  "seconds": 3.93,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.123,
+  "hips_z_m": [
+   0.94,
+   0.95
+  ],
+  "in_place": true
+ },
+ "Taunt": {
+  "source": "Swat@Taunt.fbx",
+  "frames": 49,
+  "seconds": 1.63,
+  "loop": false,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.151,
+  "hips_z_m": [
+   0.82,
+   0.88
+  ],
+  "in_place": true
+ },
+ "Throw_Object": {
+  "source": "Swat@Throw Object.fbx",
+  "frames": 146,
+  "seconds": 4.87,
+  "loop": false,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.936,
+  "hips_z_m": [
+   0.76,
+   0.96
+  ],
+  "in_place": false
+ },
+ "Walk_Back": {
+  "source": "Swat@Walking Backwards.fbx",
+  "frames": 36,
+  "seconds": 1.2,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.089,
+  "hips_z_m": [
+   0.88,
+   0.94
+  ],
+  "in_place": true
+ },
+ "Wave": {
+  "source": "Swat@Waving (1).fbx",
+  "frames": 142,
+  "seconds": 4.73,
+  "loop": false,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.032,
+  "hips_z_m": [
+   0.96,
+   0.96
+  ],
+  "in_place": true
+ },
+ "Writhe_Ground": {
+  "source": "Swat@Writhing In Pain.fbx",
+  "frames": 170,
+  "seconds": 5.67,
+  "loop": true,
+  "hips_travel_m": 0.0,
+  "hips_xy_span_m": 0.026,
+  "hips_z_m": [
+   0.09,
+   0.13
+  ],
+  "in_place": true
+ },
+ "Surrender": {
+  "source": "Blender (wp6b_clips.py author_surrender)",
+  "frames": 60,
+  "seconds": 2.0,
+  "loop": true,
+  "in_place": true
+ }
+}

@@ -1,0 +1,202 @@
+== Characters (Assets/NewCity/Art/Characters/WP6b/Characters)
+  ok   Remy: Humanoid avatar valid True, bones 52, renderers 3
+  ok   Remy: tris LOD0/1/2 6999 / 3000 / 998 (budget 6-8k / 3k / 1k)
+  ok   Remy: height 1.78 m
+  note Remy: model LODGroup from the import postprocessor: 1 r @ 0.250 / 1 r @ 0.125 / 1 r @ 0.010
+  ok   Remy: one material M_WP6b_Remy_Neutral (HooliganCity/Lit)
+  ok   Remy Neutral: _BaseMap T_WP6b_Remy_Neutral 1024px, max 1024, Android 512, iOS 512
+  ok   Remy Home: _BaseMap T_WP6b_Remy_Home 1024px, max 1024, Android 512, iOS 512
+  ok   Remy Rival: _BaseMap T_WP6b_Remy_Rival 1024px, max 1024, Android 512, iOS 512
+  ok   Brian: Humanoid avatar valid True, bones 52, renderers 3
+  ok   Brian: tris LOD0/1/2 7000 / 3000 / 999 (budget 6-8k / 3k / 1k)
+  ok   Brian: height 1.76 m
+  note Brian: model LODGroup from the import postprocessor: 1 r @ 0.250 / 1 r @ 0.125 / 1 r @ 0.010
+  ok   Brian: one material M_WP6b_Brian_Neutral (HooliganCity/Lit)
+  ok   Brian Neutral: _BaseMap T_WP6b_Brian_Neutral 1024px, max 1024, Android 512, iOS 512
+  ok   Brian Home: _BaseMap T_WP6b_Brian_Home 1024px, max 1024, Android 512, iOS 512
+  ok   Brian Rival: _BaseMap T_WP6b_Brian_Rival 1024px, max 1024, Android 512, iOS 512
+  ok   Josh: Humanoid avatar valid True, bones 52, renderers 3
+  ok   Josh: tris LOD0/1/2 6999 / 2999 / 998 (budget 6-8k / 3k / 1k)
+  ok   Josh: height 1.77 m
+  note Josh: model LODGroup from the import postprocessor: 1 r @ 0.250 / 1 r @ 0.125 / 1 r @ 0.010
+  ok   Josh: one material M_WP6b_Josh_Neutral (HooliganCity/Lit)
+  ok   Josh Neutral: _BaseMap T_WP6b_Josh_Neutral 1024px, max 1024, Android 512, iOS 512
+  ok   Josh Home: _BaseMap T_WP6b_Josh_Home 1024px, max 1024, Android 512, iOS 512
+  ok   Josh Rival: _BaseMap T_WP6b_Josh_Rival 1024px, max 1024, Android 512, iOS 512
+  ok   Megan: Humanoid avatar valid True, bones 52, renderers 3
+  ok   Megan: tris LOD0/1/2 7000 / 3000 / 1000 (budget 6-8k / 3k / 1k)
+  ok   Megan: height 1.75 m
+  note Megan: model LODGroup from the import postprocessor: 1 r @ 0.250 / 1 r @ 0.125 / 1 r @ 0.010
+  ok   Megan: one material M_WP6b_Megan_Neutral (HooliganCity/Lit)
+  ok   Megan Neutral: _BaseMap T_WP6b_Megan_Neutral 1024px, max 1024, Android 512, iOS 512
+  ok   Megan Home: _BaseMap T_WP6b_Megan_Home 1024px, max 1024, Android 512, iOS 512
+  ok   Megan Rival: _BaseMap T_WP6b_Megan_Rival 1024px, max 1024, Android 512, iOS 512
+  ok   Police_Foot: Humanoid avatar valid True, bones 52, renderers 3
+  ok   Police_Foot: tris LOD0/1/2 6998 / 2999 / 998 (budget 6-8k / 3k / 1k)
+  ok   Police_Foot: height 1.78 m
+  note Police_Foot: model LODGroup from the import postprocessor: 1 r @ 0.250 / 1 r @ 0.125 / 1 r @ 0.010
+  ok   Police_Foot: one material M_WP6b_Police_Foot_Patrol (HooliganCity/Lit)
+  ok   Police_Foot Patrol: _BaseMap T_WP6b_Police_Foot_Patrol 1024px, max 1024, Android 512, iOS 512
+  ok   Police_Handler: Humanoid avatar valid True, bones 52, renderers 3
+  ok   Police_Handler: tris LOD0/1/2 7000 / 3000 / 1000 (budget 6-8k / 3k / 1k)
+  ok   Police_Handler: height 1.77 m
+  note Police_Handler: model LODGroup from the import postprocessor: 1 r @ 0.250 / 1 r @ 0.125 / 1 r @ 0.010
+  ok   Police_Handler: one material M_WP6b_Police_Handler_Handler (HooliganCity/Lit)
+  ok   Police_Handler Handler: _BaseMap T_WP6b_Police_Handler_Handler 1024px, max 1024, Android 512, iOS 512
+  ok   Police_Riot: Humanoid avatar valid True, bones 52, renderers 3
+  ok   Police_Riot: tris LOD0/1/2 6999 / 2999 / 998 (budget 6-8k / 3k / 1k)
+  ok   Police_Riot: height 1.82 m
+  note Police_Riot: model LODGroup from the import postprocessor: 1 r @ 0.250 / 1 r @ 0.125 / 1 r @ 0.010
+  ok   Police_Riot: one material M_WP6b_Police_Riot_Riot (HooliganCity/Lit)
+  ok   Police_Riot Riot: _BaseMap T_WP6b_Police_Riot_Riot 1024px, max 1024, Android 512, iOS 512
+== Clips (WP6b/Anims): one Humanoid take, loop flag, sampled at 0/45/100 % on the WP6b rig (Brian) and the WP6 rig (Fan_Home_A)
+  ok   BL_Surrender: Humanoid Human, avatar True, takes 1 'Surrender', 2.00 s, meshes 0
+  ok     Surrender: loop True (wanted True)
+  ok     Surrender on WP6b: 0%: low 0.00 high 1.92 fwd 1.0; 45%: low 0.00 high 1.92 fwd 1.0; 100%: low 0.00 high 1.92 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Surrender on WP6: 0%: low -0.01 high 2.01 fwd 1.0; 45%: low -0.01 high 2.02 fwd 1.0; 100%: low -0.01 high 2.01 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Car_Enter: Humanoid Human, avatar True, takes 1 'Car_Enter', 5.47 s, meshes 0
+  ok     Car_Enter: loop False (wanted False)
+  ok     Car_Enter on WP6b: 0%: low -0.04 high 1.73 fwd 1.0; 45%: low -0.04 high 1.53 fwd -0.2; 100%: low 0.14 high 1.59 fwd -0.1; body travel (-0.12, 1.79) m
+  ok     Car_Enter on WP6: 0%: low -0.04 high 1.78 fwd 1.0; 45%: low -0.03 high 1.58 fwd -0.2; 100%: low 0.17 high 1.64 fwd -0.1; body travel (-0.12, 1.82) m
+  ok   MX_Car_Exit: Humanoid Human, avatar True, takes 1 'Car_Exit', 5.80 s, meshes 0
+  ok     Car_Exit: loop False (wanted False)
+  ok     Car_Exit on WP6b: 0%: low 0.28 high 1.67 fwd 1.0; 45%: low -0.01 high 1.74 fwd 0.1; 100%: low -0.01 high 1.79 fwd 0.0; body travel (-1.96, 0.15) m
+  ok     Car_Exit on WP6: 0%: low 0.30 high 1.71 fwd 1.0; 45%: low 0.01 high 1.79 fwd 0.1; 100%: low -0.01 high 1.85 fwd 0.0; body travel (-1.99, 0.15) m
+  ok   MX_Carry_Walk: Humanoid Human, avatar True, takes 1 'Carry_Walk', 10.00 s, meshes 0
+  ok     Carry_Walk: loop True (wanted True)
+  ok     Carry_Walk on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.01 high 1.76 fwd 1.0; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Carry_Walk on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.01 high 1.81 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Defeated: Humanoid Human, avatar True, takes 1 'Defeated', 6.73 s, meshes 0
+  ok     Defeated: loop False (wanted False)
+  ok     Defeated on WP6b: 0%: low -0.03 high 1.72 fwd 1.0; 45%: low -0.04 high 1.65 fwd 1.0; 100%: low -0.03 high 1.72 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Defeated on WP6: 0%: low -0.04 high 1.77 fwd 1.0; 45%: low -0.05 high 1.67 fwd 1.0; 100%: low -0.04 high 1.77 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Dismiss: Humanoid Human, avatar True, takes 1 'Dismiss', 2.23 s, meshes 0
+  ok     Dismiss: loop False (wanted False)
+  ok     Dismiss on WP6b: 0%: low -0.04 high 1.73 fwd 1.0; 45%: low -0.04 high 1.72 fwd 1.0; 100%: low -0.04 high 1.73 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Dismiss on WP6: 0%: low -0.04 high 1.78 fwd 1.0; 45%: low -0.04 high 1.78 fwd 1.0; 100%: low -0.04 high 1.78 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Drink: Humanoid Human, avatar True, takes 1 'Drink', 8.87 s, meshes 0
+  ok     Drink: loop True (wanted True)
+  ok     Drink on WP6b: 0%: low -0.01 high 1.75 fwd 1.0; 45%: low 0.00 high 1.74 fwd 1.0; 100%: low -0.01 high 1.75 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Drink on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.01 high 1.78 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Injured_Idle: Humanoid Human, avatar True, takes 1 'Injured_Idle', 6.03 s, meshes 0
+  ok     Injured_Idle: loop True (wanted True)
+  ok     Injured_Idle on WP6b: 0%: low -0.09 high 1.70 fwd 1.0; 45%: low -0.11 high 1.55 fwd 0.7; 100%: low -0.09 high 1.70 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Injured_Idle on WP6: 0%: low -0.08 high 1.76 fwd 1.0; 45%: low -0.06 high 1.62 fwd 0.7; 100%: low -0.08 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Injured_Walk: Humanoid Human, avatar True, takes 1 'Injured_Walk', 1.63 s, meshes 0
+  ok     Injured_Walk: loop True (wanted True)
+  ok     Injured_Walk on WP6b: 0%: low -0.12 high 1.64 fwd 0.9; 45%: low -0.13 high 1.41 fwd 0.6; 100%: low -0.12 high 1.64 fwd 0.8; body travel (0.00, 0.00) m
+  ok     Injured_Walk on WP6: 0%: low -0.09 high 1.69 fwd 0.9; 45%: low -0.08 high 1.46 fwd 0.6; 100%: low -0.09 high 1.69 fwd 0.8; body travel (0.00, 0.00) m
+  ok   MX_Kneel_Down: Humanoid Human, avatar True, takes 1 'Kneel_Down', 2.77 s, meshes 0
+  ok     Kneel_Down: loop False (wanted False)
+  ok     Kneel_Down on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.05 high 1.54 fwd 0.9; 100%: low -0.07 high 1.10 fwd 1.0; body travel (0.01, 0.09) m
+  ok     Kneel_Down on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.03 high 1.62 fwd 0.9; 100%: low -0.03 high 1.18 fwd 1.0; body travel (0.01, 0.09) m
+  ok   MX_Kneel_Idle: Humanoid Human, avatar True, takes 1 'Kneel_Idle', 4.67 s, meshes 0
+  ok     Kneel_Idle: loop True (wanted True)
+  ok     Kneel_Idle on WP6b: 0%: low -0.15 high 1.19 fwd 1.0; 45%: low -0.15 high 1.19 fwd 1.0; 100%: low -0.15 high 1.19 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Kneel_Idle on WP6: 0%: low -0.12 high 1.24 fwd 1.0; 45%: low -0.12 high 1.24 fwd 1.0; 100%: low -0.12 high 1.24 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Look_Around: Humanoid Human, avatar True, takes 1 'Look_Around', 6.33 s, meshes 0
+  ok     Look_Around: loop False (wanted False)
+  ok     Look_Around on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.02 high 1.75 fwd 0.9; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Look_Around on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.02 high 1.81 fwd 0.9; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Pick_Up: Humanoid Human, avatar True, takes 1 'Pick_Up', 9.57 s, meshes 0
+  ok     Pick_Up: loop False (wanted False)
+  ok     Pick_Up on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.04 high 1.44 fwd 0.6; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.04, 0.01) m
+  ok     Pick_Up on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.02 high 1.50 fwd 0.6; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.04, 0.01) m
+  ok   MX_Pull_Heavy: Humanoid Human, avatar True, takes 1 'Pull_Heavy', 1.10 s, meshes 0
+  ok     Pull_Heavy: loop True (wanted True)
+  ok     Pull_Heavy on WP6b: 0%: low -0.13 high 1.58 fwd 0.9; 45%: low -0.12 high 1.59 fwd 1.0; 100%: low -0.13 high 1.58 fwd 0.9; body travel (0.00, 0.00) m
+  ok     Pull_Heavy on WP6: 0%: low -0.10 high 1.63 fwd 0.9; 45%: low -0.07 high 1.65 fwd 1.0; 100%: low -0.10 high 1.63 fwd 0.9; body travel (0.00, 0.00) m
+  ok   MX_Put_Down: Humanoid Human, avatar True, takes 1 'Put_Down', 10.33 s, meshes 0
+  ok     Put_Down: loop False (wanted False)
+  ok     Put_Down on WP6b: 0%: low -0.04 high 1.73 fwd 1.0; 45%: low -0.10 high 1.18 fwd 0.0; 100%: low -0.04 high 1.73 fwd 1.0; body travel (-0.04, -0.01) m
+  ok     Put_Down on WP6: 0%: low -0.04 high 1.78 fwd 1.0; 45%: low -0.08 high 1.17 fwd 0.0; 100%: low -0.04 high 1.78 fwd 1.0; body travel (-0.04, -0.01) m
+  ok   MX_Run_LookBack: Humanoid Human, avatar True, takes 1 'Run_LookBack', 2.23 s, meshes 0
+  ok     Run_LookBack: loop True (wanted True)
+  ok     Run_LookBack on WP6b: 0%: low -0.13 high 1.59 fwd 0.9; 45%: low -0.15 high 1.72 fwd -0.5; 100%: low -0.13 high 1.59 fwd 0.9; body travel (0.00, 0.00) m
+  ok     Run_LookBack on WP6: 0%: low -0.11 high 1.64 fwd 0.9; 45%: low -0.10 high 1.77 fwd -0.5; 100%: low -0.11 high 1.65 fwd 0.9; body travel (0.00, 0.00) m
+  ok   MX_Salute: Humanoid Human, avatar True, takes 1 'Salute', 2.83 s, meshes 0
+  ok     Salute: loop False (wanted False)
+  ok     Salute on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.01 high 1.75 fwd 1.0; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Salute on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.01 high 1.80 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Shield_Walk: Humanoid Human, avatar True, takes 1 'Shield_Walk', 1.10 s, meshes 0
+  ok     Shield_Walk: loop True (wanted True)
+  ok     Shield_Walk on WP6b: 0%: low -0.05 high 1.74 fwd 1.0; 45%: low -0.08 high 1.73 fwd 1.0; 100%: low -0.05 high 1.74 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Shield_Walk on WP6: 0%: low -0.04 high 1.80 fwd 1.0; 45%: low -0.04 high 1.78 fwd 1.0; 100%: low -0.04 high 1.80 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Tackle: Humanoid Human, avatar True, takes 1 'Tackle', 2.30 s, meshes 0
+  ok     Tackle: loop False (wanted False)
+  FAIL   Tackle on WP6b: 0%: low -0.05 high 1.69 fwd 1.0; 45%: low -0.16 high 0.55 fwd 0.9; 100%: low -0.05 high 1.69 fwd 1.0; body travel (0.00, 0.00) m
+  FAIL   Tackle on WP6: 0%: low -0.05 high 1.75 fwd 1.0; 45%: low -0.17 high 0.60 fwd 0.9; 100%: low -0.05 high 1.75 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Talk: Humanoid Human, avatar True, takes 1 'Talk', 3.93 s, meshes 0
+  ok     Talk: loop True (wanted True)
+  ok     Talk on WP6b: 0%: low -0.07 high 1.73 fwd 1.0; 45%: low -0.06 high 1.71 fwd 1.0; 100%: low -0.07 high 1.73 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Talk on WP6: 0%: low -0.07 high 1.78 fwd 1.0; 45%: low -0.06 high 1.76 fwd 1.0; 100%: low -0.07 high 1.78 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Taunt: Humanoid Human, avatar True, takes 1 'Taunt', 1.63 s, meshes 0
+  ok     Taunt: loop False (wanted False)
+  ok     Taunt on WP6b: 0%: low -0.08 high 1.65 fwd 1.0; 45%: low -0.12 high 1.65 fwd 0.9; 100%: low -0.08 high 1.65 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Taunt on WP6: 0%: low -0.08 high 1.70 fwd 1.0; 45%: low -0.11 high 1.69 fwd 0.9; 100%: low -0.07 high 1.70 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Throw_Object: Humanoid Human, avatar True, takes 1 'Throw_Object', 4.87 s, meshes 0
+  ok     Throw_Object: loop False (wanted False)
+  ok     Throw_Object on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.06 high 1.62 fwd 0.3; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Throw_Object on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.02 high 1.67 fwd 0.3; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Walk_Back: Humanoid Human, avatar True, takes 1 'Walk_Back', 1.20 s, meshes 0
+  ok     Walk_Back: loop True (wanted True)
+  ok     Walk_Back on WP6b: 0%: low -0.02 high 1.76 fwd 1.0; 45%: low -0.01 high 1.75 fwd 1.0; 100%: low -0.02 high 1.75 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Walk_Back on WP6: 0%: low -0.02 high 1.81 fwd 1.0; 45%: low -0.01 high 1.81 fwd 1.0; 100%: low -0.02 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Wave: Humanoid Human, avatar True, takes 1 'Wave', 4.73 s, meshes 0
+  ok     Wave: loop False (wanted False)
+  ok     Wave on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.01 high 1.76 fwd 1.0; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Wave on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.01 high 1.82 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   MX_Writhe_Ground: Humanoid Human, avatar True, takes 1 'Writhe_Ground', 5.67 s, meshes 0
+  ok     Writhe_Ground: loop True (wanted True)
+  ok     Writhe_Ground on WP6b: 0%: low -0.01 high 0.40 fwd 0.0; 45%: low -0.02 high 0.36 fwd 0.0; 100%: low -0.01 high 0.40 fwd 0.0; body travel (0.00, 0.00) m
+  ok     Writhe_Ground on WP6: 0%: low -0.02 high 0.37 fwd 0.0; 45%: low -0.02 high 0.36 fwd 0.0; 100%: low -0.02 high 0.37 fwd 0.0; body travel (0.00, 0.00) m
+== Reused project clips (Assets/Generated/PoliceActions, Humanoid muscle clips)
+  ok   Desk Write.anim: human True, 2.00 s, loop True
+  ok     Desk Write on WP6b: 0%: low -0.03 high 1.73 fwd 1.0; 45%: low -0.03 high 1.73 fwd 1.0; 100%: low -0.03 high 1.73 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Desk Write on WP6: 0%: low -0.04 high 1.78 fwd 1.0; 45%: low -0.04 high 1.78 fwd 1.0; 100%: low -0.04 high 1.78 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Police Grab Arm.anim: human True, 0.80 s, loop False
+  ok     Police Grab Arm on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.15 high 1.63 fwd 1.0; 100%: low -0.12 high 1.65 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Police Grab Arm on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.14 high 1.68 fwd 1.0; 100%: low -0.12 high 1.70 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Police Takedown.anim: human True, 1.00 s, loop False
+  FAIL   Police Takedown on WP6b: 0%: low -0.11 high 1.66 fwd 1.0; 45%: low -0.23 high 1.54 fwd 1.0; 100%: low -0.27 high 1.48 fwd 1.0; body travel (0.00, 0.00) m
+  FAIL   Police Takedown on WP6: 0%: low -0.12 high 1.71 fwd 1.0; 45%: low -0.22 high 1.58 fwd 1.0; 100%: low -0.25 high 1.53 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Police Cuff.anim: human True, 2.20 s, loop False
+  FAIL   Police Cuff on WP6b: 0%: low -0.27 high 1.49 fwd 1.0; 45%: low -0.16 high 1.22 fwd 1.0; 100%: low -0.16 high 1.22 fwd 1.0; body travel (0.00, 0.00) m
+  FAIL   Police Cuff on WP6: 0%: low -0.25 high 1.53 fwd 1.0; 45%: low -0.15 high 1.26 fwd 1.0; 100%: low -0.15 high 1.26 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Police Lift Up.anim: human True, 1.00 s, loop False
+  FAIL   Police Lift Up on WP6b: 0%: low -0.16 high 1.22 fwd 1.0; 45%: low -0.24 high 1.29 fwd 1.0; 100%: low -0.02 high 1.75 fwd 1.0; body travel (0.00, 0.00) m
+  FAIL   Police Lift Up on WP6: 0%: low -0.15 high 1.26 fwd 1.0; 45%: low -0.20 high 1.32 fwd 1.0; 100%: low -0.02 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Police Escort Walk.anim: human True, 1.03 s, loop True
+  ok     Police Escort Walk on WP6b: 0%: low -0.01 high 1.75 fwd 1.0; 45%: low -0.08 high 1.73 fwd 1.0; 100%: low -0.01 high 1.75 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Police Escort Walk on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.05 high 1.78 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Police Seat Suspect.anim: human True, 1.40 s, loop False
+  ok     Police Seat Suspect on WP6b: 0%: low -0.01 high 1.75 fwd 1.0; 45%: low -0.08 high 1.70 fwd 1.0; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Police Seat Suspect on WP6: 0%: low -0.02 high 1.81 fwd 1.0; 45%: low -0.08 high 1.75 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Police Radio.anim: human True, 2.40 s, loop False
+  ok     Police Radio on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.02 high 1.74 fwd 1.0; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Police Radio on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.02 high 1.80 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Police Push Back.anim: human True, 0.90 s, loop False
+  ok     Police Push Back on WP6b: 0%: low -0.01 high 1.75 fwd 1.0; 45%: low -0.09 high 1.70 fwd 1.0; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Police Push Back on WP6: 0%: low -0.01 high 1.80 fwd 1.0; 45%: low -0.09 high 1.73 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Suspect Seized.anim: human True, 0.80 s, loop False
+  ok     Suspect Seized on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.02 high 1.74 fwd 1.0; 100%: low -0.15 high 1.62 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Suspect Seized on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.02 high 1.79 fwd 1.0; 100%: low -0.13 high 1.67 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Suspect Kneel Cuffed.anim: human True, 2.40 s, loop True
+  ok     Suspect Kneel Cuffed on WP6b: 0%: low -0.14 high 1.23 fwd 1.0; 45%: low -0.13 high 1.24 fwd 1.0; 100%: low -0.14 high 1.23 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Suspect Kneel Cuffed on WP6: 0%: low -0.14 high 1.28 fwd 1.0; 45%: low -0.12 high 1.28 fwd 1.0; 100%: low -0.14 high 1.28 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Suspect Cuffed Stand.anim: human True, 3.00 s, loop True
+  ok     Suspect Cuffed Stand on WP6b: 0%: low -0.02 high 1.74 fwd 1.0; 45%: low -0.02 high 1.75 fwd 1.0; 100%: low -0.02 high 1.74 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Suspect Cuffed Stand on WP6: 0%: low -0.02 high 1.80 fwd 1.0; 45%: low -0.02 high 1.80 fwd 1.0; 100%: low -0.02 high 1.80 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Suspect Cuffed Walk.anim: human True, 1.03 s, loop True
+  ok     Suspect Cuffed Walk on WP6b: 0%: low -0.01 high 1.75 fwd 1.0; 45%: low -0.07 high 1.73 fwd 1.0; 100%: low -0.01 high 1.75 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Suspect Cuffed Walk on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.05 high 1.79 fwd 1.0; 100%: low -0.01 high 1.81 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Suspect Into Car.anim: human True, 1.40 s, loop False
+  FAIL   Suspect Into Car on WP6b: 0%: low -0.02 high 1.74 fwd 1.0; 45%: low -0.23 high 1.51 fwd 1.0; 100%: low -0.12 high 1.16 fwd 1.0; body travel (0.00, 0.00) m
+  FAIL   Suspect Into Car on WP6: 0%: low -0.02 high 1.80 fwd 1.0; 45%: low -0.22 high 1.55 fwd 1.0; 100%: low -0.11 high 1.20 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Suspect Shove.anim: human True, 0.80 s, loop False
+  ok     Suspect Shove on WP6b: 0%: low -0.01 high 1.76 fwd 1.0; 45%: low -0.07 high 1.70 fwd 1.0; 100%: low -0.01 high 1.76 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Suspect Shove on WP6: 0%: low -0.01 high 1.81 fwd 1.0; 45%: low -0.08 high 1.75 fwd 1.0; 100%: low -0.01 high 1.82 fwd 1.0; body travel (0.00, 0.00) m
+  ok   Suspect Bench Sit.anim: human True, 4.00 s, loop True
+  ok     Suspect Bench Sit on WP6b: 0%: low -0.15 high 1.14 fwd 1.0; 45%: low -0.14 high 1.15 fwd 1.0; 100%: low -0.15 high 1.14 fwd 1.0; body travel (0.00, 0.00) m
+  ok     Suspect Bench Sit on WP6: 0%: low -0.14 high 1.18 fwd 1.0; 45%: low -0.13 high 1.18 fwd 1.0; 100%: low -0.14 high 1.18 fwd 1.0; body travel (0.00, 0.00) m
+problems 10

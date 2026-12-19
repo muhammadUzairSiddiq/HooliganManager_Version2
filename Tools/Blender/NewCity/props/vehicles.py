@@ -40,6 +40,19 @@ def sw_uv(name):
     return lambda p, f: uv
 
 
+def glass_side(s):
+    """WP5b tinted glass: gradient up the pane (f), reflection streak sweeping along the body."""
+    fn = lambda p, f: LV.ruv("glass_grad", p.x / s.L, f)  # noqa: E731
+    fn.is_glass = True
+    return fn
+
+
+def glass_end(s):
+    fn = lambda p, f: LV.ruv("glass_grad", 0.5 + p.y / s.W, f)  # noqa: E731
+    fn.is_glass = True
+    return fn
+
+
 # ---------------------------------------------------------------- body shape
 
 def plan_w(s, x):
@@ -210,7 +223,7 @@ def classify(s, a, b, side, xm, lod):
         return LIVERY, sw_uv(s.upper or paint)
     if li["bl"] <= li[a] < li["gt"]:
         if in_ranges(xm, glass_ranges) and cabin_at(s, xm):
-            return LIVERY, sw_uv("glass")
+            return LIVERY, glass_side(s)
         t = s.text
         if t and lod < 2 and a == t["lo"] and t["x0"] <= xm <= t["x1"]:
             reg = t["region"]
@@ -225,7 +238,7 @@ def classify(s, a, b, side, xm, lod):
         return LIVERY, sw_uv(s.rail or s.roof or paint)
     if a == "re" or (a == "gt" and lod == 2):
         if in_ranges(xm, s.glass_top):
-            return LIVERY, sw_uv("glass")
+            return LIVERY, glass_side(s)
         if s.bonnet and lod < 2 and s.bonnet[0] <= xm <= s.bonnet[1] and not cabin_at(s, xm):
             x0, x1, reg = s.bonnet
 
@@ -251,7 +264,7 @@ def cap_class(s, end, a, col, lod):
             continue
         if col in cols and li.get(lo, 99) <= li[a] < li.get(hi, -1):
             if key == "glass":
-                return LIVERY, sw_uv("glass")
+                return LIVERY, glass_end(s)
             if key == "dest":
                 def df(p, fz, cols=cols):
                     hw = cap["half"]
@@ -369,7 +382,7 @@ def build_door(d, faces):
     for pts, cls, n, fz in faces:
         o = [p + out * DOOR_PROUD for p in pts]
         emit(mb, o, cls, n, fz)
-        is_glass = cls[1](pts[0], 0) == LV.sw("glass")
+        is_glass = getattr(cls[1], "is_glass", False)
         if not is_glass:
             inner = [p - out * (DOOR_THICK - DOOR_PROUD) for p in pts]
             emit(mb, list(reversed(inner)), (LIVERY, sw_uv("interior")), -n, fz)
@@ -670,6 +683,51 @@ def lamp_housings(mb, s, lod):
             y0, y1 = side * (ya - 0.015), side * (yb + 0.015)
             end_patch(mb, s, end, y0, y1, z0 - 0.015, z1 + 0.015, LIVERY, P.WHITE,
                       LV.sw(lens if lod == 2 else "chrome"), proud=0.003, segs=2 if lod < 2 else 1, depth=0.01)
+            if lod < 2:
+                # WP5b: lens on the body under the emissive child, so a parked car with its Light_*
+                # children switched off still shows coloured lamps (one material, batchable)
+                end_patch(mb, s, end, side * ya, side * yb, z0, z1, LIVERY, P.WHITE, LV.sw(lens),
+                          proud=0.006, segs=2, depth=0.003)
+
+
+def arch_lips(mb, s, lod):
+    """WP5b wheel-arch trims: a flared lip round each arch so the wheels read from the RTS camera."""
+    if lod == 2 or s.no_arch_lip:
+        return
+    k = 9 if lod == 0 else 5
+    lip = s.arch_lip or 0.06
+    uv = LV.sw(s.arch_sw or "arch")
+    for wx in s.wheels:
+        lo = math.asin(max(-1.0, min(1.0, (s.zsk + 0.02 - s.R) / s.Ra)))
+        angs = [lo + (math.pi - 2 * lo) * i / (k - 1) for i in range(k)]
+        for side in (1, -1):
+            ring_in, ring_out, ring_back = [], [], []
+            for a in angs:
+                x = wx - math.cos(a) * s.Ra
+                z = s.R + math.sin(a) * s.Ra
+                w = plan_w(s, x) - s.tuck * 0.5
+                d = Vector((-math.cos(a), 0, math.sin(a)))
+                ring_in.append(Vector((x, side * (w + 0.022), z)))
+                ring_out.append(Vector((x, side * (w + 0.022), z)) + d * lip)
+                ring_back.append(Vector((x, side * (w - 0.03), z)))
+            for i in range(k - 1):
+                f = [ring_in[i], ring_in[i + 1], ring_out[i + 1], ring_out[i]]
+                mb.face(f if side > 0 else list(reversed(f)), LIVERY, P.WHITE, (0, side, 0), [uv] * 4)
+                g = [ring_back[i], ring_back[i + 1], ring_in[i + 1], ring_in[i]]
+                am = (angs[i] + angs[i + 1]) / 2
+                mb.face(g, LIVERY, P.WHITE, (math.cos(am), 0, -math.sin(am)), [uv] * 4)
+
+
+def roof_id(mb, s, lod):
+    """WP5b roof ID number for the air-support view (police only): s.roofid = (region, x0, x1, half_w)."""
+    if not s.roofid:
+        return
+    reg, x0, x1, hw = s.roofid
+    z = max(pw(s.top, x0), pw(s.top, x1)) + (s.crown or 0.0) + 0.006
+    pts = [Vector((x0, hw, z)), Vector((x0, -hw, z)), Vector((x1, -hw, z)), Vector((x1, hw, z))]
+    # reads upright when the vehicle points up the screen
+    uv = [LV.ruv(reg, 0, 0), LV.ruv(reg, 1, 0), LV.ruv(reg, 1, 1), LV.ruv(reg, 0, 1)]
+    mb.face(pts, LIVERY, P.WHITE, (0, 0, 1), uv)
 
 
 def window_bars(mb, s, side, ranges, lod, door=None):
@@ -686,6 +744,17 @@ def window_bars(mb, s, side, ranges, lod, door=None):
         n = max(2, int((b - a) / step))
         zb, zt = pw(s.belt, (a + b) / 2) - 0.02, pw(s.top, (a + b) / 2) - s.drip + 0.02
         w = plan_w(s, (a + b) / 2) + (DOOR_PROUD if door else 0.0)
+        if lod == 1:
+            # WP5b: flat outward strips at LOD1 (same outer faces as the LOD0 boxes) keep the riot van under 2000
+            bo = w + 0.025 if side > 0 else -w + 0.005
+            ro = w + 0.03 if side > 0 else -w + 0.005
+            gu = [LV.sw("darkgrey")] * 4
+            strips = [(a + (b - a) * i / n - 0.012, a + (b - a) * i / n + 0.012, zb, zt, bo) for i in range(n + 1)]
+            strips += [(a, b, z - 0.02, z + 0.02, ro) for z in (zb, zt)]
+            for x0, x1, z0, z1, yo in strips:
+                f = [Vector((x0, yo, z0)), Vector((x1, yo, z0)), Vector((x1, yo, z1)), Vector((x0, yo, z1))]
+                mb.face(list(reversed(f)) if side > 0 else f, LIVERY, P.WHITE, (0, side, 0), gu)
+            continue
         for i in range(n + 1):
             x = a + (b - a) * i / n
             P.box(mb, x - 0.012, x + 0.012, side * w - 0.03 if side > 0 else side * w + 0.005,
@@ -710,6 +779,8 @@ def body_mb(s, lod, door_faces=None):
             for pts, cls, n, fz in faces:
                 emit(mb, pts, cls, n, fz)
     wheels(mb, s, lod)
+    arch_lips(mb, s, lod)
+    roof_id(mb, s, lod)
     bumper(mb, s, "front", lod)
     bumper(mb, s, "rear", lod)
     grille(mb, s, lod)

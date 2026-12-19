@@ -1,0 +1,113 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text;
+using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using UnityEngine.Rendering; using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
+
+/// WP5b isolated check: vehicles + changed props import (LODs, tris, one material, children, pivots vs HEAD), renders.
+public static class HCVerifyWP5b
+{
+    const string Art = "Assets/NewCity/Art/", Veh = Art + "Models/Vehicles/", Props = Art + "Models/Props/", Head = Art + "Models/_HeadRef/";
+    static readonly string[] NewProps = { "Barrier_Crowd", "Barrier_Crowd_Police", "Barrier_Crowd_Banner", "Bus_Stop", "Sign_NoEntry", "Sign_KeepLeft", "Sign_Parking" };
+    static string outDir; static int problems; static readonly StringBuilder log = new StringBuilder();
+    static void Check(bool ok, string what) { if (!ok) problems++; log.AppendLine((ok ? "  ok   " : "  FAIL ") + what); }
+
+    public static void Run()
+    {
+        outDir = Environment.GetEnvironmentVariable("HC_OUT"); Directory.CreateDirectory(outDir);
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        foreach (var p in Directory.GetFiles(Veh, "*.fbx")) Vehicle(Path.GetFileNameWithoutExtension(p));
+        File.WriteAllText(outDir + "/unity_import_check.txt", log + $"problems {problems}\n");
+        Shots(); Debug.Log("HCWP5B done, problems " + problems);
+    }
+
+    static int Tris(IEnumerable<Renderer> rs) => rs.Where(r => r).Sum(r => { var f = r.GetComponent<MeshFilter>(); var m = f ? f.sharedMesh : null; return m ? Enumerable.Range(0, m.subMeshCount).Sum(s => (int)m.GetIndexCount(s) / 3) : 0; });
+    static Bounds Local(GameObject g, Func<Renderer, bool> keep)
+    {
+        var rs = g.GetComponentsInChildren<MeshRenderer>(true).Where(keep).ToArray(); var b = new Bounds(); bool first = true;
+        foreach (var r in rs) foreach (var v in r.GetComponent<MeshFilter>().sharedMesh.vertices) { var p = g.transform.InverseTransformPoint(r.transform.TransformPoint(v)); if (first) { b = new Bounds(p, Vector3.zero); first = false; } else b.Encapsulate(p); }
+        return b;
+    }
+    static void Pivot(string name, GameObject g, string kind)
+    {
+        var old = AssetDatabase.LoadAssetAtPath<GameObject>(Head + name + ".fbx");
+        if (!old) { log.AppendLine("  new  no committed model to compare the pivot with"); return; }
+        Func<Renderer, bool> lod0 = r => r.name.EndsWith("_LOD0");
+        var a = Local(old, lod0); var b = Local(g, lod0);
+        bool same = Mathf.Abs(a.min.y - b.min.y) < .03f && Mathf.Abs(a.center.x - b.center.x) < .05f && Mathf.Abs(a.center.z - b.center.z) < (kind == "prop" ? .25f : .05f);
+        Check(same, $"pivot vs committed model: LOD0 min y {a.min.y:0.00} -> {b.min.y:0.00}, centre x/z ({a.center.x:0.00}, {a.center.z:0.00}) -> ({b.center.x:0.00}, {b.center.z:0.00}), size {a.size.x:0.00}x{a.size.y:0.00}x{a.size.z:0.00} -> {b.size.x:0.00}x{b.size.y:0.00}x{b.size.z:0.00}");
+    }
+
+    static void Vehicle(string n)
+    {
+        var g = AssetDatabase.LoadAssetAtPath<GameObject>(Veh + n + ".fbx"); log.AppendLine(n);
+        var groups = g.GetComponentsInChildren<LODGroup>(true); var lods = groups.Length == 1 ? groups[0].GetLODs() : new LOD[0];
+        Check(groups.Length == 1 && lods.Length == 3, $"one LODGroup, {lods.Length} LODs at {string.Join("/", lods.Select(l => l.screenRelativeTransitionHeight.ToString("0.000")))}");
+        var t = lods.Select(l => Tris(l.renderers)).ToArray();
+        Check(t.Length == 3 && t[0] <= 6000 && t[1] <= 2000 && t[2] <= 500, "tris (with shared children) " + string.Join("/", t));
+        var body = g.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.Contains("_LOD")).ToList();
+        var bodyMats = body.SelectMany(r => r.sharedMaterials).Distinct().ToList();
+        Check(bodyMats.Count == 1 && bodyMats[0] && bodyMats[0].name == "M_Livery_Police", "body LODs use one material: " + string.Join(", ", bodyMats.Select(m => m ? m.name : "null")));
+        var lights = g.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.StartsWith("Light_")).ToList();
+        Check(lights.All(r => r.sharedMaterials.All(m => m && m.name == "M_Emissive_Lights")), $"{lights.Count} Light_* children on M_Emissive_Lights");
+        var kids = g.GetComponentsInChildren<Transform>(true).Select(x => x.name).Where(x => x.StartsWith("Door_") || x.StartsWith("Point_")).ToList();
+        log.AppendLine("       children: " + string.Join(", ", kids));
+        Check(!n.StartsWith("Car_") || kids.Count(k => k.StartsWith("Door_")) >= 4, "cars keep their doors");
+        Pivot(n, g, "vehicle");
+    }
+
+    static void Prop(string n)
+    {
+        var g = AssetDatabase.LoadAssetAtPath<GameObject>(Props + n + ".fbx"); log.AppendLine(n);
+        if (!g) { Check(false, "missing"); return; }
+        var groups = g.GetComponentsInChildren<LODGroup>(true); var lods = groups.Length == 1 ? groups[0].GetLODs() : new LOD[0];
+        Check(groups.Length == 1 && lods.Length == 2, $"one LODGroup, {lods.Length} LODs at {string.Join("/", lods.Select(l => l.screenRelativeTransitionHeight.ToString("0.000")))}");
+        var t = lods.Select(l => Tris(l.renderers)).ToArray(); bool crowd = n.StartsWith("Barrier"), big = n == "Bus_Stop";
+        Check(t.Length == 2 && t[0] <= (crowd ? 300 : big ? 1200 : 600) && t[1] <= (crowd ? 100 : big ? 400 : 200), "tris " + string.Join("/", t));
+        var mats = g.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r => r.sharedMaterials).Distinct().ToList();
+        Check(mats.All(m => m && AssetDatabase.GetAssetPath(m).StartsWith(Art + "Materials/")), "materials " + string.Join(", ", mats.Select(m => m ? m.name : "null")));
+        Pivot(n, g, "prop");
+    }
+
+    static GameObject Put(string path, float x, float z, float yaw)
+    {
+        var a = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (!a) { Debug.LogWarning("HCWP5B missing " + path); return null; }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(a); go.transform.SetPositionAndRotation(new Vector3(x, 0, z), Quaternion.Euler(0, yaw, 0));
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Light_Blue")) r.enabled = false;   // parked: blues off
+        return go;
+    }
+    static void Ground(string mat, float x0, float x1, float z0, float z1, float y)
+    {
+        var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.transform.SetPositionAndRotation(new Vector3((x0 + x1) / 2, y, (z0 + z1) / 2), Quaternion.Euler(90, 0, 0)); q.transform.localScale = new Vector3(x1 - x0, z1 - z0, 1);
+        var m = new Material(AssetDatabase.LoadAssetAtPath<Material>(Art + "Materials/" + mat + ".mat")); m.SetTextureScale("_BaseMap", new Vector2((x1 - x0) / 2, (z1 - z0) / 2)); if (m.HasProperty("_VertexTint")) m.SetFloat("_VertexTint", 0); if (m.HasProperty("_VertexAO")) m.SetFloat("_VertexAO", 0);
+        q.GetComponent<MeshRenderer>().sharedMaterial = m;
+    }
+
+    static void Shots()
+    {
+        var rp = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>("Assets/NewCity/Settings/NewCity_High_RPAsset.asset"); if (rp) QualitySettings.renderPipeline = rp;
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.6f, .69f, .82f); RenderSettings.ambientEquatorColor = new Color(.62f, .6f, .55f); RenderSettings.ambientGroundColor = new Color(.33f, .31f, .28f);
+        var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = .72f; sun.intensity = 1.65f; sun.color = new Color(1, .91f, .78f); sun.transform.rotation = Quaternion.Euler(38, 110, 0);
+        var v = new GameObject("Volume").AddComponent<Volume>(); v.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/NewCity/Settings/Volume_Day.asset");
+        Ground("M_Asphalt", -80, 80, -80, 80, 0); Ground("M_Pavement", -80, 80, 7, 30, .12f); Ground("M_Pavement", -80, 80, -30, -7, .12f);
+        var civ = Directory.GetFiles(Veh, "Car_*.fbx").Concat(Directory.GetFiles(Veh, "Van_Panel_*.fbx")).Select(p => p.Replace('\\', '/')).OrderBy(p => p).ToList();
+        float x = -38;
+        for (int i = 0; i < civ.Count; i++) { bool north = i % 2 == 0; Put(civ[i], x, north ? 5.6f : -5.6f, north ? 90 : -90); if (!north) x += 5.6f; }
+        Put(Veh + "Taxi_Cab.fbx", 30, 5.6f, 90); Put(Veh + "Bus_SingleDeck.fbx", 24, -5.4f, -90);
+        Put(Veh + "PoliceVan.fbx", -14, 1.6f, 90); Put(Veh + "PoliceCar.fbx", -6, -1.6f, -90); Put(Veh + "PoliceRiotVan.fbx", 2, 1.6f, 90); Put(Veh + "PoliceWaterCannon.fbx", 11, -1.6f, -90);
+        Render(new Vector3(0, 0, 0), 50, 45, 60, "unity_street_game.png");
+        Render(new Vector3(2, 0, 0), 30, 35, 26, "unity_close.png");
+        Render(new Vector3(-2, 0, 0), 89, 0, 40, "unity_air_roofids.png");
+        Render(new Vector3(-30, .6f, 5.6f), 26, 150, 14, "unity_cars_close.png");
+    }
+
+    static void Render(Vector3 look, float pitch, float yaw, float dist, string file)
+    {
+        var cam = new GameObject("Cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.68f, .76f, .86f); cam.fieldOfView = 35; cam.farClipPlane = 600; cam.nearClipPlane = .2f;
+        cam.transform.rotation = Quaternion.Euler(pitch, yaw, 0); cam.transform.position = look - cam.transform.forward * dist;
+        cam.gameObject.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
+        var rt = new RenderTexture(1672, 941, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt;
+        for (int i = 0; i < 2; i++) { var req = new RenderPipeline.StandardRequest { destination = rt }; if (RenderPipeline.SupportsRenderRequest(cam, req)) RenderPipeline.SubmitRenderRequest(cam, req); else cam.Render(); }
+        RenderTexture.active = rt; var t = new Texture2D(1672, 941, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1672, 941), 0, 0); t.Apply(); File.WriteAllBytes(outDir + "/" + file, t.EncodeToPNG());
+        RenderTexture.active = null; Object.DestroyImmediate(cam.gameObject);
+    }
+}
