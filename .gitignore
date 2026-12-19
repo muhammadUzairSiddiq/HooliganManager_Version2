@@ -113,3 +113,6 @@ InitTestScene*.unity*
 /Artifacts/CityQA/
 /Artifacts/Recovery/**/*.mp4
 /Artifacts/Recovery/Showcase/trailer_parts/
+
+# Generated combined dressing meshes (over 100 MB; rebuilt by the dresser)
+Assets/NewCity/Dressing/Combined/*.asset
