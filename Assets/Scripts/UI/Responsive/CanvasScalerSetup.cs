@@ -3,19 +3,27 @@ using UnityEngine.UI;
 
 namespace HooliganManager.UIKit
 {
-    /// <summary>One scaler rule for every canvas: 1920x1080 reference, match height (1). Wide phones and 4:3 iPads keep UI height constant.</summary>
+    /// <summary>
+    /// One scaler rule for every canvas. Screens built with LandscapeUI are authored in 1600 x 900, so they use that reference
+    /// (same 16:9 scale as 1920 x 1080 match-height) and keep UI height constant on wide phones; <c>expand</c> additionally
+    /// fits the authored width on 4:3 iPads so nothing clips. Canvases without an authored size use the 1920 x 1080 default.
+    /// </summary>
     [ExecuteAlways, RequireComponent(typeof(CanvasScaler))]
     public sealed class CanvasScalerSetup : MonoBehaviour
     {
         public static readonly Vector2 Reference = new Vector2(1920, 1080);
         void OnEnable() => Apply(GetComponent<CanvasScaler>());
-        public static void Apply(CanvasScaler s)
+        public static void Apply(CanvasScaler s) => Apply(s, Reference, false);
+
+        /// <param name="reference">Reference resolution of the screen's authored coordinates.</param>
+        /// <param name="expand">true: Expand (never crops the authored frame, used by LandscapeUI); false: match height (1).</param>
+        public static void Apply(CanvasScaler s, Vector2 reference, bool expand)
         {
             if (!s) return;
             s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            s.referenceResolution = Reference;
-            s.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            s.matchWidthOrHeight = 1f;
+            s.referenceResolution = reference;
+            if (expand) s.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            else { s.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; s.matchWidthOrHeight = 1f; }
         }
     }
 }

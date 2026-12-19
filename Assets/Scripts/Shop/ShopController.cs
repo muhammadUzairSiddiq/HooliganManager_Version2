@@ -36,10 +36,8 @@ public sealed class ShopController : MonoBehaviour
 
     void Build()
     {
-        var holder = LandscapeUI.Rect("ShopRoot", root, 0, 0, 1600, 900);
-        holder.SetAsFirstSibling(); // keep the builder's back button on top
-        LandscapeUI.Stretch(holder);
-        LandscapeUI.Panel("Frame", holder, 40, 28, 1520, 844);
+        var holder = HooliganManager.UIKit.ResponsiveLayout.FindOrCreateFrame(root);   // WP14 req 7: SafeArea > Frame, edge-anchored below
+        LandscapeUI.Panel("Card", holder, 40, 28, 1520, 844);
         LandscapeUI.Text("Title", holder, "SHOP", 180, 40, 400, 56, 44, LandscapeUI.White, true);
         cashLabel = LandscapeUI.Text("Cash", holder, "", 560, 46, 300, 40, 30, LandscapeUI.Green, true, TextAlignmentOptions.Right);
         supplyLabel = LandscapeUI.Text("Supplies", holder, "", 870, 52, 210, 34, 24, LandscapeUI.White, true, TextAlignmentOptions.Right);
@@ -54,6 +52,14 @@ public sealed class ShopController : MonoBehaviour
         }
         content = LandscapeUI.Rect("Content", holder, 70, 186, 1460, 620);
         statusLabel = LandscapeUI.Text("Status", holder, "", 70, 818, 1460, 40, 20, LandscapeUI.Muted);
+        // Edge anchoring: card stretches, title and tabs stick left, the wallet sticks right, content and status stay centred.
+        foreach (var n in new[] { "Title" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 0f);
+        foreach (var n in new[] { "Cash", "Supplies", "Intel", "Gems" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 1f);
+        foreach (var n in new[] { "TabDAILY", "TabPACKS", "TabUPGRADES" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 0f);
+        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find("Card") as RectTransform);
+        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(content);
+        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(statusLabel.rectTransform);
+        var backButton = holder.Find("BackButton"); if (backButton) backButton.SetAsLastSibling();   // built by ShopSceneBuilder; stays on top of the card
         UpdateWallet();
     }
 

@@ -358,14 +358,22 @@ namespace HooliganManager.NewCity.Police
         Animator animator;
         Vector3 lastTarget;
         void Awake() { animator = GetComponent<Animator>(); }
-        Transform targetRoot; Vector3 targetLocal; bool haveLocal;
+        Transform targetRoot; Vector3 targetLocal, localVelocity; bool haveLocal;
         void OnAnimatorIK(int layer)
         {
             if (layer != 0 || !animator) return;
             if (Target)
             {   // the suspect's wrist relative to his root: the pair root moves this frame without the one-frame bone lag
-                if (!targetRoot || !Target.IsChildOf(targetRoot)) { var b = Target.GetComponentInParent<PoliceBody>(); targetRoot = b ? b.transform : Target.root; haveLocal = false; }
-                lastTarget = haveLocal ? targetRoot.TransformPoint(targetLocal) : Target.position;
+                if (!targetRoot || !Target.IsChildOf(targetRoot)) { var b = Target.GetComponentInParent<PoliceBody>(); targetRoot = b ? b.transform : Target.root; haveLocal = false; localVelocity = Vector3.zero; }
+                if (!haveLocal) lastTarget = Target.position;
+                else
+                {   // P6: if the suspect's Animator already posed this frame his wrist is current; otherwise it is one frame stale, so
+                    // extrapolate it by the wrist's own velocity (root space). Fast phases (Stand, Escort, slow frames at timeScale 3 in
+                    // busy areas) used to leave the hand a full frame behind the cuff.
+                    var now = targetRoot.InverseTransformPoint(Target.position);
+                    var local = (now - targetLocal).sqrMagnitude > 1e-8f ? now : targetLocal + Vector3.ClampMagnitude(localVelocity * Time.deltaTime, .25f);
+                    lastTarget = targetRoot.TransformPoint(local);
+                }
             }
             // reach: past the arm's length the hand lets go smoothly instead of stretching or snapping
             float reach = 1f;
@@ -382,7 +390,12 @@ namespace HooliganManager.NewCity.Police
 
         void LateUpdate()
         {   // after every Animator has posed this frame: cache the wrist in the suspect's root space for the next IK pass
-            if (Target && targetRoot) { targetLocal = targetRoot.InverseTransformPoint(Target.position); haveLocal = true; }
+            if (Target && targetRoot)
+            {
+                var now = targetRoot.InverseTransformPoint(Target.position);
+                localVelocity = haveLocal ? Vector3.ClampMagnitude((now - targetLocal) / Mathf.Max(Time.deltaTime, 1e-4f), 3f) : Vector3.zero;
+                targetLocal = now; haveLocal = true;
+            }
         }
     }
 }

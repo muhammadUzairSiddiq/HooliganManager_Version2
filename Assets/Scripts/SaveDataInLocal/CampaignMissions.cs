@@ -161,9 +161,13 @@ public static class CampaignMissions
                 AwayMatchdayDirector.Instance ? AwayMatchdayDirector.Instance.Instruction :
                     "Matchday away: walk to the away end before kick-off, beat their ambush, then GUARD the end against their pushes.",
                 Math.Min(ActionCount(d,mission,"awaymatchday"),1), 1),
-            new Step("extraction", "BRING THE TRAVELLERS HOME",
-                "Choose EXTRACT at ARRIVAL. Bring all surviving travellers to the clear departure zone and hold for 8 seconds.",
-                ActionCount(d,mission,"extraction"), 1)
+            TripLost(d,mission)
+                ? new Step("extraction", "TRIP LOST: CREW WIPED",
+                    "Every traveller went down. The trip is over and there is nothing to extract. Return to HQ, recover, and replay the mission.",
+                    0, 1)
+                : new Step("extraction", "BRING THE TRAVELLERS HOME",
+                    "Choose EXTRACT at ARRIVAL. Bring all surviving travellers to the clear departure zone and hold for 8 seconds.",
+                    ActionCount(d,mission,"extraction"), 1)
         };
     }
 
@@ -173,8 +177,15 @@ public static class CampaignMissions
     public static int HomeReserves(PlayerData d) => (d?.RecruitedAgents?.Count(a=>a!=null&&a.IsAlive)??0)-LivingTravellers(d);
     public static bool ReadyForHomeDefence(PlayerData d) => d!=null&&!d.HomeDefenceCompleted&&
         Steps(d,1).All(s=>s.id=="defence"||s.Complete);
+    /// <summary>The away crew was wiped: the trip is a LOSS. It closes without extraction and without a reward; the mission stays replayable.</summary>
+    public static bool TripLost(PlayerData d,int mission=0)
+    {
+        if(d==null)return false;
+        if(mission<=0)mission=ContextMission(d);
+        return d.AwayMatchday!=null&&d.AwayMatchday.mission==mission&&d.AwayMatchday.crewWiped;
+    }
     public static bool ReadyForExtraction(PlayerData d) => d!=null&&!CityGameplay.HomeMode&&
-        Steps(d).Where(s=>s.id!="extraction").All(s=>s.Complete);
+        (TripLost(d)||Steps(d).Where(s=>s.id!="extraction").All(s=>s.Complete));
 
     public static (int complete,int total) Progress(PlayerData d,int mission=0)
     { var s=Steps(d,mission);return(s.Count(x=>x.Complete),s.Length); }

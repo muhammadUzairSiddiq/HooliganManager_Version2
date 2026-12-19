@@ -47,6 +47,7 @@ public sealed class ModernCityHud : MonoBehaviour
         Button(top,"Base",CityGameplay.HomeMode?"HOME":"ARRIVAL",440,10,140,48,()=>{if(CityGameplay.HomeMode)OpenHome();else FocusHome();});
         Button(top,"Manage","MANAGE",590,10,140,48,OpenManagement);
         Button(top,"Pause","PAUSE",1400,10,150,48,()=>BattleUIController.instance?.pauseButton?.onClick.Invoke());
+        EdgeAnchorTopBar(top);   // WP14 req 7: top bar stretches to the real screen edges (Home/Manage left, resources centre, Pause right)
         var objective=Panel("Journey",310,94,970,104);
         phase=Text(objective,"Stage","YOUR NEXT STEP",18,10,720,24,15,LandscapeUI.Gold);
         goal=Text(objective,"Goal","",18,37,740,52,21);
@@ -70,6 +71,14 @@ public sealed class ModernCityHud : MonoBehaviour
         presentation=ReferenceM2Presentation.Apply(root, QuickOrder);
         MatchdayCoach.Ensure(this,root);
         Refresh();
+    }
+    static void EdgeAnchorTopBar(RectTransform top)
+    {
+        var reference = new Vector2(1568, 68);
+        foreach (var n in new[] { "Place", "Sub", "Base", "Manage" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(top.Find(n) as RectTransform, reference, 0f);
+        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(top.Find("Resources") as RectTransform, reference, .5f);
+        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(top.Find("Pause") as RectTransform, reference, 1f);
+        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(top);
     }
     void OnDestroy(){if(Instance==this){Instance=null;InspectWorld=false;}}
     RectTransform Panel(string name,float x,float y,float w,float h)=>LandscapeUI.Panel(name,frame,x,y,w,h,true).rectTransform;

@@ -53,8 +53,11 @@ namespace HooliganManager.Frontend
             var rt = LandscapeUI.Rect("Logo", canvas.transform, 0, 0, 1600, 900);
             LandscapeUI.Stretch(rt);
             logoGroup = rt.gameObject.AddComponent<CanvasGroup>();
+            // children are authored in the 1600 x 900 frame and stay centred on every aspect
+            
             LandscapeUI.Text("Title", rt, "HOOLIGAN MANAGER", 200, 360, 1200, 120, 84, LandscapeUI.White, true, TextAlignmentOptions.Center);
             LandscapeUI.Text("Tag", rt, "RTS · FIRM · CITY", 200, 480, 1200, 50, 28, LandscapeUI.Gold, true, TextAlignmentOptions.Center);
+            HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(rt, null, .5f);
         }
     }
 }

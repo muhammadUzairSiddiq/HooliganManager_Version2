@@ -38,9 +38,9 @@ namespace HooliganManager.Frontend
 
         void Build()
         {
-            var root = LandscapeUI.Rect("Root", transform, 0, 0, 1600, 900);
-            LandscapeUI.Stretch(root);
-            LandscapeUI.Image("Dim", root, 0, 0, 1600, 900, null, new Color(.02f, .04f, .06f, .96f)).raycastTarget = true;
+            var root = HooliganManager.UIKit.ResponsiveLayout.FindOrCreateFrame(transform);   // WP14 req 7: SafeArea > Frame, centred
+            var dim = LandscapeUI.Image("Dim", transform, 0, 0, 1600, 900, null, new Color(.02f, .04f, .06f, .96f)); dim.raycastTarget = true;
+            LandscapeUI.Stretch(dim.rectTransform); dim.transform.SetAsFirstSibling();   // bleeds edge to edge
             var existing = ConsentService.Answered;
             ads = existing ? ConsentService.PersonalisedAds : true; analytics = existing ? ConsentService.Analytics : true;
 
@@ -63,6 +63,7 @@ namespace HooliganManager.Frontend
             analyticsLabel = anButton.GetComponentInChildren<TextMeshProUGUI>(); anButton.onClick.AddListener(() => { analytics = !analytics; Refresh(); });
             LandscapeUI.Button("Save", manage, "SAVE CHOICES", 360, 500, 430, 66, "green").onClick.AddListener(() => Finish(ConsentChoice.Custom, ads, analytics));
             LandscapeUI.Button("Back", manage, "BACK", 810, 500, 430, 66, "outline").onClick.AddListener(() => { manage.gameObject.SetActive(false); main.gameObject.SetActive(true); });
+            foreach (var page in new[] { main, manage }) { HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(page, null, .5f); HooliganManager.UIKit.ResponsiveLayout.AnchorChild(page); }
             manage.gameObject.SetActive(false);
             Refresh();
         }

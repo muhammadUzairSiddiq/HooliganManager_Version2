@@ -50,7 +50,7 @@ public static partial class NewCityHooliganPlaytest
             EditorApplication.delayCall += Retry;
             return;
         }
-        Begin(false, kind == "matchday" ? CityAreaId.A2_StadiumQuarter : kind == "away" ? CityAreaId.A4_RailwayStationYard : CityAreaId.A1_MarketStreet, kind);
+        Begin(false, kind == "matchday" ? CityAreaId.A2_StadiumQuarter : kind.StartsWith("away") ? CityAreaId.A4_RailwayStationYard : CityAreaId.A1_MarketStreet, kind);
     }
 
     public static void Begin(bool oldCity = false, CityAreaId area = CityAreaId.A1_MarketStreet, string wp13 = "")

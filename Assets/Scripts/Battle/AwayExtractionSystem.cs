@@ -14,6 +14,7 @@ public sealed class AwayExtractionSystem : MonoBehaviour
     {
         var city=CityGameplay.Instance;
         if(!city||CityGameplay.HomeMode)return;
+        if(CampaignMissions.TripLost(GameManager.Data)){BattleUIController.instance?.ShowAlert("Trip lost: the crew was wiped. Nothing to extract; return to HQ.",3.5f);return;}
         CameraPanTouchOnly.Instance?.FocusOn(city.Home);
         if(!CampaignMissions.ReadyForExtraction(GameManager.Data))
         {

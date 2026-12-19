@@ -38,7 +38,9 @@ public static class ShopSceneBuilder
         canvasGo.AddComponent<ShopController>();
 
         // Back button sits last so it stays on top of the controller's runtime-built UI.
-        var back = LandscapeUI.Button("BackButton", canvasGo.transform, "< BACK", 70, 40, 100, 56, "dark");
+        var frame = HooliganManager.UIKit.ResponsiveLayout.FindOrCreateFrame(canvasGo.transform);   // WP14 req 7: SafeArea > Frame
+        var back = LandscapeUI.Button("BackButton", frame, "< BACK", 70, 40, 100, 56, "dark");
+        HooliganManager.UIKit.ResponsiveLayout.AnchorChild((RectTransform)back.transform, null, 0f);   // top-left corner on every aspect
         back.gameObject.AddComponent<ShopBackButton>().scene = "MainMenu";
         back.gameObject.AddComponent<HooliganManager.UIKit.UiPressWobble>();
         back.transform.SetAsLastSibling();

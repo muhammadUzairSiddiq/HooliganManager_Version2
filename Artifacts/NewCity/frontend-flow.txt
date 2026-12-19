@@ -1,4 +1,4 @@
-FRONTEND FLOW PASS  (31 passed, 0 failed)  2026-12-20 02:03:50
+FRONTEND FLOW PASS  (31 passed, 0 failed)  2026-12-20 03:13:52
 Editor Play mode from Assets/Scenes/Login.unity, isolated save Artifacts/NewCity/frontend-save.json (absent). Editor evidence only, no device claim.
 
 PASS Play starts on Login  [Login]
@@ -30,5 +30,5 @@ PASS economy: overspend refused
 PASS economy: power package spends cash and counts  [bought True, packs 0->1, crew 100]
 PASS economy: crew POWER upgrade spends cash and raises the rank  [rank 0->1, £400]
 PASS economy: wallet listeners notified  [15 events]
-PASS economy: wallet persisted to the isolated save  [53582 bytes]
+PASS economy: wallet persisted to the isolated save  [53605 bytes]
 PASS economy: cash after new game  [£5000]

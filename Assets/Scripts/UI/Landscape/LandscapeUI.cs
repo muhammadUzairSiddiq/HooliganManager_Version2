@@ -17,12 +17,9 @@ public static class LandscapeUI
 
     public static void ConfigureLandscapeScaler(CanvasScaler scaler)
     {
-        if (scaler == null) return;
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = Resolution;
-        // Fit both axes: height-only scaling crops fixed-width overlays on tablets
-        // and phones whose usable landscape area is narrower than 16:9.
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        // 1600 x 900 reference (same 16:9 scale as 1920 x 1080 match-height). Expand fits both axes: height-only scaling
+        // crops fixed-width overlays on 4:3 tablets. Wide screens keep the same UI height; edge elements anchor to the edges.
+        HooliganManager.UIKit.CanvasScalerSetup.Apply(scaler, Resolution, true);
     }
 
     public static RectTransform Rect(string name, Transform parent, float x, float y, float w, float h)

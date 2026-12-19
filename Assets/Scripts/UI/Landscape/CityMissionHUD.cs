@@ -598,6 +598,7 @@ public sealed class CityMissionHUD : MonoBehaviour
         if(hud)
         {
             Place(hud,"TopBar",8,6,1584,80);
+            HooliganManager.UIKit.ResponsiveLayout.AnchorChild(hud.Find("TopBar") as RectTransform);   // WP14 req 7: stretches with the frame (StatusStrip already follows frame width)
             Place(hud,"Heading",20,16,350,42);
             if(hud.Find("Reputation"))hud.Find("Reputation").gameObject.SetActive(false);
         }

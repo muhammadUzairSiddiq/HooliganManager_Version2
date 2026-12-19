@@ -1,3 +1,38 @@
+# WP14 rounds 6-8: wp13 away trip-lost, responsive pass, P6b, HUD SafeArea, captures - 20 December 2026 02:36-03:20 (unity-lane)
+
+- **Editor Play/edit mode only. Not device validation.**
+- **Copied in:**
+  - hooligan-tests: `wp13fix` (AwayMatchdayDirector.HandleWipe; BattleManager routes an Away wipe to the director; the rebalance).
+  - `wp14resp` (ResponsiveLayout, CanvasScalerSetup at 1600×900 Expand, LandscapeUI/ModernCityHud/Shop/GDPR/Splash and the builders; ResponsiveCheck).
+  - `p6b` PoliceBody (live wrist or velocity extrapolation for the IK input).
+  - `hudpart2` (PoliceHud under a SafeArea; CityMissionHUD TopBar AnchorChild).
+  - `lost` (crew wipe = TRIP LOST; CampaignMissions/AwayExtractionSystem; harness seeding; ResponsiveCheck hides LoadGame).
+- **Fixed on copy:**
+  - ResponsiveCheck: `Path` clashed with `System.IO.Path` (2 lines).
+  - Wp13 harness: a duplicate local `lost` (renamed `lostSave`).
+- **Unity-lane:**
+  - wp13 `away-strong` variant: travellers get 10× HP (test-only), routed to A4.
+  - frontend-entry captures MainMenu, the Hooligan HUD and the Police HUD at 2400×1080 and 2048×1536 into `Artifacts/NewCity/Captures/WP14_*`, and asserts each capture is not blank.
+  - The first capture code drew black (camera layer mask); fixed.
+- **Round 6:**
+  - wp13 away 9/1: the wipe no longer stalls, and full time and the scorecard show.
+  - away-strong 12/1: kick-off with 3 there, 2 pushes held, full time, scorecard.
+  - The 1 FAIL in both was extraction: `ReadyForExtraction` needs turf and rivals, which the test did not play.
+  - Responsive 26/2 (LoadGame overlap at 4:3, a false positive). frontend-flow 31/0, frontend-entry 38/0.
+- **Round 7:**
+  - Police A1 33/0, A3 40/0. P6 hand gap now reads **0.000 m** in all areas. An exact zero suggests the check may now measure the corrected target against itself; this needs review by hooligan-tests.
+  - **A2 33/4, new failures:** P23 horse (0 moving samples), P12 screenplay beats 9/10, P6 pair state mismatch 1, P8 police line not formed. A2 was 37/1 in round 5. Not yet known whether this is run variance or a regression from p6b or the HUD change.
+  - frontend-entry 44/0 with 6 non-blank captures.
+  - **Capture review:**
+    - MainMenu at 4:3: a centred 16:9 frame over the art; the SHOP button crowds the GUEST/MD tiles.
+    - Hooligan HUD at 2400×1080: edge to edge, OK.
+    - **Police HUD at 2048×1536:** the bottom panels and minimap stop at about 74 % of the height (not anchored to the bottom); the top-bar title overlaps the clock; the dev row (editor only) overlaps DISPATCH and SAVE & MENU.
+    - The world layer in the captures is framed wrong (RT aspect), so only the HUD layer counts.
+- **Round 8:**
+  - **Responsive 28/0.** frontend-flow 31/0. frontend-entry 44/0.
+  - **wp13 away 10/0:** TRIP LOST scorecard; extraction skipped; the mission stays replayable; the reload keeps the lost state.
+  - **away-strong 12/0, but through the TRIP LOST branch:** with mission 3 seeded, the 10× HP crew was still wiped (0 pushes held, 2 lost). EXTRACT never ran, so **the no-wipe extraction path is still unproven.** The harness accepts either branch.
+
 # WP14 batch: GC/TMP fix, settings popup, UI kit, P6 reach fix + Police New saves at start - 20 December 2026 02:20-02:33 (unity-lane)
 
 - **Editor Play mode only. Not device validation.**

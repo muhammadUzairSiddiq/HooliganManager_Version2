@@ -122,6 +122,10 @@ namespace HooliganManager.Frontend.EditorTools
             Check(Active == "MainMenu", "second launch reaches MainMenu", Active);
             yield return 1f;
 
+            // ── responsive look: MainMenu rendered at two device sizes (overlay canvases moved to a camera for the shot) ──
+            foreach (var size in new[] { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) })
+                yield return CaptureScreen(size.x, size.y, "mainmenu", false);
+
             // ── 3. settings popup (optional) ──
             var menu0 = UnityEngine.Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
             if (menu0 && menu0.settingsBtn) menu0.settingsBtn.AfterClickAnimation.Invoke(); else HooliganManager.UIKit.SettingsPopup.Open();
@@ -146,6 +150,43 @@ namespace HooliganManager.Frontend.EditorTools
             yield return Enter("Hooligan", "Continue", false);
             yield return Enter("Police", "New", true);
             yield return Enter("Police", "Continue", true);
+        }
+
+        static IEnumerator CaptureScreen(int w, int h, string label, bool world)
+        {
+            var canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject.activeInHierarchy && c.GetComponentsInChildren<UnityEngine.UI.Graphic>().Length > 0).ToList();
+            int mask = 0; foreach (var c in canvases) foreach (var t in c.GetComponentsInChildren<Transform>()) mask |= 1 << t.gameObject.layer;
+            var rt = new RenderTexture(w, h, 24);
+            var cam = new GameObject("ResponsiveShotCam").AddComponent<Camera>();
+            cam.targetTexture = rt; cam.clearFlags = world ? CameraClearFlags.Depth : CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.orthographic = true; cam.cullingMask = mask; cam.nearClipPlane = .01f;
+            var main = world ? Camera.main : null;
+            if (main) { var keep = main.targetTexture; main.targetTexture = rt; main.Render(); main.targetTexture = keep; }   // world first, HUD on top
+            var saved = canvases.Select(c => (c, c.sortingOrder)).ToList();
+            foreach (var c in canvases) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 1f; }
+            yield return null; yield return null;
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
+            float lit = 0; var px = tex.GetPixels32(); for (int i = 0; i < px.Length; i += 997) lit += px[i].r + px[i].g + px[i].b; lit /= (px.Length / 997f) * 3f;
+            Check(lit > 4f, $"capture {label} {w}x{h} is not blank", $"mean {lit:0.0}/255, {canvases.Count} canvases, mask 0x{mask:X}");
+            RenderTexture.active = prev;
+            string path = $"Artifacts/NewCity/Captures/WP14_{label}_{w}x{h}.png";
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var small = Scale(tex, w / 3, h / 3);
+            File.WriteAllBytes(path, small.EncodeToPNG());
+            foreach (var (c, order) in saved) { if (!c) continue; c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = order; }
+            UnityEngine.Object.Destroy(cam.gameObject); rt.Release(); UnityEngine.Object.Destroy(tex); UnityEngine.Object.Destroy(small);
+            Info($"capture {path} ({canvases.Count} canvases, saved at 1/3 size)");
+            yield return null;
+        }
+
+        static Texture2D Scale(Texture2D src, int w, int h)
+        {
+            var rt = RenderTexture.GetTemporary(w, h); Graphics.Blit(src, rt);
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply();
+            RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt); return t;
         }
 
         static UnityEngine.UI.Button FindButton(string name) =>
@@ -205,6 +246,9 @@ namespace HooliganManager.Frontend.EditorTools
             int total = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None).Length;
             Check(old.Count == 0, tag + ": no live character mesh outside Assets/NewCity/ (runtime old-character scan)",
                 old.Count == 0 ? total + " skinned renderers" : string.Join("; ", old.Take(3).Select(x => x.r.name + " <- " + x.path)) + (old.Count > 3 ? " (+" + (old.Count - 3) + ")" : ""));
+            if (pick == "New")   // responsive look at the in-game HUD (world + overlay HUD)
+                foreach (var size in new[] { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) })
+                    yield return CaptureScreen(size.x, size.y, "hud-" + mode.ToLowerInvariant(), true);
         }
     }
 }

@@ -709,7 +709,10 @@ public class BattleManager : MonoBehaviour
                 OnRoundChanged?.Invoke(1, TimeRemaining); // display elapsed time in HUD
                 OnCountsChanged?.Invoke(AlivePlayerCount(), AliveEnemyCount());
 
-                if (AlivePlayerCount() == 0 && !PoliceCityMode.Active)
+                // Away trip: the Away director closes the trip out as a consequence (crew lost, rep/morale hit, full-time card).
+                bool awayOwnsWipe = AlivePlayerCount() == 0 && !PoliceCityMode.Active && !CityGameplay.HomeMode
+                                    && AwayMatchdayDirector.Instance && AwayMatchdayDirector.Instance.HandleWipe();
+                if (AlivePlayerCount() == 0 && !PoliceCityMode.Active && !awayOwnsWipe)
                 {
                     Debug.Log($"[BattleManager] Player squad fully wiped — defeat popup. t={Time.timeSinceLevelLoad:0.0}s, {_playerAgents.Count} crew spawned, away elapsed {GameManager.Data?.AwayMatchday?.elapsed ?? -1:0.0}s");
                     BattleActive = false;

@@ -54,7 +54,11 @@ namespace HooliganManager.NewCity.Police
             canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 40;
             var scaler = cgo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
-            root = (RectTransform)cgo.transform;
+            // WP14 req 7: every panel is anchored to a corner or edge of the SafeArea (notch / home bar), not the raw canvas
+            var safeGo = new GameObject("SafeArea", typeof(RectTransform), typeof(HooliganManager.UIKit.SafeAreaFitter));
+            safeGo.transform.SetParent(cgo.transform, false);
+            var safeRt = (RectTransform)safeGo.transform; safeRt.anchorMin = Vector2.zero; safeRt.anchorMax = Vector2.one; safeRt.offsetMin = safeRt.offsetMax = Vector2.zero;
+            root = safeRt;
             if (!EventSystem.current)
             {
                 var es = new GameObject("EventSystem", typeof(EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));

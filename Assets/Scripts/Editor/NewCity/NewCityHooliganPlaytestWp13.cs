@@ -35,7 +35,7 @@ public static partial class NewCityHooliganPlaytest
         else if (wp13Script.Current is double secs) wp13Wait = Until(() => false, secs);   // real seconds
     }
 
-    static IEnumerator Wp13Run(string kind) => kind == "matchday" ? Wp13Matchday() : kind == "away" ? Wp13Away() : kind == "manage" ? Wp13Manage() : Wp13Rts();
+    static IEnumerator Wp13Run(string kind) => kind == "matchday" ? Wp13Matchday() : kind == "away" ? Wp13Away() : kind == "away-strong" ? Wp13Away(true) : kind == "manage" ? Wp13Manage() : Wp13Rts();
 
     static List<AgentController> Crew() => BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && a.gameObject.activeInHierarchy).ToList();
     static Vector3 Centroid(IEnumerable<AgentController> l) { var a = l.ToList(); return a.Count == 0 ? Vector3.zero : a.Aggregate(Vector3.zero, (s, x) => s + x.transform.position) / a.Count; }
@@ -111,7 +111,7 @@ public static partial class NewCityHooliganPlaytest
     }
 
     // ───────────────────────── T6: Away on A4 ─────────────────────────
-    static IEnumerator Wp13Away()
+    static IEnumerator Wp13Away(bool strong = false)
     {
         var d = GameManager.Data; var city = CityGameplay.Instance;
         Check(!CityGameplay.HomeMode, "T6 Away mode (HomeMode off) on A4");
@@ -120,6 +120,15 @@ public static partial class NewCityHooliganPlaytest
         Check(dir && ext, "T6 AwayMatchdayDirector + AwayExtractionSystem present"); if (!dir || !ext) yield break;
         d.Reputation = 20; d.FanMorale = 50;
         Check(Crew().All(a => Vector3.Distance(Flat(a.transform.position), Flat(city.Home)) < 45f), "T6 travellers arrive together at ARRIVAL (Platform 2)");
+        if (strong)
+        {   // "away-strong": the no-wipe path. Travellers get 10x HP so the trip must run kick-off -> pushes -> full time -> extraction normally.
+            foreach (var a in Crew()) { if (a.Data == null) continue; a.Data.MaxHp *= 10f; a.Data.CurrentHp = a.Data.MaxHp; a.ApplyRosterStats(); }
+            rows.Add($"INFO away-strong: {Crew().Count} travellers at 10x HP (test-only buff)");
+            // producer decision 2: the harness meets the mission prerequisites (1 turf corner + 2 rival firms) so EXTRACT can unlock after full time
+            int mis = CampaignMissions.ContextMission(d);
+            CampaignMissions.RecordTerritory(d, "WP13 seeded corner"); CampaignMissions.RecordRival(d, "WP13 firm A"); CampaignMissions.RecordRival(d, "WP13 firm B");
+            Check(CampaignMissions.TerritoryCount(d, mis) >= 1 && CampaignMissions.RivalCount(d, mis) >= 2, $"T6 away-strong seeded mission {mis} prerequisites: {CampaignMissions.TerritoryCount(d, mis)} corner, {CampaignMissions.RivalCount(d, mis)} rival firms");
+        }
         Time.timeScale = 4f;
         yield return Until(() => dir.State != null && dir.State.started, 300);
         var s = dir.State; Check(s != null && s.started, $"T6 Away Matchday begins; firm {s?.firm}");
@@ -152,6 +161,13 @@ public static partial class NewCityHooliganPlaytest
         Check(!string.IsNullOrEmpty(dir.LastScorecard) && dir.ScorecardShown, "T6 scorecard with EXTRACT shown at the away end: " + (dir.LastScorecard ?? "").Replace("\n", " | "));
         var alive = Crew(); rows.Add($"INFO crew standing at full time {alive.Count}/{d.SelectedAwayAgentIds?.Count}");
         Cap("away", "3_scorecard", end, 55f);
+        if (s.crewWiped)
+        {   // producer decision 1: a wipe ends the trip as a LOSS; extraction is skipped and must not block progression
+            Check(CampaignMissions.TripLost(d) && CampaignMissions.ReadyForExtraction(d) && (dir.LastScorecard ?? "").Contains("TRIP LOST") && !CampaignMissions.Completed(d, s.mission),
+                "T6 trip lost: crew wiped, extraction skipped, ReadyForExtraction does not block, mission not completed (replayable), scorecard: " + (dir.LastScorecard ?? "").Replace("\n", " | "));
+            var lostSave = Reload(); Check(lostSave?.AwayMatchday != null && lostSave.AwayMatchday.crewWiped && lostSave.AwayMatchday.done, "T6 reload keeps the trip-lost state");
+            yield break;
+        }
         AgentSelectionManager.instance.SelectAll(false); ext.RequestExtraction();
         yield return Until(() => !ext.IsExtracting && d.AwayExtractionSeconds >= AwayExtractionSystem.HoldSeconds, 400);
         Check(d.AwayExtractionSeconds >= AwayExtractionSystem.HoldSeconds && !ext.IsExtracting, $"T6 extraction on Platform 1 held {d.AwayExtractionSeconds:0}/{AwayExtractionSystem.HoldSeconds:0} s, trip ended");

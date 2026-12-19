@@ -12,6 +12,7 @@ public sealed class AwayMatchdayState
     public int mission;
     public float elapsed;
     public bool started, ambushLaunched, kickoffChecked, done;
+    public bool crewWiped;          // every traveller went down: the trip ends as a LOSS (no extraction needed, mission replayable)
     public int ambushResult;        // 0 pending, 1 beaten, 2 escaped
     public int crewAtKickoff, pushesLaunched, pushesHeld, pushesLost;
     public string firm;
@@ -123,6 +124,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
             }
             UpdateLabel(); return;
         }
+        if (s.started && !wipeHandled && Travellers().Length == 0) { HandleWipe(); UpdateLabel(); return; }   // safety net: never stall without a crew
         s.elapsed += Time.deltaTime;
         UpdateLabel();
         if (Time.time < nextTick) return;
@@ -160,7 +162,8 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         Vector3 centre = Vector3.zero;
         foreach (var c in crew) centre += c.transform.position;
         centre /= crew.Length;
-        var g = Launch("AMBUSH", centre, 1 + s.mission, 28f); // 3 in Riverside, up to 6 in Old Town
+        // 3 in Riverside, up to 6 in Old Town, but never more than half the standing travellers (min 2): a small trip stays survivable.
+        var g = Launch("AMBUSH", centre, Scaled(1 + s.mission, .5f, crew.Length), 28f);
         if (g == null) { s.ambushResult = 2; return; }
         News($"AMBUSH · {Leader}: \"Wrong end of town, lads.\" {s.firm} ({g.size}) jump your travellers. Fight them off.");
     }
@@ -190,7 +193,8 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
     {
         var s = State;
         int wave = s.pushesLaunched++;
-        var g = Launch("PUSH", AwayEnd, 2 + s.mission / 2 + wave, 60f); // Riverside 3 then 4; Old Town 4 then 5
+        // Riverside 3 then 4; Old Town 4 then 5, capped to ~65% of the travellers still standing (min 2).
+        var g = Launch("PUSH", AwayEnd, Scaled(2 + s.mission / 2 + wave, .65f, Travellers().Length), 60f);
         if (g == null) { s.pushesLost++; return; }
         string[] lines = { "\"This is our end.\"", "\"Last chance to run.\"" };
         News($"PUSH ON THE {EndName} · {Leader}: {lines[Mathf.Min(wave, lines.Length - 1)]} {s.firm} ({g.size}) coming. GUARD the end.");
@@ -204,9 +208,10 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         var d = GameManager.Data;
         CampaignMissions.RecordAction(d, "awaymatchday", "fixture");
         string ambush = s.ambushResult == 1 ? "AMBUSH BEATEN" : "AMBUSH ESCAPED";
-        LastScorecard = $"FULL TIME · {EndName}\n{ambush} · PUSHES HELD {s.pushesHeld} · LOST {s.pushesLost}\n" +
+        LastScorecard = s.crewWiped ? $"TRIP LOST: CREW WIPED · {EndName}\nAMBUSH {(s.ambushResult == 1 ? "BEATEN" : "ESCAPED")} · PUSHES LOST {s.pushesLost}\nNO TRAVELLERS LEFT STANDING · NOTHING TO EXTRACT" : $"FULL TIME · {EndName}\n{ambush} · PUSHES HELD {s.pushesHeld} · LOST {s.pushesLost}\n" +
                         $"{s.crewAtKickoff} AT KICK-OFF · {Travellers().Length} TRAVELLERS STANDING";
-        News($"FULL TIME · {ambush.ToLowerInvariant()}, {s.pushesHeld} push(es) held, {s.pushesLost} lost. Extract at ARRIVAL to bring everyone home.");
+        if (s.crewWiped) News("TRIP LOST: CREW WIPED · nothing to extract. Return to HQ, recover and replay the mission.");
+        else News($"FULL TIME · {ambush.ToLowerInvariant()}, {s.pushesHeld} push(es) held, {s.pushesLost} lost. Extract at ARRIVAL to bring everyone home.");
         GameFeedback.Emit(s.pushesHeld >= s.pushesLost ? GameFeedbackEvent.TaskComplete : GameFeedbackEvent.TaskFailed);
         AgentAnimController.CrewEvent(s.pushesHeld >= s.pushesLost ? "Celebrate" : "MX_Defeated", 3f, AwayEnd, EndRadius);   // WP13 S2c / match lost
         foreach (var g in groups) if (!g.resolved) Withdraw(g);
@@ -222,6 +227,11 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         var bar = endMarker.GetComponent<WorldChoiceBar>();
         if (!bar) bar = endMarker.gameObject.AddComponent<WorldChoiceBar>();
         bar.WideTitle = 560f;
+        if (State != null && State.crewWiped)
+            WorldChoiceBar.Present(endMarker, LastScorecard,
+                ("RETURN TO HQ", LandscapeUI.Green, () => { GameManager.Save(); GameManager.instance?.ReturnToDashboard(); }),
+                ("STAY", LandscapeUI.PanelColor, () => { }));
+        else
         WorldChoiceBar.Present(endMarker, LastScorecard,
             ("EXTRACT", LandscapeUI.Green, () => AwayExtractionSystem.Instance?.RequestExtraction()),
             ("CONTINUE", LandscapeUI.PanelColor, () => { }));
@@ -229,6 +239,48 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         ScorecardShown = true;
     }
     public bool ScorecardShown { get; private set; }
+
+    // ── Balance for small trips ──────────────────────────────────────────
+    /// <summary>Enemy count: the planned size, but at most <paramref name="share"/> of the standing travellers (never below 2).</summary>
+    static int Scaled(int planned, float share, int travellers) =>
+        Mathf.Min(planned, Mathf.Max(2, Mathf.FloorToInt(travellers * share)));
+
+    /// <summary>Enemy hp/damage multiplier: full strength for 7+ travellers, down to 0.55 for a lone traveller.</summary>
+    static float Aggression(int travellers) => Mathf.Lerp(.55f, 1f, Mathf.Clamp01((travellers - 1) / 6f));
+
+    // ── Crew wiped: the trip ends as a consequence, never a stall ────────
+    bool wipeHandled;
+
+    /// <summary>
+    /// Called by BattleManager (and by Update as a safety net) when no traveller is left standing during an Away trip.
+    /// Instead of ending the battle loop (which froze the director before kick-off) the trip is closed out:
+    /// crew loss is logged, reputation and morale drop, kick-off and the remaining pushes count against you and
+    /// the full-time card appears. Returns true when the Away director owns the outcome (no WASTED popup).
+    /// </summary>
+    public bool HandleWipe()
+    {
+        var s = State;
+        if (s == null || !s.started || s.mission < 2) return false;
+        if (wipeHandled || s.done) return true;
+        wipeHandled = true;
+        s.crewWiped = true;
+        var d = GameManager.Data;
+        int sent = (d.ActiveAwayAgentIds ?? d.SelectedAwayAgentIds)?.Count ?? 0;
+        foreach (var g in groups) if (!g.resolved) Withdraw(g);
+        s.ambushLaunched = true;
+        if (s.ambushResult == 0) s.ambushResult = 2;
+        d.Reputation = Mathf.Max(0, d.Reputation - 3);
+        d.FanMorale = Mathf.Clamp(d.FanMorale - 8, 0, 100);
+        News($"CREW WIPED · all {sent} travellers are down at {s.elapsed:0}s. -3 reputation, -8 morale. The trip is over: kick-off and the pushes go on without you.");
+        ModalPresentation.ShowStamp("CREW WIPED", 3f, null);
+        GameFeedback.Emit(GameFeedbackEvent.TaskFailed);
+        if (!s.kickoffChecked) { s.kickoffChecked = true; s.crewAtKickoff = 0; }
+        int remaining = Mathf.Max(0, PushAt.Length - s.pushesLaunched);
+        s.pushesLost += remaining; s.pushesLaunched = PushAt.Length;
+        s.elapsed = Mathf.Max(s.elapsed, FullTimeAt);
+        FullTime();
+        return true;
+    }
 
     // ── Groups ───────────────────────────────────────────────────────────
     Group Launch(string kind, Vector3 point, int size, float distance)
@@ -239,11 +291,12 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         var g = new Group { kind = kind, point = point, origin = origin, launchedAt = Time.time };
         var colour = new Color(.78f, .14f, .12f);
         var firm = State.firm;
+        float k = Aggression(Travellers().Length);
         for (int i = 0; i < size; i++)
         {
             var offset = new Vector3((i % 3 - 1) * 1.4f, 0, (i / 3) * 1.4f);
             // Away rivals match the bible's Away corner holders (80 hp / 6.5 dmg).
-            var lad = battle.SpawnMatchdayFighter(origin + offset, firm, colour, 80, 6.5f, MatchdayUnitRole.RivalSupporter, firm + " " + kind, true, true);
+            var lad = battle.SpawnMatchdayFighter(origin + offset, firm, colour, 80 * k, 6.5f * k, MatchdayUnitRole.RivalSupporter, firm + " " + kind, true, true);
             if (!lad) continue;
             g.lads.Add(lad);
             g.lives.Add(lad.LifeRevision);
