@@ -83,6 +83,9 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
         Active && actor && StadiumMatchdayActivity.Instance.StreetOperations.heldCrew.Contains(actor);
     public static bool IsDetained(EnemyController actor) =>
         Active && actor && StadiumMatchdayActivity.Instance.StreetOperations.heldRivals.ContainsKey(actor);
+    /// <summary>WP13 S15: stopped by an officer (waiting for the response call) or in custody; the member has their hands up.</summary>
+    public static bool IsHeldByPolice(AgentController actor) =>
+        IsDetained(actor) || Active && actor && StadiumMatchdayActivity.Instance.StreetOperations.pursuits.Values.Any(p => p.awaitingChoice && p.member == actor);
     public bool IsPursuing(EnemyController officer) => pursuits.ContainsKey(officer);
     public MatchdayGates Gates { get; private set; }
     public bool HasGateObjective => IsCurrent && State.gatesEnabled;

@@ -316,6 +316,7 @@ public sealed class MatchdayRaidDirector : MonoBehaviour
             data.FanMorale = Mathf.Clamp(data.FanMorale + RepelMorale, 0, 100);
             News($"RAID REPELLED · {raid.firm} driven off your {raid.TargetName}. +£{RepelCash}, +{RepelReputation} reputation.");
             GameFeedback.Emit(GameFeedbackEvent.TaskComplete);
+            AgentAnimController.CrewEvent("Cheer", 1.6f, raid.point, ArriveRadius + 6f);   // WP13 S2b: the defenders cheer the repelled raid
             // Runners left and crew on the spot: the player gets the CHASE / HOLD call.
             raid.choicePending = raid.Standing > 0 && NearestCrew(raid.point, ArriveRadius + 6f);
             // The beaten lads start walking off at once; the call decides whether anyone follows.
@@ -486,12 +487,14 @@ public sealed class MatchdayRaidDirector : MonoBehaviour
 
     void Withdraw(Raid raid)
     {
+        bool beaten = raid.phase == Phase.Repelled || raid.phase == Phase.Dispersed;   // WP13 S14: a beaten raid runs, a winning one walks off
         for (int i = 0; i < raid.lads.Count; i++)
         {
             var lad = raid.lads[i];
             if (!lad || !lad.IsAlive || lad.LifeRevision != raid.lives[i]) continue;
             lad.StandDown();
             lad.TryBeginEscort(raid.origin, false);
+            if (beaten) lad.Anim?.Flee();
         }
     }
 

@@ -190,6 +190,31 @@ public sealed class AgentAnimController
     }
     public void EndAction() { actionUntil = 0f; visualLockedUntil = Mathf.Min(visualLockedUntil, Time.time); }
 
+    // ── WP13 Hooligan events (WP6b clip map 5.3 / 5.5): each clip fires only from its gameplay event, never by chance ──
+    bool fleeing, fleeMoved; float fleeSince;
+    /// <summary>The group broke and runs (raid repelled, ambush or push beaten): MX_Run_LookBack while the body moves;
+    /// it clears itself once the body has run and stopped. A crew RETREAT order plays it too (see Tick).</summary>
+    public void Flee() { fleeing = true; fleeMoved = false; fleeSince = Time.time; }
+    /// <summary>A one-shot for a gameplay event (Cheer, Celebrate, MX_Defeated); only an idle body that is not striking or reacting plays it.</summary>
+    public bool PlayEvent(string state, float seconds) =>
+        !terminal && Ready && Has(state) && worldSpeed < .35f && Time.time >= visualLockedUntil && PlayAction(state, seconds) > 0;
+    /// <summary>Event one-shot for every live crew member within <paramref name="radius"/> of a point (radius 0: the whole crew).</summary>
+    public static int CrewEvent(string state, float seconds, Vector3 at, float radius = 0f)
+    {
+        int played = 0;
+        if (BattleManager.instance)
+            foreach (var a in BattleManager.instance.PlayerAgents)
+                if (a && a.IsAlive && a.Anim != null && (radius <= 0f || FlatDistance(a.transform.position, at) < radius) && a.Anim.PlayEvent(state, seconds)) played++;
+        return played;
+    }
+    /// <summary>Every live lad of a beaten group runs off looking back (MX_Run_LookBack).</summary>
+    public static void Flee(IEnumerable<EnemyController> lads) { foreach (var e in lads) if (e && e.IsAlive && e.Anim != null) e.Anim.Flee(); }
+    static float FlatDistance(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+    /// <summary>S1a: idle at the pub (CityGameplay location 1), crew and friendly fans drink (MX_Drink).</summary>
+    bool AtPub() => CityGameplay.Instance && CityGameplay.Instance.Locations != null && CityGameplay.Instance.Locations.Length > 1
+        && FlatDistance(animator.transform.position, CityGameplay.Instance.Locations[1]) < PubRadius;
+    public const float PubRadius = 9f;
+
     public void Tick(float speed, bool isFighting = false)
     {
         if (terminal || !Ready) return;
@@ -215,7 +240,11 @@ public sealed class AgentAnimController
             animator.speed = 1f;
             animator.SetFloat(SpeedId, moving ? Mathf.Max(metres, .9f) : 0f);
             locomotion = moving ? (metres > 2.4f ? 2 : 1) : 0;
-            CrossFade(moving ? "Locomotion" : IdleState(isFighting), .18f);
+            // WP13 S14: a beaten group or a RETREAT order runs looking back (in-place loop, rate follows the real speed)
+            if (fleeing) { if (moving) fleeMoved = true; else if (fleeMoved || Time.time - fleeSince > 6f) fleeing = false; }
+            bool flee = moving && (fleeing || crew && crew.CurrentState == AgentController.State.Retreating) && Has("MX_Run_LookBack");
+            if (flee) animator.speed = Mathf.Clamp(metres / 3.5f, .6f, 1.4f);
+            CrossFade(flee ? "MX_Run_LookBack" : moving ? "Locomotion" : IdleState(isFighting), .18f);
             return;
         }
         bool run = speedBlend > (locomotion == 2 ? .54f : .67f);
@@ -274,6 +303,8 @@ public sealed class AgentAnimController
     string IdleState(bool fighting)
     {
         if (!string.IsNullOrEmpty(IdleOverride) && Has(IdleOverride)) return IdleOverride;
+        // WP13 S15: stopped by police (the response call) or in custody: hands up until released
+        if (!police && Has("BL_Surrender") && (crew ? MatchdayStreetOperations.IsHeldByPolice(crew) : enemy && MatchdayStreetOperations.IsDetained(enemy))) return "BL_Surrender";
         if (fighting && Has(AgentAnimParams.States.BattleIdle)) return AgentAnimParams.States.BattleIdle;
         if (police && Has("Police Watch")) return "Police Watch";
         if (!gesture && Time.time >= nextTaskProbe)
@@ -284,6 +315,8 @@ public sealed class AgentAnimController
         string requested = gesture ? gesture.RequestedState : null;
         bool cheering = requested == "Task Chant";
         bool supporter = enemy && enemy.IsAmbientMatchdayUnit && !enemy.isHostile;
+        // WP13 S1a: standing at the pub with no task, crew, friendly fans and locals drink
+        if (requested == null && !fighting && !police && (!enemy || !enemy.isHostile) && Has("MX_Drink") && AtPub()) return "MX_Drink";
         // WP13 T2: no random gesture. Task Chant = Rallying (loop); ambient supporters stand in Idle; goal / kick-off / win
         // clips are played by their events through IdleOverride or CrossFadeTo.
         if (cheering && !police)

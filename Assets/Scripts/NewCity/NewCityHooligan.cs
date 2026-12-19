@@ -90,6 +90,15 @@ public static class NewCityHooligan
         var roster = GameManager.Data != null ? GameManager.Data.RecruitedAgents : null;
         return roster != null && roster.Count > 0 && roster[0] != null && roster[0].AgentName == key ? Character(HomeLeader) : HomeFan(key);
     }
+    static readonly Dictionary<string, EnemyController> rivalLeaders = new Dictionary<string, EnemyController>();
+    /// <summary>Rival firms: the first live member of each firm is its leader (Josh Rival); when he is gone, the next to spawn leads.</summary>
+    public static bool ClaimRivalLeader(EnemyController lad)
+    {
+        if (!lad || string.IsNullOrEmpty(lad.firmName)) return false;
+        if (rivalLeaders.TryGetValue(lad.firmName, out var lead) && lead && lead != lad && lead.isActiveAndEnabled && lead.IsAlive && lead.firmName == lad.firmName) return false;
+        rivalLeaders[lad.firmName] = lad;
+        return true;
+    }
     /// <summary>Hooligan-mode police: foot officers; on the matchday area every second officer is in riot kit.</summary>
     public static GameObject PoliceOfficer(string key) => Character(Area == CityAreaId.A2_StadiumQuarter && StableHash(key) % 2 == 1 ? PoliceRiot : PoliceFoot);
     /// <summary>Pedestrians: a steward role wears the Brian steward kit; matchday supporters are Home or Rival fans,

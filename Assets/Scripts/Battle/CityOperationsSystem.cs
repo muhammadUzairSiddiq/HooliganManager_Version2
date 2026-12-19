@@ -306,6 +306,7 @@ public sealed class CityOperationsSystem : MonoBehaviour
         GameManager.Save();
         AgentSelectionManager.CreateCommandMarker(node.transform.position,LandscapeUI.Green,"COMPLETE");
         GameFeedback.Emit(GameFeedbackEvent.TaskComplete,node.transform.position);
+        foreach(var member in members)if(member&&member.IsAlive)member.Anim?.PlayEvent("Cheer",1.6f);   // WP13 S2b: the crew that did the task cheers
         CityGameplay.Instance?.PostEvent(node.Title+" COMPLETE - "+RewardText(node.Type));
         if(!automatedPlaytest)CityFeedback.At(node.transform.position,node.Title+" COMPLETE",LandscapeUI.Green);
         CityGameplay.Instance?.CheckCampaignCompletion();

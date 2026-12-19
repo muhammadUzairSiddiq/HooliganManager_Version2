@@ -168,6 +168,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
             d.Money += ArriveCash;
             d.FanMorale = Mathf.Clamp(d.FanMorale + 3, 0, 100);
             News($"KICK-OFF · {s.crewAtKickoff} of your lads made the {EndName}. +£{ArriveCash}. Now hold it.");
+            AgentAnimController.CrewEvent("Cheer", 1.6f, AwayEnd, EndRadius);   // WP13 S2b: kick-off in the away end
         }
         else
         {
@@ -199,6 +200,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
                         $"{s.crewAtKickoff} AT KICK-OFF · {Travellers().Length} TRAVELLERS STANDING";
         News($"FULL TIME · {ambush.ToLowerInvariant()}, {s.pushesHeld} push(es) held, {s.pushesLost} lost. Extract at ARRIVAL to bring everyone home.");
         GameFeedback.Emit(s.pushesHeld >= s.pushesLost ? GameFeedbackEvent.TaskComplete : GameFeedbackEvent.TaskFailed);
+        AgentAnimController.CrewEvent(s.pushesHeld >= s.pushesLost ? "Celebrate" : "MX_Defeated", 3f, AwayEnd, EndRadius);   // WP13 S2c / match lost
         foreach (var g in groups) if (!g.resolved) Withdraw(g);
         ShowScorecard();
         GameManager.Save();
@@ -344,6 +346,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
             GameFeedback.Emit(GameFeedbackEvent.TaskFailed);
         }
         Withdraw(g);
+        if (beaten) { AgentAnimController.Flee(g.lads); AgentAnimController.CrewEvent("Cheer", 1.6f, g.point, EndRadius + 6f); }   // WP13 S14 / S2b: they run, the crew cheers
         GameManager.Save();
     }
 

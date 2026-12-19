@@ -1,3 +1,42 @@
+# New city WP13 T1 + T3: WP6b bodies by role and AC_Fan Hooligan states (code only, compile-checked, NOT tested) - 19 December 2026 (late)
+
+- Asked by the producer session. **Not run in Unity: no Play mode, no device check, not client acceptance.**
+- **T1 bodies:** `NewCityHooligan.cs` (`CrewMember`, `PoliceOfficer`, `Pedestrian`, `Steward`; a missing WP6b prefab logs an error, no old-city fallback), `AgentController`, `EnemyController`, `PedestrianController`, `PedestrianSpawner`.
+  - Crew: Home kit, kept by name; the first roster member (the firm leader) is Josh Home.
+  - Rivals: Rival kit.
+  - Police: `Police_Foot`, plus `Police_Riot` for every second officer on A2.
+  - Matchday supporters: Home or Rival, 50/50 and stable per body. Other pedestrians: Neutral.
+  - Steward roles: the Brian Steward kit. The SocialNpc role is now set before the body is chosen.
+- **T3 `AC_Fan` (additive in `NewCityCharacterSetup.cs`):** `AgentAnimController` plays states by name and never sets the Police bools, so a bool-held loop exited at once. To fix this:
+  - The Police bool states are renamed to their bool names: Chanting, Kneeling_Down, Kneeling, Talking, Drinking, Fleeing, Surrender. The bools and the Police behaviour are unchanged.
+  - New free states with the clip names and no bool exit: Chant, MX_Talk, MX_Drink, MX_Run_LookBack, BL_Surrender, MX_Kneel_Down → MX_Kneel_Idle (Foot IK).
+  - The fight combo, hits, Fall → MX_Writhe_Ground, taunt, throws, cheers, Defeated, Pick_Up and Look_Around stay one-shots with a trigger of the same name.
+- **Check added:** `NewCityHooliganPlaytest` stage 3 (all areas), `Wp13CharacterChecks`:
+  - 0 non-WP6b people
+  - crew bodies by name, with Josh Home as leader
+  - kits by role, stewards included
+  - every AC_Fan Hooligan state has its clip and no bool exit, and the Police bool states are kept
+- **Evidence:** dotnet csc with the Unity rsp: Assembly-CSharp 0 errors, Assembly-CSharp-Editor 0 errors.
+- **To verify:**
+  1. Rebuild the controllers and prefabs with `wp6b-build` (`.utmp/wp6-command.txt`).
+  2. Run wp9 home, matchday and away; they must PASS with 0 console errors.
+  3. Re-run the Police wp10 A1 and A3 checks, because the AC_Fan state names changed.
+- **Follow-up, same day (gameplay code only, compile-checked, NOT tested):** `AgentAnimController` now plays the Hooligan states from gameplay events, never by chance.
+  - **Drink (S1a):** MX_Drink when a body stands idle within 9 m of location 1 (the pub) with no task, no fight, not police and not hostile.
+  - **Flee (S14):** MX_Run_LookBack while moving, at a rate that follows the real speed. It plays during a crew RETREAT order. It also plays for beaten rivals, set by `Flee()`, which clears once they have run and stopped:
+    - a repelled or dispersed raid as it withdraws (`MatchdayRaidDirector.Withdraw`)
+    - a beaten away ambush or push (`AwayMatchdayDirector.Resolve`)
+  - **Surrender (S15):** BL_Surrender while a member is stopped by an officer for the response call or held in custody (`MatchdayStreetOperations.IsHeldByPolice`), and while a rival is detained.
+  - **Event one-shots (`PlayEvent` and `CrewEvent`; idle bodies only):**
+    - Cheer: a raid repelled (crew near the target), a task completed (its workers), the away kick-off in the end, and an away push or ambush beaten.
+    - At full time: Celebrate if pushes held ≥ pushes lost, otherwise MX_Defeated.
+    - There is no goal event in Hooligan mode, because no match is simulated.
+  - **Rival leader:** `EnemyController.IsLeader` is set through `NewCityHooligan.ClaimRivalLeader`. The first live member of each rival firm wears Josh Rival; when he is gone, the next to spawn leads.
+  - **Evidence:** dotnet csc, Assembly-CSharp 0 errors and Assembly-CSharp-Editor 0 errors.
+- **Not done:**
+  - There are no dogs in Hooligan mode, so no surrender to a dog.
+  - There is no Play check yet that logs the state each event and task produces.
+
 # New city: Police pair/IK/budget fixes, check fixes, green home kit, no old characters (code only, partly tested) - 19 December 2026 (late)
 
 - Asked by the producer session. Evidence comes from editor Play mode only and covers part of the work. **Not a device check, not client acceptance.**

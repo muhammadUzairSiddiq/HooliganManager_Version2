@@ -137,6 +137,8 @@ public class EnemyController : MonoBehaviour
     public string firmName = "";
     public Color primaryColor = Color.blue;
     public bool isHostile = false;
+    /// <summary>WP13 T1: this lad leads his rival firm (the first live member to spawn); in the new city he wears Josh Rival.</summary>
+    public bool IsLeader { get; private set; }
     /// <summary>Response officers stand and wait. They do not pick a fight until the player chooses.</summary>
     public bool holdFire;
     bool escortRun;
@@ -314,12 +316,14 @@ public class EnemyController : MonoBehaviour
         GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
         // WP9b: WP6 characters in the new city (police patrol, home fans for our own supporters, rival fans otherwise)
         bool wp6 = false;
+        IsLeader = false;
         if (NewCityHooligan.Active)
         {
             var d = GameManager.Data;
             bool ours = d != null && !string.IsNullOrEmpty(firmName) && (firmName == d.ClubName || firmName == d.FirmName || firmName == d.ClubShortName);
+            IsLeader = !ours && firmName != "POLICE" && NewCityHooligan.ClaimRivalLeader(this);   // WP13 T1: the firm's first live member leads
             characterPrefab = firmName == "POLICE" ? NewCityHooligan.PoliceOfficer(name + GetInstanceID())   // WP6b only in the new city, no old-city fallback (WP13 T1)
-                : ours ? NewCityHooligan.HomeFan(name + GetInstanceID()) : NewCityHooligan.RivalFan(name + GetInstanceID());
+                : ours ? NewCityHooligan.HomeFan(name + GetInstanceID()) : IsLeader ? NewCityHooligan.Character(NewCityHooligan.RivalLeader) : NewCityHooligan.RivalFan(name + GetInstanceID());
             wp6 = true;
         }
         if (characterPrefab == null) return;
