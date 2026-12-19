@@ -1,3 +1,164 @@
+# New city: Police mode runs entirely on WP6b characters, every clip triggered from its game state - 20 December 2026
+
+- Asked by the producer session (goals 1 and 2 together: finish Police mode on the new characters).
+- Evidence comes from editor Play mode only. **This is not an Android/iOS device check and not client acceptance.**
+
+**Characters (goal 2, Police scope; Hooligan crews and crowds in the new city switch too).**
+- `wp6b-build` (NewCityCharacterSetup) builds 16 prefabs from `Characters/WP6b/`, each with one kit material on all
+  three LODs and the WP6 LODGroup rule:
+  - Remy, Brian, Josh and Megan × Home, Rival and Neutral;
+  - Police_Foot, Police_Riot, Police_Handler;
+  - Police_Rider: Police_Foot on `AC_Rider`, seated on the WP6 horse in `Police_Horse_Mounted`.
+- The WP6 human prefabs are no longer built or used. Their FBX source files stay in the project.
+- Who wears what:
+  - foot and mounted officers: Police_Foot;
+  - riot officers: Police_Riot;
+  - dog teams: Police_Handler;
+  - home and rival fans: Remy, Brian and Megan in the Home or Rival kit;
+  - ringleaders: Josh (blazer) in the side's kit;
+  - the A3 protest march: the four civilians in the Neutral kit.
+- Instanced crowds and impostors are re-baked from WP6b (`WP6b_<Kit>.asset`, `WP6bImpostors_*`). The kit texture
+  is sampled into vertex colour, so the instanced shader is unchanged.
+- The steward crowd kit uses Police_Handler (black, hi-vis, cap) until a WP6b steward exists. **This is a
+  stand-in.**
+- **P20 (new) scans every skinned person, crowd pose set and impostor in the scene.** The result was 0 old
+  characters on Police A1–A4 at the start and at the debrief, and in Hooligan Home and Matchday.
+
+**Clips (clip map section 5).**
+- Clips now come from three sources:
+  - the WP6 takes;
+  - 25 MX/BL clips (Humanoid, Optimal compression, in place; Pick_Up and Put_Down trimmed to their play ranges;
+    kneel clips grounded on the feet);
+  - the PA key poses.
+- `AC_Police` and `AC_Fan` gained one state per clip-map row, each with its own trigger or bool:
+  - an `Upper` layer (`Mask_UpperBody`) for PA_PoliceTakedown, PA_PoliceCuff, PA_PoliceLiftUp, PA_PoliceRadio,
+    PA_SuspectIntoCar and the line stance;
+  - shield walk in the riot shield blend;
+  - Fall → MX_Writhe_Ground → GetUp;
+  - injured walk and idle;
+  - cuffed stand and walk.
+- **The arrest is now the paired clip-map chain.** Clip-map stand-ins are used until the paired arrest clips arrive.
+  - officer: O10 grab arm, O11 takedown over grounded kneel legs, O12 cuff, O13 lift up, O14 escort walk, O15 seat
+    suspect;
+  - suspect: S7 seized, S8 kneel, S9 cuffed kneeling, S10/S11 cuffed stand and walk, S12 into the van;
+  - flight: S14 run looking back; S15 hands up to the dog; O28 tackle on a foot chase.
+- Other events and their clips:
+
+| Event | Clip |
+| --- | --- |
+| TALK starts | O5a calm palms |
+| TALK in progress | O5b talk |
+| TALK succeeds | O6 point (officer) and S13 dismiss (fan) |
+| Barrier lifted off the van | O17 pick up |
+| Barrier carried | O18 carry |
+| Barrier set down | O19 put down |
+| Patrol leg end | O3 look around |
+| Team radio bark | O4 radio |
+| Line breached | O25 an officer falls, writhes and gets up injured (O26) |
+| Debrief closes the day | O32 salute |
+| A2 final whistle | Away fans MX_Defeated |
+| A3 muster briefing | O30 the briefer talks |
+| Horse sweep | S16 fans back away |
+| INTERVENE arrives at a fight | O9 push back |
+| Fan reaches the line | S4 taunt |
+
+- **Nothing in Police mode picks a clip by chance any more:**
+  - punches follow a combo counter (jab, cross, hook) with the hit reaction by zone;
+  - crowd desync is the agent id × 0.37 s;
+  - idle styles follow the person id.
+- **P21 (new) checks that every action the operation sent exists on that body's controller, and that every
+  `AC_Police` and `AC_Fan` state has a clip.**
+
+**Test round** (editor only, after rebuilding A1–A4):
+
+| Check | Result |
+| --- | --- |
+| `checks` (A1–A4 rebuilt, prefab library rebuilt, wp6b-build PASS) | 85 / 0 |
+| WP9 Home | P22 FAIL: the EVENT FEED shows only 1 line and the minimap camera is outside the area rect |
+| Police A1 | 28 / 5 |
+| Police A2 | 31 / 7 |
+| Police A3 | 33 / 7 |
+| Police A4 | 36 / 6 |
+| WP13 matchday | 8 / 2 (T5: no raid waves ran, no grade in the feed; 14 console errors, all IOException 1224 on wp9-save.json, a locked file) |
+| WP13 away / rts | no report file was written (only the away captures exist) |
+
+**Added in this batch: horse at 50%, old screen UI in Police mode, paired arrest chain.**
+
+**Passing:**
+- **Horse gait (P23 gait):** passes on A2, A3 and A4. Horse_Walk or WalkSlow plays whenever the NavMesh speed is above 1 m/s, the rider's bob speeds up with the gait, and the horse shows Horse_Idle when it stands.
+- **Old screen UI (P22):** passes on A1–A4. Seven panels: top, objectives rail, EVENT FEED, coach, transport, crew panel with every team, and a minimap with the area map. The WP10 operation card and team cards are hidden.
+- **Paired arrest offset (P6 pair):** passes on A2 and A4 (0.000 m, 0 state mismatches).
+
+**Failing:**
+- **P23 scale check:** fails on A2–A4. The model scale is 1.06 against an expected 0.55, so the check reads the wrong transform, or the scale is not applied.
+- **P6 pair offset:** fails on A1 (35 state mismatches) and A3 (1.0 m worst offset, 44 mismatches).
+- **P6 left-hand IK:** fails on all areas. The mean gap is 0.007–0.045 m, but the maximum is 0.16–0.61 m: the IK peaks on the first and last frames.
+- **P21:**
+  - It asks AC_Fan for an "@Arrest_*" parameter, but those steps are states, so the check is wrong.
+  - It asks for Foot IK on AC_Police/Arrest_Kneel, an old state.
+- **P22 feed:** fails on A2 (the latest line "Talked down" is not an operation beat the check accepts).
+- **P2 look:** fails on A2–A4 because the mounted unit is now WP6b_Police_Mounted, not Police_Foot.
+- **P19 budget:** still open at 287–367 draw calls against a budget of 250.
+
+**Open (next Police batch, targeted on A2 + A3):**
+- Fix the false failures in P2, P21 and P23 scale.
+- Find the A1/A3 pair state mismatch.
+- Blend the hand IK weight in and out.
+- Find why the A2 feed fails.
+- P19 budget.
+
+**Open (next Hooligan batch, wp13 + WP9 Home):**
+- Hooligan P22: feed lines and the minimap camera rect.
+- T5 raid waves do not run.
+- wp13 away and rts reports are not written.
+- wp9-save.json lock (IO 1224).
+- The kneel and sit PA poses (S9, S19) and the H6 rider radio are not adjusted or authored yet.
+
+# New city WP6b arrest package: paired arrest chain, kneel and sit fix, mounted rider, steward (MODELS lane) - 20 December 2026
+
+- **Scope.** Asked by the producer session. Blender work plus one isolated Unity batch check in HCVerify; the main
+  editor was not opened. I did not commit. An earlier "update" commit (c7ef52c1) already holds the FBXs, the
+  storyboards and the rider and steward files. The Feet-Y metas, this entry and the doc's section 7.1 are uncommitted.
+- **Paired arrest chain (WP10 O10-O15 with S7-S12).** `wp6b_arrest.py` authors officer and suspect together on
+  two Swat skeletons: grab, takedown to the knees, cuff, stand up, escort holding the arm, hand on head into the van.
+  - 12 clips `BL_Arrest_<Step>_Officer/Suspect.fbx`, plus `BL_Arrest_KneelCuffed_Suspect` (loop) and `BL_Cell_Sit` (S19).
+  - Each step's pair has the same length and starts on the same frame: Grab 30, Takedown 45, Cuff 60, Stand 54,
+    Escort 36 (loop, 0.8 m/s in place), Van 72.
+  - **Pair offset:** the officer goes at `suspect.position + suspect.rotation * (0.42, 0, -0.20)`, with the same rotation.
+  - In Blender every clip has its feet on the floor (within 0.008 m) and nothing else below it. The IK reach miss is
+    at most 2 mm.
+  - The van suspect steps up onto the 0.58 m floor; this one clip carries the body 1.0 m forward.
+- **Kneel and sit fix.**
+  - The four sinking PA clips and the PA kneel-cuffed and bench-sit poses are replaced by the BL clips.
+  - The BL metas use Y "Based Upon: Feet". **Foot IK must be ticked on those states and on MX_Kneel_Idle** (Unity lane).
+- **Mounted rider and steward.** `WP6b_Police_Mounted` (Swat body, hi-vis vest, navy helmet with a peak, 7000/3000/999
+  tris) and a Brian Steward kit (orange polo; texture and material only, WP6b_Brian.fbx unchanged).
+- **Evidence (isolated check, `Artifacts/NewCity/Art/characters_wp6b/unity_arrest_check.txt`): 4 FAIL.**
+  - 14 of 14 clip imports ok: Humanoid, one take named after the clip, frames, loop flag, facing.
+  - Grounding with Feet Y and Foot IK on stays within 0.05 m on WP6b Brian or Police_Foot and on the WP6 rig.
+    Based on the original with Foot IK off, the kneeling clips sat 0.11-0.15 m low. MX_Kneel_Idle goes from -0.11 to -0.01.
+  - **FAIL 1:** MX_Kneel_Down ends 0.06-0.07 m low on Brian (O27 Treat only).
+  - **FAILs 2-4:** in Unity the cuffs grip lands wider than in Blender: the officer's left hand to the suspect's
+    right hand, in Cuff, Stand and Escort.
+    - On the WP6b pairs it is +0.05 to +0.076 m. That passes the 0.08 m rule, but the gap shows close up.
+    - On the WP6 Quaternius suspect it is +0.10 to +0.12 m, which fails the rule.
+    - The arm grip and the hand on the head are within 0.03 m on the WP6b pairs.
+    - Fix in code: a left-hand IK pass to the suspect's RightHand bone.
+  - Rider and steward: all ok. On the WP6 horse seat with Ride_Idle, the WP6b rider's hips are 0.61 m over the seat,
+    against 0.59 m for the WP6 rider.
+  - Renders: `unity_arrest_chain.png`, `unity_arrest_more.png`, `unity_steward_mounted.png`,
+    `unity_mounted_close.png`, and the Blender storyboards `arrest_storyboard_*.png` and `arrest_contacts_closeup.png`.
+  - In `unity_arrest_more.png` the KneelCuffed panel is a T-pose: a file-name bug in the check's render list,
+    fixed in the script copy, not a clip fault.
+- **Not done / not verified.**
+  - The shipped metas were switched to Feet Y after the run. They match the tested variant setting for setting,
+    but they were not re-imported.
+  - Not wired into `AC_*` or `PoliceOperation`, and no Play mode test: that is the Unity lane, per
+    `WP6b_Characters_Anims.md` section 5.6.
+  - The left-hand IK pass for the cuffs grip.
+  - `Horse_SideStep` and MX_Kneel_Down grounding.
+  - **No Android or iOS device test.**
+
 # New city: Police operation flow on A1-A4 (briefing, deployment, escalation, debrief, career consequences), Police budget work, HUD and A1 boards - 19/20 December 2026
 
 - Asked by the producer session as one batch.

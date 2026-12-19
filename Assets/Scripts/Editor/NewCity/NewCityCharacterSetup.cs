@@ -49,7 +49,11 @@ namespace HooliganManager.NewCity.EditorTools
         public static readonly (string model, string kit)[] Wp6bPolice = { ("Police_Foot", "Patrol"), ("Police_Riot", "Riot"), ("Police_Handler", "Handler") };
         /// <summary>Clip-map play ranges (section 4) and kneel poses grounded on the feet (section 6.4).</summary>
         static readonly Dictionary<string, (int first, int last)> Wp6bRanges = new Dictionary<string, (int, int)> { { "MX_Pick_Up", (17, 189) }, { "MX_Put_Down", (43, 249) } };
-        static readonly HashSet<string> Wp6bFromFeet = new HashSet<string> { "MX_Kneel_Idle", "MX_Kneel_Down" };
+        static readonly HashSet<string> Wp6bFromFeet = new HashSet<string> { "MX_Kneel_Idle", "MX_Kneel_Down", "BL_Cell_Sit",
+            "BL_Arrest_Grab_Officer", "BL_Arrest_Grab_Suspect", "BL_Arrest_Takedown_Officer", "BL_Arrest_Takedown_Suspect", "BL_Arrest_Cuff_Officer", "BL_Arrest_Cuff_Suspect",
+            "BL_Arrest_KneelCuffed_Suspect", "BL_Arrest_Stand_Officer", "BL_Arrest_Stand_Suspect", "BL_Arrest_Escort_Officer", "BL_Arrest_Escort_Suspect", "BL_Arrest_Van_Officer", "BL_Arrest_Van_Suspect" };
+        /// <summary>WP6b 5.6 paired arrest chain: states played together by code (Play(state, 0, 0) on both Animators).</summary>
+        public static readonly string[] ArrestSteps = { "Grab", "Takedown", "Cuff", "Stand", "Escort", "Van" };
         static readonly string[] NatureNames = { "Tree_Street_Plane", "Tree_Street_Lime", "Tree_Street_Tall", "Tree_Young", "Bush_Round", "Hedge_Block", "Planter_Tree", "Planter_Bush" };
         static readonly HashSet<string> SolidNature = new HashSet<string> { "Planter_Tree", "Planter_Bush" };
 
@@ -447,6 +451,20 @@ namespace HooliganManager.NewCity.EditorTools
 
             public void Speed(AnimatorState s, float speed) => s.speed = speed;
 
+            /// <summary>WP6b 5.6: a paired arrest state, entered by code with Play(name, 0, 0) on both bodies in the same
+            /// frame (no crossfade), Foot IK on. The van step leaves to locomotion at its end; the others hold their last
+            /// frame (escort loops) until the code plays the next step.</summary>
+            public AnimatorState Paired(string name, string clip)
+            {
+                var s = sm.AddState(name); s.motion = Clip(clip); Configure(s, false); s.iKOnFeet = true;
+                if (name.EndsWith("_Van")) { var t = s.AddTransition(Locomotion); t.hasExitTime = true; t.exitTime = .98f; t.duration = .2f; t.hasFixedDuration = true; }
+                return s;
+            }
+
+            public void FootIK(string state) { foreach (var c in sm.states) if (c.state.name == state) c.state.iKOnFeet = true; }
+
+            /// <summary>Base-layer IK pass (OnAnimatorIK: the officer's left hand to the cuffs, WP6b 5.6).</summary>
+            public void IKPass() { var l = Controller.layers; l[0].iKPass = true; Controller.layers = l; }
             AnimatorStateMachine upper; AnimatorState upperEmpty;
             /// <summary>Upper-body override layer (Mask_UpperBody): PA key poses over grounded MX legs (section 5
             /// O8/O11-O13/S12/H6). The default state is empty, so the base layer shows through.</summary>
@@ -493,7 +511,7 @@ namespace HooliganManager.NewCity.EditorTools
                 b.OneShot(c, loco);
             b.Speed(b.OneShot("MX_Pick_Up", loco), 2f);                            // Task Pickup (frames 17-189)
             var knelt = b.Kneel("Kneeling", "MX_Kneel_Down", "MX_Kneel_Idle", seized);   // S8, Task Treat
-            b.HoldFrom(knelt, "PA_SuspectKneelCuffed", "CuffedKneel");              // S9
+            b.HoldFrom(knelt, "CuffedKneel", "CuffedKneel", b.Clip("BL_Arrest_KneelCuffed_Suspect")).iKOnFeet = true;   // S9 waits cuffed (BL, 20 Dec)
             b.HoldAny("Cuffed", "Cuffed", b.SpeedBlend("Cuffed", ("PA_SuspectCuffedStand", 0f), ("PA_SuspectCuffedWalk", 1.2f)));   // S10, S11
             b.HoldAny("MX_Talk", "Talking");                                       // S1b, Task Talk
             b.HoldAny("MX_Drink", "Drinking");                                     // S1a
@@ -501,7 +519,9 @@ namespace HooliganManager.NewCity.EditorTools
             b.HoldAny("MX_Run_LookBack", "Fleeing");                               // S14
             b.HoldAny("BL_Surrender", "Surrender");                                // S15
             b.HoldAny("MX_Walk_Back", "BackingOff");                               // S16
-            b.HoldAny("PA_SuspectBenchSit", "Benched");                            // S19
+            b.HoldAny("Benched", "Benched", b.Clip("BL_Cell_Sit")).iKOnFeet = true;   // S19 custody bench (BL_Cell_Sit, 20 Dec)
+            foreach (var step in ArrestSteps) b.Paired("Arrest_" + step, $"BL_Arrest_{step}_Suspect");   // S7-S12 paired (WP6b 5.6)
+            b.FootIK("MX_Kneel_Idle");
             b.HoldAny("Injured", "Injured", b.SpeedBlend("Injured", ("MX_Injured_Idle", 0f), ("MX_Injured_Walk", 1.2f)));
             b.UpperLayer(UpperMask());
             b.UpperOneShot("PA_SuspectIntoCar");                                   // S12
@@ -539,6 +559,9 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var c in new[] { "PA_PoliceTakedown", "PA_PoliceCuff", "PA_PoliceLiftUp", "PA_PoliceRadio" })   // O11, O12, O13, O4
                 b.UpperOneShot(c);
             b.UpperHold("PA_PoliceLineStance", "Herding");                         // O8
+            foreach (var step in ArrestSteps) b.Paired("Arrest_" + step, $"BL_Arrest_{step}_Officer");   // O10-O15 paired (WP6b 5.6)
+            b.FootIK("MX_Kneel_Idle");
+            b.IKPass();
             return b.Controller;
         }
 
@@ -582,7 +605,8 @@ namespace HooliganManager.NewCity.EditorTools
                 // as source); the horse is WP6 (an animal, no WP6b version) and now carries a WP6b foot officer.
                 foreach (var model in Wp6bCivilians) foreach (var kit in Wp6bKits) SaveWp6b(scene, model, kit, fan, $"WP6b_{model}_{kit}");
                 foreach (var (model, kit) in Wp6bPolice) SaveWp6b(scene, model, kit, police, "WP6b_" + model);
-                var riderPrefab = SaveWp6b(scene, "Police_Foot", "Patrol", rider, "WP6b_Police_Rider");
+                SaveWp6b(scene, "Brian", "Steward", police, "WP6b_Brian_Steward");   // 20 Dec: the steward kit (orange polo)
+                var riderPrefab = SaveWp6b(scene, "Police_Mounted", "Mounted", rider, "WP6b_Police_Rider");   // 20 Dec: the WP6b mounted rider
                 var horsePrefab = SaveCharacter(scene, "Police_Horse", horse);
                 SaveMounted(scene, horsePrefab, riderPrefab);
                 foreach (var n in NatureNames) SaveNature(scene, n);

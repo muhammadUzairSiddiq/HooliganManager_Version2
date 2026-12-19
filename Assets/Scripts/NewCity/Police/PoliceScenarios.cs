@@ -17,6 +17,9 @@ namespace HooliganManager.NewCity.Police
     /// </summary>
     public static class PoliceScenarios
     {
+        /// <summary>19 Dec developer feedback: the mounted unit (horse and rider together) at 50% of its WP6 size.</summary>
+        public const float HorseScale = .5f;
+
         public static void Setup(PoliceOperation op, CityArea area, Transform root)
         {
             Random.InitState(1009 + (int)area.Id);
@@ -98,7 +101,7 @@ namespace HooliganManager.NewCity.Police
                         b.WalkSpeed = 1.2f; b.RunSpeed = 3f; b.SprintSpeed = 3f; break;
                     case UnitType.Mounted:
                         pos = at + rot * new Vector3((i - .5f) * 2.6f, 0, 0);
-                        b = PoliceBody.Spawn($"{t.CallSign} rider {i + 1}", NewCityHooligan.Character("Police_Horse_Mounted"), pos, yaw, go.transform, .7f);
+                        b = PoliceBody.Spawn($"{t.CallSign} rider {i + 1}", NewCityHooligan.Character("Police_Horse_Mounted"), pos, yaw, go.transform, .45f, NewCityHooligan.CharacterScale * HorseScale);
                         b.WalkSpeed = 1.7f; b.RunSpeed = 3.5f; b.SprintSpeed = 6f; break;
                     default:
                         b = PoliceBody.Spawn($"{t.CallSign} {i + 1}", NewCityHooligan.Character(rec.unit == UnitType.Dog ? NewCityHooligan.PoliceHandler : NewCityHooligan.PoliceFoot), pos, yaw, go.transform);

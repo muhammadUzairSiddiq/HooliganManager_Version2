@@ -1,15 +1,15 @@
-NEW CITY CHECKS PASS  (85 passed, 0 failed)  2026-12-19 11:55:51
+NEW CITY CHECKS PASS  (85 passed, 0 failed)  2026-12-19 17:17:33
 Editor Play mode, Unity 6000.0.80f1, start scene Assets/NewCity/Scenes/NewCity_Persistent.unity. Editor evidence only, no device claim. No save data read or written.
 
 == Persistent scene
 PASS Persistent scene has loader, camera rig, lighting manager, quality tiers, fader, HUD hook, event system
-PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 6.69 s]
+PASS Bootstrap loads the start area A1 Market Street  [loaded A1_MarketStreet in 25.76 s]
 PASS A quality tier is applied at start  [High -> NewCity_High_RPAsset]
 PASS Matchday Dusk (original evening, 19 Dec) is the default lighting at start
 PASS Reference camera: vertical FOV 40, yaw 45  [fov 40.0 yaw 45.0]
 
 == A1 Market Street
-PASS Area loads through AreaLoader  [6.69 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [25.76 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Area scene is the active scene
 PASS No trees or street props on the road  [moved 8 removed 2 still 0; nav blockers 1896; backdrop ring: 121 blocks, 4k tris, 1 draw call; density pass: 34 parked cars, 11 trees, 46 props, 42 pavement walkers, 4 traffic lanes (road 0 lane +1 blocked by a crowd at -20,6; road 2 lane +1 blocked by a crowd at -40,-54; road 3 lane +1 blocked by an object at -59,81; road 3 lane -1 blocked by an object at -70,80; road 4 not edge to edge; road 5 lane +1 blocked by an object at 72,-43; road 5 lane -1 blocked by an object at 67,-46)]
@@ -47,7 +47,7 @@ PASS Camera panned past the area corner keeps the whole frame inside ground + ba
      renderers 141, buildings 65
 
 == A2 Stadium Quarter
-PASS Area loads through AreaLoader  [3.84 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [6.63 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A1 unloaded
 PASS Registry holds no points of A1
@@ -85,7 +85,7 @@ PASS Zoom range 32 m to the area max 90 m (ceiling 90) with pitch 44-35  [near 3
      renderers 140, buildings 60
 
 == A3 Civic Square
-PASS Area loads through AreaLoader  [3.33 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [6.43 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A2 unloaded
 PASS Registry holds no points of A2
@@ -119,7 +119,7 @@ PASS Camera panned past the area corner keeps the whole frame inside ground + ba
      renderers 129, buildings 29
 
 == A4 Railway Station Yard
-PASS Area loads through AreaLoader  [3.43 s incl. 2x fade; error=none]
+PASS Area loads through AreaLoader  [3.97 s incl. 2x fade; error=none]
 PASS Exactly one area scene loaded  [area scenes loaded = 1]
 PASS Previous area A3 unloaded
 PASS Registry holds no points of A3
@@ -166,14 +166,14 @@ PASS Day preset restores
 
 == Camera input (Input System events)
      Game view 736x422
-     mouse drag trace: 2.0m/f68 4.1m/f73 6.2m/f78 8.4m/f83 10.6m/f88 12.8m/f93 | touches 0 last 0 pressed False drag False ui False pinch 0 target 76.0
+     mouse drag trace: 2.0m/f65 4.1m/f70 6.2m/f75 8.4m/f80 10.6m/f85 12.8m/f90 | touches 0 last 0 pressed False drag False ui False pinch 0 target 76.0
 PASS Mouse drag pans; the grabbed ground point follows the pointer  [moved 12.8 m, expected 12.8 m, error 0 %]
-PASS Mouse wheel zooms in and out  [76.0 -> 64.2 -> 75.5 m]
+PASS Mouse wheel zooms in and out  [76.0 -> 64.2 -> 74.2 m]
 PASS A short tap (under the 12 px drag threshold) does not move the camera
-PASS One-finger touch drag pans  [moved 24.9 m]
+PASS One-finger touch drag pans  [moved 30.9 m]
 PASS Touch panning at max zoom-out keeps the frame inside ground + backdrop ring (Hooligan pan path, 4 corners)  [drag (1.00, 1.00): focus (-79,-69) inside; drag (-1.00, 1.00): focus (-79,-69) inside; drag (1.00, -1.00): focus (-36,-46) inside; drag (-1.00, -1.00): focus (-36,-46) inside]
      pinch trace: touches 1 last 1 pressed True drag False ui False pinch 0 target 76.0 || touches 2 last 2 pressed True drag True ui False pinch 160 target 76.0 || touches 2 last 2 pressed True drag True ui False pinch 210 target 64.6 || touches 2 last 2 pressed True drag True ui False pinch 260 target 56.8 || touches 2 last 2 pressed True drag True ui False pinch 310 target 51.1 || touches 2 last 2 pressed True drag True ui False pinch 360 target 46.7 || touches 2 last 2 pressed True drag True ui False pinch 410 target 43.2 || touches 2 last 2 pressed True drag True ui False pinch 460 target 40.3
-PASS Two-finger pinch out zooms in  [76.0 -> 52.6 m]
+PASS Two-finger pinch out zooms in  [76.0 -> 60.9 m]
 
 == Summary
      Captures: A1_dressed_church_day_1672x941.png, A1_dressed_church_day_2400x1080.png, A1_dressed_church_dusk_1672x941.png, A1_dressed_church_dusk_2400x1080.png, A1_dressed_highstreet_day_1672x941.png, A1_dressed_highstreet_day_2400x1080.png, A1_dressed_highstreet_dusk_1672x941.png, A1_dressed_highstreet_dusk_2400x1080.png, A1_dressed_hq_day_1672x941.png, A1_dressed_hq_day_2400x1080.png, A1_dressed_hq_dusk_1672x941.png, A1_dressed_hq_dusk_2400x1080.png, A1_overview.png, A1_reference_1672x941.png, A1_reference_2400x1080.png, A2_dressed_bays_day_1672x941.png, A2_dressed_bays_day_2400x1080.png, A2_dressed_bays_dusk_1672x941.png, A2_dressed_bays_dusk_2400x1080.png, A2_dressed_default_day_1672x941.png, A2_dressed_default_day_2400x1080.png, A2_dressed_default_dusk_1672x941.png, A2_dressed_default_dusk_2400x1080.png, A2_dressed_ref3_day_1672x941.png, A2_dressed_ref3_day_2400x1080.png, A2_dressed_ref3_dusk_1672x941.png, A2_dressed_ref3_dusk_2400x1080.png, A2_dressed_ref4_day_1672x941.png, A2_dressed_ref4_day_2400x1080.png, A2_dressed_ref4_dusk_1672x941.png, A2_dressed_ref4_dusk_2400x1080.png, A2_dressed_zoom_day_1672x941.png, A2_dressed_zoom_day_2400x1080.png, A2_dressed_zoom_dusk_1672x941.png, A2_dressed_zoom_dusk_2400x1080.png, A2_overview.png, A2_reference_1672x941.png, A2_reference_2400x1080.png, A2_reference_dusk_1672x941.png, A2_zoom_max.png, A2_zoom_min.png, A3_dressed_bus_day_1672x941.png, A3_dressed_bus_day_2400x1080.png, A3_dressed_bus_dusk_1672x941.png, A3_dressed_bus_dusk_2400x1080.png, A3_dressed_square_day_1672x941.png, A3_dressed_square_day_2400x1080.png, A3_dressed_square_dusk_1672x941.png, A3_dressed_square_dusk_2400x1080.png, A3_dressed_yard_day_1672x941.png, A3_dressed_yard_day_2400x1080.png, A3_dressed_yard_dusk_1672x941.png, A3_dressed_yard_dusk_2400x1080.png, A3_medium_tier.png, A3_overview.png, A3_reference_1672x941.png, A3_reference_2400x1080.png, A4_dressed_crossing_day_1672x941.png, A4_dressed_crossing_day_2400x1080.png, A4_dressed_crossing_dusk_1672x941.png, A4_dressed_crossing_dusk_2400x1080.png, A4_dressed_forecourt_day_1672x941.png, A4_dressed_forecourt_day_2400x1080.png, A4_dressed_forecourt_dusk_1672x941.png, A4_dressed_forecourt_dusk_2400x1080.png, A4_dressed_platforms_day_1672x941.png, A4_dressed_platforms_day_2400x1080.png, A4_dressed_platforms_dusk_1672x941.png, A4_dressed_platforms_dusk_2400x1080.png, A4_overview.png, A4_reference_1672x941.png, A4_reference_2400x1080.png, WP9b_away_reference_default.png, WP9b_home_flow1_yard.png, WP9b_home_flow2_build_hq.png, WP9b_home_flow3_reference.png, WP9b_home_flow4_close.png, WP9b_matchday_reference_default.png, WP9b_nav_away_around_block.png, WP9b_nav_matchday_around_block.png, WP9b_scale_after_60m.png, WP9b_scale_after_default.png, WP9b_scale_before_60m.png, WP9b_scale_before_close.png, WP9b_scale_before_default.png, WP9b_scale_before_reference.png, WP9b_turf_away_ours.png, WP9b_turf_away_rival.png, WP9b_turf_home_ours.png, WP9b_turf_home_rival.png, WP9b_turf_matchday_ours.png, WP9b_turf_matchday_rival.png, WP9_away.png, WP9_away_flow1_overview.png, WP9_away_flow2_order.png, WP9_away_flow3_arrived.png, WP9_away_gameview.png, WP9_flow1_home_overview.png, WP9_flow2_build_hq.png, WP9_flow3_highstreet_police.png, WP9_home.png, WP9_home_a1.png, WP9_home_a1_gameview.png, WP9_home_gameview.png, WP9_matchday.png, WP9_matchday_flow1_overview.png, WP9_matchday_flow2_order.png, WP9_matchday_flow3_arrived.png, WP9_matchday_gameview.png, WP9_oldcity.png, WP9_oldcity_gameview.png

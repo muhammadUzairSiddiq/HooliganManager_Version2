@@ -1,0 +1,507 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 841743bdbb37e3149a24a1d8fdc9bacd, type: 3}
+  m_Name: NewCityPrefabLibrary
+  m_EditorClassIdentifier: 
+  entries:
+  - key: char/Fan_Home_A
+    prefab: {fileID: 4994789698348163100, guid: 6e497f5a46647874498cea9f40ac365c, type: 3}
+  - key: char/Fan_Home_B
+    prefab: {fileID: 3110885838323647107, guid: 860dd2ec0f2625743a3935dda7998e32, type: 3}
+  - key: char/Fan_Home_C
+    prefab: {fileID: 2449123388341397924, guid: 142a60a1a8e3e944aac6669efb3a41a9, type: 3}
+  - key: char/Fan_Home_F
+    prefab: {fileID: 3182529836642968321, guid: 09063d745f4290649a49fe0b03c7df97, type: 3}
+  - key: char/Fan_Rival_A
+    prefab: {fileID: 5289575390724171256, guid: 5816ffdecaea6f04cb1981be1501d6f6, type: 3}
+  - key: char/Fan_Rival_B
+    prefab: {fileID: 8871925465639893100, guid: bb910685f56e7f44497bac8cea5f69bb, type: 3}
+  - key: char/Police_Horse
+    prefab: {fileID: 7657216591019610900, guid: 4b607688cf5468f4092bed478cc48424, type: 3}
+  - key: char/Police_Horse_Mounted
+    prefab: {fileID: 3049843166252627098, guid: 92f524b981d3794478a2e296e971ec15, type: 3}
+  - key: char/Police_Mounted
+    prefab: {fileID: 8798929703446349214, guid: 3176171d53cf4d342b9fc1e3bda323d1, type: 3}
+  - key: char/Police_Patrol
+    prefab: {fileID: 5031798171732995509, guid: ee1a59f9559eaf549bc2b6a0b2c0d978, type: 3}
+  - key: char/Police_Patrol_F
+    prefab: {fileID: 443470826713918200, guid: 42778af094c989347991d9413fcde230, type: 3}
+  - key: char/Police_Riot
+    prefab: {fileID: 2219570520444600055, guid: 21cadb500dc0598498709c4ea3639939, type: 3}
+  - key: char/Steward
+    prefab: {fileID: 3499655018192146806, guid: 5cbf59771b6249749b5d1ee47aea99d7, type: 3}
+  - key: char/WP6b_Brian_Home
+    prefab: {fileID: 3148399542278000636, guid: 4c21913a4ee7c294891a34c034b55040, type: 3}
+  - key: char/WP6b_Brian_Neutral
+    prefab: {fileID: 2945712851822049871, guid: c202fb00cf4a04649b7156f20d628a84, type: 3}
+  - key: char/WP6b_Brian_Rival
+    prefab: {fileID: 2351829997302577294, guid: f5f2fa4fa08457b4f853a9c469912e85, type: 3}
+  - key: char/WP6b_Brian_Steward
+    prefab: {fileID: 8515978309142974672, guid: 7b21e0075f957f44bb079b1f0e7478a4, type: 3}
+  - key: char/WP6b_Josh_Home
+    prefab: {fileID: 9096930386848270342, guid: c9e8fa42ee287d24ca620e8f607864e8, type: 3}
+  - key: char/WP6b_Josh_Neutral
+    prefab: {fileID: 6863852577146886193, guid: ead680853978e0142a4770bcf0fda5ea, type: 3}
+  - key: char/WP6b_Josh_Rival
+    prefab: {fileID: 5288191946726369292, guid: a6d21665094d8144a8b96255225ad639, type: 3}
+  - key: char/WP6b_Megan_Home
+    prefab: {fileID: 5755175736349007831, guid: cb378828914189c409c16876c74e4f86, type: 3}
+  - key: char/WP6b_Megan_Neutral
+    prefab: {fileID: 5620413988642880433, guid: 24984cec2c4bd1d4a860c81a47b2ba8b, type: 3}
+  - key: char/WP6b_Megan_Rival
+    prefab: {fileID: 5287449438936514294, guid: 70632b5f0ab2ce84091f650457044a6f, type: 3}
+  - key: char/WP6b_Police_Foot
+    prefab: {fileID: 69533339673432170, guid: 62ffdbac469cb244a8396f1530056ebe, type: 3}
+  - key: char/WP6b_Police_Handler
+    prefab: {fileID: 3332258179992944049, guid: ffb806372c39e824f9ea63cf935f2ee3, type: 3}
+  - key: char/WP6b_Police_Rider
+    prefab: {fileID: 8985041135161835589, guid: eb020748fc6fc3e4087ff35b0b8489fd, type: 3}
+  - key: char/WP6b_Police_Riot
+    prefab: {fileID: 3612588054854517770, guid: 682f4f6987f4bf54daccd91d9a999c03, type: 3}
+  - key: char/WP6b_Remy_Home
+    prefab: {fileID: 4851645271886679974, guid: 27e8bfd5b7eb97a48832e9b8d9f8cb5a, type: 3}
+  - key: char/WP6b_Remy_Neutral
+    prefab: {fileID: 2133718277581384620, guid: ddce0fa3dacfd694ebe6f5f5434623af, type: 3}
+  - key: char/WP6b_Remy_Rival
+    prefab: {fileID: 6924979179916882050, guid: 971d8f3b28693134484751c0fa7f0c6d, type: 3}
+  - key: ui/UI_AreaEdge
+    prefab: {fileID: 8365155893024037208, guid: 10e34fb5fe102e2479eb7989e54f66df, type: 3}
+  - key: ui/UI_Button3D_Arrest
+    prefab: {fileID: 7050813755893130687, guid: ecbbaf6f1c4220e4295c5274b4560ba3, type: 3}
+  - key: ui/UI_Button3D_Block
+    prefab: {fileID: 1782024476320111758, guid: bb0417c409b35d24db6384fb472600c7, type: 3}
+  - key: ui/UI_Button3D_Contain
+    prefab: {fileID: 675069082374183123, guid: 3c62f01088e490f4eaf75c14668f1133, type: 3}
+  - key: ui/UI_Button3D_Disperse
+    prefab: {fileID: 6204273248495790824, guid: 27e7afa8c948c6a4198ebfed56eb692f, type: 3}
+  - key: ui/UI_Button3D_Move
+    prefab: {fileID: 671320298425817962, guid: a87de8d17ae130a459e545a8e0733c0f, type: 3}
+  - key: ui/UI_Button3D_Retreat
+    prefab: {fileID: 7839211062052586551, guid: 38cac5ba005c4d94488734b9287cfa15, type: 3}
+  - key: ui/UI_Button3D_Secure
+    prefab: {fileID: 6066465804258711745, guid: 2c10fba5bf0e329408112ea1b8d1f9dd, type: 3}
+  - key: ui/UI_Button3D_Support
+    prefab: {fileID: 8895800843048883806, guid: d24f6474cb1be5141907492d727f2ea8, type: 3}
+  - key: ui/UI_Label_Area
+    prefab: {fileID: 3800771507315538270, guid: 6830569c7b2a91c48b8620f547a738a0, type: 3}
+  - key: ui/UI_Label_Crowd
+    prefab: {fileID: 3005174453315901511, guid: 7fc3d272fed92fd43bc6d5d4356c15a9, type: 3}
+  - key: ui/UI_Label_Group
+    prefab: {fileID: 5746753224289013191, guid: 64831945d538e7e46907d05967611c1f, type: 3}
+  - key: ui/UI_OrderArrow
+    prefab: {fileID: 232031424696755835, guid: 471c2e5ecf1661443bbe7acb11ae4166, type: 3}
+  - key: ui/UI_Panel3D
+    prefab: {fileID: 5622475657504198477, guid: 325e858d1cbbd37439511d7444efbb75, type: 3}
+  - key: ui/UI_Pin_Alert
+    prefab: {fileID: 4846699272981778528, guid: bea36fcffb69bb3448f0802e354c00b4, type: 3}
+  - key: ui/UI_Pin_Objective
+    prefab: {fileID: 7010710920915377914, guid: a8209c8d165134648bb7776b74894238, type: 3}
+  - key: ui/UI_Pin_Target
+    prefab: {fileID: 1511468386180687672, guid: ebd44caea6283ac448266c7fcbed3682, type: 3}
+  - key: ui/UI_Pin_UnitBadge
+    prefab: {fileID: 4931026596376682147, guid: e073f64c66b615b458330baa4d771f69, type: 3}
+  - key: ui/UI_SelectionRing
+    prefab: {fileID: 3621711532055761213, guid: fd75fd0e55e1a354ea4651f49250cbbb, type: 3}
+  - key: ui/UI_SquadRings
+    prefab: {fileID: 3727691996643386190, guid: acd72740df938d64faa809db847fcac6, type: 3}
+  - key: ui/UI_TaskPin_Away
+    prefab: {fileID: 6686497666904469133, guid: eb3eeee9632963a45892384bc2a80451, type: 3}
+  - key: ui/UI_TaskPin_Home
+    prefab: {fileID: 4327186752144235618, guid: 29cbee0a36c75c84684ddbdb248696c1, type: 3}
+  - key: ui/UI_TaskPin_Matchday
+    prefab: {fileID: 1250931136560180901, guid: 013a015ce0cf1d94eb6078f2db8269a6, type: 3}
+  - key: ui/UI_TensionRing
+    prefab: {fileID: 193941342644630046, guid: dce1c5068bc59c0479a3109d905861c8, type: 3}
+  - key: ui/UI_TroubleZone
+    prefab: {fileID: 853460708303146513, guid: d8e95d47a4d514a469cb5c7778758f3d, type: 3}
+  - key: kit/Areas_A5_A8/Container_20ft_Blue
+    prefab: {fileID: 919132149155446097, guid: 4caf429c84755ff40ad4147970ebec66, type: 3}
+  - key: kit/Areas_A5_A8/Container_20ft_Green
+    prefab: {fileID: 919132149155446097, guid: 4bbc39f2af980af4da3fb2cb02383b5f, type: 3}
+  - key: kit/Areas_A5_A8/Container_20ft_Red
+    prefab: {fileID: 919132149155446097, guid: 7d26a28d0db429e43a679c53f3cc5163, type: 3}
+  - key: kit/Areas_A5_A8/Container_40ft_Blue
+    prefab: {fileID: 919132149155446097, guid: 4d22c4bbb07aba649b08b09f347d819d, type: 3}
+  - key: kit/Areas_A5_A8/Container_40ft_Grey
+    prefab: {fileID: 919132149155446097, guid: 65f3e402c201bc74295427e6f08f1acc, type: 3}
+  - key: kit/Areas_A5_A8/Container_40ft_Orange
+    prefab: {fileID: 919132149155446097, guid: 6b41f7b5d90ec1a4d976abd8e7f3d32d, type: 3}
+  - key: kit/Areas_A5_A8/Docks_Crane
+    prefab: {fileID: 919132149155446097, guid: d215c5a012eaaba41badda78f73712dc, type: 3}
+  - key: kit/Areas_A5_A8/Docks_QuayEdge_W10
+    prefab: {fileID: 919132149155446097, guid: 5ba424fadc8de1c47a03f711e7c1a1b5, type: 3}
+  - key: kit/Areas_A5_A8/Docks_Shed_Steel
+    prefab: {fileID: 919132149155446097, guid: fd0759229d6c76842a36b0ea7a8fd0cd, type: 3}
+  - key: kit/Areas_A5_A8/Docks_Warehouse_Brick
+    prefab: {fileID: 919132149155446097, guid: 2585d61b8cb5219438e1f177335cb76c, type: 3}
+  - key: kit/Areas_A5_A8/NorthEnd_EstateBlock_4S
+    prefab: {fileID: 919132149155446097, guid: ddf248ea5100f544fb00390e2626ec4b, type: 3}
+  - key: kit/Areas_A5_A8/NorthEnd_Garages_W15
+    prefab: {fileID: 919132149155446097, guid: 662ea744f61ee1047a690034e458f8e9, type: 3}
+  - key: kit/Areas_A5_A8/NorthEnd_TowerBlock_12S
+    prefab: {fileID: 919132149155446097, guid: 5ebd99760f7657b4f9df7a7b9fab9efb, type: 3}
+  - key: kit/Areas_A5_A8/OldTown_Archway_W6
+    prefab: {fileID: 919132149155446097, guid: 96ef7d2fd9b635d45bf1adedce01b112, type: 3}
+  - key: kit/Areas_A5_A8/OldTown_House_Timber_W4_Gable
+    prefab: {fileID: 919132149155446097, guid: f144712867d13f64599d8ec07fb31d9f, type: 3}
+  - key: kit/Areas_A5_A8/OldTown_House_Timber_W5_Eaves
+    prefab: {fileID: 919132149155446097, guid: 175f1d1c93cd5234989a70edeaf97db9, type: 3}
+  - key: kit/Areas_A5_A8/OldTown_House_Timber_W5_Gable
+    prefab: {fileID: 919132149155446097, guid: ee4ba5b1d9b82cc4abd810da9287b5a7, type: 3}
+  - key: kit/Areas_A5_A8/OldTown_House_Timber_W6_Eaves
+    prefab: {fileID: 919132149155446097, guid: e578d21644463c64ebe95ea97f05a434, type: 3}
+  - key: kit/Areas_A5_A8/OldTown_MarketCross
+    prefab: {fileID: 919132149155446097, guid: 21fc2923b96125b4d90153f41f4ee916, type: 3}
+  - key: kit/Areas_A5_A8/Pub_Docks
+    prefab: {fileID: 919132149155446097, guid: b19e628f385c4894ea25cb48776382b5, type: 3}
+  - key: kit/Areas_A5_A8/Pub_NorthEnd
+    prefab: {fileID: 919132149155446097, guid: 15aef6260d6f4e14b831ab80bfd29815, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_Arcade_W16
+    prefab: {fileID: 919132149155446097, guid: 3da07c9ae39118d46918466e9c5c1650, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_BeachBar
+    prefab: {fileID: 919132149155446097, guid: b7a196702661e004fb85456e16a450c0, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_BeachHuts_Row5
+    prefab: {fileID: 919132149155446097, guid: e2d5acfa40567c64ba5ce143bab88115, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_BigWheel_Frame
+    prefab: {fileID: 919132149155446097, guid: f4feca1ebb9f94140a553420ff1fec9a, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_BigWheel_Gondola_A
+    prefab: {fileID: 919132149155446097, guid: 8e957275dac42d74c9f5c22cbee042f8, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_BigWheel_Gondola_B
+    prefab: {fileID: 919132149155446097, guid: d4d71733bded53a408aaff53307201be, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_BigWheel_Gondola_C
+    prefab: {fileID: 919132149155446097, guid: 727f72a6bdffc1a4387cfebda082a819, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_BigWheel_Gondola_D
+    prefab: {fileID: 919132149155446097, guid: 78b803ef05e46504b89016a02397e6d8, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_BigWheel_Rotor
+    prefab: {fileID: 919132149155446097, guid: 4a4bf3335e69e7849a6285a84b4d5172, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_Groyne_12m
+    prefab: {fileID: 919132149155446097, guid: a9331c4008d331d449c58c15487737f1, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_LifeguardHut
+    prefab: {fileID: 919132149155446097, guid: f2250588c3eac414193e0991e2384639, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_Promenade_Steps_W10
+    prefab: {fileID: 919132149155446097, guid: 153f135602ad9274bb35b8020eba752f, type: 3}
+  - key: kit/Areas_A5_A8/Seafront_Promenade_W10
+    prefab: {fileID: 919132149155446097, guid: b6ff0edbbd3b645428498b44e3da3dcf, type: 3}
+  - key: kit/Buildings/Church_StMarys
+    prefab: {fileID: 919132149155446097, guid: e311e40d357a738468fea34d53ce487e, type: 3}
+  - key: kit/Buildings/CornerFlats_3S_L
+    prefab: {fileID: 919132149155446097, guid: 95c36ee5e1f9780419140a6f7a0503be, type: 3}
+  - key: kit/Buildings/CornerFlats_3S_R
+    prefab: {fileID: 919132149155446097, guid: 6dd0ad81cae7a4d4fbedb802594d691d, type: 3}
+  - key: kit/Buildings/CornerFlats_4S_L
+    prefab: {fileID: 919132149155446097, guid: a897a62a4dd6e1b4393d02db0260207b, type: 3}
+  - key: kit/Buildings/CornerFlats_4S_R
+    prefab: {fileID: 919132149155446097, guid: 733599068cb7fa14cb217163202fa217, type: 3}
+  - key: kit/Buildings/CornerShop_Chippy_L
+    prefab: {fileID: 919132149155446097, guid: 28f74a73ba18d814ca718d4df0301749, type: 3}
+  - key: kit/Buildings/CornerShop_Chippy_R
+    prefab: {fileID: 919132149155446097, guid: 400c935d17a656942bc2b7e8b7d84df2, type: 3}
+  - key: kit/Buildings/HQ_SupportersClub
+    prefab: {fileID: 919132149155446097, guid: 611e1f8e20944a4459eb0b83eeb2aee4, type: 3}
+  - key: kit/Buildings/Pub_TheCrown
+    prefab: {fileID: 919132149155446097, guid: abf386ca75da4224d8a5cf187bd87aba, type: 3}
+  - key: kit/Buildings/Shop_Classic_W5
+    prefab: {fileID: 919132149155446097, guid: f64d4517a8e6952418867e473d89bbe1, type: 3}
+  - key: kit/Buildings/Shop_Classic_W6
+    prefab: {fileID: 919132149155446097, guid: caa90dbda0fe3b849915f73655e9894a, type: 3}
+  - key: kit/Buildings/Shop_Pentice_W5
+    prefab: {fileID: 919132149155446097, guid: 797735b676f93174f958c3c8dac27203, type: 3}
+  - key: kit/Buildings/Shop_Pentice_W6
+    prefab: {fileID: 919132149155446097, guid: af02e031dbefc9243aea2b564f4d5f2b, type: 3}
+  - key: kit/Buildings/Shop_Takeaway_W5
+    prefab: {fileID: 919132149155446097, guid: 482282763260b1341b45843604fe8f01, type: 3}
+  - key: kit/Buildings/Shop_Takeaway_W6
+    prefab: {fileID: 919132149155446097, guid: 435567014354a82458d8a879ff6d462e, type: 3}
+  - key: kit/Buildings/Shop_TwinDoor_W5
+    prefab: {fileID: 919132149155446097, guid: 0626e8af657ca0549bf1ffc8d75cd6f6, type: 3}
+  - key: kit/Buildings/Shop_TwinDoor_W6
+    prefab: {fileID: 919132149155446097, guid: 6e71233950d005040b5e9aa3a14553f3, type: 3}
+  - key: kit/Buildings/Terrace_2S_W4_Bay
+    prefab: {fileID: 919132149155446097, guid: 20c3afbbad3090646aebd261f081322f, type: 3}
+  - key: kit/Buildings/Terrace_2S_W4_Plain
+    prefab: {fileID: 919132149155446097, guid: 64c77e735517ab74eb83aa740f7f09cb, type: 3}
+  - key: kit/Buildings/Terrace_2S_W4_Render
+    prefab: {fileID: 919132149155446097, guid: 6588510fffdef6840b77c34e016e2463, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_Bay
+    prefab: {fileID: 919132149155446097, guid: 4cb3a046f7ca458439240c37b2f31fc9, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_Corner_Bay_L
+    prefab: {fileID: 919132149155446097, guid: b43794cf33eaf01448d20d6e461802f6, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_Corner_Bay_R
+    prefab: {fileID: 919132149155446097, guid: 51dd83a5726c4394bbfeefc52e214f58, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_Corner_L
+    prefab: {fileID: 919132149155446097, guid: eac7a6d1eb2003c4d9e4d00f0e131b0b, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_Corner_R
+    prefab: {fileID: 919132149155446097, guid: 38464ff203321064b939dc612bc1742f, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_End_L
+    prefab: {fileID: 919132149155446097, guid: 35ef21be514ae32458efa005a2594153, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_End_R
+    prefab: {fileID: 919132149155446097, guid: 5718d071dfcd05648a092ed39068510b, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_Plain
+    prefab: {fileID: 919132149155446097, guid: b5902f81d4052154396d65b8e93baf17, type: 3}
+  - key: kit/Buildings/Terrace_2S_W5_Render
+    prefab: {fileID: 919132149155446097, guid: d71e8158d51259c4eb1d0db176809dd6, type: 3}
+  - key: kit/Buildings/Terrace_2S_W6_Bay
+    prefab: {fileID: 919132149155446097, guid: 0a623c40f32d4d44bbe345ee2bc738aa, type: 3}
+  - key: kit/Buildings/Terrace_2S_W6_Plain
+    prefab: {fileID: 919132149155446097, guid: 3aec34c7b20a5f44eac68d716780f9e7, type: 3}
+  - key: kit/Buildings/Terrace_2S_W6_Render
+    prefab: {fileID: 919132149155446097, guid: 762bc4aefff95cb4989ff2c5360fd236, type: 3}
+  - key: kit/Buildings/Terrace_3S_W4_Bay
+    prefab: {fileID: 919132149155446097, guid: ac4733df03e541041b04058751ebf00a, type: 3}
+  - key: kit/Buildings/Terrace_3S_W4_Plain
+    prefab: {fileID: 919132149155446097, guid: 9dd0ad69b0d235b4082787cddcb1e232, type: 3}
+  - key: kit/Buildings/Terrace_3S_W4_Render
+    prefab: {fileID: 919132149155446097, guid: 1291bbd86237690488640abf72bb87bc, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_Bay
+    prefab: {fileID: 919132149155446097, guid: b32b52bfb7911304b9a424d79336603e, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_Corner_Bay_L
+    prefab: {fileID: 919132149155446097, guid: 2441e2b26ca90504d85ee2e3f8b2f5da, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_Corner_Bay_R
+    prefab: {fileID: 919132149155446097, guid: 63929a9ad63fd114794a21d93ae57cdd, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_Corner_L
+    prefab: {fileID: 919132149155446097, guid: 9666bc7eea56ed7489310c67892c0421, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_Corner_R
+    prefab: {fileID: 919132149155446097, guid: 2acb8566b610e0449873dc5f1a38a33a, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_End_L
+    prefab: {fileID: 919132149155446097, guid: 5888cdfd777633a45a0c6cf5461c43af, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_End_R
+    prefab: {fileID: 919132149155446097, guid: 329fddde23dc3fc489edea3d43981fe5, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_Plain
+    prefab: {fileID: 919132149155446097, guid: 638a4f3619b069a4490930b421939807, type: 3}
+  - key: kit/Buildings/Terrace_3S_W5_Render
+    prefab: {fileID: 919132149155446097, guid: 25793f64e641c2d43b55ef8c73166453, type: 3}
+  - key: kit/Buildings/Terrace_3S_W6_Bay
+    prefab: {fileID: 919132149155446097, guid: df3ded7ef4c538a458512c4d1dc4c334, type: 3}
+  - key: kit/Buildings/Terrace_3S_W6_Plain
+    prefab: {fileID: 919132149155446097, guid: 3d0e9aae93874ab4d989b958d53195a2, type: 3}
+  - key: kit/Buildings/Terrace_3S_W6_Render
+    prefab: {fileID: 919132149155446097, guid: 619f3bac3159fbe478022b31c42a1692, type: 3}
+  - key: kit/Buildings/Upper_1F_W5_Brick
+    prefab: {fileID: 919132149155446097, guid: 966f33a674e57f744b9c992154d2cff8, type: 3}
+  - key: kit/Buildings/Upper_1F_W5_Parapet
+    prefab: {fileID: 919132149155446097, guid: 862fa310161b1f44f97bcfacf7a59c21, type: 3}
+  - key: kit/Buildings/Upper_1F_W5_Render
+    prefab: {fileID: 919132149155446097, guid: f3493f8207308994a9d89ada92e3ad35, type: 3}
+  - key: kit/Buildings/Upper_1F_W6_Brick
+    prefab: {fileID: 919132149155446097, guid: b3248ff28aeeba049b60ec01e88b3f17, type: 3}
+  - key: kit/Buildings/Upper_1F_W6_Parapet
+    prefab: {fileID: 919132149155446097, guid: d3dbd0777db15474aa43c67c17a87aa1, type: 3}
+  - key: kit/Buildings/Upper_1F_W6_Render
+    prefab: {fileID: 919132149155446097, guid: 84776cba3cca393419974f66975ca0f7, type: 3}
+  - key: kit/Buildings/Upper_2F_W5_Brick
+    prefab: {fileID: 919132149155446097, guid: 7c048589d254e1c4ba3dd830bef1d291, type: 3}
+  - key: kit/Buildings/Upper_2F_W5_Parapet
+    prefab: {fileID: 919132149155446097, guid: c30449c0d08f97342b10f8c30b791964, type: 3}
+  - key: kit/Buildings/Upper_2F_W5_Render
+    prefab: {fileID: 919132149155446097, guid: 6e32edb1b5cf08e4ba34e47a4064bfe9, type: 3}
+  - key: kit/Buildings/Upper_2F_W6_Brick
+    prefab: {fileID: 919132149155446097, guid: 28aeb8fc90c882349910917a97114b6b, type: 3}
+  - key: kit/Buildings/Upper_2F_W6_Parapet
+    prefab: {fileID: 919132149155446097, guid: d412574fe87ead54bb833e7c0f672fa7, type: 3}
+  - key: kit/Buildings/Upper_2F_W6_Render
+    prefab: {fileID: 919132149155446097, guid: 5f450a4bde34c1f429d1deb54aef64b5, type: 3}
+  - key: kit/Nature/Bush_Round
+    prefab: {fileID: 919132149155446097, guid: 9f6b7795e61fa5641ad8829bb610fbb5, type: 3}
+  - key: kit/Nature/Hedge_Block
+    prefab: {fileID: 919132149155446097, guid: ab2fb67afa460a54aafa6dd106844747, type: 3}
+  - key: kit/Nature/Planter_Bush
+    prefab: {fileID: 919132149155446097, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
+  - key: kit/Nature/Planter_Tree
+    prefab: {fileID: 919132149155446097, guid: 2dcce5f9e07506c49ae3bb1c28a6d00f, type: 3}
+  - key: kit/Nature/Tree_Street_Lime
+    prefab: {fileID: 919132149155446097, guid: d7854b935cae63b4884624af0852cc70, type: 3}
+  - key: kit/Nature/Tree_Street_Plane
+    prefab: {fileID: 919132149155446097, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
+  - key: kit/Nature/Tree_Street_Tall
+    prefab: {fileID: 919132149155446097, guid: 188d39502edbcea4eb97f4184bf522af, type: 3}
+  - key: kit/Nature/Tree_Young
+    prefab: {fileID: 919132149155446097, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
+  - key: kit/PoliceExtra/Train_Regional_2Car
+    prefab: {fileID: 919132149155446097, guid: 9288dc5f86b78714cb578c0c2fd52b6b, type: 3}
+  - key: kit/PoliceStation/PoliceStation_Main
+    prefab: {fileID: 919132149155446097, guid: 0f1989f8aa95519409c4522086b16454, type: 3}
+  - key: kit/PoliceStation/PoliceStation_Stables
+    prefab: {fileID: 919132149155446097, guid: 041eaee0fcf954c46bbb29d5977d63b9, type: 3}
+  - key: kit/PoliceStation/PoliceStation_VanBays
+    prefab: {fileID: 919132149155446097, guid: 0c534a5f6ffa2164a847cc5caecb2758, type: 3}
+  - key: kit/PoliceStation/PoliceStation_YardGate
+    prefab: {fileID: 919132149155446097, guid: eb064ae860dc6f24e9233e7c762a4fe2, type: 3}
+  - key: kit/PoliceStation/PoliceStation_YardWall_W10
+    prefab: {fileID: 919132149155446097, guid: 27fa1056c974a994393a2c977c7db049, type: 3}
+  - key: kit/Props/A_Board
+    prefab: {fileID: 919132149155446097, guid: 8bd18c69ae62cc6439eedad922e94644, type: 3}
+  - key: kit/Props/Barrier_Crowd
+    prefab: {fileID: 919132149155446097, guid: 696c5567e2b08e84abe2df92684b3c05, type: 3}
+  - key: kit/Props/Barrier_Crowd_Banner
+    prefab: {fileID: 919132149155446097, guid: 7f4fba79b0a8dad4f921653e5f756bb1, type: 3}
+  - key: kit/Props/Barrier_Crowd_Police
+    prefab: {fileID: 919132149155446097, guid: 2e3bfe3df1f8b5145b319f017c903b6f, type: 3}
+  - key: kit/Props/Belisha_Beacon
+    prefab: {fileID: 919132149155446097, guid: ce9abd43b2b01f640af4af9656253380, type: 3}
+  - key: kit/Props/Bench
+    prefab: {fileID: 919132149155446097, guid: 2236652135a2ba2478ce7b5f96e9bb2d, type: 3}
+  - key: kit/Props/Bike_Rack
+    prefab: {fileID: 919132149155446097, guid: afbc2ab3a0e69144a93510c9a1290e96, type: 3}
+  - key: kit/Props/Bin
+    prefab: {fileID: 919132149155446097, guid: 4f53e70c4fa6beb4b8bbaab7abb00355, type: 3}
+  - key: kit/Props/Bin_Wheelie
+    prefab: {fileID: 919132149155446097, guid: adf4d4d2026920a4086cccf5983a55fa, type: 3}
+  - key: kit/Props/Bollard
+    prefab: {fileID: 919132149155446097, guid: 61e91aea9e2e94844a66fd385be3f1c2, type: 3}
+  - key: kit/Props/Bollard_Steel
+    prefab: {fileID: 919132149155446097, guid: c97dda23a0c58724fbef3fea2c6bf181, type: 3}
+  - key: kit/Props/Bus_Stop
+    prefab: {fileID: 919132149155446097, guid: 40df863c84030f34eac8ec9cc0d86f7c, type: 3}
+  - key: kit/Props/Cafe_Parasol
+    prefab: {fileID: 919132149155446097, guid: 71775713378df7842b43c1c9e8098c8f, type: 3}
+  - key: kit/Props/Cafe_TableSet
+    prefab: {fileID: 919132149155446097, guid: c34b9a707434d474483203a023f68055, type: 3}
+  - key: kit/Props/Cone
+    prefab: {fileID: 919132149155446097, guid: b00642e7df2777f47bab14a064da9e53, type: 3}
+  - key: kit/Props/Cordon_Post
+    prefab: {fileID: 919132149155446097, guid: 44045610d05d76c4f84b2d26267fba45, type: 3}
+  - key: kit/Props/Cordon_Tape
+    prefab: {fileID: 919132149155446097, guid: 2054f9664fddfd342b21ce77eacb8f88, type: 3}
+  - key: kit/Props/Fence_Heras
+    prefab: {fileID: 919132149155446097, guid: d6a31104f05c6be41b91ba91adf904f4, type: 3}
+  - key: kit/Props/Lamp_Modern
+    prefab: {fileID: 919132149155446097, guid: 2ae5c3a401066c34e99d9bdde3fa61ca, type: 3}
+  - key: kit/Props/Lamp_Victorian
+    prefab: {fileID: 919132149155446097, guid: 28a856f0090b03f4ca6def1adfa18972, type: 3}
+  - key: kit/Props/Market_Stall
+    prefab: {fileID: 919132149155446097, guid: c71f4ff7c59611f4388c2aa159a9c5ff, type: 3}
+  - key: kit/Props/Phone_Box
+    prefab: {fileID: 919132149155446097, guid: 44e2458af93872947afe89631ae5ba15, type: 3}
+  - key: kit/Props/Picnic_Bench
+    prefab: {fileID: 919132149155446097, guid: 46255443515f4104f8e1363472e4fbed, type: 3}
+  - key: kit/Props/Planter
+    prefab: {fileID: 919132149155446097, guid: 9a6c0fffd855536448b3f7656ef46b03, type: 3}
+  - key: kit/Props/Police_Tent
+    prefab: {fileID: 919132149155446097, guid: 8d420a886ebe6c24ca61da6254acf479, type: 3}
+  - key: kit/Props/Post_Box
+    prefab: {fileID: 919132149155446097, guid: 22a85158982cdb14ba60ed34493f331b, type: 3}
+  - key: kit/Props/Railings
+    prefab: {fileID: 919132149155446097, guid: b27990cc7315d09448e388ccd28c48c3, type: 3}
+  - key: kit/Props/Sign_NoEntry
+    prefab: {fileID: 919132149155446097, guid: db084c7934fa0fd4a9f387cd375ee8ff, type: 3}
+  - key: kit/Props/Sign_Police_Notice
+    prefab: {fileID: 919132149155446097, guid: b7961422876564f448749db854637374, type: 3}
+  - key: kit/Props/Sign_StreetName
+    prefab: {fileID: 919132149155446097, guid: 077c26deb7cfdc349977d3300394a815, type: 3}
+  - key: kit/Props/Sign_Warning
+    prefab: {fileID: 919132149155446097, guid: 6f560bbda5a65d047b6e48c190899e5d, type: 3}
+  - key: kit/Props/Traffic_Light
+    prefab: {fileID: 919132149155446097, guid: 9eccb7ba9b5354a4593abfb2dabe1b8c, type: 3}
+  - key: kit/Props/Turnstile
+    prefab: {fileID: 919132149155446097, guid: 087d728177ca92b46a4bbb7c2f29f092, type: 3}
+  - key: kit/Stadium/Stadium_BannerHanger
+    prefab: {fileID: 919132149155446097, guid: a962a2edc3774514f9e2fb912c9ab655, type: 3}
+  - key: kit/Stadium/Stadium_ConcourseWall_W10
+    prefab: {fileID: 919132149155446097, guid: 6b816feb2bd5e9149b34a65bb66e7019, type: 3}
+  - key: kit/Stadium/Stadium_CrestPanel
+    prefab: {fileID: 919132149155446097, guid: f9f04167dcad2fa4681544522c0065b5, type: 3}
+  - key: kit/Stadium/Stadium_Floodlight
+    prefab: {fileID: 919132149155446097, guid: 3ad17d90c03d448439aced4566c17b07, type: 3}
+  - key: kit/Stadium/Stadium_Gate_East
+    prefab: {fileID: 919132149155446097, guid: 4f5a10c27a811b54497ae4729eb017d1, type: 3}
+  - key: kit/Stadium/Stadium_Gate_Main
+    prefab: {fileID: 919132149155446097, guid: 992293edda75f6d48ae6b3c29348f5b6, type: 3}
+  - key: kit/Stadium/Stadium_Gate_North
+    prefab: {fileID: 919132149155446097, guid: 917bde184f039dc4685124b3a091c949, type: 3}
+  - key: kit/Stadium/Stadium_PerimeterFence_W10
+    prefab: {fileID: 919132149155446097, guid: 68d5e1395b6d4754abd4aa6c0ea908a7, type: 3}
+  - key: kit/Stadium/Stadium_StandBay_W10
+    prefab: {fileID: 919132149155446097, guid: b59e8da1999ecc24a9c17dac3783ea82, type: 3}
+  - key: kit/Stadium/Stadium_StandBay_W5
+    prefab: {fileID: 919132149155446097, guid: fca0c853c8ad84645a1eef6cfd08743f, type: 3}
+  - key: kit/Stadium/Stadium_StandCorner
+    prefab: {fileID: 919132149155446097, guid: 3ff314d20b759114c878d2bde4c4e1f1, type: 3}
+  - key: kit/Stadium/Stadium_StandEndCap_L
+    prefab: {fileID: 919132149155446097, guid: 3155fa6ceac29f044bd04d4dfc391cce, type: 3}
+  - key: kit/Stadium/Stadium_StandEndCap_R
+    prefab: {fileID: 919132149155446097, guid: 437501badc29d98429151f8d0271e5b2, type: 3}
+  - key: kit/Station/Station_BufferStop
+    prefab: {fileID: 919132149155446097, guid: 07d2be8daff81a64d80e4603f813746c, type: 3}
+  - key: kit/Station/Station_Building
+    prefab: {fileID: 919132149155446097, guid: 8fdb22130da8bdf42a5a582ef0c73183, type: 3}
+  - key: kit/Station/Station_CrossingBarrierArm
+    prefab: {fileID: 919132149155446097, guid: ed34fab8746b03640999b9595488b65c, type: 3}
+  - key: kit/Station/Station_LevelCrossing
+    prefab: {fileID: 919132149155446097, guid: 2f61d2673510b8c46aa2ccdd491ee992, type: 3}
+  - key: kit/Station/Station_NameBoard
+    prefab: {fileID: 919132149155446097, guid: 63ee3ef0e41ebd044a762b1af714550f, type: 3}
+  - key: kit/Station/Station_PlatformCanopy_W10
+    prefab: {fileID: 919132149155446097, guid: 509702473d000414e939b0af642a6072, type: 3}
+  - key: kit/Station/Station_PlatformRamp
+    prefab: {fileID: 919132149155446097, guid: df2b2e144ec4b5b4dae0201712161298, type: 3}
+  - key: kit/Station/Station_PlatformRamp_R
+    prefab: {fileID: 919132149155446097, guid: a59880684327fa143b2b743d540c34d3, type: 3}
+  - key: kit/Station/Station_Platform_W10
+    prefab: {fileID: 919132149155446097, guid: e817cd8281911cd40b1ab8ef606eb66e, type: 3}
+  - key: kit/Station/Station_RailCurve_R60_15deg
+    prefab: {fileID: 919132149155446097, guid: bf72deb4d969aaf4191280fff3fc2f63, type: 3}
+  - key: kit/Station/Station_RailStraight_10m
+    prefab: {fileID: 919132149155446097, guid: 814fda87d3a87424e873297f4ddcb1cf, type: 3}
+  - key: kit/Vehicles/Bus_SingleDeck
+    prefab: {fileID: 919132149155446097, guid: 2f1ec00c4b12fe04d89501ede0c4c1e3, type: 3}
+  - key: kit/Vehicles/Car_Estate_Green
+    prefab: {fileID: 919132149155446097, guid: e39a422b69b12ba43a05287c302a52f1, type: 3}
+  - key: kit/Vehicles/Car_Estate_Red
+    prefab: {fileID: 919132149155446097, guid: 072ec35990418be4eb17d86115db2d9e, type: 3}
+  - key: kit/Vehicles/Car_Estate_Silver
+    prefab: {fileID: 919132149155446097, guid: ccbb37a5485ab9d4daeae9906ac9067d, type: 3}
+  - key: kit/Vehicles/Car_Estate_Teal
+    prefab: {fileID: 919132149155446097, guid: cef44b9782962b54faa7844abfbca77d, type: 3}
+  - key: kit/Vehicles/Car_Hatchback_Blue
+    prefab: {fileID: 919132149155446097, guid: 6489bb3035c4ef046966ff22cf680fb7, type: 3}
+  - key: kit/Vehicles/Car_Hatchback_Orange
+    prefab: {fileID: 919132149155446097, guid: c53c29bae7799704384630b44eb25c47, type: 3}
+  - key: kit/Vehicles/Car_Hatchback_Red
+    prefab: {fileID: 919132149155446097, guid: a7fb6d37352266c4fa44d8e931d7a2e1, type: 3}
+  - key: kit/Vehicles/Car_Hatchback_Silver
+    prefab: {fileID: 919132149155446097, guid: f3c4dd3f8f1d40e41926f54d8e959606, type: 3}
+  - key: kit/Vehicles/Car_Hatchback_White
+    prefab: {fileID: 919132149155446097, guid: fe34a50d19c95ed4eae98a98f1f58ea9, type: 3}
+  - key: kit/Vehicles/Car_Hatchback_Yellow
+    prefab: {fileID: 919132149155446097, guid: a51c6cfe080afc94394ac818abe0c82b, type: 3}
+  - key: kit/Vehicles/Car_Saloon_Black
+    prefab: {fileID: 919132149155446097, guid: 606536f81c7605e458e0c9c1d969f441, type: 3}
+  - key: kit/Vehicles/Car_Saloon_Blue
+    prefab: {fileID: 919132149155446097, guid: ab1e742b92f646642b84ba350fbf9a5e, type: 3}
+  - key: kit/Vehicles/Car_Saloon_Grey
+    prefab: {fileID: 919132149155446097, guid: 204ad35cd8ded8042acf4723532f93c8, type: 3}
+  - key: kit/Vehicles/Car_Saloon_Maroon
+    prefab: {fileID: 919132149155446097, guid: aca7e2feeb59fec49bae22e2e6a4bfc7, type: 3}
+  - key: kit/Vehicles/Car_Saloon_White
+    prefab: {fileID: 919132149155446097, guid: 264796a928230ba4185c08134c913273, type: 3}
+  - key: kit/Vehicles/Car_SUV_Black
+    prefab: {fileID: 919132149155446097, guid: 27102c3bd52151c499d986ab7a32d6a0, type: 3}
+  - key: kit/Vehicles/Car_SUV_Blue
+    prefab: {fileID: 919132149155446097, guid: 5fc094f3a71ddb9408897f08847d1e2f, type: 3}
+  - key: kit/Vehicles/Car_SUV_Silver
+    prefab: {fileID: 919132149155446097, guid: 8b8dd899ca6698448b7bca1570814a16, type: 3}
+  - key: kit/Vehicles/PoliceCar
+    prefab: {fileID: 919132149155446097, guid: 37b042bc327fd2445871a0c1e2babb1a, type: 3}
+  - key: kit/Vehicles/PoliceRiotVan
+    prefab: {fileID: 919132149155446097, guid: d739eb3fd90ccde4d8ebc672c3a9c9d0, type: 3}
+  - key: kit/Vehicles/PoliceVan
+    prefab: {fileID: 919132149155446097, guid: 059ee24ff7486b54abce5c9ff49945bb, type: 3}
+  - key: kit/Vehicles/PoliceWaterCannon
+    prefab: {fileID: 919132149155446097, guid: 722b7773491425448be4ca228374efb7, type: 3}
+  - key: kit/Vehicles/Taxi_Cab
+    prefab: {fileID: 919132149155446097, guid: 21ff2a84a53b29445934a1f61ca5db81, type: 3}
+  - key: kit/Vehicles/Van_Panel_Blue
+    prefab: {fileID: 919132149155446097, guid: c68e93463c16b21468618cfd57194a2c, type: 3}
+  - key: kit/Vehicles/Van_Panel_Silver
+    prefab: {fileID: 919132149155446097, guid: e48dca3431f533145b446aee0223e41a, type: 3}
+  - key: kit/Vehicles/Van_Panel_White
+    prefab: {fileID: 919132149155446097, guid: 8f007e5101f7a7040967d6e84b18f8e5, type: 3}

@@ -1,1 +1,4 @@
-2026-12-19T12:24:49 OK wp10-a4
+2026-12-19T18:04:59 FAILED wp13-rts
+System.InvalidOperationException: Stop play first.
+  at NewCityHooliganPlaytest.BeginWp13 (System.String kind) [0x0003a] in D:\Holligan Manager Version 2\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityHooliganPlaytest.cs:48 
+  at HooliganManager.NewCity.EditorTools.NewCityEditorBridge.Tick () [0x00136] in D:\Holligan Manager Version 2\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityEditorBridge.cs:51 

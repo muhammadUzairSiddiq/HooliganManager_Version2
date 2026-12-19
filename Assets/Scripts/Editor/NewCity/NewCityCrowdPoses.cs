@@ -33,8 +33,8 @@ namespace HooliganManager.NewCity.EditorTools
             new[] { ("WP6b_Remy_Rival", "Chant"), ("WP6b_Brian_Rival", "Cheer"), ("WP6b_Josh_Rival", "Push"), ("WP6b_Megan_Rival", "Idle_No"), ("WP6b_Remy_Rival", "Celebrate"), ("WP6b_Brian_Rival", "Chant") },
             // Police (hi-vis foot, riot with shields)
             new[] { ("WP6b_Police_Foot", "Idle"), ("WP6b_Police_Foot", "Idle_FoldArms"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Foot", "Idle_Talk"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Handler", "Idle") },
-            // Steward: no WP6b steward kit yet (WP6b section 8); the handler's black + hi-vis + cap stands in
-            new[] { ("WP6b_Police_Handler", "Idle"), ("WP6b_Police_Handler", "Idle_FoldArms"), ("WP6b_Police_Handler", "Idle_Talk") },
+            // Steward: the WP6b Brian steward kit (orange polo, 20 Dec)
+            new[] { ("WP6b_Brian_Steward", "Idle"), ("WP6b_Brian_Steward", "Idle_FoldArms"), ("WP6b_Brian_Steward", "Idle_Talk") },
             // Mounted (WP6 horse + WP6b rider)
             new[] { ("Police_Horse_Mounted", "Horse_Idle") },
         };

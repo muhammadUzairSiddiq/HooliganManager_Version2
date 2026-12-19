@@ -1,0 +1,24 @@
+WP13 AWAY FAIL  (5 passed, 4 failed, 9 console errors, 0 known)  2026-12-19 18:12:28
+PASS T6 Away mode (HomeMode off) on A4
+PASS T6 AwayMatchdayDirector + AwayExtractionSystem present
+PASS T6 travellers arrive together at ARRIVAL (Platform 2)
+PASS T6 Away Matchday begins; firm THE LOCALS
+INFO capture WP13_away_1_arrival
+FAIL T6 full time reached (pushes held 0, lost 0, at kick-off 0)
+FAIL T6 scorecard with EXTRACT shown at the away end: 
+INFO crew standing at full time 0/0
+INFO capture WP13_away_3_scorecard
+FAIL T6 extraction on Platform 1 held 0/8 s, trip ended
+FAIL T6 reload keeps PlayerData.AwayMatchday
+INFO left-behind crew hurt/arrested and the return Home are not asserted here (Away rule owner: CityGameplay.CheckCampaignCompletion)
+PASS No agent entered a building, wall or blocker (81054 agent samples, 1767 solids)
+-- console errors --
+Exception: IOException: Win32 IO returned 1224. Path: D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\NewCity\wp9-save.json | System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <4449e9424e7e4d4d81a660907c68cb97>:0)
+Exception: IOException: Win32 IO returned 1224. Path: D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\NewCity\wp9-save.json | System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <4449e9424e7e4d4d81a660907c68cb97>:0)
+Exception: IOException: Win32 IO returned 1224. Path: D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\NewCity\wp9-save.json | System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <4449e9424e7e4d4d81a660907c68cb97>:0)
+Exception: IOException: Win32 IO returned 1224. Path: D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\NewCity\wp9-save.json | System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <4449e9424e7e4d4d81a660907c68cb97>:0)
+Exception: IOException: Win32 IO returned 1224. Path: D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\NewCity\wp9-save.json | System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <4449e9424e7e4d4d81a660907c68cb97>:0)
+Exception: IOException: Win32 IO returned 1224. Path: D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\NewCity\wp9-save.json | System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <4449e9424e7e4d4d81a660907c68cb97>:0)
+Exception: InvalidOperationException: Stop play first. | NewCityHooliganPlaytest.BeginWp13 (System.String kind) (at Assets/Scripts/Editor/NewCity/NewCityHooliganPlaytest.cs:48)
+Exception: IOException: Win32 IO returned 1224. Path: D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\NewCity\wp9-save.json | System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <4449e9424e7e4d4d81a660907c68cb97>:0)
+Exception: IOException: Win32 IO returned 1224. Path: D:\Holligan Manager Version 2\HooliganManager_Version2\Artifacts\NewCity\wp9-save.json | System.IO.FileStream..ctor (System.String path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share, System.Int32 bufferSize, System.Boolean anonymous, System.IO.FileOptions options) (at <4449e9424e7e4d4d81a660907c68cb97>:0)

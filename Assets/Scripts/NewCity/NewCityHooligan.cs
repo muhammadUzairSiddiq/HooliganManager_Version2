@@ -53,8 +53,6 @@ public static class NewCityHooligan
         Area == CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneNorthAway : Area == CityAreaId.A4_RailwayStationYard ? CityPointIds.A4_LaneRival : CityPointIds.A1_LaneNorth;
     /// <summary>Location indices that get a WP12 task pin, and which pin.</summary>
     static int[] PinIndices => Area == CityAreaId.A1_MarketStreet ? new[] { 0, 1, 2, 3, 4 } : new[] { 1, 2, 5, 6, 8 };
-    static string PinPrefab => "Assets/NewCity/UI/Prefabs/World/UI_TaskPin_" +
-        (Area == CityAreaId.A2_StadiumQuarter ? "Matchday" : Area == CityAreaId.A4_RailwayStationYard ? "Away" : "Home") + ".prefab";
     public static readonly List<GameObject> TaskPins = new List<GameObject>();
 
     // ---- WP9b step 4: WP6 characters for every Hooligan unit in the new city
@@ -71,22 +69,14 @@ public static class NewCityHooligan
 
     public static GameObject Character(string prefabName)
     {
-#if UNITY_EDITOR
-        return UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/Art/Prefabs/Characters/" + prefabName + ".prefab");
-#else
-        return null;   // player builds: WP9 step 7
-#endif
+        return NewCityPrefabLibrary.Get("char/" + prefabName, "Assets/NewCity/Art/Prefabs/Characters/" + prefabName + ".prefab");
     }
     static int StableHash(string s) { unchecked { int h = 23; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; } }
     /// <summary>The same member always gets the same WP6 home fan.</summary>
     /// <summary>A kit model by path under Assets/NewCity/Art/Models (editor: AssetDatabase; player builds: WP9 step 7).</summary>
     public static GameObject KitModel(string path)
     {
-#if UNITY_EDITOR
-        return UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/Art/Models/" + path + ".fbx");
-#else
-        return null;
-#endif
+        return NewCityPrefabLibrary.Get("kit/" + path, "Assets/NewCity/Art/Models/" + path + ".fbx");
     }
     public static GameObject HomeFan(string key) => Character(HomeFans[StableHash(key) % HomeFans.Length]);
     public static GameObject RivalFan(string key) => Character(RivalFans[StableHash(key) % RivalFans.Length]);
@@ -271,11 +261,7 @@ public static class NewCityHooligan
     /// need these referenced (WP9 step 7) and get null until then.</summary>
     public static GameObject WorldUI(string prefabName)
     {
-#if UNITY_EDITOR
-        return UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/NewCity/UI/Prefabs/World/" + prefabName + ".prefab");
-#else
-        return null;
-#endif
+        return NewCityPrefabLibrary.Get("ui/" + prefabName, "Assets/NewCity/UI/Prefabs/World/" + prefabName + ".prefab");
     }
 
     public static string TaskPinPrefabName =>
@@ -286,7 +272,10 @@ public static class NewCityHooligan
     public static bool OperationSpot(CityOperationType type, out Vector3 spot)
     {
         spot = default;
-        if (!Active || Area != CityAreaId.A1_MarketStreet) return false;
+        if (!Active) return false;
+        if (Area == CityAreaId.A2_StadiumQuarter) return A2Spot(type, out spot);   // WP13 T4
+        if (Area == CityAreaId.A4_RailwayStationYard) return A4Spot(type, out spot);
+        if (Area != CityAreaId.A1_MarketStreet) return false;
         switch (type)
         {
             case CityOperationType.ScoutDistrict: spot = Point(CityPointIds.A1_Landmark, new Vector3(-49, 0, 71.5f)); break;   // St Mary's churchyard gate
@@ -306,7 +295,10 @@ public static class NewCityHooligan
     public static bool JobCopy(CityOperationType type, out string title, out string body)
     {
         title = body = null;
-        if (!Active || Area != CityAreaId.A1_MarketStreet) return false;
+        if (!Active) return false;
+        if (Area == CityAreaId.A2_StadiumQuarter) return A2Copy(type, out title, out body);   // WP13 T4
+        if (Area == CityAreaId.A4_RailwayStationYard) return A4Copy(type, out title, out body);
+        if (Area != CityAreaId.A1_MarketStreet) return false;
         switch (type)
         {
             case CityOperationType.ScoutDistrict: title = "ST MARY'S LOOKOUT"; body = "Walk St Mary's churchyard, then Church Street, and mark who is watching."; break;
@@ -318,6 +310,85 @@ public static class NewCityHooligan
             case CityOperationType.PrepareTransport: title = "LOCK-UP RUN"; body = "Check the van in the Firm Yard lock-ups, then walk the departure route."; break;
             case CityOperationType.FirstAid: title = "CHURCH HALL FIRST AID"; body = "Walk the crew to St Mary's church hall and patch whoever is hurt."; break;
             default: title = "YARD TRAINING"; body = "Three stations in the Firm Yard. The crew punches through each one."; break;
+        }
+        return true;
+    }
+
+    // ---- WP13 T4: A2 Matchday and A4 Away task places (WP9b section 4 tables; ids in CityPointIds). A missing point
+    // returns false so the old landmark placement is used instead.
+    static bool PointSpot(string id, out Vector3 spot)
+    {
+        var p = CityPointRegistry.Get(id);
+        spot = p ? p.Position : default;
+        return p;
+    }
+
+    static bool A2Spot(CityOperationType type, out Vector3 spot)
+    {
+        string id;
+        switch (type)
+        {
+            case CityOperationType.ScoutDistrict: id = CityPointIds.A2_GateNorth; break;           // read the home end from the North Gate
+            case CityOperationType.SupporterRally: id = CityPointIds.A2_PubFirm; break;            // The Firm Pub
+            case CityOperationType.GatherSupplies: id = CityPointIds.A2_ShopGrill; break;          // Matchday Grill stall
+            case CityOperationType.CollectTickets: id = CityPointIds.A2_GateMain; break;           // ticket windows at the Main Gate
+            case CityOperationType.CommunityEvent: id = CityPointIds.A2_FanZone; break;            // fan zone gathering
+            case CityOperationType.ObservePolice: id = CityPointIds.A2_GuardApproach; break;       // police checkpoint, stadium approach
+            case CityOperationType.PrepareTransport: id = CityPointIds.A2_LaneNorthAway; break;    // station-side lane exit (rail side)
+            case CityOperationType.FirstAid: id = CityPointIds.A2_PoliceBay2; break;               // beside the police vans
+            default: id = CityPointIds.A2_GateEast; break;                                         // away end approach
+        }
+        return PointSpot(id, out spot);
+    }
+
+    static bool A4Spot(CityOperationType type, out Vector3 spot)
+    {
+        string id;
+        switch (type)
+        {
+            case CityOperationType.ScoutDistrict: id = CityPointIds.A4_Corner; break;              // crossing corner
+            case CityOperationType.SupporterRally: id = CityPointIds.A4_ShopCafe; break;           // station cafe
+            case CityOperationType.GatherSupplies: id = CityPointIds.A4_TaxiRank; break;           // taxi rank
+            case CityOperationType.CollectTickets: id = CityPointIds.A4_Arrival; break;            // Platform 2 arrival
+            case CityOperationType.CommunityEvent: id = CityPointIds.A4_ClockTower; break;         // under the clock
+            case CityOperationType.ObservePolice: id = CityPointIds.A4_LevelCrossing; break;       // level crossing, police van
+            case CityOperationType.PrepareTransport: id = CityPointIds.A4_Platform1; break;        // the train home
+            case CityOperationType.FirstAid: id = CityPointIds.A4_PoliceBay; break;                // escort van on the forecourt
+            default: id = CityPointIds.A4_AwayEnd; break;                                          // route to the away end
+        }
+        return PointSpot(id, out spot);
+    }
+
+    static bool A2Copy(CityOperationType type, out string title, out string body)
+    {
+        switch (type)
+        {
+            case CityOperationType.ScoutDistrict: title = "NORTH GATE LOOKOUT"; body = "Walk to the North Gate and read the home end before the crowds arrive."; break;
+            case CityOperationType.SupporterRally: title = "FIRM PUB MEET"; body = "Fill The Firm Pub and get the home end singing before kick-off."; break;
+            case CityOperationType.GatherSupplies: title = "MATCHDAY GRILL RUN"; body = "Queue at the Matchday Grill and carry the supplies back to the crew."; break;
+            case CityOperationType.CollectTickets: title = "MAIN GATE TICKETS"; body = "Work the ticket windows at the Main Gate and get the crew through the turnstiles."; break;
+            case CityOperationType.CommunityEvent: title = "FAN ZONE GATHERING"; body = "Gather the home crowd in the fan zone and keep the mood up."; break;
+            case CityOperationType.ObservePolice: title = "APPROACH CHECKPOINT WATCH"; body = "Watch the police vans and barrier line on the stadium approach."; break;
+            case CityOperationType.PrepareTransport: title = "STATION LANE WATCH"; body = "Cover the lane to the station where the rival firm arrives."; break;
+            case CityOperationType.FirstAid: title = "VAN BAY FIRST AID"; body = "Patch up the hurt beside the police van bay at the stadium."; break;
+            default: title = "EAST GATE PREP"; body = "Walk the crew to the East Gate and size up the away end approach."; break;
+        }
+        return true;
+    }
+
+    static bool A4Copy(CityOperationType type, out string title, out string body)
+    {
+        switch (type)
+        {
+            case CityOperationType.ScoutDistrict: title = "CROSSING CORNER SCOUT"; body = "Check their corner by the level crossing before you take it."; break;
+            case CityOperationType.SupporterRally: title = "STATION CAFE MEET"; body = "Meet the travellers at the station cafe and keep their heads together."; break;
+            case CityOperationType.GatherSupplies: title = "TAXI RANK RUN"; body = "Use the taxi rank as the drop and gather what the travellers need."; break;
+            case CityOperationType.CollectTickets: title = "PLATFORM 2 ARRIVAL"; body = "Meet the regional train on Platform 2 and collect the travellers' tickets."; break;
+            case CityOperationType.CommunityEvent: title = "CLOCK TOWER MEETING"; body = "Gather the travelling crew under the station clock."; break;
+            case CityOperationType.ObservePolice: title = "LEVEL CROSSING WATCH"; body = "Watch the police van and barriers at the level crossing."; break;
+            case CityOperationType.PrepareTransport: title = "PLATFORM 1 HOME TRAIN"; body = "Check Platform 1 so the crew can board the train home."; break;
+            case CityOperationType.FirstAid: title = "FORECOURT FIRST AID"; body = "Patch the hurt beside the escort van on the forecourt."; break;
+            default: title = "AWAY END ROUTE"; body = "Walk the level crossing route the travellers take to the away end."; break;
         }
         return true;
     }
@@ -495,10 +566,7 @@ public static class NewCityHooligan
         /// Prefabs load through the AssetDatabase in the editor; player builds need them referenced (WP9 step 7).</summary>
         void AddTaskPins()
         {
-            GameObject prefab = null;
-#if UNITY_EDITOR
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(PinPrefab);
-#endif
+            GameObject prefab = WorldUI(TaskPinPrefabName);
             if (!prefab) { Debug.LogWarning("[NewCityHooligan] WP12 task pin prefab not available in this build"); return; }
             var root = new GameObject("WP12 task pins").transform; root.SetParent(transform, false);
             foreach (int i in PinIndices)

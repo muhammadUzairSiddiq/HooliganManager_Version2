@@ -245,6 +245,7 @@ namespace HooliganManager.NewCity.Police
             var s = PoliceMode.WorldUI("UI_SelectionRing", null);
             if (s) { s.name = "Selection " + Letter; selection = s.GetComponent<WorldUIRing>(); s.SetActive(false); PoliceMode.Track(s); }
             if (rings) rings.SetMembers(Officers.Where(o => o).Select(o => o.transform).Concat(Dogs.Where(d => d).Select(d => d.transform)));
+            if (rings && Unit == UnitType.Mounted) { rings.radius = .9f; rings.width = .16f; }   // 19 Dec: the mounted foot ring in proportion to the half-size horse
             if (Unit == UnitType.Dog)
                 for (int i = 0; i < Dogs.Count && i < Officers.Count; i++)
                 {

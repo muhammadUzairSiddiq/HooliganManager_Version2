@@ -59,6 +59,7 @@ namespace HooliganManager.NewCity.EditorTools
                 errors.Add(type + ": " + msg.Split('\n')[0] + " | " + (trace ?? "").Split('\n').FirstOrDefault());
         }
 
+        static readonly string[] PoliceArrestStates = { "Arrest_Grab", "Arrest_Takedown", "Arrest_Cuff", "Arrest_Stand", "Arrest_Escort", "Arrest_Van" };
         static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; }
         static void Info(string s) => lines.Add("     " + s);
 
@@ -297,6 +298,19 @@ namespace HooliganManager.NewCity.EditorTools
             Check(lastShotDc <= 250, $"P19 Police view at the default zoom under 250 draw calls: {lastShotDc} (live meshes shadowed {budget?.Shadowed}, blob shadows {budget?.Blobs}, baked-pose crowd {budget?.Proxies}, world UI {batcher?.Pieces} pieces in {batcher?.Draws} draws; live because: {budget?.Reasons})");
             yield return Breakdown();
 
+            // P22 (19 Dec developer rule): the old city screen UI panels in Police mode, bound to the operation
+            var scr = Hud.ScreenHud;
+            yield return 1f;
+            Check(scr && scr.PanelNames.Length == 7 && scr.TeamRows == teams.Count && scr.MinimapReady && scr.Caption.Contains(Op.Title) && !GameObject.Find("Operation card"),
+                $"P22 old screen UI: panels {(scr ? string.Join(", ", scr.PanelNames) : "none")} (top, objectives rail, EVENT FEED, coach, transport, crew panel {scr?.TeamRows}/{teams.Count} teams, minimap {(scr && scr.MinimapReady ? "area map rendered" : "NOT READY")}); caption {scr?.Caption}; the WP10 operation card / team cards hidden");
+            // P23 (19 Dec developer feedback): the mounted unit at 50% and animated whenever it moves
+            var horses = teams.Where(t => t.Unit == UnitType.Mounted).SelectMany(t => t.Officers).Where(o => o && o.Rider).ToList();
+            if (horses.Count > 0)
+            {
+                float want = NewCityHooligan.CharacterScale * PoliceScenarios.HorseScale;
+                Check(horses.All(h => Mathf.Abs(h.Model.localScale.x - want) < .01f && h.Rider.transform.IsChildOf(h.Model) && h.Anim.cullingMode == AnimatorCullingMode.AlwaysAnimate),
+                    $"P23 mounted unit at 50% (model scale {horses[0].Model.localScale.x:0.00} = {want:0.00}), rider seated under the horse, horse + rider always animate; foot ring radius .9");
+            }
             // P3: input — a tap on an officer selects his team; a task + a world tap orders it
             var first = teams[0];
             Op.Deselect();
@@ -307,7 +321,9 @@ namespace HooliganManager.NewCity.EditorTools
             int cast = teams.Sum(t => t.Strength) + PoliceOperation.Groups.Sum(g => g.LiveCount);
             Time.timeScale = 3f;
             float lastMinute = -1;
-            bool shotLine = false, shotCuff = false, shotVan = false, shotBeat = false, shotTrain = false;
+            bool shotLine = false, shotCuff = false, shotVan = false, shotBeat = false, shotTrain = false; bool shotMounted = false;
+            var horseMoving = new List<(float speed, string clip, float t, float riderSpeed)>(); var horseStill = new List<string>();
+            int pairSamples = 0, pairStateMiss = 0; float pairOffsetMax = 0f; var handGaps = new List<float>();
             var done = new HashSet<string>();
             bool Once(string key) => done.Add(key);
             while (!Op.Finished)
@@ -328,6 +344,34 @@ namespace HooliganManager.NewCity.EditorTools
                 if (!shotBeat && Op.ObjectiveArrowText != null && Op.Markers.Count > 0) { shotBeat = true; yield return Shot("beat_marker", Op.Markers[0].Position, 50f); }
                 var train = UnityEngine.Object.FindFirstObjectByType<PoliceTrain>();
                 if (!shotTrain && train && train.Stopped) { shotTrain = true; yield return Shot("train_platform", new Vector3(-6, 0, 22), 58f); }
+                foreach (var h in horses) if (h && h.Anim && Time.frameCount % 15 == 0)
+                    {
+                        float sp = h.Speed; var st = h.Anim.GetCurrentAnimatorStateInfo(0);
+                        if (sp > 1f) horseMoving.Add((sp, h.LocoClip, st.normalizedTime, h.Rider ? h.Rider.speed : 0f));
+                        else horseStill.Add(h.LocoClip);
+                    }
+                if (Time.frameCount % 10 == 0)
+                    foreach (var o in Op.Teams.SelectMany(t => t.Officers).Where(o => o && o.Paired && o.Anim))
+                    {
+                        var heldP = PoliceOperation.Groups.SelectMany(g => g.Members).Where(m => m && m.Body && m.Body.Paired)
+                            .OrderBy(m => (m.Position - o.transform.position).sqrMagnitude).FirstOrDefault();
+                        if (!heldP) continue;
+                        var st = o.Anim.GetCurrentAnimatorStateInfo(0); var ss = heldP.Body.Anim.GetCurrentAnimatorStateInfo(0);
+                        if (o.Anim.IsInTransition(0) || heldP.Body.Anim.IsInTransition(0)) continue;
+                        string name = PoliceArrestStates.FirstOrDefault(n => st.IsName(n));
+                        if (name == null) continue;
+                        pairSamples++;
+                        if (!ss.IsName(name)) pairStateMiss++;
+                        var want = heldP.transform.position + heldP.transform.rotation * new Vector3(.42f, 0, -.20f);
+                        pairOffsetMax = Mathf.Max(pairOffsetMax, Vector3.Distance(o.transform.position, want), Quaternion.Angle(o.transform.rotation, heldP.transform.rotation) > 2f ? 1f : 0f);
+                        if (o.HandIKOn)
+                        {
+                            var lh = o.Anim.GetBoneTransform(HumanBodyBones.LeftHand); var rh = heldP.Body.Anim.GetBoneTransform(HumanBodyBones.RightHand);
+                            if (lh && rh) handGaps.Add(Vector3.Distance(lh.position, rh.position));
+                        }
+                    }
+                var walker = horses.FirstOrDefault(h => h && h.Speed > 1f);
+                if (!shotMounted && walker) { shotMounted = true; yield return Shot("mounted_walk", walker.transform.position, 30f); }
                 if (Time.frameCount % 30 == 0) cast = Mathf.Max(cast, Op.Teams.Sum(t => t.Strength) + PoliceOperation.Groups.Sum(g => g.LiveCount));
                 yield return null;
             }
@@ -336,7 +380,16 @@ namespace HooliganManager.NewCity.EditorTools
             yield return NewCityPlayRunner.Until(() => !Op.Vans.Any(v => v && v.Driving) && (target != CityAreaId.A3_CivicSquare || Op.Booked + Op.Bailed >= Op.Vans.Sum(v => v ? v.Delivered : 0) && !Op.Vans.Any(v => v && v.Count > 0 && !v.Gone)), 90);
             yield return 1f;
             yield return Shot("end_report", Op.Teams[0].Centre, CityCameraRig.Design.Default);
-
+            if (horses.Count > 0)
+            {
+                bool gait = horseMoving.Count > 0 && horseMoving.All(x => x.clip.Length > 0 && x.clip != "Horse_Idle" && (x.speed < 3.5f || x.clip == "Horse_Gallop" || x.clip == "Horse_Walk") && x.riderSpeed > .7f)
+                    && horseMoving.Select(x => x.t).Distinct().Count() > 1;
+                Check(gait, $"P23 the horse animates with its speed (NavMesh speed > 1 m/s never shows Horse_Idle; the rider's Ride_Idle runs faster with the gait): {horseMoving.Count} moving samples " +
+                    string.Join(", ", horseMoving.GroupBy(x => x.clip).Select(g => $"{g.Key} x{g.Count()} at {g.Min(x => x.speed):0.0}-{g.Max(x => x.speed):0.0} m/s rider x{g.Average(x => x.riderSpeed):0.00}")) + $"; standing: {string.Join(", ", horseStill.GroupBy(x => x).Select(g => g.Key + " x" + g.Count()))}");
+            }
+            var news = Hud.ScreenHud;
+            Check(news && news.NewsRows > 0 && news.NewsRows == Mathf.Min(Op.FeedLines.Count, CityNewsFeed.MaximumEntries) && Op.FeedLines.Any(f => f.Text.Contains("ESCALATION") || f.Text.Contains("rrest") || f.Text.Contains("Booked") || f.Text.Contains("stopped")),
+                $"P22 EVENT FEED (old news feed panel) shows the operation feed: {news?.NewsRows} rows; latest {news?.NewsLatest}");
             // ---------------------------------------------------------- checks
             Info("beats fired: " + string.Join(" | ", Op.Beats.Select(b => (b.Fired ? "" : "NOT ") + b.Name)));
             Check(Op.Beats.All(b => b.Fired), $"P12 every screenplay beat fired ({Op.Beats.Count(b => b.Fired)}/{Op.Beats.Count})");
@@ -352,12 +405,14 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 var p = full[0];
                 Check(p.HasCuffs, "P6 cuffs visible on the suspect's wrist from the cuff step on");
-                string[] suspectClips = { "PA_SuspectSeized", "Kneeling+", "CuffedKneel+", "Cuffed+", "PA_SuspectIntoCar" };   // WP6b S7-S12
-                Check(suspectClips.All(a => p.Body.ActionLog.Contains(a)), $"P6 suspect clips S7 seized > S8 kneel > S9 cuffed kneeling > S10/S11 cuffed stand/walk > S12 into the van: {string.Join(",", p.Body.ActionLog.Where(a => suspectClips.Contains(a)))}");
-                string[] officerClips = { "PA_PoliceGrabArm", "Kneeling+", "PA_PoliceTakedown", "PA_PoliceCuff", "PA_PoliceLiftUp", "Escorting+", "PA_PoliceSeatSuspect" };   // WP6b O10-O15
-                var officers = Op.Teams.SelectMany(t => t.Officers).Where(o => o && o.ActionLog.Contains("PA_PoliceGrabArm")).ToList();
-                var bestOfficer = officers.OrderByDescending(o => officerClips.Count(c => o.ActionLog.Contains(c))).FirstOrDefault();
-                Check(bestOfficer && officerClips.All(c => bestOfficer.ActionLog.Contains(c)), $"P6 officer clips O10 grab > O11 takedown over kneel > O12 cuff > O13 lift up > O14 escort walk > O15 seat suspect on {officers.Count} officers: {(bestOfficer ? string.Join(",", bestOfficer.ActionLog.Where(a => officerClips.Contains(a))) : "none")}");
+                // WP6b 5.6: the paired BL chain on both bodies, every step started by code on the same frame
+                string[] steps = { "@Arrest_Grab", "@Arrest_Takedown", "@Arrest_Cuff", "@Arrest_Stand", "@Arrest_Escort", "@Arrest_Van" };
+                Check(steps.All(a => p.Body.ActionLog.Contains(a)), $"P6 suspect plays the paired chain S7-S12 (BL_Arrest_*_Suspect): {string.Join(",", p.Body.ActionLog.Where(a => a.StartsWith("@")))}");
+                var officers = Op.Teams.SelectMany(t => t.Officers).Where(o => o && o.ActionLog.Contains("@Arrest_Grab")).ToList();
+                var bestOfficer = officers.OrderByDescending(o => steps.Count(c => o.ActionLog.Contains(c))).FirstOrDefault();
+                Check(bestOfficer && steps.All(c => bestOfficer.ActionLog.Contains(c)), $"P6 officer plays the paired chain O10-O15 (BL_Arrest_*_Officer) on {officers.Count} officers: {(bestOfficer ? string.Join(",", bestOfficer.ActionLog.Where(a => a.StartsWith("@"))) : "none")}");
+                Check(pairSamples > 0 && pairOffsetMax < .08f && pairStateMiss == 0, $"P6 pair offset: officer at suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing, both in the same Arrest_ state: {pairSamples} samples, worst offset {pairOffsetMax:0.000} m, state mismatches {pairStateMiss}");
+                Check(handGaps.Count > 0 && handGaps.Max() < .05f, $"P6 left-hand IK on the cuffs during Cuff / Stand / Escort: {handGaps.Count} samples, gap officer LeftHand to suspect RightHand max {(handGaps.Count > 0 ? handGaps.Max() : -1):0.000} m, mean {(handGaps.Count > 0 ? handGaps.Average() : -1):0.000} m");
             }
             var talks = people.Where(p => p.Chain.Contains("talk:talking")).ToList();
             if (talks.Count > 0)
@@ -409,13 +464,16 @@ namespace HooliganManager.NewCity.EditorTools
             var missing = new SortedSet<string>();
             foreach (var body in PoliceBody.All.Where(b => b && b.Anim && b.Anim.runtimeAnimatorController))
                 foreach (var a in body.ActionLog.Select(x => x.TrimEnd('+', '-')).Distinct())
-                    if (!a.StartsWith("IdleStyle") && !body.Has(a)) missing.Add($"{body.Anim.runtimeAnimatorController.name}.{a}");
+                    if (a.StartsWith("@") ? !body.Anim.HasState(0, Animator.StringToHash(a.Substring(1))) : !a.StartsWith("IdleStyle") && !body.Has(a)) missing.Add($"{body.Anim.runtimeAnimatorController.name}.{a}");
             Check(missing.Count == 0, $"P21 every action sent by the operation has its Animator parameter: {(missing.Count == 0 ? "all present" : "missing " + string.Join(", ", missing))}");
             var empty = new List<string>();
             foreach (var path in new[] { "Assets/NewCity/Art/Characters/Controllers/AC_Police.controller", "Assets/NewCity/Art/Characters/Controllers/AC_Fan.controller" })
             {
                 var ac = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path);
                 if (!ac) { empty.Add(path + " missing"); continue; }
+                foreach (var s in ac.layers[0].stateMachine.states)
+                    if ((s.state.name.StartsWith("Arrest_") || s.state.name == "MX_Kneel_Idle" || s.state.name == "CuffedKneel" || s.state.name == "Benched") && !s.state.iKOnFeet) empty.Add($"{ac.name}/{s.state.name} Foot IK off");
+                if (ac.name == "AC_Police" && !ac.layers[0].iKPass) empty.Add("AC_Police base layer IK pass off");
                 foreach (var layer in ac.layers) foreach (var s in layer.stateMachine.states)
                     if (s.state.name != "Empty" && !s.state.motion) empty.Add($"{ac.name}/{layer.name}/{s.state.name}");
             }

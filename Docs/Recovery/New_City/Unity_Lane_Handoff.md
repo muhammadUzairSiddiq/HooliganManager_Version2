@@ -1,0 +1,44 @@
+# Unity lane handoff (start point after a context reset)
+
+## 19 Dec 2026 round (combined: Police + horse + screen UI + arrest chain + WP13)
+- **State:**
+  - Police runs on the WP6b characters: Police_Foot, Riot, Handler and the Mounted rider, plus the Remy, Brian, Josh and Megan kits, with Brian as the steward.
+  - The horse is at 50% and animated by speed.
+  - The old screen UI (top, objectives, EVENT FEED, crew, minimap) is back in Police mode.
+  - The paired BL_Arrest chain (Grab to Van) runs with the snap and the hand IK.
+  - Results:
+    - checks 85/0;
+    - Police A1 28/5, A2 31/7, A3 33/7, A4 36/6;
+    - WP13 matchday 8/2.
+  - Details are in the top entry of Docs/Recovery/Implementation_Status.md.
+- **Open (Police):**
+  - False failures in P2 (mounted look), P21 (@Arrest params on AC_Fan, old Arrest_Kneel) and P23 scale (it reads 1.06).
+  - P6 pair mismatches on A1 and A3.
+  - Hand IK peaks: blend the weight.
+  - The A2 feed check.
+  - P19 draw calls 287–367, budget 250.
+- **Open (Hooligan / WP13):**
+  - Hooligan P22: 1 feed line, minimap camera outside the area.
+  - T5 raid waves never run.
+  - The wp13 away and rts reports are not written.
+  - wp9-save.json IO 1224 lock.
+  - T0: the home kit goes GREEN (material only), done with T1. The rival stays blue.
+- **Next:**
+  - Targeted rounds only:
+    - a Police change runs Police on 1–2 areas;
+    - a Hooligan change runs wp13 plus WP9 Home.
+  - Full round (A1–A4 rebuild) only every 3rd batch or before a milestone. No rebuild unless scenes or dressing change.
+  - Commit locally, then send the peer "round done" at once.
+- **Key files:**
+  - Police: Assets/Scripts/NewCity/Police/PoliceScreenHud.cs, PoliceHud.cs, PoliceBody.cs (pair API, PairHandIK), PoliceActions.cs (arrest chain), PoliceScenarios.cs (HorseScale).
+  - Editor: Assets/Scripts/Editor/NewCity/NewCityCharacterSetup.cs (Paired states, foot IK), NewCityPolicePlaytest.cs (P6/P21/P22/P23), NewCityHooliganPlaytest*.cs (P22, wp13-*), NewCityEditorBridge.cs.
+  - The round script is in the scratchpad (round.sh). Rebuild it if the scratchpad was cleared: the bridge commands are wp6b-build, prefab-library, build:A1..A4, checks, wp9, wp10 a1..a4, wp13-matchday|away|rts.
+- **Never stage:**
+  - Tools/Blender;
+  - Police_Dog.fbx;
+  - the wp9 and wp10 save json files;
+  - Artifacts/NewCity/Art/{buildings,policestation,vehicles};
+  - WP6_Characters.md, WP4_Building_Kit.md and Asset_Sources.md;
+  - QualitySettings.asset;
+  - Assets/NewCity/Art/Models;
+  - the Volume_* reorder.

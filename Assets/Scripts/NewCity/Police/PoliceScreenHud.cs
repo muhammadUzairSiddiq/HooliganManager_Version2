@@ -1,0 +1,364 @@
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HooliganManager.NewCity.Police
+{
+    /// <summary>
+    /// Developer UI rule (19 Dec): the SCREEN UI of the old city stays the same in the new city. This rebuilds the old
+    /// Police HUD panels (PoliceCityMode.BuildHud: same LandscapeUI/ReferenceHudSkin calls, frame and positions) and binds
+    /// them to the new-city operation:
+    /// top panel (caption + DISPATCH + SAVE &amp; MENU), shift-task rail with ticks and SHOW ME, dispatch log, coach strip
+    /// (radio / next call + SEND), the transport card (resources + FOLLOW), the selected-officers panel (one row per team,
+    /// SELECT ALL / DESELECT) and the compact minimap (old LiveMiniMap frame: 330 x 220 bottom-right, MINIMAP / N, + / -)
+    /// showing the new-city area. The approved 3D world UI and PoliceHud's task/context bar, toast, briefing and report
+    /// cards are unchanged.
+    /// </summary>
+    public sealed class PoliceScreenHud : MonoBehaviour
+    {
+        PoliceOperation op;
+        PoliceHud hud;
+        Canvas canvas;
+        RectTransform frame;
+        TextMeshProUGUI caption, shiftTitle, coachText, squadTitle, transportText, followLabel, coachLabel;
+        readonly ReferenceObjectiveTick[] ticks = new ReferenceObjectiveTick[4];
+        readonly TextMeshProUGUI[] taskTitles = new TextMeshProUGUI[4], taskProgress = new TextMeshProUGUI[4];
+        readonly List<(Button b, TextMeshProUGUI t, PoliceTeam team)> rows = new List<(Button, TextMeshProUGUI, PoliceTeam)>();
+        readonly Dictionary<TextMeshProUGUI, string> shown = new Dictionary<TextMeshProUGUI, string>();
+        // minimap
+        RectTransform mapFrame, iconLayer; RawImage feed; RenderTexture mapRt; Rect area; float zoom = 1f;
+        readonly List<Image> dots = new List<Image>();
+        float nextDots;
+
+        public static PoliceScreenHud Attach(PoliceOperation operation, PoliceHud policeHud)
+        {
+            var s = policeHud.gameObject.AddComponent<PoliceScreenHud>();
+            s.op = operation; s.hud = policeHud;
+            s.Build();
+            return s;
+        }
+
+        public string Caption => caption ? caption.text : "";
+        public string ShiftTitle => shiftTitle ? shiftTitle.text : "";
+        public int TeamRows => rows.Count;
+        public bool MinimapReady => mapRt && feed && feed.texture == mapRt;
+        public string[] PanelNames => frame ? new[] { "Top", "ShiftTasks", "NewsFeed", "Coach", "Transport", "Officers", "Minimap" }.Where(n => frame.Find(n)).ToArray() : new string[0];
+
+        void Build()
+        {
+            var cgo = new GameObject("PoliceCommandCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            cgo.transform.SetParent(transform, false);
+            canvas = cgo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 30;   // under PoliceHud's cards (40)
+            LandscapeUI.ConfigureLandscapeScaler(cgo.GetComponent<CanvasScaler>());
+            var safe = LandscapeUI.Rect("Safe", cgo.transform, 0, 0, 1600, 900); LandscapeUI.Stretch(safe);
+            frame = LandscapeUI.Rect("Frame", safe, 0, 0, 1600, 900);
+            var viewport = safe.gameObject.AddComponent<LandscapeViewport>(); viewport.frame = frame; viewport.Fit();
+
+            // Top panel
+            var top = LandscapeUI.Panel("Top", frame, 16, 14, 1568, 58, true); ReferenceHudSkin.Card(top);
+            caption = LandscapeUI.Text("Career", frame, "", 36, 22, 1040, 42, 22, LandscapeUI.White, true); ReferenceHudSkin.Type(caption);
+            caption.richText = true; caption.enableAutoSizing = true; caption.fontSizeMin = 15; caption.fontSizeMax = 22;
+            LandscapeUI.Button("Dispatch", frame, "DISPATCH", 1110, 20, 220, 46).onClick.AddListener(Send);   // WP10 has no dispatch sheet: DISPATCH sends to the next open call
+            LandscapeUI.Button("Menu", frame, "SAVE & MENU", 1340, 20, 226, 46).onClick.AddListener(ExitToMenu);
+
+            // Shift tasks (objectives rail)
+            var rail = LandscapeUI.Panel("ShiftTasks", frame, ReferenceHudSkin.RailX, ReferenceHudSkin.ObjectiveTop, ReferenceHudSkin.RailWidth, ReferenceHudSkin.ObjectiveHeight, true).rectTransform;
+            ReferenceHudSkin.RailFrame(rail.GetComponent<Image>()); ReferenceHudSkin.Header(rail, ReferenceHudSkin.HeaderHeight);
+            shiftTitle = LandscapeUI.Text("Stage", rail, "", 12, 4, ReferenceHudSkin.RailWidth - 24, 31, 21, LandscapeUI.White, true); ReferenceHudSkin.Type(shiftTitle);
+            shiftTitle.enableAutoSizing = true; shiftTitle.fontSizeMin = 13; shiftTitle.fontSizeMax = 21;
+            for (int i = 0; i < taskTitles.Length; i++)
+            {
+                var slot = LandscapeUI.Rect("TaskRow" + i, rail, 8, 44 + i * 40, ReferenceHudSkin.RailWidth - 16, 38);
+                ticks[i] = LandscapeUI.Rect("TaskCheck" + i, slot, 5, 9, 20, 20).gameObject.AddComponent<ReferenceObjectiveTick>(); ticks[i].raycastTarget = false;
+                taskTitles[i] = LandscapeUI.Text("TaskTitle" + i, slot, "", 34, 0, ReferenceHudSkin.RailWidth - 104, 38, 19, LandscapeUI.White); ReferenceHudSkin.Type(taskTitles[i]);
+                taskTitles[i].enableAutoSizing = true; taskTitles[i].fontSizeMin = 12; taskTitles[i].fontSizeMax = 17; taskTitles[i].richText = true;
+                taskProgress[i] = LandscapeUI.Text("TaskProgress" + i, slot, "", ReferenceHudSkin.RailWidth - 70, 0, 52, 38, 18, LandscapeUI.White, true, TextAlignmentOptions.Right); ReferenceHudSkin.Type(taskProgress[i]);
+            }
+            LandscapeUI.Button("ShowMe", rail, "SHOW ME", 8, 202, ReferenceHudSkin.RailWidth - 16, 33).onClick.AddListener(ShowMe);
+
+            // EVENT FEED: the old city news feed panel (CityNewsFeed: same rail, header, rows, icon, timestamp), fed by the
+            // operation feed (beats, arrests, bookings, escalation)
+            BuildNewsFeed();
+
+            // Coach strip: radio bark, or the next call with SEND
+            var coach = LandscapeUI.Panel("Coach", frame, ReferenceHudSkin.RailX + ReferenceHudSkin.RailWidth + 12, ReferenceHudSkin.ObjectiveTop, 860, 48, true).rectTransform;
+            coach.name = "Coach"; ReferenceHudSkin.Card(coach.GetComponent<Image>());
+            coachText = LandscapeUI.Text("Headline", coach, "", 12, 4, 600, 40, 20, LandscapeUI.White, true); coachText.richText = true; coachText.overflowMode = TextOverflowModes.Ellipsis; ReferenceHudSkin.Type(coachText);
+            var send = LandscapeUI.Button("Send", coach, "SEND", 620, 4, 230, 40, "dark");
+            var sendImage = send.GetComponent<Image>(); if (sendImage) sendImage.color = new Color(.16f, .45f, .85f, 1f);
+            coachLabel = send.GetComponentInChildren<TextMeshProUGUI>();
+            send.onClick.AddListener(Send);
+
+            // Transport card (top right): resources + FOLLOW
+            var transport = LandscapeUI.Panel("Transport", frame, 1312, 84, 274, 150, true).rectTransform; ReferenceHudSkin.Card(transport.GetComponent<Image>());
+            var follow = LandscapeUI.Button("Follow", transport, "FOLLOW", 10, 8, 254, 40); follow.onClick.AddListener(() => op.ToggleFollow());
+            followLabel = follow.GetComponentInChildren<TextMeshProUGUI>();
+            transportText = LandscapeUI.Text("Resources", transport, "", 12, 54, 250, 88, 16, LandscapeUI.White); transportText.richText = true; ReferenceHudSkin.Type(transportText);
+
+            // Selected officers (bottom left): one row per team
+            var squad = LandscapeUI.Panel("Officers", frame, ReferenceHudSkin.RailX, ReferenceHudSkin.SquadTop, ReferenceHudSkin.SquadWidth, 900 - 12 - ReferenceHudSkin.SquadTop, true).rectTransform;
+            ReferenceHudSkin.RailFrame(squad.GetComponent<Image>()); ReferenceHudSkin.Header(squad, 44);
+            squadTitle = LandscapeUI.Text("Selection", squad, "", 11, 6, ReferenceHudSkin.SquadWidth - 22, 34, 19, LandscapeUI.White, true); ReferenceHudSkin.Type(squadTitle);
+            var roster = LandscapeUI.Scroll("OfficerRoster", squad, 8, 50, ReferenceHudSkin.SquadWidth - 16, 900 - 12 - ReferenceHudSkin.SquadTop - 104).content;
+            var rosterLayout = roster.GetComponent<VerticalLayoutGroup>(); if (rosterLayout) rosterLayout.spacing = 6;
+            foreach (var t in op.Teams)
+            {
+                var team = t;
+                var button = LandscapeUI.Button("Team" + t.Letter, roster, "", 0, 0, ReferenceHudSkin.SquadWidth - 36, 50); LandscapeUI.LayoutSize(button.gameObject, ReferenceHudSkin.SquadWidth - 36, 50);
+                button.onClick.AddListener(() => { if (op.Selected == team) op.Deselect(); else op.SelectTeam(team); });
+                var label = button.GetComponentInChildren<TextMeshProUGUI>(); label.fontSizeMax = 18; label.fontSizeMin = 13; label.richText = true; label.alignment = TextAlignmentOptions.Left;
+                rows.Add((button, label, team));
+            }
+            // SELECT ALL: orders go to one team at a time in WP10, so it steps through the teams on duty
+            LandscapeUI.Button("SelectAll", squad, "SELECT ALL", 8, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38).onClick.AddListener(NextTeam);
+            LandscapeUI.Button("DeselectAll", squad, "DESELECT", ReferenceHudSkin.SquadWidth - 148, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38).onClick.AddListener(() => op.Deselect());
+
+            BuildMinimap();
+        }
+
+        // ------------------------------------------------------------------ EVENT FEED (old CityNewsFeed panel)
+
+        RectTransform newsPanel; GameObject newsBody; ScrollRect newsScroll; TextMeshProUGUI newsHeader, newsToggle;
+        readonly List<(GameObject root, TextMeshProUGUI clock, TextMeshProUGUI text, RawImage icon)> newsRows = new List<(GameObject, TextMeshProUGUI, TextMeshProUGUI, RawImage)>();
+        bool newsOpen = true; int newsShown = -1, newsUnread;
+        const int NewsWidth = ReferenceHudSkin.RailWidth, NewsHeader = ReferenceHudSkin.HeaderHeight, NewsHeight = ReferenceHudSkin.NewsHeight, NewsMessage = NewsWidth - 111;
+        public int NewsRows => newsShown < 0 ? 0 : newsShown;
+        public string NewsLatest => op && op.FeedLines.Count > 0 ? op.FeedLines[op.FeedLines.Count - 1].Text : "";
+
+        void BuildNewsFeed()
+        {
+            var card = LandscapeUI.Panel("NewsFeed", frame, ReferenceHudSkin.RailX, ReferenceHudSkin.NewsTop, NewsWidth, NewsHeight, true);
+            newsPanel = card.rectTransform; ReferenceHudSkin.RailFrame(card); ReferenceHudSkin.Header(newsPanel, NewsHeader);
+            var header = LandscapeUI.Button("NewsToggle", newsPanel, "EVENT FEED", 4, 1, NewsWidth - 8, NewsHeader - 2);
+            ((Image)header.targetGraphic).color = Color.clear;
+            header.onClick.AddListener(() => { newsOpen = !newsOpen; newsShown = -1; });
+            newsHeader = header.GetComponentInChildren<TextMeshProUGUI>();
+            LandscapeUI.Place(newsHeader.rectTransform, 8, 0, NewsWidth - 64, NewsHeader - 2);
+            newsHeader.alignment = TextAlignmentOptions.Left; newsHeader.fontSizeMin = 18; newsHeader.fontSizeMax = 23; ReferenceHudSkin.Type(newsHeader);
+            newsToggle = LandscapeUI.Text("ToggleMark", header.transform, "−", NewsWidth - 48, 0, 32, NewsHeader - 2, 24, LandscapeUI.Muted, true, TextAlignmentOptions.Center);
+            newsBody = LandscapeUI.Rect("NewsBody", newsPanel, 6, NewsHeader + 5, NewsWidth - 12, NewsHeight - NewsHeader - 12).gameObject;
+            newsScroll = LandscapeUI.Scroll("NewsHistory", newsBody.transform, 0, 0, NewsWidth - 12, NewsHeight - NewsHeader - 12);
+            var layout = newsScroll.content.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(3, 3, 0, 2); layout.spacing = 4; layout.childControlHeight = true;
+            newsScroll.movementType = ScrollRect.MovementType.Clamped;
+        }
+
+        void RefreshNews()
+        {
+            int count = Mathf.Min(op.FeedLines.Count, CityNewsFeed.MaximumEntries);
+            if (count == newsShown) return;
+            newsUnread += Mathf.Max(0, count - Mathf.Max(0, newsShown)); if (newsOpen) newsUnread = 0;
+            newsShown = count;
+            newsBody.SetActive(newsOpen); newsPanel.sizeDelta = new Vector2(NewsWidth, newsOpen ? NewsHeight : NewsHeader);
+            int first = op.FeedLines.Count - count;
+            while (newsRows.Count < count)
+            {   // CityNewsFeed.CreateRow
+                var image = LandscapeUI.Image("NewsEntry", newsScroll.content, 0, 0, NewsWidth - 18, 66, null, new Color32(5, 17, 27, 255));
+                LandscapeUI.LayoutSize(image.gameObject, NewsWidth - 18, 66);
+                LandscapeUI.Image("RowSeparator", image.transform, 0, 0, NewsWidth - 18, 1, null, new Color32(40, 59, 72, 255));
+                var clock = LandscapeUI.Text("Timestamp", image.transform, "", NewsWidth - 75, 6, 48, 23, 16, LandscapeUI.Muted, false, TextAlignmentOptions.Right);
+                var text = LandscapeUI.Text("Message", image.transform, "", 42, 6, NewsMessage, 54, 19, LandscapeUI.White, false);
+                ReferenceHudSkin.Type(clock); ReferenceHudSkin.Type(text); text.enableAutoSizing = false; text.alignment = TextAlignmentOptions.TopLeft;
+                var icon = ReferenceHudSkin.StatusIcon(image.transform, 10, 2, 7, 38);
+                var rt = text.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = new Vector2(42, 5); rt.offsetMax = new Vector2(-63, -6);
+                newsRows.Add((image.gameObject, clock, text, icon));
+            }
+            for (int i = 0; i < newsRows.Count; i++)
+            {
+                var row = newsRows[i]; row.root.SetActive(i < count); if (i >= count) continue;
+                var f = op.FeedLines[first + i];
+                string message = CityNewsFeed.Compact(f.Text); row.text.text = message; row.text.richText = false;
+                var le = row.root.GetComponent<LayoutElement>(); le.minHeight = 60; le.preferredHeight = Mathf.Clamp(row.text.GetPreferredValues(message, NewsMessage, 0).y + 14, 59, 96);
+                int s = (int)f.Time; row.clock.text = $"{s / 60:00}:{s % 60:00}";
+                string ic = f.Icon ?? "";
+                int glyph = ic.Contains("alert") || ic.Contains("fight") ? 9 : ic.Contains("check") ? 6 : ic.Contains("cross") ? 3 : 8;   // CityNewsFeed channel glyphs (Police 8)
+                ReferenceHudSkin.SetStatusIcon(row.icon, glyph);
+            }
+            newsHeader.text = "EVENT FEED" + (newsUnread > 0 ? "  ·  " + newsUnread + " NEW" : "");
+            newsToggle.text = newsOpen ? "−" : "+";
+            if (newsOpen) { Canvas.ForceUpdateCanvases(); newsScroll.verticalNormalizedPosition = 0; }
+        }
+
+        // ------------------------------------------------------------------ minimap (old compact frame)
+
+        void BuildMinimap()
+        {
+            var border = LandscapeUI.Panel("Minimap", frame, 1600 - 18 - 334, 900 - 18 - 224, 334, 224, true);
+            border.color = new Color(.025f, .08f, .10f, .98f);
+            mapFrame = LandscapeUI.Rect("Frame", border.transform, 2, 2, 330, 220);
+            mapFrame.gameObject.AddComponent<RectMask2D>();
+            feed = LandscapeUI.Rect("Feed", mapFrame, 0, 0, 330, 220).gameObject.AddComponent<RawImage>();
+            feed.raycastTarget = true;
+            var tap = feed.gameObject.AddComponent<Button>(); tap.transition = Selectable.Transition.None; tap.onClick.AddListener(MapTap);
+            var wash = LandscapeUI.Rect("TacticalWash", mapFrame, 0, 0, 330, 220).gameObject.AddComponent<Image>();
+            wash.color = new Color(.01f, .02f, .03f, .08f); wash.raycastTarget = false;
+            iconLayer = LandscapeUI.Rect("Icons", mapFrame, 0, 0, 330, 220);
+            var heading = LandscapeUI.Text("MapHeading", mapFrame, "MINIMAP                         N", 8, 5, 294, 23, 14, LandscapeUI.White, true); heading.raycastTarget = false;
+            LandscapeUI.Button("MapZoomIn", mapFrame, "+", 290, 36, 32, 32).onClick.AddListener(() => zoom = Mathf.Clamp(zoom * .8f, .35f, 1f));
+            LandscapeUI.Button("MapZoomOut", mapFrame, "-", 290, 74, 32, 32).onClick.AddListener(() => zoom = Mathf.Clamp(zoom * 1.25f, .35f, 1f));
+            StartCoroutine(RenderMapOnce());
+        }
+
+        /// <summary>The area map is rendered once (top-down orthographic, the area camera rect), so the minimap costs no
+        /// draw calls per frame; units are UI dots on top.</summary>
+        System.Collections.IEnumerator RenderMapOnce()
+        {
+            yield return null; yield return null;
+            var a = AreaLoader.Instance ? AreaLoader.Instance.CurrentArea : null;
+            area = a ? a.CameraRect : new Rect(-120, -120, 240, 240);
+            float aspect = 330f / 220f;
+            var c = area.center; float half = Mathf.Max(area.height * .5f, area.width * .5f / aspect) + 6f;
+            area = new Rect(c.x - half * aspect, c.y - half, half * 2 * aspect, half * 2);
+            mapRt = new RenderTexture(660, 440, 16, RenderTextureFormat.ARGB32) { name = "Police minimap" };
+            var go = new GameObject("Police minimap camera"); go.transform.SetParent(transform, false);
+            var cam = go.AddComponent<Camera>();
+            cam.orthographic = true; cam.orthographicSize = half; cam.aspect = aspect;
+            cam.transform.SetPositionAndRotation(new Vector3(c.x, 200f, c.y), Quaternion.Euler(90f, 0, 0));
+            cam.nearClipPlane = 1f; cam.farClipPlane = 400f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.05f, .08f, .09f);
+            cam.cullingMask = ~(1 << 5);   // no UI layer
+            cam.targetTexture = mapRt; cam.enabled = false;
+            cam.Render();
+            cam.targetTexture = null; Destroy(go);
+            feed.texture = mapRt;
+        }
+
+        Vector2 MapPoint(Vector3 world)
+        {
+            var view = View();
+            float u = Mathf.InverseLerp(view.xMin, view.xMax, world.x), v = Mathf.InverseLerp(view.yMin, view.yMax, world.z);
+            return new Vector2(u * 330f, v * 220f);
+        }
+
+        Rect View()
+        {
+            var focus = CityCameraRig.Instance ? CityCameraRig.Instance.Focus : new Vector3(area.center.x, 0, area.center.y);
+            float w = area.width * zoom, h = area.height * zoom;
+            float x = Mathf.Clamp(focus.x - w * .5f, area.xMin, area.xMax - w), y = Mathf.Clamp(focus.z - h * .5f, area.yMin, area.yMax - h);
+            return new Rect(x, y, w, h);
+        }
+
+        void MapTap()
+        {
+            if (!CityCameraRig.Instance || area.width <= 0) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(mapFrame, UnityEngine.InputSystem.Pointer.current != null ? UnityEngine.InputSystem.Pointer.current.position.ReadValue() : Vector2.zero, canvas.worldCamera, out var local);
+            var r = mapFrame.rect; var view = View();
+            var world = new Vector3(Mathf.Lerp(view.xMin, view.xMax, Mathf.InverseLerp(r.xMin, r.xMax, local.x)), 0, Mathf.Lerp(view.yMin, view.yMax, Mathf.InverseLerp(r.yMin, r.yMax, local.y)));
+            op.StopFollow(); CityCameraRig.Instance.FocusOn(world);
+        }
+
+        Image Dot(int i)
+        {
+            while (dots.Count <= i)
+            {
+                var d = LandscapeUI.Rect("Dot", iconLayer, 0, 0, 10, 10).gameObject.AddComponent<Image>(); d.raycastTarget = false;
+                var rt = d.rectTransform; rt.anchorMin = rt.anchorMax = Vector2.zero; rt.pivot = new Vector2(.5f, .5f);
+                dots.Add(d);
+            }
+            return dots[i];
+        }
+
+        void RefreshMap()
+        {
+            if (!feed || area.width <= 0 || Time.unscaledTime < nextDots) return;
+            nextDots = Time.unscaledTime + .2f;
+            var view = View();
+            feed.uvRect = new Rect((view.xMin - area.xMin) / area.width, (view.yMin - area.yMin) / area.height, view.width / area.width, view.height / area.height);
+            int n = 0;
+            void Put(Vector3 world, Color c, float size)
+            {
+                var p = MapPoint(world); if (p.x < 0 || p.y < 0 || p.x > 330 || p.y > 220) return;
+                var d = Dot(n++); d.color = c; d.rectTransform.anchoredPosition = p; d.rectTransform.sizeDelta = Vector2.one * size;
+                if (!d.gameObject.activeSelf) d.gameObject.SetActive(true);
+            }
+            foreach (var g in PoliceOperation.Groups) if (g && g.LiveCount > 0)
+                    Put(g.Centre, g.Side == GroupSide.Away ? new Color(.3f, .55f, 1f) : g.Side == GroupSide.Protest || g.Side == GroupSide.Counter ? new Color(.85f, .85f, .85f) : new Color(1f, .25f, .2f), 9f + Mathf.Min(10f, g.LiveCount * .5f));
+            foreach (var t in op.Teams) if (t && t.Strength > 0) Put(t.Centre, t.Selected ? new Color(.45f, 1f, .45f) : new Color(.84f, .93f, .1f), t.Selected ? 12f : 9f);
+            foreach (var m in op.Markers) if (m != null && !m.Done) Put(m.Position, new Color(1f, .68f, .1f), 8f);
+            for (int i = n; i < dots.Count; i++) if (dots[i].gameObject.activeSelf) dots[i].gameObject.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ buttons
+
+        void ShowMe()
+        {
+            if (!CityCameraRig.Instance) return;
+            var m = op.Markers.FirstOrDefault(x => x != null && !x.Done);
+            var at = op.ObjectiveArrowText != null ? op.ObjectiveArrowPosition : m != null ? m.Position : op.Teams.Count > 0 ? op.Teams[0].Centre : Vector3.zero;
+            op.StopFollow(); CityCameraRig.Instance.FocusOn(at);
+        }
+
+        void Send()
+        {
+            var m = op.Markers.FirstOrDefault(x => x != null && !x.Done && x.Send != null);
+            if (m == null) { ShowMe(); return; }
+            op.TapMarker(m); op.MarkerSend();
+        }
+
+        void NextTeam()
+        {
+            if (op.Teams.Count == 0) return;
+            int i = op.Selected ? op.Teams.IndexOf(op.Selected) : -1;
+            for (int k = 1; k <= op.Teams.Count; k++) { var t = op.Teams[(i + k) % op.Teams.Count]; if (t && t.Available > 0) { op.SelectTeam(t); return; } }
+        }
+
+        void ExitToMenu()
+        {
+            if (op.Career != null) PoliceSave.Save(op.Career);
+            PoliceMode.End();
+            GameManager.LoadScene(GameManager.SCENE_MAIN_MENU, "OPERATION SAVED", "Police career stored apart from the firm.");
+        }
+
+        // ------------------------------------------------------------------ refresh
+
+        void Set(TextMeshProUGUI t, string s) { if (!t) return; if (shown.TryGetValue(t, out var was) && was == s) return; shown[t] = s; t.text = s; }
+
+        void Update()
+        {
+            if (!op) return;
+            float po = op.PublicOrder;
+            string poColour = po >= 60 ? "5CFF52" : po >= 35 ? "FFAE1A" : "FF4A3A";
+            string esc = op.Escalation > 0 ? $" · <color=#{(op.Escalation >= 2 ? "FF4A3A" : "FFAE1A")}>{PoliceOperation.EscalationNames[op.Escalation]}</color>" : "";
+            Set(caption, $"POLICE · {op.Title} · {op.Clock} · <color=#{poColour}>PUBLIC ORDER {po:0}</color>{esc}");
+            Set(shiftTitle, $"{op.Stage.ToString().ToUpperInvariant()} · {op.Card}");
+            for (int i = 0; i < taskTitles.Length; i++)
+            {
+                var o = i < op.Objectives.Count ? op.Objectives[i] : null;
+                if (ticks[i].gameObject.activeSelf != (o != null)) ticks[i].gameObject.SetActive(o != null);
+                ticks[i].SetComplete(o != null && o.Done && !o.Failed);
+                Set(taskTitles[i], o == null ? "" : (o.Failed ? "<color=#FF4A3A>" + o.Text + "</color>" : o.Text) + (o.Main ? "" : " <color=#9BADB5>(bonus)</color>"));
+                Set(taskProgress[i], o == null ? "" : o.Failed ? "FAIL" : o.Done ? "DONE" : "");
+            }
+            RefreshNews();
+            bool radio = Time.time < op.RadioUntil;
+            var next = op.Markers.FirstOrDefault(x => x != null && !x.Done && x.Send != null);
+            Set(coachText, radio ? $"<b>{op.RadioWho.ToUpperInvariant()}:</b> {op.RadioLine}" : next != null ? $"NEXT: {next.Text}" : op.ObjectiveArrowText ?? "");
+            Set(coachLabel, next != null ? "SEND" : "SHOW ME");
+            var c = op.Career;
+            int vansFree = op.Vans.Count(v => v && !v.Gone && !v.Riot && v.Count < v.Capacity);
+            Set(transportText, c != null ? $"£{c.budget:N0} budget\nCELLS {c.cellsUsed}/{c.cells} · VANS {vansFree}\n{c.rank}" : "");
+            Set(followLabel, op.Following ? "FOLLOWING" : "FOLLOW");
+            Set(squadTitle, op.Selected ? $"SELECTED OFFICERS ({op.Selected.Available})" : "SELECTED OFFICERS (0)");
+            foreach (var (b, t, team) in rows)
+            {
+                if (!team) continue;
+                string note = team.Note.Length > 0 ? " · " + team.Note : "";
+                Set(t, $"{team.Letter} · {team.UnitName} · {team.TaskName}\n<size=80%>{team.Available}/{team.Strength} on duty{note}</size>");
+                t.color = team.Selected ? new Color(.35f, .8f, 1f) : team.Available == 0 ? LandscapeUI.Muted : LandscapeUI.White;
+            }
+            RefreshMap();
+        }
+
+        /// <summary>Captures: draw this canvas into the camera for one render (as PoliceHud).</summary>
+        public void ForCapture(Camera cam, bool on)
+        {
+            if (!canvas) return;
+            canvas.renderMode = on ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay;
+            canvas.worldCamera = on ? cam : null; canvas.planeDistance = 1.2f;
+            Canvas.ForceUpdateCanvases();
+        }
+
+        void OnDestroy() { if (mapRt) { mapRt.Release(); Destroy(mapRt); } }
+    }
+}

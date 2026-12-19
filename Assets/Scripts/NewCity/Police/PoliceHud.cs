@@ -146,10 +146,19 @@ namespace HooliganManager.NewCity.Police
             briefPanel = brief.gameObject;
             briefText = Label(brief, "", 22, TextAnchor.UpperLeft, new Vector2(28, -22), new Vector2(844, 410), new Vector2(0, 1));
             Button(brief, "DEPLOY", new Vector2(.5f, 0), Vector2.zero + new Vector2(0, 22), new Vector2(320, 96), () => DeployTap(), new Vector2(.5f, 0));
+
+            // 19 Dec developer rule: the old city screen UI stays. The old top panel, objectives rail, EVENT FEED, crew panel
+            // and minimap (PoliceScreenHud) replace this HUD's operation card, radio, objectives/feed, resources, FOLLOW and
+            // team cards; the task / context bars, toast, briefing and report cards and the 3D world UI stay.
+            foreach (var n in new[] { "Operation card", "Radio", "Objectives", "Resources" }) { var x = root.Find(n); if (x) x.gameObject.SetActive(false); }
+            followText.transform.parent.gameObject.SetActive(false);
+            foreach (var c in cards) c.b.gameObject.SetActive(false);
+            ScreenHud = PoliceScreenHud.Attach(op, this);
         }
 
         /// <summary>DEPLOY on the briefing card (also the playtest's tap).</summary>
         public void DeployTap() { op.Deploy(); if (briefPanel) briefPanel.SetActive(false); }
+        public PoliceScreenHud ScreenHud { get; private set; }
         public bool BriefingShown => briefPanel && briefPanel.activeSelf;
         public string BriefingText => briefText ? briefText.text : "";
         public string ReportText => reportText ? reportText.text : "";
@@ -240,7 +249,7 @@ namespace HooliganManager.NewCity.Police
             orderFill.color = po >= 60 ? Green : po >= 35 ? Amber : (Mathf.Repeat(Time.time, .6f) < .3f ? Red : new Color(.6f, .1f, .08f));
             Set(orderText, $"PUBLIC ORDER  {po:0}");
             bool radio = Time.time < op.RadioUntil;
-            if (radioPanel.activeSelf != radio) radioPanel.SetActive(radio);
+            if (radioPanel.activeSelf != (radio && !ScreenHud)) radioPanel.SetActive(radio && !ScreenHud);   // the coach strip carries the radio
             if (radio) Set(radioText, $"<b>{op.RadioWho.ToUpperInvariant()}:</b> {op.RadioLine}");
             Set(objectivesText, string.Join("\n", op.Objectives.Select(o => (o.Failed ? "<color=#FF4A3A>FAILED</color> " : o.Done ? "<color=#5CFF52>DONE</color> " : "• ") + o.Text + (o.Main ? "" : " (bonus)"))));
             Set(feedText, string.Join("\n", op.FeedLines.Skip(Mathf.Max(0, op.FeedLines.Count - 3)).Select(f => "<color=#C8D0D8>" + f.Text + "</color>")));
@@ -402,6 +411,7 @@ namespace HooliganManager.NewCity.Police
             canvas.renderMode = on ? RenderMode.ScreenSpaceCamera : RenderMode.ScreenSpaceOverlay;
             canvas.worldCamera = on ? cam : null; canvas.planeDistance = 1f;
             Canvas.ForceUpdateCanvases();
+            if (ScreenHud) ScreenHud.ForCapture(cam, on);
         }
     }
 }

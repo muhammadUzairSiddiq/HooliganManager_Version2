@@ -14,15 +14,17 @@ using UnityEngine.SceneManagement;
 /// <see cref="NewCityHooligan"/>. Writes Artifacts/NewCity/wp9-home.txt and a game-camera capture.
 /// </summary>
 [InitializeOnLoad]
-public static class NewCityHooliganPlaytest
+public static partial class NewCityHooliganPlaytest
 {
+    const string Wp13Key = "HM.NewCityHooliganPlaytest.Wp13";   // "" | "matchday" | "away" | "rts" (WP13 T5/T6/T8, see NewCityHooliganPlaytestWp13.cs)
+    static string Wp13 => SessionState.GetString(Wp13Key, "");
     const string Key = "HM.NewCityHooliganPlaytest";
     const string OldKey = "HM.NewCityHooliganPlaytest.Old";
     static bool OldCity => SessionState.GetBool(OldKey, false);
     const string AreaKey = "HM.NewCityHooliganPlaytest.Area";
     static CityAreaId Area => (CityAreaId)SessionState.GetInt(AreaKey, (int)CityAreaId.A1_MarketStreet);
     static string Tag => Area == CityAreaId.A2_StadiumQuarter ? "matchday" : Area == CityAreaId.A4_RailwayStationYard ? "away" : "home";
-    static string Report => OldCity ? "Artifacts/NewCity/wp9-oldcity.txt" : $"Artifacts/NewCity/wp9-{Tag}.txt";
+    static string Report => Wp13 != "" ? $"Artifacts/NewCity/wp13-{Wp13}.txt" : OldCity ?"Artifacts/NewCity/wp9-oldcity.txt" : $"Artifacts/NewCity/wp9-{Tag}.txt";
     static readonly string[] Known = { "City police route has no road surface" };   // WP9 step 5: police road routes still use the old splines
     const string SavePath = "Artifacts/NewCity/wp9-save.json";
     static int stage;
@@ -38,9 +40,17 @@ public static class NewCityHooliganPlaytest
         EditorApplication.update += Tick;
     }
 
-    public static void Begin(bool oldCity = false, CityAreaId area = CityAreaId.A1_MarketStreet)
+    /// <summary>Bridge commands wp13-matchday / wp13-away / wp13-rts (WP13 T5, T6, T8).</summary>
+    public static void BeginWp13(string kind)
     {
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop play first.");
+        Begin(false, kind == "matchday" ? CityAreaId.A2_StadiumQuarter : kind == "away" ? CityAreaId.A4_RailwayStationYard : CityAreaId.A1_MarketStreet, kind);
+    }
+
+    public static void Begin(bool oldCity = false, CityAreaId area = CityAreaId.A1_MarketStreet, string wp13 = "")
+    {
+        if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop play first.");
+        SessionState.SetString(Wp13Key, wp13 ?? "");
         SessionState.SetBool(OldKey, oldCity); SessionState.SetInt(AreaKey, (int)area);
         Directory.CreateDirectory("Artifacts/NewCity");
         File.Delete(Report);
@@ -100,6 +110,11 @@ public static class NewCityHooliganPlaytest
                 }
                 readyAt = EditorApplication.timeSinceStartup + 12; stage = 1;   // let the city systems spawn
             }
+            else if (stage == 1 && Wp13 != "" && EditorApplication.timeSinceStartup > readyAt)
+            {
+                wp13Script = Wp13Run(Wp13); wp13Wait = null; stage = 100;
+            }
+            else if (stage == 100) Wp13Step();
             else if (stage == 1 && EditorApplication.timeSinceStartup > readyAt)
             {
                 var gameplay = SceneManager.GetSceneByName("Gameplay");
@@ -365,7 +380,8 @@ public static class NewCityHooliganPlaytest
         if (!OldCity) Check(navSamples > 0 && navHits.Count == 0, $"No agent entered a building, wall or blocker ({navSamples} agent samples, {navSolids?.Count ?? 0} solids){(navHits.Count > 0 ? ": " + string.Join("; ", navHits) : "")}");
         int fail = rows.Count(r => r.StartsWith("FAIL"));
         int known = errors.Count(e => Known.Any(k => e.Contains(k)));
-        var lines = new List<string> { (OldCity ? "WP9 OLD CITY " : $"WP9 {Tag.ToUpperInvariant()} ") + $"{(fail == 0 && errors.Count == known ? "PASS" : "FAIL")}  ({rows.Count(r => r.StartsWith("PASS"))} passed, {fail} failed, {errors.Count - known} console errors, {known} known)  {DateTime.Now:yyyy-MM-dd HH:mm:ss}" };
+        Time.timeScale = 1f;
+        var lines = new List<string> { (Wp13 != "" ? $"WP13 {Wp13.ToUpperInvariant()} " : OldCity ? "WP9 OLD CITY " : $"WP9 {Tag.ToUpperInvariant()} ") + $"{(fail == 0 && errors.Count == known ? "PASS" : "FAIL")}  ({rows.Count(r => r.StartsWith("PASS"))} passed, {fail} failed, {errors.Count - known} console errors, {known} known)  {DateTime.Now:yyyy-MM-dd HH:mm:ss}" };
         lines.AddRange(rows); lines.Add("-- console errors --"); lines.AddRange(errors);
         File.WriteAllLines(Report, lines);
         stage = 9; EditorApplication.isPlaying = false;

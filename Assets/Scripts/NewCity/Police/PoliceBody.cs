@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Animations;
@@ -60,6 +61,8 @@ namespace HooliganManager.NewCity.Police
                 if (ctrl == "AC_Rider") body.Rider = a;
                 else if (!body.Anim) body.Anim = a;
             }
+            // 19 Dec: the horse and its rider always animate (CullCompletely on the generic horse left it frozen while it slid)
+            if (body.Rider) foreach (var a in model.GetComponentsInChildren<Animator>(true)) a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             if (body.Anim)
             {
                 foreach (var p in body.Anim.parameters) body.parameters.Add(p.name);
@@ -166,6 +169,66 @@ namespace HooliganManager.NewCity.Police
             Face(face);
         }
 
+        /// <summary>Horse check: the base-layer clip playing now (Horse_Idle, Horse_WalkSlow, Horse_Walk, Horse_Gallop by weight).</summary>
+        public string LocoClip { get { if (!Anim) return ""; var c = Anim.GetCurrentAnimatorClipInfo(0); return c.Length == 0 ? "" : c.OrderByDescending(x => x.weight).First().clip.name; } }
+        // ------------------------------------------------------------------ WP6b 5.6 paired arrest chain
+
+        /// <summary>True while this body plays a paired arrest step (NavMesh steering off).</summary>
+        public bool Paired { get; private set; }
+        PairHandIK handIK;
+        static readonly Vector3 PairOffset = new Vector3(.42f, 0f, -.20f);
+
+        public void PairStart()
+        {
+            Stop();
+            if (Agent) { Agent.updatePosition = false; Agent.updateRotation = false; }
+            Paired = true;
+        }
+
+        /// <summary>Starts the paired state on this frame with no crossfade (the partner calls it on the same frame).</summary>
+        public void PairPlay(string step)
+        {
+            ActionLog.Add("@Arrest_" + step);
+            if (Anim) Anim.Play("Arrest_" + step, 0, 0f);
+        }
+
+        /// <summary>The officer's place in the pair: suspect.pos + suspect.rot * (0.42, 0, -0.20), the suspect's rotation.</summary>
+        public void SnapTo(PoliceBody suspect)
+        {
+            var t = suspect.transform;
+            transform.SetPositionAndRotation(t.position + t.rotation * PairOffset, t.rotation);
+        }
+
+        /// <summary>Escort: the suspect walks on the NavMesh again (the officer stays snapped).</summary>
+        public void PairSteer(bool on)
+        {
+            if (!Agent) return;
+            if (on && Agent.isOnNavMesh) Agent.Warp(transform.position);
+            Agent.updatePosition = on; Agent.updateRotation = on;
+        }
+
+        /// <summary>Escort clip speed: walk speed / 0.8 m/s (the BL escort is authored at 0.8 m/s).</summary>
+        public void PairSpeed(float k) { if (Anim) Anim.speed = Mathf.Clamp(k, .25f, 1.5f); }
+
+        /// <summary>Left-hand IK to a target (the suspect's right hand during Cuff, Stand and Escort).</summary>
+        public void HandTo(Transform target, float weight)
+        {
+            if (!Anim) return;
+            if (!handIK) { if (!target) return; handIK = Anim.gameObject.AddComponent<PairHandIK>(); }
+            handIK.Target = target; handIK.Weight = target ? weight : 0f;
+        }
+
+        public bool HandIKOn => handIK && handIK.Target && handIK.Weight > 0f;
+
+        public void PairEnd()
+        {
+            Paired = false;
+            HandTo(null, 0f);
+            if (Anim) { Anim.speed = 1f; Anim.Play("Locomotion", 0, 0f); }
+            if (Agent) { Agent.updatePosition = true; Agent.updateRotation = true; if (Agent.isOnNavMesh) Agent.Warp(transform.position); }
+        }
+
+
         public float Speed => Agent && Agent.isOnNavMesh ? Agent.velocity.magnitude : 0f;
 
         void Update()
@@ -173,6 +236,8 @@ namespace HooliganManager.NewCity.Police
             float s = Speed;
             if (Anim && parameters.Contains("Speed")) Anim.SetFloat("Speed", s);
             if (Dog) Dog.Locomotion(s);
+            // the rider rides the gait: Ride_Idle plays faster (bigger bob per second) as the horse walks, trots, gallops
+            if (Rider) Rider.speed = Mathf.Lerp(.7f, 1.9f, Mathf.Clamp01(s / 6f));
         }
     }
 
@@ -262,5 +327,24 @@ namespace HooliganManager.NewCity.Police
         }
 
         void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+    }
+}
+
+namespace HooliganManager.NewCity.Police
+{
+    /// <summary>WP6b 5.6: OnAnimatorIK on the officer's model holds the left hand on the cuffs (base layer IK pass).</summary>
+    public sealed class PairHandIK : MonoBehaviour
+    {
+        public Transform Target;
+        public float Weight;
+        Animator animator;
+        void Awake() { animator = GetComponent<Animator>(); }
+        void OnAnimatorIK(int layer)
+        {
+            if (layer != 0 || !animator) return;
+            float w = Target ? Weight : 0f;
+            animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, w);
+            if (w > 0f) animator.SetIKPosition(AvatarIKGoal.LeftHand, Target.position);
+        }
     }
 }

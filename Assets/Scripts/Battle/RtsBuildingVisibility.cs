@@ -130,18 +130,22 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
             var battle=BattleManager.instance;
             if(battle)
             {
-                foreach(var actor in battle.PlayerAgents)if(actor&&actor.IsAlive&&actor.gameObject.activeInHierarchy&&!PolicePatrolVehicle.IsMounted(actor))TestUnit(camera,actor.transform.position,now);
-                foreach(var enemy in battle.EnemyAgents)if(enemy&&enemy.IsAlive&&enemy.gameObject.activeInHierarchy)TestUnit(camera,enemy.transform.position,now);
+                foreach(var actor in battle.PlayerAgents)if(actor&&actor.IsAlive&&actor.gameObject.activeInHierarchy&&!PolicePatrolVehicle.IsMounted(actor)){if(TestUnit(camera,actor.transform.position,now)&&NewCityHooligan.Active)coveredUntil[actor.transform]=now+.45f;}
+                foreach(var enemy in battle.EnemyAgents)if(enemy&&enemy.IsAlive&&enemy.gameObject.activeInHierarchy){if(TestUnit(camera,enemy.transform.position,now)&&NewCityHooligan.Active)coveredUntil[enemy.transform]=now+.45f;}
             }
         }
         unitOccluders.Clear();expired.Clear();
+        bool newCity=NewCityHooligan.Active;
+        UpdateCues(newCity);   // (same flag as LateUpdate)
+        if(newCity)unitHiddenUntil.Clear();   // WP13 T10: nothing is hidden in the new city; the ring + pin cue stands in
         foreach(var entry in unitHiddenUntil){if(!entry.Key||entry.Value<now)expired.Add(entry.Key);else unitOccluders.Add(entry.Key);}
         foreach(var renderer in expired)unitHiddenUntil.Remove(renderer);
     }
-    void TestUnit(Camera camera,Vector3 feet,float now)
+    bool TestUnit(Camera camera,Vector3 feet,float now)
     {
+        bool covered=false;
         var view=camera.WorldToViewportPoint(feet);
-        if(view.z<=0||view.x<-.05f||view.x>1.05f||view.y<-.05f||view.y>1.05f)return;
+        if(view.z<=0||view.x<-.05f||view.x>1.05f||view.y<-.05f||view.y>1.05f)return false;
         var origin=camera.transform.position;
         for(int p=0;p<2;p++)
         {
@@ -171,10 +175,50 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
                         // directly overhead still counts even if it has no top collider.
                         if(!(b.min.y>feet.y+1.8f&&b.Contains(new Vector3(feet.x,b.center.y,feet.z))))continue;
                     }
-                    unitHiddenUntil[renderer]=now+.45f;
+                    unitHiddenUntil[renderer]=now+.45f;covered=true;
                 }
             }
         }
+        return covered;
+    }
+
+    // ── New city (WP13 T10): merged building cells are never hidden; a unit behind one gets a see-through ring + pin ──
+    readonly Dictionary<Transform,float> coveredUntil=new Dictionary<Transform,float>();
+    readonly Dictionary<Transform,LineRenderer[]> cues=new Dictionary<Transform,LineRenderer[]>();
+    readonly List<Transform> cueExpired=new List<Transform>();
+    static Material cueMaterial;
+    /// <summary>Units currently behind a building that show a ring + pin cue (new city only).</summary>
+    public int CueCount{get{int n=0;foreach(var c in cues)if(c.Value[0]&&c.Value[0].enabled)n++;return n;}}
+    public bool HasCue(Transform unit)=>unit&&cues.TryGetValue(unit,out var c)&&c[0]&&c[0].enabled;
+    void UpdateCues(bool on)
+    {
+        float now=Time.unscaledTime;
+        cueExpired.Clear();
+        foreach(var e in coveredUntil)if(!e.Key||e.Value<now||!on)cueExpired.Add(e.Key);
+        foreach(var k in cueExpired)coveredUntil.Remove(k);
+        foreach(var c in cues)if(!c.Key||!coveredUntil.ContainsKey(c.Key)){if(c.Value[0])c.Value[0].enabled=false;if(c.Value[1])c.Value[1].enabled=false;}
+        foreach(var e in coveredUntil)
+        {
+            if(!cues.TryGetValue(e.Key,out var lr)||!lr[0])cues[e.Key]=lr=MakeCue(e.Key);
+            Vector3 f=e.Key.position+Vector3.up*.12f;
+            for(int i=0;i<=24;i++){float a=i*Mathf.PI*2f/24f;lr[0].SetPosition(i,f+new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*1.15f);}
+            lr[1].SetPosition(0,f);lr[1].SetPosition(1,f+Vector3.up*4.5f);
+            lr[0].enabled=lr[1].enabled=true;
+        }
+        if(cues.Count>64){cueExpired.Clear();foreach(var c in cues)if(!c.Key)cueExpired.Add(c.Key);foreach(var k in cueExpired)cues.Remove(k);}
+    }
+    LineRenderer[] MakeCue(Transform unit)
+    {
+        if(!cueMaterial){cueMaterial=new Material(Shader.Find("Sprites/Default")){renderQueue=4000};cueMaterial.SetInt("unity_GUIZTestMode",(int)UnityEngine.Rendering.CompareFunction.Always);}
+        var go=new GameObject("WP13 behind-building cue");go.transform.SetParent(transform,false);
+        var col=unit.GetComponent<AgentController>()?new Color(.35f,1f,.55f,.95f):new Color(1f,.3f,.25f,.95f);
+        LineRenderer Make(string n,int pts,float w)
+        {
+            var o=new GameObject(n);o.transform.SetParent(go.transform,false);
+            var l=o.AddComponent<LineRenderer>();l.useWorldSpace=true;l.positionCount=pts;l.widthMultiplier=w;l.sharedMaterial=cueMaterial;
+            l.startColor=l.endColor=col;l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;l.receiveShadows=false;return l;
+        }
+        return new[]{Make("ring",25,.14f),Make("pin",2,.1f)};
     }
     public bool TryRevealAt(Vector2 screenPoint)
     {
@@ -215,6 +259,7 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
         float radius=Mathf.Clamp(halfHeight*Mathf.Max(1f,camera.aspect)+.35f,.65f,2.5f);
         Vector3 position=camera.transform.position;
         Vector3 nearCenter=position+camera.transform.forward*near;
+        bool newCity=NewCityHooligan.Active;
         PrepareSelectedRays(camera);ScanUnits(camera);
         foreach(var renderer in unitOccluders)
         {
@@ -227,7 +272,7 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
             var renderer=buildings[b];
             if(!renderer||!renderer.enabled||!renderer.gameObject.activeInHierarchy)continue;
             var bounds=renderer.bounds;
-            if(bounds.SqrDistance(position)>radius*radius&&bounds.SqrDistance(nearCenter)>radius*radius&&!OccludesSelected(bounds))continue;
+            if(bounds.SqrDistance(position)>radius*radius&&bounds.SqrDistance(nearCenter)>radius*radius&&(newCity||!OccludesSelected(bounds)))continue;
             if(!cameraHidden.ContainsKey(renderer))
                 cameraHidden.Add(renderer,renderer==revealed?previousHidden:renderer.forceRenderingOff);
             renderer.forceRenderingOff=true;
@@ -240,7 +285,7 @@ public sealed class RtsBuildingVisibility : MonoBehaviour
             {
                 float exitRadius=radius+.2f;
                 var bounds=renderer.bounds;
-                if(bounds.SqrDistance(position)<=exitRadius*exitRadius||bounds.SqrDistance(nearCenter)<=exitRadius*exitRadius||OccludesSelected(bounds)||unitOccluders.Contains(renderer))continue;
+                if(bounds.SqrDistance(position)<=exitRadius*exitRadius||bounds.SqrDistance(nearCenter)<=exitRadius*exitRadius||(!newCity&&OccludesSelected(bounds))||unitOccluders.Contains(renderer))continue;
             }
             if(renderer)renderer.forceRenderingOff=renderer==revealed||entry.Value;
             restored.Add(renderer);

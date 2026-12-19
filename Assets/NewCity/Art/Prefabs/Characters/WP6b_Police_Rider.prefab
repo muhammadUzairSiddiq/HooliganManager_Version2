@@ -8,115 +8,115 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: -8679921383154817045, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 222327811296214287, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_MotionVectors
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 222327811296214287, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_ReflectionProbeUsage
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 222327811296214287, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_SkinnedMotionVectors
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 919132149155446097, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_Name
       value: WP6b_Police_Rider
       objectReference: {fileID: 0}
-    - target: {fileID: 4305237573148438975, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 2015811242200174811, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_Quality
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 4305237573148438975, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 2015811242200174811, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_CastShadows
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4305237573148438975, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 2015811242200174811, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_MotionVectors
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 4305237573148438975, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 2015811242200174811, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4305237573148438975, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 2015811242200174811, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_SkinnedMotionVectors
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4742473837712756890, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_LODs.Array.data[0].screenRelativeHeight
-      value: 0.07628223
-      objectReference: {fileID: 0}
-    - target: {fileID: 4742473837712756890, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_LODs.Array.data[1].screenRelativeHeight
-      value: 0.020341929
-      objectReference: {fileID: 0}
-    - target: {fileID: 4742473837712756890, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_LODs.Array.data[2].screenRelativeHeight
-      value: 0.008136771
-      objectReference: {fileID: 0}
-    - target: {fileID: 5866666021909216657, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 9100000, guid: 23d6a5094aeae1949895df10a1a710b2, type: 2}
-    - target: {fileID: 5866666021909216657, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_CullingMode
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5866666021909216657, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
-      propertyPath: m_ApplyRootMotion
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8810642479785241505, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 2802966912833311639, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_MotionVectors
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 8810642479785241505, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 2802966912833311639, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8810642479785241505, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+    - target: {fileID: 2802966912833311639, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_SkinnedMotionVectors
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_LODs.Array.data[0].screenRelativeHeight
+      value: 0.07628224
+      objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_LODs.Array.data[1].screenRelativeHeight
+      value: 0.02034193
+      objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_LODs.Array.data[2].screenRelativeHeight
+      value: 0.008136773
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 23d6a5094aeae1949895df10a1a710b2, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_CullingMode
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7520079376945792430, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_MotionVectors
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7520079376945792430, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
+      propertyPath: m_ReflectionProbeUsage
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7520079376945792430, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}
       propertyPath: m_SkinnedMotionVectors
       value: 0
       objectReference: {fileID: 0}
@@ -124,4 +124,4 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 11b38c50a819417ea50cc95cf259f677, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 18835b83f7fd43a6b8fcad08be4e8d9f, type: 3}

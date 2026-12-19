@@ -119,66 +119,80 @@ namespace HooliganManager.NewCity.Police
             }, 25f);
             if (!p) { Done(team, pair); yield break; }
 
-            // 2. grab: one takes the arm; the suspect bends forward (snapped 0.55 m in front of him)
-            p.Current = CrowdPerson.State.Held; p.Body.Stop(); p.Body.SetBool("Pushing", false); p.Body.SetBool("Chanting", false);
-            a.Stop(); if (b) b.Stop();
-            a.Face(p.Position);
-            p.Body.Place(a.transform.position + a.transform.forward * .55f, a.transform.position + a.transform.forward * 2f);
-            p.Body.SetBool("Surrender", false);
-            a.Trigger("PA_PoliceGrabArm"); p.Body.Trigger("PA_SuspectSeized");   // O10 + S7 (paired)
-            p.Log("2 grab");
+            // 2-7: the WP6b paired arrest chain (clip map 5.6). The officer snaps to the suspect's right rear
+            // (suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing); each step starts on both Animators on the same
+            // frame with Play(state, 0, 0); NavMesh steering is off on both until the step ends.
+            p.Current = CrowdPerson.State.Held; p.Body.Stop(); p.Body.SetBool("Pushing", false); p.Body.SetBool("Chanting", false); p.Body.SetBool("Surrender", false);
+            if (b) { b.Stop(); b.Face(p.Position); }   // the second officer covers
+            p.Body.Face(p.Position + (p.Position - a.transform.position));   // the officer comes from behind
+            p.Body.PairStart(); a.PairStart(); a.SnapTo(p.Body);
+            void Step(string step) { a.PairPlay(step); p.Body.PairPlay(step); }
+
+            // 2. grab (O10 + S7, 1.0 s)
+            Step("Grab"); p.Log("2 grab");
             if (p.Group && p.Group.Anger > .6f) { foreach (var m in p.Group.Members.Where(m => m && m.Free && (m.Position - p.Position).sqrMagnitude < 9f).Take(2)) m.Body.SetBool("Pushing", true); }
-            yield return new WaitForSeconds(.8f);
+            yield return new WaitForSeconds(1f);
+            if (!p) { a.PairEnd(); Done(team, pair); yield break; }
 
-            // 3. down: taken down to a knee (O11 upper-body takedown over grounded kneel legs; S8 down to a knee)
-            a.SetBool("Kneeling", true); a.Trigger("PA_PoliceTakedown");
-            p.Body.SetBool("Kneeling", true); p.Log("3 down");
-            yield return new WaitForSeconds(1.1f);
+            // 3. takedown: both end kneeling (O11 + S8, 1.5 s)
+            Step("Takedown"); p.Log("3 down");
+            yield return new WaitForSeconds(1.5f);
+            if (!p) { a.PairEnd(); Done(team, pair); yield break; }
 
-            // 4. cuff: kneeling behind, cuffs on, about 2 s, a progress ring over him (O12 + S9)
-            a.Trigger("PA_PoliceCuff"); p.Body.SetBool("CuffedKneel", true); p.Log("4 cuff");
+            // 4. cuff (O12 + S9, 2.0 s): the cuffs show from frame 30; the officer's left hand is held on the suspect's
+            // right hand by IK (the 5-8 cm gap of the retargeted pair, WP6b 7.1)
+            var wrists = p.Body.Anim && p.Body.Anim.isHuman ? p.Body.Anim.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            Step("Cuff"); a.HandTo(wrists, 1f); p.Log("4 cuff");
             var progress = op.ProgressRing(p.transform);
-            float t0 = Time.time, cuffTime = op.CuffSeconds;
-            while (Time.time - t0 < cuffTime && p) { if (progress) progress.SetTension(Mathf.Clamp01((Time.time - t0) / cuffTime)); yield return null; }
+            float t0 = Time.time, cuffTime = Mathf.Max(2f, op.CuffSeconds);
+            while (Time.time - t0 < cuffTime && p)
+            {
+                if (progress) progress.SetTension(Mathf.Clamp01((Time.time - t0) / cuffTime));
+                if (Time.time - t0 >= 1f) p.PutOnCuffs();
+                yield return null;
+            }
             if (progress) Object.Destroy(progress.gameObject);
-            if (!p) { a.SetBool("Kneeling", false); Done(team, pair); yield break; }
+            if (!p) { a.PairEnd(); Done(team, pair); yield break; }
             p.PutOnCuffs(); p.Current = CrowdPerson.State.Cuffed;
             if (dog) { dog.SetBool("Bark", false); }
             op.Arrested(p, team);
 
-            // 5. up: stood up by the arm (O13 lift up as the officer rises; S10 cuffed stand)
-            a.Trigger("PA_PoliceLiftUp"); a.SetBool("Kneeling", false);
-            p.Body.SetBool("CuffedKneel", false); p.Body.SetBool("Kneeling", false); p.Body.SetBool("Cuffed", true); p.Log("5 up");
-            yield return new WaitForSeconds(1.3f);
+            // 5. stand: both rise into the escort hold (O13 + S10, 1.8 s)
+            Step("Stand"); p.Log("5 up");
+            yield return new WaitForSeconds(1.8f);
+            if (!p) { a.PairEnd(); Done(team, pair); yield break; }
 
-            // 6. walk: one officer leaves the team for this; the team works one short
+            // 6. escort (O14 + S11 loops): the suspect walks the path at 0.8 m/s, the officer stays snapped at his arm;
+            // the clips play at speed / 0.8. One officer leaves the team for this; the team works one short.
             if (b) team.Release(b);
             if (dog) { var dt = op.Teams.FirstOrDefault(t => t.Dogs.Contains(dog)); if (dt) dt.Busy.Remove(dog); }
             p.Current = CrowdPerson.State.Escorted; p.Log("6 walk");
-            p.Body.WalkSpeed = 1.25f;
             var van = op.VanFor(p.Position);
             if (van) van.Escorts++;
             team.Note = "ESCORTING 1";
-            a.SetBool("Escorting", true);   // O14 escort walk holding the arm; the suspect walks cuffed (S11, Cuffed blend by speed)
+            Step("Escort"); p.Body.PairSteer(true);
             yield return Until(() =>
             {
                 if (!p || !van) return true;
                 var rear = van.RearPoint;
-                a.MoveTo(rear, 1.3f);
-                p.Body.MoveTo(a.transform.position - a.transform.forward * .7f + a.transform.right * .25f, 1.35f);
-                return van.Parked && Vector3.Distance(a.transform.position, rear) < 1.6f;
-            }, 90f);
+                p.Body.MoveTo(rear, .8f);
+                a.SnapTo(p.Body);
+                a.PairSpeed(p.Body.Speed / .8f); p.Body.PairSpeed(p.Body.Speed / .8f);
+                return van.Parked && Vector3.Distance(p.Position, rear) < 1.2f;
+            }, 120f);
             if (van) van.Escorts--;
-            a.SetBool("Escorting", false);
-            if (!p) { Done(team, new List<PoliceBody> { a }); team.Note = ""; yield break; }
+            if (!p) { a.PairEnd(); Done(team, new List<PoliceBody> { a }); team.Note = ""; yield break; }
+            p.Body.PairSteer(false); p.Body.PairSpeed(1f); a.PairSpeed(1f);
 
-            // 7. van: the rear doors open; hand on the head; he steps in; doors shut (O15 + S12)
+            // 7. van (O15 + S12, 2.4 s): the pair faces the open rear doors, hand on the head, he steps up and in
             if (van)
             {
                 yield return van.Doors(true);
-                a.Face(van.transform.position); a.Trigger("PA_PoliceSeatSuspect");
-                p.Body.Place(van.RearPoint, van.transform.position); p.Body.Trigger("PA_SuspectIntoCar"); p.Log("7 van");
-                yield return new WaitForSeconds(1.2f);
+                if (!p) { a.PairEnd(); team.Note = ""; team.Release(a); yield break; }
+                p.Body.Place(van.RearPoint, van.transform.position); a.SnapTo(p.Body); a.HandTo(null, 0f);
+                Step("Van"); p.Log("7 van");
+                yield return new WaitForSeconds(2.4f);
+                a.PairEnd();
                 p.Current = CrowdPerson.State.InVan;
                 p.Body.Agent.enabled = false;
                 p.gameObject.SetActive(false);
@@ -186,13 +200,14 @@ namespace HooliganManager.NewCity.Police
                 yield return van.Doors(false);
                 op.Feed($"{van.Name}: {van.Count}/{van.Capacity} in the cage", "icon_van");
             }
+            else { a.PairEnd(); p.Body.PairEnd(); p.Body.SetBool("Cuffed", true); }   // no van: he waits cuffed (S10)
             team.Note = "";
             team.Release(a);
         }
 
         static void Done(PoliceTeam team, List<PoliceBody> pair)
         {
-            foreach (var o in pair) { if (o) { o.SetBoolOnce("Kneeling", false); o.SetBoolOnce("Escorting", false); } team.Release(o); }
+            foreach (var o in pair) { if (o) { if (o.Paired) o.PairEnd(); o.SetBoolOnce("Kneeling", false); o.SetBoolOnce("Escorting", false); } team.Release(o); }
             team.Note = "";
         }
 
