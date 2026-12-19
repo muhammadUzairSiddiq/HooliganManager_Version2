@@ -1,5 +1,94 @@
 # Unity lane handoff (start point after a context reset)
 
+## 19-20 Dec 2026 handover to `unity-lane` (all commits local on m3-new-city, never pushed)
+
+**State:**
+- Main Menu -> Gameplay now starts new-city Hooligan. The marker `Assets/Resources/NewCityHooliganEntry.txt` was added in 07fe174e.
+- Before that, the developer was playing the OLD city. That was the cause of the old characters, old 3D buttons and lag they saw.
+- New-city Police is still only reachable through the dev `NewCityHud` toggle until the front-end batch lands.
+
+**Last round (round 4, 22:50-23:47, editor Play mode only, no device):**
+
+| Suite | Result |
+|---|---|
+| Police A1 / A2 / A3 | 32/1, 37/1, 39/1 |
+| WP9 Home | 64/0 PASS |
+| WP9 Matchday | 43/0 PASS |
+| WP9 Away (round 3) | 43/0 |
+| wp13 matchday (round 3) | 16/0 |
+| wp13 rts (round 3) | 21/0 |
+| wp13 manage | 13/0 PASS |
+| wp13 away | 6/4 |
+| old-character scan | PASS (instanced crowd, kit slots and Resources loads checked too) |
+| checks | interrupted by a script reload; rerun. Round 3 was 84/1, the bootstrap wait (now 90 s). |
+| wp9-oldcity | 4/5: expected, the marker now sends Gameplay to the new city (the old city is retired by decision) |
+
+- Police: the only failure in each area is P6 hand IK; the gap is now 0.058–0.064 m max against a 0.05 threshold (mean 0.015–0.035).
+
+**Open (in order):**
+1. **Front-end batch**, approved: Login -> MainMenu -> Hooligan New (A1) / Police New / Shop.
+   - Copy from `C:\Users\User\AppData\Local\Temp\claude\s\740172831738\scratchpad\wp14fe\`:
+     - `Frontend\*.cs` -> `Assets/Scripts/Frontend/`
+     - `UI\MainMenuController.cs` -> `Assets/Scripts/UI/` (`UI\ins.txt` is the flow notes)
+     - `NewCity\NewCityHooliganEntry.cs` -> `Assets/Scripts/NewCity/`
+     - `Editor\Frontend\FrontendSceneBuilder.cs` -> `Assets/Scripts/Editor/Frontend/`
+   - Copy from `C:\Users\User\AppData\Local\Temp\claude\s\773825961569\scratchpad\shop\`:
+     - `Runtime\*.cs` -> `Assets/Scripts/Shop/`
+     - `Editor\ShopSceneBuilder.cs` -> `Assets/Scripts/Editor/Frontend/`
+   - `PlayerData.cs`: after `PowerPackagesPurchased` add `[OptionalField] public int PremiumGems;` and `[OptionalField] public ShopState Shop;`.
+   - IAP:
+     - Only `IapService` connects to the store.
+     - `GamePurchasesService` is lazily created only by the ModernCityHud "OPTIONAL STORE" row. Make its `Initialize()` return without connecting, and make `ShowShop()` load `Shop.unity`.
+   - Add a SHOP button to MainMenu.
+   - Run the menus "Hooligan/Front-end Build Login + wire Main Menu + build order" and "Build Shop Scene".
+   - Short Play check of the whole flow.
+2. **wp13 away T6:**
+   - After the ambush the crew is gone ("crew standing 0/0"): no kick-off, no full time, no scorecard, no extraction.
+   - This is a real gameplay defect in `AwayMatchdayDirector` / trip end. Investigate with logging of who the crew lose to and when the trip ends.
+3. **P6 hand-IK peak:** 0.06 m against 0.05.
+   - Either lower the reach release to a 0.95–1.0 arm ramp, or accept 0.065 with the producer.
+4. **Perf:**
+   - `NewCityPerf` (Editor/NewCity/NewCityPerf.cs) samples at the default view in the Police and WP9 runs and writes `Artifacts/NewCity/perf-*.txt`.
+   - Its recorders captured only 5 frames. Read the samples before the recorders are disposed, or use a larger capacity and keep it running; this is a bug to fix.
+   - Even so, the ranking is clear:
+     - Editor UI dominates: IMGUI/OnGUI about 10 ms, and an open **Animator window costs about 4 ms**.
+     - Game rendering is 2–4 ms.
+     - No game script is in the top list.
+     - **GC about 46–62 KB per frame** (900–1260 allocations): the real target.
+   - Main thread 20–28 ms in the editor; one spike over 33 ms on Home.
+   - Next: allocation hunt (TMP.GenerateText 1.4–1.6 ms appears, from world labels rebuilding text each frame).
+   - Then profile in a development build, not the editor.
+5. O16 van boarding with `MX_Car_Enter` / `MX_Car_Exit` (WP6b/Anims).
+6. H6 rider radio with Idle_Phone (IdleStyle 3) on the seated pose. S9 stays as it is.
+
+**Key files:**
+- Police: PoliceBody (pair API, PairHandIK with reach), PoliceActions (arrest chain), PoliceOperation (BookAtCustody O31 and S19), PoliceRenderBudget (NearShadows 6), PoliceScreenHud.
+- Tests: NewCityPolicePlaytest, NewCityHooliganPlaytest(+Wp13, +Manage), NewCityOldCharacterScan, NewCityPerf.
+- Bridge (NewCityEditorBridge) commands: checks, wp9-home/matchday/away/oldcity, wp10-a1..a4, wp13-matchday/away/rts/manage, old-char-scan, prefab-library, stop-play.
+- wp6b-build (`.utmp/wp6-command.txt`) also recolours the home kit green.
+
+**Rounds:**
+- The scratchpad scripts are `round4.sh` and friends in `C:\Users\User\AppData\Local\Temp\claude\s\382717383771\scratchpad\`.
+- Each suite is preceded by stop-play, and the compile wait is capped at 10 minutes.
+- Offline compile: `"$D/NetCoreRuntime/dotnet.exe" "$D/DotNetSdkRoslyn/csc.dll" @compile/runtime.rsp|editor.rsp`, where `D="C:/Users/User/Desktop/D drive Data/Unity Game Engine/6000.0.80f1/Editor/Data"`. Add new .cs files to the rsp.
+
+**Never stage:**
+- `Tools/Blender/**` (including .pyc);
+- `Assets/NewCity/Art/Characters/Police_Dog.fbx(.meta)`;
+- `Artifacts/NewCity/wp9-save.json` and `Artifacts/NewCity/Police/wp10-save.json`;
+- `Artifacts/NewCity/Art/{buildings,policestation,vehicles}`;
+- `Docs/Recovery/New_City/{WP6_Characters,WP4_Building_Kit,Asset_Sources}.md`;
+- `ProjectSettings/QualitySettings.asset`;
+- `Assets/NewCity/Art/Models/**`;
+- `Assets/NewCity/Settings/Volume_Day.asset` and `Volume_MatchdayDusk.asset` (reorder only).
+
+**Rules:**
+- Commit locally only and never push.
+- No captures unless a check needs one.
+- Targeted rounds.
+- Send "round done" to the producer after each commit.
+
+
 ## 19 Dec 2026 late: no-test code batch (commits 0cdc731b, 2607ca3c, 25d67bb5, all local)
 - **Developer order:** no tests, no captures, no Play runs; gameplay code only, compile-check, commit after each piece.
 - **Last real evidence (partial round, 19:22–20:12, before the stop order):**

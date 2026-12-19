@@ -1,0 +1,29 @@
+PERF oldcity  2026-12-19T23:13:56  5 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 24.92  p95 36.89  max 36.89  spikes >33 ms: 1
+GC alloc per frame: avg 69.0 KB  max 84.7 KB  allocations avg 1355
+top markers (avg ms per frame, max ms):
+   11.127    12.68  UIElementsUtility.DoDispatch(Repaint Event)
+   10.626    12.07  IMGUIContainer
+    9.536    10.84  OnGUI
+    6.057     6.68  Panel.Render.GameView
+    3.977     4.32  Panel.Render.AnimatorControllerTool
+    3.479     4.36  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    3.439     4.32  ExecuteRenderGraph
+    3.429     3.73  Inl_UniversalRenderTotal
+    3.393     3.69  Inl_RenderCameraStack
+    1.858     2.14  Inl_ScriptableRenderContext.Submit
+    1.393     1.47  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    1.368     1.76  DrawOpaqueObjects
+    1.319     3.39  TMP.GenerateText
+    1.153     2.98  TMP GenerateText - Phase I
+    0.970     1.23  DrawScreenSpaceUI
+    0.861     2.54  Panel.Render.SceneHierarchyWindow
+    0.482     0.50  Inl_ExecuteRenderGraph
+    0.327     0.34  Inl_RecordRenderGraph
+    0.318     0.33  Inl_On Record Render Graph
+    0.314     0.46  Animators.Update
+    0.306     0.45  Draw Main Light Shadowmap
+    0.302     0.45  MainLightShadow
+    0.293     0.54  Physics.RunSimulationStage
+    0.288     0.54  Physics.Simulate
+    0.285     0.53  PxScene.simulate

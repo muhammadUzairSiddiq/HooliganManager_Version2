@@ -1,0 +1,17 @@
+WP13 MANAGE PASS  (13 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 23:46:17
+PASS T9 HomeTerritorySystem running on A1
+INFO HQ set to level 1 in the isolated save (precondition)
+PASS T9 HQ built in the isolated save (recruiting needs it)
+PASS T9 recruit accepted (price 300, crew 4)
+PASS T9 cash debited exactly once: 2000 -> 1700
+PASS T9 crew 4 -> 5
+PASS T9 feed line shows cost, cash left and crew size
+PASS T9 the recruit is a WP6/WP6b body (AC_Fan)
+PASS T9 no cash: refused, nothing debited, crew unchanged
+PASS T9 the failure reason is in the feed
+PASS T9 First Aid costs one supply: 3 -> 2
+PASS T9 First Aid recorded as completed
+PASS T9 recruit and cash survive a save round trip (roster 5)
+INFO training level 0, HQ level 1, rep 10, morale 70
+PASS No agent entered a building, wall or blocker (253 agent samples, 1968 solids)
+-- console errors --

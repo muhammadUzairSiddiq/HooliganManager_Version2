@@ -1,28 +1,28 @@
-2026-12-19T19:33:03 OK wp6b-build
+2026-12-19T21:38:17 OK wp6b-build
 RESULT PASS
 == Characters (Humanoid, budget LOD0 <= 8000 tris, <= 60 bones, 1 material)
 Fan_Home_A: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6257/2276/746, model LODGroup yes
-  prefab: controller AC_Fan, rootMotion False, culling CullCompletely, LODs 0.076/0.020/0.008
+  prefab: not built
 Fan_Home_B: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6788/2483/812, model LODGroup yes
-  prefab: controller AC_Fan, rootMotion False, culling CullCompletely, LODs 0.077/0.021/0.008
+  prefab: not built
 Fan_Home_C: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6820/2513/820, model LODGroup yes
-  prefab: controller AC_Fan, rootMotion False, culling CullCompletely, LODs 0.076/0.020/0.008
+  prefab: not built
 Fan_Home_F: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6996/2614/852, model LODGroup yes
-  prefab: controller AC_Fan, rootMotion False, culling CullCompletely, LODs 0.074/0.020/0.008
+  prefab: not built
 Fan_Rival_A: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6257/2276/746, model LODGroup yes
-  prefab: controller AC_Fan, rootMotion False, culling CullCompletely, LODs 0.076/0.020/0.008
+  prefab: not built
 Fan_Rival_B: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6820/2513/820, model LODGroup yes
-  prefab: controller AC_Fan, rootMotion False, culling CullCompletely, LODs 0.076/0.020/0.008
+  prefab: not built
 Police_Patrol: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6592/2425/829, model LODGroup yes
-  prefab: controller AC_Police, rootMotion False, culling CullCompletely, LODs 0.077/0.021/0.008
+  prefab: not built
 Police_Patrol_F: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 7506/2839/959, model LODGroup yes
-  prefab: controller AC_Police, rootMotion False, culling CullCompletely, LODs 0.075/0.020/0.008
+  prefab: not built
 Police_Riot: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6204/2301/801, model LODGroup yes
-  prefab: controller AC_Police, rootMotion False, culling CullCompletely, LODs 0.077/0.021/0.008
+  prefab: not built
 Steward: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6338/2310/763, model LODGroup yes
-  prefab: controller AC_Police, rootMotion False, culling CullCompletely, LODs 0.077/0.021/0.008
+  prefab: not built
 Police_Mounted: type Human, avatar valid human, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 53, tris 6096/2200/741, model LODGroup yes
-  prefab: controller AC_Rider, rootMotion False, culling CullCompletely, LODs 0.077/0.021/0.008
+  prefab: not built
 Police_Horse: type Generic, avatar valid generic, optimizeGO True, compression Optimal, materials [M_Character] per renderer max 1, bones 39, tris 5526/1880/710, model LODGroup yes
   prefab: controller AC_Horse, rootMotion False, culling CullCompletely, LODs 0.163/0.043/0.017, seat found
 Police_Horse_Mounted: rider WP6b_Police_Rider under Point_RiderSeat at (0.00, 0.00, 0.00)
@@ -66,7 +66,7 @@ Police_Horse_Mounted: rider WP6b_Police_Rider under Point_RiderSeat at (0.00, 0.
   Horse_Gallop: frames 1-21, 24 fps, 0.79 s, loop True, bake rot/Y/XZ True/True/True, humanMotion False, loops-in-clip True
   Horse_Walk: frames 1-65, 24 fps, 2.63 s, loop True, bake rot/Y/XZ True/True/True, humanMotion False, loops-in-clip True
   Horse_WalkSlow: frames 1-49, 24 fps, 1.96 s, loop True, bake rot/Y/XZ True/True/True, humanMotion False, loops-in-clip True
-AC_Fan: states Locomotion,Chant,Push,Cheer,Celebrate,Throw,Punch_Jab,Punch_Cross,Punch_Hook,Hit_Chest,Hit_Head,Hit_Knockback,Point,Fall,GetUp,MX_Writhe_Ground,PA_SuspectSeized,MX_Taunt,MX_Throw_Object,MX_Dismiss,MX_Defeated,MX_Wave,MX_Look_Around,MX_Pick_Up,MX_Kneel_Down,MX_Kneel_Idle,CuffedKneel,Cuffed,MX_Talk,MX_Drink,MX_Pull_Heavy,MX_Run_LookBack,BL_Surrender,MX_Walk_Back,Benched,Arrest_Grab,Arrest_Takedown,Arrest_Cuff,Arrest_Stand,Arrest_Escort,Arrest_Van,Injured; params CycleOffset,AnimSpeed,Speed,IdleStyle,Chanting,Pushing,Cheer,Celebrate,Throw,Punch_Jab,Punch_Cross,Punch_Hook,Hit_Chest,Hit_Head,Hit_Knockback,Point,Fall,GetUp,PA_SuspectSeized,MX_Taunt,MX_Throw_Object,MX_Dismiss,MX_Defeated,MX_Wave,MX_Look_Around,MX_Pick_Up,Kneeling,CuffedKneel,Cuffed,Talking,Drinking,Dragging,Fleeing,Surrender,BackingOff,Benched,Injured,PA_SuspectIntoCar; missing motions 0
+AC_Fan: states Locomotion,Chanting,Push,Cheer,Celebrate,Throw,Punch_Jab,Punch_Cross,Punch_Hook,Hit_Chest,Hit_Head,Hit_Knockback,Point,Fall,GetUp,MX_Writhe_Ground,PA_SuspectSeized,MX_Taunt,MX_Throw_Object,MX_Dismiss,MX_Defeated,MX_Wave,MX_Look_Around,MX_Pick_Up,Kneeling_Down,Kneeling,CuffedKneel,Cuffed,Talking,Drinking,MX_Pull_Heavy,Fleeing,Surrender,MX_Walk_Back,Benched,Arrest_Grab,Arrest_Takedown,Arrest_Cuff,Arrest_Stand,Arrest_Escort,Arrest_Van,Injured,Chant,MX_Talk,MX_Drink,MX_Run_LookBack,BL_Surrender,MX_Kneel_Idle,MX_Kneel_Down; params CycleOffset,AnimSpeed,Speed,IdleStyle,Chanting,Pushing,Cheer,Celebrate,Throw,Punch_Jab,Punch_Cross,Punch_Hook,Hit_Chest,Hit_Head,Hit_Knockback,Point,Fall,GetUp,PA_SuspectSeized,MX_Taunt,MX_Throw_Object,MX_Dismiss,MX_Defeated,MX_Wave,MX_Look_Around,MX_Pick_Up,Kneeling,CuffedKneel,Cuffed,Talking,Drinking,Dragging,Fleeing,Surrender,BackingOff,Benched,Injured,PA_SuspectIntoCar; missing motions 0
 AC_Police: states Locomotion,Shield_Idle,Shield_Bash,Shield_Charge,Arrest_Kneel,Push,Baton_Strike,Baton_Swing,Point,Interact,Hit_Chest,Hit_Head,Hit_Knockback,Punch_Jab,Fall,GetUp,MX_Writhe_Ground,PA_PoliceGrabArm,MX_Tackle,MX_Look_Around,PA_PoliceCalmPalms,MX_Wave,PA_PolicePushBack,PA_PoliceSeatSuspect,MX_Salute,MX_Car_Enter,MX_Car_Exit,MX_Pick_Up,MX_Put_Down,MX_Kneel_Down,MX_Kneel_Idle,MX_Talk,MX_Carry_Walk,PA_PoliceEscortWalk,Injured,Arrest_Grab,Arrest_Takedown,Arrest_Cuff,Arrest_Stand,Arrest_Escort,Arrest_Van; params CycleOffset,AnimSpeed,Speed,IdleStyle,Shield,Shield_Bash,Shield_Charge,Arresting,Pushing,Baton_Strike,Baton_Swing,Point,Interact,Hit_Chest,Hit_Head,Hit_Knockback,Punch_Jab,Fall,GetUp,PA_PoliceGrabArm,MX_Tackle,MX_Look_Around,PA_PoliceCalmPalms,MX_Wave,PA_PolicePushBack,PA_PoliceSeatSuspect,MX_Salute,MX_Car_Enter,MX_Car_Exit,MX_Pick_Up,MX_Put_Down,Kneeling,Talking,Carrying,Escorting,Injured,PA_PoliceTakedown,PA_PoliceCuff,PA_PoliceLiftUp,PA_PoliceRadio,Herding; missing motions 0
 AC_Rider: states Ride_Idle,Point; params CycleOffset,AnimSpeed,Point; missing motions 0
 AC_Horse: states Locomotion,Horse_Jump; params CycleOffset,AnimSpeed,Speed,Horse_Jump; missing motions 0

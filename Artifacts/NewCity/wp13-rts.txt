@@ -1,0 +1,26 @@
+WP13 RTS PASS  (21 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 22:28:03
+PASS T8 AgentSelectionManager present
+PASS T8 crew 4
+INFO capture WP13_rts_1_start
+PASS T8 tap Brick: selected
+PASS T8 order A: accepted 1, Brick stays selected
+PASS T8 order B: Brick moves again, still selected
+PASS T8 tap Dex: both selected
+PASS T8 order C: both accepted and both stay selected
+PASS T8 tap Brick: only Dex remains selected
+PASS T8 order D: Dex moves, Brick keeps his previous task
+PASS T8 tap Brick again: joins the selection
+PASS T8 GUARD accepted, selection persists
+PASS T8 GUARD: Brick holds the post
+PASS T8 a rival walks into the guard post
+INFO capture WP13_rts_2_guard_fight
+PASS T8 GUARD: Brick is back on the post with the order kept after the fight
+PASS T8 PATROL accepted, selection persists
+PASS T8 PATROL loops A<->B for 2 cycles (4 legs)
+PASS T8 STOP: Dex halts (speed 0.0), selection persists
+PASS T8 RETREAT: Dex heads for the base, selection persists
+PASS T8 split orders: each group keeps its own destination
+INFO capture WP13_rts_3_split
+PASS T8 no crew lost during the run (4/4)
+PASS No agent entered a building, wall or blocker (550 agent samples, 1968 solids)
+-- console errors --

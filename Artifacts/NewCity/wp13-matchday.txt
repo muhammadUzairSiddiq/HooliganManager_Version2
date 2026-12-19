@@ -1,22 +1,27 @@
-WP13 MATCHDAY FAIL  (12 passed, 1 failed, 0 console errors, 0 known)  2026-12-19 19:55:25
+WP13 MATCHDAY PASS  (16 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 21:57:37
 PASS T5 StadiumMatchdayActivity running in A2
 PASS T5 HQ built in the isolated save (a base opens Matchday)
 PASS T5 prep -> arrival: Matchday started (phase ARRIVAL)
 PASS T5 MatchdayRaidDirector present
-PASS T5 briefing lists the planned threats: <b>0:25</b>  Raid on your <b>HQ</b> · 4 lads · send 3+ | <b>1:35</b>  Raid on your <b>PUB</b> · 6 lads · send 5+ | <b>2:45</b>  Raid on your <b>HQ + FAN ROUTE</b> · 8 lads · send 3+
+PASS T5 briefing lists the planned threats: <b>0:25</b>  Raid on your <b>HQ</b> · 4 lads · send 3+ | <b>1:35</b>  Raid on your <b>FAN ROUTE</b> · 6 lads · send 5+ | <b>2:45</b>  Raid on your <b>PUB + FAN ROUTE</b> · 8 lads · send 3+
 INFO wave 1 launched: THE DOCKERS x4 at HQ, Matchday t=26s
 INFO capture WP13_matchday_1_wave
-INFO wave 2 launched: THE DOCKERS x6 at PUB, Matchday t=95s
-PASS T5 wave 1 LOST at HQ: cash -200 rep -2 morale +0 (spec: loot/damage, rep and morale down)
-PASS T5 wave 2 LOST at PUB: cash -100 rep +0 morale -5 (spec: loot/damage, rep and morale down)
-INFO wave 3 launched: THE DOCKERS x4 at HQ, Matchday t=165s
+PASS T5 wave 1 REPELLED: cash +150 rep +2 morale +3 (spec +150/+2/+3)
+INFO capture WP13_matchday_2_repelled
+INFO CHASE chosen on wave 1, 4 lads chased
+INFO wave 2 launched: THE DOCKERS x6 at FAN ROUTE, Matchday t=96s
+PASS T5 wave 2 REPELLED: cash +150 rep +2 morale +3 (spec +150/+2/+3)
+PASS T5 HOLD: morale +3 (spec +3)
+INFO wave 3 launched: THE DOCKERS x4 at PUB, Matchday t=165s
 INFO wave 4 launched: THE DOCKERS x4 at FAN ROUTE, Matchday t=165s
-PASS T5 wave 4 LOST at FAN ROUTE: cash +0 rep -4 morale -8 (spec: loot/damage, rep and morale down)
-FAIL T5 4/3 raid waves ran (HQ/pub/fan route)
-PASS T5 full-time grade posted to the feed (no popup): MATCHDAY GRADE D · 0/4 raids held · Rough day. Recruit, train, and guard earlier next Matchday.
-PASS T5 outcomes saved: repelled 0 lost 4
+PASS T5 wave 3 LOST at PUB: cash -100 rep +0 morale -5 (spec: loot/damage, rep and morale down)
+PASS T5 wave 4 REPELLED: cash +150 rep +2 morale +3 (spec +150/+2/+3)
+PASS T5 HOLD: morale +3 (spec +3)
+PASS T5 4/4 raids ran in 3 waves (wave 3 is split HQ + fan route)
+PASS T5 full-time grade posted to the feed (no popup): MATCHDAY GRADE B · 3/4 raids held · Strong day. One more crew on the right corner and it's perfect.
+PASS T5 outcomes saved: repelled 3 lost 1
 INFO capture WP13_matchday_3_grade
 PASS T5 save round-trip keeps raid tally and money
 INFO police-stop-both-sides-on-arrest (26 Nov rule) is NOT asserted by this run: it needs the Police arrest flow (wp13 follow-up)
-PASS No agent entered a building, wall or blocker (19216 agent samples, 2331 solids)
+PASS No agent entered a building, wall or blocker (16002 agent samples, 2331 solids)
 -- console errors --

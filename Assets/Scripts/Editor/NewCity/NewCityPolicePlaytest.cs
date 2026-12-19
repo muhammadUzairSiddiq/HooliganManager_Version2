@@ -296,6 +296,7 @@ namespace HooliganManager.NewCity.EditorTools
             Check(PoliceOperation.Groups.Count > 0 || target == CityAreaId.A4_RailwayStationYard || target == CityAreaId.A1_MarketStreet, $"P4 crowd groups at start: {string.Join(", ", PoliceOperation.Groups.Select(g => g.Title + " " + g.LiveCount))}");
             yield return Shot("start_force", teams[0].Centre, 46f);
             yield return Shot("start_default", teams[0].Centre, CityCameraRig.Design.Default);
+            NewCityPerf.Begin("police-" + target); while (NewCityPerf.Running) yield return null;   // 19 Dec lag report: 300-frame CPU sample at the default view
             var budget = Op.GetComponent<PoliceRenderBudget>(); var batcher = Op.GetComponent<WorldUIBatcher>();
             Check(lastShotDc <= 250, $"P19 Police view at the default zoom under 250 draw calls: {lastShotDc} (live meshes shadowed {budget?.Shadowed}, blob shadows {budget?.Blobs}, baked-pose crowd {budget?.Proxies}, world UI {batcher?.Pieces} pieces in {batcher?.Draws} draws; live because: {budget?.Reasons})");
             yield return Breakdown();

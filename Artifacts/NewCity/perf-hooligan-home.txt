@@ -1,0 +1,29 @@
+PERF hooligan-home  2026-12-19T23:07:02  5 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 25.94  p95 41.21  max 41.21  spikes >33 ms: 1
+GC alloc per frame: avg 62.0 KB  max 77.5 KB  allocations avg 1263
+top markers (avg ms per frame, max ms):
+   11.297    12.62  UIElementsUtility.DoDispatch(Repaint Event)
+   10.829    12.05  IMGUIContainer
+    9.806    10.94  OnGUI
+    6.688     7.01  Panel.Render.GameView
+    4.373     5.19  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    4.332     5.14  ExecuteRenderGraph
+    3.947     4.37  Inl_UniversalRenderTotal
+    3.910     4.33  Inl_RenderCameraStack
+    3.718     4.23  Panel.Render.AnimatorControllerTool
+    2.372     2.79  Inl_ScriptableRenderContext.Submit
+    2.173     2.78  DrawOpaqueObjects
+    1.604     4.79  TMP.GenerateText
+    1.418     4.46  TMP GenerateText - Phase I
+    1.404     1.43  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    0.966     1.10  DrawScreenSpaceUI
+    0.685     1.73  Panel.Render.SceneHierarchyWindow
+    0.460     0.46  Inl_ExecuteRenderGraph
+    0.395     0.53  Physics.RunSimulationStage
+    0.390     0.52  Physics.Simulate
+    0.386     0.52  PxScene.simulate
+    0.344     0.59  DrawTransparentObjects
+    0.311     0.32  Inl_RecordRenderGraph
+    0.303     0.31  Inl_On Record Render Graph
+    0.293     0.32  Draw Main Light Shadowmap
+    0.289     0.32  MainLightShadow

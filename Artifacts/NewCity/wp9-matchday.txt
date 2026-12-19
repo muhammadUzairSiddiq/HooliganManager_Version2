@@ -1,4 +1,4 @@
-WP9 MATCHDAY PASS  (39 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 17:21:22
+WP9 MATCHDAY PASS  (43 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 23:10:16
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -36,8 +36,12 @@ INFO capture WP9_matchday_flow1_overview
 INFO capture WP9b_matchday_reference_default
 INFO capture WP9_matchday_flow2_order
 INFO capture WP9b_nav_matchday_around_block
-PASS Crew moved to STADIUM APPROACH (146 m -> 62 m)
+PASS Crew moved to STADIUM APPROACH (146 m -> 69 m)
 INFO capture WP9_matchday_flow3_arrived
+PASS WP13 T1 matchday: 42 skinned people + 5 crowd pose sets, 0 non-WP6b
+PASS WP13 T1 matchday: crew bodies by name 4/4, leader WP9 Member 1 M_WP6b_Josh_Home
+PASS WP13 T1 matchday: kits by role: 0 police, 10 fans/rivals, 0 pedestrians (0 stewards)
+PASS WP13 T3 AC_Fan: Hooligan-mode states with their clips, no bool exit; Police bool states kept
 PASS 3 turf dressing sets in matchday (3)
 PASS Corners use new-city names (FAN ZONE, STADIUM APPROACH, EAST GATE)
 PASS Each corner shows its owner's dressing
@@ -47,5 +51,5 @@ INFO capture WP9b_turf_matchday_rival
 PASS One turf set per corner (TurfSet_FanZone, TurfSet_StadiumApproach, TurfSet_EastGate)
 PASS WP12 crowd disc + tension label on rival crews (3 held corners)
 INFO turf pieces: TurfSet_FanZone kerb 0 tags 6, TurfSet_StadiumApproach kerb 0 tags 2, TurfSet_EastGate kerb 0 tags 6
-PASS No agent entered a building, wall or blocker (1866 agent samples, 2331 solids)
+PASS No agent entered a building, wall or blocker (1856 agent samples, 2331 solids)
 -- console errors --

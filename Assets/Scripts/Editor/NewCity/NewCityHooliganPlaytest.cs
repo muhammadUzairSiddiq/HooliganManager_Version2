@@ -181,6 +181,7 @@ public static partial class NewCityHooliganPlaytest
                         var nav = a.GetComponent<NavMeshAgent>();
                         Check(nav && nav.isOnNavMesh, $"Crew {a.Data.AgentName} on the old city NavMesh");
                     }
+                    if (OldCity) HooliganManager.NewCity.EditorTools.NewCityPerf.Begin("oldcity");   // 19 Dec lag report: 300-frame CPU sample at the default view
                     readyAt = EditorApplication.timeSinceStartup + 2; stage = 2; return;
                 }
                 foreach (var n in new[] { "Demonstration", "Splines", "Traffic" })
@@ -238,9 +239,10 @@ public static partial class NewCityHooliganPlaytest
                 Check(NewCityHooligan.TaskPins.Count(p => p) == 5, "5 WP12 task pins");
                 // camera on the HQ, then capture
                 CameraPanTouchOnly.Instance?.CenterOnSelection();
+                if (!OldCity && string.IsNullOrEmpty(Wp13)) HooliganManager.NewCity.EditorTools.NewCityPerf.Begin("hooligan-" + Tag);   // 19 Dec lag report: 300-frame CPU sample at the default view
                 readyAt = EditorApplication.timeSinceStartup + 2; stage = 2;
             }
-            else if (stage == 2 && EditorApplication.timeSinceStartup > readyAt)
+            else if (stage == 2 && EditorApplication.timeSinceStartup > readyAt && !HooliganManager.NewCity.EditorTools.NewCityPerf.Running)
             {
                 ScreenCapture.CaptureScreenshot(OldCity ? "Artifacts/NewCity/Captures/WP9_oldcity_gameview.png" : $"Artifacts/NewCity/Captures/WP9_{Tag}_gameview.png");
                 var cam = Camera.main;

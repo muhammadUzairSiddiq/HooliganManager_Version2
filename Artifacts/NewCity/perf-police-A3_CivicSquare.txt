@@ -1,0 +1,29 @@
+PERF police-A3_CivicSquare  2026-12-19T23:02:33  5 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 28.35  p95 31.76  max 31.76  spikes >33 ms: 0
+GC alloc per frame: avg 53.3 KB  max 55.0 KB  allocations avg 964
+top markers (avg ms per frame, max ms):
+    9.630    11.99  UIElementsUtility.DoDispatch(Repaint Event)
+    9.150    11.42  IMGUIContainer
+    8.119    10.24  OnGUI
+    5.731     7.96  Panel.Render.GameView
+    3.660     3.76  Panel.Render.AnimatorControllerTool
+    2.690     3.71  Inl_UniversalRenderTotal
+    2.656     3.66  Inl_RenderCameraStack
+    2.080     3.20  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    2.038     3.14  ExecuteRenderGraph
+    1.290     1.65  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    1.221     1.83  Inl_ScriptableRenderContext.Submit
+    1.179     1.22  Animators.Update
+    0.994     1.02  Animator.EvaluateRetargeter
+    0.770     1.23  DrawOpaqueObjects
+    0.620     0.66  Animator.ProcessGraph
+    0.582     0.60  Animator.ProcessAnimations
+    0.444     0.67  DrawScreenSpaceUI
+    0.413     0.42  AnimatorControllerPlayable.PrepareFrame
+    0.382     0.39  Animator.EvaluateTwistBone
+    0.376     0.48  Inl_ExecuteRenderGraph
+    0.363     0.56  Physics.RunSimulationStage
+    0.359     0.38  NavMeshManager
+    0.358     0.55  Physics.Simulate
+    0.355     0.55  PxScene.simulate
+    0.345     0.37  Animators.WriteJob

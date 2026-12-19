@@ -1,8 +1,8 @@
-WP10 POLICE PLAYTEST A1 2026-12-19 19:33:43  (editor Play mode, High tier, isolated police save; no device claim)
+WP10 POLICE PLAYTEST A1 2026-12-19 22:53:48  (editor Play mode, High tier, isolated police save; no device claim)
 RESULT 32 PASS / 1 FAIL, console errors 0
 PASS P1 police save round trip equals the input (Artifacts/NewCity/Police/wp10-save.json)
 PASS P17 briefing card first (objectives, force on duty, intel): 4 lines
-     shot Artifacts/NewCity/Police/Captures/WP10_A1_briefing_1672x941.png at 12:00: 268k tris, 199 batches, 199 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A1_briefing_1672x941.png at 12:00: 256k tris, 203 batches, 203 draw calls (game view, HUD on)
 PASS P17 clock held at 12:00 during the briefing
 PASS P17 DEPLOY closes the card and starts the clock (deployment)
 PASS P2 teams present: A Foot 4, B Foot 4
@@ -11,43 +11,43 @@ PASS P20 no old character at the start: 24 skinned people + 5 crowd pose sets ar
 PASS P2 all officers on the NavMesh
 PASS P2 vans live: Van 1 (driven in)
 PASS P4 crowd groups at start: 
-     shot Artifacts/NewCity/Police/Captures/WP10_A1_start_force_1672x941.png at 12:00: 250k tris, 187 batches, 187 draw calls (game view, HUD on)
-     shot Artifacts/NewCity/Police/Captures/WP10_A1_start_default_1672x941.png at 12:00: 268k tris, 198 batches, 198 draw calls (game view, HUD on)
-PASS P19 Police view at the default zoom under 250 draw calls: 198 (live meshes shadowed 8, blob shadows 0, baked-pose crowd 0, world UI 4 pieces in 2 draws; live because: officer 8, selected 0, acting 0, violent 0, moving 0, no kit 0, near set 0)
-     budget breakdown at the default view: all: 187 dc / 268k; no world UI: 183 dc / 268k (6 renderers); no live vans: 175 dc / 254k (3 renderers); no characters (skinned): 163 dc / 196k (24 renderers); no other Police-mode renderers: 163 dc / 196k (0 renderers); characters cast no shadow: 187 dc / 268k (16 casters); no HUD canvas: 187 dc / 268k; no ambient CityCrowd: 185 dc / 268k; no shadows at all: 148 dc / 162k; no Traffic (moving, visual only): 187 dc / 268k; no Dusk light pools: 183 dc / 268k; no Signs: 179 dc / 268k; no Props: 187 dc / 268k; no Vehicles: 187 dc / 268k; no Trees: 187 dc / 268k; no Crowds: 193 dc / 289k
-PASS P22 old screen UI: panels Top, ShiftTasks, NewsFeed, Coach, Transport, Officers, Minimap (top, objectives rail, EVENT FEED, coach, transport, crew panel 2/2 teams, minimap area map rendered); caption POLICE · FIRST SHIFT · 12:02 · <color=#5CFF52>PUBLIC ORDER 100</color>; the WP10 operation card / team cards hidden
+     shot Artifacts/NewCity/Police/Captures/WP10_A1_start_force_1672x941.png at 12:00: 238k tris, 184 batches, 184 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A1_start_default_1672x941.png at 12:00: 238k tris, 164 batches, 164 draw calls (game view, HUD on)
+PASS P19 Police view at the default zoom under 250 draw calls: 164 (live meshes shadowed 6, blob shadows 3, baked-pose crowd 0, world UI 8 pieces in 2 draws; live because: officer 8, selected 0, acting 1, violent 0, moving 0, no kit 0, near set 0)
+     budget breakdown at the default view: all: 186 dc / 259k; no world UI: 181 dc / 259k (11 renderers); no live vans: 174 dc / 245k (3 renderers); no characters (skinned): 165 dc / 196k (27 renderers); no other Police-mode renderers: 186 dc / 259k (0 renderers); characters cast no shadow: 186 dc / 259k (12 casters); no HUD canvas: 186 dc / 259k; no ambient CityCrowd: 184 dc / 259k; no shadows at all: 151 dc / 165k; no Traffic (moving, visual only): 185 dc / 259k; no Dusk light pools: 181 dc / 259k; no Signs: 177 dc / 259k; no Props: 185 dc / 259k; no Vehicles: 185 dc / 259k; no Trees: 184 dc / 256k; no Crowds: 182 dc / 256k
+PASS P22 old screen UI: panels Top, ShiftTasks, NewsFeed, Coach, Transport, Officers, Minimap (top, objectives rail, EVENT FEED, coach, transport, crew panel 2/2 teams, minimap area map rendered); caption POLICE · FIRST SHIFT · 12:06 · <color=#5CFF52>PUBLIC ORDER 100</color>; the WP10 operation card / team cards hidden
 PASS P3 tap on an officer selects his team (team Alpha)
-     shot Artifacts/NewCity/Police/Captures/WP10_A1_beat_marker_1672x941.png at 12:02: 256k tris, 203 batches, 203 draw calls (game view, HUD on)
-     12:03 SEND to RUNNER; toast 'ALPHA · SENT'
+     12:06 SEND to RUNNER; toast 'ALPHA · SENT'
+     shot Artifacts/NewCity/Police/Captures/WP10_A1_beat_marker_1672x941.png at 12:07: 113k tris, 138 batches, 138 draw calls (game view, HUD on)
      12:11 SEND to ARGUMENT; toast 'BRAVO · SENT'
-     shot Artifacts/NewCity/Police/Captures/WP10_A1_arrest_cuff_1672x941.png at 12:14: 119k tris, 138 batches, 138 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A1_arrest_cuff_1672x941.png at 12:18: 107k tris, 138 batches, 138 draw calls (game view, HUD on)
      12:19 SEND to FIGHT; toast 'BRAVO · SENT'
-     shot Artifacts/NewCity/Police/Captures/WP10_A1_van_doors_1672x941.png at 12:23: 131k tris, 152 batches, 152 draw calls (game view, HUD on)
      12:27 ARREST Tommo* (wanted) (Rowdy); toast 'ALPHA · 2 GOING (ARREST)'
-     shot Artifacts/NewCity/Police/Captures/WP10_A1_end_report_1672x941.png at 12:48: 268k tris, 227 batches, 227 draw calls (game view, HUD on)
-PASS P22 EVENT FEED (old news feed panel) shows the operation feed: 12 rows (12 beats this operation); latest Van 1: 2/4 in the cage
+     shot Artifacts/NewCity/Police/Captures/WP10_A1_van_doors_1672x941.png at 12:28: 117k tris, 149 batches, 149 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A1_end_report_1672x941.png at 12:48: 216k tris, 206 batches, 206 draw calls (game view, HUD on)
+PASS P22 EVENT FEED (old news feed panel) shows the operation feed: 12 rows (16 beats this operation); latest Van 1: 3/4 in the cage
      beats fired: start of shift | shoplifter | argument outside the Crown | fight in the chippy queue | wanted ringleader
 PASS P12 every screenplay beat fired (5/5)
 PASS P3 orders through task bar / context bar / marker SEND: 1 + 3
-PASS P6 arrest chain close in > grab > down > cuff > up > walk > van in order: 2 of 4 arrests (shoplifter [1 close in>tackled>2 grab>3 down>4 cuff>5 up>6 walk>7 van], CHIPPY QUEUE 1 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], CHIPPY QUEUE 2 [1 close in>fled>tackled>2 grab>3 down>4 cuff>5 up>6 walk], Tommo* (wanted) [1 close in>2 grab>3 down>4 cuff>5 up>6 walk])
+PASS P6 arrest chain close in > grab > down > cuff > up > walk > van in order: 3 of 4 arrests (shoplifter [1 close in>tackled>2 grab>3 down>4 cuff>5 up>6 walk>7 van], CHIPPY QUEUE 1 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], CHIPPY QUEUE 2 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], Tommo* (wanted) [1 close in>2 grab>3 down>4 cuff>5 up>6 walk])
 PASS P6 cuffs visible on the suspect's wrist from the cuff step on
 PASS P6 suspect plays the paired chain S7-S12 (BL_Arrest_*_Suspect): @Arrest_Grab,@Arrest_Takedown,@Arrest_Cuff,@Arrest_Stand,@Arrest_Escort,@Arrest_Van
 PASS P6 officer plays the paired chain O10-O15 (BL_Arrest_*_Officer) on 4 officers: @Arrest_Grab,@Arrest_Takedown,@Arrest_Cuff,@Arrest_Stand,@Arrest_Escort,@Arrest_Van
-PASS P6 pair offset: officer at suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing, both in the same Arrest_ state: 264 samples, worst offset 0.000 m, state mismatches 0
-FAIL P6 left-hand IK on the cuffs during Cuff / Stand / Escort: 238 samples, gap officer LeftHand to suspect RightHand max 0.222 m, mean 0.019 m
-PASS P5 TALK: Idle_Talk + Point, he calms (or swings): CROWN REGULARS 3 talk:calmed
+PASS P6 pair offset: officer at suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing, both in the same Arrest_ state: 79 samples, worst offset 0.000 m, state mismatches 0
+FAIL P6 left-hand IK on the cuffs during Cuff / Stand / Escort: 11 samples, gap officer LeftHand to suspect RightHand max 0.059 m, mean 0.035 m
+PASS P5 TALK: Idle_Talk + Point, he calms (or swings): CROWN REGULARS 1 talk:calmed
 PASS P11 operation graded: A (Public Order 100, force 1, arrests 4, fights 1/1 stopped, objectives met Answer every call)
 PASS P17 flow briefing > deployment > live > debrief: 12:00 briefing > 12:00 deploy > 12:03 live (deployment window over) > 12:48 debrief BUDGET  £5,000 -> £6,500 (gran
      P17 escalation reached 0 CALM: 
 PASS P18 consequences written to the career: budget £6500, xp 280 Constable, mission 2, firms Riverside 14, Portgate* 14, North End 10, injured 0, intel True
-PASS P18 the debrief card lists the consequences: BUDGET  £5,000 -> £6,500 (grant, grade A bonus, £50 x 0 booked) / XP  0 -> 280  ·  Constable / FIRM  Riverside strength 16 -> 14 (ringleader lifted) / INJURED  none / CUSTODY  booked 0, bailed 0, in vans to custody 2, cells 0/4 / NEXT  mission 2 unlocked
-     P19 draw calls of every shot this run: max 227
-PASS P20 no old character at the debrief: 54 skinned people + 5 crowd pose sets are WP6b
+PASS P18 the debrief card lists the consequences: BUDGET  £5,000 -> £6,500 (grant, grade A bonus, £50 x 0 booked) / XP  0 -> 280  ·  Constable / FIRM  Riverside strength 16 -> 14 (ringleader lifted) / INJURED  none / CUSTODY  booked 0, bailed 0, in vans to custody 3, cells 0/4 / NEXT  mission 2 unlocked
+     P19 draw calls of every shot this run: max 206
+PASS P20 no old character at the debrief: 51 skinned people + 5 crowd pose sets are WP6b
 PASS P21 every action sent by the operation has its Animator parameter: all present
 PASS P21 every state of AC_Police and AC_Fan has its clip (none empty); actions used this run: @Arrest_Cuff @Arrest_Escort @Arrest_Grab @Arrest_Stand @Arrest_Takedown @Arrest_Van Arresting Chanting Fleeing Hit_Chest Hit_Head MX_Dismiss MX_Salute MX_Tackle PA_PoliceCalmPalms Point Punch_Cross Punch_Hook Punch_Jab Pushing Shield Surrender Talking
 PASS P1 operation written to the isolated police save only
 PASS P1 nothing in persistentDataPath changed (Hooligan save and old police save untouched)
-PASS P16 live cast within the High budget (82): peak 17
+PASS P16 live cast within the High budget (82): peak 18
      WP12 world UI live at the end: 5 labels, 2 squad rings, 2 tension discs
 operation log:
   12:00 begin FIRST SHIFT
@@ -60,13 +60,13 @@ operation log:
   12:02 radio Control: Shoplifter running from Patel's.
   12:02 marker RUNNER
   12:02 arrow RUNNER · PATEL'S
-  12:02 select Alpha
   12:03 live (deployment window over)
-  12:03 tap marker RUNNER
-  12:03 order -4 force: arrest of an amber person -> 96
-  12:03 toast ALPHA · 2 GOING (ARREST)
-  12:03 toast ALPHA · SENT
-  12:03 send Alpha to RUNNER
+  12:06 select Alpha
+  12:06 tap marker RUNNER
+  12:06 order -4 force: arrest of an amber person -> 96
+  12:06 toast ALPHA · 2 GOING (ARREST)
+  12:06 toast ALPHA · SENT
+  12:06 send Alpha to RUNNER
   12:10 beat argument outside the Crown
   12:10 radio Control: Argument outside the Crown.
   12:10 marker ARGUMENT
@@ -74,50 +74,60 @@ operation log:
   12:11 toast BRAVO · 1 GOING (TALK)
   12:11 toast BRAVO · SENT
   12:11 send Bravo to ARGUMENT
-  12:13 arrow ARGUMENT · THE CROWN
-  12:14 arrested shoplifter by Alpha
-  12:14 feed Alpha: one in cuffs
-  12:15 radio Control: Van 1 coming to you.
   12:18 beat fight in the chippy queue
   12:18 order -8 fight in the queue -> 88
   12:18 marker FIGHT
   12:18 arrow FIGHT · GOLDEN FRY
+  12:18 arrested shoplifter by Alpha
+  12:18 feed Alpha: one in cuffs
   12:19 tap marker FIGHT
   12:19 toast BRAVO · 3 GOING
   12:19 order Bravo Intervene 42,6 CHIPPY QUEUE
   12:19 toast BRAVO · SENT
   12:19 send Bravo to FIGHT
-  12:20 order +2 talked down -> 88
-  12:20 feed Talked down
-  12:20 toast BRAVO · 1 GOING (TALK)
-  12:20 order +6 CROWN REGULARS calmed -> 94
-  12:20 feed CROWN REGULARS calmed down
-  12:22 order +2 talked down -> 96
+  12:19 radio Control: Van 1 coming to you.
+  12:21 order +2 talked down -> 88
+  12:21 feed Talked down
+  12:21 order +6 CROWN REGULARS calmed -> 94
+  12:21 feed CROWN REGULARS calmed down
+  12:21 toast BRAVO · 1 GOING (TALK)
+  12:22 order +2 talked down -> 95
   12:22 feed Talked down
   12:22 toast BRAVO · 1 GOING (TALK)
   12:23 toast BRAVO · 2 GOING (ARREST)
   12:24 order +2 talked down -> 97
   12:24 feed Talked down
-  12:24 toast BRAVO · 2 GOING (ARREST)
-  12:24 marker RUNNER
-  12:24 feed Runner!
-  12:24 order +5 fight stopped -> 100
-  12:24 feed Fight stopped
-  12:24 feed Van 1: 1/4 in the cage
+  12:24 toast BRAVO · 1 GOING (TALK)
+  12:25 order +2 talked down -> 98
+  12:25 feed Talked down
+  12:25 toast BRAVO · 1 GOING (TALK)
   12:26 beat wanted ringleader
   12:26 radio Bronze: Wanted man at the Market Cross. Lift him while his mates watch.
   12:26 arrow WANTED · MARKET CROSS
+  12:26 order +5 fight stopped -> 100
+  12:26 feed Fight stopped
   12:27 tap person Tommo* (wanted) Rowdy
   12:27 person action ARREST on Tommo* (wanted)
   12:27 toast ALPHA · 2 GOING (ARREST)
-  12:28 arrested CHIPPY QUEUE 1 by Bravo
+  12:27 order +2 talked down -> 100
+  12:27 feed Talked down
+  12:27 toast BRAVO · 1 GOING (TALK)
+  12:28 arrested CHIPPY QUEUE 2 by Bravo
   12:28 feed Bravo: one in cuffs
+  12:29 feed Van 1: 1/4 in the cage
+  12:29 order +2 talked down -> 100
+  12:29 feed Talked down
+  12:29 toast BRAVO · 1 GOING (TALK)
   12:29 radio Control: Van 1 coming to you.
-  12:30 arrested CHIPPY QUEUE 2 by Bravo
-  12:30 feed Bravo: one in cuffs
-  12:31 arrested Tommo* (wanted) by Alpha
-  12:31 feed Alpha: one in cuffs (ringleader)
-  12:31 radio Bronze: Good. Without him they've got nothing.
-  12:38 feed Van 1: 2/4 in the cage
+  12:29 toast BRAVO · 2 GOING (ARREST)
+  12:30 order +2 talked down -> 100
+  12:30 feed Talked down
+  12:32 arrested CHIPPY QUEUE 1 by Bravo
+  12:32 feed Bravo: one in cuffs
+  12:32 arrested Tommo* (wanted) by Alpha
+  12:32 feed Alpha: one in cuffs (ringleader)
+  12:32 radio Bronze: Good. Without him they've got nothing.
+  12:40 feed Van 1: 2/4 in the cage
+  12:43 feed Van 1: 3/4 in the cage
   12:48 finish grade A order 100 missed 0 force 1 failed False
-  12:48 debrief BUDGET  £5,000 -> £6,500 (grant, grade A bonus, £50 x 0 booked) | XP  0 -> 280  ·  Constable | FIRM  Riverside strength 16 -> 14 (ringleader lifted) | INJURED  none | CUSTODY  booked 0, bailed 0, in vans to custody 2, cells 0/4 | NEXT  mission 2 unlocked
+  12:48 debrief BUDGET  £5,000 -> £6,500 (grant, grade A bonus, £50 x 0 booked) | XP  0 -> 280  ·  Constable | FIRM  Riverside strength 16 -> 14 (ringleader lifted) | INJURED  none | CUSTODY  booked 0, bailed 0, in vans to custody 3, cells 0/4 | NEXT  mission 2 unlocked

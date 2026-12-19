@@ -1,0 +1,29 @@
+PERF police-A2_StadiumQuarter  2026-12-19T22:59:25  5 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 24.67  p95 28.15  max 28.15  spikes >33 ms: 0
+GC alloc per frame: avg 59.4 KB  max 69.9 KB  allocations avg 1038
+top markers (avg ms per frame, max ms):
+   10.667    11.70  UIElementsUtility.DoDispatch(Repaint Event)
+   10.172    11.19  IMGUIContainer
+    8.882     9.87  OnGUI
+    5.987     6.93  Panel.Render.GameView
+    4.464     5.54  Panel.Render.AnimatorControllerTool
+    2.970     3.39  Inl_UniversalRenderTotal
+    2.932     3.34  Inl_RenderCameraStack
+    2.683     3.20  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    2.601     3.14  ExecuteRenderGraph
+    1.543     1.83  Inl_ScriptableRenderContext.Submit
+    1.245     1.34  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    1.244     1.30  Animators.Update
+    1.085     1.09  Animator.EvaluateRetargeter
+    0.898     1.09  DrawOpaqueObjects
+    0.697     0.71  Animator.ProcessGraph
+    0.630     0.66  Animator.ProcessAnimations
+    0.559     0.76  DrawScreenSpaceUI
+    0.449     0.48  AnimatorControllerPlayable.PrepareFrame
+    0.421     0.50  NavMeshManager
+    0.401     0.41  Animator.EvaluateTwistBone
+    0.373     0.41  Animators.WriteJob
+    0.363     0.44  Inl_ExecuteRenderGraph
+    0.352     0.51  DrawTransparentObjects
+    0.338     0.82  Draw Main Light Shadowmap
+    0.333     0.82  MainLightShadow
