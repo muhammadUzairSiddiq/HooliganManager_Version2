@@ -104,3 +104,13 @@ Rules until the goals are done:
 - Phone/device testing is the developer's job on a real device; editor checks are never reported as device validation.
 | 19 Dec | Screen UI: the old city's objectives panel, minimap, crew panel and top panel stay unchanged in the new city (Hooligan and Police); the 3D world-space UI stays approved. Horse and rider at 50% scale, always animated by speed | Developer: "UI jo pehle OLD me lgi thi wohi rehgi new me bhi"; "horse bht bara he 50% chota karo" |
 | 19 Dec | WP6b arrest chain (city-assets): 12 paired, frame-matched officer/suspect clips plus KneelCuffed and Cell_Sit; Feet-based root with Foot IK; mounted rider and steward kit. Isolated check: 4 known fails (cuff hand 5-8 cm, needs hand IK in code; MX_Kneel_Down 7 cm low). Models lane now idle; one Unity session only | city-assets report |
+
+## Usage efficiency rules (19 Dec)
+
+The developer: "usage well maintained rkho and zada kaam km usage mein efficiently krwao". About 25% of the 5-hour limit went in 15 minutes.
+- **One working session only** (city-framework). The other sessions stay idle.
+- **Context reset after every committed batch.** The session writes a short `Unity_Lane_Handoff.md` and restarts from it. Long-lived contexts are the biggest cost.
+- **No wake-up turns while tests run.** A test round is one command with one turn at the end.
+- **Captures only at the batch end**, 3-4 of them, and screenshots go to the developer only for big visible progress.
+- **No exploratory reruns or re-reading of big files.** Edit and compile once per batch.
+- **The manager stays minimal:** the keep-working cron is now every 3 hours, and session notes do the rest.
