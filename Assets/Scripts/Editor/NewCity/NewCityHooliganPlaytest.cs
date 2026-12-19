@@ -213,6 +213,8 @@ public static class NewCityHooliganPlaytest
                                     if (an.GetComponentInChildren<SkinnedMeshRenderer>() && an.runtimeAnimatorController && Array.IndexOf(NewCityHooligan.Wp6Controllers, an.runtimeAnimatorController.name) < 0)
                                         oldChars.Add(an.name + " [" + an.runtimeAnimatorController.name + "]");
                     Check(oldChars.Count == 0, $"No old-city characters in the new city ({oldChars.Count}{(oldChars.Count > 0 ? ": " + string.Join(", ", oldChars.Distinct().Take(5)) : "")})");
+                    var oldWp6 = HooliganManager.NewCity.EditorTools.NewCityPolicePlaytest.OldCharacters(out int wp6bPeople, out int wp6bPoses);   // 20 Dec: WP6b only (no WP6 or old-city person, crowd pose or impostor)
+                    Check(oldWp6.Count == 0, $"P20 no old character in Hooligan mode: {wp6bPeople} skinned people + {wp6bPoses} crowd pose sets are WP6b{(oldWp6.Count == 0 ? "" : "; OLD: " + string.Join(", ", oldWp6.Take(8)))}");
                     var squad = GameObject.Find("WP12 squad label");
                     Check(squad && squad.activeInHierarchy, "WP12 squad label over the crew");
                     var body = crew.FirstOrDefault()?.GetComponentInChildren<Animator>()?.transform;

@@ -1,0 +1,11 @@
+Arrest_Grab 30 30 RightHand RightForeArm 0.129
+Arrest_Grab 30 30 LeftHand RightHand 0.13
+Arrest_Takedown 45 45 RightHand RightForeArm 0.129
+Arrest_Takedown 45 45 LeftHand RightHand 0.115
+Arrest_Cuff 30 60 LeftHand RightHand 0.122
+Arrest_Cuff 30 60 RightHand RightForeArm 0.129
+Arrest_Stand 54 54 RightHand RightForeArm 0.129
+Arrest_Stand 54 54 LeftHand RightHand 0.115
+Arrest_Escort 0 36 RightHand RightForeArm 0.129
+Arrest_Escort 18 36 LeftHand RightHand 0.115
+Arrest_Van 10 72 LeftHand Head 0.257

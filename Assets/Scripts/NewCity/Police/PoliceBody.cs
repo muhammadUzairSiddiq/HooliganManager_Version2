@@ -63,7 +63,9 @@ namespace HooliganManager.NewCity.Police
             if (body.Anim)
             {
                 foreach (var p in body.Anim.parameters) body.parameters.Add(p.name);
-                if (body.parameters.Contains("CycleOffset")) body.Anim.SetFloat("CycleOffset", Random.value);
+                // WP6b clip map: crowd desync is a per-agent start offset (agent id x 0.37 s), never a different clip
+                body.Id = nextId++;
+                if (body.parameters.Contains("CycleOffset")) body.Anim.SetFloat("CycleOffset", body.Id * .37f / 2.5f % 1f);
             }
             model.transform.localScale = Vector3.one * scale;
             NewCityHooligan.RegisterDisplay(model.transform, scale);
@@ -80,7 +82,21 @@ namespace HooliganManager.NewCity.Police
             return body;
         }
 
-        public bool Has(string parameter) => parameters.Contains(parameter);
+        public bool Has(string parameter) => parameters.Contains(parameter) || Rider && parameter == "Point";   // a mounted officer points from the saddle (AC_Rider)
+
+        /// <summary>Spawn order (deterministic desync, idle style).</summary>
+        public int Id { get; private set; }
+        static int nextId;
+        int strikes;
+        static readonly string[] Combo = { "Punch_Jab", "Punch_Cross", "Punch_Hook" };
+        /// <summary>WP6b S17: strike n uses clip n mod 3 (a combo counter, not chance). Returns the matching hit
+        /// reaction by zone for the target: the hook lands on the head, jab and cross on the chest.</summary>
+        public string Strike()
+        {
+            var clip = Combo[strikes++ % Combo.Length];
+            Trigger(clip);
+            return clip == "Punch_Hook" ? "Hit_Head" : "Hit_Chest";
+        }
 
         public void Trigger(string name)
         {

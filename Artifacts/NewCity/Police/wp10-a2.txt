@@ -1,55 +1,58 @@
-WP10 POLICE PLAYTEST A2 2026-12-19 11:18:45  (editor Play mode, High tier, isolated police save; no device claim)
-RESULT 28 PASS / 2 FAIL, console errors 0
+WP10 POLICE PLAYTEST A2 2026-12-19 12:07:59  (editor Play mode, High tier, isolated police save; no device claim)
+RESULT 32 PASS / 1 FAIL, console errors 0
 PASS P1 police save round trip equals the input (Artifacts/NewCity/Police/wp10-save.json)
 PASS P17 briefing card first (objectives, force on duty, intel): 8 lines
-     shot Artifacts/NewCity/Police/Captures/WP10_A2_briefing_1672x941.png at 14:30: 314k tris, 245 batches, 245 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A2_briefing_1672x941.png at 14:30: 569k tris, 313 batches, 315 draw calls (game view, HUD on)
 PASS P17 clock held at 14:30 during the briefing
 PASS P17 DEPLOY closes the card and starts the clock (deployment)
 PASS P2 teams present: A Foot 4, B Foot 4, C Riot 6, M Mounted 2, K9 Dog 2
-PASS P2 every officer has its WP6 look (AC_Police; mounted AC_Horse + AC_Rider)
+PASS P2 every officer has his WP6b look (riot Police_Riot, handlers Police_Handler, foot and riders Police_Foot; AC_Police, mounted AC_Horse + AC_Rider): Foot WP6b_Police_Foot x8, Riot WP6b_Police_Riot x6, Mounted WP6b_Police_Foot x2, Dog WP6b_Police_Handler x2
+PASS P20 no old character at the start: 162 skinned people + 5 crowd pose sets are WP6b
 PASS P2 two police dogs from Police_Dog.fbx animate with the Playables mixer (2/2)
 PASS P2 all officers on the NavMesh
 PASS P2 vans live: Riot van 1 (driven in)
 PASS P4 crowd groups at start: HOME FANS 10, AWAY FANS 12, RIVERSIDE FIRM 14
-     shot Artifacts/NewCity/Police/Captures/WP10_A2_start_force_1672x941.png at 14:30: 533k tris, 283 batches, 285 draw calls (game view, HUD on)
-     shot Artifacts/NewCity/Police/Captures/WP10_A2_start_default_1672x941.png at 14:30: 549k tris, 322 batches, 324 draw calls (game view, HUD on)
-FAIL P19 Police view at the default zoom under 250 draw calls: 324 (live meshes shadowed 10, blob shadows 24, baked-pose crowd 0, world UI 25 pieces in 2 draws; live because: officer 20, selected 0, acting 1, violent 0, moving 12, no kit 0, near set 1)
-     budget breakdown at the default view: all: 314 dc / 549k; no world UI: 306 dc / 547k (34 renderers); no live vans: 306 dc / 549k (3 renderers); no characters (skinned): 215 dc / 313k (174 renderers); no other Police-mode renderers: 314 dc / 549k (2 renderers); characters cast no shadow: 304 dc / 524k (64 casters); no HUD canvas: 312 dc / 548k; no ambient CityCrowd: 312 dc / 548k; no shadows at all: 266 dc / 416k; no Traffic (moving, visual only): 314 dc / 549k; no Dusk light pools: 310 dc / 549k; no Signs: 309 dc / 549k; no Props: 314 dc / 549k; no Vehicles: 314 dc / 549k; no Trees: 314 dc / 549k; no Crowds: 312 dc / 548k
+     shot Artifacts/NewCity/Police/Captures/WP10_A2_start_force_1672x941.png at 14:30: 587k tris, 288 batches, 290 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A2_start_default_1672x941.png at 14:30: 571k tris, 314 batches, 316 draw calls (game view, HUD on)
+FAIL P19 Police view at the default zoom under 250 draw calls: 316 (live meshes shadowed 10, blob shadows 12, baked-pose crowd 0, world UI 27 pieces in 2 draws; live because: officer 20, selected 0, acting 0, violent 0, moving 0, no kit 0, near set 2)
+     budget breakdown at the default view: all: 306 dc / 571k; no world UI: 296 dc / 563k (36 renderers); no live vans: 296 dc / 565k (3 renderers); no characters (skinned): 215 dc / 313k (174 renderers); no other Police-mode renderers: 304 dc / 565k (2 renderers); characters cast no shadow: 287 dc / 514k (78 casters); no HUD canvas: 302 dc / 564k; no ambient CityCrowd: 302 dc / 565k; no shadows at all: 248 dc / 396k; no Traffic (moving, visual only): 304 dc / 565k; no Dusk light pools: 300 dc / 565k; no Signs: 299 dc / 565k; no Props: 304 dc / 565k; no Vehicles: 304 dc / 565k; no Trees: 304 dc / 565k; no Crowds: 302 dc / 564k
 PASS P3 tap on an officer selects his team (team Alpha)
      14:33 A Patrol at 44,10 -> ground 44,10; toast 'ALPHA · 4 GOING'
      14:33 group AWAY FANS Escort; toast 'BRAVO · 4 GOING'
      14:41 group RIVERSIDE FIRM Separate; toast 'CHARLIE · 6 GOING'
-     shot Artifacts/NewCity/Police/Captures/WP10_A2_beat_marker_1672x941.png at 14:49: 438k tris, 222 batches, 222 draw calls (game view, HUD on)
-     shot Artifacts/NewCity/Police/Captures/WP10_A2_van_doors_1672x941.png at 14:51: 488k tris, 192 batches, 192 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A2_beat_marker_1672x941.png at 14:48: 455k tris, 226 batches, 226 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A2_van_doors_1672x941.png at 14:50: 474k tris, 205 batches, 205 draw calls (game view, HUD on)
      14:56 ARREST flare holder (Violent); toast 'ALPHA · 2 GOING (ARREST)'
+     shot Artifacts/NewCity/Police/Captures/WP10_A2_arrest_cuff_1672x941.png at 15:14: 608k tris, 250 batches, 250 draw calls (game view, HUD on)
      15:21 SEND to FIGHT; toast 'DOG 1 · SENT'
-     shot Artifacts/NewCity/Police/Captures/WP10_A2_arrest_cuff_1672x941.png at 15:28: 819k tris, 276 batches, 278 draw calls (game view, HUD on)
-     shot Artifacts/NewCity/Police/Captures/WP10_A2_line_formed_1672x941.png at 15:48: 338k tris, 259 batches, 259 draw calls (game view, HUD on)
      16:10 K9 Separate at 54,4 -> ground 54,4; toast 'DOG 1 · 2 GOING'
-     shot Artifacts/NewCity/Police/Captures/WP10_A2_end_report_1672x941.png at 16:50: 605k tris, 318 batches, 320 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A2_end_report_1672x941.png at 16:50: 630k tris, 318 batches, 318 draw calls (game view, HUD on)
      beats fired: gates open | firm leaves the pub | barrier dragged over | flare in the away queue | kick-off | fight at the Matchday Grill | half-time | goal Riverside | full time | flare left alone
 PASS P12 every screenplay beat fired (10/10)
 PASS P3 orders through task bar / context bar / marker SEND: 6 + 1
-PASS P6 arrest chain close in > grab > down > cuff > up > walk > van in order: 4 of 6 arrests (flare holder [1 close in>fled>2 grab>3 down>4 cuff>5 up>6 walk>7 van], GRILL QUEUE 1 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], GRILL QUEUE 2 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], LATE AWAY FAN 1 [1 close in>fled>dog chase>held by dog>2 grab>3 down>4 cuff>5 up>6 walk>7 van], FAN ZONE 1 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk], FAN ZONE 2 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk])
+PASS P6 arrest chain close in > grab > down > cuff > up > walk > van in order: 5 of 6 arrests (HOME FANS 1 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], flare holder [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], GRILL QUEUE 1 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], GRILL QUEUE 2 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk], LATE AWAY FAN 1 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van], FAN ZONE 2 [1 close in>fled>dog chase>held by dog>2 grab>3 down>4 cuff>5 up>6 walk>7 van])
 PASS P6 cuffs visible on the suspect's wrist from the cuff step on
-PASS P6 suspect clips: Hit_Chest,Fall,GetUp
-PASS P6 officer clips Interact > Arrest_Kneel (Arresting) > release on 5 officers
-FAIL P5 TALK: Idle_Talk + Point, he calms (or swings): AWAY FANS 3 talk:talking
-PASS P8 a police line formed (Charlie 7 m, barriers 3, bashes 0, stress 0.00, held, Dog 1 15 m, barriers 0, bashes 0, stress 0.00, held)
-PASS P8 no path straight through the held line (path PathComplete, 11 corners)
-PASS P8 barriers carried from the van and planted, not spawned (3)
+PASS P6 suspect clips S7 seized > S8 kneel > S9 cuffed kneeling > S10/S11 cuffed stand/walk > S12 into the van: PA_SuspectSeized,Kneeling+,CuffedKneel+,Cuffed+,PA_SuspectIntoCar
+PASS P6 officer clips O10 grab > O11 takedown over kneel > O12 cuff > O13 lift up > O14 escort walk > O15 seat suspect on 5 officers: PA_PoliceGrabArm,Kneeling+,PA_PoliceTakedown,PA_PoliceCuff,PA_PoliceLiftUp,Escorting+,PA_PoliceSeatSuspect
+PASS P5 TALK: Idle_Talk + Point, he calms (or swings): FAN ZONE 1 talk:approach
+PASS P8 a police line formed (Charlie 8 m, barriers 4, bashes 0, stress 0.00, held, Dog 1 15 m, barriers 0, bashes 12, stress 1.02, BREACHED)
+PASS P8 no path straight through the held line (path PathComplete, 2 corners)
+     line pressure answered: 12 bashes/pushes
      P10 ringleaders spotted: 
-PASS P10 dog chased a runner and held him barking: LATE AWAY FAN 1
-PASS P11 operation graded: C (Public Order 41, force 0, arrests 6, fights 5/4 stopped, objectives MISSED All fans in before kick-off, no gate closed; met Keep the firms apart; met No barrier line breached)
-PASS P17 flow briefing > deployment > live > debrief: 14:30 briefing > 14:30 deploy > 14:33 live (deployment window over) > 16:50 debrief BUDGET  £5,000 -> £6,100 (gran
-     P17 escalation reached 2 DISORDER: 15:30 escalation 1 TENSION | 16:37 escalation 2 DISORDER
-PASS P18 consequences written to the career: budget £6100, xp 190 Constable, mission 1, firms Riverside 16, Portgate* 14, North End 10, injured 0, intel False
-PASS P18 the debrief card lists the consequences: BUDGET  £5,000 -> £6,100 (grant, grade C bonus, £50 x 0 booked) / XP  0 -> 190  ·  Constable / FIRM  Portgate* strength 14 -> 14 (no ringleader lifted) / FIRM  Riverside strength 16 -> 16 (no ringleader lifted) / INJURED  none / CUSTODY  booked 0, bailed 0, in vans to custody 0, cells 0/4 / NEXT  mission 1
-     P19 draw calls of every shot this run: max 324
+PASS P10 dog chased a runner and held him barking: FAN ZONE 2, FAN ZONE 4
+PASS P11 operation graded: D (Public Order 19, force 0, arrests 6, fights 3/2 stopped, objectives MISSED All fans in before kick-off, no gate closed; met Keep the firms apart; MISSED No barrier line breached)
+PASS P17 flow briefing > deployment > live > debrief: 14:30 briefing > 14:30 deploy > 14:33 live (deployment window over) > 16:50 debrief BUDGET  £5,000 -> £6,000 (gran
+     P17 escalation reached 3 SERIOUS DISORDER: 15:26 escalation 1 TENSION | 15:34 escalation 2 DISORDER | 16:42 escalation 3 SERIOUS DISORDER
+PASS P18 consequences written to the career: budget £6000, xp 190 Constable, mission 1, firms Riverside 16, Portgate* 14, North End 10, injured 1, intel False
+PASS P18 the debrief card lists the consequences: BUDGET  £5,000 -> £6,000 (grant, grade D bonus, £50 x 0 booked) / XP  0 -> 190  ·  Constable / FIRM  Portgate* strength 14 -> 14 (no ringleader lifted) / FIRM  Riverside strength 16 -> 16 (no ringleader lifted) / INJURED  1 officer(s) miss the next operation: K9 -1 / CUSTODY  booked 0, bailed 0, in vans to custody 5, cells 0/4 / NEXT  mission 1
+     P19 draw calls of every shot this run: max 318
+PASS P20 no old character at the debrief: 153 skinned people + 5 crowd pose sets are WP6b
+PASS P21 every action sent by the operation has its Animator parameter: all present
+PASS P21 every state of AC_Police and AC_Fan has its clip (none empty); actions used this run: Alert Arresting Bark Carrying Celebrate Chanting Cheer Cuffed CuffedKneel Escorting Fall Fleeing GetUp Hit_Chest Hit_Head Hit_Knockback Injured Interact Kneeling MX_Defeated MX_Dismiss MX_Pick_Up MX_Put_Down MX_Salute MX_Taunt PA_PoliceCalmPalms PA_PoliceCuff PA_PoliceGrabArm PA_PoliceLiftUp PA_PoliceRadio PA_PoliceSeatSuspect PA_PoliceTakedown PA_SuspectIntoCar PA_SuspectSeized Point Punch_Cross Punch_Hook Punch_Jab Pushing Shield Surrender Talking
 PASS P1 operation written to the isolated police save only
 PASS P1 nothing in persistentDataPath changed (Hooligan save and old police save untouched)
 PASS P16 live cast within the High budget (82): peak 56
-     WP12 world UI live at the end: 9 labels, 5 squad rings, 3 tension discs
+     WP12 world UI live at the end: 10 labels, 5 squad rings, 3 tension discs
 operation log:
   14:30 begin KICK-OFF
   14:30 briefing
@@ -75,7 +78,7 @@ operation log:
   14:41 tap group RIVERSIDE FIRM
   14:41 group action Separate on RIVERSIDE FIRM -> Charlie
   14:41 toast CHARLIE · 6 GOING
-  14:41 order Charlie Separate -50,76 RIVERSIDE FIRM
+  14:41 order Charlie Separate -53,72 RIVERSIDE FIRM
   14:48 beat barrier dragged over
   14:48 radio Alpha: Barrier's down, fan zone.
   14:48 marker BARRIER
@@ -89,25 +92,26 @@ operation log:
   14:56 tap person flare holder Violent
   14:56 person action ARREST on flare holder
   14:56 toast ALPHA · 2 GOING (ARREST)
-  14:56 marker RUNNER
-  14:56 feed Runner!
-  14:56 arrow BARRIER DOWN · FAN ZONE
   15:00 beat kick-off
   15:00 radio Control: Kick-off. Late ones running for the gates.
   15:00 feed KICK-OFF
-  15:00 arrow FIRM · GATE STREET
-  15:02 order +6 RIVERSIDE FIRM calmed -> 100
-  15:02 feed RIVERSIDE FIRM calmed down
+  15:00 order +6 RIVERSIDE FIRM calmed -> 100
+  15:00 feed RIVERSIDE FIRM calmed down
   15:05 beat flare left alone
-  15:14 feed Alpha resetting the barrier
-  15:14 toast ALPHA · 2 GOING (BARRIER)
-  15:19 order +2 barrier reset -> 100
+  15:05 order -5 flare left -> 95
+  15:12 arrow FIRM · GATE STREET
+  15:15 feed Alpha resetting the barrier
+  15:15 toast ALPHA · 2 GOING (BARRIER)
+  15:15 arrested flare holder by Alpha
+  15:15 feed Alpha: one in cuffs
+  15:16 radio Control: Van 1 on its way to you.
+  15:19 order +2 barrier reset -> 97
   15:19 feed Barrier reset
   15:20 beat fight at the Matchday Grill
-  15:20 order -8 fight at the grill -> 92
+  15:20 order -8 fight at the grill -> 89
   15:20 marker FIGHT
   15:20 arrow FIGHT · MATCHDAY GRILL
-  15:20 order -8 clash: GRILL QUEUE and LATE AWAY FAN -> 84
+  15:20 order -8 clash: GRILL QUEUE and LATE AWAY FAN -> 81
   15:20 feed CLASH: GRILL QUEUE v LATE AWAY FAN
   15:20 marker CLASH
   15:21 tap marker FIGHT
@@ -116,82 +120,80 @@ operation log:
   15:21 toast DOG 1 · SENT
   15:21 send Dog 1 to FIGHT
   15:22 toast DOG 1 · 1 GOING (ARREST)
-  15:27 order +5 fight stopped -> 76
+  15:26 escalation 1 TENSION
+  15:26 feed ESCALATION: TENSION
+  15:26 radio Silver: Tension rising. Get between them before it goes.
+  15:26 arrow TENSION · GRILL QUEUE
+  15:27 order +5 fight stopped -> 72
   15:27 feed Fight stopped
-  15:27 arrow FIRM · GATE STREET
+  15:27 order -8 clash: HOME FANS and LATE AWAY FAN -> 64
+  15:27 feed CLASH: HOME FANS v LATE AWAY FAN
+  15:27 marker CLASH
   15:29 arrested GRILL QUEUE 1 by Dog 1
   15:29 feed Dog 1: one in cuffs
-  15:30 radio Control: Van 1 on its way to you.
-  15:30 order -8 clash: HOME FANS and LATE AWAY FAN -> 64
-  15:30 escalation 1 TENSION
-  15:30 feed ESCALATION: TENSION
-  15:30 radio Silver: Tension rising. Get between them before it goes.
-  15:30 feed CLASH: HOME FANS v LATE AWAY FAN
-  15:30 marker CLASH
-  15:31 arrow TENSION · GRILL QUEUE
-  15:35 arrested flare holder by Alpha
-  15:35 feed Alpha: one in cuffs
-  15:36 feed Away fans in the pen
-  15:36 order +10 escort delivered -> 57
-  15:36 feed Bravo: AWAY FANS delivered
-  15:37 feed HOME FANS and LATE AWAY FAN apart
-  15:37 order +5 clash ended -> 61
-  15:41 feed Van 1: 1/4 in the cage
-  15:41 toast DOG 1 · 1 GOING (ARREST)
-  15:41 arrow FIRM · GATE STREET
-  15:43 arrested GRILL QUEUE 2 by Dog 1
-  15:43 feed Dog 1: one in cuffs
+  15:34 escalation 2 DISORDER
+  15:34 feed ESCALATION: DISORDER
+  15:34 radio Silver: This is disorder now. Arrests on sight for anyone throwing.
+  15:34 feed Away fans in the pen
+  15:35 order +10 escort delivered -> 54
+  15:35 feed Bravo: AWAY FANS delivered
+  15:35 feed HOME FANS and LATE AWAY FAN apart
+  15:35 order +5 clash ended -> 59
+  15:38 feed Van 1: 1/4 in the cage
+  15:38 toast ALPHA · 2 GOING (ARREST)
   15:45 beat half-time
   15:45 radio Bronze: Half-time. Watch the pub.
-  15:48 feed Charlie: line formed
-  15:53 feed Van 1: 2/4 in the cage
-  15:53 toast DOG 1 · 1 GOING (ARREST)
-  15:53 marker RUNNER
-  15:53 feed Runner!
-  15:53 radio Dog 1: Runner. Dog's away.
-  15:56 arrested LATE AWAY FAN 1 by Dog 1
-  15:56 feed Dog 1: one in cuffs
-  16:06 feed Van 1: 3/4 in the cage
+  15:46 arrested HOME FANS 1 by Alpha
+  15:46 feed Alpha: one in cuffs
+  15:51 toast ALPHA · 2 GOING (ARREST)
+  15:56 arrested LATE AWAY FAN 1 by Alpha
+  15:56 feed Alpha: one in cuffs
+  15:57 toast ALPHA · 2 GOING (ARREST)
+  15:59 arrow FIRM · GATE STREET
+  16:02 arrested GRILL QUEUE 2 by Alpha
+  16:02 feed Alpha: one in cuffs
+  16:07 feed Van 1: 2/4 in the cage
   16:10 select Dog 1
   16:10 task armed Separate
   16:10 toast DOG 1 · 2 GOING
   16:10 order Dog 1 Separate 54,4
+  16:14 feed Van 1: 3/4 in the cage
   16:20 beat goal Riverside
   16:20 radio Mike 1: They're on the barriers.
   16:20 feed GOAL RIVERSIDE
   16:20 arrow GOAL · FAN ZONE SPLIT
+  16:20 toast ALPHA · 2 GOING (ARREST)
+  16:20 marker RUNNER
+  16:20 feed Runner!
+  16:20 radio Dog 1: Runner. Dog's away.
   16:21 select Mike 1
   16:21 task armed Intervene
   16:21 toast MIKE 1 · 2 GOING
-  16:21 order Mike 1 Intervene 31,6
-  16:24 feed Dog 1: line formed
-  16:28 toast BRAVO · 2 GOING (ARREST)
-  16:29 arrow FIRM · GATE STREET
-  16:30 toast BRAVO · 2 GOING (ARREST)
-  16:36 order -8 clash: AWAY FANS and FAN ZONE -> 47
-  16:36 feed CLASH: AWAY FANS v FAN ZONE
-  16:36 marker CLASH
-  16:37 feed Van 1 leaving with 4
-  16:37 feed Van 1: 4/4 in the cage
-  16:37 escalation 2 DISORDER
-  16:37 feed ESCALATION: DISORDER
-  16:37 radio Silver: This is disorder now. Arrests on sight for anyone throwing.
-  16:38 arrow DISORDER · FAN ZONE
-  16:38 feed AWAY FANS and FAN ZONE apart
-  16:38 order +5 clash ended -> 49
-  16:41 arrested FAN ZONE 1 by Bravo
-  16:41 feed Bravo: one in cuffs
-  16:42 radio Control: Van 2 on its way to you.
-  16:42 toast BRAVO · 1 GOING (TALK)
-  16:43 arrested FAN ZONE 2 by Bravo
-  16:43 feed Bravo: one in cuffs
-  16:43 order -8 clash: AWAY FANS and FAN ZONE -> 41
-  16:43 feed CLASH: AWAY FANS v FAN ZONE
-  16:43 marker CLASH
-  16:46 transport Van 1 4
-  16:48 feed AWAY FANS and FAN ZONE apart
-  16:48 order +5 clash ended -> 41
+  16:21 order Mike 1 Intervene 33,1
+  16:23 feed Dog 1: line formed
+  16:33 feed Van 1: 4/4 in the cage
+  16:33 toast ALPHA · 1 GOING (TALK)
+  16:33 feed Van 1 leaving with 4
+  16:36 arrested FAN ZONE 2 by Alpha
+  16:36 feed Alpha: one in cuffs
+  16:37 radio Control: Van 2 on its way to you.
+  16:39 order +2 talked down -> 34
+  16:39 feed Talked down
+  16:42 order -15 line breached -> 19
+  16:42 escalation 3 SERIOUS DISORDER
+  16:42 feed ESCALATION: SERIOUS DISORDER
+  16:42 radio Silver: Serious disorder. Hold the lines, everything else waits.
+  16:42 feed LINE BREACHED: Dog 1
+  16:42 radio Dog 1: We can't hold them!
+  16:42 arrow SERIOUS DISORDER · FAN ZONE
+  16:46 toast BRAVO · 1 GOING (TALK)
+  16:46 toast BRAVO · 2 GOING (ARREST)
+  16:46 marker RUNNER
+  16:46 feed Runner!
+  16:46 radio Dog 1: Runner. Dog's away.
+  16:47 feed Van 2: 1/4 in the cage
   16:50 beat full time
   16:50 radio Control: Full time. Checkpoint.
-  16:50 finish grade C order 41 missed 1 force 0 failed False
-  16:50 debrief BUDGET  £5,000 -> £6,100 (grant, grade C bonus, £50 x 0 booked) | XP  0 -> 190  ·  Constable | FIRM  Portgate* strength 14 -> 14 (no ringleader lifted) | FIRM  Riverside strength 16 -> 16 (no ringleader lifted) | INJURED  none | CUSTODY  booked 0, bailed 0, in vans to custody 0, cells 0/4 | NEXT  mission 1
+  16:50 finish grade D order 19 missed 2 force 0 failed False
+  16:50 debrief BUDGET  £5,000 -> £6,000 (grant, grade D bonus, £50 x 0 booked) | XP  0 -> 190  ·  Constable | FIRM  Portgate* strength 14 -> 14 (no ringleader lifted) | FIRM  Riverside strength 16 -> 16 (no ringleader lifted) | INJURED  1 officer(s) miss the next operation: K9 -1 | CUSTODY  booked 0, bailed 0, in vans to custody 5, cells 0/4 | NEXT  mission 1
+  16:50 transport Van 1 4

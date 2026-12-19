@@ -41,6 +41,15 @@ namespace HooliganManager.NewCity.EditorTools
         static readonly string[] Police = { "Police_Patrol", "Police_Patrol_F", "Police_Riot", "Steward" };
         const string Rider = "Police_Mounted";
         static IEnumerable<string> Looks => Fans.Concat(Police).Append(Rider);
+        // ---- WP6b (20 Dec): Mixamo characters and clips, Docs/Recovery/New_City/WP6b_Characters_Anims.md
+        const string Wp6bRoot = CharRoot + "WP6b/";
+        const string PaRoot = "Assets/Generated/PoliceActions/";
+        public static readonly string[] Wp6bCivilians = { "Remy", "Brian", "Josh", "Megan" };
+        public static readonly string[] Wp6bKits = { "Home", "Rival", "Neutral" };
+        public static readonly (string model, string kit)[] Wp6bPolice = { ("Police_Foot", "Patrol"), ("Police_Riot", "Riot"), ("Police_Handler", "Handler") };
+        /// <summary>Clip-map play ranges (section 4) and kneel poses grounded on the feet (section 6.4).</summary>
+        static readonly Dictionary<string, (int first, int last)> Wp6bRanges = new Dictionary<string, (int, int)> { { "MX_Pick_Up", (17, 189) }, { "MX_Put_Down", (43, 249) } };
+        static readonly HashSet<string> Wp6bFromFeet = new HashSet<string> { "MX_Kneel_Idle", "MX_Kneel_Down" };
         static readonly string[] NatureNames = { "Tree_Street_Plane", "Tree_Street_Lime", "Tree_Street_Tall", "Tree_Young", "Bush_Round", "Hedge_Block", "Planter_Tree", "Planter_Bush" };
         static readonly HashSet<string> SolidNature = new HashSet<string> { "Planter_Tree", "Planter_Bush" };
 
@@ -67,6 +76,7 @@ namespace HooliganManager.NewCity.EditorTools
                 if (command == "wp6-check") { }
                 else if (command == "wp6-import") ApplyImportSettings();
                 else if (command == "wp6-build") { ApplyImportSettings(); BuildControllersAndPrefabs(); }
+                else if (command == "wp6b-build") { ApplyWp6bImport(); BuildControllersAndPrefabs(); }
                 else if (command == "wp6-capture") Capture();
                 else throw new ArgumentException("Unknown command " + command);
                 File.WriteAllText(ReportPath, $"{DateTime.Now:s} OK {command}\n" + Report());
@@ -177,6 +187,63 @@ namespace HooliganManager.NewCity.EditorTools
             }
             mi.clipAnimations = clips.ToArray();
             mi.SaveAndReimport();
+        }
+
+        /// <summary>WP6b clips: the metas already carry Humanoid, Optimal compression and in-place baking (models
+        /// lane); the Unity lane adds the play ranges of Pick_Up/Put_Down and feet-based height on the kneel clips.</summary>
+        public static void ApplyWp6bImport()
+        {
+            foreach (var file in Directory.GetFiles(Wp6bRoot + "Anims", "*.fbx"))
+            {
+                var path = file.Replace('\\', '/'); var key = Path.GetFileNameWithoutExtension(path);
+                var mi = Importer(path);
+                bool dirty = mi.animationCompression != ModelImporterAnimationCompression.Optimal || mi.animationType != ModelImporterAnimationType.Human;
+                mi.animationCompression = ModelImporterAnimationCompression.Optimal;
+                mi.animationType = ModelImporterAnimationType.Human;
+                var clips = mi.clipAnimations.Length > 0 ? mi.clipAnimations : mi.defaultClipAnimations;
+                foreach (var c in clips)
+                {
+                    if (Wp6bRanges.TryGetValue(key, out var r) && (Mathf.RoundToInt(c.firstFrame) != r.first || Mathf.RoundToInt(c.lastFrame) != r.last)) { c.firstFrame = r.first; c.lastFrame = r.last; dirty = true; }
+                    if (Wp6bFromFeet.Contains(key) && !c.heightFromFeet) { c.heightFromFeet = true; c.keepOriginalPositionY = false; dirty = true; }
+                }
+                if (!dirty) continue;
+                mi.clipAnimations = clips;
+                mi.SaveAndReimport();
+            }
+        }
+
+        /// <summary>WP6 takes + WP6b clips (key = file name: MX_Talk, BL_Surrender) + the PA key poses (key PA_ + name
+        /// without spaces: PA_PoliceGrabArm). The key is the Animator state and trigger name.</summary>
+        static Dictionary<string, AnimationClip> AllHumanClips()
+        {
+            var d = LoadClips(AnimsPath);
+            foreach (var file in Directory.GetFiles(Wp6bRoot + "Anims", "*.fbx"))
+            {
+                var path = file.Replace('\\', '/');
+                var c = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__preview__"));
+                if (c) d[Path.GetFileNameWithoutExtension(path)] = c;
+            }
+            foreach (var file in Directory.GetFiles(PaRoot, "*.anim"))
+            {
+                var c = AssetDatabase.LoadAssetAtPath<AnimationClip>(file.Replace('\\', '/'));
+                if (c) d["PA_" + Path.GetFileNameWithoutExtension(file).Replace(" ", "")] = c;
+            }
+            return d;
+        }
+
+        static AvatarMask UpperMask()
+        {
+            var path = ControllerRoot + "Mask_UpperBody.mask";
+            var m = AssetDatabase.LoadAssetAtPath<AvatarMask>(path);
+            if (!m) { m = new AvatarMask(); AssetDatabase.CreateAsset(m, path); }
+            for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
+            {
+                var part = (AvatarMaskBodyPart)i;
+                m.SetHumanoidBodyPartActive(part, part == AvatarMaskBodyPart.Body || part == AvatarMaskBodyPart.Head || part == AvatarMaskBodyPart.LeftArm || part == AvatarMaskBodyPart.RightArm
+                    || part == AvatarMaskBodyPart.LeftFingers || part == AvatarMaskBodyPart.RightFingers || part == AvatarMaskBodyPart.LeftHandIK || part == AvatarMaskBodyPart.RightHandIK);
+            }
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static void SetupNatureImporter(string path)
@@ -321,6 +388,92 @@ namespace HooliganManager.NewCity.EditorTools
                 var up = State("GetUp");
                 Fast(fall.AddTransition(up), 0.2f).AddCondition(AnimatorConditionMode.If, 0, "GetUp");
                 ExitTo(up, Locomotion);
+                // WP6b O25c/S17: down and hurt (MX_Writhe_Ground loop) after the fall, until GetUp
+                if (clips.ContainsKey("MX_Writhe_Ground"))
+                {
+                    var down = State("MX_Writhe_Ground", true);
+                    var t = fall.AddTransition(down); t.hasExitTime = true; t.exitTime = .95f; t.duration = .3f; t.hasFixedDuration = true;
+                    Fast(down.AddTransition(up), 0.25f).AddCondition(AnimatorConditionMode.If, 0, "GetUp");
+                }
+            }
+
+            // ---- WP6b states (20 Dec, clip map section 5): every state has its own trigger or bool, nothing random
+
+            /// <summary>Speed blend (sub-asset of the controller), e.g. Cuffed Stand 0 / Cuffed Walk 1.2.</summary>
+            public BlendTree SpeedBlend(string name, params (string clip, float speed)[] children)
+            {
+                var bt = new BlendTree { name = name, blendType = BlendTreeType.Simple1D, blendParameter = "Speed", useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
+                AssetDatabase.AddObjectToAsset(bt, Controller);
+                foreach (var (clip, speed) in children) bt.AddChild(Clip(clip), speed);
+                return bt;
+            }
+
+            /// <summary>Looping state entered from ANY state while bool `param` is true (it interrupts a one-shot, so the
+            /// code sets the bool after the one-shot it follows), back to locomotion when false.</summary>
+            public AnimatorState HoldAny(string name, string param, Motion motion = null)
+            {
+                Param(param, AnimatorControllerParameterType.Bool);
+                var s = sm.AddState(name); s.motion = motion ? motion : Clip(name);
+                Configure(s, true);
+                Fast(sm.AddAnyStateTransition(s), .2f).AddCondition(AnimatorConditionMode.If, 0, param);
+                Fast(s.AddTransition(Locomotion), .25f).AddCondition(AnimatorConditionMode.IfNot, 0, param);
+                return s;
+            }
+
+            /// <summary>Kneel: intro one-shot then a loop while `param`; entered from locomotion and the listed states.</summary>
+            public AnimatorState Kneel(string param, string intro, string loop, params AnimatorState[] alsoFrom)
+            {
+                Param(param, AnimatorControllerParameterType.Bool);
+                var down = State(intro); var idle = State(loop, true);
+                down.speed = 1.6f;   // the 2.8 s kneel-down fits the 1.1 s takedown beat
+                foreach (var from in alsoFrom.Prepend(Locomotion)) Fast(from.AddTransition(down), .15f).AddCondition(AnimatorConditionMode.If, 0, param);
+                var t = down.AddTransition(idle); t.hasExitTime = true; t.exitTime = .95f; t.duration = .15f; t.hasFixedDuration = true;
+                foreach (var s in new[] { down, idle }) Fast(s.AddTransition(Locomotion), .45f).AddCondition(AnimatorConditionMode.IfNot, 0, param);
+                return idle;
+            }
+
+            /// <summary>Chain hold: from `from` while `param`, leaves to locomotion when false.</summary>
+            public AnimatorState HoldFrom(AnimatorState from, string name, string param, Motion motion = null)
+            {
+                Param(param, AnimatorControllerParameterType.Bool);
+                var s = sm.AddState(name); s.motion = motion ? motion : Clip(name);
+                Configure(s, false);
+                foreach (var also in sm.states.Select(c => c.state).Where(d => from.name.Contains("Kneel_Idle") && d.name == "MX_Kneel_Down").ToList())
+                    Fast(also.AddTransition(s), .2f).AddCondition(AnimatorConditionMode.If, 0, param);   // cuffed while still going down
+                Fast(from.AddTransition(s), .2f).AddCondition(AnimatorConditionMode.If, 0, param);
+                Fast(s.AddTransition(Locomotion), .3f).AddCondition(AnimatorConditionMode.IfNot, 0, param);
+                return s;
+            }
+
+            public void Speed(AnimatorState s, float speed) => s.speed = speed;
+
+            AnimatorStateMachine upper; AnimatorState upperEmpty;
+            /// <summary>Upper-body override layer (Mask_UpperBody): PA key poses over grounded MX legs (section 5
+            /// O8/O11-O13/S12/H6). The default state is empty, so the base layer shows through.</summary>
+            public void UpperLayer(AvatarMask mask)
+            {
+                upper = new AnimatorStateMachine { name = "Upper", hideFlags = HideFlags.HideInHierarchy };
+                AssetDatabase.AddObjectToAsset(upper, Controller);
+                Controller.AddLayer(new AnimatorControllerLayer { name = "Upper", avatarMask = mask, defaultWeight = 1f, blendingMode = AnimatorLayerBlendingMode.Override, stateMachine = upper });
+                upperEmpty = upper.AddState("Empty"); upperEmpty.writeDefaultValues = false; upper.defaultState = upperEmpty;
+            }
+
+            public AnimatorState UpperOneShot(string clip, float speed = 1f)
+            {
+                Param(clip, AnimatorControllerParameterType.Trigger);
+                var s = upper.AddState(clip); s.motion = Clip(clip); s.writeDefaultValues = false; s.speed = speed;
+                Fast(upper.AddAnyStateTransition(s), .15f).AddCondition(AnimatorConditionMode.If, 0, clip);
+                var t = s.AddTransition(upperEmpty); t.hasExitTime = true; t.exitTime = .95f; t.duration = .25f; t.hasFixedDuration = true;
+                return s;
+            }
+
+            public AnimatorState UpperHold(string clip, string param)
+            {
+                Param(param, AnimatorControllerParameterType.Bool);
+                var s = upper.AddState(clip); s.motion = Clip(clip); s.writeDefaultValues = false;
+                Fast(upperEmpty.AddTransition(s), .25f).AddCondition(AnimatorConditionMode.If, 0, param);
+                Fast(s.AddTransition(upperEmpty), .25f).AddCondition(AnimatorConditionMode.IfNot, 0, param);
+                return s;
             }
         }
 
@@ -334,6 +487,24 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var c in new[] { "Cheer", "Celebrate", "Throw", "Punch_Jab", "Punch_Cross", "Punch_Hook", "Hit_Chest", "Hit_Head", "Hit_Knockback", "Point" })
                 b.OneShot(c, loco);
             b.KnockDown();
+            // WP6b clip map 5.3 (suspects, firms, fans) and 5.5 (Hooligan-mode states)
+            var seized = b.OneShot("PA_SuspectSeized", loco);                      // S7
+            foreach (var c in new[] { "MX_Taunt", "MX_Throw_Object", "MX_Dismiss", "MX_Defeated", "MX_Wave", "MX_Look_Around" })   // S4, S3b, S13, lost, Task Watch
+                b.OneShot(c, loco);
+            b.Speed(b.OneShot("MX_Pick_Up", loco), 2f);                            // Task Pickup (frames 17-189)
+            var knelt = b.Kneel("Kneeling", "MX_Kneel_Down", "MX_Kneel_Idle", seized);   // S8, Task Treat
+            b.HoldFrom(knelt, "PA_SuspectKneelCuffed", "CuffedKneel");              // S9
+            b.HoldAny("Cuffed", "Cuffed", b.SpeedBlend("Cuffed", ("PA_SuspectCuffedStand", 0f), ("PA_SuspectCuffedWalk", 1.2f)));   // S10, S11
+            b.HoldAny("MX_Talk", "Talking");                                       // S1b, Task Talk
+            b.HoldAny("MX_Drink", "Drinking");                                     // S1a
+            b.HoldAny("MX_Pull_Heavy", "Dragging");                                // S6
+            b.HoldAny("MX_Run_LookBack", "Fleeing");                               // S14
+            b.HoldAny("BL_Surrender", "Surrender");                                // S15
+            b.HoldAny("MX_Walk_Back", "BackingOff");                               // S16
+            b.HoldAny("PA_SuspectBenchSit", "Benched");                            // S19
+            b.HoldAny("Injured", "Injured", b.SpeedBlend("Injured", ("MX_Injured_Idle", 0f), ("MX_Injured_Walk", 1.2f)));
+            b.UpperLayer(UpperMask());
+            b.UpperOneShot("PA_SuspectIntoCar");                                   // S12
             return b.Controller;
         }
 
@@ -342,7 +513,9 @@ namespace HooliganManager.NewCity.EditorTools
             var b = new ControllerBuilder(ControllerRoot + "AC_Police.controller", clips);
             var loco = b.BuildLocomotion(new[] { "Idle", "Idle_FoldArms", "Idle_Talk", "Idle_Phone" },
                 ("Walk_Patrol", 1.4f), ("Run", 3.5f), ("Sprint", 6f));
+            // O21/O22: the shield stance walks with MX_Shield_Walk (riot Loco while the shield is up)
             var shield = b.Hold("Shield_Idle", "Shield", loco);
+            shield.motion = b.SpeedBlend("Shield", ("Shield_Idle", 0f), ("MX_Shield_Walk", 1.1f));
             b.From(shield, "Shield_Bash", shield);
             b.From(shield, "Shield_Charge", shield);
             b.Hold("Arrest_Kneel", "Arresting", loco);
@@ -350,6 +523,22 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var c in new[] { "Baton_Strike", "Baton_Swing", "Point", "Interact", "Hit_Chest", "Hit_Head", "Hit_Knockback", "Punch_Jab" })
                 b.OneShot(c, loco);
             b.KnockDown();
+            // WP6b clip map 5.1 (officers)
+            var grab = b.OneShot("PA_PoliceGrabArm", loco);                        // O10
+            var tackle = b.OneShot("MX_Tackle", loco);                             // O28
+            foreach (var c in new[] { "MX_Look_Around", "PA_PoliceCalmPalms", "MX_Wave", "PA_PolicePushBack", "PA_PoliceSeatSuspect", "MX_Salute", "MX_Car_Enter", "MX_Car_Exit" })   // O3, O5a, O7, O9, O15, O32, O16
+                b.OneShot(c, loco);
+            b.Speed(b.OneShot("MX_Pick_Up", loco), 2f);                            // O17 (frames 17-189)
+            b.Speed(b.OneShot("MX_Put_Down", loco), 2f);                           // O19 (frames 43-249)
+            b.Kneel("Kneeling", "MX_Kneel_Down", "MX_Kneel_Idle", grab, tackle);   // O11-O13 legs, O27 treat
+            b.HoldAny("MX_Talk", "Talking");                                       // O5b, O30
+            b.HoldAny("MX_Carry_Walk", "Carrying");                                // O18
+            b.HoldAny("PA_PoliceEscortWalk", "Escorting");                         // O14, O29
+            b.HoldAny("Injured", "Injured", b.SpeedBlend("Injured", ("MX_Injured_Idle", 0f), ("MX_Injured_Walk", 1.2f)));   // O26
+            b.UpperLayer(UpperMask());
+            foreach (var c in new[] { "PA_PoliceTakedown", "PA_PoliceCuff", "PA_PoliceLiftUp", "PA_PoliceRadio" })   // O11, O12, O13, O4
+                b.UpperOneShot(c);
+            b.UpperHold("PA_PoliceLineStance", "Herding");                         // O8
             return b.Controller;
         }
 
@@ -377,7 +566,7 @@ namespace HooliganManager.NewCity.EditorTools
         {
             foreach (var dir in new[] { ControllerRoot, PrefabCharRoot, PrefabNatureRoot }) Directory.CreateDirectory(dir);
             AssetDatabase.Refresh();
-            var humanClips = LoadClips(AnimsPath);
+            var humanClips = AllHumanClips();   // WP6 takes + WP6b MX/BL + PA (20 Dec)
             var horseClips = LoadClips(HorsePath);
             var fan = BuildFanController(humanClips);
             var police = BuildPoliceController(humanClips);
@@ -389,9 +578,11 @@ namespace HooliganManager.NewCity.EditorTools
             var scene = EditorSceneManager.NewPreviewScene();   // never touches the open scenes
             try
             {
-                foreach (var look in Fans) SaveCharacter(scene, look, fan);
-                foreach (var look in Police) SaveCharacter(scene, look, police);
-                var riderPrefab = SaveCharacter(scene, Rider, rider);
+                // 20 Dec: the new city runs on WP6b only. The WP6 human prefabs are no longer built (the FBX stay
+                // as source); the horse is WP6 (an animal, no WP6b version) and now carries a WP6b foot officer.
+                foreach (var model in Wp6bCivilians) foreach (var kit in Wp6bKits) SaveWp6b(scene, model, kit, fan, $"WP6b_{model}_{kit}");
+                foreach (var (model, kit) in Wp6bPolice) SaveWp6b(scene, model, kit, police, "WP6b_" + model);
+                var riderPrefab = SaveWp6b(scene, "Police_Foot", "Patrol", rider, "WP6b_Police_Rider");
                 var horsePrefab = SaveCharacter(scene, "Police_Horse", horse);
                 SaveMounted(scene, horsePrefab, riderPrefab);
                 foreach (var n in NatureNames) SaveNature(scene, n);
@@ -403,7 +594,20 @@ namespace HooliganManager.NewCity.EditorTools
         static GameObject SaveCharacter(UnityEngine.SceneManagement.Scene scene, string look, AnimatorController controller)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(CharRoot + look + ".fbx");
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(model, scene);
+            return SavePrefab((GameObject)PrefabUtility.InstantiatePrefab(model, scene), controller, null, look);
+        }
+
+        /// <summary>WP6b prefab: one kit material on every LOD (section 3), shared controller per role.</summary>
+        static GameObject SaveWp6b(UnityEngine.SceneManagement.Scene scene, string model, string kit, AnimatorController controller, string name)
+        {
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>($"{Wp6bRoot}Characters/WP6b_{model}.fbx") ?? throw new FileNotFoundException("WP6b model " + model);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>($"{Wp6bRoot}Characters/Materials/M_WP6b_{model}_{kit}.mat") ?? throw new FileNotFoundException($"WP6b kit M_WP6b_{model}_{kit}");
+            return SavePrefab((GameObject)PrefabUtility.InstantiatePrefab(fbx, scene), controller, mat, name);
+        }
+
+        static GameObject SavePrefab(GameObject go, AnimatorController controller, Material kit, string look)
+        {
+            go.name = look;
             var animator = go.GetComponent<Animator>(); if (!animator) animator = go.AddComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;                          // movement comes from the game code
@@ -420,6 +624,7 @@ namespace HooliganManager.NewCity.EditorTools
                 r.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 r.shadowCastingMode = lod2 ? ShadowCastingMode.Off : ShadowCastingMode.On;
                 r.quality = lod2 ? SkinQuality.Bone2 : SkinQuality.Auto;
+                if (kit) r.sharedMaterial = kit;
             }
             EnsureLods(go, renderers);
             var path = PrefabCharRoot + look + ".prefab";

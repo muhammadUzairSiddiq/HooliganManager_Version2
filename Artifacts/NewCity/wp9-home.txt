@@ -1,4 +1,4 @@
-WP9 HOME PASS  (58 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 08:18:15
+WP9 HOME PASS  (59 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 11:57:44
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -45,6 +45,7 @@ PASS Crew are WP6 home fans (4/4)
 PASS No old green gear circles on the crew
 PASS WP12 team ring under every selected member
 PASS No old-city characters in the new city (0)
+PASS P20 no old character in Hooligan mode: 12 skinned people + 5 crowd pose sets are WP6b
 PASS WP12 squad label over the crew
 PASS Character display scale 1.86 at the play camera (visual only, agent roots at true scale)
 PASS Display scale 1.0 at 38 m, people 2.0 / vehicles 1.4 at 84 m and beyond
@@ -67,5 +68,5 @@ INFO capture WP9b_turf_home_rival
 PASS One turf set per corner (TurfSet_MarketCross, TurfSet_ChurchStreet, TurfSet_AlbertRoad)
 PASS WP12 crowd disc + tension label on rival crews (3 held corners)
 INFO turf pieces: TurfSet_MarketCross kerb 3 tags 2, TurfSet_ChurchStreet kerb 5 tags 6, TurfSet_AlbertRoad kerb 4 tags 6
-PASS No agent entered a building, wall or blocker (552 agent samples, 1968 solids)
+PASS No agent entered a building, wall or blocker (406 agent samples, 1968 solids)
 -- console errors --

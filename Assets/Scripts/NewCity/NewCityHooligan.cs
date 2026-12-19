@@ -58,8 +58,12 @@ public static class NewCityHooligan
     public static readonly List<GameObject> TaskPins = new List<GameObject>();
 
     // ---- WP9b step 4: WP6 characters for every Hooligan unit in the new city
-    public static readonly string[] HomeFans = { "Fan_Home_A", "Fan_Home_B", "Fan_Home_C", "Fan_Home_F" };
-    public static readonly string[] RivalFans = { "Fan_Rival_A", "Fan_Rival_B" };
+    // 20 Dec: WP6b Mixamo civilians in the Home / Rival kit (WP6b_Characters_Anims.md section 3); Josh is the leader look
+    public static readonly string[] HomeFans = { "WP6b_Remy_Home", "WP6b_Brian_Home", "WP6b_Megan_Home", "WP6b_Remy_Home", "WP6b_Brian_Home" };
+    public static readonly string[] RivalFans = { "WP6b_Remy_Rival", "WP6b_Brian_Rival", "WP6b_Megan_Rival", "WP6b_Remy_Rival", "WP6b_Brian_Rival" };
+    public static readonly string[] Neutral = { "WP6b_Remy_Neutral", "WP6b_Brian_Neutral", "WP6b_Josh_Neutral", "WP6b_Megan_Neutral" };
+    public const string HomeLeader = "WP6b_Josh_Home", RivalLeader = "WP6b_Josh_Rival";
+    public const string PoliceFoot = "WP6b_Police_Foot", PoliceRiot = "WP6b_Police_Riot", PoliceHandler = "WP6b_Police_Handler";
     /// <summary>WP6 characters are authored at real scale; the old 2.25x gameplay scale makes them giants next to the kit.</summary>
     public const float CharacterScale = 1.1f;
     /// <summary>Controllers of the WP6 characters; any other Animator in a new-city scene is an old-city character.</summary>

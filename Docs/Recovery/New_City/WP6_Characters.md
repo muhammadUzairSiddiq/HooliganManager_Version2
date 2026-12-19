@@ -263,3 +263,5 @@ their lighting; frame time on a device.
 - `Ride_Idle` is a static seated pose. The rider does not bob with the gallop; a small additive bob in Unity, or a Mixamo riding clip, would fix this.
 - Horse clips are 24 fps, not 30.
 - Removing the leaf bones does not change how the hands look, since those bones had no weights. The fingers are still animated by the clips.
+
+> **18 Dec 2026:** the street trees, bushes, hedges and planters were rebuilt as leaf-card crowns with one `M_Foliage` atlas material (WP6c). `nature.py` is superseded by `Tools/Blender/NewCity/trees/`. See `WP6c_Trees.md`.

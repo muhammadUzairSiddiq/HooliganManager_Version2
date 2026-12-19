@@ -1,0 +1,210 @@
+{
+ "offset_blender": [
+  -0.41999998688697815,
+  0.20000000298023224,
+  0.0
+ ],
+ "offset_unity": [
+  0.41999998688697815,
+  0.0,
+  -0.20000000298023224
+ ],
+ "fps": 30,
+ "clips": {
+  "Arrest_Grab": {
+   "contact": {
+    "RightHand-RightForeArm@30": 0.129,
+    "LeftHand-RightHand@30": 0.13
+   },
+   "actors": {
+    "Arrest_Grab_Officer": {
+     "frames": 30,
+     "seconds": 1.0,
+     "loop": false,
+     "min_body_z": 0.131,
+     "min_feet_z": -0.001,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 6,
+     "worst_body_frame": 20
+    },
+    "Arrest_Grab_Suspect": {
+     "frames": 30,
+     "seconds": 1.0,
+     "loop": false,
+     "min_body_z": 0.13,
+     "min_feet_z": -0.001,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 21,
+     "worst_body_frame": 30
+    }
+   }
+  },
+  "Arrest_Takedown": {
+   "contact": {
+    "RightHand-RightForeArm@45": 0.129,
+    "LeftHand-RightHand@45": 0.115
+   },
+   "actors": {
+    "Arrest_Takedown_Officer": {
+     "frames": 45,
+     "seconds": 1.5,
+     "loop": false,
+     "min_body_z": 0.004,
+     "min_feet_z": -0.008,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 20,
+     "worst_body_frame": 36
+    },
+    "Arrest_Takedown_Suspect": {
+     "frames": 45,
+     "seconds": 1.5,
+     "loop": false,
+     "min_body_z": 0.004,
+     "min_feet_z": -0.001,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 0,
+     "worst_body_frame": 40
+    }
+   }
+  },
+  "Arrest_Cuff": {
+   "contact": {
+    "LeftHand-RightHand@30": 0.122,
+    "RightHand-RightForeArm@30": 0.129
+   },
+   "actors": {
+    "Arrest_Cuff_Officer": {
+     "frames": 60,
+     "seconds": 2.0,
+     "loop": false,
+     "min_body_z": 0.004,
+     "min_feet_z": -0.001,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 1,
+     "worst_body_frame": 0
+    },
+    "Arrest_Cuff_Suspect": {
+     "frames": 60,
+     "seconds": 2.0,
+     "loop": false,
+     "min_body_z": 0.004,
+     "min_feet_z": 0.001,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 0,
+     "worst_body_frame": 0
+    }
+   }
+  },
+  "Arrest_Stand": {
+   "contact": {
+    "RightHand-RightForeArm@54": 0.129,
+    "LeftHand-RightHand@54": 0.115
+   },
+   "actors": {
+    "Arrest_Stand_Officer": {
+     "frames": 54,
+     "seconds": 1.8,
+     "loop": false,
+     "min_body_z": 0.004,
+     "min_feet_z": -0.007,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 25,
+     "worst_body_frame": 0
+    },
+    "Arrest_Stand_Suspect": {
+     "frames": 54,
+     "seconds": 1.8,
+     "loop": false,
+     "min_body_z": 0.004,
+     "min_feet_z": -0.001,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 54,
+     "worst_body_frame": 6
+    }
+   }
+  },
+  "Arrest_Escort": {
+   "contact": {
+    "RightHand-RightForeArm@0": 0.129,
+    "LeftHand-RightHand@18": 0.115
+   },
+   "actors": {
+    "Arrest_Escort_Officer": {
+     "frames": 36,
+     "seconds": 1.2,
+     "loop": true,
+     "min_body_z": 0.129,
+     "min_feet_z": -0.007,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 9,
+     "worst_body_frame": 24
+    },
+    "Arrest_Escort_Suspect": {
+     "frames": 36,
+     "seconds": 1.2,
+     "loop": true,
+     "min_body_z": 0.129,
+     "min_feet_z": -0.007,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 9,
+     "worst_body_frame": 24
+    }
+   }
+  },
+  "Arrest_Van": {
+   "contact": {
+    "LeftHand-Head@10": 0.257
+   },
+   "actors": {
+    "Arrest_Van_Officer": {
+     "frames": 72,
+     "seconds": 2.4,
+     "loop": false,
+     "min_body_z": 0.131,
+     "min_feet_z": -0.001,
+     "max_reach_miss": 0.002,
+     "worst_feet_frame": 10,
+     "worst_body_frame": 16
+    },
+    "Arrest_Van_Suspect": {
+     "frames": 72,
+     "seconds": 2.4,
+     "loop": false,
+     "min_body_z": -0.004,
+     "min_feet_z": -0.003,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 16,
+     "worst_body_frame": 29
+    }
+   }
+  },
+  "Arrest_KneelCuffed": {
+   "actors": {
+    "Arrest_KneelCuffed_Suspect": {
+     "frames": 60,
+     "seconds": 2.0,
+     "loop": true,
+     "min_body_z": 0.004,
+     "min_feet_z": 0.001,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 24,
+     "worst_body_frame": 30
+    }
+   }
+  },
+  "Cell_Sit": {
+   "actors": {
+    "Cell_Sit": {
+     "frames": 60,
+     "seconds": 2.0,
+     "loop": true,
+     "min_body_z": -0.0,
+     "min_feet_z": -0.001,
+     "max_reach_miss": 0.0,
+     "worst_feet_frame": 8,
+     "worst_body_frame": 8
+    }
+   }
+  }
+ }
+}

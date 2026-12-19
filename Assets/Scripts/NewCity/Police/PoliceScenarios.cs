@@ -94,14 +94,14 @@ namespace HooliganManager.NewCity.Police
                 switch (rec.unit)
                 {
                     case UnitType.Riot:
-                        b = PoliceBody.Spawn($"{t.CallSign} {i + 1}", NewCityHooligan.Character("Police_Riot"), pos, yaw, go.transform);
+                        b = PoliceBody.Spawn($"{t.CallSign} {i + 1}", NewCityHooligan.Character(NewCityHooligan.PoliceRiot), pos, yaw, go.transform);
                         b.WalkSpeed = 1.2f; b.RunSpeed = 3f; b.SprintSpeed = 3f; break;
                     case UnitType.Mounted:
                         pos = at + rot * new Vector3((i - .5f) * 2.6f, 0, 0);
                         b = PoliceBody.Spawn($"{t.CallSign} rider {i + 1}", NewCityHooligan.Character("Police_Horse_Mounted"), pos, yaw, go.transform, .7f);
                         b.WalkSpeed = 1.7f; b.RunSpeed = 3.5f; b.SprintSpeed = 6f; break;
                     default:
-                        b = PoliceBody.Spawn($"{t.CallSign} {i + 1}", NewCityHooligan.Character(i % 2 == 1 && rec.unit == UnitType.Foot ? "Police_Patrol_F" : "Police_Patrol"), pos, yaw, go.transform);
+                        b = PoliceBody.Spawn($"{t.CallSign} {i + 1}", NewCityHooligan.Character(rec.unit == UnitType.Dog ? NewCityHooligan.PoliceHandler : NewCityHooligan.PoliceFoot), pos, yaw, go.transform);
                         break;
                 }
                 b.IdleStyle(1);
@@ -130,7 +130,7 @@ namespace HooliganManager.NewCity.Police
             return teams;
         }
 
-        static readonly string[] Protesters = { "Fan_Home_C", "Fan_Home_F", "Fan_Rival_B", "Fan_Home_B" };
+        static string[] Protesters => NewCityHooligan.Neutral;   // 20 Dec: a civic protest is townspeople in their own clothes (WP6b Neutral)
 
         public static CrowdGroup SpawnGroup(PoliceOperation op, Transform root, string title, GroupSide side, int count, Vector3 at, float anger, string ringleader = null, float temper = .22f)
         {
@@ -145,6 +145,8 @@ namespace HooliganManager.NewCity.Police
                 var pos = at + new Vector3(off.x, 0, off.y);
                 GameObject prefab = side == GroupSide.Away || side == GroupSide.Counter ? NewCityHooligan.RivalFan(title + i) :
                     side == GroupSide.Protest ? NewCityHooligan.Character(Protesters[i % Protesters.Length]) : NewCityHooligan.HomeFan(title + i);
+                if (i == 0 && ringleader != null && side != GroupSide.Protest)   // WP6b section 3: Josh (blazer) is the top boy, the ringleader target
+                    prefab = NewCityHooligan.Character(side == GroupSide.Away || side == GroupSide.Counter ? NewCityHooligan.RivalLeader : NewCityHooligan.HomeLeader);
                 var body = PoliceBody.Spawn($"{title} {i + 1}", prefab, pos, Random.Range(0, 360f), go.transform);
                 var p = CrowdPerson.Create(body, g, Random.Range(0f, temper));
                 if (i == 0 && ringleader != null) { p.Ringleader = true; p.Nickname = ringleader; p.Temper = temper + .1f; }
@@ -259,7 +261,7 @@ namespace HooliganManager.NewCity.Police
                     barrier = b.transform;
                 }
                 var lad = home.Members.Concat(firm.Members).FirstOrDefault(m => m && m.Free);
-                if (lad) lad.Body.Trigger("Push");
+                if (lad) lad.Body.SetBool("Pushing", true);   // S5 push on the barrier (bool hold on AC_Fan)
                 op.Radio("Alpha", "Barrier's down, fan zone.");
                 op.Missiles++;
                 var mk = op.AddMarker(null, "icon_block", "BARRIER", at, t =>
@@ -324,7 +326,13 @@ namespace HooliganManager.NewCity.Police
                 }
                 op.Urgent("GOAL · FAN ZONE SPLIT", () => zone.Centre, () => zone.Moving && zone.LiveCount > 0, 7);
             });
-            op.At("16:50", "full time", () => op.Radio("Control", "Full time. Checkpoint."));
+            op.At("16:50", "full time", () =>
+            {
+                op.Radio("Control", "Full time. Checkpoint.");
+                // WP6b clip map: Riverside won (goal 16:20); the away side is defeated at the final whistle, the home side celebrates
+                foreach (var g in PoliceOperation.Groups) foreach (var m in g.Members)
+                    if (m && m.Free && (g.Side == GroupSide.Away || g.Side == GroupSide.Home)) m.Body.Trigger(g.Side == GroupSide.Away ? "MX_Defeated" : "Cheer");
+            });
         }
 
         static IEnumerator AutoReset(PoliceOperation op, Vector3 at, Func<bool> done, Action<PoliceTeam> send)
@@ -381,8 +389,9 @@ namespace HooliganManager.NewCity.Police
             {
                 op.Radio("Bronze", "Nobody gets to the square who shouldn't. Nobody.");
                 foreach (var t in teams) if (t.Officers.Count > 0 && t.Officers[0]) t.Officers[0].Trigger("Point");
+                if (teams.Count > 0 && teams[0].Officers.Count > 0 && teams[0].Officers[0]) teams[0].Officers[0].SetBool("Talking", true);   // WP6b O30 the briefer talks, the rest fold their arms
             });
-            op.At("11:03", "deploy", () => { if (CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(V(10, -6)); });
+            op.At("11:03", "deploy", () => { if (teams.Count > 0 && teams[0].Officers.Count > 0 && teams[0].Officers[0]) teams[0].Officers[0].SetBool("Talking", false); if (CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(V(10, -6)); });
             op.At("11:04", "march sets off", () =>
             {
                 protest.SetRoute(march.Skip(1));

@@ -38,6 +38,7 @@ TARGET = (7000, 3000, 1000)                      # LOD0 / LOD1 / LOD2 tris
 # Kit colours (sRGB): WorldUIStyle team colours (home red, rival blue) darkened to cloth; UK police kit.
 HOME, RIVAL = (0.66, 0.08, 0.07), (0.10, 0.27, 0.74)
 HIVIS, NAVY, BLACK = (0.84, 0.93, 0.10), (0.07, 0.09, 0.18), (0.05, 0.055, 0.065)
+STEWARD = (0.88, 0.46, 0.09)                     # WorldUIStyle steward orange (1, .55, .12) darkened to cloth
 SWATCH = (0.5, 0.0, 0.5, 0.25)                   # x, y, w, h of the swatch strip (8 x 4 cells of 64 px)
 SW = {"black": (0, 0), "white": (1, 0), "chequer": (2, 0), "silver": (3, 0), "visor": (4, 0), "shield": (5, 0),
       "hivis": (6, 0), "navy": (7, 0), "grey": (0, 1), "lead": (1, 1), "rim": (2, 1)}
@@ -55,7 +56,7 @@ SPECS = {
                  hair="Hair", kit="Tops", kits=FAN_KITS,
                  order=["Remy_Body", "Remy_Top", "Remy_Bottom", "Remy_Shoes", "Remy_Hair"]),
     "Brian": dict(src="Ch01_nonPBR.fbx", body="Ch01_Body", cover=["Ch01_Shirt", "Ch01_Pants", "Ch01_Sneakers"],
-                  drop=["Ch01_Eyelashes"], kit="Ch01_Shirt", kits=FAN_KITS),
+                  drop=["Ch01_Eyelashes"], kit="Ch01_Shirt", kits=FAN_KITS + ("Steward",)),
     "Megan": dict(src="Ch22_nonPBR.fbx", body="Ch22_Body", cover=["Ch22_Shirt", "Ch22_Pants", "Ch22_Sneakers"],
                   drop=["Ch22_Eyelashes"], hair="Ch22_Hair", hair_thr=.28, kit="Ch22_Shirt", kits=FAN_KITS,
                   order=["Ch22_1001", "Ch22_1002"]),
@@ -69,6 +70,9 @@ SPECS = {
                         kits=("Riot",), order=["Soldier_Body", "Soldier_head"]),
     "Police_Handler": dict(src="Swat.fbx", police=True, helmet=False, cap="baseball", lead=True,
                            kits=("Handler",), order=["Soldier_Body", "Soldier_head"]),
+    # mounted officer: riding helmet (the Swat helmet, navy, with a short peak), hi-vis vest, black uniform
+    "Police_Mounted": dict(src="Swat.fbx", police=True, helmet=True, peak=True, kits=("Mounted",),
+                           order=["Soldier_Body", "Soldier_head"]),
 }
 DROP_BONE = re.compile(r"(HeadTop_End|Toe_End|Eye|Jaw|Neck1|Hand(Thumb|Index|Middle|Ring|Pinky)4)$")
 
@@ -513,6 +517,21 @@ def riot_visor(arm, hb):
     return acc("Visor", arm, "mixamorig:Head", build)
 
 
+def helmet_peak(arm, hb):
+    """Short riding-helmet peak over the brow, on the front half of the helmet rim."""
+    x0, x1, y0, y1, z0, z1 = hb
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    rx, ry = (x1 - x0) / 2 + .040, (y1 - y0) / 2 + .036
+    zb = z1 - .012
+
+    def build(bm, uv_of):
+        inner = ellipse_ring(cx, cy, rx, ry, zb, 8, -math.pi / 2, math.pi, closed=False)
+        outer = ellipse_ring(cx, cy, rx * .96, ry + .058, zb - .016, 8, -math.pi / 2, math.pi, closed=False)
+        for i in range(8):
+            quad2(bm, uv_of, [inner[i], inner[i + 1], outer[i + 1], outer[i]], "black")
+    return acc("Peak", arm, "mixamorig:Head", build)
+
+
 def baton(arm):
     hand = arm.data.bones["mixamorig:RightHand"]
     fwd = (hand.tail_local - hand.head_local).normalized()
@@ -699,7 +718,8 @@ def write_model_meta(fbx, slot, mat_guid):
 
 # ---------------------------------------------------------------- build one character
 
-def build(name):
+def build(name, only=None):
+    """only: build just these kits' textures and materials and keep the FBX as it is."""
     spec = SPECS[name]
     arm, meshes = load(spec)
     nb = clean_bones(arm, list(meshes.values()))
@@ -737,6 +757,8 @@ def build(name):
         extra.append(baseball_cap(arm, hb))
     if spec.get("visor"):
         extra.append(riot_visor(arm, hb))
+    if spec.get("peak"):
+        extra.append(helmet_peak(arm, hb))
     if spec.get("baton"):
         extra.append(baton(arm))
     if spec.get("shield"):
@@ -786,12 +808,14 @@ def build(name):
     # atlas textures and materials per kit
     at = base_atlas(tiles, imgs)
     kit_out = {}
-    for kit in spec["kits"]:
+    for kit in [k for k in spec["kits"] if not only or k in only]:
         a = at.copy()
         if kit == "Home":
             recolour(a, kit_masks["shirt"], HOME)
         elif kit == "Rival":
             recolour(a, kit_masks["shirt"], RIVAL)
+        elif kit == "Steward":
+            recolour(a, kit_masks["shirt"], STEWARD)
         elif spec.get("police"):
             hue, sat, val = hsv(a)
             region = kit_masks["uniform_region"]
@@ -806,8 +830,9 @@ def build(name):
         tg = write_texture_meta(png)
         kit_out[kit] = write_material(f"M_WP6b_{name}_{kit}", tg)
     fbx = os.path.join(OUT, f"WP6b_{name}.fbx")
-    C.export_fbx([arm] + lods, fbx)
-    write_model_meta(fbx, slot_name, kit_out[spec["kits"][0]])
+    if not only:
+        C.export_fbx([arm] + lods, fbx)
+        write_model_meta(fbx, slot_name, kit_out[spec["kits"][0]])
     stats["kits"] = list(spec["kits"])
     stats["height_m"] = round(height([lod0])[0], 3)
     log(name, json.dumps(stats))
@@ -817,11 +842,12 @@ def build(name):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = [a for a in argv if a in SPECS] or list(SPECS)
+    only = [a.split("=", 1)[1] for a in argv if a.startswith("--only-kit=")] or None
     os.makedirs(ART, exist_ok=True)
     rep = os.path.join(ART, "wp6b_chars.json")
     allstats = json.load(open(rep)) if os.path.exists(rep) else {}
     for n in names:
-        allstats[n] = build(n)
+        allstats[n] = build(n, only)
         json.dump(allstats, open(rep, "w"), indent=1)
     log("DONE", ", ".join(names))
 

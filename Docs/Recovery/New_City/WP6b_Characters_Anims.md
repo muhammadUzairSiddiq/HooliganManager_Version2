@@ -43,12 +43,13 @@ The isolated check proves this in section 7.
 
 | Script | What it does |
 | --- | --- |
-| `wp6b_chars.py [names]` | The 7 characters (details below) |
+| `wp6b_chars.py [names] [--only-kit=X]` | The 8 characters (details below). `--only-kit` rebuilds one kit's texture and material without touching the FBX (used for Brian Steward) |
 | `wp6b_clips.py "Waving=Waving (1)" "Soccer Tackle=Soccer Tackle (1)"` | The clips (details below) |
+| `wp6b_arrest.py [--no-export]` | The paired arrest chain, the cuffed-kneel loop and the cell sit (section 5.6): 14 `BL_` clips, `arrest.json`, `arrest_contacts.txt`, storyboards |
 | `wp6b_review.py` | Blender line-up renders (`blender_lineup_close.png`, `blender_lineup_rts.png`, `blender_heads.png`) |
 | `wp6b_sheet.py <folder>` | The review sheet: police_ref_2 and police_ref_3 beside the isolated Unity renders (`review_sheet.png`) |
 | `inspect.py`, `inspect2.py` | Inspected the downloads (meshes, materials, bones, the Swat helmet split) |
-| `HCVerifyWP6b.cs.txt` | A copy of the isolated Unity check |
+| `HCVerifyWP6b.cs.txt`, `HCVerifyArrest.cs.txt` | Copies of the isolated Unity checks (section 7) |
 
 **`wp6b_chars.py`** does the following, in order:
 - Imports each character without animation and normalises its height. Remy imports at 3.79 m and is set to 1.78 m.
@@ -72,12 +73,13 @@ The isolated check proves this in section 7.
 | File | Source | Look | Tris LOD0 / 1 / 2 | Height | Kits (one texture + material each) |
 | --- | --- | --- | --- | --- | --- |
 | `WP6b_Remy` | Remy | young lad, blond, tee, cargo shorts, trainers | 6999 / 3000 / 998 | 1.78 m | Neutral (grey tee), Home (red), Rival (blue) |
-| `WP6b_Brian` | Ch01 | bald, polo, jeans | 7000 / 3000 / 999 | 1.76 m | Neutral (white polo), Home, Rival |
+| `WP6b_Brian` | Ch01 | bald, polo, jeans | 7000 / 3000 / 999 | 1.76 m | Neutral (white polo), Home, Rival, **Steward** (orange polo, `(0.88, 0.46, 0.09)`) |
 | `WP6b_Josh` | Ch23 | blazer, shirt, jeans | 6999 / 2999 / 998 | 1.77 m | Neutral (black blazer), Home (red blazer), Rival (blue blazer) |
 | `WP6b_Megan` | Ch22 | woman, tee, jeans | 7000 / 3000 / 1000 | 1.74 m | Neutral (white tee), Home, Rival |
 | `WP6b_Police_Foot` | Swat | black uniform, hi-vis vest, peaked cap with chequered band | 6998 / 2999 / 998 | 1.78 m | Patrol |
 | `WP6b_Police_Riot` | Swat | navy uniform, hi-vis vest, navy helmet with visor, round-top shield (left forearm), baton (right hip) | 6999 / 2999 / 998 | 1.82 m | Riot |
 | `WP6b_Police_Handler` | Swat | black uniform, hi-vis vest, navy baseball cap, lead coiled on the belt | 7000 / 3000 / 1000 | 1.77 m | Handler |
+| `WP6b_Police_Mounted` | Swat | black uniform, hi-vis vest, navy riding helmet with a black peak (no visor) | 7000 / 3000 / 999 | 1.78 m | Mounted |
 
 - **Kit colours.** Home is `(0.66, 0.08, 0.07)`, deep red. Rival is `(0.10, 0.27, 0.74)`, royal blue. Hi-vis is
   `(0.84, 0.93, 0.10)`. These match the WP12 home/rival tag hues: red home, blue rival, green police tag.
@@ -102,8 +104,8 @@ The isolated check proves this in section 7.
 | Foot officer (PATROL, INTERVENE, ESCORT, arrest, custody desk, briefing) | Police | Police_Foot |
 | Riot officer (SEPARATE, shield line, PUSH, water cannon crew) | Police | Police_Riot |
 | Dog handler (with `Police_Dog`) | Police | Police_Handler |
-| Mounted officer | Police | **WP6 `Police_Mounted` on WP6 `Police_Horse`**. There is no Mixamo rider; `AC_Rider` and `AC_Horse` stay as they are |
-| Steward | both | **WP6 `Steward`**. Gap: no WP6b steward kit yet (section 8) |
+| Mounted officer | Police | **WP6b `Police_Mounted` on WP6 `Police_Horse`**: same seat (`Point_RiderSeat`), same WP6 `Ride_Idle` through `AC_Rider` (section 7). `AC_Horse` stays as it is; WP6 `Police_Mounted` is the fallback |
+| Steward | both | **Brian Steward** (orange polo). WP6 `Steward` is the fallback |
 | Police in Hooligan mode | Hooligan | Police_Foot and Police_Riot (they replace the old city's Swat) |
 
 **Old city characters.** `NEW ANIMATIONS & Characters` holds James (Ch06), Shanon (Ch38), Ninja (Ch24) and
@@ -113,7 +115,7 @@ batch:
 - The other 4 can be added later for more faces in the crowd. That is one `SPECS` line each in `wp6b_chars.py`, about 10 s per character.
 
 **Style note.** The WP6b characters are textured Mixamo bodies. WP6 is flat vertex-colour Quaternius. Use one
-style per scene: WP6b for every role above, and WP6 only where WP6b has no model yet (mounted, steward).
+style per scene: WP6b for every role above. WP6 is now only the horse and the dog, which have no Mixamo version.
 
 ## 4. Clips (`Assets/NewCity/Art/Characters/WP6b/Anims/`)
 
@@ -192,12 +194,12 @@ lane's state, using the controller's speed and a trimmed copy of the clip. Nothi
 | O7 | Wave a straggler back | MX_Wave | MX | one-shot | ESCORT: a fan is more than 6 m from the column |
 | O8 | Herd walk, arms out | Walk_Patrol + upper-body layer Police Line Stance | WP6 + PA | loop | ESCORT moving. An upper-body avatar mask layer; no new clip |
 | O9 | Separate two fighters | Police Push Back | PA | one-shot | INTERVENE: the officer reaches two fighters in contact |
-| O10 | Grab arm | Police Grab Arm | PA | one-shot | arrest step 1, paired with S7 |
-| O11 | Takedown to a knee | Police Takedown (upper-body layer) over MX_Kneel_Down (legs) | PA + MX | one-shot | arrest step 2, paired with S8. Layered because Police Takedown alone sinks 0.27 m (section 7) |
-| O12 | Cuff | Police Cuff (upper-body layer) over MX_Kneel_Idle (legs) | PA + MX | one-shot | arrest step 3, paired with S9; cuffs prop to the suspect's wrists at the end. Police Cuff alone sinks 0.27 m |
-| O13 | Stand him up | Police Lift Up (upper-body layer) over MX_Kneel_Down played backwards (legs) | PA + MX | one-shot | arrest step 4, paired with S10. Police Lift Up alone sinks 0.24 m |
-| O14 | Escort walk, holding the arm | Police Escort Walk | PA | loop | arrest step 5 while walking to the van, paired with S11 |
-| O15 | Hand on head, into the van | Police Seat Suspect | PA | one-shot | arrest step 6 at the van rear door, paired with S12 |
+| O10 | Grab arm | BL_Arrest_Grab_Officer | BL | one-shot, 1.0 s | arrest step 1, paired with S7 (section 5.6): right hand on the suspect's upper arm, left hand on the wrist |
+| O11 | Takedown to a knee | BL_Arrest_Takedown_Officer | BL | one-shot, 1.5 s | arrest step 2, paired with S8: holds the arm and the wrist, goes down on the right knee behind the suspect |
+| O12 | Cuff | BL_Arrest_Cuff_Officer | BL | one-shot, 2.0 s | arrest step 3, paired with S9: kneeling, left hand works at the suspect's wrists. Cuffs prop on the suspect's wrists from frame 30 (code) |
+| O13 | Stand him up | BL_Arrest_Stand_Officer | BL | one-shot, 1.8 s | arrest step 4, paired with S10: rises while holding the arm, ends standing in the escort hold |
+| O14 | Escort walk, holding the arm | BL_Arrest_Escort_Officer | BL | loop, 1.2 s | arrest step 5, paired with S11. In place, authored for 0.8 m/s: the code moves both roots at 0.8 m/s (or scales the clip speed by speed / 0.8) |
+| O15 | Hand on head, into the van | BL_Arrest_Van_Officer | BL | one-shot, 2.4 s | arrest step 6 at the van rear door, paired with S12: left hand on the suspect's head (frames 6-14), then lets go and steps back |
 | O16 | Get into / out of a van or car | MX_Car_Enter / MX_Car_Exit | MX | one-shot | Muster boarding; arrival at an area. Code places the officer at the vehicle's `Point_ExitSide`. On exit it snaps the GameObject to the clip's end body position (1.9 m out), then Loco |
 | O17 | Lift a barrier off the van | MX_Pick_Up (frames 17-189) | MX | one-shot | SEPARATE: the barrier team reaches the van; barrier to both hands at frame ~120 |
 | O18 | Carry a barrier (2 officers) | MX_Carry_Walk | MX | loop | SEPARATE: carrying, `Speed` > 0 |
@@ -246,19 +248,19 @@ lane's state, using the controller's speed and a trimmed copy of the clip. Nothi
 | S4 | Taunt across a line | MX_Taunt | MX | one-shot | tension-rise event: a fan within 6 m of the opposing group or police line |
 | S5 | Push on a barrier or line | Push | WP6 | loop | a crowd member pressed against a barrier or line (pressure above 0) |
 | S6 | Drag a barrier off | MX_Pull_Heavy | MX | loop | fans removing a barrier (barrier breach) |
-| S7 | Seized | Suspect Seized | PA | one-shot | paired with O10 |
-| S8 | Down to a knee | MX_Kneel_Down | MX | one-shot | paired with O11 |
-| S9 | Cuffed, kneeling | Suspect Kneel Cuffed | PA | loop | paired with O12 |
-| S10 | Stood up | Suspect Cuffed Stand | PA | one-shot | paired with O13 |
-| S11 | Cuffed walk | Suspect Cuffed Walk | PA | loop | paired with O14 |
-| S12 | Into the van | Suspect Into Car (upper-body layer) over MX_Car_Enter (legs, first 2 s) | PA + MX | one-shot | paired with O15. Suspect Into Car alone sinks 0.23 m |
+| S7 | Seized | BL_Arrest_Grab_Suspect | BL | one-shot, 1.0 s | paired with O10: flinches, the right arm is taken behind the back |
+| S8 | Down to a knee | BL_Arrest_Takedown_Suspect | BL | one-shot, 1.5 s | paired with O11: right knee down, then the left; hands end behind the back |
+| S9 | Cuffed, kneeling | BL_Arrest_Cuff_Suspect, then BL_Arrest_KneelCuffed_Suspect (loop, 2.0 s) while waiting | BL | one-shot, then loop | paired with O12 |
+| S10 | Stood up | BL_Arrest_Stand_Suspect | BL | one-shot, 1.8 s | paired with O13: left foot forward, rises, cuffed hands stay behind the back |
+| S11 | Cuffed walk | BL_Arrest_Escort_Suspect | BL | loop, 1.2 s | paired with O14 (same 0.8 m/s, in place) |
+| S12 | Into the van | BL_Arrest_Van_Suspect | BL | one-shot, 2.4 s | paired with O15. Steps up onto the van floor (0.58 m) and ducks in. **The body travels 1.0 m forward and 0.58 m up**: place the pair 0.40 m behind the van's rear edge, facing in; at the end, parent or snap the suspect to the van floor (section 5.6) |
 | S13 | Calm down and walk off | MX_Dismiss, then Walk | MX | one-shot | a TALK succeeds on this fan |
 | S14 | Run, flee | MX_Run_LookBack | MX | loop | fleeing police or dogs (`Flee` state); a normal run stays Run |
 | S15 | Hands up to a dog | BL_Surrender | BL | loop | a dog holds the suspect (D3) |
 | S16 | Step back from a horse or line | MX_Walk_Back | MX | loop | pushed back by a horse sweep or an advancing shield line (moves away while facing it) |
 | S17 | Fight | Punch_Jab, Punch_Cross, Punch_Hook in this order, then repeat. Hits by zone, Fall when knocked down, MX_Writhe_Ground while down, GetUp | WP6 + MX | one-shot each | in a fight: strike n uses clip n mod 3 (a combo counter, not chance) |
 | S18 | Hold up a flare | Cheer | WP6 | one-shot, holding the last frame | the flare event (flare VFX in hand) |
-| S19 | Sit in a cell | Suspect Bench Sit | PA | loop | Custody: the suspect is in a cell |
+| S19 | Sit in a cell | BL_Cell_Sit | BL | loop, 2.0 s | Custody: the suspect is in a cell. Bench seat 0.45 m high; put the root 0.10 m behind the bench's front edge, facing out |
 | – | Fans lose (final whistle) | MX_Defeated | MX | one-shot | the losing side's fans at the final whistle |
 
 ### 5.4 Dogs (WP10 8.3)

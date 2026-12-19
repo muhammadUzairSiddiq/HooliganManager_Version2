@@ -1031,7 +1031,7 @@ namespace HooliganManager.NewCity.EditorTools
             crowd.kitLibraries = libs;
             crowd.kitImpostors = new Material[libs.Length];
             for (int i = 0; i < libs.Length; i++)
-                if (libs[i] && names[i] != "Mounted") crowd.kitImpostors[i] = ImpostorMaterial(libs[i], "WP6Impostors_" + names[i]);   // 2-4 mounted units stay meshes
+                if (libs[i] && names[i] != "Mounted") crowd.kitImpostors[i] = ImpostorMaterial(libs[i], "WP6bImpostors_" + names[i]);   // 2-4 mounted units stay meshes
         }
 
         /// <summary>Stewards in hi-vis tabards along a line (gates, barriers).</summary>

@@ -359,9 +359,10 @@ namespace HooliganManager.NewCity.Police
                 o.Walk(slot);
                 if ((o.transform.position - slot).sqrMagnitude > 2.5f) all = false;
             }
-            if (all) { patrolLeg++; pauseUntil = Time.time + Random.Range(2.5f, 4f); foreach (var o in Officers) if (o && !Busy.Contains(o)) { o.Stop(); o.IdleStyle(0); } }
+            if (all) { patrolLeg++; pauseUntil = Time.time + 3.2f; foreach (var o in Officers) if (o && !Busy.Contains(o)) { o.Stop(); o.IdleStyle(0); o.Trigger("MX_Look_Around"); } }   // WP6b O3
         }
 
+        readonly HashSet<PoliceBody> pushedBack = new HashSet<PoliceBody>();
         void Intervene()
         {
             var target = TargetPerson && TargetPerson.Arrestable ? TargetPerson.Position : TargetGroup && TargetGroup.LiveCount > 0 ? TargetGroup.Centre : TargetPoint;
@@ -369,12 +370,14 @@ namespace HooliganManager.NewCity.Police
             {   // a sweep: the horses walk slowly through the crowd; people step aside (3 m) and the anger drops
                 var through = TargetGroup.Centre + (TargetGroup.Centre - Centre).normalized * 6f;
                 foreach (var o in Officers.Where(o => o && !Busy.Contains(o))) o.MoveTo(through, 1.7f);
+                foreach (var m in TargetGroup.Members)   // S16 ends once clear of every horse
+                    if (m && m.Body.GetBool("BackingOff") && Officers.All(h => !h || (m.Position - h.transform.position).sqrMagnitude > 20f)) m.Body.SetBoolOnce("BackingOff", false);
                 foreach (var m in TargetGroup.Members)
                     foreach (var h in Officers)
                         if (m && m.Free && h && (m.Position - h.transform.position).sqrMagnitude < 9f)
                         {
                             var away = m.Position - h.transform.position; away.y = 0;
-                            m.Body.MoveTo(m.Position + away.normalized * 3.2f, 2.2f);
+                            m.Body.MoveTo(m.Position + away.normalized * 3.2f, 1.1f); m.Body.Face(h.transform.position); m.Body.SetBoolOnce("BackingOff", true);   // WP6b S16
                             TargetGroup.Anger = Mathf.Max(0, TargetGroup.Anger - .01f);
                         }
                 if (Vector3.Distance(Centre, TargetGroup.Centre) < 4f) TargetGroup.Hold = true;
@@ -384,7 +387,8 @@ namespace HooliganManager.NewCity.Police
             foreach (var o in Officers.Where(o => o && !Busy.Contains(o)))
             {
                 var slot = target + Quaternion.Euler(0, j * 70f, 0) * Vector3.forward * 3f; j++;
-                if ((o.transform.position - slot).sqrMagnitude > 4f) o.Run(slot); else o.Stop();
+                if ((o.transform.position - slot).sqrMagnitude > 4f) { o.Run(slot); pushedBack.Remove(o); }
+                else { o.Stop(); if (Unit != UnitType.Mounted && TargetPerson && TargetPerson.Mood == PersonMood.Violent && pushedBack.Add(o)) { o.Face(TargetPerson.Position); o.Trigger("PA_PolicePushBack"); } }   // WP6b O9 once on arrival
             }
             if (TargetPerson && !TargetPerson.Arrestable) TargetPerson = null;
             if (!TargetPerson && (!TargetGroup || TargetGroup.LiveCount == 0) && Vector3.Distance(Centre, TargetPoint) < 5f && Busy.Count == 0)

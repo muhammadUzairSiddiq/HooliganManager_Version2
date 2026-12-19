@@ -1,4 +1,4 @@
-WP9 MATCHDAY PASS  (39 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 08:19:35
+WP9 MATCHDAY PASS  (39 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 11:59:07
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -47,5 +47,5 @@ INFO capture WP9b_turf_matchday_rival
 PASS One turf set per corner (TurfSet_FanZone, TurfSet_StadiumApproach, TurfSet_EastGate)
 PASS WP12 crowd disc + tension label on rival crews (3 held corners)
 INFO turf pieces: TurfSet_FanZone kerb 0 tags 6, TurfSet_StadiumApproach kerb 0 tags 2, TurfSet_EastGate kerb 0 tags 6
-PASS No agent entered a building, wall or blocker (1922 agent samples, 2331 solids)
+PASS No agent entered a building, wall or blocker (1866 agent samples, 2331 solids)
 -- console errors --

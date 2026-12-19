@@ -119,7 +119,8 @@ namespace HooliganManager.NewCity.Police
         WorldUILabel tag;
         WorldUITension disc;
         Vector3 facing = Vector3.forward;
-        float nextTick, nextIdle;
+        float nextTick, nextIdle; int idleTick;
+        readonly HashSet<CrowdPerson> atLineSet = new HashSet<CrowdPerson>();
         readonly List<Vector3> offsets = new List<Vector3>();
 
         public bool Hostile(CrowdGroup other)
@@ -265,13 +266,15 @@ namespace HooliganManager.NewCity.Police
                     else if (!walking) { m.Body.Stop(); m.Body.Face(m.Position + facing); }
                 }
                 bool atLine = BlockedBy && Vector3.Distance(m.Position, BlockedBy.Closest(m.Position)) < 3.6f;
+                if (atLine && Anger > .35f && atLineSet.Add(m)) m.Body.Trigger("MX_Taunt");   // WP6b S4: taunt once on reaching the line
+                else if (!atLine) atLineSet.Remove(m);
                 m.Body.SetBoolOnce("Pushing", atLine && Anger > .35f);
                 m.Body.SetBoolOnce("Chanting", !atLine && !walking && Anger > .45f && !Dispersed);
             }
             if (!walking && Time.time > nextIdle)
             {
-                nextIdle = Time.time + Random.Range(3f, 6f);
-                foreach (var m in Members) if (m && m.Free && m.Current != CrowdPerson.State.Talking) m.Body.IdleStyle(Anger > .45f ? Random.Range(0, 3) : Random.Range(0, 4));
+                nextIdle = Time.time + 4.5f; idleTick++;
+                foreach (var m in Members) if (m && m.Free && m.Current != CrowdPerson.State.Talking) m.Body.IdleStyle((m.Body.Id + idleTick) % (Anger > .45f ? 3 : 4));   // deterministic per person, no chance
             }
             ShowTag(true);
         }

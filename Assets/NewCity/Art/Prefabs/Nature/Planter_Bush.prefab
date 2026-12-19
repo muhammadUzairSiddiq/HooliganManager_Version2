@@ -64,10 +64,6 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -3964645717601699025, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
-      propertyPath: 'm_Materials.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 866607466783635818, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20
@@ -88,10 +84,6 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2846494346808368599, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
-      propertyPath: 'm_Materials.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 3575548911277104172, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_MotionVectors
       value: 2
@@ -100,21 +92,17 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3575548911277104172, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
-      propertyPath: 'm_Materials.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 4742473837712756890, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_LODs.Array.data[0].screenRelativeHeight
-      value: 0.09523828
+      value: 0.0952383
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_LODs.Array.data[1].screenRelativeHeight
-      value: 0.025396874
+      value: 0.025396882
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_LODs.Array.data[2].screenRelativeHeight
-      value: 0.010158749
+      value: 0.010158752
       objectReference: {fileID: 0}
     - target: {fileID: 8480362137664979849, guid: 54e4a8644c2f15742a758e2c434f5c33, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -152,5 +140,5 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.4000046, y: 1.1872431, z: 1.1802958}
-  m_Center: {x: 0, y: 0.5936193, z: -0.013752103}
+  m_Size: {x: 2.400005, y: 1.3940723, z: 1.1100776}
+  m_Center: {x: 0, y: 0.69703364, z: -0.014496684}

@@ -164,6 +164,43 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         /// <summary>19 Dec budget: where the Police-mode draw calls go at the default view (each part switched off in turn).</summary>
+        /// <summary>P20 (20 Dec): no old character anywhere in the scene. Every skinned person comes from the WP6b
+        /// folder (animals: the WP6 horse and the police dog); every instanced crowd pose and every impostor atlas is a
+        /// WP6b bake.</summary>
+        public static IEnumerator OldCharacterCheck(string when)
+        {
+            var bad = OldCharacters(out int people, out int poses);
+            Check(bad.Count == 0, $"P20 no old character {when}: {people} skinned people + {poses} crowd pose sets are WP6b{(bad.Count == 0 ? "" : "; OLD: " + string.Join(", ", bad.Take(10)) + (bad.Count > 10 ? $" (+{bad.Count - 10})" : ""))}");
+            yield break;
+        }
+
+        public static List<string> OldCharacters(out int people, out int poses)
+        {
+            var bad = new SortedSet<string>(); people = 0; poses = 0;
+            foreach (var s in UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!s.sharedMesh) continue;
+                var path = AssetDatabase.GetAssetPath(s.sharedMesh);
+                if (path.EndsWith("Police_Horse.fbx") || path.EndsWith("Police_Dog.fbx")) continue;
+                people++;
+                if (!path.Contains("/Characters/WP6b/")) bad.Add($"{s.transform.root.name}/{s.name} ({Path.GetFileName(path)})");
+            }
+            foreach (var c in UnityEngine.Object.FindObjectsByType<HooliganManager.NewCity.CityCrowd>(FindObjectsSortMode.None))
+            {
+                if (c.kitLibraries != null)
+                    foreach (var lib in c.kitLibraries.Where(l => l))
+                    {
+                        poses++;
+                        if (!lib.name.StartsWith("WP6b_")) bad.Add($"crowd library {lib.name}");
+                        foreach (var v in lib.variants) if (!v.name.StartsWith("WP6b_") && !v.name.StartsWith("Police_Horse_Mounted")) bad.Add($"crowd pose {v.name}");
+                    }
+                int kits = System.Enum.GetValues(typeof(HooliganManager.NewCity.CityCrowd.Kit)).Length;
+                for (int k = 0; k < kits; k++) if (c.kitLibraries == null || k >= c.kitLibraries.Length || !c.kitLibraries[k]) bad.Add($"crowd kit {(HooliganManager.NewCity.CityCrowd.Kit)k} falls back to the old pose library");
+                if (c.kitImpostors != null) foreach (var m in c.kitImpostors.Where(m => m)) if (!m.name.Contains("WP6b")) bad.Add($"impostor {m.name}");
+            }
+            return bad.ToList();
+        }
+
         static IEnumerator Breakdown()
         {
             var parts = new List<string>();
@@ -244,7 +281,11 @@ namespace HooliganManager.NewCity.EditorTools
             var expected = target == CityAreaId.A1_MarketStreet ? new[] { "A", "B" } : new[] { "A", "B", "C", "M", "K9" };
             Check(expected.All(l => TeamOf(l)), $"P2 teams present: {string.Join(", ", teams.Select(t => $"{t.Letter} {t.Unit} {t.Strength}"))}");
             bool looks = teams.All(t => t.Officers.All(o => o && o.Anim && o.Anim.runtimeAnimatorController && (t.Unit == UnitType.Mounted ? o.Anim.runtimeAnimatorController.name == "AC_Horse" && o.Rider : o.Anim.runtimeAnimatorController.name == "AC_Police")));
-            Check(looks, "P2 every officer has its WP6 look (AC_Police; mounted AC_Horse + AC_Rider)");
+            string Look(PoliceBody o) { var s = (o.Rider ? o.Rider.gameObject : o.Model.gameObject).GetComponentInChildren<SkinnedMeshRenderer>(true); return s && s.sharedMesh ? System.IO.Path.GetFileNameWithoutExtension(UnityEditor.AssetDatabase.GetAssetPath(s.sharedMesh)) : "none"; }
+            var officerLooks = teams.SelectMany(t => t.Officers.Where(o => o).Select(o => (t.Unit, look: Look(o)))).ToList();
+            looks &= officerLooks.All(x => x.look == (x.Unit == UnitType.Riot ? "WP6b_Police_Riot" : x.Unit == UnitType.Dog ? "WP6b_Police_Handler" : "WP6b_Police_Foot"));
+            Check(looks, $"P2 every officer has his WP6b look (riot Police_Riot, handlers Police_Handler, foot and riders Police_Foot; AC_Police, mounted AC_Horse + AC_Rider): {string.Join(", ", officerLooks.GroupBy(x => x.Unit + " " + x.look).Select(g => g.Key + " x" + g.Count()))}");
+            yield return OldCharacterCheck("at the start");
             var dogs = teams.SelectMany(t => t.Dogs).ToList();
             if (expected.Contains("K9")) Check(dogs.Count == 2 && dogs.All(d => d && d.Dog), $"P2 two police dogs from Police_Dog.fbx animate with the Playables mixer ({dogs.Count(d => d && d.Dog)}/2)");
             Check(teams.All(t => t.Officers.All(o => o && o.Agent.isOnNavMesh)), "P2 all officers on the NavMesh");
@@ -311,9 +352,12 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 var p = full[0];
                 Check(p.HasCuffs, "P6 cuffs visible on the suspect's wrist from the cuff step on");
-                Check(new[] { "Hit_Chest", "Fall", "GetUp" }.All(a => p.Body.ActionLog.Contains(a)), $"P6 suspect clips: {string.Join(",", p.Body.ActionLog.Where(a => a == "Hit_Chest" || a == "Fall" || a == "GetUp"))}");
-                var officers = Op.Teams.SelectMany(t => t.Officers).Where(o => o && o.ActionLog.Contains("Arresting+")).ToList();
-                Check(officers.Count > 0 && officers.Any(o => o.ActionLog.Contains("Interact") && o.ActionLog.Contains("Arresting-")), $"P6 officer clips Interact > Arrest_Kneel (Arresting) > release on {officers.Count} officers");
+                string[] suspectClips = { "PA_SuspectSeized", "Kneeling+", "CuffedKneel+", "Cuffed+", "PA_SuspectIntoCar" };   // WP6b S7-S12
+                Check(suspectClips.All(a => p.Body.ActionLog.Contains(a)), $"P6 suspect clips S7 seized > S8 kneel > S9 cuffed kneeling > S10/S11 cuffed stand/walk > S12 into the van: {string.Join(",", p.Body.ActionLog.Where(a => suspectClips.Contains(a)))}");
+                string[] officerClips = { "PA_PoliceGrabArm", "Kneeling+", "PA_PoliceTakedown", "PA_PoliceCuff", "PA_PoliceLiftUp", "Escorting+", "PA_PoliceSeatSuspect" };   // WP6b O10-O15
+                var officers = Op.Teams.SelectMany(t => t.Officers).Where(o => o && o.ActionLog.Contains("PA_PoliceGrabArm")).ToList();
+                var bestOfficer = officers.OrderByDescending(o => officerClips.Count(c => o.ActionLog.Contains(c))).FirstOrDefault();
+                Check(bestOfficer && officerClips.All(c => bestOfficer.ActionLog.Contains(c)), $"P6 officer clips O10 grab > O11 takedown over kneel > O12 cuff > O13 lift up > O14 escort walk > O15 seat suspect on {officers.Count} officers: {(bestOfficer ? string.Join(",", bestOfficer.ActionLog.Where(a => officerClips.Contains(a))) : "none")}");
             }
             var talks = people.Where(p => p.Chain.Contains("talk:talking")).ToList();
             if (talks.Count > 0)
@@ -360,6 +404,23 @@ namespace HooliganManager.NewCity.EditorTools
                 $"P18 consequences written to the career: budget £{saved.budget}, xp {saved.xp} {saved.rank}, mission {saved.mission}, firms {string.Join(", ", saved.firms.Select(f => f.name + " " + f.strength))}, injured {saved.teams.Sum(t => t.injured)}, intel {saved.intel}");
             Check(Hud.ReportText.Contains("BUDGET") && Hud.ReportText.Contains("NEXT"), "P18 the debrief card lists the consequences: " + string.Join(" / ", Op.Debrief));
             Info($"P19 draw calls of every shot this run: max {maxShotDc}");
+            yield return OldCharacterCheck("at the debrief");
+            // P21 (WP6b clip map): every Animator action the operation sent exists on that body's controller and its state has a clip
+            var missing = new SortedSet<string>();
+            foreach (var body in PoliceBody.All.Where(b => b && b.Anim && b.Anim.runtimeAnimatorController))
+                foreach (var a in body.ActionLog.Select(x => x.TrimEnd('+', '-')).Distinct())
+                    if (!a.StartsWith("IdleStyle") && !body.Has(a)) missing.Add($"{body.Anim.runtimeAnimatorController.name}.{a}");
+            Check(missing.Count == 0, $"P21 every action sent by the operation has its Animator parameter: {(missing.Count == 0 ? "all present" : "missing " + string.Join(", ", missing))}");
+            var empty = new List<string>();
+            foreach (var path in new[] { "Assets/NewCity/Art/Characters/Controllers/AC_Police.controller", "Assets/NewCity/Art/Characters/Controllers/AC_Fan.controller" })
+            {
+                var ac = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path);
+                if (!ac) { empty.Add(path + " missing"); continue; }
+                foreach (var layer in ac.layers) foreach (var s in layer.stateMachine.states)
+                    if (s.state.name != "Empty" && !s.state.motion) empty.Add($"{ac.name}/{layer.name}/{s.state.name}");
+            }
+            var used = PoliceBody.All.Where(b => b).SelectMany(b => b.ActionLog).Select(x => x.TrimEnd('+', '-')).Where(x => !x.StartsWith("IdleStyle")).Distinct().OrderBy(x => x).ToList();
+            Check(empty.Count == 0, $"P21 every state of AC_Police and AC_Fan has its clip ({(empty.Count == 0 ? "none empty" : string.Join(", ", empty))}); actions used this run: {string.Join(" ", used)}");
             Check(File.Exists(SavePath) && PoliceSave.Load().history.Count == 1, "P1 operation written to the isolated police save only");
             Check(HashDir(Application.persistentDataPath) == persistentBefore, "P1 nothing in persistentDataPath changed (Hooligan save and old police save untouched)");
             Check(cast <= 82, $"P16 live cast within the High budget (82): peak {cast}");

@@ -56,14 +56,6 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -3150813468322639355, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
-    - target: {fileID: -3150813468322639355, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: -2998581906040921116, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -76,14 +68,6 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -2998581906040921116, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
-    - target: {fileID: -2998581906040921116, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 124449414706122744, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20
@@ -104,29 +88,21 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2230343375690955847, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
-    - target: {fileID: 2230343375690955847, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: 3792251064518093086, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
       propertyPath: m_LODs.Array.data[0].screenRelativeHeight
-      value: 0.4149195
+      value: 0.3849458
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
       propertyPath: m_LODs.Array.data[1].screenRelativeHeight
-      value: 0.1106452
+      value: 0.102652214
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
       propertyPath: m_LODs.Array.data[2].screenRelativeHeight
-      value: 0.044258077
+      value: 0.041060887
       objectReference: {fileID: 0}
     - target: {fileID: 4936124986232896924, guid: 96746f004d76f7d4881e7ef2f78f342e, type: 3}
       propertyPath: m_StaticEditorFlags

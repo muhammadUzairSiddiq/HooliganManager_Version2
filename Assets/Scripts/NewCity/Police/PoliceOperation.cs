@@ -268,7 +268,7 @@ namespace HooliganManager.NewCity.Police
                         Order(-1f * dt, null);
                         a.Anger = Mathf.Min(1, a.Anger + .03f); b.Anger = Mathf.Min(1, b.Anger + .03f);
                         foreach (var m in a.Members.Concat(b.Members))
-                            if (m && m.Free && UnityEngine.Random.value < .25f) { m.Body.Trigger(UnityEngine.Random.value < .5f ? "Punch_Jab" : "Punch_Cross"); m.ForcedMood = (int)PersonMood.Violent; }
+                            if (m && m.Free && (Time.frameCount + m.Body.Id * 7) % 45 == 0) { m.Body.Strike(); m.ForcedMood = (int)PersonMood.Violent; }   // WP6b S17: combo order, each fighter on his own beat
                     }
                     else if (clashes.Remove(key)) { Feed($"{a.Title} and {b.Title} apart", "icon_check"); FightsStopped++; Order(+5, "clash ended"); foreach (var m in a.Members.Concat(b.Members)) if (m) m.ForcedMood = -1; }
                 }
@@ -283,8 +283,12 @@ namespace HooliganManager.NewCity.Police
                     foreach (var m in Markers.Where(x => x.Text == "FIGHT" && (x.Follow == (a ? a.transform : null) || x.Follow == (b ? b.transform : null)))) m.Done = true;
                     continue;
                 }
-                if (UnityEngine.Random.value < .5f) { a.Body.Face(b.Position); a.Body.Trigger("Punch_Hook"); b.Body.Trigger("Hit_Head"); }
-                else { b.Body.Face(a.Position); b.Body.Trigger("Punch_Jab"); a.Body.Trigger("Hit_Chest"); }
+                if (Mathf.Repeat(Time.time - since, .9f) < dt)
+                {   // WP6b S17: they trade blows in turn, each through his combo (jab, cross, hook); the hit reaction follows the zone
+                    bool aSwings = (int)((Time.time - since) / .9f) % 2 == 0;
+                    var (hitter, target) = aSwings ? (a, b) : (b, a);
+                    hitter.Body.Face(target.Position); target.Body.Trigger(hitter.Body.Strike());
+                }
                 if (Mathf.Repeat(Time.time - since, 5f) < dt) Order(-1, null);
             }
             // a group calmed or sent home without force (+6)
@@ -351,6 +355,9 @@ namespace HooliganManager.NewCity.Police
         public void Radio(string who, string line)
         {
             RadioWho = who; RadioLine = line; RadioUntil = Time.time + 3.5f;
+            var speaker = Teams.FirstOrDefault(t => t && who.StartsWith(t.CallSign));   // WP6b O4: the bark comes from an officer of that team
+            var officer = speaker && speaker.Unit != UnitType.Mounted ? speaker.Officers.FirstOrDefault(o => o && !speaker.Busy.Contains(o)) : null;   // riders: H6 radio layer not authored on AC_Rider
+            if (officer) officer.Trigger("PA_PoliceRadio");
             Note($"radio {who}: {line}");
         }
 
@@ -383,12 +390,23 @@ namespace HooliganManager.NewCity.Police
         {
             Order(-15, "line breached");
             Injuries++; if (line.Team) line.Team.InjuredThisOp++;   // 20 Dec: a broken line costs an officer for the next operation (9.4)
+            var hurt = line.Team ? line.Team.LineOfficers.FirstOrDefault(o => o) : null;   // WP6b O25b-d, O26
+            if (hurt) StartCoroutine(Hurt(hurt));
             Feed($"LINE BREACHED: {line.Team.CallSign}", "icon_alert", line.Centre);
             Radio(line.Team.CallSign, "We can't hold them!");
             foreach (var o in Objectives.Where(x => x.Text.Contains("barrier line"))) o.Failed = true;
             OnBreach?.Invoke(line);
         }
         public event Action<PoliceLine> OnBreach;
+        static System.Collections.IEnumerator Hurt(PoliceBody o)
+        {
+            o.Stop(); o.Frozen = true; o.Trigger("Fall");
+            yield return new WaitForSeconds(4f);
+            if (!o) yield break;
+            o.Trigger("GetUp"); o.SetBool("Injured", true);
+            yield return new WaitForSeconds(1.2f);
+            if (o) o.Frozen = false;
+        }
 
         public void EscortDelivered(PoliceTeam team, CrowdGroup g)
         {
@@ -601,6 +619,7 @@ namespace HooliganManager.NewCity.Police
                 PoliceSave.Save(Career);
             }
             Stage = Phase.Debrief;
+            foreach (var t in Teams) if (t && !failed) foreach (var o in t.Officers) if (o && !t.Busy.Contains(o) && o.Anim && o.Has("MX_Salute")) o.Trigger("MX_Salute");   // WP6b O32 the day closes
             Changed?.Invoke();
         }
         public Func<Objective, bool> EvaluateAtEnd;

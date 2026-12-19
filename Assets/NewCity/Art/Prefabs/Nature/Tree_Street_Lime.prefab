@@ -16,14 +16,6 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -8865883817488031018, guid: d7854b935cae63b4884624af0852cc70, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
-    - target: {fileID: -8865883817488031018, guid: d7854b935cae63b4884624af0852cc70, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: -8679921383154817045, guid: d7854b935cae63b4884624af0852cc70, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -76,14 +68,6 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -7046154813788046915, guid: d7854b935cae63b4884624af0852cc70, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
-    - target: {fileID: -7046154813788046915, guid: d7854b935cae63b4884624af0852cc70, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: -4340860689227005027, guid: d7854b935cae63b4884624af0852cc70, type: 3}
       propertyPath: m_MotionVectors
       value: 2
@@ -92,14 +76,6 @@ PrefabInstance:
       propertyPath: m_ReflectionProbeUsage
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -4340860689227005027, guid: d7854b935cae63b4884624af0852cc70, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
-    - target: {fileID: -4340860689227005027, guid: d7854b935cae63b4884624af0852cc70, type: 3}
-      propertyPath: 'm_Materials.Array.data[1]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 78c04558ccb2e4e44bea29c777dd388a, type: 2}
     - target: {fileID: -2622074342633710169, guid: d7854b935cae63b4884624af0852cc70, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20
@@ -122,15 +98,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: d7854b935cae63b4884624af0852cc70, type: 3}
       propertyPath: m_LODs.Array.data[0].screenRelativeHeight
-      value: 0.33499885
+      value: 0.3306796
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: d7854b935cae63b4884624af0852cc70, type: 3}
       propertyPath: m_LODs.Array.data[1].screenRelativeHeight
-      value: 0.08933303
+      value: 0.08818123
       objectReference: {fileID: 0}
     - target: {fileID: 4742473837712756890, guid: d7854b935cae63b4884624af0852cc70, type: 3}
       propertyPath: m_LODs.Array.data[2].screenRelativeHeight
-      value: 0.03573321
+      value: 0.03527249
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

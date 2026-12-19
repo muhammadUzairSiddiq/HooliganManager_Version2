@@ -1,0 +1,217 @@
+Bus_SingleDeck
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2612/1308/300
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: 
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 3.06x3.06x11.11 -> 3.06x3.06x11.11
+Car_Estate_Green
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2820/1494/336
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_Tailgate, Point_ExitSide
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.10x1.50x4.89 -> 2.10x1.50x4.89
+Car_Estate_Red
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2820/1494/336
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_Tailgate, Point_ExitSide
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_Estate_Silver
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2820/1494/336
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_Tailgate, Point_ExitSide
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.10x1.50x4.89 -> 2.10x1.50x4.89
+Car_Estate_Teal
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2820/1494/336
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_Tailgate, Point_ExitSide
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_Hatchback_Blue
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2590/1380/360
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.02x1.49x4.17 -> 2.02x1.49x4.17
+Car_Hatchback_Orange
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2590/1380/360
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_Hatchback_Red
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2590/1380/360
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.02x1.49x4.17 -> 2.02x1.49x4.17
+Car_Hatchback_Silver
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2590/1380/360
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.02x1.49x4.17 -> 2.02x1.49x4.17
+Car_Hatchback_White
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2590/1380/360
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_Hatchback_Yellow
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2590/1380/360
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_Saloon_Black
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2754/1452/340
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.10x1.46x4.86 -> 2.10x1.46x4.86
+Car_Saloon_Blue
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2754/1452/340
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_Saloon_Grey
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2754/1452/340
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.10x1.46x4.86 -> 2.10x1.46x4.86
+Car_Saloon_Maroon
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2754/1452/340
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.10x1.46x4.86 -> 2.10x1.46x4.86
+Car_Saloon_White
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2754/1452/340
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_SUV_Black
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2890/1572/338
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_Tailgate, Point_ExitSide
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_SUV_Blue
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2890/1572/338
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_Tailgate, Point_ExitSide
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Car_SUV_Silver
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2890/1572/338
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_Tailgate, Point_ExitSide
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+PoliceCar
+  ok   one LODGroup, 3 LODs at 0.350/0.050/0.015
+  ok   tris (with shared children) 2974/1664/384
+  ok   body LODs use one material: M_Livery_Police
+  ok   10 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_Tailgate, Point_ExitRear, Point_ExitSide
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.00) -> (0.00, 0.00), size 2.10x1.61x4.89 -> 2.10x1.64x4.89
+PoliceRiotVan
+  ok   one LODGroup, 3 LODs at 0.350/0.050/0.015
+  ok   tris (with shared children) 4007/1901/373
+  ok   body LODs use one material: M_Livery_Police
+  ok   10 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_SlideLeft, Point_Driver, Point_ExitRear, Point_ExitSide
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, -0.04) -> (0.00, -0.04), size 2.42x2.75x6.18 -> 2.42x2.79x6.18
+PoliceVan
+  ok   one LODGroup, 3 LODs at 0.350/0.050/0.015
+  ok   tris (with shared children) 3131/1669/373
+  ok   body LODs use one material: M_Livery_Police
+  ok   10 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_SlideLeft, Point_Driver, Point_ExitRear, Point_ExitSide
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, 0.01) -> (0.00, 0.01), size 2.42x2.75x6.08 -> 2.42x2.79x6.08
+PoliceWaterCannon
+  ok   one LODGroup, 3 LODs at 0.350/0.050/0.015
+  ok   tris (with shared children) 3495/1933/375
+  ok   body LODs use one material: M_Livery_Police
+  ok   10 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, -0.01) -> (0.00, -0.01), size 3.02x3.30x8.15 -> 3.02x3.30x8.15
+Taxi_Cab
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2802/1484/370
+  ok   body LODs use one material: M_Livery_Police
+  ok   5 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight
+  ok   cars keep their doors
+  ok   pivot vs committed model: LOD0 min y 0.01 -> 0.01, centre x/z (0.00, -0.01) -> (0.00, -0.01), size 2.24x1.96x4.70 -> 2.24x1.96x4.70
+Van_Panel_Blue
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2941/1427/325
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_SlideLeft, Point_Driver
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Van_Panel_Silver
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2941/1427/325
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_SlideLeft, Point_Driver
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+Van_Panel_White
+  ok   one LODGroup, 3 LODs at 0.350/0.120/0.030
+  ok   tris (with shared children) 2941/1427/325
+  ok   body LODs use one material: M_Livery_Police
+  ok   4 Light_* children on M_Emissive_Lights
+       children: Door_FrontLeft, Door_FrontRight, Door_RearLeft, Door_RearRight, Door_SlideLeft, Point_Driver
+  ok   cars keep their doors
+  new  no committed model to compare the pivot with
+problems 0

@@ -22,21 +22,39 @@ namespace HooliganManager.NewCity.EditorTools
         const string Folder = "Assets/NewCity/Dressing/Crowd/";
         const int Poses = 16;
 
+        /// <summary>20 Dec: WP6b only (libraries WP6b_&lt;Kit&gt;.asset; the WP6 ones are retired). Vertex colour is the
+        /// kit texture sampled at each vertex of the LOD2 skin (the instanced shader stays vertex-colour).</summary>
+        public const string Prefix = "WP6b_";
         static readonly (string look, string clip)[][] Sets =
         {
-            // Home (red)
-            new[] { ("Fan_Home_A", "Cheer"), ("Fan_Home_B", "Chant"), ("Fan_Home_C", "Celebrate"), ("Fan_Home_F", "Cheer"), ("Fan_Home_A", "Chant"), ("Fan_Home_B", "Idle_Talk"), ("Fan_Home_C", "Cheer"), ("Fan_Home_F", "Chant"), ("Fan_Home_B", "Walk"), ("Fan_Home_C", "Walk") },   // 8, 9: pavement walkers
+            // Home (red): the four WP6b civilians in the Home kit
+            new[] { ("WP6b_Remy_Home", "Cheer"), ("WP6b_Brian_Home", "Chant"), ("WP6b_Josh_Home", "Celebrate"), ("WP6b_Megan_Home", "Cheer"), ("WP6b_Remy_Home", "Chant"), ("WP6b_Brian_Home", "Idle_Talk"), ("WP6b_Megan_Home", "Chant"), ("WP6b_Josh_Home", "Cheer"), ("WP6b_Brian_Home", "Walk"), ("WP6b_Megan_Home", "Walk") },   // 8, 9: pavement walkers
             // Rival (blue)
-            new[] { ("Fan_Rival_A", "Chant"), ("Fan_Rival_B", "Cheer"), ("Fan_Rival_A", "Push"), ("Fan_Rival_B", "Idle_No"), ("Fan_Rival_A", "Celebrate"), ("Fan_Rival_B", "Chant") },
-            // Police (hi-vis patrol and riot with shields)
-            new[] { ("Police_Patrol", "Idle"), ("Police_Patrol_F", "Idle_FoldArms"), ("Police_Riot", "Shield_Idle"), ("Police_Patrol", "Idle_Talk"), ("Police_Riot", "Shield_Idle"), ("Police_Patrol_F", "Idle") },
-            // Steward
-            new[] { ("Steward", "Idle"), ("Steward", "Idle_FoldArms"), ("Steward", "Idle_Talk") },
-            // Mounted (horse + rider)
+            new[] { ("WP6b_Remy_Rival", "Chant"), ("WP6b_Brian_Rival", "Cheer"), ("WP6b_Josh_Rival", "Push"), ("WP6b_Megan_Rival", "Idle_No"), ("WP6b_Remy_Rival", "Celebrate"), ("WP6b_Brian_Rival", "Chant") },
+            // Police (hi-vis foot, riot with shields)
+            new[] { ("WP6b_Police_Foot", "Idle"), ("WP6b_Police_Foot", "Idle_FoldArms"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Foot", "Idle_Talk"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Handler", "Idle") },
+            // Steward: no WP6b steward kit yet (WP6b section 8); the handler's black + hi-vis + cap stands in
+            new[] { ("WP6b_Police_Handler", "Idle"), ("WP6b_Police_Handler", "Idle_FoldArms"), ("WP6b_Police_Handler", "Idle_Talk") },
+            // Mounted (WP6 horse + WP6b rider)
             new[] { ("Police_Horse_Mounted", "Horse_Idle") },
         };
 
-        public static bool Available => File.Exists(Prefabs + "Fan_Home_A.prefab") && File.Exists(Clips);
+        public static bool Available => File.Exists(Prefabs + "WP6b_Remy_Home.prefab") && File.Exists(Clips);
+
+        static readonly Dictionary<Texture, Texture2D> readable = new Dictionary<Texture, Texture2D>();
+        /// <summary>A CPU copy of a kit texture (256 px, sRGB values as stored), without touching its importer.</summary>
+        static Texture2D Readable(Texture tex)
+        {
+            if (!tex) return null;
+            if (readable.TryGetValue(tex, out var r) && r) return r;
+            var rt = RenderTexture.GetTemporary(256, 256, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            Graphics.Blit(tex, rt);
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            r = new Texture2D(256, 256, TextureFormat.RGBA32, false, false);
+            r.ReadPixels(new Rect(0, 0, 256, 256), 0, 0); r.Apply();
+            RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            return readable[tex] = r;
+        }
 
         /// <summary>One library per CityCrowd.Kit (Home, Rival, Police, Steward, Mounted).</summary>
         public static CrowdPoseLibrary[] Libraries()
@@ -48,7 +66,7 @@ namespace HooliganManager.NewCity.EditorTools
             var horseClips = AssetDatabase.LoadAllAssetsAtPath("Assets/NewCity/Art/Characters/Police_Horse.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToList();
             for (int k = 0; k < names.Length && k < Sets.Length; k++)
             {
-                string path = Folder + "WP6_" + names[k] + ".asset";
+                string path = Folder + Prefix + names[k] + ".asset";
                 var lib = AssetDatabase.LoadAssetAtPath<CrowdPoseLibrary>(path);
                 if (lib && lib.variants != null && lib.variants.Length == Sets[k].Length) { result[k] = lib; continue; }
                 Directory.CreateDirectory(Folder);
@@ -112,8 +130,15 @@ namespace HooliganManager.NewCity.EditorTools
                     {
                         var baked = new Mesh(); skin.BakeMesh(baked, true);
                         var m = Matrix4x4.TRS(skin.transform.position, skin.transform.rotation, Vector3.one);
-                        var v = baked.vertices; var n = baked.normals; var col = baked.colors;
+                        var v = baked.vertices; var n = baked.normals; var col = baked.colors; var uv = baked.uv;
                         var tint = skin.sharedMaterial && skin.sharedMaterial.HasProperty("_BaseColor") ? skin.sharedMaterial.GetColor("_BaseColor") : Color.white;
+                        var kitTex = skin.sharedMaterial && skin.sharedMaterial.HasProperty("_BaseMap") ? Readable(skin.sharedMaterial.GetTexture("_BaseMap")) : null;
+                        if (kitTex && uv.Length == v.Length && col.Length != v.Length)
+                        {   // WP6b: textured kit -> vertex colour (opaque, AO 1)
+                            col = new Color[v.Length];
+                            for (int i = 0; i < v.Length; i++) col[i] = kitTex.GetPixelBilinear(uv[i].x, uv[i].y);
+                            for (int i = 0; i < v.Length; i++) col[i].a = 1f;
+                        }
                         int start = verts.Count;
                         for (int i = 0; i < v.Length; i++)
                         {

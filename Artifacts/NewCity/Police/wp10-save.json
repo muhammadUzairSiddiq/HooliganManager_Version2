@@ -1,0 +1,76 @@
+{
+    "version": 1,
+    "mission": 1,
+    "rank": "Constable",
+    "xp": 175,
+    "budget": 6250,
+    "cells": 4,
+    "cellsUsed": 0,
+    "vans": 2,
+    "horses": 2,
+    "prisonersInTransit": 1,
+    "bookedTotal": 0,
+    "bailedTotal": 0,
+    "ringleadersBooked": 0,
+    "intel": true,
+    "checkpoint": "",
+    "teams": [
+        {
+            "letter": "A",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "B",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "C",
+            "unit": 1,
+            "size": 6,
+            "injured": 0
+        },
+        {
+            "letter": "M",
+            "unit": 2,
+            "size": 2,
+            "injured": 0
+        },
+        {
+            "letter": "K9",
+            "unit": 3,
+            "size": 2,
+            "injured": 0
+        }
+    ],
+    "firms": [
+        {
+            "name": "Riverside",
+            "strength": 16
+        },
+        {
+            "name": "Portgate*",
+            "strength": 12
+        },
+        {
+            "name": "North End",
+            "strength": 10
+        }
+    ],
+    "history": [
+        {
+            "operation": "AWAY TRAIN",
+            "area": "A4_RailwayStationYard",
+            "grade": "B",
+            "publicOrder": 64,
+            "arrests": 1,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-19T12:26:38"
+        }
+    ]
+}

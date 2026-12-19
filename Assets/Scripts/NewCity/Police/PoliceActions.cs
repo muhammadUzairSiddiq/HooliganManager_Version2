@@ -35,15 +35,17 @@ namespace HooliganManager.NewCity.Police
             if (!p || !p.Free) { team.Release(o); op.Unclaim(p); yield break; }
             o.Stop(); p.Body.Stop(); p.Current = CrowdPerson.State.Talking;
             o.Face(p.Position); p.Body.Face(o.transform.position);
-            o.IdleStyle(2); p.Body.IdleStyle(4);   // Idle_Talk / Idle_No
+            o.IdleStyle(2); p.Body.IdleStyle(4);   // Idle_Talk / Idle_No (under the clips below)
+            o.Trigger("PA_PoliceCalmPalms");       // O5a calm palms as the talk starts
             p.Log("talk:talking");
             yield return new WaitForSeconds(1.6f);
-            o.Trigger("Point");
+            o.SetBool("Talking", true);            // O5b talking until it resolves
             yield return new WaitForSeconds(1.4f);
+            o.SetBool("Talking", false);
             bool riot = team.Unit == UnitType.Riot;
             if (p.Mood == PersonMood.Violent || riot && Random.value < .5f)
             {   // TALK fails on a violent man (and riot kit is not calming): he swings, it becomes an arrest
-                p.Body.Trigger("Punch_Jab"); o.Trigger("Hit_Chest");
+                o.Trigger(p.Body.Strike());
                 p.Log("talk:failed");
                 p.Current = CrowdPerson.State.Free; p.ForcedMood = (int)PersonMood.Violent;
                 team.Release(o); op.Unclaim(p);
@@ -52,7 +54,9 @@ namespace HooliganManager.NewCity.Police
                 yield break;
             }
             p.Calmed = true; p.ForcedMood = -1; p.Current = CrowdPerson.State.Free;
-            p.Body.IdleStyle(Random.value < .5f ? 0 : 6);
+            o.Trigger("Point");                    // O6 "move along"
+            p.Body.Trigger("MX_Dismiss");          // S13 calms down and walks off
+            p.Body.IdleStyle(0);
             p.Log("talk:calmed");
             if (p.Group) p.Group.Anger = Mathf.Max(0, p.Group.Anger - (p.Ringleader ? .3f : .12f));
             op.Calmed(p);
@@ -82,7 +86,7 @@ namespace HooliganManager.NewCity.Police
                 var away = p.Position - a.transform.position; away.y = 0;
                 var runTo = p.Position + away.normalized * 28f;
                 if (NavMesh.SamplePosition(runTo, out var hit, 8f, NavMesh.AllAreas)) runTo = hit.position;
-                p.Body.Sprint(runTo); p.Log("fled");
+                p.Body.Sprint(runTo); p.Body.SetBool("Fleeing", true); p.Log("fled");   // S14 run, looking back
                 op.AddMarker(p.transform, "icon_alert", "RUNNER");
                 op.Feed("Runner!", "icon_alert");
             }
@@ -96,10 +100,14 @@ namespace HooliganManager.NewCity.Police
                     op.Radio("Dog 1", "Runner. Dog's away.");
                     p.Log("dog chase");
                     yield return Until(() => { if (!p) return true; dog.Sprint(p.Position + p.transform.forward * 1.6f); return Vector3.Distance(dog.transform.position, p.Position) < 2f; }, 30f);
-                    if (p) { p.Body.Stop(); p.Body.Trigger("Point"); p.Body.IdleStyle(4); dog.Stop(); dog.Face(p.Position); dog.SetBool("Bark", true); p.Log("held by dog"); }
+                    if (p) { p.Body.Stop(); p.Body.SetBool("Fleeing", false); p.Body.SetBool("Surrender", true); dog.Stop(); dog.Face(p.Position); dog.SetBool("Bark", true); p.Log("held by dog"); }   // S15 hands up to the dog (D3)
                 }
                 else
-                    yield return Until(() => { if (!p) return true; a.Sprint(p.Position); if (b) b.Sprint(p.Position); return Vector3.Distance(a.transform.position, p.Position) < 1.4f; }, 30f);
+                {   // O28 foot chase: sprint, then the tackle inside 2 m
+                    yield return Until(() => { if (!p) return true; a.Sprint(p.Position); if (b) b.Sprint(p.Position); return Vector3.Distance(a.transform.position, p.Position) < 2f; }, 30f);
+                    if (p) { a.Stop(); a.Face(p.Position); a.Trigger("MX_Tackle"); p.Body.Stop(); p.Body.SetBool("Fleeing", false); p.Log("tackled"); yield return new WaitForSeconds(.9f); }
+                }
+                if (p) p.Body.SetBool("Fleeing", false);
             }
             if (!p) { Done(team, pair); yield break; }
             var side = Vector3.Cross(Vector3.up, (p.Position - a.transform.position).normalized);
@@ -116,29 +124,31 @@ namespace HooliganManager.NewCity.Police
             a.Stop(); if (b) b.Stop();
             a.Face(p.Position);
             p.Body.Place(a.transform.position + a.transform.forward * .55f, a.transform.position + a.transform.forward * 2f);
-            a.Trigger("Interact"); p.Body.Trigger("Hit_Chest");
+            p.Body.SetBool("Surrender", false);
+            a.Trigger("PA_PoliceGrabArm"); p.Body.Trigger("PA_SuspectSeized");   // O10 + S7 (paired)
             p.Log("2 grab");
             if (p.Group && p.Group.Anger > .6f) { foreach (var m in p.Group.Members.Where(m => m && m.Free && (m.Position - p.Position).sqrMagnitude < 9f).Take(2)) m.Body.SetBool("Pushing", true); }
             yield return new WaitForSeconds(.8f);
 
-            // 3. down: guided down
-            p.Body.Trigger("Fall"); p.Log("3 down");
+            // 3. down: taken down to a knee (O11 upper-body takedown over grounded kneel legs; S8 down to a knee)
+            a.SetBool("Kneeling", true); a.Trigger("PA_PoliceTakedown");
+            p.Body.SetBool("Kneeling", true); p.Log("3 down");
             yield return new WaitForSeconds(1.1f);
 
-            // 4. cuff: kneel behind, cuffs on, about 2 s, a progress ring over him
-            a.SetBool("Arresting", true); p.Log("4 cuff");
+            // 4. cuff: kneeling behind, cuffs on, about 2 s, a progress ring over him (O12 + S9)
+            a.Trigger("PA_PoliceCuff"); p.Body.SetBool("CuffedKneel", true); p.Log("4 cuff");
             var progress = op.ProgressRing(p.transform);
             float t0 = Time.time, cuffTime = op.CuffSeconds;
             while (Time.time - t0 < cuffTime && p) { if (progress) progress.SetTension(Mathf.Clamp01((Time.time - t0) / cuffTime)); yield return null; }
             if (progress) Object.Destroy(progress.gameObject);
-            if (!p) { a.SetBool("Arresting", false); Done(team, pair); yield break; }
+            if (!p) { a.SetBool("Kneeling", false); Done(team, pair); yield break; }
             p.PutOnCuffs(); p.Current = CrowdPerson.State.Cuffed;
-            a.SetBool("Arresting", false);
             if (dog) { dog.SetBool("Bark", false); }
             op.Arrested(p, team);
 
-            // 5. up: stood up by the arm
-            p.Body.Trigger("GetUp"); p.Log("5 up");
+            // 5. up: stood up by the arm (O13 lift up as the officer rises; S10 cuffed stand)
+            a.Trigger("PA_PoliceLiftUp"); a.SetBool("Kneeling", false);
+            p.Body.SetBool("CuffedKneel", false); p.Body.SetBool("Kneeling", false); p.Body.SetBool("Cuffed", true); p.Log("5 up");
             yield return new WaitForSeconds(1.3f);
 
             // 6. walk: one officer leaves the team for this; the team works one short
@@ -149,6 +159,7 @@ namespace HooliganManager.NewCity.Police
             var van = op.VanFor(p.Position);
             if (van) van.Escorts++;
             team.Note = "ESCORTING 1";
+            a.SetBool("Escorting", true);   // O14 escort walk holding the arm; the suspect walks cuffed (S11, Cuffed blend by speed)
             yield return Until(() =>
             {
                 if (!p || !van) return true;
@@ -158,15 +169,16 @@ namespace HooliganManager.NewCity.Police
                 return van.Parked && Vector3.Distance(a.transform.position, rear) < 1.6f;
             }, 90f);
             if (van) van.Escorts--;
+            a.SetBool("Escorting", false);
             if (!p) { Done(team, new List<PoliceBody> { a }); team.Note = ""; yield break; }
 
-            // 7. van: the rear doors open; hand on the head; he steps in; doors shut
+            // 7. van: the rear doors open; hand on the head; he steps in; doors shut (O15 + S12)
             if (van)
             {
                 yield return van.Doors(true);
-                a.Face(van.transform.position); a.Trigger("Interact");
-                p.Body.Place(van.RearPoint, van.transform.position); p.Log("7 van");
-                yield return new WaitForSeconds(.6f);
+                a.Face(van.transform.position); a.Trigger("PA_PoliceSeatSuspect");
+                p.Body.Place(van.RearPoint, van.transform.position); p.Body.Trigger("PA_SuspectIntoCar"); p.Log("7 van");
+                yield return new WaitForSeconds(1.2f);
                 p.Current = CrowdPerson.State.InVan;
                 p.Body.Agent.enabled = false;
                 p.gameObject.SetActive(false);
@@ -180,7 +192,7 @@ namespace HooliganManager.NewCity.Police
 
         static void Done(PoliceTeam team, List<PoliceBody> pair)
         {
-            foreach (var o in pair) team.Release(o);
+            foreach (var o in pair) { if (o) { o.SetBoolOnce("Kneeling", false); o.SetBoolOnce("Escorting", false); } team.Release(o); }
             team.Note = "";
         }
 
@@ -221,8 +233,8 @@ namespace HooliganManager.NewCity.Police
             var van = team.Van;
             yield return Until(() => { if (!van) return true; o.Run(van.RearPoint); return Vector3.Distance(o.transform.position, van.RearPoint) < 1.6f; }, 60f);
             o.Stop(); if (van) o.Face(van.transform.position);
-            o.Trigger("Interact");
-            yield return new WaitForSeconds(.7f);
+            o.Trigger("MX_Pick_Up");   // O17 lift the barrier off the van (barrier to both hands at frame ~120)
+            yield return new WaitForSeconds(1.7f);
             GameObject barrier = null;
             if (model)
             {
@@ -232,13 +244,14 @@ namespace HooliganManager.NewCity.Police
                 barrier.transform.localRotation = Quaternion.Euler(0, 90f, 0);
                 foreach (var c in barrier.GetComponentsInChildren<Collider>()) Object.Destroy(c);
             }
+            o.SetBool("Carrying", true);   // O18 carry walk
             var at = line ? line.BarrierSlot(slot, n) : o.transform.position;
             yield return Until(() => { if (!line) return true; o.MoveTo(at - line.Front * .8f, 2.6f); return Vector3.Distance(o.transform.position, at - line.Front * .8f) < 1.1f; }, 60f);
-            o.Stop();
+            o.Stop(); o.SetBool("Carrying", false);
             if (line && !line.Breached)
             {
-                o.Face(at); o.Trigger("Interact");
-                yield return new WaitForSeconds(.6f);
+                o.Face(at); o.Trigger("MX_Put_Down");   // O19 set it down (barrier to the world at frame ~170)
+                yield return new WaitForSeconds(2.1f);
                 if (barrier)
                 {
                     barrier.transform.SetParent(line.transform, true);
