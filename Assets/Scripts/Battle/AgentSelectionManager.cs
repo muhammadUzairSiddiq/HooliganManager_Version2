@@ -501,13 +501,23 @@ public class AgentSelectionManager : MonoBehaviour
         // Use a roomy two-row formation so affiliation rings remain distinct.
         const float spacing = 3.2f;
         int columns = Mathf.Min(4, Mathf.CeilToInt(Mathf.Sqrt(_selected.Count)));
+        // WP13 T8: the formation faces the way the crew travel (rows trail behind the tap), and every slot stays on the
+        // tapped street: a slot behind a wall is pulled back along the NavMesh, so nobody is sent round the block.
+        Vector3 centre = Vector3.zero; int alive = 0;
+        foreach (var a in _selected) if (a && a.IsAlive) { centre += a.transform.position; alive++; }
+        Vector3 forward = alive > 0 ? Vector3.ProjectOnPlane(worldPoint - centre / alive, Vector3.up) : Vector3.forward;
+        forward = forward.sqrMagnitude > .25f ? forward.normalized : Vector3.forward;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        bool anchored = UnityEngine.AI.NavMesh.SamplePosition(worldPoint, out var anchorHit, 3f, UnityEngine.AI.NavMesh.AllAreas);
         for (int i = 0; i < _selected.Count; i++)
         {
             if (_selected[i] == null || !_selected[i].IsAlive) continue;
             int row = i / columns;
             int column = i % columns;
             float width = (Mathf.Min(columns, _selected.Count - row * columns) - 1) * spacing;
-            Vector3 target = worldPoint + new Vector3(column * spacing - width * .5f, 0f, row * spacing);
+            Vector3 target = worldPoint + right * (column * spacing - width * .5f) - forward * (row * spacing);
+            if (anchored && UnityEngine.AI.NavMesh.Raycast(anchorHit.position, target, out var wall, UnityEngine.AI.NavMesh.AllAreas))
+                target = wall.position - (target - anchorHit.position).normalized * .4f;
             bool ordered = PendingCommand == TargetCommand.Move
                 ? _selected[i].TryCommandMoveTo(target)
                 : _selected[i].CommandArea(target, PendingCommand == TargetCommand.Patrol);

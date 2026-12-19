@@ -183,7 +183,7 @@ public class AgentController : MonoBehaviour
         GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
         // WP9b: in the new city every crew member is a WP6 home fan in the team kit, with its own AC_Fan controller
         bool wp6 = false;
-        if (NewCityHooligan.Active && NewCityHooligan.HomeFan(Data != null ? Data.AgentName : name) is GameObject fan) { characterPrefab = fan; wp6 = true; }
+        if (NewCityHooligan.Active) { characterPrefab = NewCityHooligan.CrewMember(Data != null ? Data.AgentName : name); wp6 = true; }   // WP13 T1: WP6b only, Josh Home leads
         if (characterPrefab == null) return;
 
         modelPrefab = characterPrefab;
@@ -430,6 +430,8 @@ public class AgentController : MonoBehaviour
     {
         rectangularGuard = false;
         Vector3 start = transform.position;
+        // WP13 T8: both patrol legs inside the 1.5 m arrival radius flip the leg every frame (jitter on the spot)
+        if (patrol && Vector3.ProjectOnPlane(point - start, Vector3.up).sqrMagnitude < 9f) { LastOrderFailure = "patrol route needs 3 m or more"; return false; }
         if (!TryNavigate(point)) return false;
         OrderRevision++;
         if (_jobHold) EndJob();
