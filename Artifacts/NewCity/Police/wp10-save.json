@@ -2,7 +2,7 @@
     "version": 1,
     "mission": 1,
     "rank": "Constable",
-    "xp": 175,
+    "xp": 205,
     "budget": 6250,
     "cells": 4,
     "cellsUsed": 0,
@@ -53,7 +53,7 @@
         },
         {
             "name": "Portgate*",
-            "strength": 12
+            "strength": 14
         },
         {
             "name": "North End",
@@ -62,15 +62,15 @@
     ],
     "history": [
         {
-            "operation": "AWAY TRAIN",
-            "area": "A4_RailwayStationYard",
+            "operation": "TOWN HALL PROTEST",
+            "area": "A3_CivicSquare",
             "grade": "B",
-            "publicOrder": 64,
-            "arrests": 1,
+            "publicOrder": 100,
+            "arrests": 3,
             "booked": 0,
             "force": 0,
             "failed": false,
-            "when": "2026-12-19T12:26:38"
+            "when": "2026-12-19T19:36:53"
         }
     ]
 }

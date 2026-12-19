@@ -463,6 +463,19 @@ namespace HooliganManager.NewCity.EditorTools
 
             public void FootIK(string state) { foreach (var c in sm.states) if (c.state.name == state) c.state.iKOnFeet = true; }
 
+            /// <summary>WP13 T3: a bool-held state takes its bool's name (the Police code drives it by the bool, never by
+            /// the state name), so the clip name is free for the Hooligan state below.</summary>
+            public void Rename(string from, string to) { foreach (var c in sm.states) if (c.state.name == from) c.state.name = to; }
+
+            /// <summary>WP13 T3: a Hooligan-mode state played by AgentAnimController by name (CrossFade), with no bool
+            /// exit: a loop holds until the driver plays the next state, a one-shot returns to locomotion at its end.</summary>
+            public AnimatorState Played(string clip, bool loop)
+            {
+                var s = State(clip, loop);
+                if (!loop) ExitTo(s, Locomotion);
+                return s;
+            }
+
             /// <summary>Base-layer IK pass (OnAnimatorIK: the officer's left hand to the cuffs, WP6b 5.6).</summary>
             public void IKPass() { var l = Controller.layers; l[0].iKPass = true; Controller.layers = l; }
             AnimatorStateMachine upper; AnimatorState upperEmpty;
@@ -523,6 +536,17 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var step in ArrestSteps) b.Paired("Arrest_" + step, $"BL_Arrest_{step}_Suspect");   // S7-S12 paired (WP6b 5.6)
             b.FootIK("MX_Kneel_Idle");
             b.HoldAny("Injured", "Injured", b.SpeedBlend("Injured", ("MX_Injured_Idle", 0f), ("MX_Injured_Walk", 1.2f)));
+            // WP13 T3 (WP6b 5.5): Hooligan mode. AgentAnimController plays states by name, so a bool-held loop would leave at
+            // once (its bool is never set). The Police bool states take their bool's name; the clip names become free states.
+            // Fight combo (Punch_Jab, Punch_Cross, Punch_Hook), hits, Fall then MX_Writhe_Ground, taunt, throws, cheers,
+            // Defeated, Pick_Up and Look_Around are the one-shots above (trigger of the same name, back to locomotion).
+            foreach (var (clip, held) in new[] { ("Chant", "Chanting"), ("MX_Kneel_Down", "Kneeling_Down"), ("MX_Kneel_Idle", "Kneeling"), ("MX_Talk", "Talking"),
+                ("MX_Drink", "Drinking"), ("MX_Run_LookBack", "Fleeing"), ("BL_Surrender", "Surrender") })
+                b.Rename(clip, held);
+            foreach (var clip in new[] { "Chant", "MX_Talk", "MX_Drink", "MX_Run_LookBack", "BL_Surrender" })   // Task Chant, Task Talk, S1a, S14, S15
+                b.Played(clip, true);
+            var tending = b.Played("MX_Kneel_Idle", true); tending.iKOnFeet = true;                               // Task Treat: hold the kneel
+            var treat = b.State("MX_Kneel_Down"); treat.speed = 1.6f; treat.iKOnFeet = true; b.ExitTo(treat, tending);   // Task Treat: kneel down first
             b.UpperLayer(UpperMask());
             b.UpperOneShot("PA_SuspectIntoCar");                                   // S12
             return b.Controller;

@@ -98,6 +98,49 @@ public static partial class NewCityHooliganPlaytest
 
     static void Check(bool pass, string label) => rows.Add((pass ? "PASS " : "FAIL ") + label);
 
+    /// <summary>WP13 T1: WP6b bodies only; each crew member has the body its name gives (Josh Home leads); police, rivals,
+    /// fans, townspeople and steward roles wear their kit. T3: AC_Fan has every Hooligan-mode state with its clip and no
+    /// bool exit (AgentAnimController plays states by name and never sets the Police bools).</summary>
+    static void Wp13CharacterChecks()
+    {
+        var bad = HooliganManager.NewCity.EditorTools.NewCityPolicePlaytest.OldCharacters(out int people, out int poses);
+        Check(bad.Count == 0, $"WP13 T1 {Tag}: {people} skinned people + {poses} crowd pose sets, 0 non-WP6b{(bad.Count == 0 ? "" : "; OLD: " + string.Join(", ", bad.Take(8)))}");
+        SkinnedMeshRenderer Skin(Component c) => c ? c.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+        string Mesh(Component c) => Skin(c) && Skin(c).sharedMesh ? AssetDatabase.GetAssetPath(Skin(c).sharedMesh) : "";
+        string Kit(Component c) => Skin(c) && Skin(c).sharedMaterial ? Skin(c).sharedMaterial.name : "";
+        var crew = BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && a.Data != null).ToList();
+        var wrong = crew.Where(a => { var p = NewCityHooligan.CrewMember(a.Data.AgentName); return !p || Mesh(a) != Mesh(p.transform) || Kit(a) != Kit(p.transform); }).Select(a => a.Data.AgentName).ToList();
+        var roster = GameManager.Data.RecruitedAgents;
+        var leader = roster.Count > 0 ? crew.FirstOrDefault(a => a.Data.AgentName == roster[0].AgentName) : null;
+        Check(crew.Count > 0 && wrong.Count == 0 && (!leader || Kit(leader) == "M_WP6b_Josh_Home"),
+            $"WP13 T1 {Tag}: crew bodies by name {crew.Count - wrong.Count}/{crew.Count}, leader {(leader ? leader.Data.AgentName + " " + Kit(leader) : "not in the field")}{(wrong.Count == 0 ? "" : "; WRONG: " + string.Join(", ", wrong.Take(5)))}");
+        var kits = new List<string>(); int police = 0, fans = 0, peds = 0, stewards = 0;
+        foreach (var e in UnityEngine.Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None).Where(e => Skin(e)))
+        {
+            bool cop = e.firmName == "POLICE"; if (cop) police++; else fans++;
+            if (cop ? !Kit(e).StartsWith("M_WP6b_Police_") : !(Kit(e).EndsWith("_Home") || Kit(e).EndsWith("_Rival"))) kits.Add($"{e.name} {Kit(e)}");
+        }
+        foreach (var p in UnityEngine.Object.FindObjectsByType<PedestrianController>(FindObjectsSortMode.None).Where(p => Skin(p)))
+        {
+            var npc = p.GetComponent<SocialNpc>(); bool steward = npc && npc.DisplayName.Contains("STEWARD"); peds++; if (steward) stewards++;
+            string want = steward ? "M_WP6b_Brian_Steward" : p.name == "Matchday Supporter" ? null : "_Neutral";
+            if (want == null ? !(Kit(p).EndsWith("_Home") || Kit(p).EndsWith("_Rival")) : !Kit(p).EndsWith(want)) kits.Add($"{p.name} {(steward ? "steward " : "")}{Kit(p)}");
+        }
+        Check(kits.Count == 0, $"WP13 T1 {Tag}: kits by role: {police} police, {fans} fans/rivals, {peds} pedestrians ({stewards} stewards){(kits.Count == 0 ? "" : "; WRONG: " + string.Join(", ", kits.Take(6)))}");
+        var ac = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>("Assets/NewCity/Art/Characters/Controllers/AC_Fan.controller");
+        var states = ac ? ac.layers[0].stateMachine.states.Select(s => s.state).ToList() : new List<UnityEditor.Animations.AnimatorState>();
+        var missing = new List<string>();
+        foreach (var n in new[] { "Locomotion", "Chant", "MX_Talk", "MX_Drink", "MX_Run_LookBack", "BL_Surrender", "MX_Kneel_Down", "MX_Kneel_Idle", "MX_Pick_Up", "MX_Look_Around",
+            "MX_Taunt", "Throw", "MX_Throw_Object", "Punch_Jab", "Punch_Cross", "Punch_Hook", "Hit_Chest", "Hit_Head", "Hit_Knockback", "Fall", "MX_Writhe_Ground", "Cheer", "Celebrate", "MX_Defeated" })
+        {
+            var s = states.FirstOrDefault(x => x.name == n);
+            if (!s || !s.motion) missing.Add(n + (s ? " (no clip)" : ""));
+            else if (s.transitions.Any(t => t.conditions.Any(c => c.mode == UnityEditor.Animations.AnimatorConditionMode.IfNot))) missing.Add(n + " (bool exit)");
+        }
+        foreach (var n in new[] { "Chanting", "Kneeling", "Talking", "Drinking", "Fleeing", "Surrender" }) if (!states.Any(x => x.name == n)) missing.Add(n + " (Police bool state)");
+        Check(ac && missing.Count == 0, $"WP13 T3 AC_Fan: Hooligan-mode states with their clips, no bool exit; Police bool states kept{(missing.Count == 0 ? "" : ": " + string.Join(", ", missing))}");
+    }
+
     static void Tick()
     {
         if (!SessionState.GetBool(Key, false) || !EditorApplication.isPlaying || EditorApplication.isCompiling) return;
@@ -314,6 +357,7 @@ public static partial class NewCityHooliganPlaytest
             {
                 if (!OldCity)
                 {   // WP9b steps 5-6: corner territory read from street dressing, switched by corner ownership
+                    Wp13CharacterChecks();   // WP13 T1 + T3 in every area
                     var turf = StreetTurfDirector.Instance;
                     var corners = turf ? turf.Corners.ToList() : new List<StreetTurfDirector.Corner>();
                     var sets = SceneManager.GetSceneByName(CityAreaCatalog.Get(Area).Scene).GetRootGameObjects()

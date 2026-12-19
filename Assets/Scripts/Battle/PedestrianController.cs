@@ -48,7 +48,7 @@ public class PedestrianController : MonoBehaviour
             var entry = registry.entries[index];
             GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
             bool wp6 = false;   // WP9b: WP6 people in the new city
-            if (NewCityHooligan.Active && NewCityHooligan.HomeFan(name + GetInstanceID()) is GameObject fan) { characterPrefab = fan; wp6 = true; }
+            if (NewCityHooligan.Active) { characterPrefab = NewCityHooligan.Pedestrian(gameObject); wp6 = true; }   // WP13 T1: Neutral, fans, stewards (WP6b only)
             if (characterPrefab != null)
             {
                 GameObject spawnedCharacter = _animator?_animator.gameObject:Instantiate(characterPrefab, transform.position, transform.rotation, transform);

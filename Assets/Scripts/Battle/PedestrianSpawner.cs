@@ -191,9 +191,9 @@ public class PedestrianSpawner : MonoBehaviour
             PedestrianController controller = go.GetComponent<PedestrianController>();
             if (controller == null) controller = go.AddComponent<PedestrianController>();
             var registryToUse = pedestrianRegistry != null ? pedestrianRegistry : BattleManager.instance?.portraitRegistry;
+            (go.GetComponent<SocialNpc>() ?? go.AddComponent<SocialNpc>()).Configure(venue, showTalkPrompt);   // WP13 T1: role first, so a steward gets the steward kit
             controller.Initialize(_pavementMeshes, registryToUse);
             controller.SetActivityZone(center, radius);
-            (go.GetComponent<SocialNpc>() ?? go.AddComponent<SocialNpc>()).Configure(venue, showTalkPrompt);
             return go;
         }
 
