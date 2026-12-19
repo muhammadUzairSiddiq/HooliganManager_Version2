@@ -103,7 +103,7 @@ public sealed class GamePurchasesService:MonoBehaviour
     }
     public void ShowShop()
     {
-        if(StoreMovedToShopScene){UnityEngine.SceneManagement.SceneManager.LoadScene("Shop");return;}
+        if(StoreMovedToShopScene){HooliganManager.UIKit.UiScreenTransition.Load("Shop");return;}
         EnsureWallet();Initialize();
         var options=new List<GamePopup.Option>();
         if(config!=null&&config.products!=null)

@@ -127,6 +127,8 @@ public sealed class ShopController : MonoBehaviour
             buy.interactable = iap.CanBuy(p);
             string id = p.id;
             buy.onClick.AddListener(() => { iap.Buy(id); Show(Tab.Packs); });
+            buy.gameObject.AddComponent<HooliganManager.UIKit.UiPressWobble>();
+            if (p.removeAds && !owned) buy.gameObject.AddComponent<HooliganManager.UIKit.UiShineSweep>();   // WP14: Remove Ads shines
         }
         if (IapService.RestoreVisible)
         {

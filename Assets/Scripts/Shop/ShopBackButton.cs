@@ -10,8 +10,7 @@ public sealed class ShopBackButton : MonoBehaviour
         var b = GetComponent<Button>();
         if (b) b.onClick.AddListener(() =>
         {
-            if (SceneTransitionManager.Instance) SceneTransitionManager.Instance.Transition(scene);
-            else UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
+            HooliganManager.UIKit.UiScreenTransition.Load(scene);
         });
     }
 }

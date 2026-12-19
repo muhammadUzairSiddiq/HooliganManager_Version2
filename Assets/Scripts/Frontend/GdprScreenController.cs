@@ -1,0 +1,105 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace HooliganManager.Frontend
+{
+    /// <summary>
+    /// Code-built consent popup (LandscapeUI style): ACCEPT ALL / MANAGE / DECLINE, with a manage view of two toggles.
+    /// It makes its own overlay canvas, so the same popup serves the GDPR scene and the Settings "Privacy" button
+    /// (ConsentService.Reopen). The choice is stored in ConsentService and passed on to AdsService.
+    /// </summary>
+    public sealed class GdprPopup : MonoBehaviour
+    {
+        static GdprPopup open;
+        Action done;
+        RectTransform main, manage;
+        bool ads, analytics;
+        TextMeshProUGUI adsLabel, analyticsLabel;
+
+        public static void Show(Action onDone = null)
+        {
+            if (open) { open.done += onDone; return; }
+            var canvasGo = new GameObject("GDPR Popup", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = canvasGo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 900;
+            LandscapeUI.ConfigureLandscapeScaler(canvasGo.GetComponent<CanvasScaler>());
+            if (!EventSystem.current)
+            {
+                var es = new GameObject("EventSystem", typeof(EventSystem));
+                var input = Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+                es.AddComponent(input ?? typeof(StandaloneInputModule));
+            }
+            var popup = canvasGo.AddComponent<GdprPopup>();
+            popup.done = onDone; open = popup; popup.Build();
+        }
+
+        void Build()
+        {
+            var root = LandscapeUI.Rect("Root", transform, 0, 0, 1600, 900);
+            LandscapeUI.Stretch(root);
+            LandscapeUI.Image("Dim", root, 0, 0, 1600, 900, null, new Color(.02f, .04f, .06f, .96f)).raycastTarget = true;
+            var existing = ConsentService.Answered;
+            ads = existing ? ConsentService.PersonalisedAds : true; analytics = existing ? ConsentService.Analytics : true;
+
+            main = LandscapeUI.Rect("Main", root, 0, 0, 1600, 900);
+            LandscapeUI.Panel("Card", main, 300, 150, 1000, 600, true);
+            LandscapeUI.Text("Title", main, "YOUR PRIVACY", 300, 175, 1000, 64, 42, LandscapeUI.White, true, TextAlignmentOptions.Center);
+            LandscapeUI.Text("Body", main, "We use your data to run the game and, with your consent, to show relevant ads and measure how the game performs. " +
+                "Ads are optional rewards: you can decline and still play everything. You can change this any time in Settings > Privacy.",
+                350, 250, 900, 220, 24, LandscapeUI.Muted);
+            LandscapeUI.Button("Accept", main, "ACCEPT ALL", 360, 490, 880, 70, "green").onClick.AddListener(() => Finish(ConsentChoice.Accepted, true, true));
+            LandscapeUI.Button("Manage", main, "MANAGE", 360, 576, 430, 60, "dark").onClick.AddListener(() => { main.gameObject.SetActive(false); manage.gameObject.SetActive(true); });
+            LandscapeUI.Button("Decline", main, "DECLINE", 810, 576, 430, 60, "outline").onClick.AddListener(() => Finish(ConsentChoice.Declined, false, false));
+
+            manage = LandscapeUI.Rect("Manage", root, 0, 0, 1600, 900);
+            LandscapeUI.Panel("Card", manage, 300, 150, 1000, 600, true);
+            LandscapeUI.Text("Title", manage, "MANAGE CHOICES", 300, 175, 1000, 64, 42, LandscapeUI.White, true, TextAlignmentOptions.Center);
+            var adsButton = LandscapeUI.Button("Ads", manage, "", 360, 270, 880, 80, "dark");
+            adsLabel = adsButton.GetComponentInChildren<TextMeshProUGUI>(); adsButton.onClick.AddListener(() => { ads = !ads; Refresh(); });
+            var anButton = LandscapeUI.Button("Analytics", manage, "", 360, 370, 880, 80, "dark");
+            analyticsLabel = anButton.GetComponentInChildren<TextMeshProUGUI>(); anButton.onClick.AddListener(() => { analytics = !analytics; Refresh(); });
+            LandscapeUI.Button("Save", manage, "SAVE CHOICES", 360, 500, 430, 66, "green").onClick.AddListener(() => Finish(ConsentChoice.Custom, ads, analytics));
+            LandscapeUI.Button("Back", manage, "BACK", 810, 500, 430, 66, "outline").onClick.AddListener(() => { manage.gameObject.SetActive(false); main.gameObject.SetActive(true); });
+            manage.gameObject.SetActive(false);
+            Refresh();
+        }
+
+        void Refresh()
+        {
+            if (adsLabel) adsLabel.text = "PERSONALISED ADS:  " + (ads ? "ON" : "OFF");
+            if (analyticsLabel) analyticsLabel.text = "ANALYTICS:  " + (analytics ? "ON" : "OFF");
+        }
+
+        void Finish(ConsentChoice choice, bool adsOn, bool analyticsOn)
+        {
+            ConsentService.Set(choice, adsOn, analyticsOn);
+            var cb = done; done = null; open = null;
+            Destroy(gameObject);
+            cb?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// GDPR scene controller (first scene). Already answered: go straight to Splash. Otherwise show the popup, then Splash.
+    /// Built by Editor/Frontend/ConsentSceneBuilder (a camera, a canvas and this component).
+    /// </summary>
+    public sealed class GdprScreenController : MonoBehaviour
+    {
+        public string nextScene = "Splash";
+
+        void Start()
+        {
+            if (ConsentService.Answered) { Next(); return; }
+            GdprPopup.Show(Next);
+        }
+
+        void Next()
+        {
+            if (Application.CanStreamedLevelBeLoaded(nextScene)) HooliganManager.UIKit.UiScreenTransition.Load(nextScene);
+            else Debug.LogError("[GDPR] scene '" + nextScene + "' is not in Build Settings");
+        }
+    }
+}

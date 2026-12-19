@@ -57,7 +57,7 @@ public class MainMenuController : MonoBehaviour
         continueBtn?.AfterClickAnimation.AddListener(OnContinue);
         settingsBtn?.AfterClickAnimation.AddListener(OnSettings);
         exitBtn?.AfterClickAnimation.AddListener(OnExit);
-        shopBtn?.onClick.AddListener(() => UnityEngine.SceneManagement.SceneManager.LoadScene("Shop"));
+        shopBtn?.onClick.AddListener(() => HooliganManager.UIKit.UiScreenTransition.Load("Shop"));
     }
 
     void OnEnable() => ApplyContinueState();
@@ -131,7 +131,14 @@ public class MainMenuController : MonoBehaviour
         panel.transform.SetAsLastSibling();
     }
 
-    bool SaveExists(Mode mode) => mode == Mode.Police ? PoliceCampaignStore.Exists : GameManager.HasSaveData();
+    // WP14 step 1: Police New/Continue go to the NEW city (Police.PoliceMode on NewCity_Persistent, save police-nc.json), never the old PoliceCityMode.
+    static bool PoliceSaveExists => System.IO.File.Exists(HooliganManager.NewCity.Police.PoliceSave.FilePath);
+    static void LaunchNewCityPolice(bool fresh)
+    {
+        if (fresh) { try { System.IO.File.Delete(HooliganManager.NewCity.Police.PoliceSave.FilePath); } catch { } }
+        HooliganManager.NewCity.Police.PoliceMode.Begin(HooliganManager.NewCity.CityAreaId.A1_MarketStreet);
+    }
+    bool SaveExists(Mode mode) => mode == Mode.Police ? PoliceSaveExists : GameManager.HasSaveData();
 
     void PickMode(Mode mode)
     {
@@ -146,17 +153,17 @@ public class MainMenuController : MonoBehaviour
         ShowPanel(choicePanel);
     }
 
-    void ChoiceContinueOrNew() { if (SaveExists(Mode.Police)) PoliceCityMode.Launch(); else PoliceCityMode.Launch(true); }
+    void ChoiceContinueOrNew() => LaunchNewCityPolice(!SaveExists(Mode.Police));
     void ConfirmNewFirmHooligan() => ConfirmNewFirm();
 
     void ChoiceNew()
     {
         if (pendingMode == Mode.Police)
         {
-            if (!PoliceCampaignStore.Exists) { PoliceCityMode.Launch(true); return; }
+            if (!PoliceSaveExists) { LaunchNewCityPolice(true); return; }
             GamePopup.Instance.Show("START NEW CAREER?", "This replaces your saved police career. Your firm save is not touched.",
                 new GamePopup.Option("KEEP CURRENT CAREER", new Color(.15f, .18f, .22f), null),
-                new GamePopup.Option("START NEW CAREER", new Color(.70f, .08f, .08f), () => PoliceCityMode.Launch(true)));
+                new GamePopup.Option("START NEW CAREER", new Color(.70f, .08f, .08f), () => LaunchNewCityPolice(true)));
             return;
         }
         ConfirmNewFirm();   // existing overwrite confirmation; StartNewGameNow enters Home (A1 in the new city)
@@ -165,7 +172,7 @@ public class MainMenuController : MonoBehaviour
     void ChoiceContinue()
     {
         if (!SaveExists(pendingMode)) return;
-        if (pendingMode == Mode.Police) { PoliceCityMode.Launch(); return; }
+        if (pendingMode == Mode.Police) { LaunchNewCityPolice(false); return; }
         NewCityHooliganEntry.Request();
         GameManager.instance?.ContinueIntoGameplay();
     }

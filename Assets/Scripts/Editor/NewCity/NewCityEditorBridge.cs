@@ -126,7 +126,7 @@ namespace HooliganManager.NewCity.EditorTools
                     EditorSceneManager.CloseScene(scene, true);
                 }
                 else if (command == "refresh") AssetDatabase.Refresh();
-                else if (command == "frontend-build") { HooliganManager.Frontend.EditorTools.FrontendSceneBuilder.BuildAll(); ShopSceneBuilder.Build(); }   // WP14: Login + MainMenu wiring + Shop scene + build order
+                else if (command == "frontend-build") { HooliganManager.Frontend.EditorTools.FrontendSceneBuilder.BuildAll(); ShopSceneBuilder.Build(); HooliganManager.Frontend.EditorTools.ConsentSceneBuilder.BuildAll(); }   // WP14: Login + MainMenu wiring + Shop scene + build order
                 else if (command == "frontend-flow") HooliganManager.Frontend.EditorTools.FrontendFlowCheck.Begin();
                 else if (command == "stop-play")EditorApplication.isPlaying = false;   // recover a run stranded by sleep or a reload
                 else if (command == "editor-state")

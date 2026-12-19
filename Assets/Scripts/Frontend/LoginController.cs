@@ -67,7 +67,7 @@ namespace HooliganManager.Frontend
         {
             float t = Time.realtimeSinceStartup + (PlayFabAuthService.Online ? .3f : .9f);   // let the status be read
             while (Time.realtimeSinceStartup < t) yield return null;
-            if (Application.CanStreamedLevelBeLoaded(nextScene)) SceneManager.LoadScene(nextScene);
+            if (Application.CanStreamedLevelBeLoaded(nextScene)) HooliganManager.UIKit.UiScreenTransition.Load(nextScene);
             else Debug.LogError("[Login] scene '" + nextScene + "' is not in Build Settings");
         }
     }

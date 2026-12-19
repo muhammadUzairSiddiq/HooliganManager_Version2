@@ -1,3 +1,29 @@
+# WP14 steps 1-2: front-end scaffolding, new-city routing, UI motion, monetization code (compile-checked, NOT run) - 20 December 2026 (unity-lane)
+
+- **Status: compile-checked only.** Both assemblies compile offline with 0 errors. The builders and the Play check wait for the test round after the 02:02 PKT reset.
+- **Copied in:**
+  - hooligan-spec: `UI/Motion` (UiTween, UiShineSweep, UiPressWobble, UiPopupAnimator, UiScreenTransition, LoadingScreen), `UI/Responsive` (CanvasScalerSetup, SafeAreaFitter, LandscapeOnly) and `UI/Settings` (SettingsService, SettingsPopup, AutoQuality).
+  - hooligan-tests: `Monetization/MonetizationConfig` and `AdsService`; `Frontend/ConsentService`, `GdprScreenController` and `SplashController`; `Editor/Frontend/ConsentSceneBuilder`. Its `Shop/IapService` replaces the earlier copy.
+- **Step 1, routing:**
+  - Menu Police New/Continue now start the NEW city: `Police.PoliceMode.Begin(A1)` on `NewCity_Persistent`. The save is `police-nc.json`, and New deletes it after the confirmation popup.
+  - The old `PoliceCityMode` (Gameplay scene) is no longer reachable from the menu.
+  - Hooligan New/Continue set `NewCityHooliganEntry.Request()` (A1, or A4 on an Away trip).
+- **Step 1, build list:**
+  - FrontendSceneBuilder adds `NewCity_Persistent` and the area scenes that exist (A1–A4) to the build list. Before this, a device build could not load the new city.
+  - Bridge `frontend-build` now runs Frontend, then Shop, then ConsentSceneBuilder. That gives the order Gdpr → Splash → Login → MainMenu → … and creates `Resources/Monetization/MonetizationConfig.asset`.
+- **Motion:**
+  - Every scene change in Login, GDPR, Splash, the MainMenu SHOP button, Shop back and the legacy store goes through `UiScreenTransition.Load`.
+  - The builders add `UiPressWobble` to every front-end button.
+  - `UiShineSweep` is on PLAY, SHOP, HOOLIGAN/POLICE, CONTINUE/NEW, PLAY AS GUEST and the Remove Ads pack (added at runtime in ShopController).
+- **Deferred to step 5 (the responsive pass), by decision:**
+  - `CanvasScalerSetup` (1920×1080, match height) and `SafeAreaFitter`. The existing `LandscapeUI` places everything in absolute 1600×900 coordinates, so switching the reference now would shrink and shift every current screen. Step 5 converts LandscapeUI and wires both together.
+  - The settings popup (`SettingsPopup` + `UiPopupAnimator`), which needs a builder.
+  - `LandscapeOnly` and `AutoQuality` start themselves.
+- **Step 2:**
+  - In `IapService.Deliver`, Remove Ads now also calls `AdsService.Instance.SetRemoveAds(true)`.
+  - **AppLovin MAX is NOT imported:** downloading the plugin package needs the developer's direct approval, so `APPLOVIN_MAX` stays off and AdsService runs its editor/no-SDK path.
+  - The in-game rewarded placements (`GameAdRewards`) still use the old `GameAdsService`, and no placement uses both. Moving them to AdsService follows with the MAX import.
+
 # WP14 front-end batch landed + wp13 away diagnosis - 20 December 2026 (unity-lane)
 
 - **Front-end batch copied in:**

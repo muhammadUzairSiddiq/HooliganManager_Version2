@@ -72,7 +72,18 @@ namespace HooliganManager.Frontend.EditorTools
             var host = new GameObject("LoginController").AddComponent<LoginController>();
             host.nextScene = "MainMenu"; host.statusText = status; host.guestButton = guest; host.emailButton = emailBtn; host.skipButton = skip;
             host.emailPanel = emailPanel.gameObject; host.emailField = email; host.passwordField = pass;
+            AddMotion(root, guest);
             EditorSceneManager.SaveScene(scene, LoginPath);
+        }
+
+        /// <summary>WP14 motion: press wobble on every button under root; shine sweep on the key buttons.</summary>
+        public static void AddMotion(Transform root, params Component[] shine)
+        {
+            if (root)
+                foreach (var b in root.GetComponentsInChildren<Button>(true))
+                    if (!b.GetComponent<HooliganManager.UIKit.UiPressWobble>()) b.gameObject.AddComponent<HooliganManager.UIKit.UiPressWobble>();
+            foreach (var c in shine)
+                if (c && !c.GetComponent<HooliganManager.UIKit.UiShineSweep>()) c.gameObject.AddComponent<HooliganManager.UIKit.UiShineSweep>();
         }
 
         static TMP_InputField Input(Transform parent, string name, string placeholder, float x, float y, float w, float h, bool password)
@@ -132,6 +143,9 @@ namespace HooliganManager.Frontend.EditorTools
             menu.choiceBackBtn = LandscapeUI.Button("Back", choice, "CHOOSE SIDE", 650, 720, 300, 58);
             menu.choicePanel = choice.gameObject;
             modes.gameObject.SetActive(false); choice.gameObject.SetActive(false);
+            AddMotion(modes, menu.hooliganModeBtn, menu.policeModeBtn);
+            AddMotion(choice, menu.choiceContinueBtn, menu.choiceNewBtn);
+            AddMotion(menu.shopBtn ? menu.shopBtn.transform : null, menu.shopBtn, menu.newGameBtn);   // SHOP + the main PLAY button shine
 
             EditorUtility.SetDirty(menu);
             EditorSceneManager.MarkSceneDirty(scene);
@@ -144,6 +158,11 @@ namespace HooliganManager.Frontend.EditorTools
             var list = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(LoginPath, true), new EditorBuildSettingsScene(MenuPath, true) };
             foreach (var s in EditorBuildSettings.scenes)
                 if (s.path != LoginPath && s.path != MenuPath) list.Add(s);
+            // WP14 step 1: the new city must be in a device build (NewCity_Persistent for Police, A1-A4 loaded additively).
+            var cityScenes = new List<string> { "Assets/NewCity/Scenes/NewCity_Persistent.unity" };
+            foreach (var entry in HooliganManager.NewCity.CityAreaCatalog.All) cityScenes.Add(entry.ScenePath);   // only existing files are added (A1-A4)
+            foreach (var path in cityScenes)
+                if (File.Exists(path) && !list.Exists(s => s.path == path)) list.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = list.ToArray();
         }
     }

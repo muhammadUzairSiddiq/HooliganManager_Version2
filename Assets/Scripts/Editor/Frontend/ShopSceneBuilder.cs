@@ -40,6 +40,7 @@ public static class ShopSceneBuilder
         // Back button sits last so it stays on top of the controller's runtime-built UI.
         var back = LandscapeUI.Button("BackButton", canvasGo.transform, "< BACK", 70, 40, 100, 56, "dark");
         back.gameObject.AddComponent<ShopBackButton>().scene = "MainMenu";
+        back.gameObject.AddComponent<HooliganManager.UIKit.UiPressWobble>();
         back.transform.SetAsLastSibling();
 
         var es = new GameObject("EventSystem", typeof(EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));

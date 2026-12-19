@@ -18,7 +18,12 @@ public sealed class IapProduct
     [Min(0)] public int cash;
     public bool removeAds;
     public string fallbackPrice = "-";
-    public string StoreId(bool ios) => ios ? iosId : androidId;
+    public string StoreId(bool ios)
+    {
+        // MonetizationConfig holds the real store ids; the catalog values are the fallback.
+        var fromConfig = MonetizationConfig.Load().StoreId(id, ios);
+        return string.IsNullOrWhiteSpace(fromConfig) ? (ios ? iosId : androidId) : fromConfig;
+    }
 }
 
 /// <summary>Product catalog with placeholder IDs. Assets > Create > Hooligan Manager > IAP Catalog.</summary>
@@ -175,7 +180,7 @@ public sealed class IapService : MonoBehaviour
         if (d.FulfilledPurchaseTransactions.Contains(token)) return true;
         if (p.gems > 0 && !EconomyService.Grant(Currency.Gems, p.gems, "iap:" + p.id, false)) return false;
         if (p.cash > 0 && !EconomyService.Grant(Currency.Cash, p.cash, "iap:" + p.id, false)) return false;
-        if (p.removeAds) d.RemoveAdsEntitlement = true;
+        if (p.removeAds) { d.RemoveAdsEntitlement = true; AdsService.Instance.SetRemoveAds(true); }
         d.FulfilledPurchaseTransactions.Add(token);
         GameManager.Save(); // grant and receipt marker share one save
         EconomyService.NotifyExternalChange("iap:" + p.id);
