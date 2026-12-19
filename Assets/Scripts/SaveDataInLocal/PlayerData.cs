@@ -57,6 +57,9 @@ public class PlayerData
     [System.Runtime.Serialization.OptionalField] public float CityEconomySeconds;
     [System.Runtime.Serialization.OptionalField] public float CityRivalGrowthSeconds;
     public int PowerPackagesPurchased;
+    // Shop / economy (additive, optional: old saves load with defaults).
+    [System.Runtime.Serialization.OptionalField] public int PremiumGems;
+    [System.Runtime.Serialization.OptionalField] public ShopState Shop;
     [System.Runtime.Serialization.OptionalField] public List<string> SettledRivalFirms;
     /// <summary>Playable side selected before the campaign starts: "Firm" or "Police".</summary>
     [System.Runtime.Serialization.OptionalField] public string PlayerFaction;

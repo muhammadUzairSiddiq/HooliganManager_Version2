@@ -57,7 +57,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
     readonly List<Group> groups = new List<Group>();
     Transform endMarker;
     TextMeshPro endLabel;
-    float nextTick, nextSave;
+    float nextTick, nextSave; bool stallLogged;
     public string LastScorecard { get; private set; }
 
     void Awake() { Instance = this; }
@@ -114,7 +114,15 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         if (CityGameplay.HomeMode || GuidedCityTutorial.CombatSuppressed || Time.deltaTime <= 0) return;
         var battle = BattleManager.instance;
         var s = State;
-        if (!battle || !battle.BattleActive || s == null || s.mission < 2 || s.done) { UpdateLabel(); return; }
+        if (!battle || !battle.BattleActive || s == null || s.mission < 2 || s.done)
+        {
+            if (s != null && s.started && !s.done && !stallLogged)
+            {
+                stallLogged = true;   // diagnostics: the trip cannot advance once the battle loop has stopped
+                Debug.LogWarning($"[AwayDiag] trip stalled at elapsed {s.elapsed:0.0}s: battle {(battle ? (battle.BattleActive ? "active" : "inactive") : "missing")}, travellers standing {Travellers().Length}, ambush {s.ambushResult}, kick-off checked {s.kickoffChecked}");
+            }
+            UpdateLabel(); return;
+        }
         s.elapsed += Time.deltaTime;
         UpdateLabel();
         if (Time.time < nextTick) return;

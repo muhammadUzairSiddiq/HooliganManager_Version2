@@ -1,0 +1,192 @@
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Shop screen with three tabs: DAILY (7-day free reward calendar), PACKS (Unity IAP products) and UPGRADES
+/// (spend cash on existing crew upgrades and squad care). Builds its uGUI at runtime with LandscapeUI, so the scene
+/// only needs a canvas and this component. All spending/granting goes through EconomyService.
+/// </summary>
+public sealed class ShopController : MonoBehaviour
+{
+    enum Tab { Daily, Packs, Upgrades }
+    Tab tab = Tab.Daily;
+    RectTransform root, content;
+    TextMeshProUGUI cashLabel, gemLabel, statusLabel, dailyTimer;
+    Button claimButton;
+    float nextTick;
+
+    void OnEnable() { EconomyService.Changed += OnEconomy; IapService.StatusChanged += SetStatus; }
+    void OnDisable() { EconomyService.Changed -= OnEconomy; IapService.StatusChanged -= SetStatus; }
+
+    void Start()
+    {
+        var canvas = GetComponentInParent<Canvas>();
+        root = (RectTransform)(canvas ? canvas.transform : transform);
+        Build();
+        DailyRewardService.Observe();
+        IapService.Instance.Initialize();
+        Show(Tab.Daily);
+    }
+
+    void OnEconomy(Currency c, int delta, int balance, string reason) { UpdateWallet(); }
+
+    void SetStatus(string s) { if (statusLabel) statusLabel.text = s; }
+
+    void Build()
+    {
+        var holder = LandscapeUI.Rect("ShopRoot", root, 0, 0, 1600, 900);
+        holder.SetAsFirstSibling(); // keep the builder's back button on top
+        LandscapeUI.Stretch(holder);
+        LandscapeUI.Panel("Frame", holder, 40, 28, 1520, 844);
+        LandscapeUI.Text("Title", holder, "SHOP", 180, 40, 400, 56, 44, LandscapeUI.White, true);
+        cashLabel = LandscapeUI.Text("Cash", holder, "", 900, 46, 330, 40, 30, LandscapeUI.Green, true, TextAlignmentOptions.Right);
+        gemLabel = LandscapeUI.Text("Gems", holder, "", 1240, 46, 280, 40, 30, LandscapeUI.Gold, true, TextAlignmentOptions.Right);
+        string[] names = { "DAILY", "PACKS", "UPGRADES" };
+        for (int i = 0; i < 3; i++)
+        {
+            var t = (Tab)i;
+            var b = LandscapeUI.Button("Tab" + names[i], holder, names[i], 70 + i * 250, 110, 236, 56, "dark");
+            b.onClick.AddListener(() => Show(t));
+        }
+        content = LandscapeUI.Rect("Content", holder, 70, 186, 1460, 620);
+        statusLabel = LandscapeUI.Text("Status", holder, "", 70, 818, 1460, 40, 20, LandscapeUI.Muted);
+        UpdateWallet();
+    }
+
+    void UpdateWallet()
+    {
+        if (cashLabel) cashLabel.text = "£" + EconomyService.Balance(Currency.Cash).ToString("N0");
+        if (gemLabel) gemLabel.text = EconomyService.Balance(Currency.Gems).ToString("N0") + " GEMS";
+    }
+
+    void Show(Tab t)
+    {
+        tab = t; LandscapeUI.Clear(content); claimButton = null; dailyTimer = null; UpdateWallet();
+        if (!EconomyService.Ready) { LandscapeUI.Text("NoSave", content, "No save is loaded. Start or continue a campaign from the main menu first.", 0, 40, 1460, 60, 28, LandscapeUI.Muted); return; }
+        switch (t) { case Tab.Daily: BuildDaily(); break; case Tab.Packs: BuildPacks(); break; default: BuildUpgrades(); break; }
+    }
+
+    static string RewardText(DailyReward r) =>
+        r.currency == Currency.Cash ? "£" + r.amount.ToString("N0") : r.amount + " " + r.currency.ToString().ToUpperInvariant();
+
+    // ── DAILY ────────────────────────────────────────────────────────────
+    void BuildDaily()
+    {
+        DailyRewardService.Observe();
+        var table = DailyRewardTable.Load();
+        int streak = DailyRewardService.VisibleStreak();
+        var status = DailyRewardService.Status(out long wait, out int next);
+        LandscapeUI.Text("Hint", content, "Claim once every 24 hours. Miss 48 hours and the streak starts over.", 0, 0, 1460, 36, 22, LandscapeUI.Muted);
+        for (int i = 0; i < 7; i++)
+        {
+            bool claimed = i < next;
+            bool isNext = i == next;
+            var cell = LandscapeUI.Panel("Day" + (i + 1), content, i * 208, 60, 196, 250);
+            cell.color = isNext ? new Color(.12f, .28f, .2f, .96f) : claimed ? new Color(.08f, .12f, .14f, .8f) : cell.color;
+            LandscapeUI.Text("Label", cell.transform, table.days[i].label, 8, 14, 180, 34, 26, isNext ? LandscapeUI.Green : LandscapeUI.White, true, TextAlignmentOptions.Center);
+            LandscapeUI.Text("Reward", cell.transform, RewardText(table.days[i]), 8, 90, 180, 70, 28, LandscapeUI.Gold, true, TextAlignmentOptions.Center);
+            if (claimed) LandscapeUI.Text("Done", cell.transform, "CLAIMED", 8, 200, 180, 30, 20, LandscapeUI.Muted, true, TextAlignmentOptions.Center);
+        }
+        claimButton = LandscapeUI.Button("Claim", content, "CLAIM", 470, 350, 520, 84, "green");
+        claimButton.onClick.AddListener(() =>
+        {
+            if (DailyRewardService.TryClaim(out var r)) SetStatus("Claimed " + RewardText(r) + ".");
+            else SetStatus("Not ready yet.");
+            Show(Tab.Daily);
+        });
+        dailyTimer = LandscapeUI.Text("Timer", content, "", 370, 450, 720, 44, 28, LandscapeUI.White, true, TextAlignmentOptions.Center);
+        RefreshDailyButton();
+    }
+
+    void RefreshDailyButton()
+    {
+        if (!claimButton) return;
+        var status = DailyRewardService.Status(out long wait, out _);
+        claimButton.interactable = status == DailyStatus.Ready;
+        if (dailyTimer)
+            dailyTimer.text = status == DailyStatus.Ready ? "READY TO CLAIM"
+                : status == DailyStatus.Waiting ? "NEXT REWARD IN " + DailyRewardService.Format(wait)
+                : status == DailyStatus.ClockError ? "DEVICE CLOCK IS BEHIND. FIX THE TIME TO CLAIM." : "";
+    }
+
+    // ── PACKS ────────────────────────────────────────────────────────────
+    void BuildPacks()
+    {
+        var iap = IapService.Instance;
+        var list = iap.Catalog.products;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var p = list[i];
+            var row = LandscapeUI.Panel("Pack" + p.id, content, 0, i * 98, 1460, 88);
+            LandscapeUI.Text("Title", row.transform, p.title, 24, 10, 640, 36, 30, LandscapeUI.White, true);
+            LandscapeUI.Text("Desc", row.transform, p.description, 24, 48, 800, 30, 20, LandscapeUI.Muted);
+            bool owned = iap.Owned(p);
+            var buy = LandscapeUI.Button("Buy", row.transform, owned ? "OWNED" : iap.PriceOf(p), 1100, 14, 330, 60, "green");
+            buy.interactable = iap.CanBuy(p);
+            string id = p.id;
+            buy.onClick.AddListener(() => { iap.Buy(id); Show(Tab.Packs); });
+        }
+        if (IapService.RestoreVisible)
+        {
+            var restore = LandscapeUI.Button("Restore", content, "RESTORE PURCHASES", 0, list.Count * 98 + 6, 360, 56, "dark");
+            restore.onClick.AddListener(() => iap.Restore());
+        }
+        SetStatus(iap.Status);
+    }
+
+    // ── UPGRADES ─────────────────────────────────────────────────────────
+    void BuildUpgrades()
+    {
+        var d = GameManager.Data;
+        var t = GameplayTuning.Current;
+        var scroll = LandscapeUI.Scroll("UpgradeScroll", content, 0, 0, 1460, 620);
+        var list = scroll.content;
+        // Squad-wide care
+        var care = LandscapeUI.Rect("Care", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(care.gameObject, 1440, 84);
+        LandscapeUI.Panel("Bg", care, 0, 0, 1440, 84);
+        LandscapeUI.Text("T", care, "SQUAD HEALTH CARE", 20, 10, 520, 36, 28, LandscapeUI.White, true);
+        LandscapeUI.Text("D", care, "Restores every injured or downed member.", 20, 48, 700, 28, 20, LandscapeUI.Muted);
+        var heal = LandscapeUI.Button("Heal", care, "HEAL ALL  £" + t.healthPackageCost.ToString("N0"), 1040, 12, 380, 60, "green");
+        heal.interactable = d.Money >= t.healthPackageCost && d.RecruitedAgents != null && d.RecruitedAgents.Any(a => a != null && a.CurrentHp < a.MaxHp);
+        heal.onClick.AddListener(() => { SquadCare.RecoverAll(t.healthPackageCost); EconomyService.NotifyExternalChange("care"); Show(Tab.Upgrades); });
+
+        var power = LandscapeUI.Rect("Power", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(power.gameObject, 1440, 84);
+        LandscapeUI.Panel("Bg", power, 0, 0, 1440, 84);
+        LandscapeUI.Text("T", power, "POWER COACHING", 20, 10, 520, 36, 28, LandscapeUI.White, true);
+        LandscapeUI.Text("D", power, "Adds strength to the whole roster. " + d.PowerPackagesPurchased + " of " + t.maxPowerPackages + " used.", 20, 48, 900, 28, 20, LandscapeUI.Muted);
+        var pb = LandscapeUI.Button("PowerBtn", power, "OPEN  £" + t.powerPackageCost.ToString("N0"), 1040, 12, 380, 60, "dark");
+        pb.interactable = d.PowerPackagesPurchased < t.maxPowerPackages && d.Money >= t.powerPackageCost;
+        pb.onClick.AddListener(() => SquadCare.ShowPackages());
+
+        // Per-member rank upgrades (health, power, speed, stamina, intel)
+        string[] stats = { "health", "power", "speed", "stamina", "intel" };
+        string[] names = { "HEALTH", "POWER", "SPEED", "STAMINA", "INTEL" };
+        foreach (var agent in d.RecruitedAgents.Where(a => a != null && a.IsAlive))
+        {
+            agent.EnsureManagementProfile();
+            var row = LandscapeUI.Rect("Crew", list, 0, 0, 1440, 150); LandscapeUI.LayoutSize(row.gameObject, 1440, 150);
+            LandscapeUI.Panel("Bg", row, 0, 0, 1440, 150);
+            LandscapeUI.Text("Name", row, agent.AgentName.ToUpperInvariant() + "   LV " + agent.FightLevel, 20, 8, 700, 36, 26, LandscapeUI.White, true);
+            LandscapeUI.Text("Sub", row, $"HP {Mathf.Max(0, agent.CurrentHp):0}/{agent.MaxHp:0}   POW {agent.Strength:0}   SPD {agent.Speed:0.0}", 700, 12, 700, 28, 20, LandscapeUI.Muted);
+            int[] ranks = { agent.HealthRank, agent.PowerRank, agent.SpeedRank, agent.StaminaRank, agent.IntelRank };
+            for (int i = 0; i < stats.Length; i++)
+            {
+                int cost = SquadCare.UpgradeCost(ranks[i]);
+                string label = ranks[i] >= 8 ? names[i] + " MAX" : names[i] + "  £" + cost.ToString("N0");
+                var b = LandscapeUI.Button(stats[i], row, label, 16 + i * 280, 60, 266, 74, "dark");
+                b.interactable = ranks[i] < 8 && d.Money >= cost;
+                string stat = stats[i]; var who = agent;
+                b.onClick.AddListener(() => { SquadCare.Upgrade(who, stat); EconomyService.NotifyExternalChange("upgrade"); Show(Tab.Upgrades); });
+            }
+        }
+    }
+
+    void Update()
+    {
+        if (tab != Tab.Daily || Time.unscaledTime < nextTick) return;
+        nextTick = Time.unscaledTime + .5f;
+        RefreshDailyButton();
+    }
+}

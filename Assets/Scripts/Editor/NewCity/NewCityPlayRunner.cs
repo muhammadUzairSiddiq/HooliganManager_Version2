@@ -26,6 +26,8 @@ namespace HooliganManager.NewCity.EditorTools
         Func<bool> waitFor;
         bool finished;
         public float TimeoutSeconds = 900;
+        /// <summary>Optional Play start scene; default is the new-city persistent scene.</summary>
+        public string StartScenePath;
 
         public NewCityPlayRunner(string sessionKey, Func<IEnumerator> routineFactory, Action<string> finish)
         {
@@ -42,8 +44,9 @@ namespace HooliganManager.NewCity.EditorTools
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
                 if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty)
                     throw new InvalidOperationException("Open scene has unsaved changes; save or discard them first.");
-            var start = AssetDatabase.LoadAssetAtPath<SceneAsset>(NewCityBuilder.PersistentPath);
-            if (!start) throw new InvalidOperationException("Build the new city first (missing " + NewCityBuilder.PersistentPath + ").");
+            string startPath = string.IsNullOrEmpty(StartScenePath) ? NewCityBuilder.PersistentPath : StartScenePath;
+            var start = AssetDatabase.LoadAssetAtPath<SceneAsset>(startPath);
+            if (!start) throw new InvalidOperationException("Missing start scene " + startPath + " (build it first).");
             var previous = EditorSceneManager.playModeStartScene;
             SessionState.SetString(key + ".prevStart", previous ? AssetDatabase.GetAssetPath(previous) : "");
             SessionState.SetBool(key, true);

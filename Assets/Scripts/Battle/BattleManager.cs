@@ -711,7 +711,7 @@ public class BattleManager : MonoBehaviour
 
                 if (AlivePlayerCount() == 0 && !PoliceCityMode.Active)
                 {
-                    Debug.Log("[BattleManager] Player squad fully wiped — defeat popup.");
+                    Debug.Log($"[BattleManager] Player squad fully wiped — defeat popup. t={Time.timeSinceLevelLoad:0.0}s, {_playerAgents.Count} crew spawned, away elapsed {GameManager.Data?.AwayMatchday?.elapsed ?? -1:0.0}s");
                     BattleActive = false;
                     _skipEndBattle = true;
                     NotifySquadWiped();

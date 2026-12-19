@@ -41,8 +41,11 @@ public sealed class GamePurchasesService:MonoBehaviour
         config=Resources.Load<PurchasesConfiguration>(PurchasesConfiguration.ResourcePath);
     }
     public static void OpenShop()=>Instance.ShowShop();
+    /// <summary>WP14: only IapService (Shop scene) connects to the store; this legacy service never does.</summary>
+    static readonly bool StoreMovedToShopScene=true;
     public async void Initialize()
     {
+        if(StoreMovedToShopScene){status="Purchases moved to the SHOP screen.";return;}
         if(IsDisabled){status="Purchases are disabled on this build. Core game remains available.";return;}
         if(PoliceCityMode.Active){status="Optional cash support belongs to a firm campaign. Return to your firm to use the shop.";return;}
         if(IsEditorTest){status="EDITOR PURCHASE TEST - no payment, no store charge.";return;}
@@ -100,6 +103,7 @@ public sealed class GamePurchasesService:MonoBehaviour
     }
     public void ShowShop()
     {
+        if(StoreMovedToShopScene){UnityEngine.SceneManagement.SceneManager.LoadScene("Shop");return;}
         EnsureWallet();Initialize();
         var options=new List<GamePopup.Option>();
         if(config!=null&&config.products!=null)

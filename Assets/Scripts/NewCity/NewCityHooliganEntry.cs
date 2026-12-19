@@ -21,6 +21,9 @@ namespace HooliganManager.NewCity
             }
         }
 
+        /// <summary>The main-menu Hooligan choice: new-city Hooligan mode for this and later loads.</summary>
+        public static void Request() { try { PlayerPrefs.SetInt("NewCityHooligan", 1); PlayerPrefs.Save(); } catch { } }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook()
         {

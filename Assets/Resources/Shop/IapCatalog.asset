@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: IapCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::IapCatalog
+  products:
+  - id: gems_small
+    title: HANDFUL OF GEMS
+    description: 50 gems
+    androidId: com.placeholder.hooligan.gems_small
+    iosId: com.placeholder.hooligan.gems_small
+    consumable: 1
+    gems: 50
+    cash: 0
+    removeAds: 0
+    fallbackPrice: 0.99
+  - id: gems_medium
+    title: BAG OF GEMS
+    description: 280 gems
+    androidId: com.placeholder.hooligan.gems_medium
+    iosId: com.placeholder.hooligan.gems_medium
+    consumable: 1
+    gems: 280
+    cash: 0
+    removeAds: 0
+    fallbackPrice: 4.99
+  - id: gems_large
+    title: CRATE OF GEMS
+    description: 600 gems
+    androidId: com.placeholder.hooligan.gems_large
+    iosId: com.placeholder.hooligan.gems_large
+    consumable: 1
+    gems: 600
+    cash: 0
+    removeAds: 0
+    fallbackPrice: 9.99
+  - id: cash_pack
+    title: FIRM CASH
+    description: "\xA325,000 cash"
+    androidId: com.placeholder.hooligan.cash_pack
+    iosId: com.placeholder.hooligan.cash_pack
+    consumable: 1
+    gems: 0
+    cash: 25000
+    removeAds: 0
+    fallbackPrice: 1.99
+  - id: remove_ads
+    title: NO INTERRUPTIONS
+    description: Removes forced ads for good
+    androidId: com.placeholder.hooligan.remove_ads
+    iosId: com.placeholder.hooligan.remove_ads
+    consumable: 0
+    gems: 0
+    cash: 0
+    removeAds: 1
+    fallbackPrice: 2.99

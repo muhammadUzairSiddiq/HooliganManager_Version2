@@ -1,3 +1,38 @@
+# WP14 front-end batch landed + wp13 away diagnosis - 20 December 2026 (unity-lane)
+
+- **Front-end batch copied in:**
+  - `Assets/Scripts/Frontend` (Login, PlayFab auth with offline guest fallback, PlayFabConfig);
+  - `Assets/Scripts/Shop` (EconomyService, DailyRewards, IapService, ShopController; `ShopBackButton` is now in its own file, see below);
+  - `MainMenuController` (mode select and New/Continue), `NewCityHooliganEntry.Request`;
+  - FrontendSceneBuilder and ShopSceneBuilder;
+  - PlayerData `PremiumGems` and `Shop` (OptionalField).
+- **Shop, MainMenu and store:**
+  - A SHOP button on MainMenu (top right, built by FrontendSceneBuilder).
+  - The legacy `GamePurchasesService` no longer connects to the store, and its `ShowShop()` loads `Shop.unity`. Only `IapService` connects.
+- **Builders:**
+  - Bridge command `frontend-build` runs both builders. It built `Login.unity` and `Shop.unity`, wired `MainMenu.unity` and set the build order Login, MainMenu, ..., Shop.
+- **Fix:**
+  - `ShopBackButton` was declared inside `ShopController.cs`. Unity cannot bind a MonoBehaviour whose file name differs from its class, so the back button had a missing script.
+  - It is moved to `ShopBackButton.cs`.
+- **New check `frontend-flow`** (`Editor/Frontend/FrontendFlowCheck.cs`): Play from Login with an isolated save that is absent on purpose. It never presses New or Continue. `NewCityPlayRunner` gained an optional `StartScenePath`.
+  - Evidence: Editor Play mode, 20 Dec 00:03, **18/0 PASS**:
+    - Login → offline guest → MainMenu;
+    - account line "OFFLINE · GUEST";
+    - PLAY → CHOOSE YOUR SIDE;
+    - Hooligan and Police each open New/Continue, with Continue disabled when there is no save;
+    - SHOP → Shop scene → back → MainMenu;
+    - no GamePurchasesService created, no save written.
+  - **Not device validation.** The first run was 16/2 because of the back button.
+- **wp13 away still 7/4. Diagnosis from the new `[CrewDown]`, `[AwayDiag]` and wipe logging:**
+  - Only 4 travellers spawn. They beat the ambush (+100/+2).
+  - EnemyAgents then down all 4 on the walk to the away end (t 62–84 s, away elapsed 79.5 s).
+  - The squad wipe sets BattleActive false. `AwayMatchdayDirector.Update` then stops before kick-off, so there is no kick-off, push, full time, scorecard or extraction.
+  - After the reload it happens again (wiped at elapsed 124 s).
+  - Next: find which group downs them (ambush leftovers or the RivalFight spawn on A4). Then either keep the trip running after a wipe (the scorecard shows the loss) or balance the travellers against the enemies.
+- **Found for WP14 step 1:**
+  - The menu Police route uses the OLD `PoliceCityMode` (Gameplay scene). New-city Police is `Police.PoliceMode.Begin` on `NewCity_Persistent`.
+  - `NewCity_Persistent` and the A1–A4 scenes are not in the build list, so a device build could not load the new city. Both are fixed in step 1.
+
 # New city WP13 T1 + T3: WP6b bodies by role and AC_Fan Hooligan states (code only, compile-checked, NOT tested) - 19 December 2026 (late)
 
 - Asked by the producer session. **Not run in Unity: no Play mode, no device check, not client acceptance.**

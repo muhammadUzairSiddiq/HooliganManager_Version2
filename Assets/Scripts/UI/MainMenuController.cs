@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using HooliganManager.Frontend;
+using HooliganManager.NewCity;
 
 /// <summary>
 /// Main Menu — Continue jumps straight into gameplay; New Game starts with the
@@ -20,6 +22,12 @@ public class MainMenuController : MonoBehaviour
     [Header("Other Panel")]
     [Tooltip("Legacy club selection panel — no longer opened from New Game.")]
     public RectTransform SelectClubPanel;
+
+    [Header("Front-end flow (optional; built by FrontendSceneBuilder, else the legacy mode list is used)")]
+    public GameObject modeSelectPanel;      // Hooligan / Police
+    public GameObject choicePanel;          // New / Continue for the chosen mode
+    public Button hooliganModeBtn, policeModeBtn, modeBackBtn, choiceNewBtn, choiceContinueBtn, choiceBackBtn, shopBtn;
+    public TextMeshProUGUI choiceHeading, choiceNote, accountLabel;
 
     [Header("Club Data")]
     public ClubRegistry clubRegistry;
@@ -44,10 +52,12 @@ public class MainMenuController : MonoBehaviour
         if (SelectClubPanel != null)
             SelectClubPanel.gameObject.SetActive(false);
 
+        WireFrontendFlow();
         newGameBtn?.AfterClickAnimation.AddListener(OnNewGame);
         continueBtn?.AfterClickAnimation.AddListener(OnContinue);
         settingsBtn?.AfterClickAnimation.AddListener(OnSettings);
         exitBtn?.AfterClickAnimation.AddListener(OnExit);
+        shopBtn?.onClick.AddListener(() => UnityEngine.SceneManagement.SceneManager.LoadScene("Shop"));
     }
 
     void OnEnable() => ApplyContinueState();
@@ -65,7 +75,11 @@ public class MainMenuController : MonoBehaviour
         if (note) note.text = "LAST SAVE    " + GameManager.LastSaveCaption();
     }
 
-    void OnNewGame(){if(!SimpleShellLayout.ShowModes())ConfirmNewFirm();}
+    void OnNewGame()
+    {
+        if (modeSelectPanel) { ShowPanel(modeSelectPanel); return; }          // front-end flow: Hooligan / Police
+        if (!SimpleShellLayout.ShowModes()) ConfirmNewFirm();
+    }
 
     public void ConfirmNewFirm()
     {
@@ -84,12 +98,81 @@ public class MainMenuController : MonoBehaviour
 
     void StartNewGameNow()
     {
+        NewCityHooliganEntry.Request();   // new city Hooligan mode on A1 (an Away trip would resume on A4)
         GameManager.instance?.StartNewGameWithDefaultClub(clubRegistry);
     }
 
+
+    // ── Front-end flow: Login → Main Menu → Mode select → New / Continue → game ─────────────────────
+    enum Mode { Hooligan, Police }
+    Mode pendingMode;
+
+    void WireFrontendFlow()
+    {
+        if (accountLabel) { accountLabel.text = PlayFabAuthService.Caption; PlayFabAuthService.Changed += OnAuthChanged; }
+        if (!modeSelectPanel) return;
+        modeSelectPanel.SetActive(false);
+        if (choicePanel) choicePanel.SetActive(false);
+        hooliganModeBtn?.onClick.AddListener(() => PickMode(Mode.Hooligan));
+        policeModeBtn?.onClick.AddListener(() => PickMode(Mode.Police));
+        modeBackBtn?.onClick.AddListener(() => modeSelectPanel.SetActive(false));
+        choiceNewBtn?.onClick.AddListener(ChoiceNew);
+        choiceContinueBtn?.onClick.AddListener(ChoiceContinue);
+        choiceBackBtn?.onClick.AddListener(() => ShowPanel(modeSelectPanel));
+    }
+
+    void OnDestroy() { if (accountLabel) PlayFabAuthService.Changed -= OnAuthChanged; }
+    void OnAuthChanged(AuthState s) { if (accountLabel) accountLabel.text = PlayFabAuthService.Caption; }
+
+    void ShowPanel(GameObject panel)
+    {
+        if (modeSelectPanel) modeSelectPanel.SetActive(panel == modeSelectPanel);
+        if (choicePanel) choicePanel.SetActive(panel == choicePanel);
+        panel.transform.SetAsLastSibling();
+    }
+
+    bool SaveExists(Mode mode) => mode == Mode.Police ? PoliceCampaignStore.Exists : GameManager.HasSaveData();
+
+    void PickMode(Mode mode)
+    {
+        pendingMode = mode;
+        if (!choicePanel) { if (mode == Mode.Police) ChoiceContinueOrNew(); else ConfirmNewFirmHooligan(); return; }
+        if (choiceHeading) choiceHeading.text = mode == Mode.Police ? "POLICE MODE" : "HOOLIGAN MODE";
+        bool has = SaveExists(mode);
+        if (choiceContinueBtn) choiceContinueBtn.interactable = has;      // Continue only when a save exists
+        if (choiceNote) choiceNote.text = has
+            ? (mode == Mode.Police ? "Resume your shift, officers and station." : "LAST SAVE    " + GameManager.LastSaveCaption())
+            : "No saved " + (mode == Mode.Police ? "career" : "campaign") + " yet. Start a new one.";
+        ShowPanel(choicePanel);
+    }
+
+    void ChoiceContinueOrNew() { if (SaveExists(Mode.Police)) PoliceCityMode.Launch(); else PoliceCityMode.Launch(true); }
+    void ConfirmNewFirmHooligan() => ConfirmNewFirm();
+
+    void ChoiceNew()
+    {
+        if (pendingMode == Mode.Police)
+        {
+            if (!PoliceCampaignStore.Exists) { PoliceCityMode.Launch(true); return; }
+            GamePopup.Instance.Show("START NEW CAREER?", "This replaces your saved police career. Your firm save is not touched.",
+                new GamePopup.Option("KEEP CURRENT CAREER", new Color(.15f, .18f, .22f), null),
+                new GamePopup.Option("START NEW CAREER", new Color(.70f, .08f, .08f), () => PoliceCityMode.Launch(true)));
+            return;
+        }
+        ConfirmNewFirm();   // existing overwrite confirmation; StartNewGameNow enters Home (A1 in the new city)
+    }
+
+    void ChoiceContinue()
+    {
+        if (!SaveExists(pendingMode)) return;
+        if (pendingMode == Mode.Police) { PoliceCityMode.Launch(); return; }
+        NewCityHooliganEntry.Request();
+        GameManager.instance?.ContinueIntoGameplay();
+    }
     void OnContinue()
     {
         if (!GameManager.HasSaveData()) return;
+        NewCityHooliganEntry.Request();
         GameManager.instance?.ContinueIntoGameplay();
     }
 

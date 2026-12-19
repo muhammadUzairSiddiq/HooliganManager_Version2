@@ -634,7 +634,11 @@ public class AgentController : MonoBehaviour
         RefreshHealthBar();
         if (CurrentHp <= 0) GameManager.Save();
 
-        if (CurrentHp <= 0) { Die(); return; }
+        if (CurrentHp <= 0)
+        {
+            Debug.Log($"[CrewDown] {name} downed by {(attacker ? attacker.name : "non-enemy damage")} at t={Time.timeSinceLevelLoad:0.0}s, {BattleManager.instance?.AlivePlayerCount() ?? -1} crew still standing");
+            Die(); return;
+        }
 
         _hitsTaken++;
         // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.

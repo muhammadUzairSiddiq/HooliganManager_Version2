@@ -1,0 +1,21 @@
+FRONTEND FLOW PASS  (18 passed, 0 failed)  2026-12-20 00:03:23
+Editor Play mode from Assets/Scenes/Login.unity, isolated save Artifacts/NewCity/frontend-save.json (absent). Editor evidence only, no device claim.
+
+PASS Play starts on Login  [Login]
+PASS offline guest sign-in leads to MainMenu  [MainMenu]
+PASS MainMenuController present
+PASS front-end panels and SHOP button wired by the builder
+PASS account line shows the sign-in state  [OFFLINE · GUEST]
+PASS PLAY opens CHOOSE YOUR SIDE
+PASS Hooligan opens its New/Continue panel  [HOOLIGAN MODE]
+PASS Hooligan Continue disabled without a save
+PASS CHOOSE SIDE returns to mode select
+PASS Police opens its New/Continue panel  [POLICE MODE]
+PASS Police Continue disabled without a career save
+PASS BACK closes mode select
+PASS SHOP loads the Shop scene  [Shop]
+PASS ShopController present in Shop
+PASS Shop back button present
+PASS Shop back returns to MainMenu  [MainMenu]
+PASS legacy GamePurchasesService not created by the menu/shop flow  [0]
+PASS no campaign save written by the flow
