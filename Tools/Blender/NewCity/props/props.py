@@ -385,6 +385,23 @@ def bollard(lod):
     return mb, []
 
 
+def bollard_steel(lod):
+    """WP5b: modern brushed-steel pedestrian-zone bollard with two reflective bands (police_ref_1/3 kerbs)."""
+    mb = MB()
+    s = seg(lod, 10, 6)
+    if lod == 0:
+        prof = [(0.07, 0.0), (0.07, 0.62), (0.07, 0.68), (0.07, 0.74), (0.07, 0.8), (0.07, 0.86), (0.07, 0.9), (0.05, 0.93),
+                (0.01, 0.94)]
+        tints = [P.WHITE, P.WHITE, (0.12, 0.12, 0.13), P.WHITE, (0.12, 0.12, 0.13), P.WHITE, P.WHITE, P.WHITE]
+        mats = [GALV, WOOD, GALV, WOOD, GALV, GALV, GALV, GALV]
+        tints[1] = tints[3] = WHITEP
+    else:
+        prof = [(0.07, 0.0), (0.07, 0.9), (0.01, 0.94)]
+        tints, mats = [P.WHITE] * 2, [GALV] * 2
+    lathe(mb, prof, s, GALV, tints=tints, mats=mats)
+    return mb, []
+
+
 def post_box(lod):
     mb = MB()
     s = seg(lod, 12, 8)
@@ -472,6 +489,12 @@ def bus_stop(lod):
     # bus stop flag on its own pole at the kerb side (front)
     cyl(mb, (-L / 2 - 0.4, -0.2, 0), (-L / 2 - 0.4, -0.2, 2.9), 0.04, seg(lod, 8, 4), METAL, (0.3, 0.3, 0.32))
     box(mb, -L / 2 - 0.37, -L / 2 + 0.05, -0.22, -0.18, 2.35, 2.85, SIGN, P.WHITE, uv="u")
+    # WP5b: operator-red roof fascia front + sides (reads from the RTS camera), kerb plinth
+    box(mb, -L / 2 - 0.09, L / 2 + 0.09, -0.15, -0.11, H - 0.1, H + 0.12, METAL, RED, skip=("+y",))
+    for x in (-L / 2 - 0.09, L / 2 + 0.05):
+        box(mb, x, x + 0.04, -0.15, D + 0.1, H - 0.1, H + 0.12, METAL, RED, skip=("-x",) if x > 0 else ("+x",))
+    if lod == 0:
+        box(mb, -L / 2, L / 2, D - 0.06, D + 0.06, 0.0, 0.15, GALV, (0.55, 0.56, 0.57), skip=("-z",))
     return mb, []
 
 
@@ -650,8 +673,148 @@ def bike_rack(lod):
     return mb, []
 
 
+# ---------------------------------------------------------------- WP5b: banner barrier, signs, wheelie bin
+# All on M_Livery_Police swatches (one atlas with the cones, tape and vehicles), galvanised poles excepted.
+
+def barrier_banner(lod):
+    """Barrier_Crowd with a red/white sponsor-style stripe panel on both faces (police_ref_1 stadium apron)."""
+    mb, ch = barrier(lod)
+    n = seg(lod, 6, 4)
+    x0, x1, z0, z1 = -1.02, 1.02, 0.34, 0.9
+    for i in range(n):
+        a = x0 + (x1 - x0) * i / n
+        b = x0 + (x1 - x0) * (i + 1) / n
+        uv = [LV.sw("red" if i % 2 == 0 else "white")] * 4
+        mb.face([(a, -0.026, z0), (b, -0.026, z0), (b, -0.026, z1), (a, -0.026, z1)], LIVERY, n=(0, -1, 0), uv=uv)
+        mb.face([(b, 0.026, z0), (a, 0.026, z0), (a, 0.026, z1), (b, 0.026, z1)], LIVERY, n=(0, 1, 0), uv=uv)
+    return mb, ch
+
+
+def _pole(mb, lod, h, x=0.0):
+    cyl(mb, (x, 0, 0), (x, 0, h), 0.035, seg(lod, 8, 4), GALV, (0.62, 0.64, 0.66))
+
+
+def _disc(mb, lod, c, r, t, front, back="grey"):
+    """Round sign plate facing -y, centre c, thickness t."""
+    c = Vector(c)
+    s = seg(lod, 16, 8)
+    cyl(mb, c + Vector((0, t / 2, 0)), c - Vector((0, t / 2, 0)), r, s, LIVERY, uv=[LV.sw(back)],
+        cap_a=True, cap_uv=lambda p: LV.sw(back))
+    # the -y cap carries the face colour
+    cyl(mb, c - Vector((0, t / 2, 0)), c - Vector((0, t / 2 + 0.004, 0)), r * 0.98, s, LIVERY, uv=[LV.sw(front)],
+        cap_b=True, cap_uv=lambda p: LV.sw(front))
+
+
+def sign_no_entry(lod):
+    mb = MB()
+    _pole(mb, lod, 2.45)
+    _disc(mb, lod, (0, -0.05, 2.15), 0.32, 0.02, "red")
+    # white bar, proud of the face
+    box(mb, -0.22, 0.22, -0.071, -0.064, 2.105, 2.195, LIVERY, uv=lambda p: LV.sw("refl_white"), skip=("+y",))
+    return mb, []
+
+
+def sign_warning(lod):
+    """Red-bordered triangle with a black '!' (crowd / pedestrians ahead), pole-mounted."""
+    mb = MB()
+    _pole(mb, lod, 2.45)
+    cz, R = 2.05, 0.42
+    tri = [(math.cos(math.radians(a)) * R, math.sin(math.radians(a)) * R) for a in (90, 210, 330)]
+    inner = [(x * 0.72, z * 0.72 - 0.0) for x, z in tri]
+
+    def face(pts2, y, col, nrm=(0, -1, 0)):
+        pts = [(x, y, cz + z) for x, z in pts2]
+        if nrm[1] > 0:
+            pts = list(reversed(pts))
+        mb.face(pts, LIVERY, n=nrm, uv=[LV.sw(col)] * len(pts))
+    face(tri, -0.05, "red")
+    face(tri, -0.03, "grey", (0, 1, 0))
+    for i in range(3):                      # rim
+        a, b = tri[i], tri[(i + 1) % 3]
+        pts = [(a[0], -0.05, cz + a[1]), (b[0], -0.05, cz + b[1]), (b[0], -0.03, cz + b[1]), (a[0], -0.03, cz + a[1])]
+        mb.face(pts, LIVERY, uv=[LV.sw("grey")] * 4)
+    face(inner, -0.054, "refl_white")
+    box(mb, -0.025, 0.025, -0.058, -0.054, cz - 0.04, cz + 0.16, LIVERY, uv=lambda p: LV.sw("black"), skip=("+y",))
+    box(mb, -0.025, 0.025, -0.058, -0.054, cz - 0.13, cz - 0.08, LIVERY, uv=lambda p: LV.sw("black"), skip=("+y",))
+    return mb, []
+
+
+def sign_street_name(lod):
+    """Low two-post street name plate: white face, black border, dark band (no lettering)."""
+    mb = MB()
+    L, z0, z1 = 1.3, 0.55, 0.85
+    for x in (-L / 2 + 0.06, L / 2 - 0.06):
+        box(mb, x - 0.03, x + 0.03, 0.0, 0.06, 0.0, z1 + 0.04, LIVERY, uv=lambda p: LV.sw("black"), skip=("-z",))
+    box(mb, -L / 2, L / 2, -0.02, 0.0, z0, z1, LIVERY, uv=lambda p: LV.sw("black"))
+    box(mb, -L / 2 + 0.03, L / 2 - 0.03, -0.024, -0.02, z0 + 0.03, z1 - 0.03, LIVERY, uv=lambda p: LV.sw("refl_white"),
+        skip=("+y",))
+    box(mb, -L / 2 + 0.12, L / 2 - 0.12, -0.027, -0.024, z0 + 0.12, z0 + 0.19, LIVERY, uv=lambda p: LV.sw("darkgrey"),
+        skip=("+y",))
+    return mb, []
+
+
+def sign_police_notice(lod):
+    """Free-standing A-frame POLICE incident board: navy POLICE header, hi-vis body with a black band."""
+    mb = MB()
+    W2, H2, lean = 0.45, 1.1, 0.22
+    for sgn in (-1, 1):                     # front (-y) and back (+y) boards
+        yb, yt = sgn * lean, sgn * 0.02
+        nrm = Vector((0, sgn, lean / H2)).normalized()
+
+        def pts(z0, z1, d=0.0):
+            f0, f1 = z0 / H2, z1 / H2
+            y0, y1 = yb + (yt - yb) * f0 + sgn * d, yb + (yt - yb) * f1 + sgn * d
+            q = [(-W2, y0, z0), (W2, y0, z0), (W2, y1, z1), (-W2, y1, z1)]
+            return q if sgn < 0 else list(reversed(q))
+        mb.face(pts(0.0, H2), LIVERY, n=nrm, uv=[LV.sw("rubber")] * 4)
+        hdr = pts(H2 - 0.24, H2 - 0.04, 0.008)
+        u = [LV.ruv("police_navy", 0.12, 0), LV.ruv("police_navy", 0.88, 0), LV.ruv("police_navy", 0.88, 1),
+             LV.ruv("police_navy", 0.12, 1)]
+        mb.face(hdr, LIVERY, n=nrm, uv=u if sgn < 0 else list(reversed(u)))
+        mb.face(pts(0.25, H2 - 0.28, 0.008), LIVERY, n=nrm, uv=[LV.sw("hivis")] * 4)
+        mb.face(pts(0.55, 0.65, 0.012), LIVERY, n=nrm, uv=[LV.sw("black")] * 4)
+    # inner faces (seen through the open sides)
+    for sgn in (-1, 1):
+        q = [(-W2, sgn * lean, 0.0), (W2, sgn * lean, 0.0), (W2, sgn * 0.02, H2), (-W2, sgn * 0.02, H2)]
+        mb.face(q if sgn > 0 else list(reversed(q)), LIVERY, uv=[LV.sw("rubber")] * 4)
+    box(mb, -W2, W2, -0.03, 0.03, H2 - 0.02, H2 + 0.03, LIVERY, uv=lambda p: LV.sw("rubber"))
+    return mb, []
+
+
+def bin_wheelie(lod):
+    """240 l wheelie bin (council green body, black lid), handle + wheels at the back."""
+    mb = MB()
+    body, lid = LV.sw("green"), LV.sw("black")
+    hw0, hw1, d0, d1, h = 0.27, 0.30, 0.3, 0.36, 1.0
+    # tapered body, front at -y
+    bot = [(-hw0, -d0, 0.04), (hw0, -d0, 0.04), (hw0, d0 * 0.8, 0.04), (-hw0, d0 * 0.8, 0.04)]
+    top = [(-hw1, -d1, h), (hw1, -d1, h), (hw1, d1 * 0.85, h), (-hw1, d1 * 0.85, h)]
+    for i in range(4):
+        j = (i + 1) % 4
+        mb.face([bot[i], bot[j], top[j], top[i]], LIVERY, uv=[body] * 4)
+    mb.face(list(reversed(bot)), LIVERY, uv=[body] * 4)
+    # lid with overhang
+    box(mb, -hw1 - 0.02, hw1 + 0.02, -d1 - 0.03, d1 * 0.85 + 0.05, h, h + 0.05, LIVERY, uv=lambda p: lid)
+    # rear handle bar + wheels
+    cyl(mb, (-hw1, d1 * 0.85 + 0.06, h - 0.02), (hw1, d1 * 0.85 + 0.06, h - 0.02), 0.02, seg(lod, 6, 4), LIVERY,
+        uv=[lid], cap_a=True)
+    for x in (-hw0 + 0.03, hw0 - 0.03):
+        sx = 1 if x > 0 else -1
+        cyl(mb, (x, d0 * 0.8 + 0.02, 0.1), (x + sx * 0.06, d0 * 0.8 + 0.02, 0.1), 0.1, seg(lod, 10, 6), LIVERY,
+            uv=[LV.sw("rubber")], cap_a=lod == 0)
+    if lod == 0:
+        box(mb, -0.08, 0.08, -d1 - 0.004, -d1 + 0.002, 0.7, 0.8, LIVERY, uv=lambda p: LV.sw("refl_white"), skip=("+y",))
+    return mb, []
+
+
 PROPS = [
     ("Barrier_Crowd", lambda lod: barrier(lod), "crowd"),
+    ("Barrier_Crowd_Banner", barrier_banner, "crowd"),
+    ("Sign_NoEntry", sign_no_entry, "prop"),
+    ("Sign_Warning", sign_warning, "prop"),
+    ("Sign_StreetName", sign_street_name, "prop"),
+    ("Sign_Police_Notice", sign_police_notice, "prop"),
+    ("Bin_Wheelie", bin_wheelie, "prop"),
     ("Barrier_Crowd_Police", lambda lod: barrier(lod, True), "crowd"),
     ("Cone", cone, "prop"),
     ("Cordon_Post", cordon_post, "prop"),
@@ -664,6 +827,7 @@ PROPS = [
     ("Bin", bin_, "prop"),
     ("Bench", bench, "prop"),
     ("Bollard", bollard, "prop"),
+    ("Bollard_Steel", bollard_steel, "prop"),
     ("Bus_Stop", bus_stop, "big"),
     ("Phone_Box", phone_box, "prop"),
     ("Post_Box", post_box, "prop"),

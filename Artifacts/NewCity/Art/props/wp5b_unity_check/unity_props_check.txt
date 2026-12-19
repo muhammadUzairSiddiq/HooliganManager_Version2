@@ -1,0 +1,232 @@
+A_Board
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 44/44 (budget 600/200)
+  ok   2 library material(s): M_Wood_Paint, M_Signage
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 0.60x0.96x0.37->0.60x0.96x0.37
+Barrier_Crowd
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 256/80 (budget 300/100)
+  ok   1 library material(s): M_Metal_Galvanised
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.01,0.00)->(0.01,0.00), size 2.34x1.12x0.64->2.34x1.12x0.64
+Barrier_Crowd_Banner
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 280/96 (budget 300/100)
+  ok   2 library material(s): M_Metal_Galvanised, M_Livery_Police
+  ok   vertex colour present
+  new  (no committed model to compare the pivot with)
+Barrier_Crowd_Police
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 268/92 (budget 300/100)
+  ok   2 library material(s): M_Metal_Galvanised, M_Livery_Police
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.01,0.00)->(0.01,0.00), size 2.34x1.12x0.64->2.34x1.12x0.64
+Belisha_Beacon
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 275/139 (budget 600/200)
+  ok   3 library material(s): M_Wood_Paint, M_Metal_Dark, M_Emissive_Lights
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 0.18x2.64x0.18->0.18x2.64x0.18
+Bench
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 176/128 (budget 600/200)
+  ok   2 library material(s): M_Metal_Dark, M_Wood_Paint
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,-0.03)->(0.00,-0.03), size 1.80x0.91x0.65->1.80x0.91x0.65
+Bike_Rack
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 180/72 (budget 600/200)
+  ok   1 library material(s): M_Metal_Galvanised
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 2.04x0.82x0.81->2.04x0.82x0.81
+Bin
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 250/40 (budget 600/200)
+  ok   3 library material(s): M_Metal_Dark, M_Wood_Paint, M_Signage
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 0.56x1.06x0.57->0.56x1.06x0.57
+Bin_Wheelie
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 124/66 (budget 600/200)
+  ok   1 library material(s): M_Livery_Police
+  ok   vertex colour present
+  new  (no committed model to compare the pivot with)
+Bollard
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 188/40 (budget 600/200)
+  ok   2 library material(s): M_Metal_Dark, M_Wood_Paint
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 0.23x1.00x0.24->0.23x1.00x0.24
+Bollard_Steel
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 168/28 (budget 600/200)
+  ok   2 library material(s): M_Metal_Galvanised, M_Wood_Paint
+  ok   vertex colour present
+  new  (no committed model to compare the pivot with)
+Bus_Stop
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 202/180 (budget 1200/400)
+  ok   4 library material(s): M_Metal_Dark, M_Metal_Galvanised, M_Window_Glass, M_Signage
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.18,-0.58)->(0.17,-0.58), size 3.52x2.90x1.64->3.53x2.90x1.64
+Cafe_Parasol
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 66/28 (budget 600/200)
+  ok   3 library material(s): M_Concrete, M_Metal_Dark, M_Fabric_Awning
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 2.70x2.55x2.70->2.70x2.55x2.70
+Cafe_TableSet
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 330/176 (budget 600/200)
+  ok   2 library material(s): M_Metal_Dark, M_Wood_Paint
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 1.72x0.85x0.70->1.72x0.85x0.70
+Cone
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 218/64 (budget 600/200)
+  ok   1 library material(s): M_Livery_Police
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 0.38x0.75x0.38->0.38x0.75x0.38
+Cordon_Post
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 194/116 (budget 600/200)
+  ok   1 library material(s): M_Livery_Police
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 0.33x1.02x0.33->0.33x1.02x0.33
+Cordon_Tape
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 12/4 (budget 600/200)
+  ok   1 library material(s): M_Livery_Police
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.89->0.89, centre x/z (-0.50,0.00)->(-0.50,0.00), size 1.00x0.14x0.00->1.00x0.14x0.00
+Fence_Heras
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 300/96 (budget 300/100)
+  ok   2 library material(s): M_Metal_Galvanised, M_Concrete
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 4.08x2.00x0.22->4.08x2.00x0.22
+Lamp_Modern
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 112/50 (budget 600/200)
+  ok   2 library material(s): M_Metal_Galvanised, M_Emissive_Lights
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.76)->(0.00,0.76), size 0.28x6.30x1.68->0.28x6.30x1.68
+Lamp_Victorian
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 320/92 (budget 600/200)
+  ok   3 library material(s): M_Metal_Dark, M_Wood_Paint, M_Emissive_Lights
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 0.64x4.45x0.50->0.64x4.45x0.50
+Market_Stall
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 312/196 (budget 1200/400)
+  ok   4 library material(s): M_Metal_Galvanised, M_Wood_Paint, M_Fabric_Awning, M_Signage
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,-0.73)->(0.00,-0.73), size 2.80x2.42x1.94->2.80x2.42x1.94
+Phone_Box
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 536/116 (budget 600/200)
+  ok   3 library material(s): M_Wood_Paint, M_Window_Glass, M_Signage
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 1.04x2.73x1.04->1.04x2.73x1.04
+Picnic_Bench
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 144/108 (budget 600/200)
+  ok   1 library material(s): M_Wood_Paint
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y -0.03->-0.03, centre x/z (0.00,0.00)->(0.00,0.00), size 1.80x0.80x1.56->1.80x0.80x1.56
+Planter
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 114/30 (budget 600/200)
+  ok   3 library material(s): M_Wood_Paint, M_Concrete, M_Grass
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 1.20x1.03x0.60->1.20x1.03x0.60
+Police_Tent
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 172/52 (budget 1200/400)
+  ok   5 library material(s): M_Metal_Galvanised, M_Fabric_Awning, M_Livery_Police, M_Wood_Paint, M_Metal_Dark
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 3.10x2.95x3.10->3.10x2.95x3.10
+Post_Box
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 238/86 (budget 600/200)
+  ok   3 library material(s): M_Wood_Paint, M_Metal_Dark, M_Signage
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 0.52x1.55x0.52->0.52x1.55x0.52
+Railings
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 202/76 (budget 600/200)
+  ok   1 library material(s): M_Metal_Dark
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.00)->(0.00,0.00), size 2.00x1.20x0.08->2.00x1.20x0.08
+Sign_NoEntry
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 138/70 (budget 600/200)
+  ok   2 library material(s): M_Metal_Galvanised, M_Livery_Police
+  ok   vertex colour present
+  new  (no committed model to compare the pivot with)
+Sign_Police_Notice
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 28/28 (budget 600/200)
+  ok   1 library material(s): M_Livery_Police
+  ok   vertex colour present
+  new  (no committed model to compare the pivot with)
+Sign_StreetName
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 52/52 (budget 600/200)
+  ok   1 library material(s): M_Livery_Police
+  ok   vertex colour present
+  new  (no committed model to compare the pivot with)
+Sign_Warning
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 51/39 (budget 600/200)
+  ok   2 library material(s): M_Metal_Galvanised, M_Livery_Police
+  ok   vertex colour present
+  new  (no committed model to compare the pivot with)
+Traffic_Light
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 250/124 (budget 600/200)
+  ok   3 library material(s): M_Emissive_Lights, M_Metal_Dark, M_Wood_Paint
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y 0.00->0.00, centre x/z (0.00,0.11)->(0.00,0.11), size 0.54x3.40x0.41->0.54x3.40x0.41
+Turnstile
+  ok   importer scale 1, root scale 1
+  ok   one LODGroup, 2 LODs at 0.120/0.015
+  ok   tris 250/192 (budget 1200/400)
+  ok   2 library material(s): M_Metal_Galvanised, M_Concrete
+  ok   vertex colour present
+  ok   pivot vs HEAD: min y -0.02->-0.02, centre x/z (0.00,0.00)->(0.00,0.00), size 1.60x2.44x1.30->1.60x2.44x1.30
+files 33, problems 0
