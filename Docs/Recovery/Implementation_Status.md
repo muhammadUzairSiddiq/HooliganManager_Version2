@@ -1,3 +1,23 @@
+# New city: Police pair/IK/budget fixes, check fixes, green home kit, no old characters (code only, partly tested) - 19 December 2026 (late)
+
+- Asked by the producer session. Evidence comes from editor Play mode only and covers part of the work. **Not a device check, not client acceptance.**
+- **Partial round, before the developer's stop order:**
+  - Police A1 32 / 1 and A3 38 / 2.
+  - Passing: P2 (mounted look), P21 (paired states), P22 (screen UI and feed, 12 rows), P23 (horse ratio 0.50, gait) and the P6 pair offset (0 mismatches).
+  - P19 A1 198 dc, A3 253 dc.
+  - The P6 hand IK max gap is 0.22 m (mean 0.015–0.019 m).
+  - wp13 matchday now launches raids on the automatic day: 4 raids over 3 waves.
+- **Code since then, compile-checked only:**
+  - The hand IK target is read in the suspect's root space, with release past arm reach.
+  - Near shadow set 6.
+  - T5 expects 4 raids.
+  - Prefab library: only WP6b people plus the horses.
+  - EnemyController police use WP6b_Police_Foot.
+  - FinisherNext below 20 % HP.
+  - The SSAO depth-normals prepass is removed on the new-city High renderer.
+  - The T0 home kit is green: only the kit pixels of the T_WP6b_*_Home textures changed.
+- **Open:** see `Docs/Recovery/New_City/Unity_Lane_Handoff.md`.
+
 # New city: Police mode runs entirely on WP6b characters, every clip triggered from its game state - 20 December 2026
 
 - Asked by the producer session (goals 1 and 2 together: finish Police mode on the new characters).

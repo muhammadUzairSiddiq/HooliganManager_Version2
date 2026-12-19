@@ -1,5 +1,26 @@
 # Unity lane handoff (start point after a context reset)
 
+## 19 Dec 2026 late: no-test code batch (commits 0cdc731b, 2607ca3c, 25d67bb5, all local)
+- **Developer order:** no tests, no captures, no Play runs; gameplay code only, compile-check, commit after each piece.
+- **Last real evidence (partial round, 19:22–20:12, before the stop order):**
+  - Police A1 32/1 and A3 38/2, both editor Play mode. A3 has P19 at 253 dc; A1 and A3 have hand IK max 0.22 m.
+  - P2, P21, P22, P23 and the P6 pair offset all pass.
+  - wp13 matchday: 4 raids launched (wave 3 is split).
+  - WP9 Home P22 still failed. That run predates the minimap ground-point fix.
+- **Untested since then:**
+  - Hand IK reads the target in the suspect's root space and releases past arm reach.
+  - NearShadows lowered to 6 (for A3 ≤ 250).
+  - T5 expects Waves + 1.
+  - The prefab library has no old people; EnemyController POLICE uses WP6b_Police_Foot.
+  - The green home kit landed in 0cdc731b, with the textures recoloured by wp6b-build.
+- **Open:**
+  - Rerun Police A3 for P19 and P6 hand.
+  - Rerun WP9 Home P22, and wp13 away, rts and manage.
+  - Run NewCityOldCharacterScan.
+  - The old Fan_/Police_Patrol/Riot/Mounted/Steward prefab files still exist on disk; nothing in the new city references them.
+  - The chars-hooligan.patch from city-assets is pending.
+
+
 ## 19 Dec 2026 round (combined: Police + horse + screen UI + arrest chain + WP13)
 - **State:**
   - Police runs on the WP6b characters: Police_Foot, Riot, Handler and the Mounted rider, plus the Remy, Brian, Josh and Megan kits, with Brian as the steward.
