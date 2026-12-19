@@ -22,7 +22,8 @@ Last update: 20 Dec 2026, about 01:00 PKT, by the manager session. Update this f
 - **WP12:** World UI.
 - **WP13** (Hooligan perfect): matchday 16/0, rts 21/0, manage 13/0.
 - **New-city player entry:** marker `Assets/Resources/NewCityHooliganEntry.txt` (07fe174e). The developer had been playing the OLD city before this.
-- **WP14 front-end batch** (11379159): Login (PlayFab guest with offline fallback), MainMenu, Mode select, Shop, plus EconomyService, DailyRewards and IapService. frontend-flow passed 18/0 in editor Play.
+- **WP14 steps 1-3** (b258c7cc..a3bd31ac, compile-checked, not yet run in Unity): new-city routing for Police/Hooligan, build list, UI motion/settings/Ads/Consent/Splash code, 4-currency economy.
+- **WP14 front-end batch** (b258c7cc): Login (PlayFab guest with offline fallback), MainMenu, Mode select, Shop, plus EconomyService, DailyRewards and IapService. frontend-flow passed 18/0 in editor Play.
 - **GitHub:** a cleaned history is pushed to `origin/m3-new-city` (7b085328). The 4 combined meshes over 100 MB are gitignored.
 
 ## In progress (20 Dec)
@@ -34,9 +35,7 @@ Last update: 20 Dec 2026, about 01:00 PKT, by the manager session. Update this f
 - **hooligan-tests:** the wp13 away fix, in its scratchpad.
   - The director must not stall after a squad wipe: apply a crew-loss consequence, then go on to kick-off.
   - Rebalance the ambush and check why only 4 travellers spawn.
-- **Main repo reconcile:** the local main repo history differs from the pushed one.
-  - Steps: rebase the commits after c0243b74 onto origin/m3-new-city, then `git rm --cached` the 4 combined meshes.
-  - Do it only while unity-lane is idle with a clean tree. Keep the backup branch.
+- **Main repo reconcile:** DONE 20 Dec 02:00. Main repo = origin at a3bd31ac; backup branch `backup/m3-pre-reconcile-20dec`.
 
 ## Pending
 - **M3 fixes:**
