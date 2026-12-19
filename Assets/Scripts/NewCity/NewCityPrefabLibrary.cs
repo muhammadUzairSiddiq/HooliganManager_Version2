@@ -45,7 +45,7 @@ namespace HooliganManager.NewCity
             var lib = UnityEditor.AssetDatabase.LoadAssetAtPath<NewCityPrefabLibrary>(AssetPath);
             if (!lib) { lib = CreateInstance<NewCityPrefabLibrary>(); UnityEditor.AssetDatabase.CreateAsset(lib, AssetPath); }
             lib.entries.Clear();
-            Add(lib, "char/", "Assets/NewCity/Art/Prefabs/Characters", "*.prefab", false);
+            Add(lib, "char/", "Assets/NewCity/Art/Prefabs/Characters", "*.prefab", false, IsNewCityCharacter);
             Add(lib, "ui/", "Assets/NewCity/UI/Prefabs/World", "*.prefab", false);
             Add(lib, "kit/", "Assets/NewCity/Art/Models", "*.fbx", true);
             UnityEditor.EditorUtility.SetDirty(lib);
@@ -54,7 +54,10 @@ namespace HooliganManager.NewCity
             Debug.Log("[NewCityPrefabLibrary] " + lib.entries.Count + " entries");
         }
 
-        static void Add(NewCityPrefabLibrary lib, string prefix, string folder, string pattern, bool keepSubfolders)
+        /// <summary>19 Dec developer rule: only WP6b people in the new city; the horses are the animal exception (the dog has its own model). The old Fan_*, Police_Patrol*, Police_Riot, Police_Mounted and Steward prefabs are never listed.</summary>
+        static bool IsNewCityCharacter(string name) => name.StartsWith("WP6b_") || name == "Police_Horse" || name == "Police_Horse_Mounted";
+
+        static void Add(NewCityPrefabLibrary lib, string prefix, string folder, string pattern, bool keepSubfolders, System.Func<string, bool> keep = null)
         {
             if (!System.IO.Directory.Exists(folder)) return;
             foreach (var file in System.IO.Directory.GetFiles(folder, pattern, System.IO.SearchOption.AllDirectories))
@@ -65,6 +68,7 @@ namespace HooliganManager.NewCity
                 string rel = path.Substring(folder.Length + 1);
                 rel = rel.Substring(0, rel.LastIndexOf('.'));
                 if (!keepSubfolders) rel = System.IO.Path.GetFileName(rel);
+                if (keep != null && !keep(rel)) continue;
                 lib.entries.Add(new Entry { key = prefix + rel, prefab = go });
             }
         }

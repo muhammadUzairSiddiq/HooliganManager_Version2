@@ -13,32 +13,10 @@ MonoBehaviour:
   m_Name: NewCityPrefabLibrary
   m_EditorClassIdentifier: 
   entries:
-  - key: char/Fan_Home_A
-    prefab: {fileID: 4994789698348163100, guid: 6e497f5a46647874498cea9f40ac365c, type: 3}
-  - key: char/Fan_Home_B
-    prefab: {fileID: 3110885838323647107, guid: 860dd2ec0f2625743a3935dda7998e32, type: 3}
-  - key: char/Fan_Home_C
-    prefab: {fileID: 2449123388341397924, guid: 142a60a1a8e3e944aac6669efb3a41a9, type: 3}
-  - key: char/Fan_Home_F
-    prefab: {fileID: 3182529836642968321, guid: 09063d745f4290649a49fe0b03c7df97, type: 3}
-  - key: char/Fan_Rival_A
-    prefab: {fileID: 5289575390724171256, guid: 5816ffdecaea6f04cb1981be1501d6f6, type: 3}
-  - key: char/Fan_Rival_B
-    prefab: {fileID: 8871925465639893100, guid: bb910685f56e7f44497bac8cea5f69bb, type: 3}
   - key: char/Police_Horse
     prefab: {fileID: 7657216591019610900, guid: 4b607688cf5468f4092bed478cc48424, type: 3}
   - key: char/Police_Horse_Mounted
     prefab: {fileID: 3049843166252627098, guid: 92f524b981d3794478a2e296e971ec15, type: 3}
-  - key: char/Police_Mounted
-    prefab: {fileID: 8798929703446349214, guid: 3176171d53cf4d342b9fc1e3bda323d1, type: 3}
-  - key: char/Police_Patrol
-    prefab: {fileID: 5031798171732995509, guid: ee1a59f9559eaf549bc2b6a0b2c0d978, type: 3}
-  - key: char/Police_Patrol_F
-    prefab: {fileID: 443470826713918200, guid: 42778af094c989347991d9413fcde230, type: 3}
-  - key: char/Police_Riot
-    prefab: {fileID: 2219570520444600055, guid: 21cadb500dc0598498709c4ea3639939, type: 3}
-  - key: char/Steward
-    prefab: {fileID: 3499655018192146806, guid: 5cbf59771b6249749b5d1ee47aea99d7, type: 3}
   - key: char/WP6b_Brian_Home
     prefab: {fileID: 3148399542278000636, guid: 4c21913a4ee7c294891a34c034b55040, type: 3}
   - key: char/WP6b_Brian_Neutral

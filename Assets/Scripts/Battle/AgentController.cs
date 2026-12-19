@@ -829,6 +829,7 @@ public class AgentController : MonoBehaviour
         if (_target && !Facing(_target.transform.position)) return;
         _attackTimer = 0;
 
+        if (_anim != null && _target && _target.MaxHp > 0f) _anim.FinisherNext = _target.CurrentHp < _target.MaxHp * .2f;
         float contactDelay = _anim?.PlayAttack() ?? GameplayTuning.Current.impactDelay;
         _pendingTarget = _target;
         _pendingTargetLife = _pendingTarget ? _pendingTarget.LifeRevision : 0;

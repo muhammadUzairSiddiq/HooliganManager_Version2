@@ -318,7 +318,7 @@ public class EnemyController : MonoBehaviour
         {
             var d = GameManager.Data;
             bool ours = d != null && !string.IsNullOrEmpty(firmName) && (firmName == d.ClubName || firmName == d.FirmName || firmName == d.ClubShortName);
-            var model = firmName == "POLICE" ? NewCityHooligan.Character("Police_Patrol")
+            var model = firmName == "POLICE" ? NewCityHooligan.Character(NewCityHooligan.PoliceFoot)   // WP6b only in the new city
                 : ours ? NewCityHooligan.HomeFan(name + GetInstanceID()) : NewCityHooligan.RivalFan(name + GetInstanceID());
             if (model) { characterPrefab = model; wp6 = true; }
         }
@@ -770,6 +770,7 @@ public class EnemyController : MonoBehaviour
         if (TargetTransform && !Facing(TargetTransform.position)) return;
         _attackTimer = 0;
 
+        if (_anim != null) { if (_targetEnemy && _targetEnemy.MaxHp > 0f) _anim.FinisherNext = _targetEnemy.CurrentHp < _targetEnemy.MaxHp * .2f; else if (_targetPlayer && _targetPlayer.Data != null && _targetPlayer.Data.MaxHp > 0f) _anim.FinisherNext = _targetPlayer.CurrentHp < _targetPlayer.Data.MaxHp * .2f; }
         float contactDelay = _anim?.PlayAttack() ?? GameplayTuning.Current.impactDelay;
         _pendingPlayer = _targetPlayer; _pendingEnemy = _targetEnemy;
         _pendingEnemyLife = _pendingEnemy ? _pendingEnemy.LifeRevision : 0;
