@@ -115,3 +115,4 @@ The developer: "usage well maintained rkho and zada kaam km usage mein efficient
 - **No exploratory reruns or re-reading of big files.** Edit and compile once per batch.
 - **The manager stays minimal:** the keep-working cron is now every 3 hours, and session notes do the rest.
 | 19 Dec | WP13 Hooligan spec written (T0-T12). T0 decided by the producer: the client rule "Home crew always green" (guardrails, 26 Nov) wins, so the home kit becomes green and the rival stays blue (material/texture only, done in the Unity lane with T1). Goal-3 order: T0, then T1-T3, then T4/T10/T11, then T7/T12, then one test round | Client guardrail; WP13 spec |
+| 19 Dec | Speed x2 at low usage: targeted test rounds (only the touched suites; full round every third batch); two Sonnet sessions write the next code in the scratchpad while the Unity round runs; the manager copies it in between rounds so the editor never idles | Developer: "isko 2x tez karo kaam ki speed" |
