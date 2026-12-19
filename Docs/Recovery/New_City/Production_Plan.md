@@ -84,3 +84,21 @@ Next order: stadium kit (Blender) + lighting/grading pass, then crowds (characte
 | 19 Dec | WP5b street furniture done (city-props): 7 new props plus the Bus_Stop upgrade, isolated check 33/0; vehicles half with city-assets. Art polish now closed per the focus change | city-props report |
 | 19 Dec | WP5b vehicles closed (city-assets, check 0 problems). WP6b done: 7 Mixamo characters with kits and LODs, 24 MX clips plus BL_Surrender, and a clip map in WP6b_Characters_Anims.md (isolated check 181 ok / 10 known foot-height issues) | city-assets report |
 | 19 Dec | The developer's 3 major goals, in this order: (1) Police mode complete; (2) new WP6b characters installed in game with all old ones removed; (3) Hooligan mode perfect in the new city. Nothing else gets usage | Developer: "yh most major kaam hen abhi ke liye inpe zada focus krna he" |
+
+## Weekly-limit finish plan (19 Dec, the developer's hard rule)
+
+The developer's rule: "hume har haal me weekly limit 100% se pehle kaam finish krna he". On 19 Dec at ~12:00 the weekly limit is at 51% and resets 24 Dec 22:00 PKT. The remaining ~49% must finish the three major goals.
+
+| Goal | Weekly budget | Done when |
+|---|---|---|
+| 1. Police mode 100%, on the WP6b characters | ~20% | Police runs on A1-A4 with the full flow (briefing to debrief and campaign consequences), under 250 draw calls, only WP6b characters, every clip per the clip map, test round green |
+| 2. All old characters removed from the new city | ~8% | Hooligan agents and crowds use WP6b; a check finds zero old characters in any new-city scene or spawn |
+| 3. Hooligan mode perfect in the new city | ~15% | Every task, story beat and management flow works and is presentable against the client requirements; Home, Matchday and Away test rounds green |
+| Buffer: fixes and the manager | ~6% | – |
+
+Rules until the goals are done:
+- After the paired arrest clips land (city-assets), **only one session works**: city-framework (Unity). No art, props or dressing work.
+- Each batch is large, with one test round and local commits only; never push.
+- The manager's turns stay very short. Captures go out only when big visible progress lands.
+- At about 90% weekly with goals still open, cut scope to the minimum that completes goal 1 and then goal 3, and log what is left.
+- Phone/device testing is the developer's job on a real device; editor checks are never reported as device validation.
