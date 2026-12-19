@@ -215,6 +215,12 @@ public static class NewCityHooliganPlaytest
                     Check(oldChars.Count == 0, $"No old-city characters in the new city ({oldChars.Count}{(oldChars.Count > 0 ? ": " + string.Join(", ", oldChars.Distinct().Take(5)) : "")})");
                     var oldWp6 = HooliganManager.NewCity.EditorTools.NewCityPolicePlaytest.OldCharacters(out int wp6bPeople, out int wp6bPoses);   // 20 Dec: WP6b only (no WP6 or old-city person, crowd pose or impostor)
                     Check(oldWp6.Count == 0, $"P20 no old character in Hooligan mode: {wp6bPeople} skinned people + {wp6bPoses} crowd pose sets are WP6b{(oldWp6.Count == 0 ? "" : "; OLD: " + string.Join(", ", oldWp6.Take(8)))}");
+                    // P22 (19 Dec developer rule): the old city screen UI in Hooligan mode: EVENT FEED and the minimap over the new-city area
+                    var feed = CityNewsFeed.Instance; var mini = LiveMiniMap.Instance; var areaNow = AreaLoader.Instance ? AreaLoader.Instance.CurrentArea : null;
+                    var mc = mini ? mini.MapCamera : null;
+                    bool overArea = mc && areaNow && areaNow.CameraRect.Contains(new Vector2(mc.transform.position.x, mc.transform.position.z));
+                    Check(feed && feed.PanelBounds && feed.PanelBounds.gameObject.activeInHierarchy && mini && overArea,
+                        $"P22 old screen UI in Hooligan mode: EVENT FEED {(feed && feed.PanelBounds && feed.PanelBounds.gameObject.activeInHierarchy ? "shown, " + feed.EntryCount + " entries" : "MISSING")}; minimap {(mini ? "live" : "MISSING")} over the new-city area {(areaNow ? areaNow.name : "?")} ({(overArea ? "camera inside the area" : "camera OUTSIDE the area")}); recent task lines: {string.Join(" | ", CityNewsFeed.Recent.Skip(Mathf.Max(0, CityNewsFeed.Recent.Count - 3)))}");
                     var squad = GameObject.Find("WP12 squad label");
                     Check(squad && squad.activeInHierarchy, "WP12 squad label over the crew");
                     var body = crew.FirstOrDefault()?.GetComponentInChildren<Animator>()?.transform;
