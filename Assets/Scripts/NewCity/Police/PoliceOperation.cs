@@ -545,6 +545,13 @@ namespace HooliganManager.NewCity.Police
                 p.Current = CrowdPerson.State.Escorted;
                 float end = Time.time + 25f;
                 while (p && Time.time < end && Vector3.Distance(p.Position, CustodyDoor) > 1.4f) { p.Body.MoveTo(CustodyDoor, 1.3f); yield return null; }
+                // WP6b O31 + S19 (A3 live custody): the nearest free officer writes the booking while the prisoner sits on the bench
+                var desk = PoliceBody.All.Where(o => o && o.isActiveAndEnabled && !o.Paired && !o.Rider && !o.Dog && o.Has("Interact") && Vector3.Distance(o.transform.position, CustodyDoor) < 25f)
+                    .OrderBy(o => (o.transform.position - CustodyDoor).sqrMagnitude).FirstOrDefault();
+                if (p) { p.Body.Stop(); p.Body.SetBool("Benched", true); }
+                if (desk) { desk.Face(p ? p.Position : CustodyDoor); desk.Trigger("Interact"); }
+                yield return new WaitForSeconds(2.2f);
+                if (p) p.Body.SetBool("Benched", false);
                 Book(p);
                 if (p) p.gameObject.SetActive(false);
                 yield return new WaitForSeconds(.4f);
