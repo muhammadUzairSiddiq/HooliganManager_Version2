@@ -102,3 +102,4 @@ Rules until the goals are done:
 - The manager's turns stay very short. Captures go out only when big visible progress lands.
 - At about 90% weekly with goals still open, cut scope to the minimum that completes goal 1 and then goal 3, and log what is left.
 - Phone/device testing is the developer's job on a real device; editor checks are never reported as device validation.
+| 19 Dec | Screen UI: the old city's objectives panel, minimap, crew panel and top panel stay unchanged in the new city (Hooligan and Police); the 3D world-space UI stays approved. Horse and rider at 50% scale, always animated by speed | Developer: "UI jo pehle OLD me lgi thi wohi rehgi new me bhi"; "horse bht bara he 50% chota karo" |
