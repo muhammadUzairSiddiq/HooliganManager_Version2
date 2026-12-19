@@ -1,0 +1,21 @@
+---
+name: hooligan-batch-then-test
+description: "Developer wants large batches of work before testing/captures, not a test or screenshot after every small change (usage)"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: eb078194-f64e-490d-9bd0-42d4862a278d
+  modified: 2026-12-18T15:10:47.764Z
+---
+
+Do a big chunk of work first, then one test round and one capture set at the end. No Play-mode check or screenshot after each small edit; compile-check only while working.
+
+**Why:** 15 Dec developer: "ss bhjna ya choti choti cheezn pe test krna se behtr he pehle zada kaam krlo phr test karo taaky usage bhi thk se use ho" — usage (weekly limit) was being spent on per-step tests and captures.
+
+18 Dec: also "usage 35% hgya aik sth sare session nhi chalao one by one" and "usage ka khas khayl rakho": run ONE session at a time, never parallel, unless the developer asks again.
+
+**How to apply:** brief sessions to implement all queued items, then run checks + Play mode + one dusk capture set once, commit once. Send the developer screenshots per batch, not per step. Still never claim device validation from editor checks. Overrides the per-change part of [[hooligan-log-changes-verify-playmode]] — verification still happens, just batched.
+
+19 Dec addition: send screenshots only when there is good, visible progress (a big batch landed in game). No captures for small steps — "usage waste nhi krna".
+
+19 Dec evening: the developer said no screenshots for now ("ss choro filhal rehne do") — full focus on real gameplay work. Sessions take no captures except what a check needs; send none to the developer until they ask.

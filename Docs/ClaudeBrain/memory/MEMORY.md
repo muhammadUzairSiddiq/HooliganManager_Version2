@@ -1,0 +1,17 @@
+- [Hooligan project bible](hooligan-project-bible.md) — vision/reference game in Assets/HOOLIGAN.md; M2 approved 8 Dec, M3 checklist in Docs/Milestone-03-checklist.md
+- [Build tooling](hooligan-build-tooling.md) — csc compile check path, headless Blender path
+- ["Story" = RTS tasks](hooligan-story-means-rts-tasks.md) — developer means strategic tasks per Home/Matchday/Away, act as producer
+- [Log + Play-mode verify every change](hooligan-log-changes-verify-playmode.md) — record each change in Implementation_Status.md, confirm in Play mode first
+- [Client words drive design](hooligan-client-words-drive-design.md) — design from client's chats (transcripts, Sources), existing code is only backend
+- [Police = full RTS + story + animations](hooligan-police-full-rts-story.md) — 09 Dec: no marker-wait-message tasks; screenplay + animation per action; handoff doc
+- [Police one-tap controls](hooligan-police-one-tap-controls.md) — 09 Dec client: tap any person, auto officers, one objective arrow, visible kit
+- [Manager authority 11 Dec](hooligan-manager-authority.md) — Claude runs new city + M3 as level designer/producer; decide, start sessions, log all in md
+- [Batch then test](hooligan-batch-then-test.md) — 15 Dec: big batch of work, then one test + capture round (save usage)
+- [Two lanes, one by one (18 Dec)](hooligan-two-lane-one-by-one.md) — act as 15+ yr producer; 1 models session + 1 Unity session; M3 focus: complete Police system in new city
+- [Producer decides, no waiting (19 Dec)](hooligan-producer-decides-no-waiting.md) — don't wait on developer; reroute blocked work; Mixamo: dev signs in once, Claude downloads all
+- [Gameplay focus (19 Dec)](hooligan-gameplay-focus.md) — no more art/props polish; gameplay, characters+anims, story tasks, management, presentable
+- [Finish before weekly limit (19 Dec)](hooligan-finish-before-weekly-limit.md) — 3 goals done before weekly 100% (resets 24 Dec); 1 Unity session only
+- [Usage efficiency (19 Dec)](hooligan-usage-efficiency.md) — 1 session, context reset per batch via handoff md, no wake-up polling, few captures, 3-hourly cron
+- [Push at usage limit (19 Dec)](hooligan-push-at-limit.md) — commit+push m3-new-city when usage ~95-99%, else local only
+- [ClaudeBrain in repo (20 Dec)](hooligan-claudebrain-in-repo.md) — all memory/notes/state mirrored in Docs/ClaudeBrain; sync + commit on every change
+- [Fresh sessions OK (19 Dec)](hooligan-fresh-sessions-ok.md) — start new sessions without asking when context is high; handoff md; log swap

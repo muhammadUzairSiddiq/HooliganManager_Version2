@@ -1,0 +1,3 @@
+# <side-session-notes folder id>=<name under session-notes/>
+local_220ffd9a-628b-4d2a-ab3d-fb3d8a9fbdee=manager-group
+local_b1355b03-e466-42de-83df-a58ba43b80b7=police-group

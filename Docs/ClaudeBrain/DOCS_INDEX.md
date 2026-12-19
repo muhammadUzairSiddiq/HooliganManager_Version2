@@ -1,0 +1,67 @@
+# Docs index (every project doc outside ClaudeBrain)
+
+Generated 20 Dec 2026. First heading of each doc. Regenerate when docs are added.
+
+- `AGENTS.md` — Hooligan Manager project instructions
+- `Assets/HOOLIGAN.md` — HOOLIGAN MANAGER — Project Bible (read first)
+- `Docs/AI_SCOPE_GUARDRAILS.txt`
+- `Docs/Milestone-01-checklist.md` — Milestone 01 review checklist — 18 October 2026
+- `Docs/Milestone-03-checklist.md` — Milestone 03 plan and checklist: M2 quality, visuals, Police Mode, Cloud, Ads, IAP, UI/UX
+- `Docs/RTS-controls-review.md` — RTS controls review — 30 September 2026
+- `Docs/RTS-reference-implementation.md` — Hooligan Manager — implementation checklist
+- `Docs/Recovery/Ads_Configuration_and_Release.md` — Ads configuration and review checklist
+- `Docs/Recovery/Audio_Presentation_Pass.md` — Audio and presentation implementation pass
+- `Docs/Recovery/Commerce_and_Purchases.md` — Commerce, venue investment and optional purchases
+- `Docs/Recovery/Expanded_Product_Redesign.md` — Hooligan Manager: expanded product redesign
+- `Docs/Recovery/Final_Status_Draft.md` — Recovery status — final integration draft
+- `Docs/Recovery/Guided_Operations_Pass.md` — Guided operations pass — 05 November 2026
+- `Docs/Recovery/Guided_Operations_Review_Source.md` — Hooligan Manager: guided operations review
+- `Docs/Recovery/Hooligan_RTS_Recovery_Plan.md` — HOOLIGAN MANAGER
+- `Docs/Recovery/Implementation_Status.md` — WP14 step 3: economy connected end to end (compile-checked, NOT run) - 20 December 2026 (unity-lane)
+- `Docs/Recovery/M2_Reference_Implementation.md` — M2 reference presentation implementation - 21 November 2026
+- `Docs/Recovery/M3_Art_Direction.md` — M3 art direction - our reading of the client's references (11 Dec 2026)
+- `Docs/Recovery/M3_Client_Message_09Dec.md`
+- `Docs/Recovery/Milestone_2_Reset_Proposal.md` — Hooligan Manager: Milestone 2 recovery proposal
+- `Docs/Recovery/New_Characters_And_Police_Stop.md` — Supplied character installation and police intervention
+- `Docs/Recovery/New_City/Art_Kit_Spec.md` — New city: art kit specification (shared contract for every art session)
+- `Docs/Recovery/New_City/Asset_Sources.md` — New city: asset sources and licences
+- `Docs/Recovery/New_City/Camera_Match.md` — Camera match against the client's references (WP1)
+- `Docs/Recovery/New_City/City_Layout_Design.md` — New city: layout and level design (Hooligan + Police)
+- `Docs/Recovery/New_City/Manager_Handoff.md` — Manager handoff: producer session restart point (20 Dec, about 00:30 PKT)
+- `Docs/Recovery/New_City/Mixamo_Download_List.md` — Mixamo download list (developer downloads in their own Chrome, 19 Dec)
+- `Docs/Recovery/New_City/Production_Plan.md` — New city + rest of M3: production plan and tracker
+- `Docs/Recovery/New_City/Unity_Lane_Handoff.md` — Unity lane handoff (start point after a context reset)
+- `Docs/Recovery/New_City/WP10_Police_Mode_Design.md` — WP10: Police Mode design (team-based commander) in Harbourne
+- `Docs/Recovery/New_City/WP12_World_UI.md` — WP12: 3D world UI kit
+- `Docs/Recovery/New_City/WP13_Hooligan_Perfect_Spec.md` — WP13: Hooligan mode "perfect" in the new city (spec for the Unity lane) - 19 December 2026
+- `Docs/Recovery/New_City/WP14_Frontend_Monetization_UI.md` — WP14: production front-end, monetization, economy and UI (the developer, 19 Dec night)
+- `Docs/Recovery/New_City/WP1_WP2_Framework_Greybox.md` — WP1 framework + WP2 greybox A1-A4
+- `Docs/Recovery/New_City/WP3_Asset_Library.md` — WP3: CC0 material and asset library (Harbourne)
+- `Docs/Recovery/New_City/WP4_Building_Kit.md` — WP4 Building Kit: Harbourne town buildings
+- `Docs/Recovery/New_City/WP4b_Stadium_Kit.md` — WP4b Stadium Kit: Riverside Stadium
+- `Docs/Recovery/New_City/WP4c_Station_Police.md` — WP4c: Harbourne railway station and police station kits
+- `Docs/Recovery/New_City/WP4d_Areas_A5_A8.md` — WP4d: Blender art for areas A5-A8 (12 Dec 2026)
+- `Docs/Recovery/New_City/WP5_Vehicles_Props.md` — WP5: vehicles and street props (Harbourne)
+- `Docs/Recovery/New_City/WP6_Characters.md` — WP6: characters, police horse, street vegetation
+- `Docs/Recovery/New_City/WP6b_Characters_Anims.md` — WP6b: Mixamo characters, team kits and the clip map (MODELS lane) - 19 December 2026
+- `Docs/Recovery/New_City/WP6c_Trees.md` — WP6c: ref-quality street trees, hedges and planters (15-18 Dec 2026)
+- `Docs/Recovery/New_City/WP7_A2_Dressing.md` — WP7: A2 Stadium Quarter dressing (12 December 2026)
+- `Docs/Recovery/New_City/WP8_A3_A4_Dressing.md` — WP8 part 1: A3 Civic Square and A4 Railway Station Yard dressed (12 December 2026)
+- `Docs/Recovery/New_City/WP9_Hooligan_Mode_Plan.md` — WP9 plan: Hooligan mode in the new city (A1-A4) - 12 December 2026
+- `Docs/Recovery/New_City/WP9b_A1_FirmYard_Layout.svg`
+- `Docs/Recovery/New_City/WP9b_Hooligan_City_Fit.md` — WP9b: Hooligan mode fitted to the new city (placement and presentation)
+- `Docs/Recovery/Police_Mode_Animations.md` — Police Mode: animation list and retarget plan
+- `Docs/Recovery/Police_Mode_Design.md` — Police Mode: client requirements and M3 design
+- `Docs/Recovery/Police_Mode_Handoff.md` — Police Mode: handoff for the next session (09 Dec 2026)
+- `Docs/Recovery/Police_Mode_Story.md` — Police Mode: story plan and screenplay ("HOLD THE LINE")
+- `Docs/Recovery/Production_Gameplay_Pass.md` — Production gameplay pass: implemented flow and evidence boundary
+- `Docs/Recovery/Production_Gap_Comparison.md` — Production gap comparison and implementation contract
+- `Docs/Recovery/Reference_Recheck_and_Map_News_Pass.md` — Reference recheck, tactical map and news feed
+- `Docs/Recovery/Sources/Client_Messages_December_09.md` — Client / developer messages: Milestone 3 scope (up to 09 December 2026)
+- `Docs/Recovery/Sources/Client_Messages_September.txt`
+- `Docs/Recovery/Sources/Hooligan_Manager_RTS_Recovery_Master_Specification.pdf` — Binary file Docs/Recovery/Sources/Hooligan_Manager_RTS_Recovery_Master_Specification.pdf matches
+- `Docs/Recovery/Sources/Phase_2_Cross_Platform_Development_Proposal.pdf`
+- `Docs/Recovery/Sources/README.md` — Supplied source evidence
+- `Docs/Recovery/Tracking_Presentation_Pass.md` — Crew tracking, tactical map and presentation pass
+- `Docs/Recovery/police-story-status.md` — 09 Dec night: client feedback pass (one-tap, officer types, rifle, traffic size, car doors)
+- `Docs/Third-party-audio.md` — Stadium audio attribution
