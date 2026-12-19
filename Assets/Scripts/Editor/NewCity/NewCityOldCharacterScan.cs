@@ -96,7 +96,7 @@ namespace HooliganManager.NewCity.EditorTools
             var bad = new List<string>();
             foreach (var c in characters)
             {
-                bool inWp6b = c.StartsWith(AllowedRoot, StringComparison.Ordinal);
+                bool inWp6b = c.StartsWith(AllowedRoot, StringComparison.Ordinal) || IsAnimal(c);   // the horse and the police dog are the animal exception (no WP6b version)
                 if (inWp6b) { ok++; continue; }
                 bad.Add(c);
             }
@@ -142,6 +142,8 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         // A character is a model or prefab with a skinned mesh or an animator.
+        static bool IsAnimal(string path) { var n = Path.GetFileNameWithoutExtension(path); return n == "Police_Horse" || n == "Police_Horse_Mounted" || n == "Police_Dog"; }
+
         static bool IsCharacter(string path)
         {
             var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
