@@ -20,11 +20,19 @@ public static class SaveDataInLocal
         if (!string.IsNullOrEmpty(EditorSaveOverride))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(EditorSaveOverride)));
-            // isolated test save only: another process can hold the file briefly (Win32 IO 1224), so retry instead of throwing
-            for (int attempt = 0; ; attempt++)
+            // isolated test save only. Win32 IO 1224 = another process has the file memory-mapped, and a mapped file cannot be
+            // truncated (File.WriteAllText truncates). So overwrite in place and pad any old tail with spaces (valid JSON whitespace).
+            try { File.WriteAllText(EditorSaveOverride, json); return; }
+            catch (IOException)
             {
-                try { File.WriteAllText(EditorSaveOverride, json); return; }
-                catch (IOException) when (attempt < 6) { System.Threading.Thread.Sleep(40); }
+                var bytes = System.Text.Encoding.UTF8.GetBytes(json);
+                using (var fs = new FileStream(EditorSaveOverride, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    long old = fs.Length;
+                    fs.Write(bytes, 0, bytes.Length);
+                    if (old > bytes.Length) { var pad = new byte[old - bytes.Length]; for (int i = 0; i < pad.Length; i++) pad[i] = (byte)' '; fs.Write(pad, 0, pad.Length); }
+                }
+                return;
             }
         }
 #endif

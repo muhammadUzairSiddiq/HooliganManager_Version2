@@ -373,7 +373,7 @@ namespace HooliganManager.NewCity.Police
             if (shoulder && elbow && hand)
             {
                 float arm = Vector3.Distance(shoulder.position, elbow.position) + Vector3.Distance(elbow.position, hand.position);
-                reach = Mathf.Clamp01((arm * .98f - Vector3.Distance(shoulder.position, lastTarget)) / Mathf.Max(.01f, arm * .12f));
+                reach = Mathf.Clamp01((arm * 1.03f - Vector3.Distance(shoulder.position, lastTarget)) / Mathf.Max(.01f, arm * .06f));   // full weight up to 97 % of the arm, released by 103 %
             }
             Current = Mathf.Min(Mathf.MoveTowards(Current, Target ? Weight * reach : 0f, Time.deltaTime * 4f), Target ? Weight * reach : 1f);   // eases in, follows the reach ramp down at once
             animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, Current);

@@ -96,7 +96,7 @@ namespace HooliganManager.NewCity.EditorTools
             var bad = new List<string>();
             foreach (var c in characters)
             {
-                bool inWp6b = c.StartsWith(AllowedRoot, StringComparison.Ordinal) || IsAnimal(c);   // the horse and the police dog are the animal exception (no WP6b version)
+                bool inWp6b = c.StartsWith(AllowedRoot, StringComparison.Ordinal) || IsAnimal(c) || Path.GetFileName(c).StartsWith("WP6b_", StringComparison.Ordinal) || !HasMesh(c);   // the horse and the police dog are the animal exception (no WP6b version)
                 if (inWp6b) { ok++; continue; }
                 bad.Add(c);
             }
@@ -126,11 +126,54 @@ namespace HooliganManager.NewCity.EditorTools
                     // A char/ prefab may be a variant that points at an older model: check its own model dependencies.
                     var offending = AssetDatabase.GetDependencies(p, true)
                         .Where(d => (d.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase) || d.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
-                                    && !d.StartsWith(AllowedRoot, StringComparison.Ordinal) && IsCharacter(d)).ToList();
+                                    && !d.StartsWith(AllowedRoot, StringComparison.Ordinal) && !Path.GetFileName(d).StartsWith("WP6b_", StringComparison.Ordinal) && !IsAnimal(d) && HasMesh(d) && IsCharacter(d)).ToList();
                     if (offending.Count > 0) { fails++; libBad++; sb.AppendLine("FAIL  library " + e.key + " (" + p + ") uses " + string.Join(", ", offending)); }
                 }
                 sb.AppendLine((libBad == 0 ? "PASS" : "FAIL") + "  library char/ entries: " + libChars + ", bad: " + libBad);
             }
+
+            // 19 Dec: the instanced / baked-pose crowd (CityCrowd kit libraries in the area scenes, the Police baked-pose crowd)
+            // draws meshes with no SkinnedMeshRenderer, so it is checked by library: every reached CrowdPoseLibrary must be WP6b,
+            // and no area CityCrowd may leave a kit slot empty (that slot falls back to the old Resources FloreswaCrowd/Poses).
+            int crowdLibs = 0, crowdBad = 0;
+            foreach (var kv in found)
+            {
+                if (!kv.Key.EndsWith(".asset", StringComparison.OrdinalIgnoreCase)) continue;
+                var cl = AssetDatabase.LoadAssetAtPath<CrowdPoseLibrary>(kv.Key);
+                if (!cl) continue;
+                crowdLibs++;
+                if (!Path.GetFileName(kv.Key).StartsWith("WP6b_", StringComparison.Ordinal)) { crowdBad++; fails++; sb.AppendLine("FAIL  crowd pose library not WP6b: " + kv.Key + "   <- " + string.Join(", ", kv.Value.Take(4))); }
+            }
+            foreach (var s in SceneRoots.Where(File.Exists))
+            {
+                var text = File.ReadAllText(s);
+                var m = Regex.Match(text, @"kitLibraries:\s*\n((?:\s*- \{[^\n]*\}\n)*)");
+                if (!m.Success) continue;
+                int slots = Regex.Matches(m.Groups[1].Value, "guid:").Count, empty = Regex.Matches(m.Groups[1].Value, @"\{fileID: 0\}").Count;
+                if (slots < 5 || empty > 0) { crowdBad++; fails++; sb.AppendLine($"FAIL  {Path.GetFileName(s)} CityCrowd has {slots} kit libraries ({empty} empty): an empty kit draws the old FloreswaCrowd poses"); }
+            }
+            sb.AppendLine((crowdBad == 0 ? "PASS" : "FAIL") + $"  instanced crowd: {crowdLibs} pose libraries reached, all WP6b and every area kit slot filled");
+
+            // Resources loads in the new-city spawn code: a person loaded by name from Resources must be WP6b too.
+            var resRx = new Regex("Resources\\.Load(?:<\\w+>)?\\(\"([^\"]+)\"");
+            int resLoads = 0, resBad = 0;
+            foreach (var f in codeFiles)
+                foreach (Match m in resRx.Matches(File.ReadAllText(f)))
+                {
+                    resLoads++;
+                    var rel = m.Groups[1].Value;
+                    var hits = AssetDatabase.FindAssets(Path.GetFileName(rel)).Select(AssetDatabase.GUIDToAssetPath)
+                        .Where(p => p.Replace('\\', '/').Contains("/Resources/" + rel + ".")).ToList();
+                    foreach (var p in hits)
+                        foreach (var d in AssetDatabase.GetDependencies(p, true))
+                        {
+                            bool person = (d.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase) || d.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)) && HasMesh(d) && IsCharacter(d);
+                            bool crowd = d.EndsWith(".asset", StringComparison.OrdinalIgnoreCase) && AssetDatabase.LoadAssetAtPath<CrowdPoseLibrary>(d);
+                            if ((person || crowd) && !Path.GetFileName(d).StartsWith("WP6b_", StringComparison.Ordinal) && !d.StartsWith(AllowedRoot, StringComparison.Ordinal) && !IsAnimal(d))
+                            { resBad++; fails++; sb.AppendLine($"FAIL  Resources.Load(\"{rel}\") in {Path.GetFileName(f)} reaches {d}"); }
+                        }
+                }
+            sb.AppendLine((resBad == 0 ? "PASS" : "FAIL") + $"  Resources loads in new-city code: {resLoads}, old people reached: {resBad} (CityCrowd's FloreswaCrowd fallback is covered by the kit-slot check above)");
 
             sb.AppendLine();
             sb.AppendLine("Note: characters baked into a scene without a prefab or model reference are not seen by dependency scanning.");
@@ -142,6 +185,8 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         // A character is a model or prefab with a skinned mesh or an animator.
+        // animation-only sources (clip FBX such as HM_Anims) show nobody: only a skinned mesh is a visible character
+        static bool HasMesh(string path) { var go = AssetDatabase.LoadAssetAtPath<GameObject>(path); return go && go.GetComponentInChildren<SkinnedMeshRenderer>(true); }
         static bool IsAnimal(string path) { var n = Path.GetFileNameWithoutExtension(path); return n == "Police_Horse" || n == "Police_Horse_Mounted" || n == "Police_Dog"; }
 
         static bool IsCharacter(string path)

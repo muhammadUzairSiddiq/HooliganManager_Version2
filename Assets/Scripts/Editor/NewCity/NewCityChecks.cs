@@ -85,7 +85,7 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var old in Directory.GetFiles(Captures, "*.png").Where(p => !Path.GetFileName(p).Contains("_dressed_") && !Path.GetFileName(p).StartsWith("WP9"))) File.Delete(old);   // keep the WP7/WP8 dressed and WP9 playtest captures
 
             // ---------------------------------------------------------------- boot
-            yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);
+            yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 90f);   // the first area load right after a reimport can take longer than 30 s
             var loader = AreaLoader.Instance;
             var rig = CityCameraRig.Instance;
             var lighting = CityLightingManager.Instance;

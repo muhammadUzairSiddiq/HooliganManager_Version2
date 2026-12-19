@@ -136,7 +136,7 @@ namespace HooliganManager.NewCity
 
         void OnEnable()
         {
-            var fallback = poseLibrary ? poseLibrary : Resources.Load<CrowdPoseLibrary>("FloreswaCrowd/Poses");
+            var fallback = poseLibrary;   // 19 Dec: never the old Resources FloreswaCrowd poses in the new city; a kit with no WP6b library draws nobody
             var shader = Shader.Find("Hooligan/Supplied Instanced Supporter");
             if (!shader || !SystemInfo.supportsInstancing) { enabled = false; return; }
             var colours = new[] { home, rival, police, steward, police };

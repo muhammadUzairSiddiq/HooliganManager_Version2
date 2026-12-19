@@ -18,6 +18,8 @@ public static partial class NewCityHooliganPlaytest
     {
         var d = GameManager.Data; var home = HomeTerritorySystem.Instance;
         Check(home, "T9 HomeTerritorySystem running on A1"); if (!home) yield break;
+        // the isolated save is shared by the wp13 runs: make the precondition here instead of depending on run order
+        var hq = d.HomeBuildings?.Find(b => b != null && b.site == 0); if (hq != null && hq.level == 0) { hq.level = 1; hq.complete = true; rows.Add("INFO HQ set to level 1 in the isolated save (precondition)"); }
         Check(HomeTerritorySystem.Built(d, 0), "T9 HQ built in the isolated save (recruiting needs it)");
         yield return 1.0;   // let the crew settle at the HQ
         var sel = AgentSelectionManager.instance; sel?.SelectAll();

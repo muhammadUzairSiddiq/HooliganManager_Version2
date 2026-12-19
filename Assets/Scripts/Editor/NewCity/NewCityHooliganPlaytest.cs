@@ -280,7 +280,7 @@ public static partial class NewCityHooliganPlaytest
                     var oldWp6 = HooliganManager.NewCity.EditorTools.NewCityPolicePlaytest.OldCharacters(out int wp6bPeople, out int wp6bPoses);   // 20 Dec: WP6b only (no WP6 or old-city person, crowd pose or impostor)
                     Check(oldWp6.Count == 0, $"P20 no old character in Hooligan mode: {wp6bPeople} skinned people + {wp6bPoses} crowd pose sets are WP6b{(oldWp6.Count == 0 ? "" : "; OLD: " + string.Join(", ", oldWp6.Take(8)))}");
                     // P22 (19 Dec developer rule): the old city screen UI in Hooligan mode: EVENT FEED and the minimap over the new-city area
-                    var feed = CityNewsFeed.Instance; var mini = LiveMiniMap.Instance; var areaNow = AreaLoader.Instance ? AreaLoader.Instance.CurrentArea : null;
+                    var feed = CityNewsFeed.Instance; var mini = LiveMiniMap.Instance; var areaNow = AreaLoader.Instance && AreaLoader.Instance.CurrentArea ? AreaLoader.Instance.CurrentArea : UnityEngine.Object.FindFirstObjectByType<CityArea>();   // Hooligan mode loads the area scene without the AreaLoader
                     var mc = mini ? mini.MapCamera : null;
                     // the map camera is tilted: test the ground point it looks at, not its own position
                     Vector3 mcGround = mc && new Plane(Vector3.up, Vector3.zero).Raycast(new Ray(mc.transform.position, mc.transform.forward), out float mcD) ? mc.transform.position + mc.transform.forward * mcD : (mc ? mc.transform.position : Vector3.zero);
