@@ -1,0 +1,89 @@
+== Clip imports (BL_*.fbx as shipped): one Humanoid take, frames, loop flag, no mesh
+  ok   BL_Arrest_Cuff_Officer.fbx: Human, avatar True, takes 1 'Arrest_Cuff_Officer' (take 'Arrest_Cuff_Officer'), 2.000 s = 60 frames, loop False, meshes 0
+  ok   BL_Arrest_Cuff_Suspect.fbx: Human, avatar True, takes 1 'Arrest_Cuff_Suspect' (take 'Arrest_Cuff_Suspect'), 2.000 s = 60 frames, loop False, meshes 0
+  ok   BL_Arrest_Escort_Officer.fbx: Human, avatar True, takes 1 'Arrest_Escort_Officer' (take 'Arrest_Escort_Officer'), 1.200 s = 36 frames, loop True, meshes 0
+  ok   BL_Arrest_Escort_Suspect.fbx: Human, avatar True, takes 1 'Arrest_Escort_Suspect' (take 'Arrest_Escort_Suspect'), 1.200 s = 36 frames, loop True, meshes 0
+  ok   BL_Arrest_Grab_Officer.fbx: Human, avatar True, takes 1 'Arrest_Grab_Officer' (take 'Arrest_Grab_Officer'), 1.000 s = 30 frames, loop False, meshes 0
+  ok   BL_Arrest_Grab_Suspect.fbx: Human, avatar True, takes 1 'Arrest_Grab_Suspect' (take 'Arrest_Grab_Suspect'), 1.000 s = 30 frames, loop False, meshes 0
+  ok   BL_Arrest_KneelCuffed_Suspect.fbx: Human, avatar True, takes 1 'Arrest_KneelCuffed_Suspect' (take 'Arrest_KneelCuffed_Suspect'), 2.000 s = 60 frames, loop True, meshes 0
+  ok   BL_Arrest_Stand_Officer.fbx: Human, avatar True, takes 1 'Arrest_Stand_Officer' (take 'Arrest_Stand_Officer'), 1.800 s = 54 frames, loop False, meshes 0
+  ok   BL_Arrest_Stand_Suspect.fbx: Human, avatar True, takes 1 'Arrest_Stand_Suspect' (take 'Arrest_Stand_Suspect'), 1.800 s = 54 frames, loop False, meshes 0
+  ok   BL_Arrest_Takedown_Officer.fbx: Human, avatar True, takes 1 'Arrest_Takedown_Officer' (take 'Arrest_Takedown_Officer'), 1.500 s = 45 frames, loop False, meshes 0
+  ok   BL_Arrest_Takedown_Suspect.fbx: Human, avatar True, takes 1 'Arrest_Takedown_Suspect' (take 'Arrest_Takedown_Suspect'), 1.500 s = 45 frames, loop False, meshes 0
+  ok   BL_Arrest_Van_Officer.fbx: Human, avatar True, takes 1 'Arrest_Van_Officer' (take 'Arrest_Van_Officer'), 2.400 s = 72 frames, loop False, meshes 0
+  ok   BL_Arrest_Van_Suspect.fbx: Human, avatar True, takes 1 'Arrest_Van_Suspect' (take 'Arrest_Van_Suspect'), 2.400 s = 72 frames, loop False, meshes 0
+  ok   BL_Cell_Sit.fbx: Human, avatar True, takes 1 'Cell_Sit' (take 'Cell_Sit'), 2.000 s = 60 frames, loop True, meshes 0
+== Grounding: mesh minimum y (m) at 0/25/50/75/100 %, per set-up: [0] Original Y, Foot IK off | [1] Original Y, Foot IK on | [2] Feet Y, Foot IK off | [3] Feet Y, Foot IK on
+   officer clips on WP6b Police_Foot and WP6 Fan_Home_A; suspect and MX clips on WP6b Brian and WP6 Fan_Home_A; pass = every sample within -0.05..+0.05 m (van suspect: up to the 0.58 m van floor)
+  note Arrest_Cuff_Officer on WP6b Police_Foot: [0] -0.11 -0.12 -0.11 -0.11 -0.11 fwd 1.00; [1] -0.04 -0.04 -0.04 -0.04 -0.04 fwd 1.00; [2] -0.07 -0.07 -0.07 -0.07 -0.07 fwd 1.00; [3] +0.00 +0.00 +0.00 +0.00 +0.00 fwd 1.00;
+  note Arrest_Cuff_Officer on WP6 Fan_Home_A: [0] -0.12 -0.12 -0.12 -0.12 -0.12 fwd 1.00; [1] -0.05 -0.05 -0.05 -0.05 -0.05 fwd 1.00; [2] -0.07 -0.07 -0.08 -0.07 -0.07 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  ok   Arrest_Cuff_Officer: grounded within 5 cm on both rigs with [3] Feet Y, Foot IK on (worst |low| per set-up: 0.12 / 0.05 / 0.08 / 0.01)
+  note Arrest_Cuff_Suspect on WP6b Brian: [0] -0.11 -0.11 -0.11 -0.11 -0.11 fwd 1.00; [1] -0.03 -0.03 -0.03 -0.03 -0.03 fwd 1.00; [2] -0.09 -0.09 -0.09 -0.09 -0.09 fwd 1.00; [3] +0.00 -0.01 +0.00 -0.01 +0.00 fwd 1.00;
+  note Arrest_Cuff_Suspect on WP6 Fan_Home_A: [0] -0.06 -0.05 -0.06 -0.06 -0.06 fwd 1.00; [1] -0.03 -0.04 -0.03 -0.04 -0.03 fwd 1.00; [2] -0.03 -0.03 -0.03 -0.03 -0.03 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  ok   Arrest_Cuff_Suspect: grounded within 5 cm on both rigs with [1] Original Y, Foot IK on (worst |low| per set-up: 0.11 / 0.04 / 0.09 / 0.01)
+  note Arrest_Escort_Officer on WP6b Police_Foot: [0] -0.03 -0.05 -0.03 -0.05 -0.03 fwd 1.00; [1] -0.03 -0.05 -0.06 -0.04 -0.03 fwd 1.00; [2] +0.00 -0.02 +0.00 -0.02 +0.00 fwd 1.00; [3] +0.00 -0.01 -0.03 -0.01 +0.00 fwd 1.00;
+  note Arrest_Escort_Officer on WP6 Fan_Home_A: [0] -0.04 -0.06 -0.03 -0.04 -0.04 fwd 1.00; [1] -0.04 -0.05 -0.04 -0.03 -0.04 fwd 1.00; [2] -0.01 -0.03 +0.00 -0.01 -0.01 fwd 1.00; [3] -0.01 -0.02 -0.01 +0.00 -0.01 fwd 1.00;
+  ok   Arrest_Escort_Officer: grounded within 5 cm on both rigs with [2] Feet Y, Foot IK off (worst |low| per set-up: 0.06 / 0.06 / 0.03 / 0.03)
+  note Arrest_Escort_Suspect on WP6b Brian: [0] -0.04 -0.06 -0.05 -0.05 -0.04 fwd 1.00; [1] -0.03 -0.04 -0.05 -0.03 -0.03 fwd 1.00; [2] -0.01 -0.03 -0.01 -0.02 -0.01 fwd 1.00; [3] +0.00 -0.01 -0.02 +0.00 +0.00 fwd 1.00;
+  note Arrest_Escort_Suspect on WP6 Fan_Home_A: [0] -0.04 -0.06 -0.03 -0.04 -0.04 fwd 1.00; [1] -0.04 -0.05 -0.04 -0.03 -0.04 fwd 1.00; [2] -0.01 -0.03 +0.00 -0.01 -0.01 fwd 1.00; [3] -0.01 -0.02 -0.01 +0.00 -0.01 fwd 1.00;
+  ok   Arrest_Escort_Suspect: grounded within 5 cm on both rigs with [1] Original Y, Foot IK on (worst |low| per set-up: 0.06 / 0.05 / 0.03 / 0.02)
+  note Arrest_Grab_Officer on WP6b Police_Foot: [0] +0.00 -0.01 -0.02 -0.02 -0.02 fwd 1.00; [1] +0.00 +0.00 +0.00 +0.00 +0.00 fwd 1.00; [2] +0.00 -0.01 -0.02 -0.02 -0.02 fwd 1.00; [3] +0.00 +0.00 +0.00 +0.00 +0.00 fwd 1.00;
+  note Arrest_Grab_Officer on WP6 Fan_Home_A: [0] -0.01 -0.02 -0.02 -0.02 -0.02 fwd 1.00; [1] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00; [2] -0.01 -0.02 -0.02 -0.02 -0.02 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  ok   Arrest_Grab_Officer: grounded within 5 cm on both rigs with [0] Original Y, Foot IK off (worst |low| per set-up: 0.02 / 0.01 / 0.02 / 0.01)
+  note Arrest_Grab_Suspect on WP6b Brian: [0] -0.01 -0.01 -0.02 -0.03 -0.03 fwd 1.00; [1] +0.00 +0.00 +0.00 -0.01 +0.00 fwd 1.00; [2] -0.01 -0.01 -0.02 -0.03 -0.03 fwd 1.00; [3] +0.00 +0.00 +0.00 -0.01 +0.00 fwd 1.00;
+  note Arrest_Grab_Suspect on WP6 Fan_Home_A: [0] -0.01 -0.01 -0.02 -0.02 -0.02 fwd 1.00; [1] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00; [2] -0.01 -0.01 -0.02 -0.02 -0.02 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  ok   Arrest_Grab_Suspect: grounded within 5 cm on both rigs with [0] Original Y, Foot IK off (worst |low| per set-up: 0.03 / 0.01 / 0.03 / 0.01)
+  note Arrest_KneelCuffed_Suspect on WP6b Brian: [0] -0.11 -0.11 -0.11 -0.11 -0.11 fwd 1.00; [1] -0.03 -0.03 -0.03 -0.03 -0.03 fwd 1.00; [2] -0.09 -0.09 -0.09 -0.09 -0.09 fwd 1.00; [3] +0.00 +0.00 +0.00 +0.00 +0.00 fwd 1.00;
+  note Arrest_KneelCuffed_Suspect on WP6 Fan_Home_A: [0] -0.06 -0.06 -0.06 -0.06 -0.06 fwd 1.00; [1] -0.03 -0.03 -0.03 -0.03 -0.03 fwd 1.00; [2] -0.03 -0.03 -0.03 -0.03 -0.03 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  ok   Arrest_KneelCuffed_Suspect: grounded within 5 cm on both rigs with [1] Original Y, Foot IK on (worst |low| per set-up: 0.11 / 0.03 / 0.09 / 0.01)
+  note Arrest_Stand_Officer on WP6b Police_Foot: [0] -0.11 -0.11 -0.10 -0.06 -0.03 fwd 1.00; [1] -0.04 -0.04 -0.04 -0.04 -0.06 fwd 1.00; [2] -0.07 -0.07 -0.06 -0.02 +0.01 fwd 1.00; [3] +0.00 +0.00 +0.00 +0.00 -0.01 fwd 1.00;
+  note Arrest_Stand_Officer on WP6 Fan_Home_A: [0] -0.12 -0.12 -0.11 -0.08 -0.04 fwd 1.00; [1] -0.05 -0.05 -0.05 -0.05 -0.05 fwd 1.00; [2] -0.07 -0.08 -0.07 -0.03 +0.00 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  ok   Arrest_Stand_Officer: grounded within 5 cm on both rigs with [3] Feet Y, Foot IK on (worst |low| per set-up: 0.12 / 0.06 / 0.08 / 0.01)
+  note Arrest_Stand_Suspect on WP6b Brian: [0] -0.11 -0.10 -0.14 -0.09 -0.04 fwd 1.00; [1] -0.03 -0.03 -0.05 -0.06 -0.06 fwd 1.00; [2] -0.09 -0.07 -0.12 -0.07 -0.02 fwd 1.00; [3] +0.00 -0.01 -0.03 -0.04 -0.03 fwd 1.00;
+  note Arrest_Stand_Suspect on WP6 Fan_Home_A: [0] -0.06 -0.06 -0.09 -0.07 -0.04 fwd 1.00; [1] -0.03 -0.04 -0.04 -0.05 -0.05 fwd 1.00; [2] -0.03 -0.03 -0.07 -0.05 -0.01 fwd 1.00; [3] -0.01 -0.01 -0.02 -0.02 -0.02 fwd 1.00;
+  ok   Arrest_Stand_Suspect: grounded within 5 cm on both rigs with [3] Feet Y, Foot IK on (worst |low| per set-up: 0.14 / 0.06 / 0.12 / 0.04)
+  note Arrest_Takedown_Officer on WP6b Police_Foot: [0] -0.03 -0.06 -0.13 -0.13 -0.13 fwd 1.00; [1] -0.03 -0.03 -0.04 -0.03 -0.03 fwd 1.00; [2] +0.00 -0.03 -0.10 -0.10 -0.10 fwd 1.00; [3] +0.00 +0.00 -0.01 +0.00 +0.00 fwd 1.00;
+  note Arrest_Takedown_Officer on WP6 Fan_Home_A: [0] -0.04 -0.07 -0.13 -0.12 -0.12 fwd 1.00; [1] -0.04 -0.04 -0.07 -0.06 -0.07 fwd 1.00; [2] -0.01 -0.04 -0.10 -0.09 -0.09 fwd 1.00; [3] -0.01 -0.01 -0.04 -0.03 -0.03 fwd 1.00;
+  ok   Arrest_Takedown_Officer: grounded within 5 cm on both rigs with [3] Feet Y, Foot IK on (worst |low| per set-up: 0.13 / 0.07 / 0.10 / 0.04)
+  note Arrest_Takedown_Suspect on WP6b Brian: [0] -0.01 -0.12 -0.15 -0.14 -0.15 fwd 1.00; [1] +0.00 -0.03 -0.05 -0.04 -0.05 fwd 1.00; [2] -0.01 -0.12 -0.15 -0.14 -0.15 fwd 1.00; [3] +0.00 -0.02 -0.04 -0.04 -0.05 fwd 1.00;
+  note Arrest_Takedown_Suspect on WP6 Fan_Home_A: [0] -0.01 -0.10 -0.10 -0.09 -0.09 fwd 1.00; [1] -0.01 -0.02 -0.04 -0.04 -0.04 fwd 1.00; [2] -0.01 -0.09 -0.10 -0.09 -0.09 fwd 1.00; [3] -0.01 -0.02 -0.04 -0.04 -0.04 fwd 1.00;
+  ok   Arrest_Takedown_Suspect: grounded within 5 cm on both rigs with [1] Original Y, Foot IK on (worst |low| per set-up: 0.15 / 0.05 / 0.15 / 0.05)
+  note Arrest_Van_Officer on WP6b Police_Foot: [0] +0.00 -0.02 -0.01 +0.00 +0.00 fwd 1.00; [1] +0.00 +0.00 +0.00 +0.00 +0.00 fwd 1.00; [2] +0.00 -0.02 -0.01 +0.00 +0.00 fwd 1.00; [3] +0.00 +0.00 +0.00 +0.00 +0.00 fwd 1.00;
+  note Arrest_Van_Officer on WP6 Fan_Home_A: [0] -0.01 -0.02 -0.02 -0.01 -0.01 fwd 1.00; [1] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00; [2] -0.01 -0.02 -0.02 -0.01 -0.01 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  ok   Arrest_Van_Officer: grounded within 5 cm on both rigs with [0] Original Y, Foot IK off (worst |low| per set-up: 0.02 / 0.01 / 0.02 / 0.01)
+  note Arrest_Van_Suspect on WP6b Brian: [0] -0.01 +0.05 +0.51 +0.55 +0.56 fwd 1.00; [1] +0.00 +0.01 +0.58 +0.58 +0.58 fwd 1.00; [2] -0.01 +0.05 +0.51 +0.55 +0.56 fwd 1.00; [3] +0.00 +0.01 +0.58 +0.58 +0.58 fwd 1.00;
+  note Arrest_Van_Suspect on WP6 Fan_Home_A: [0] -0.01 +0.04 +0.55 +0.57 +0.58 fwd 1.00; [1] -0.01 +0.01 +0.58 +0.58 +0.58 fwd 1.00; [2] -0.01 +0.04 +0.55 +0.57 +0.58 fwd 1.00; [3] -0.01 +0.01 +0.58 +0.58 +0.58 fwd 1.00;
+  ok   Arrest_Van_Suspect: grounded within 5 cm on both rigs with [0] Original Y, Foot IK off (worst |low| per set-up: 0.01 / 0.01 / 0.01 / 0.01)
+  note Cell_Sit on WP6b Brian: [0] -0.04 -0.04 -0.04 -0.04 -0.04 fwd 1.00; [1] -0.03 -0.03 -0.03 -0.03 -0.03 fwd 1.00; [2] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00; [3] +0.00 -0.01 -0.01 +0.00 +0.00 fwd 1.00;
+  note Cell_Sit on WP6 Fan_Home_A: [0] -0.02 -0.02 -0.02 -0.02 -0.02 fwd 1.00; [1] -0.04 -0.04 -0.04 -0.04 -0.04 fwd 1.00; [2] +0.01 +0.01 +0.01 +0.01 +0.01 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  ok   Cell_Sit: grounded within 5 cm on both rigs with [0] Original Y, Foot IK off (worst |low| per set-up: 0.04 / 0.04 / 0.01 / 0.01)
+  note Kneel_Idle on WP6b Brian: [0] -0.11 -0.11 -0.11 -0.11 -0.11 fwd 1.00; [1] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00; [2] -0.11 -0.11 -0.11 -0.11 -0.11 fwd 1.00; [3] -0.01 -0.01 -0.01 -0.01 -0.01 fwd 1.00;
+  note Kneel_Idle on WP6 Fan_Home_A: [0] -0.09 -0.09 -0.09 -0.09 -0.09 fwd 1.00; [1] -0.02 -0.02 -0.02 -0.02 -0.02 fwd 1.00; [2] -0.09 -0.09 -0.09 -0.09 -0.09 fwd 1.00; [3] -0.02 -0.02 -0.02 -0.02 -0.02 fwd 1.00;
+  ok   Kneel_Idle: grounded within 5 cm on both rigs with [1] Original Y, Foot IK on (worst |low| per set-up: 0.11 / 0.02 / 0.11 / 0.02)
+  note Kneel_Down on WP6b Brian: [0] -0.01 -0.01 -0.06 -0.07 -0.07 fwd 1.00; [1] +0.00 -0.01 -0.04 -0.06 -0.06 fwd 1.00; [2] -0.01 -0.01 -0.06 -0.07 -0.07 fwd 1.00; [3] +0.00 -0.01 -0.04 -0.06 -0.06 fwd 1.00;
+  note Kneel_Down on WP6 Fan_Home_A: [0] -0.01 -0.01 -0.05 -0.03 -0.03 fwd 1.00; [1] -0.01 -0.01 -0.03 -0.05 -0.04 fwd 1.00; [2] -0.01 -0.01 -0.05 -0.03 -0.03 fwd 1.00; [3] -0.01 -0.01 -0.03 -0.05 -0.04 fwd 1.00;
+  FAIL Kneel_Down: grounded within 5 cm on both rigs with [0] none (worst |low| per set-up: 0.07 / 0.06 / 0.07 / 0.06)
+== Paired contact: suspect at the origin, officer at suspect + rotation * (0.42, 0, -0.20); bone distance against Blender (Swat), pass |delta| < 0.08 m
+  ok   Arrest_Grab frame 30/30 officer RightHand to suspect RightForeArm: Blender 0.129 m; Police_Foot + Brian 0.112 (-0.017); Police_Riot + Josh 0.120 (-0.009); Police_Foot + WP6 Fan_Home_A 0.077 (-0.052); clip lengths 1.000 / 1.000 s
+  ok   Arrest_Grab frame 30/30 officer LeftHand to suspect RightHand: Blender 0.130 m; Police_Foot + Brian 0.129 (-0.001); Police_Riot + Josh 0.123 (-0.007); Police_Foot + WP6 Fan_Home_A 0.164 (+0.034); clip lengths 1.000 / 1.000 s
+  ok   Arrest_Takedown frame 45/45 officer RightHand to suspect RightForeArm: Blender 0.129 m; Police_Foot + Brian 0.138 (+0.009); Police_Riot + Josh 0.148 (+0.019); Police_Foot + WP6 Fan_Home_A 0.090 (-0.039); clip lengths 1.500 / 1.500 s
+  ok   Arrest_Takedown frame 45/45 officer LeftHand to suspect RightHand: Blender 0.115 m; Police_Foot + Brian 0.139 (+0.024); Police_Riot + Josh 0.143 (+0.028); Police_Foot + WP6 Fan_Home_A 0.189 (+0.074); clip lengths 1.500 / 1.500 s
+  FAIL Arrest_Cuff frame 30/60 officer LeftHand to suspect RightHand: Blender 0.122 m; Police_Foot + Brian 0.196 (+0.074); Police_Riot + Josh 0.198 (+0.076); Police_Foot + WP6 Fan_Home_A 0.246 (+0.124); clip lengths 2.000 / 2.000 s
+  ok   Arrest_Cuff frame 30/60 officer RightHand to suspect RightForeArm: Blender 0.129 m; Police_Foot + Brian 0.147 (+0.018); Police_Riot + Josh 0.156 (+0.027); Police_Foot + WP6 Fan_Home_A 0.128 (-0.001); clip lengths 2.000 / 2.000 s
+  ok   Arrest_Stand frame 54/54 officer RightHand to suspect RightForeArm: Blender 0.129 m; Police_Foot + Brian 0.114 (-0.015); Police_Riot + Josh 0.119 (-0.010); Police_Foot + WP6 Fan_Home_A 0.076 (-0.053); clip lengths 1.800 / 1.800 s
+  FAIL Arrest_Stand frame 54/54 officer LeftHand to suspect RightHand: Blender 0.115 m; Police_Foot + Brian 0.170 (+0.055); Police_Riot + Josh 0.169 (+0.054); Police_Foot + WP6 Fan_Home_A 0.218 (+0.103); clip lengths 1.800 / 1.800 s
+  ok   Arrest_Escort frame 0/36 officer RightHand to suspect RightForeArm: Blender 0.129 m; Police_Foot + Brian 0.134 (+0.005); Police_Riot + Josh 0.141 (+0.012); Police_Foot + WP6 Fan_Home_A 0.095 (-0.034); clip lengths 1.200 / 1.200 s
+  FAIL Arrest_Escort frame 18/36 officer LeftHand to suspect RightHand: Blender 0.115 m; Police_Foot + Brian 0.165 (+0.050); Police_Riot + Josh 0.166 (+0.051); Police_Foot + WP6 Fan_Home_A 0.217 (+0.102); clip lengths 1.200 / 1.200 s
+  ok   Arrest_Van frame 10/72 officer LeftHand to suspect Head: Blender 0.257 m; Police_Foot + Brian 0.273 (+0.016); Police_Riot + Josh 0.286 (+0.029); Police_Foot + WP6 Fan_Home_A 0.242 (-0.015); clip lengths 2.400 / 2.400 s
+== Steward kit and mounted rider
+  ok   Police_Mounted: Humanoid avatar valid True, bones 52, renderers 3
+  ok   Police_Mounted: tris LOD0/1/2 7000 / 3000 / 999 (budget 6-8k / 3k / 1k)
+  ok   Police_Mounted: height 1.78 m
+  ok   Police_Mounted: one material M_WP6b_Police_Mounted_Mounted (HooliganCity/Lit)
+  ok   Police_Mounted Mounted: material M_WP6b_Police_Mounted_Mounted (HooliganCity/Lit), _BaseMap T_WP6b_Police_Mounted_Mounted 1024px, max 1024, Android 512, iOS 512
+  ok   Brian Steward: material M_WP6b_Brian_Steward (HooliganCity/Lit), _BaseMap T_WP6b_Brian_Steward 1024px, max 1024, Android 512, iOS 512
+  ok   Brian Steward: orange texels 15.2 % of the atlas (the shirt region)
+  ok   WP6 Ride_Idle (HM_Anims.fbx): human True, 1.00 s
+  ok   Point_RiderSeat on Police_Horse: found
+  ok   WP6b rider on the seat: hips 0.610 m over the seat, -0.261 m along; feet 0.06 m below it. WP6 rider: hips 0.590 / -0.301, feet 0.10
+problems 4

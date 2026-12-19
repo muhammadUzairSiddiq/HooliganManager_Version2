@@ -1,0 +1,319 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text;
+using UnityEditor; using UnityEditor.SceneManagement; using UnityEngine; using UnityEngine.Animations; using UnityEngine.Playables;
+using UnityEngine.Rendering; using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
+
+/// WP6b arrest package isolated check: the paired arrest clips (BL_Arrest_*), the cuffed-kneel loop and the cell sit;
+/// grounding at 0/25/50/75/100 % in four root/IK set-ups on two rigs (MX_Kneel_Idle / MX_Kneel_Down too); the officer-suspect
+/// hand contact with the pair snapped by the authored offset, against the Blender distances; the Steward kit; the WP6b
+/// mounted rider on the WP6 horse seat beside the WP6 rider; renders.
+public static class HCVerifyArrest
+{
+    const string Root = "Assets/NewCity/Art/Characters/WP6b/", Chars = Root + "Characters/", Anims = Root + "Anims/";
+    const string W6 = "Assets/NewCity/Art/Characters/", Wp6 = W6 + "Fan_Home_A.fbx", HorsePath = W6 + "Police_Horse.fbx", AnimsPath = W6 + "Animations/HM_Anims.fbx";
+    static readonly Vector3 Off = new Vector3(0.42f, 0, -0.20f);   // officer root in the suspect's frame (Unity)
+    static readonly string[] Variants = { "Original Y, Foot IK off", "Original Y, Foot IK on", "Feet Y, Foot IK off", "Feet Y, Foot IK on" };
+    static string outDir; static int problems; static readonly StringBuilder log = new StringBuilder();
+    static readonly List<PlayableGraph> graphs = new List<PlayableGraph>();
+    static readonly Dictionary<string, int> best = new Dictionary<string, int>();
+    static void Check(bool ok, string what) { if (!ok) problems++; log.AppendLine((ok ? "  ok   " : "  FAIL ") + what); }
+    static void Note(string what) => log.AppendLine("  note " + what);
+    static void Save() => File.WriteAllText(outDir + "/unity_arrest_check.txt", log + $"problems {problems}\n");
+    static void Guard(Action a, string what) { try { a(); } catch (Exception e) { Check(false, $"{what}: {e.GetType().Name} {e.Message} {e.StackTrace?.Split('\n').FirstOrDefault()}"); } }
+    static string P(string n) => Chars + "WP6b_" + n + ".fbx";
+    static Material Kit(string n, string k) => AssetDatabase.LoadAssetAtPath<Material>($"{Chars}Materials/M_WP6b_{n}_{k}.mat");
+
+    public static void Run()
+    {
+        outDir = Environment.GetEnvironmentVariable("HC_OUT"); Directory.CreateDirectory(outDir);
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        var rp = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>("Assets/NewCity/Settings/NewCity_High_RPAsset.asset"); if (rp) QualitySettings.renderPipeline = rp;
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var files = Directory.GetFiles(Anims, "BL_Arrest_*.fbx").Append(Anims + "BL_Cell_Sit.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p).ToList();
+        log.AppendLine("== Clip imports (BL_*.fbx as shipped): one Humanoid take, frames, loop flag, no mesh");
+        foreach (var f in files) Import(f);
+        var probe = files.Append(Anims + "MX_Kneel_Idle.fbx").Append(Anims + "MX_Kneel_Down.fbx").ToList();
+        foreach (var f in probe) AddFeetVariant(f);
+        log.AppendLine("== Grounding: mesh minimum y (m) at 0/25/50/75/100 %, per set-up: " + string.Join(" | ", Variants.Select((v, i) => $"[{i}] {v}")));
+        log.AppendLine("   officer clips on WP6b Police_Foot and WP6 Fan_Home_A; suspect and MX clips on WP6b Brian and WP6 Fan_Home_A; pass = every sample within -0.05..+0.05 m (van suspect: up to the 0.58 m van floor)");
+        foreach (var f in probe) Guard(() => Ground(f), "grounding " + f);
+        Save();
+        log.AppendLine("== Paired contact: suspect at the origin, officer at suspect + rotation * (0.42, 0, -0.20); bone distance against Blender (Swat), pass |delta| < 0.08 m");
+        Guard(Contacts, "contacts"); Save();
+        log.AppendLine("== Steward kit and mounted rider");
+        Guard(() => Character("Police_Mounted", new[] { "Mounted" }), "Police_Mounted");
+        Guard(StewardKit, "steward kit");
+        Guard(Mounted, "mounted rider"); Save();
+        Guard(Shots, "renders");
+        File.WriteAllText(outDir + "/unity_arrest_check.txt", log + $"problems {problems}\n");
+        Debug.Log("HCARREST done, problems " + problems);
+    }
+
+    // ---------------------------------------------------------------- imports and variants
+
+    static AnimationClip Load(string path, string name) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => c.name == name);
+    static string ClipName(string path) => Path.GetFileNameWithoutExtension(path).Substring(3);
+
+    static void Import(string path)
+    {
+        var mi = AssetImporter.GetAtPath(path) as ModelImporter; var want = ClipName(path);
+        var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")).ToList();
+        var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault(); var c0 = clips.FirstOrDefault();
+        int meshes = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().Count();
+        var ca = mi ? mi.clipAnimations.FirstOrDefault() : null;
+        bool loop = want.Contains("Escort") || want.Contains("KneelCuffed") || want == "Cell_Sit";
+        Check(mi && mi.animationType == ModelImporterAnimationType.Human && avatar && avatar.isValid && clips.Count == 1 && c0.name == want && c0.isHumanMotion && meshes == 0 && c0.isLooping == loop,
+            $"{Path.GetFileName(path)}: {(mi ? mi.animationType.ToString() : "?")}, avatar {(avatar ? avatar.isValid : false)}, takes {clips.Count} '{(c0 ? c0.name : "-")}' (take '{(ca != null ? ca.takeName : "-")}'), {(c0 ? c0.length : 0):0.000} s = {(c0 ? Mathf.RoundToInt(c0.length * 30) : 0)} frames, loop {(c0 ? c0.isLooping : false)}, meshes {meshes}");
+    }
+
+    static void AddFeetVariant(string path)
+    {
+        var mi = AssetImporter.GetAtPath(path) as ModelImporter; if (!mi) return;
+        var cs = mi.clipAnimations.ToList(); if (cs.Count != 1) return; var c = cs[0];
+        cs.Add(new ModelImporterClipAnimation
+        {
+            name = c.name + "__Feet", takeName = c.takeName, firstFrame = c.firstFrame, lastFrame = c.lastFrame, loopTime = c.loopTime, loopPose = c.loopPose,
+            lockRootRotation = c.lockRootRotation, lockRootHeightY = c.lockRootHeightY, lockRootPositionXZ = c.lockRootPositionXZ,
+            keepOriginalOrientation = c.keepOriginalOrientation, keepOriginalPositionY = false, keepOriginalPositionXZ = c.keepOriginalPositionXZ,
+            heightFromFeet = true, rotationOffset = c.rotationOffset, heightOffset = c.heightOffset, cycleOffset = c.cycleOffset, mirror = c.mirror,
+            maskType = c.maskType, wrapMode = c.wrapMode,
+        });
+        mi.clipAnimations = cs.ToArray(); mi.SaveAndReimport();
+    }
+
+    static AnimationClip VariantClip(string path, int v) => Load(path, ClipName(path) + (v >= 2 ? "__Feet" : ""));
+
+    // ---------------------------------------------------------------- grounding
+
+    static void Ground(string path)
+    {
+        var name = ClipName(path); bool officer = name.EndsWith("_Officer"); bool van = name == "Arrest_Van_Suspect";
+        var rigs = officer ? new[] { ("WP6b Police_Foot", P("Police_Foot")), ("WP6 Fan_Home_A", Wp6) } : new[] { ("WP6b Brian", P("Brian")), ("WP6 Fan_Home_A", Wp6) };
+        var ok = new bool[4]; var worst = new float[4];
+        for (int v = 0; v < 4; v++) { ok[v] = true; worst[v] = 0; }
+        var lines = new List<string>();
+        foreach (var (rig, rp) in rigs)
+        {
+            var row = new StringBuilder($"{name} on {rig}:");
+            for (int v = 0; v < 4; v++)
+            {
+                var c = VariantClip(path, v); if (!c) { row.Append($" [{v}] missing"); ok[v] = false; continue; }
+                var lows = new List<float>(); float fwd0 = 0;
+                foreach (float f in new[] { 0f, .25f, .5f, .75f, 1f })
+                {
+                    var go = Spawn(rp, Vector3.zero, 0); var a = Pose(go, c, c.length * f * .999f, v % 2 == 1);
+                    lows.Add(Extent(go).minY); if (f == 0) fwd0 = Vector3.Dot(a.bodyRotation * Vector3.forward, Vector3.forward); Object.DestroyImmediate(go);
+                }
+                foreach (var g in graphs) if (g.IsValid()) g.Destroy(); graphs.Clear();
+                bool good = lows.All(l => l > -.05f && l < (van ? .62f : .05f)) && fwd0 > .9f;
+                ok[v] &= good; worst[v] = Mathf.Max(worst[v], van ? -Mathf.Min(0, lows.Min()) : lows.Max(l => Mathf.Abs(l)));
+                row.Append($" [{v}] {string.Join(" ", lows.Select(l => l.ToString("+0.00;-0.00")))} fwd {fwd0:0.00};");
+            }
+            lines.Add(row.ToString());
+        }
+        int pick = Enumerable.Range(0, 4).FirstOrDefault(v => ok[v]); bool any = ok.Any(x => x); best[name] = any ? pick : 0;
+        foreach (var l in lines) Note(l);
+        Check(any, $"{name}: grounded within 5 cm on both rigs with [{pick}] {(any ? Variants[pick] : "none")} (worst |low| per set-up: {string.Join(" / ", worst.Select(w => w.ToString("0.00")))})");
+    }
+
+    // ---------------------------------------------------------------- paired contact
+
+    static HumanBodyBones Bone(string b) => b == "RightForeArm" ? HumanBodyBones.RightLowerArm : (HumanBodyBones)Enum.Parse(typeof(HumanBodyBones), b);
+
+    static void Contacts()
+    {
+        var file = "Assets/HCVerify/arrest_contacts.txt";
+        if (!File.Exists(file)) { Check(false, file + " missing"); return; }
+        var pairs = new[] { ("Police_Foot + Brian", P("Police_Foot"), P("Brian")), ("Police_Riot + Josh", P("Police_Riot"), P("Josh")), ("Police_Foot + WP6 Fan_Home_A", P("Police_Foot"), Wp6) };
+        foreach (var line in File.ReadAllLines(file).Where(l => l.Trim().Length > 0))
+        {
+            var t = line.Split(' '); string clip = t[0]; int fr = int.Parse(t[1]), nf = int.Parse(t[2]); string ob = t[3], sb = t[4]; float bl = float.Parse(t[5], System.Globalization.CultureInfo.InvariantCulture);
+            string oPath = Anims + "BL_" + clip + "_Officer.fbx", sPath = Anims + "BL_" + clip + "_Suspect.fbx";
+            int vo = best.TryGetValue(clip + "_Officer", out var x) ? x : 0, vs = best.TryGetValue(clip + "_Suspect", out var y) ? y : 0;
+            var oc = VariantClip(oPath, vo); var sc = VariantClip(sPath, vs);
+            if (!oc || !sc) { Check(false, $"{clip}: clips missing"); continue; }
+            var parts = new List<string>(); bool ok = true;
+            foreach (var (label, op, sp) in pairs)
+            {
+                var s = Spawn(sp, Vector3.zero, 0); var o = Spawn(op, Off, 0);
+                var sa = Pose(s, sc, Mathf.Min(fr / 30f, sc.length * .999f), vs % 2 == 1); var oa = Pose(o, oc, Mathf.Min(fr / 30f, oc.length * .999f), vo % 2 == 1);
+                float d = Vector3.Distance(oa.GetBoneTransform(Bone(ob)).position, sa.GetBoneTransform(Bone(sb)).position);
+                ok &= Mathf.Abs(d - bl) < .08f; parts.Add($"{label} {d:0.000} ({d - bl:+0.000;-0.000})");
+                Object.DestroyImmediate(s); Object.DestroyImmediate(o);
+            }
+            foreach (var g in graphs) if (g.IsValid()) g.Destroy(); graphs.Clear();
+            Check(ok && oc.length * 30 > nf - 1 && Mathf.Abs(oc.length - sc.length) < .001f,
+                $"{clip} frame {fr}/{nf} officer {ob} to suspect {sb}: Blender {bl:0.000} m; {string.Join("; ", parts)}; clip lengths {oc.length:0.000} / {sc.length:0.000} s");
+        }
+    }
+
+    // ---------------------------------------------------------------- characters
+
+    static int Tris(Mesh m) => m ? Enumerable.Range(0, m.subMeshCount).Sum(s => (int)m.GetIndexCount(s) / 3) : 0;
+
+    static void Character(string n, string[] kits)
+    {
+        string path = P(n); var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+        if (!mi) { Check(false, path + " missing"); return; }
+        var avatar = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+        var go = AssetDatabase.LoadAssetAtPath<GameObject>(path); var smr = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        int[] tris = Enumerable.Range(0, 3).Select(i => smr.Where(r => r.name.EndsWith("_LOD" + i)).Sum(r => Tris(r.sharedMesh))).ToArray();
+        var lod0 = smr.FirstOrDefault(r => r.name.EndsWith("_LOD0"));
+        float h; { var g0 = Spawn(path, Vector3.zero, 0); var (lo, hi) = Extent(g0); h = hi - lo; Object.DestroyImmediate(g0); }
+        var mats = smr.SelectMany(r => r.sharedMaterials).Distinct().ToList();
+        Check(mi.animationType == ModelImporterAnimationType.Human && avatar && avatar.isValid && avatar.isHuman, $"{n}: Humanoid avatar valid {(avatar ? avatar.isValid : false)}, bones {(lod0 ? lod0.bones.Length : 0)}, renderers {smr.Length}");
+        Check(smr.Length == 3 && tris[0] >= 6000 && tris[0] <= 8000 && tris[1] <= 3000 && tris[2] <= 1000, $"{n}: tris LOD0/1/2 {string.Join(" / ", tris)} (budget 6-8k / 3k / 1k)");
+        Check(h > 1.6f && h < 1.95f, $"{n}: height {h:0.00} m");
+        Check(mats.Count == 1 && mats[0] && mats[0].name == $"M_WP6b_{n}_{kits[0]}" && mats[0].shader && mats[0].shader.name == "HooliganCity/Lit",
+            $"{n}: one material {string.Join(",", mats.Select(m => m ? m.name + " (" + m.shader.name + ")" : "null"))}");
+        foreach (var k in kits) KitTexture(n, k);
+    }
+
+    static void KitTexture(string n, string k)
+    {
+        var m = Kit(n, k); var t = m ? m.GetTexture("_BaseMap") as Texture2D : null;
+        var ti = t ? AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(t)) as TextureImporter : null;
+        int android = ti ? ti.GetPlatformTextureSettings("Android").maxTextureSize : 0, ios = ti ? ti.GetPlatformTextureSettings("iOS").maxTextureSize : 0;
+        Check(m && m.shader.name == "HooliganCity/Lit" && t && ti && ti.maxTextureSize == 1024 && android == 512 && ios == 512,
+            $"{n} {k}: material {(m ? m.name + " (" + m.shader.name + ")" : "missing")}, _BaseMap {(t ? t.name + " " + t.width + "px" : "missing")}, max {(ti ? ti.maxTextureSize : 0)}, Android {android}, iOS {ios}");
+    }
+
+    static void StewardKit()
+    {
+        KitTexture("Brian", "Steward");
+        var m = Kit("Brian", "Steward"); var t = m ? m.GetTexture("_BaseMap") as Texture2D : null;
+        if (!t) return;
+        var path = AssetDatabase.GetAssetPath(t); var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+        bool wasReadable = ti.isReadable; if (!wasReadable) { ti.isReadable = true; ti.SaveAndReimport(); t = AssetDatabase.LoadAssetAtPath<Texture2D>(path); }
+        var px = t.GetPixels(); int orange = px.Count(c => c.r > .6f && c.g > .25f && c.g < .6f && c.b < .2f);
+        Check(orange > px.Length / 50, $"Brian Steward: orange texels {orange * 100f / px.Length:0.0} % of the atlas (the shirt region)");
+        if (!wasReadable) { ti.isReadable = false; ti.SaveAndReimport(); }
+    }
+
+    static (GameObject horse, GameObject rider, Vector3 hipsOverSeat, float footBelowSeat) Mount(string riderPath, Vector3 pos, Material kit = null)
+    {
+        var horse = Spawn(HorsePath, pos, 0); var seat = horse.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Point_RiderSeat");
+        var idle = AssetDatabase.LoadAllAssetsAtPath(HorsePath).OfType<AnimationClip>().FirstOrDefault(c => c.name == "Horse_Idle");
+        if (idle) Pose(horse, idle, .5f);
+        if (!seat) return (horse, null, Vector3.zero, 0);
+        var rider = Spawn(riderPath, seat.position, 0, kit); rider.transform.SetParent(seat, true);
+        var ride = Load(AnimsPath, "Ride_Idle"); var a = ride ? Pose(rider, ride, .5f) : null;
+        var hips = a ? a.GetBoneTransform(HumanBodyBones.Hips).position - seat.position : Vector3.zero;
+        float foot = a ? seat.position.y - Mathf.Min(a.GetBoneTransform(HumanBodyBones.LeftFoot).position.y, a.GetBoneTransform(HumanBodyBones.RightFoot).position.y) : 0;
+        return (horse, rider, hips, foot);
+    }
+
+    static void Mounted()
+    {
+        var ride = Load(AnimsPath, "Ride_Idle");
+        Check(ride && ride.isHumanMotion, $"WP6 Ride_Idle (HM_Anims.fbx): {(ride ? $"human {ride.isHumanMotion}, {ride.length:0.00} s" : "missing")}");
+        var a = Mount(P("Police_Mounted"), Vector3.zero); var b = Mount(W6 + "Police_Mounted.fbx", new Vector3(3, 0, 0));
+        Check(a.rider && b.rider, $"Point_RiderSeat on Police_Horse: {(a.rider ? "found" : "missing")}");
+        if (a.rider && b.rider)
+            Check(Mathf.Abs(a.hipsOverSeat.y - b.hipsOverSeat.y) < .06f && Mathf.Abs(a.hipsOverSeat.z - b.hipsOverSeat.z) < .08f,
+                $"WP6b rider on the seat: hips {a.hipsOverSeat.y:0.000} m over the seat, {a.hipsOverSeat.z:+0.000;-0.000} m along; feet {a.footBelowSeat:0.00} m below it. WP6 rider: hips {b.hipsOverSeat.y:0.000} / {b.hipsOverSeat.z:+0.000;-0.000}, feet {b.footBelowSeat:0.00}");
+        Object.DestroyImmediate(a.horse); Object.DestroyImmediate(b.horse); foreach (var g in graphs) if (g.IsValid()) g.Destroy(); graphs.Clear();
+    }
+
+    // ---------------------------------------------------------------- shared
+
+    static GameObject Spawn(string path, Vector3 pos, float yaw, Material kit = null)
+    {
+        var go = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+        go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+        var an = go.GetComponentInChildren<Animator>(); if (an && !an.hasTransformHierarchy) AnimatorUtility.DeoptimizeTransformHierarchy(an.gameObject);
+        if (kit) foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.sharedMaterial = kit;
+        foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) r.updateWhenOffscreen = true;
+        var g = go.GetComponent<LODGroup>(); if (g) g.enabled = false;
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) if (r.name.EndsWith("_LOD1") || r.name.EndsWith("_LOD2")) r.enabled = false;
+        return go;
+    }
+
+    static Animator Pose(GameObject go, AnimationClip clip, float t, bool footIK = false)
+    {
+        var a = go.GetComponentInChildren<Animator>(); if (!a) return null;
+        a.cullingMode = AnimatorCullingMode.AlwaysAnimate; a.applyRootMotion = false;
+        var g = PlayableGraph.Create(go.name + clip.name); g.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+        var o = AnimationPlayableOutput.Create(g, "o", a); var p = AnimationClipPlayable.Create(g, clip); p.SetApplyFootIK(footIK);
+        o.SetSourcePlayable(p); p.SetTime(t); p.SetSpeed(0); g.Evaluate(0); graphs.Add(g);
+        return a;
+    }
+
+    static (float minY, float maxY) Extent(GameObject go)
+    {
+        var r = go.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(s => s.name.EndsWith("_LOD0")) ?? go.GetComponentsInChildren<SkinnedMeshRenderer>(true).First();
+        var m = new Mesh(); r.BakeMesh(m, true);
+        var v = m.vertices.Select(p => r.transform.position + r.transform.rotation * p).ToArray(); Object.DestroyImmediate(m);
+        return (v.Min(p => p.y), v.Max(p => p.y));
+    }
+
+    static GameObject Box(Vector3 center, Vector3 size, Color c)
+    {
+        var b = GameObject.CreatePrimitive(PrimitiveType.Cube); b.transform.position = center; b.transform.localScale = size;
+        var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", .1f); b.GetComponent<Renderer>().sharedMaterial = m; return b;
+    }
+
+    static GameObject Label(string text, Vector3 pos, float yaw)
+    {
+        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var l = new GameObject("L"); var tm = l.AddComponent<TextMesh>(); tm.font = font; tm.text = text; tm.characterSize = .05f; tm.fontSize = 48;
+        tm.anchor = TextAnchor.MiddleCenter; tm.color = Color.black; l.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+        l.transform.position = pos; l.transform.rotation = Quaternion.Euler(0, yaw, 0); return l;
+    }
+
+    static void Shots()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.6f, .69f, .82f); RenderSettings.ambientEquatorColor = new Color(.62f, .6f, .55f); RenderSettings.ambientGroundColor = new Color(.33f, .31f, .28f);
+        var sun = new GameObject("Sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = .72f; sun.intensity = 1.65f; sun.color = new Color(1, .91f, .78f); sun.transform.rotation = Quaternion.Euler(38, 150, 0);
+        var vol = new GameObject("Volume").AddComponent<Volume>(); vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/NewCity/Settings/Volume_Day.asset");
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); ground.transform.localScale = new Vector3(30, 1, 30);
+        var gm = new Material(Shader.Find("Universal Render Pipeline/Lit")); gm.SetColor("_BaseColor", new Color(.46f, .46f, .45f)); gm.SetFloat("_Smoothness", .1f); ground.GetComponent<Renderer>().sharedMaterial = gm;
+        var all = new List<GameObject>();
+        // storyboard: officer (Police_Foot, Patrol) and suspect (Brian, Home kit), snapped by the pair offset, one panel per step
+        var rows = new[]
+        {
+            new[] { ("Arrest_Grab", 0f, ""), ("Arrest_Grab", 1f, ""), ("Arrest_Takedown", .5f, ""), ("Arrest_Takedown", 1f, ""), ("Arrest_Cuff", .5f, ""), ("Arrest_Stand", .45f, ""), ("Arrest_Stand", 1f, "") },
+            new[] { ("Arrest_Escort", 0f, ""), ("Arrest_Escort", .5f, ""), ("Arrest_Van", .2f, "van"), ("Arrest_Van", .55f, "van"), ("Arrest_Van", 1f, "van"), ("Arrest_KneelCuffed", .5f, "solo"), ("Cell_Sit", .5f, "bench") },
+        };
+        for (int r = 0; r < rows.Length; r++)
+        {
+            for (int k = 0; k < rows[r].Length; k++)
+            {
+                var (clip, f, prop) = rows[r][k]; float x = (k - 3) * 2.7f;
+                bool solo = prop == "solo" || prop == "bench";
+                string sfx = prop == "bench" ? "" : "_Suspect";   // only the cell sit has no _Suspect suffix (the first run left KneelCuffed in T-pose here)
+                string sPath = Anims + "BL_" + clip + sfx + ".fbx", oPath = Anims + "BL_" + clip + "_Officer.fbx";
+                string sName = clip + sfx, oName = clip + "_Officer";
+                var sc = VariantClip(sPath, best.TryGetValue(sName, out var vs) ? vs : 0);
+                var s = Spawn(P("Brian"), new Vector3(x, 0, 0), 0, Kit("Brian", "Home")); if (sc) Pose(s, sc, sc.length * f * .999f, vs % 2 == 1); all.Add(s);
+                if (!solo) { var oc = VariantClip(oPath, best.TryGetValue(oName, out var vo) ? vo : 0); var o = Spawn(P("Police_Foot"), new Vector3(x, 0, 0) + Off, 0); if (oc) Pose(o, oc, oc.length * f * .999f, vo % 2 == 1); all.Add(o); }
+                if (prop == "van") all.Add(Box(new Vector3(x, .29f, .40f + 1.5f), new Vector3(2.0f, .58f, 3.0f), new Color(.85f, .85f, .87f)));
+                if (prop == "bench") all.Add(Box(new Vector3(x, .225f, -.15f), new Vector3(1.2f, .45f, .5f), new Color(.45f, .33f, .22f)));
+                all.Add(Label($"{clip.Replace("Arrest_", "")} {f * 100:0}%", new Vector3(x, 2.35f, 0), 205));
+            }
+            Render(new Vector3(0, .9f, 0), 14, 205, 14.5f, 30, r == 0 ? "unity_arrest_chain.png" : "unity_arrest_more.png", 1920, 700);
+            foreach (var go in all) Object.DestroyImmediate(go); all.Clear(); foreach (var g in graphs) if (g.IsValid()) g.Destroy(); graphs.Clear();
+        }
+        // steward and mounted line-up: WP6b Steward (Brian) and WP6 Steward; WP6b rider and WP6 rider on the WP6 horse
+        { var s = Spawn(P("Brian"), new Vector3(-3.4f, 0, 0), -20, Kit("Brian", "Steward")); var c = Load(Anims + "MX_Talk.fbx", "Talk"); if (c) Pose(s, c, 1f); all.Add(s); all.Add(Label("WP6b Steward (Brian)", new Vector3(-3.4f, 2.1f, 0), 180)); }
+        if (File.Exists(W6 + "Steward.fbx")) { var s = Spawn(W6 + "Steward.fbx", new Vector3(-2.2f, 0, 0), -20); var c = Load(AnimsPath, "Idle"); if (c) Pose(s, c, .5f); all.Add(s); all.Add(Label("WP6 Steward", new Vector3(-2.2f, 2.1f, 0), 180)); }
+        var m1 = Mount(P("Police_Mounted"), new Vector3(.3f, 0, 0)); all.Add(m1.horse); all.Add(Label("WP6b mounted", new Vector3(.3f, 3.0f, 0), 180));
+        var m2 = Mount(W6 + "Police_Mounted.fbx", new Vector3(2.9f, 0, 0)); all.Add(m2.horse); all.Add(Label("WP6 mounted", new Vector3(2.9f, 3.0f, 0), 180));
+        Render(new Vector3(-.2f, 1.2f, 0), 8, 160, 11, 35, "unity_steward_mounted.png", 1672, 941);
+        Render(new Vector3(.3f, 1.9f, 0), 10, 240, 4.2f, 35, "unity_mounted_close.png", 900, 900);
+        foreach (var go in all) Object.DestroyImmediate(go); foreach (var g in graphs) if (g.IsValid()) g.Destroy(); graphs.Clear();
+    }
+
+    static void Render(Vector3 look, float pitch, float yaw, float dist, float fov, string file, int w, int h, float ortho = 0)
+    {
+        var cam = new GameObject("Cam").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.68f, .76f, .86f); cam.fieldOfView = fov > 0 ? fov : 35; cam.farClipPlane = 600; cam.nearClipPlane = .2f;
+        if (ortho > 0) { cam.orthographic = true; cam.orthographicSize = ortho; }
+        cam.transform.rotation = Quaternion.Euler(pitch, yaw, 0); cam.transform.position = look - cam.transform.forward * dist;
+        cam.gameObject.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
+        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; cam.targetTexture = rt;
+        for (int i = 0; i < 2; i++) { var req = new RenderPipeline.StandardRequest { destination = rt }; if (RenderPipeline.SupportsRenderRequest(cam, req)) RenderPipeline.SubmitRenderRequest(cam, req); else cam.Render(); }
+        RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); File.WriteAllBytes(outDir + "/" + file, t.EncodeToPNG());
+        RenderTexture.active = null; Object.DestroyImmediate(cam.gameObject);
+    }
+}

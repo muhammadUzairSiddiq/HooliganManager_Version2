@@ -1,6 +1,8 @@
 # WP6b: Mixamo characters, team kits and the clip map (MODELS lane) - 19 December 2026
 
 **Status:** built in Blender. An isolated Unity batch check ran in HCVerify only; the main editor was not opened.
+**20 Dec:** the paired arrest chain, the cell sit, the kneel fix, the WP6b mounted rider and the Brian Steward kit
+were added (sections 3, 5.6, 6 and 7.1).
 Nothing is committed. The Unity lane still has to wire the clips into `AC_*` and remove the random clip picks
 from `AgentAnimController` (section 6).
 
@@ -298,6 +300,60 @@ the states should use the clips below.
 | Police Run | **random** (65 %) | NR `Police Run` when chasing a target, otherwise Run | chase target set |
 | Match lost | `Disappointed` (random in Downtime) | MX_Defeated | final whistle, losing side |
 
+### 5.6 Paired arrest chain (O10-O15 with S7-S12), authored in Blender
+
+`Tools/Blender/NewCity/characters_wp6b/wp6b_arrest.py` builds the chain on two Swat skeletons in one scene. It does
+not use the PA key poses any more, so their sinking and missing calibration (section 7) no longer matter for the arrest.
+
+**How the pair lines up:**
+- Both clips of a step have the **same length**, so they stay frame-matched when they start on the same frame.
+- **Pair offset:** the suspect's root is the anchor. Snap the officer to
+  `suspect.position + suspect.rotation * (0.42, 0, -0.20)`, with the officer's rotation set to `suspect.rotation`.
+  The officer stands 0.42 m to the suspect's right and 0.20 m behind.
+- **Start the paired states together.** On the same frame, call `Play(state, 0, 0)` on both Animators, with no
+  crossfade into the paired state. Disable root motion and NavMesh steering on both until the step ends.
+- **In place and grounded:**
+  - Every clip except the van step keeps the root on the spot.
+  - In Blender the feet sit on the floor and nothing else goes below it. Knees touch down where a key asks for it
+    (0.004 m). The cell bench seat is 0.45 m.
+- **Unity setting (required).** The metas set Root Transform Position (Y) "Based Upon: Feet".
+  - **Tick Foot IK on every `BL_Arrest_*` and `BL_Cell_Sit` state.**
+  - With both, the isolated check kept every clip within 0.05 m of the ground on the WP6b and the WP6 rig.
+  - Based on the original with Foot IK off, the kneeling clips sat 0.11-0.15 m low.
+- **Hand contact in Unity (WP6b pairs).** The arm grip and the hand on the head land within 0.03 m of the Blender
+  distance. The cuffs grip lands 0.05-0.08 m wider: the officer's left hand to the suspect's right hand, in Cuff,
+  Stand and Escort.
+  - Fix it in code with an IK pass on the officer's left hand: `OnAnimatorIK`, `SetIKPosition(AvatarIKGoal.LeftHand, ...)`
+    to the suspect's `RightHand` bone, at weight 1 during those three steps. This is the usual fix for paired clips on
+    differing bodies.
+
+| Step | Officer | Suspect | Frames (30 fps) | Contact the code can rely on |
+| --- | --- | --- | --- | --- |
+| 1 Grab | `BL_Arrest_Grab_Officer` | `BL_Arrest_Grab_Suspect` | 30 | at frame 30: officer right hand on the suspect's right forearm, officer left hand on the suspect's right hand |
+| 2 Takedown | `BL_Arrest_Takedown_Officer` | `BL_Arrest_Takedown_Suspect` | 45 | both grips held; both end kneeling |
+| 3 Cuff | `BL_Arrest_Cuff_Officer` | `BL_Arrest_Cuff_Suspect` | 60 | officer left hand at the suspect's wrists. Show the cuffs prop from frame 30 (bone `RightHand` of the suspect) |
+| 3b Wait cuffed | - | `BL_Arrest_KneelCuffed_Suspect` (loop) | 60 | the suspect waits kneeling if the officer leaves |
+| 4 Stand | `BL_Arrest_Stand_Officer` | `BL_Arrest_Stand_Suspect` | 54 | both grips held; both end standing in the escort hold |
+| 5 Escort | `BL_Arrest_Escort_Officer` (loop) | `BL_Arrest_Escort_Suspect` (loop) | 36 | walk at 0.8 m/s. Move both roots together at 0.8 m/s along the path, or scale the clip speed by speed / 0.8 |
+| 6 Van | `BL_Arrest_Van_Officer` | `BL_Arrest_Van_Suspect` | 72 | officer left hand on the suspect's head at frames 6-14. The suspect steps up and in |
+| Custody | - | `BL_Cell_Sit` (loop) | 60 | seat 0.45 m, root 0.10 m behind the bench's front edge |
+
+**Van step placement:**
+- Stand the pair facing the open rear doors, with the suspect's root 0.40 m from the rear edge. This is
+  `PoliceVan` `Door_Rear*`, floor 0.58 m.
+- The suspect clip carries the body 1.0 m forward and 0.58 m up. At the end, either hide the suspect, or set the
+  root to the body and parent it to the van.
+- The officer clip stays in place.
+
+**Chain timing:** 1.0 + 1.5 + 2.0 + 1.8 s puts the suspect cuffed and standing 6.3 s after the grab. The escort
+then loops until the van, and the van step takes 2.4 s.
+
+**Review images**, all in `Artifacts/NewCity/Art/characters_wp6b/`:
+- `arrest_storyboard_chain.png`: steps 1-4 from the front-right, behind-left and top.
+- `arrest_storyboard_more.png`: escort, van, cuffed kneel and cell sit.
+- `arrest_contacts_closeup.png`: the hands at each contact frame.
+- `unity_arrest_chain.png` and `unity_arrest_more.png`: the same steps retargeted in Unity on Police_Foot and Brian.
+
 ## 6. Code changes for the Unity lane
 
 The models lane did not change any code.
@@ -315,8 +371,21 @@ The models lane did not change any code.
    and snap it to the body at the end of the clip.
    - **Foot IK.** Leave Foot IK off on the PA states. The PA clips are key poses without IK goals; with Foot IK on,
      their feet lift by up to 0.58 m.
-   - **Kneel and sit poses sit 0.13-0.15 m low** on our rigs: MX_Kneel_Idle, Suspect Kneel Cuffed, Suspect Bench
-     Sit. Set "Root Transform Position (Y) Based Upon: Feet" on those states, or check them visually.
+   - **Kneel and sit poses (fixed, 20 Dec).** Suspect Kneel Cuffed and Suspect Bench Sit are replaced by
+     `BL_Arrest_KneelCuffed_Suspect` and `BL_Cell_Sit`.
+     - **Tick Foot IK on their states, on every `BL_Arrest_*` state, and on MX_Kneel_Idle.** The BL metas already
+       have Y "Based Upon: Feet".
+     - Measured in the isolated check, lowest vertex on WP6b Brian / WP6 Fan_Home_A, without the fix then with it:
+
+       | Clip | Without | With |
+       | --- | --- | --- |
+       | MX_Kneel_Idle | -0.11 / -0.09 | -0.01 / -0.02 |
+       | KneelCuffed | -0.11 / -0.06 | 0.00 / -0.01 |
+       | Cell_Sit | -0.04 / -0.02 | -0.01 / -0.01 |
+
+     - MX_Kneel_Down still ends 0.06-0.07 m low on Brian in every set-up (section 8).
+   - **The four sinking PA clips** (Police Takedown, Police Cuff, Police Lift Up, Suspect Into Car) are no longer in
+     the clip map. The paired BL clips of section 5.6 replace them, together with the layered work-arounds above.
 5. **Characters.** Make prefabs with one LODGroup each, using the WP6 `EnsureLods` rule. Set kit materials by
    role (section 3).
 
@@ -349,7 +418,7 @@ The models lane did not change any code.
 | Clip | Rigs | Finding |
 | --- | --- | --- |
 | MX_Tackle | 2 | Mid-dive a hand reaches 0.16-0.17 m under the ground. Minor at the RTS camera; left as it is |
-| PA Police Takedown, Police Cuff, Police Lift Up, Suspect Into Car | 4 × 2 | The kneeling and ducking key poses sink 0.11-0.27 m on both new rigs. Section 5 now plays their upper body as a layer over grounded MX legs (MX_Kneel_Down, MX_Kneel_Idle, MX_Car_Enter) |
+| PA Police Takedown, Police Cuff, Police Lift Up, Suspect Into Car | 4 × 2 | The kneeling and ducking key poses sink 0.11-0.27 m on both new rigs. Since 20 Dec they are not used: the paired BL clips replace them (section 5.6) |
 
 **Reused PA clips that pass on both rigs:** Desk Write, Grab Arm, Escort Walk, Seat Suspect, Radio, Push Back,
 Seized, Kneel Cuffed, Cuffed Stand, Cuffed Walk, Shove and Bench Sit.
@@ -381,16 +450,86 @@ Blender renders: `blender_lineup_close.png`, `blender_lineup_rts.png`, `blender_
 - burst, collections, mathematics, collab-proxy, searcher, services.core, timeline, ugui and the test frameworks
   were copied from the main project's `Library/PackageCache`. This was read only; the main editor was not touched.
 
+### 7.1 Arrest package check (20 Dec, `HCVerifyArrest.cs.txt`)
+
+**Method:**
+- The 14 BL clips, the Steward kit, WP6b_Police_Mounted, and WP6 `Police_Horse`, `Police_Mounted`, `Steward` and
+  `HM_Anims` were copied into HCVerify. The main editor was not opened.
+- For the variant test, each probed clip got a duplicate import with Y "Based Upon: Feet". Each clip was then
+  sampled at 0/25/50/75/100 % in four set-ups: Y based on Original or Feet, each with Foot IK off and on.
+- Rigs: officer clips on WP6b Police_Foot and WP6 Fan_Home_A; suspect clips on WP6b Brian and WP6 Fan_Home_A.
+- Pair contacts: the suspect at the origin, the officer snapped by the pair offset. The distance between the named
+  bones was compared with Blender for three pairs: Police_Foot + Brian, Police_Riot + Josh, Police_Foot + Fan_Home_A.
+
+**Result: 4 FAIL**, in `Artifacts/NewCity/Art/characters_wp6b/unity_arrest_check.txt`.
+- **Imports: 14 of 14 ok.**
+  - Each is Humanoid with a valid avatar and no mesh.
+  - Each has one take named after the clip (the FBX take is now named after the clip, not "Scene").
+  - Frames are 30/45/60/54/36/72/60/60, and the loop flags are right. Every clip faces forward at 0 %.
+- **Grounding** (worst lowest vertex over both rigs and all five samples):
+
+  | Clip | Original Y, Foot IK off | Feet Y, Foot IK on (shipped) |
+  | --- | --- | --- |
+  | Cuff officer / suspect | 0.12 / 0.11 | 0.01 / 0.01 |
+  | KneelCuffed | 0.11 | 0.01 |
+  | Stand officer / suspect | 0.12 / 0.14 | 0.01 / 0.04 |
+  | Takedown officer / suspect | 0.13 / 0.15 | 0.04 / 0.05 |
+  | Grab, Escort, Van, Cell_Sit | 0.01-0.06 | 0.01-0.03 |
+  | MX_Kneel_Idle | 0.11 | 0.02 |
+
+  - The van suspect reaches the 0.58 m van floor by 50 %.
+  - **FAIL 1:** MX_Kneel_Down ends 0.06-0.07 m low on Brian in every set-up. It is used only for O27 / Task Treat.
+- **Pair contacts** (Unity minus Blender, in m):
+  - The arm grip (officer RightHand to suspect RightForeArm) is within -0.02 to +0.03 on the WP6b pairs, and
+    -0.05 to 0.00 on Fan_Home_A.
+  - The hand on the head (Van, frame 10) is +0.016 / +0.029 on the WP6b pairs and -0.015 on Fan_Home_A.
+  - The cuffs grip (officer LeftHand to suspect RightHand) is the weak point:
+
+    | Step | Police_Foot + Brian | Police_Riot + Josh | Police_Foot + Fan_Home_A | Check |
+    | --- | --- | --- | --- | --- |
+    | Grab | 0.00 | -0.01 | +0.03 | ok |
+    | Takedown | +0.02 | +0.03 | +0.07 | ok |
+    | Cuff | +0.074 | +0.076 | +0.124 | **FAIL 2** |
+    | Stand | +0.055 | +0.054 | +0.103 | **FAIL 3** |
+    | Escort | +0.050 | +0.051 | +0.102 | **FAIL 4** |
+
+  - These 3 FAILs fail the 0.08 m rule only on the WP6 Quaternius suspect. On the WP6b pairs the cuffs hand is
+    0.05-0.08 m wider than in Blender: a visible gap close up, but not at the RTS camera. The fix is the left-hand
+    IK pass in section 5.6.
+- **Steward and mounted rider: all ok.**
+  - WP6b_Police_Mounted: valid avatar, 52 bones, 7000 / 3000 / 999 tris, 1.78 m, one HC_Lit material, texture 1024
+    (512 on mobile).
+  - Brian Steward: HC_Lit, 1024 / 512, with 15 % of the atlas orange (the polo).
+  - On the WP6 horse's `Point_RiderSeat` with WP6 `Ride_Idle`, the hips are 0.61 m over the seat and 0.26 m behind
+    it, against 0.59 m and 0.30 m for the WP6 rider. The rider sits like the WP6 rider.
+
+**Renders**, in the same folder:
+
+| File | What it shows |
+| --- | --- |
+| `unity_arrest_chain.png` | Grab, takedown, cuff and stand on Police_Foot (Patrol) and Brian (Home) |
+| `unity_arrest_more.png` | Escort, van and cell sit. The KneelCuffed panel shows a T-pose: a file-name bug in the check's render list, fixed in the script copy. The clip itself imports and grounds (above); the Blender storyboard shows it |
+| `unity_steward_mounted.png`, `unity_mounted_close.png` | Both riders on the horse, and both stewards |
+
+**Not checked:**
+- The main project, the controllers and Play mode. Foot IK on a state and the IK pass are for the Unity lane.
+- The shipped metas were changed to Feet Y after the run. They match the tested Feet variant setting for setting,
+  but they were not re-imported.
+- Any device.
+
 ## 8. Gaps
 
-- **Mounted rider and steward** have no WP6b version. WP6 is used for them, which mixes the two styles in the same scene.
+- **Mounted rider and steward:** built on 20 Dec (WP6b_Police_Mounted, Brian Steward). The horse stays WP6.
 - **Not authored yet:**
   - `Horse_SideStep` (H4): the code strafes the horse with `Horse_WalkSlow` until it exists.
-  - The paired-offset calibration for the PA arrest pairs: the old `PoliceActions/Calibration` assets.
+  - The PA arrest pairs need no calibration any more: the BL arrest chain (section 5.6) carries its own pair offset.
+  - The cuffs grip needs a left-hand IK pass in code (section 5.6). The models lane cannot fix it for every body.
 - **PA clips** are the old project's generated key poses. They are Humanoid and retarget onto both rigs, but they
   are simpler than Mixamo motion capture. They are the only arrest, cuff, radio and desk clips in the project.
-  - Their four kneel and duck poses sink 0.11-0.27 m. Section 5 layers them over MX legs.
-  - The kneel and sit poses sit 0.13-0.15 m low (section 6, item 4).
+  - Their four kneel and duck poses sink 0.11-0.27 m. They are no longer used: section 5.6 replaces the arrest,
+    cuff, kneel and bench clips.
+  - The radio and desk poses stay PA.
 - **MX_Tackle** puts a hand 0.16 m under the ground mid-dive.
+- **MX_Kneel_Down** ends 0.06-0.07 m low on Brian (O27 Treat). It is minor at the RTS camera.
 - **Old city characters** (James, Shanon, Ninja, Olivia) are not rebuilt yet (section 3).
 - **No Android or iOS device test.** This is an editor batch check only.

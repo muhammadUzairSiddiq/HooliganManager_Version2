@@ -595,11 +595,13 @@ def bl_meta(fbx, name, last, loop):
     meta = fbx + ".meta"
     t = open(meta, encoding="utf-8").read()
     # paired clips: rotation, height and XZ baked into the pose; XZ based on the original root, so the officer's
-    # body keeps the authored offset from his root (the pair snaps by the root offset)
+    # body keeps the authored offset from his root (the pair snaps by the root offset). Height based on the feet:
+    # with Foot IK on in the state, the isolated check grounded every clip within 0.05 m on both rigs (kneeling
+    # clips were 0.11-0.15 m low based on the original)
     t = t.replace("      loopBlendPositionXZ: 0\n      keepOriginalOrientation: 0\n      keepOriginalPositionY: 1\n"
-                  "      keepOriginalPositionXZ: 0\n",
-                  "      loopBlendPositionXZ: 1\n      keepOriginalOrientation: 0\n      keepOriginalPositionY: 1\n"
-                  "      keepOriginalPositionXZ: 1\n")
+                  "      keepOriginalPositionXZ: 0\n      heightFromFeet: 0\n",
+                  "      loopBlendPositionXZ: 1\n      keepOriginalOrientation: 0\n      keepOriginalPositionY: 0\n"
+                  "      keepOriginalPositionXZ: 1\n      heightFromFeet: 1\n")
     t = re.sub(r"  externalObjects:\n  - first:\n(?:      .*\n)+    second: .*\n", "  externalObjects: {}\n", t)
     open(meta, "w", encoding="utf-8", newline="\n").write(t)
 
