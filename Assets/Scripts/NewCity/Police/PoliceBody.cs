@@ -358,13 +358,31 @@ namespace HooliganManager.NewCity.Police
         Animator animator;
         Vector3 lastTarget;
         void Awake() { animator = GetComponent<Animator>(); }
+        Transform targetRoot; Vector3 targetLocal; bool haveLocal;
         void OnAnimatorIK(int layer)
         {
             if (layer != 0 || !animator) return;
-            Current = Mathf.MoveTowards(Current, Target ? Weight : 0f, Time.deltaTime * 4f);
-            if (Target) lastTarget = Target.position;
+            if (Target)
+            {   // the suspect's wrist relative to his root: the pair root moves this frame without the one-frame bone lag
+                if (!targetRoot || !Target.IsChildOf(targetRoot)) { var b = Target.GetComponentInParent<PoliceBody>(); targetRoot = b ? b.transform : Target.root; haveLocal = false; }
+                lastTarget = haveLocal ? targetRoot.TransformPoint(targetLocal) : Target.position;
+            }
+            // reach: past the arm's length the hand lets go smoothly instead of stretching or snapping
+            float reach = 1f;
+            var shoulder = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm); var elbow = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm); var hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            if (shoulder && elbow && hand)
+            {
+                float arm = Vector3.Distance(shoulder.position, elbow.position) + Vector3.Distance(elbow.position, hand.position);
+                reach = Mathf.Clamp01((arm * .98f - Vector3.Distance(shoulder.position, lastTarget)) / Mathf.Max(.01f, arm * .12f));
+            }
+            Current = Mathf.Min(Mathf.MoveTowards(Current, Target ? Weight * reach : 0f, Time.deltaTime * 4f), Target ? Weight * reach : 1f);   // eases in, follows the reach ramp down at once
             animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, Current);
             if (Current > 0f) animator.SetIKPosition(AvatarIKGoal.LeftHand, lastTarget);
+        }
+
+        void LateUpdate()
+        {   // after every Animator has posed this frame: cache the wrist in the suspect's root space for the next IK pass
+            if (Target && targetRoot) { targetLocal = targetRoot.InverseTransformPoint(Target.position); haveLocal = true; }
         }
     }
 }

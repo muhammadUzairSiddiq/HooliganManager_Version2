@@ -19,7 +19,7 @@ namespace HooliganManager.NewCity.Police
     [DisallowMultipleComponent]
     public sealed class PoliceRenderBudget : MonoBehaviour
     {
-        public int NearShadows = 10;
+        public int NearShadows = 6;   // 19 Dec: A3 was 253 dc at 10 (two shadow cascades per caster); the rest get blob shadows
         public int NearMesh = 16;
         [Tooltip("Blob shadow darkness (0-1).")]
         public float BlobAlpha = .42f;

@@ -102,7 +102,7 @@ public static partial class NewCityHooliganPlaytest
             if (!chasedOne || !dir.Raids.Any(r => r.chasing)) Snap();
             yield return null;
         }
-        Check(order.Count == MatchdayRaidDirector.Waves, $"T5 {order.Count}/{MatchdayRaidDirector.Waves} raid waves ran (HQ/pub/fan route)");
+        Check(order.Count == MatchdayRaidDirector.Waves + 1, $"T5 {order.Count}/{MatchdayRaidDirector.Waves + 1} raids ran in {MatchdayRaidDirector.Waves} waves (wave 3 is split HQ + fan route)");
         Check(FeedHas("MATCHDAY GRADE"), "T5 full-time grade posted to the feed (no popup): " + CityNewsFeed.Recent.LastOrDefault(l => l.Contains("MATCHDAY GRADE")));
         var st = d.MatchdayStreet; Check(st != null && st.raidsRepelled + st.raidsLost == order.Count, $"T5 outcomes saved: repelled {st?.raidsRepelled} lost {st?.raidsLost}");
         Cap("matchday", "3_grade", Centroid(Crew()), 70f);
