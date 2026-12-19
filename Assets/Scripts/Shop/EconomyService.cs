@@ -123,6 +123,30 @@ public static class EconomyService
         Changed?.Invoke(c, delta, balance, reason);
     }
 
+    /// <summary>WP14 step 3: the gem sink. Gems (IAP packs, day-7 reward) convert into the earned currencies the campaign uses.</summary>
+    public readonly struct GemOffer
+    {
+        public readonly int gems, amount; public readonly Currency to; public readonly string label;
+        public GemOffer(int gems, Currency to, int amount, string label) { this.gems = gems; this.to = to; this.amount = amount; this.label = label; }
+    }
+    public static readonly GemOffer[] GemOffers =
+    {
+        new GemOffer(10, Currency.Cash, 2000, "£2,000 CASH"),
+        new GemOffer(10, Currency.Supplies, 5, "5 SUPPLIES"),
+        new GemOffer(10, Currency.Intel, 5, "5 INTEL"),
+    };
+
+    /// <summary>Spend gems for one offer and grant its currency in one save. Changes nothing if either side fails.</summary>
+    public static bool Exchange(GemOffer o)
+    {
+        var d = GameManager.Data;
+        if (d == null || o.gems <= 0 || o.amount <= 0 || Balance(Currency.Gems) < o.gems || Balance(o.to) > MaxBalance - o.amount) return false;
+        if (!TrySpend(Currency.Gems, o.gems, "exchange:" + o.to, false)) return false;
+        if (!Grant(o.to, o.amount, "exchange:" + o.to, false)) { Grant(Currency.Gems, o.gems, "exchange-refund", false); return false; }
+        GameManager.Save();
+        return true;
+    }
+
     public static ShopState Shop
     {
         get

@@ -85,7 +85,7 @@ public static class SquadCare
         }
         var live = BattleManager.instance?.PlayerAgents.FirstOrDefault(a => a && a.Data != null && a.Data.AgentId == agent.AgentId);
         live?.ApplyRosterStats();
-        GameManager.Save();
+        GameManager.Save(); EconomyService.NotifyExternalChange("upgrade:" + stat);
         GameAudio.Play("recovery");
         return true;
     }
@@ -96,7 +96,7 @@ public static class SquadCare
         if (d == null || agent == null || d.RecruitedAgents == null || !d.RecruitedAgents.Contains(agent) || cost < 0) return false;
         BattleManager.instance?.PersistBattleProgress();
         if (agent.CurrentHp >= agent.MaxHp || d.Money < cost) return false;
-        d.Money -= cost; agent.FullHeal();
+        d.Money -= cost; agent.FullHeal(); EconomyService.NotifyExternalChange("care");
         BattleManager.instance?.RestoreRecoveredAgent(agent);
         GameData.instance.SyncFanCountWithAgents(); GameManager.Save(); GameAudio.Play("recovery");
         return true;
@@ -110,7 +110,7 @@ public static class SquadCare
         if (injured.Length == 0) return false;
         d.Money -= cost;
         foreach (var a in injured) { a.FullHeal(); BattleManager.instance?.RestoreRecoveredAgent(a); }
-        GameData.instance.SyncFanCountWithAgents(); GameManager.Save(); GameAudio.Play("recovery"); return true;
+        GameData.instance.SyncFanCountWithAgents(); GameManager.Save(); EconomyService.NotifyExternalChange("care"); GameAudio.Play("recovery"); return true;
     }
     public static void ShowPackages()
     {
@@ -120,13 +120,13 @@ public static class SquadCare
             new GamePopup.Option("POWER · £" + t.powerPackageCost, LandscapeUI.Gold, () => Result(BuyPower())),
             new GamePopup.Option("CLOSE", LandscapeUI.PanelColor, null));
     }
-    static bool BuyPower()
+    public static bool BuyPower()
     {
         var d = GameManager.Data; var t = GameplayTuning.Current;
         if (d?.RecruitedAgents == null || d.RecruitedAgents.Count == 0 || d.Money < t.powerPackageCost || d.PowerPackagesPurchased >= t.maxPowerPackages) return false;
         d.Money -= t.powerPackageCost; d.PowerPackagesPurchased++;
         foreach (var a in d.RecruitedAgents) if (a != null) a.Strength += t.packageStrength;
-        GameManager.Save(); GameAudio.Play("recovery"); return true;
+        GameManager.Save(); EconomyService.NotifyExternalChange("power"); GameAudio.Play("recovery"); return true;
     }
     // A short timed note instead of a second screen to dismiss.
     static void Result(bool ok) => GamePopup.Instance.ShowTimed(ok ? "SQUAD UPDATED" : "PACKAGE UNAVAILABLE", ok ? "Your squad is ready." : "Check your cash, squad condition and upgrade limit.", ok ? 1.2f : 2f);

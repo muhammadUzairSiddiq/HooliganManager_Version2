@@ -13,7 +13,7 @@ public sealed class ShopController : MonoBehaviour
     enum Tab { Daily, Packs, Upgrades }
     Tab tab = Tab.Daily;
     RectTransform root, content;
-    TextMeshProUGUI cashLabel, gemLabel, statusLabel, dailyTimer;
+    TextMeshProUGUI cashLabel, gemLabel, supplyLabel, intelLabel, statusLabel, dailyTimer;
     Button claimButton;
     float nextTick;
 
@@ -41,8 +41,10 @@ public sealed class ShopController : MonoBehaviour
         LandscapeUI.Stretch(holder);
         LandscapeUI.Panel("Frame", holder, 40, 28, 1520, 844);
         LandscapeUI.Text("Title", holder, "SHOP", 180, 40, 400, 56, 44, LandscapeUI.White, true);
-        cashLabel = LandscapeUI.Text("Cash", holder, "", 900, 46, 330, 40, 30, LandscapeUI.Green, true, TextAlignmentOptions.Right);
-        gemLabel = LandscapeUI.Text("Gems", holder, "", 1240, 46, 280, 40, 30, LandscapeUI.Gold, true, TextAlignmentOptions.Right);
+        cashLabel = LandscapeUI.Text("Cash", holder, "", 560, 46, 300, 40, 30, LandscapeUI.Green, true, TextAlignmentOptions.Right);
+        supplyLabel = LandscapeUI.Text("Supplies", holder, "", 870, 52, 210, 34, 24, LandscapeUI.White, true, TextAlignmentOptions.Right);
+        intelLabel = LandscapeUI.Text("Intel", holder, "", 1090, 52, 170, 34, 24, LandscapeUI.White, true, TextAlignmentOptions.Right);
+        gemLabel = LandscapeUI.Text("Gems", holder, "", 1270, 46, 250, 40, 30, LandscapeUI.Gold, true, TextAlignmentOptions.Right);
         string[] names = { "DAILY", "PACKS", "UPGRADES" };
         for (int i = 0; i < 3; i++)
         {
@@ -59,6 +61,8 @@ public sealed class ShopController : MonoBehaviour
     {
         if (cashLabel) cashLabel.text = "£" + EconomyService.Balance(Currency.Cash).ToString("N0");
         if (gemLabel) gemLabel.text = EconomyService.Balance(Currency.Gems).ToString("N0") + " GEMS";
+        if (supplyLabel) supplyLabel.text = EconomyService.Balance(Currency.Supplies).ToString("N0") + " SUPPLIES";
+        if (intelLabel) intelLabel.text = EconomyService.Balance(Currency.Intel).ToString("N0") + " INTEL";
     }
 
     void Show(Tab t)
@@ -152,7 +156,7 @@ public sealed class ShopController : MonoBehaviour
         LandscapeUI.Text("D", care, "Restores every injured or downed member.", 20, 48, 700, 28, 20, LandscapeUI.Muted);
         var heal = LandscapeUI.Button("Heal", care, "HEAL ALL  £" + t.healthPackageCost.ToString("N0"), 1040, 12, 380, 60, "green");
         heal.interactable = d.Money >= t.healthPackageCost && d.RecruitedAgents != null && d.RecruitedAgents.Any(a => a != null && a.CurrentHp < a.MaxHp);
-        heal.onClick.AddListener(() => { SquadCare.RecoverAll(t.healthPackageCost); EconomyService.NotifyExternalChange("care"); Show(Tab.Upgrades); });
+        heal.onClick.AddListener(() => { SetStatus(SquadCare.RecoverAll(t.healthPackageCost) ? "Squad healed." : "Healing unavailable."); Show(Tab.Upgrades); });
 
         var power = LandscapeUI.Rect("Power", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(power.gameObject, 1440, 84);
         LandscapeUI.Panel("Bg", power, 0, 0, 1440, 84);
@@ -160,7 +164,20 @@ public sealed class ShopController : MonoBehaviour
         LandscapeUI.Text("D", power, "Adds strength to the whole roster. " + d.PowerPackagesPurchased + " of " + t.maxPowerPackages + " used.", 20, 48, 900, 28, 20, LandscapeUI.Muted);
         var pb = LandscapeUI.Button("PowerBtn", power, "OPEN  £" + t.powerPackageCost.ToString("N0"), 1040, 12, 380, 60, "dark");
         pb.interactable = d.PowerPackagesPurchased < t.maxPowerPackages && d.Money >= t.powerPackageCost;
-        pb.onClick.AddListener(() => SquadCare.ShowPackages());
+        pb.onClick.AddListener(() => { SetStatus(SquadCare.BuyPower() ? "Power coaching bought: +" + t.packageStrength + " strength for every member." : "Power coaching unavailable."); Show(Tab.Upgrades); });
+
+        // Gem exchange (WP14 step 3): gems convert into the earned currencies
+        var gems = LandscapeUI.Rect("GemExchange", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(gems.gameObject, 1440, 84);
+        LandscapeUI.Panel("Bg", gems, 0, 0, 1440, 84);
+        LandscapeUI.Text("T", gems, "GEM EXCHANGE", 20, 10, 360, 36, 28, LandscapeUI.Gold, true);
+        LandscapeUI.Text("D", gems, "Turn gems into cash, supplies or intel.", 20, 48, 380, 28, 20, LandscapeUI.Muted);
+        for (int i = 0; i < EconomyService.GemOffers.Length; i++)
+        {
+            var o = EconomyService.GemOffers[i];
+            var gb = LandscapeUI.Button("Gem" + o.to, gems, o.gems + " GEMS → " + o.label, 420 + i * 340, 12, 326, 60, "dark");
+            gb.interactable = EconomyService.CanAfford(Currency.Gems, o.gems);
+            gb.onClick.AddListener(() => { SetStatus(EconomyService.Exchange(o) ? "Exchanged " + o.gems + " gems for " + o.label + "." : "Not enough gems."); Show(Tab.Upgrades); });
+        }
 
         // Per-member rank upgrades (health, power, speed, stamina, intel)
         string[] stats = { "health", "power", "speed", "stamina", "intel" };
@@ -180,7 +197,7 @@ public sealed class ShopController : MonoBehaviour
                 var b = LandscapeUI.Button(stats[i], row, label, 16 + i * 280, 60, 266, 74, "dark");
                 b.interactable = ranks[i] < 8 && d.Money >= cost;
                 string stat = stats[i]; var who = agent;
-                b.onClick.AddListener(() => { SquadCare.Upgrade(who, stat); EconomyService.NotifyExternalChange("upgrade"); Show(Tab.Upgrades); });
+                b.onClick.AddListener(() => { SquadCare.Upgrade(who, stat); Show(Tab.Upgrades); });
             }
         }
     }

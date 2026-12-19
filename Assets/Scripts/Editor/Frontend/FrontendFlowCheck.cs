@@ -112,6 +112,49 @@ namespace HooliganManager.Frontend.EditorTools
             var purchases = UnityEngine.Object.FindObjectsByType<GamePurchasesService>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Check(purchases.Length == 0, "legacy GamePurchasesService not created by the menu/shop flow", purchases.Length.ToString());
             Check(!File.Exists(SavePath), "no campaign save written by the flow");
+
+            // ── WP14 step 3: economy end to end on a fresh campaign in the isolated save ──
+            if (!GameData.instance) { Check(false, "economy: GameData present in MainMenu"); yield break; }
+            GameData.instance.StartNewGame("Check FC", "CHK", "#1E7A3C", "#FFFFFF", "Check Firm", "Rival FC", 100, 10, 0, 0, 1, 5000);
+            var d = GameManager.Data;
+            Check(d != null, "economy: fresh campaign created (isolated save)");
+            if (d == null) yield break;
+            int cash0 = EconomyService.Balance(Currency.Cash);
+            int notified = 0; Action<Currency, int, int, string> count = (c, delta, bal, why) => notified++;
+            EconomyService.Changed += count;
+            try
+            {
+                bool claimed = DailyRewardService.TryClaim(out var reward);
+                Check(claimed && reward != null && EconomyService.Balance(reward.currency) > 0, "economy: day-1 daily reward claims into the wallet", claimed ? reward.currency + " " + reward.amount : "not claimable");
+                Check(!DailyRewardService.TryClaim(out _), "economy: second claim the same day refused");
+                Check(EconomyService.Grant(Currency.Gems, 20, "check"), "economy: gems granted (IAP/day-7 path)");
+                int cashBefore = EconomyService.Balance(Currency.Cash), sup0 = EconomyService.Balance(Currency.Supplies);
+                Check(EconomyService.Exchange(EconomyService.GemOffers[0]) && EconomyService.Balance(Currency.Gems) == 10 && EconomyService.Balance(Currency.Cash) == cashBefore + EconomyService.GemOffers[0].amount,
+                    "economy: gem exchange 10 gems → cash", $"gems {EconomyService.Balance(Currency.Gems)}, cash {cashBefore}->{EconomyService.Balance(Currency.Cash)}");
+                Check(EconomyService.Exchange(EconomyService.GemOffers[1]) && EconomyService.Balance(Currency.Supplies) == sup0 + EconomyService.GemOffers[1].amount, "economy: gem exchange 10 gems → supplies");
+                Check(!EconomyService.Exchange(EconomyService.GemOffers[2]) && EconomyService.Balance(Currency.Gems) == 0, "economy: exchange refused at 0 gems, nothing changed");
+                Check(!EconomyService.TrySpend(Currency.Cash, int.MaxValue), "economy: overspend refused");
+                var t = GameplayTuning.Current;
+                EconomyService.Grant(Currency.Cash, t.powerPackageCost + 5000, "check");
+                int packs = d.PowerPackagesPurchased, cashP = d.Money;
+                bool power = SquadCare.BuyPower();
+                Check(power ? d.PowerPackagesPurchased == packs + 1 && d.Money == cashP - t.powerPackageCost : d.RecruitedAgents == null || d.RecruitedAgents.Count == 0,
+                    "economy: power package spends cash and counts", $"bought {power}, packs {packs}->{d.PowerPackagesPurchased}, crew {d.RecruitedAgents?.Count ?? 0}");
+                var member = d.RecruitedAgents?.FirstOrDefault(a => a != null && a.IsAlive);
+                if (member != null)
+                {
+                    member.EnsureManagementProfile();
+                    int rank = member.PowerRank, cashU = d.Money, cost = SquadCare.UpgradeCost(rank);
+                    Check(SquadCare.Upgrade(member, "power") && member.PowerRank == rank + 1 && d.Money == cashU - cost, "economy: crew POWER upgrade spends cash and raises the rank", $"rank {rank}->{member.PowerRank}, £{cost}");
+                }
+                else body.Add("     economy: no crew in a fresh campaign, crew upgrade not exercised");
+                Check(notified > 0, "economy: wallet listeners notified", notified + " events");
+            }
+            finally { EconomyService.Changed -= count; }
+            GameManager.Save();
+            var saved = File.Exists(SavePath) ? File.ReadAllText(SavePath) : "";
+            Check(saved.Contains("PremiumGems") && saved.Contains("PowerPackagesPurchased"), "economy: wallet persisted to the isolated save", File.Exists(SavePath) ? new FileInfo(SavePath).Length + " bytes" : "no file");
+            Check(cash0 >= 0, "economy: cash after new game", "£" + cash0);
         }
     }
 }

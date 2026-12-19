@@ -1,3 +1,21 @@
+# WP14 step 3: economy connected end to end (compile-checked, NOT run) - 20 December 2026 (unity-lane)
+
+- **Status:** compile-checked only, 0 errors. It runs in the one round after the 02:02 PKT reset.
+- **Wallet:** `EconomyService` maps all four currencies to the real save fields: Cash → `Money`, Gems → `PremiumGems`, Supplies → `CitySupplies`, Intel → `CityIntel`.
+  - The Shop header now shows all four.
+  - SquadCare (crew upgrade, heal, heal all, power package) raises `EconomyService.Changed`, so any wallet UI refreshes.
+- **Gem sink (producer decision):** gems had no use. A GEM EXCHANGE row in UPGRADES converts them:
+  - 10 gems → £2,000;
+  - 10 gems → 5 supplies;
+  - 10 gems → 5 intel.
+  - `EconomyService.Exchange` is atomic: it spends and grants in one save, refunds if the grant fails, and checks the overflow limit.
+- **Power packages:** the Shop's POWER COACHING now buys directly (`SquadCare.BuyPower`, now public) and refreshes the tab, instead of opening the old popup. The campaign limit (`maxPowerPackages`) is kept.
+- **Evidence planned:** `frontend-flow` gains an economy pass on a fresh campaign in the isolated save:
+  - daily claim, and a second claim on the same day refused;
+  - gem grant, then exchange to cash and to supplies; exchange refused at 0 gems; overspend refused;
+  - power package; crew POWER upgrade;
+  - listeners notified; the wallet persisted to the save.
+
 # WP14 steps 1-2: front-end scaffolding, new-city routing, UI motion, monetization code (compile-checked, NOT run) - 20 December 2026 (unity-lane)
 
 - **Status: compile-checked only.** Both assemblies compile offline with 0 errors. The builders and the Play check wait for the test round after the 02:02 PKT reset.
