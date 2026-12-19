@@ -106,6 +106,21 @@ namespace HooliganManager.Frontend.EditorTools
             es.AddComponent(inputModule ?? typeof(StandaloneInputModule));
         }
 
+        /// <summary>Bottom of the lowest status tile (LandscapeFrontEnd money/fans/reputation/day), in 1600x900 top-left frame units; 80 if not found.</summary>
+        static float TilesBottom(LandscapeFrontEnd shell, Transform frame)
+        {
+            float bottom = 0; var fr = frame as RectTransform; if (!shell || !fr) return 80f;
+            var corners = new Vector3[4];
+            foreach (var t in new[] { shell.money, shell.fans, shell.reputation, shell.day })
+            {
+                if (!t) continue;
+                var tile = (t.transform.parent as RectTransform) ?? t.rectTransform;
+                tile.GetWorldCorners(corners);
+                foreach (var wc in corners) { var l = fr.InverseTransformPoint(wc); bottom = Mathf.Max(bottom, fr.rect.yMax - l.y); }
+            }
+            return bottom > 0 && bottom < 220f ? bottom : 80f;   // a parent that is the whole screen is not a tile
+        }
+
         // ── MainMenu wiring ────────────────────────────────────────────────
         static void WireMainMenu()
         {
@@ -117,12 +132,15 @@ namespace HooliganManager.Frontend.EditorTools
             foreach (var old in new[] { "FrontendModeSelect", "FrontendChoice", "FrontendAccount", "FrontendShop" })
             { var t = parent.Find(old); if (t) Object.DestroyImmediate(t.gameObject); }
 
-            // account line (top-right, small)
-            menu.accountLabel = LandscapeUI.Text("FrontendAccount", parent, "", 1100, 24, 470, 32, 18, LandscapeUI.Muted, true, TextAlignmentOptions.Right);
+            // top-right slot: the status tiles (cash, fans, reputation, MD) own the top strip; SHOP and the account line stack BELOW them
+            // with a fixed 20 px gap measured from the real tile rects, so they never crowd the tiles at any aspect ratio
+            float tilesBottom = TilesBottom(shell, parent);
+            float shopY = Mathf.Max(96f, tilesBottom + 20f), accountY = shopY + 56f + 10f;
+            menu.accountLabel = LandscapeUI.Text("FrontendAccount", parent, "", 1100, accountY, 470, 32, 18, LandscapeUI.Muted, true, TextAlignmentOptions.Right);
             HooliganManager.UIKit.ResponsiveLayout.AnchorChild(menu.accountLabel.rectTransform);
 
             // shop entry (top-right, under the account line)
-            menu.shopBtn = LandscapeUI.Button("FrontendShop", parent, "SHOP", 1370, 64, 200, 56, "green");
+            menu.shopBtn = LandscapeUI.Button("FrontendShop", parent, "SHOP", 1370, shopY, 200, 56, "green");
             HooliganManager.UIKit.ResponsiveLayout.AnchorChild((RectTransform)menu.shopBtn.transform);
 
             // mode select

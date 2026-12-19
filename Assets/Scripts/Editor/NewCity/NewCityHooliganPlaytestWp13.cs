@@ -120,9 +120,10 @@ public static partial class NewCityHooliganPlaytest
         Check(dir && ext, "T6 AwayMatchdayDirector + AwayExtractionSystem present"); if (!dir || !ext) yield break;
         d.Reputation = 20; d.FanMorale = 50;
         Check(Crew().All(a => Vector3.Distance(Flat(a.transform.position), Flat(city.Home)) < 45f), "T6 travellers arrive together at ARRIVAL (Platform 2)");
+        var strongMax = new Dictionary<string, float>(); var strongHp = new Dictionary<string, (float hp, float max)>(); var strongDown = new HashSet<string>();
         if (strong)
         {   // "away-strong": the no-wipe path. Travellers get 10x HP so the trip must run kick-off -> pushes -> full time -> extraction normally.
-            foreach (var a in Crew()) { if (a.Data == null) continue; a.Data.MaxHp *= 10f; a.Data.CurrentHp = a.Data.MaxHp; a.ApplyRosterStats(); }
+            foreach (var a in Crew()) { if (a.Data == null) continue; a.Data.MaxHp *= 10f; a.Data.CurrentHp = a.Data.MaxHp; a.ApplyRosterStats(); strongMax[a.Data.AgentId] = a.Data.MaxHp; rows.Add($"INFO away-strong: {a.Data.AgentName} HP {a.CurrentHp:0}/{a.Data.MaxHp:0} after the buff"); }
             rows.Add($"INFO away-strong: {Crew().Count} travellers at 10x HP (test-only buff)");
             // producer decision 2: the harness meets the mission prerequisites (1 turf corner + 2 rival firms) so EXTRACT can unlock after full time
             int mis = CampaignMissions.ContextMission(d);
@@ -155,12 +156,25 @@ public static partial class NewCityHooliganPlaytest
             if (s.pushesHeld > held) { held = s.pushesHeld; Check(m >= AwayMatchdayDirector.PushCash - .01f && rp >= 2 && f >= 3 - .01f, $"T6 push {held + lost} HELD: cash {m:+0;-0} rep {rp:+0;-0} morale {f:+0;-0} (spec +125/+2/+3)"); }
             if (s.pushesLost > lost) { lost = s.pushesLost; Check(rp <= -3 + .01f && f <= -6 + .01f, $"T6 push {held + lost} LOST: rep {rp:+0;-0} morale {f:+0;-0} (spec -3/-6)"); }
             Snap();
+            if (strong) foreach (var a in BattleManager.instance.PlayerAgents.Where(x => x && x.Data != null))
+            {
+                string id = a.Data.AgentId;
+                if (a.IsAlive && strongMax.TryGetValue(id, out var tgt) && a.Data.MaxHp < tgt * .99f)
+                {   // diagnostics: the buff must not be lost; if it is, say what happened and put it back so the rest of the trip is still tested
+                    rows.Add($"INFO away-strong: BUFF LOST on {a.Data.AgentName} at away t={s.elapsed:0}s: MaxHp {tgt:0} -> {a.Data.MaxHp:0}, CurrentHp {a.CurrentHp:0}; restored");
+                    a.Data.MaxHp = tgt; a.Data.CurrentHp = Mathf.Max(a.Data.CurrentHp, tgt * .5f); a.ApplyRosterStats();
+                }
+                if (a.IsAlive) strongHp[id] = (a.CurrentHp, a.Data.MaxHp);
+                else if (strongHp.TryGetValue(id, out var last) && strongDown.Add(id)) rows.Add($"INFO away-strong: {a.Data.AgentName} DOWN at away t={s.elapsed:0}s; last seen HP {last.hp:0}/{last.max:0} (buff target {(strongMax.TryGetValue(id, out var t2) ? t2 : 0):0}); enemies near {Physics.OverlapSphere(a.transform.position, 6f).Count(c => c.GetComponentInParent<EnemyController>())} colliders");
+            }
+            if (strong) { var aliveIds = new HashSet<string>(BattleManager.instance.PlayerAgents.Where(x => x && x.IsAlive && x.Data != null).Select(x => x.Data.AgentId)); foreach (var kv in strongHp) if (!aliveIds.Contains(kv.Key) && strongDown.Add(kv.Key)) rows.Add($"INFO away-strong: crew member {kv.Key.Substring(0, 6)} gone at away t={s.elapsed:0}s; last seen HP {kv.Value.hp:0}/{kv.Value.max:0} (buff target {(strongMax.TryGetValue(kv.Key, out var t3) ? t3 : 0):0})"); }
             yield return null;
         }
         Check(s.done, $"T6 full time reached (pushes held {s.pushesHeld}, lost {s.pushesLost}, at kick-off {s.crewAtKickoff})");
         Check(!string.IsNullOrEmpty(dir.LastScorecard) && dir.ScorecardShown, "T6 scorecard with EXTRACT shown at the away end: " + (dir.LastScorecard ?? "").Replace("\n", " | "));
         var alive = Crew(); rows.Add($"INFO crew standing at full time {alive.Count}/{d.SelectedAwayAgentIds?.Count}");
         Cap("away", "3_scorecard", end, 55f);
+        if (strong && s.crewWiped) { Check(false, $"T6 away-strong must take the no-wipe branch: crew wiped anyway (pushes held {s.pushesHeld}, lost {s.pushesLost}); see the INFO rows for HP at each down"); yield break; }
         if (s.crewWiped)
         {   // producer decision 1: a wipe ends the trip as a LOSS; extraction is skipped and must not block progression
             Check(CampaignMissions.TripLost(d) && CampaignMissions.ReadyForExtraction(d) && (dir.LastScorecard ?? "").Contains("TRIP LOST") && !CampaignMissions.Completed(d, s.mission),

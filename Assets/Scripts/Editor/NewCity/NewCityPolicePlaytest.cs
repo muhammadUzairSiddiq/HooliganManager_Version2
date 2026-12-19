@@ -36,7 +36,7 @@ namespace HooliganManager.NewCity.EditorTools
             runner = new NewCityPlayRunner("HM.NewCityPolicePlaytest", Run, error =>
             {
                 Application.logMessageReceived -= Log;
-                Time.timeScale = 1f;
+                Time.timeScale = 1f; Time.captureFramerate = 0;   // restore free-running frame time
                 if (error != null) { lines.Add("ERROR " + error); fail++; }
                 lines.Insert(1, $"RESULT {pass} PASS / {fail} FAIL, console errors {errors.Count}");
                 if (errors.Count > 0) { lines.Add("console errors:"); lines.AddRange(errors.Select(e => "  " + e)); }
@@ -248,8 +248,9 @@ namespace HooliganManager.NewCity.EditorTools
         static IEnumerator Run()
         {
             lines.Clear(); errors.Clear(); pass = fail = 0; orders = 0; lastShotDc = maxShotDc = 0;
-            lines.Add($"WP10 POLICE PLAYTEST {Tag.ToUpperInvariant()} {DateTime.Now:yyyy-MM-dd HH:mm:ss}  (editor Play mode, High tier, isolated police save; no device claim)");
+            lines.Add($"WP10 POLICE PLAYTEST {Tag.ToUpperInvariant()} {DateTime.Now:yyyy-MM-dd HH:mm:ss}  (editor Play mode, High tier, isolated police save, captureFramerate 30; no device claim)");
             Application.logMessageReceived += Log;
+            Time.captureFramerate = 30;   // deterministic sim: every frame advances 1/30 s of game time (x timeScale), independent of editor frame rate
             string persistentBefore = HashDir(Application.persistentDataPath);
 
             // P1: save round trip on the isolated file; nothing else written
@@ -368,11 +369,7 @@ namespace HooliganManager.NewCity.EditorTools
                         if (!ss.IsName(name)) pairStateMiss++;
                         var want = heldP.transform.position + heldP.transform.rotation * new Vector3(.42f, 0, -.20f);
                         pairOffsetMax = Mathf.Max(pairOffsetMax, Vector3.Distance(o.transform.position, want), Quaternion.Angle(o.transform.rotation, heldP.transform.rotation) > 2f ? 1f : 0f);
-                        if (o.HandIKOn && o.HandIKWeight > .95f)   // the 0.25 s ease in and out is not a gap
-                        {
-                            var lh = o.Anim.GetBoneTransform(HumanBodyBones.LeftHand); var rh = heldP.Body.Anim.GetBoneTransform(HumanBodyBones.RightHand);
-                            if (lh && rh) handGaps.Add(Vector3.Distance(lh.position, rh.position));
-                        }
+                        if (o.HandGapSamples > 0) { handGaps.Add(o.HandGapPeak); o.ResetHandGap(); }   // peak of every frame since the last sample, bone vs bone in LateUpdate (all animators done)
                     }
                 var walker = horses.FirstOrDefault(h => h && h.Speed > 1f);
                 if (!shotMounted && walker) { shotMounted = true; yield return Shot("mounted_walk", walker.transform.position, 30f); }
@@ -416,7 +413,7 @@ namespace HooliganManager.NewCity.EditorTools
                 var bestOfficer = officers.OrderByDescending(o => steps.Count(c => o.ActionLog.Contains(c))).FirstOrDefault();
                 Check(bestOfficer && steps.All(c => bestOfficer.ActionLog.Contains(c)), $"P6 officer plays the paired chain O10-O15 (BL_Arrest_*_Officer) on {officers.Count} officers: {(bestOfficer ? string.Join(",", bestOfficer.ActionLog.Where(a => a.StartsWith("@"))) : "none")}");
                 Check(pairSamples > 0 && pairOffsetMax < .08f && pairStateMiss == 0, $"P6 pair offset: officer at suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing, both in the same Arrest_ state: {pairSamples} samples, worst offset {pairOffsetMax:0.000} m, state mismatches {pairStateMiss}");
-                Check(handGaps.Count > 0 && handGaps.Max() < .05f, $"P6 left-hand IK on the cuffs during Cuff / Stand / Escort: {handGaps.Count} samples, gap officer LeftHand to suspect RightHand max {(handGaps.Count > 0 ? handGaps.Max() : -1):0.000} m, mean {(handGaps.Count > 0 ? handGaps.Average() : -1):0.000} m");
+                Check(handGaps.Count > 0 && handGaps.Max() < .05f, $"P6 left-hand IK on the cuffs during Cuff / Stand / Escort: {handGaps.Count} samples, gap officer LeftHand bone to the suspect's posed wrist bone (peak per 10 frames, LateUpdate) max {(handGaps.Count > 0 ? handGaps.Max() : -1):0.000} m, mean {(handGaps.Count > 0 ? handGaps.Average() : -1):0.000} m");
             }
             var talks = people.Where(p => p.Chain.Contains("talk:talking")).ToList();
             if (talks.Count > 0)

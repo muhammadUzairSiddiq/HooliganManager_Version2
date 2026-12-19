@@ -234,6 +234,11 @@ namespace HooliganManager.NewCity.Police
         public bool HandIKOn => handIK && handIK.Target && handIK.Weight > 0f;
         /// <summary>The blended IK weight this frame (eases in and out over 0.25 s).</summary>
         public float HandIKWeight => handIK ? handIK.Current : 0f;
+        /// <summary>Largest distance from this officer's real LeftHand bone to the suspect's real posed RightHand bone since the last reset, measured in LateUpdate (after every Animator and IK pass of the frame) while the IK weight is above 0.95. Independent of the IK target the hand was driven to.</summary>
+        public float HandGapPeak => handIK ? handIK.GapPeak : 0f;
+        public int HandGapSamples => handIK ? handIK.GapSamples : 0;
+        public float HandGapSum => handIK ? handIK.GapSum : 0f;
+        public void ResetHandGap() { if (handIK) { handIK.GapPeak = 0f; handIK.GapSamples = 0; handIK.GapSum = 0f; } }
 
         public void PairEnd()
         {
@@ -359,6 +364,7 @@ namespace HooliganManager.NewCity.Police
         Vector3 lastTarget;
         void Awake() { animator = GetComponent<Animator>(); }
         Transform targetRoot; Vector3 targetLocal, localVelocity; bool haveLocal;
+        public float GapPeak, GapSum; public int GapSamples;
         void OnAnimatorIK(int layer)
         {
             if (layer != 0 || !animator) return;
@@ -390,6 +396,11 @@ namespace HooliganManager.NewCity.Police
 
         void LateUpdate()
         {   // after every Animator has posed this frame: cache the wrist in the suspect's root space for the next IK pass
+            if (Target && Current > .95f && animator)
+            {   // the honest metric: real hand bone vs real posed wrist, after all animation and IK of this frame
+                var lh = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                if (lh) { float g = Vector3.Distance(lh.position, Target.position); GapPeak = Mathf.Max(GapPeak, g); GapSum += g; GapSamples++; }
+            }
             if (Target && targetRoot)
             {
                 var now = targetRoot.InverseTransformPoint(Target.position);

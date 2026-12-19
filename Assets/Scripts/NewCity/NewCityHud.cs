@@ -53,6 +53,11 @@ namespace HooliganManager.NewCity
 
         void OnDestroy() { if (Instance == this) Instance = null; }
 
+        void LateUpdate()
+        {   // the Police top bar already carries the place name and clock: hide this title there so the two never overlap
+            if (areaLabel) { bool want = !Police.PoliceMode.Active; if (areaLabel.gameObject.activeSelf != want) areaLabel.gameObject.SetActive(want); }
+        }
+
         void OnLoading(CityAreaId id)
         {
             if (areaLabel) areaLabel.text = "TRAVELLING TO " + CityAreaCatalog.Get(id).DisplayName.ToUpperInvariant();
@@ -72,8 +77,9 @@ namespace HooliganManager.NewCity
             var panel = new GameObject("Dev Panel", typeof(RectTransform), typeof(HorizontalLayoutGroup));
             var rt = (RectTransform)panel.transform;
             rt.SetParent(root, false);
-            rt.anchorMin = rt.anchorMax = new Vector2(1, 1); rt.pivot = new Vector2(1, 1);
-            rt.anchoredPosition = new Vector2(-16, -16); rt.sizeDelta = new Vector2(560, 44);
+            // bottom-right, above the Police minimap: the top-right row sat under the Police top bar (DISPATCH / SAVE & MENU)
+            rt.anchorMin = rt.anchorMax = new Vector2(1, 0); rt.pivot = new Vector2(1, 0);
+            rt.anchoredPosition = new Vector2(-16, 262); rt.sizeDelta = new Vector2(560, 44);
             var layout = panel.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = 6; layout.childForceExpandWidth = true; layout.childForceExpandHeight = true;
             foreach (var id in new[] { CityAreaId.A1_MarketStreet, CityAreaId.A2_StadiumQuarter, CityAreaId.A3_CivicSquare, CityAreaId.A4_RailwayStationYard })
@@ -92,6 +98,7 @@ namespace HooliganManager.NewCity
                     if (Police.PoliceMode.Active) Police.PoliceMode.End(); else Police.PoliceMode.Run(area);
                 });
             }
+            if (!(Debug.isDebugBuild || Application.isEditor)) panel.SetActive(false);   // dev row exists only in development builds and the editor
         }
 
         static Text Button(RectTransform parent, string label, UnityEngine.Events.UnityAction onClick)

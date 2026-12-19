@@ -116,6 +116,38 @@ namespace HooliganManager.NewCity.Police
             LandscapeUI.Button("DeselectAll", squad, "DESELECT", ReferenceHudSkin.SquadWidth - 148, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38).onClick.AddListener(() => op.Deselect());
 
             BuildMinimap();
+            FitToFrame();
+        }
+
+        /// <summary>4:3 / 21:9: the logical frame grows beyond 1600x900, so edge panels are re-anchored to their edges (bottom panels sit on the
+        /// bottom edge) and the title bar gets separate slots: the caption (title + clock) stretches in the space left of the right-anchored
+        /// DISPATCH / SAVE &amp; MENU buttons and wraps/shrinks instead of running under them. Identical to the authored layout at 16:9.</summary>
+        void FitToFrame()
+        {
+            var L = HooliganManager.UIKit.ResponsiveLayout.Reference;
+            void A(string name, float? forceX = null) { if (frame.Find(name) is RectTransform r) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(r, L, forceX); }
+            A("Top"); A("ShiftTasks", 0f); A("NewsFeed", 0f); A("Coach", 0f); A("Transport", 1f); A("Minimap", 1f);
+            A("Dispatch", 1f); A("Menu", 1f);
+            if (caption)
+            {   // left slot: from the left margin up to 14 px before DISPATCH (220 + 226 + gaps + right margin)
+                var c = caption.rectTransform; c.anchorMin = new Vector2(0, 1); c.anchorMax = new Vector2(1, 1); c.pivot = new Vector2(0, 1);
+                c.offsetMin = new Vector2(36, c.offsetMin.y); c.offsetMax = new Vector2(-(1600 - 1110 + 14), c.offsetMax.y);
+                c.sizeDelta = new Vector2(c.sizeDelta.x, 46);
+                caption.enableWordWrapping = true; caption.overflowMode = TextOverflowModes.Ellipsis; caption.fontSizeMin = 12;   // stacks to two lines / shrinks
+            }
+            // Officers: top fixed under the news feed, bottom on the bottom edge (grows with the frame)
+            if (frame.Find("Officers") is RectTransform squad)
+            {
+                squad.anchorMin = new Vector2(0, 0); squad.anchorMax = new Vector2(0, 1); squad.pivot = new Vector2(0, 1);
+                squad.offsetMin = new Vector2(squad.offsetMin.x, 12); squad.offsetMax = new Vector2(squad.offsetMax.x, -ReferenceHudSkin.SquadTop);
+                if (squad.Find("OfficerRoster") is RectTransform roster)
+                {
+                    roster.anchorMin = Vector2.zero; roster.anchorMax = Vector2.one; roster.pivot = new Vector2(.5f, .5f);
+                    roster.offsetMin = new Vector2(8, 56); roster.offsetMax = new Vector2(-8, -50);
+                }
+                if (squad.Find("SelectAll") is RectTransform sa) { sa.anchorMin = sa.anchorMax = sa.pivot = new Vector2(0, 0); sa.anchoredPosition = new Vector2(8, 8); }
+                if (squad.Find("DeselectAll") is RectTransform da) { da.anchorMin = da.anchorMax = da.pivot = new Vector2(1, 0); da.anchoredPosition = new Vector2(-8, 8); }
+            }
         }
 
         // ------------------------------------------------------------------ EVENT FEED (old CityNewsFeed panel)

@@ -1,29 +1,29 @@
-PERF police-A1_MarketStreet  2026-12-20T03:02:11  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
-main thread ms: avg 30.92  p95 29.46  max 1407.76  spikes >33 ms: 8
-GC alloc per frame: avg 52.2 KB  max 467.2 KB  allocations avg 947
+PERF police-A1_MarketStreet  2026-12-20T04:14:51  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 27.36  p95 31.35  max 305.41  spikes >33 ms: 11
+GC alloc per frame: avg 51.1 KB  max 455.6 KB  allocations avg 933
 top markers (avg ms per frame, max ms):
-   10.071    15.96  UIElementsUtility.DoDispatch(Repaint Event)
-    9.582    15.19  IMGUIContainer
-    8.339    13.13  OnGUI
-    5.425     8.23  Panel.Render.GameView
-    4.431     7.40  Panel.Render.AnimatorControllerTool
-    2.784     4.14  Inl_UniversalRenderTotal
-    2.747     4.08  Inl_RenderCameraStack
-    2.324     3.61  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
-    2.267     3.54  ExecuteRenderGraph
-    1.296     1.96  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
-    1.293     1.88  Inl_ScriptableRenderContext.Submit
-    0.756     1.19  DrawOpaqueObjects
-    0.556     0.77  Animators.Update
-    0.500     0.86  DrawScreenSpaceUI
-    0.398     0.62  Inl_ExecuteRenderGraph
-    0.371     0.56  Physics.RunSimulationStage
-    0.367     0.55  Physics.Simulate
-    0.364     0.54  PxScene.simulate
-    0.337     0.50  DrawTransparentObjects
-    0.314     0.44  Animator.EvaluateRetargeter
-    0.273     0.41  Inl_RecordRenderGraph
-    0.263     0.40  Inl_On Record Render Graph
-    0.229     0.31  Draw Main Light Shadowmap
-    0.223     0.30  MainLightShadow
-    0.205     0.23  Animator.ProcessGraph
+    7.943     8.24  UIElementsUtility.DoDispatch(Repaint Event)
+    7.550     7.84  IMGUIContainer
+    6.609     6.88  OnGUI
+    4.369     4.68  Panel.Render.GameView
+    3.399     3.44  Panel.Render.AnimatorControllerTool
+    2.319     2.57  Inl_UniversalRenderTotal
+    2.286     2.53  Inl_RenderCameraStack
+    1.953     2.38  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    1.915     2.34  ExecuteRenderGraph
+    1.094     1.32  Inl_ScriptableRenderContext.Submit
+    1.064     1.10  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    0.677     0.90  DrawOpaqueObjects
+    0.452     0.48  Animators.Update
+    0.445     0.62  Physics.RunSimulationStage
+    0.439     0.61  Physics.Simulate
+    0.437     0.61  PxScene.simulate
+    0.419     0.57  DrawScreenSpaceUI
+    0.314     0.32  Inl_ExecuteRenderGraph
+    0.293     0.37  DrawTransparentObjects
+    0.268     0.27  Animator.EvaluateRetargeter
+    0.215     0.22  Inl_RecordRenderGraph
+    0.206     0.21  Inl_On Record Render Graph
+    0.177     0.21  Draw Main Light Shadowmap
+    0.173     0.21  MainLightShadow
+    0.168     0.18  NavMeshManager

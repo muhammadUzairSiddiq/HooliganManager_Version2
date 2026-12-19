@@ -30,9 +30,9 @@ namespace HooliganManager.UIKit.EditorTools
 
             theme.panelGlass = Save("panel_glass", Panel(256, 256, 40, false), 48);
             theme.panelAccent = Save("panel_accent", Panel(256, 256, 40, true), 48);
-            theme.buttonPrimary = Save("btn_primary", Button(384, 128, 40, Lerp(Amber, C(255, 214, 120), .35f), AmberDark, Navy), 52, 48, 52, 62);
-            theme.buttonSecondary = Save("btn_secondary", Button(384, 128, 40, NavyLight, C(14, 22, 30), White), 52, 48, 52, 62);
-            theme.buttonDanger = Save("btn_danger", Button(384, 128, 40, C(226, 70, 74), RedDark, White), 52, 48, 52, 62);
+            theme.buttonPrimary = Save("btn_primary", Button(512, 160, 0, Lerp(Amber, C(255, 226, 140), .6f), AmberDark, Navy), 56, 70, 56, 52);
+            theme.buttonSecondary = Save("btn_secondary", Button(512, 160, 0, NavyLight, C(14, 22, 30), White), 56, 70, 56, 52);
+            theme.buttonDanger = Save("btn_danger", Button(512, 160, 0, C(226, 70, 74), RedDark, White), 56, 70, 56, 52);
             theme.badgePill = Save("badge_pill", Pill(128, 64), 32);
             theme.barFrame = Save("bar_frame", Bar(512, 48, false), 24);
             theme.barFill = Save("bar_fill", Bar(512, 48, true), 24);
@@ -69,7 +69,20 @@ namespace HooliganManager.UIKit.EditorTools
             public Canvas(int w, int h) { this.w = w; this.h = h; px = new Color[w * h]; }
             public Color this[int x, int y] { get => px[(h - 1 - y) * w + x]; set => px[(h - 1 - y) * w + x] = value; }
             public Texture2D ToTexture() { var t = new Texture2D(w, h, TextureFormat.RGBA32, false); t.SetPixels(px); t.Apply(); return t; }
-            public void Each(Func<int, int, Color> f) { for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) this[x, y] = f(x, y); }
+            public void Each(Func<float, float, Color> f)
+            {   // 4x4 supersampling, premultiplied average
+                const int N = 4; float inv = 1f / (N * N);
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+                {
+                    float r = 0, g = 0, b = 0, a = 0;
+                    for (int j = 0; j < N; j++) for (int i = 0; i < N; i++)
+                    {
+                        var c = f(x + (i + .5f) / N, y + (j + .5f) / N);
+                        r += c.r * c.a; g += c.g * c.a; b += c.b * c.a; a += c.a;
+                    }
+                    a *= inv; this[x, y] = a <= 0 ? Color.clear : new Color(r * inv / a, g * inv / a, b * inv / a, a);
+                }
+            }
         }
 
         static Color Lerp(Color a, Color b, float t) => Color.Lerp(a, b, Mathf.Clamp01(t));
@@ -80,7 +93,7 @@ namespace HooliganManager.UIKit.EditorTools
             float qx = Mathf.Abs(x - cx) - (hw - r), qy = Mathf.Abs(y - cy) - (hh - r);
             return new Vector2(Mathf.Max(qx, 0), Mathf.Max(qy, 0)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0) - r;
         }
-        static float Cover(float d) => 1f - Smooth(-.75f, .75f, d);                 // anti-aliased edge
+        static float Cover(float d) => 1f - Smooth(-.4f, .4f, d);                 // anti-aliased edge
         static Color Over(Color top, Color bottom)                                    // straight-alpha "over"
         {
             float a = top.a + bottom.a * (1 - top.a); if (a <= 0) return Color.clear;
@@ -95,8 +108,8 @@ namespace HooliganManager.UIKit.EditorTools
             var c = new Canvas(w, h); float m = 6;
             c.Each((x, y) =>
             {
-                float d = Box(x + .5f, y + .5f, w / 2f, h / 2f, w / 2f - m, h / 2f - m, r);
-                float shadow = .35f * (1 - Smooth(-4, 14, Box(x + .5f, y - 5.5f, w / 2f, h / 2f, w / 2f - m, h / 2f - m, r)));
+                float d = Box(x, y, w / 2f, h / 2f, w / 2f - m, h / 2f - m, r);
+                float shadow = .35f * (1 - Smooth(-4, 14, Box(x, y - 6f, w / 2f, h / 2f, w / 2f - m, h / 2f - m, r)));
                 var body = Lerp(C(26, 40, 54), NavyPanel, (y - m) / (h - 2 * m)); body.a = accent ? .96f : .88f;      // dark glass
                 var rim = accent ? Amber : C(110, 150, 175);
                 float rimW = accent ? 3f : 2f, rimK = Smooth(-rimW - 1, -rimW + .5f, d) * (accent ? 1f : .55f);
@@ -111,21 +124,36 @@ namespace HooliganManager.UIKit.EditorTools
         }
 
         // ── buttons: vertical gradient, bevel, soft shadow ──────────────────
-        static Texture2D Button(int w, int h, float r, Color top, Color bottom, Color labelTone)
+        static Texture2D Button(int w, int h, float unusedRadius, Color top, Color bottom, Color labelTone)
         {
-            var c = new Canvas(w, h); float mx = 14, mt = 10, mb = 22;                     // room for the shadow below
-            float cx = w / 2f, cy = mt + (h - mt - mb) / 2f, hw = w / 2f - mx, hh = (h - mt - mb) / 2f;
+            var c = new Canvas(w, h); float mx = 20, mt = 12, mb = 32;                      // room for the soft shadow below
+            float bodyH = h - mt - mb, r = bodyH * .18f;                                    // ~18% of the height: rounded rectangle, not a pill
+            float cx = w / 2f, cy = mt + bodyH / 2f, hw = w / 2f - mx, hh = bodyH / 2f;
+            var rimDark = Lerp(bottom, Navy, .55f);
             c.Each((x, y) =>
             {
-                float d = Box(x + .5f, y + .5f, cx, cy, hw, hh, r);
-                float shadow = .5f * (1 - Smooth(-6, 16, Box(x + .5f, y - 7.5f, cx, cy, hw, hh, r)));
-                float t = Mathf.Clamp01((y - mt) / (h - mt - mb));
-                var col = Lerp(top, bottom, Smooth(0, 1, t));
-                col = Lerp(col, White, .38f * (1 - Smooth(-5, -1, -d) ) * (1 - Smooth(0, .45f, t)) * Smooth(-9, -2, d));  // top bevel highlight
-                col = Lerp(col, Navy, .35f * Smooth(-6, -1, d) * Smooth(.55f, 1f, t));                                   // bottom bevel shade
-                float inner = Smooth(-2.5f, -.5f, d);                                                                       // thin dark outline just inside the edge
-                col = Lerp(col, Navy, .35f * inner * (1 - Smooth(-.5f, .5f, d)));
-                return Over(A(col, Cover(d)), A(Navy, shadow));
+                float d = Box(x, y, cx, cy, hw, hh, r);
+                float t = Mathf.Clamp01((y - mt) / bodyH);
+                // soft drop shadow: two blurred layers, offset down
+                float sh1 = .38f * (1 - Smooth(-8, 20, Box(x, y - 9f, cx, cy, hw, hh, r)));
+                float sh2 = .30f * (1 - Smooth(-2, 7, Box(x, y - 4f, cx, cy, hw, hh, r)));
+                // vertical gradient (lighter top -> darker bottom) with a gentle mid curve
+                var col = Lerp(top, bottom, Smooth(0f, 1f, t * .9f + .05f));
+                // glossy sheen over the upper half, fading out
+                col = Lerp(col, White, .14f * (1 - Smooth(.05f, .52f, t)) * Smooth(-1f, -9f, d));
+                // subtle bevel: lighter top-left lip, darker lower lip
+                col = Lerp(col, White, .22f * (1 - Smooth(.0f, .22f, t)) * Smooth(-10, -3, d));
+                col = Lerp(col, Navy, .26f * Smooth(.62f, 1f, t) * Smooth(-12, -3, d));
+                // 1-2 px inner highlight at the top edge
+                float topLine = Smooth(-3.2f, -1.2f, d) * (1 - Smooth(-1.2f, -.2f, d)) * (1 - Smooth(.0f, .30f, t));
+                col = Lerp(col, White, .70f * topLine);
+                // dark inner rim, strongest at the bottom
+                float innerRim = Smooth(-4.5f, -1.5f, d) * (1 - Smooth(-1.5f, -.3f, d));
+                col = Lerp(col, rimDark, innerRim * Mathf.Lerp(.18f, .85f, Smooth(.35f, 1f, t)));
+                // crisp outer outline
+                float outline = Smooth(-1.6f, -.4f, d);
+                col = Lerp(col, Navy, .55f * outline);
+                return Over(A(col, Cover(d)), A(Navy, Mathf.Clamp01(sh1 + sh2)));
             });
             return c.ToTexture();
         }
@@ -135,7 +163,7 @@ namespace HooliganManager.UIKit.EditorTools
             var c = new Canvas(w, h);
             c.Each((x, y) =>
             {
-                float d = Box(x + .5f, y + .5f, w / 2f, h / 2f, w / 2f - 3, h / 2f - 3, h / 2f - 3);
+                float d = Box(x, y, w / 2f, h / 2f, w / 2f - 3, h / 2f - 3, h / 2f - 3);
                 var col = Lerp(Lerp(Red, C(236, 80, 80), .35f), RedDark, Smooth(0, h, y));
                 col = Lerp(col, White, .25f * (1 - Smooth(0, h * .5f, y)) * Smooth(-8, -2, d));
                 col = Lerp(col, White, .8f * Smooth(-2.2f, -1f, d) * (1 - Smooth(-1f, 0f, d)));                      // white ring
@@ -149,7 +177,7 @@ namespace HooliganManager.UIKit.EditorTools
             var c = new Canvas(w, h);
             c.Each((x, y) =>
             {
-                float d = Box(x + .5f, y + .5f, w / 2f, h / 2f, w / 2f - 1, h / 2f - 1, h / 2f - 1);
+                float d = Box(x, y, w / 2f, h / 2f, w / 2f - 1, h / 2f - 1, h / 2f - 1);
                 if (!fill)
                 {
                     var col = Lerp(C(8, 13, 18), C(24, 36, 46), Smooth(0, h, y));
@@ -165,21 +193,43 @@ namespace HooliganManager.UIKit.EditorTools
 
         // ── currency icons (vector-style) ──────────────────────────────────
         static Texture2D IconCash(int s)
-        {
-            var c = new Canvas(s, s); float m = s / 2f;
+        {   // banknote stack: three offset rounded notes (green tones), inner border line, centre circle emblem
+            var c = new Canvas(s, s);
+            var darks = new[] { C(34, 92, 58), C(44, 118, 72), C(58, 150, 88) };
+            var lights = new[] { C(72, 160, 104), C(92, 190, 122), C(132, 224, 150) };
+            var centres = new[] { new Vector2(s * .44f, s * .36f), new Vector2(s * .50f, s * .46f), new Vector2(s * .56f, s * .58f) };   // back -> front
+            var angles = new[] { -10f, -3f, 5f };
+            float nw = s * .34f, nh = s * .20f, nr = s * .045f;
             c.Each((x, y) =>
             {
-                float dc = new Vector2(x + .5f - m, y + .5f - m).magnitude - (m - 6);
-                var coin = Lerp(C(255, 214, 120), AmberDark, Smooth(0, s, y + (x * .3f)));
-                coin = Lerp(coin, AmberDark, .8f * Smooth(-s * .09f, -s * .06f, dc) * (1 - Smooth(-s * .06f, -s * .04f, dc)));     // inner ring
-                // "£" built from shapes: stem, top arc, base bar, cross bar
-                float px = (x + .5f - m) / s, py = (y + .5f - m) / s;
-                bool stem = Mathf.Abs(px + .02f) < .045f && py > -.2f && py < .22f;
-                bool arc = new Vector2(px + .02f + .09f, py + .2f).magnitude is float rr && rr > .09f && rr < .14f && py < -.14f && px < .1f;
-                bool bar = py > .17f && py < .25f && px > -.17f && px < .17f;
-                bool cross = py > -.03f && py < .03f && px > -.14f && px < .08f;
-                if (stem || arc || bar || cross) coin = Navy;
-                return Over(A(coin, Cover(dc)), A(Navy, .35f * (1 - Smooth(-3, 9, dc + (y - m > 0 ? 0 : 99)))));
+                var p = new Vector2(x, y);
+                // soft shadow under the whole stack
+                float shadow = 0;
+                for (int i = 0; i < 3; i++) shadow = Mathf.Max(shadow, .30f * (1 - Smooth(-3, 9, Box(x, y - s * .04f, centres[i].x, centres[i].y, nw, nh, nr))));
+                var col = Color.clear;
+                for (int i = 0; i < 3; i++)
+                {
+                    float a = angles[i] * Mathf.Deg2Rad; float ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                    var q = p - centres[i]; var l = new Vector2(q.x * ca + q.y * sa, -q.x * sa + q.y * ca);   // note-local coords
+                    float d = Box(l.x, l.y, 0, 0, nw, nh, nr);
+                    float t = Mathf.Clamp01((l.y + nh) / (2 * nh));
+                    var body = Lerp(lights[i], darks[i], Smooth(0, 1, t));
+                    // inner border line
+                    float inset = s * .035f, dl = Mathf.Abs(Box(l.x, l.y, 0, 0, nw - inset, nh - inset, nr * .6f)) - s * .006f;
+                    body = Lerp(body, Lerp(lights[i], White, .5f), .8f * (1 - Smooth(-.4f, .6f, dl)));
+                    // centre circle emblem: ring + disc + tiny dot
+                    float rr = l.magnitude;
+                    float ring = 1 - Smooth(-.4f, .6f, Mathf.Abs(rr - nh * .52f) - s * .008f);
+                    float disc = 1 - Smooth(-.4f, .6f, rr - nh * .38f);
+                    body = Lerp(body, Lerp(lights[i], White, .55f), .85f * ring);
+                    body = Lerp(body, Lerp(darks[i], Navy, .15f), .55f * disc);
+                    body = Lerp(body, Lerp(lights[i], White, .6f), .85f * (1 - Smooth(-.4f, .6f, rr - nh * .10f)));
+                    // outer outline + top highlight
+                    body = Lerp(body, Navy, .55f * Smooth(-1.8f, -.4f, d));
+                    body = Lerp(body, White, .30f * (1 - Smooth(0, .18f, t)) * Smooth(-5, -2, d));
+                    col = Over(A(body, Cover(d)), col);
+                }
+                return Over(col, A(Navy, shadow));
             });
             return c.ToTexture();
         }
@@ -189,7 +239,7 @@ namespace HooliganManager.UIKit.EditorTools
             var c = new Canvas(s, s);
             c.Each((x, y) =>
             {
-                float px = (x + .5f) / s, py = (y + .5f) / s;                                          // 0..1, y down
+                float px = (x) / s, py = (y) / s;                                          // 0..1, y down
                 // diamond: top trapezoid (crown) + bottom triangle (pavilion)
                 float crownTop = .22f, girdle = .42f, tip = .9f;
                 float halfTop = .27f, halfMid = .42f;
@@ -215,9 +265,9 @@ namespace HooliganManager.UIKit.EditorTools
             var c = new Canvas(s, s);
             c.Each((x, y) =>
             {
-                float d = Box(x + .5f, y + .5f, s / 2f, s / 2f + 3, s * .34f, s * .30f, 8);
+                float d = Box(x, y, s / 2f, s / 2f + 3, s * .34f, s * .30f, 8);
                 var col = Lerp(C(205, 150, 80), C(130, 84, 36), Smooth(s * .25f, s * .8f, y));
-                float px = (x + .5f) / s, py = (y + .5f) / s;
+                float px = (x) / s, py = (y) / s;
                 bool slat = Mathf.Abs(py - .5f) < .04f || (Mathf.Abs(px - .5f) < .04f);
                 bool strap = Mathf.Abs(px - .5f) < .07f && py > .22f && py < .78f;
                 if (slat) col = Lerp(col, C(96, 60, 24), .85f);
@@ -233,7 +283,7 @@ namespace HooliganManager.UIKit.EditorTools
             var c = new Canvas(s, s);
             c.Each((x, y) =>
             {
-                var p = new Vector2(x + .5f, y + .5f); var lens = new Vector2(s * .42f, s * .42f); float R = s * .26f;
+                var p = new Vector2(x, y); var lens = new Vector2(s * .42f, s * .42f); float R = s * .26f;
                 float dl = (p - lens).magnitude - R;
                 // handle: capsule from lens edge toward bottom-right
                 Vector2 a = lens + new Vector2(1, 1).normalized * R * .95f, b = new Vector2(s * .84f, s * .84f);
@@ -256,7 +306,7 @@ namespace HooliganManager.UIKit.EditorTools
             var c = new Canvas(s, s);
             c.Each((x, y) =>
             {
-                float nx = (x + .5f) / s * 2 - 1, ny = (y + .5f) / s * 2 - 1;
+                float nx = (x) / s * 2 - 1, ny = (y) / s * 2 - 1;
                 float d = Mathf.Sqrt(nx * nx + ny * ny) / 1.4142f;
                 float a = Smooth(.45f, 1f, d); a *= a * .85f;
                 return new Color(Navy.r, Navy.g, Navy.b, a);
