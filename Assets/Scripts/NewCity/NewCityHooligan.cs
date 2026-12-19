@@ -47,8 +47,8 @@ public static class NewCityHooligan
     };
     public static (string label, string point)[] HomeLocations =>
         Area == CityAreaId.A2_StadiumQuarter ? Matchday : Area == CityAreaId.A4_RailwayStationYard ? Away : Home;
-    public static string PlayerEntry =>
-        Area == CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneWestHome : Area == CityAreaId.A4_RailwayStationYard ? CityPointIds.A4_Arrival : CityPointIds.A1_HQ;
+    public static string PlayerEntry => !string.IsNullOrEmpty(arrivalLane) ? arrivalLane :
+        Area ==CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneWestHome : Area == CityAreaId.A4_RailwayStationYard ? CityPointIds.A4_Arrival : CityPointIds.A1_HQ;
     public static string RivalEntry =>
         Area == CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneNorthAway : Area == CityAreaId.A4_RailwayStationYard ? CityPointIds.A4_LaneRival : CityPointIds.A1_LaneNorth;
     /// <summary>Location indices that get a WP12 task pin, and which pin.</summary>
@@ -62,6 +62,7 @@ public static class NewCityHooligan
     public static readonly string[] Neutral = { "WP6b_Remy_Neutral", "WP6b_Brian_Neutral", "WP6b_Josh_Neutral", "WP6b_Megan_Neutral" };
     public const string HomeLeader = "WP6b_Josh_Home", RivalLeader = "WP6b_Josh_Rival";
     public const string PoliceFoot = "WP6b_Police_Foot", PoliceRiot = "WP6b_Police_Riot", PoliceHandler = "WP6b_Police_Handler";
+    public const string Steward = "WP6b_Brian_Steward";
     /// <summary>WP6 characters are authored at real scale; the old 2.25x gameplay scale makes them giants next to the kit.</summary>
     public const float CharacterScale = 1.1f;
     /// <summary>Controllers of the WP6 characters; any other Animator in a new-city scene is an old-city character.</summary>
@@ -69,7 +70,9 @@ public static class NewCityHooligan
 
     public static GameObject Character(string prefabName)
     {
-        return NewCityPrefabLibrary.Get("char/" + prefabName, "Assets/NewCity/Art/Prefabs/Characters/" + prefabName + ".prefab");
+        var prefab = NewCityPrefabLibrary.Get("char/" + prefabName, "Assets/NewCity/Art/Prefabs/Characters/" + prefabName + ".prefab");
+        if (!prefab && Active) Debug.LogError("[NewCityHooligan] WP6b character prefab missing: " + prefabName);   // WP13 T1: no old-city fallback
+        return prefab;
     }
     static int StableHash(string s) { unchecked { int h = 23; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; } }
     /// <summary>The same member always gets the same WP6 home fan.</summary>
@@ -80,6 +83,25 @@ public static class NewCityHooligan
     }
     public static GameObject HomeFan(string key) => Character(HomeFans[StableHash(key) % HomeFans.Length]);
     public static GameObject RivalFan(string key) => Character(RivalFans[StableHash(key) % RivalFans.Length]);
+    // WP13 T1 (WP6b section 3 roles): the body is decided by who the person is, never by a random roll
+    /// <summary>Crew: the firm leader (first member of the roster) is Josh Home; every other member keeps one Home body by name.</summary>
+    public static GameObject CrewMember(string key)
+    {
+        var roster = GameManager.Data != null ? GameManager.Data.RecruitedAgents : null;
+        return roster != null && roster.Count > 0 && roster[0] != null && roster[0].AgentName == key ? Character(HomeLeader) : HomeFan(key);
+    }
+    /// <summary>Hooligan-mode police: foot officers; on the matchday area every second officer is in riot kit.</summary>
+    public static GameObject PoliceOfficer(string key) => Character(Area == CityAreaId.A2_StadiumQuarter && StableHash(key) % 2 == 1 ? PoliceRiot : PoliceFoot);
+    /// <summary>Pedestrians: a steward role wears the Brian steward kit; matchday supporters are Home or Rival fans,
+    /// half and half (stable per body); everyone else is a townsperson in Neutral.</summary>
+    public static GameObject Pedestrian(GameObject person)
+    {
+        var npc = person.GetComponent<SocialNpc>();
+        if (npc && npc.DisplayName.Contains("STEWARD")) return Character(Steward);
+        int h = StableHash(person.name + person.GetInstanceID());
+        if (person.name == "Matchday Supporter") return Character((h & 1) == 0 ? HomeFans[(h >> 1) % HomeFans.Length] : RivalFans[(h >> 1) % RivalFans.Length]);
+        return Character(Neutral[h % Neutral.Length]);
+    }
 
     // ---- WP9b camera option A (Camera_Match.md): zoom-dependent DISPLAY scale, visual only.
     // Registered transforms are visual model children (people, horses, riders, rings) or vehicle models; agent roots,
@@ -400,7 +422,7 @@ public static class NewCityHooligan
     /// <summary>Turns the mode on and opens the Gameplay scene (Home). Call instead of loading "Gameplay" directly.</summary>
     public static void Begin(CityAreaId area = CityAreaId.A1_MarketStreet)
     {
-        Area = area; Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear();
+        Area = area; Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear(); arrivalLane = null;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneManager.LoadScene("Gameplay");
@@ -412,7 +434,7 @@ public static class NewCityHooligan
     {
         var d = GameManager.Data;
         Area = d != null && d.BattleSessionActive && !d.BattleStartHomeMode ? CityAreaId.A4_RailwayStationYard : CityAreaId.A1_MarketStreet;
-        Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear();
+        Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear(); arrivalLane = null;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
         Setup(scene);
@@ -424,16 +446,54 @@ public static class NewCityHooligan
     {
         if (!Active || !Ready || travelling || target == Area || target == CityAreaId.None) return false;
         travelling = true;
-        GameManager.Save();
-        Begin(target);
-        SceneManager.sceneLoaded += ClearTravel;
+        TravelFade.Run(TravelRoutine(target));
         return true;
     }
     static bool travelling;
+    /// <summary>Entry lane of the area being travelled to (null = the area's default entry). A1 from A2 -> East lane, A2 from A1 -> West (home) lane.</summary>
+    static string arrivalLane;
+    static IEnumerator TravelRoutine(CityAreaId target)
+    {
+        yield return TravelFade.To(1f, .3f);                       // short fade out, crew keeps playing until black
+        GameManager.Save();                                        // crew, money, reputation, morale, heat live in PlayerData
+        Begin(target);                                             // old area scene unloads with Gameplay; the new one streams in additively
+        arrivalLane = target == CityAreaId.A1_MarketStreet ? CityPointIds.A1_LaneEast
+                    : target == CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneWestHome : null;
+        SceneManager.sceneLoaded += ClearTravel;
+        float until = Time.realtimeSinceStartup + 90f;             // fail-safe: never leave the screen black
+        while (Active && !Ready && LastError == null && Time.realtimeSinceStartup < until) yield return null;
+        float settle = Time.realtimeSinceStartup + .8f;            // let BattleManager place the crew on the lane
+        while (Time.realtimeSinceStartup < settle) yield return null;
+        yield return TravelFade.To(0f, .35f);
+    }
     static void ClearTravel(Scene scene, LoadSceneMode mode)
     {
         if (scene.name != "Gameplay") return;
         SceneManager.sceneLoaded -= ClearTravel; travelling = false;
+    }
+
+    /// <summary>Full-screen black overlay that survives the Gameplay reload (own canvas, unscaled time).</summary>
+    sealed class TravelFade : MonoBehaviour
+    {
+        static TravelFade inst; CanvasGroup group;
+        static TravelFade Get()
+        {
+            if (inst) return inst;
+            var go = new GameObject("NewCityTravelFade"); DontDestroyOnLoad(go);
+            var canvas = go.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 32000;
+            inst = go.AddComponent<TravelFade>(); inst.group = go.AddComponent<CanvasGroup>(); inst.group.alpha = 0; inst.group.blocksRaycasts = false;
+            var img = new GameObject("Black").AddComponent<UnityEngine.UI.Image>(); img.color = Color.black; img.raycastTarget = false;
+            img.transform.SetParent(go.transform, false);
+            var rt = img.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            return inst;
+        }
+        public static void Run(IEnumerator routine) => Get().StartCoroutine(routine);
+        public static IEnumerator To(float alpha, float seconds)
+        {
+            var g = Get().group; float from = g.alpha; g.blocksRaycasts = true;
+            for (float t = 0; t < seconds; t += Time.unscaledDeltaTime) { g.alpha = Mathf.Lerp(from, alpha, Mathf.SmoothStep(0, 1, t / seconds)); yield return null; }
+            g.alpha = alpha; g.blocksRaycasts = alpha > .01f;
+        }
     }
 
     /// <summary>Exit lanes: the crew walks to the lane point to travel. Armed only after the crew has been 25 m away from
@@ -474,7 +534,7 @@ public static class NewCityHooligan
 
     public static void End()
     {
-        Active = false; Ready = false;
+        Active = false; Ready = false; arrivalLane = null;
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
