@@ -379,7 +379,7 @@ namespace HooliganManager.NewCity.EditorTools
             Place("Buildings", $"Shop_{type}_W{kw}", kit, new Vector3(x1, 0, zFront), 0, sc);
             Place("Buildings", $"Upper_{(storeys >= 3 ? "2F" : "1F")}_W{kw}_{upper}", kit, new Vector3(x1, 0, zFront), 0, sc);
             Modules += 2;
-            Sign(text, new Vector3((x1 + x2) * .5f, type == "Takeaway" ? 3.37f : 3.25f, zFront - .42f), 0, Mathf.Min(.5f, 1.6f * w / Mathf.Max(4, text.Length)), Color.white, new Vector2(w - .8f, .72f), Own("M_Sign_" + Hash(text, 3) % 997, board, .35f));
+            Sign(text, new Vector3((x1 + x2) * .5f, 3.25f, zFront - .42f), 0, Mathf.Min(.5f, 1.6f * w / Mathf.Max(4, text.Length)), Color.white, new Vector2(w - .8f, .72f), Own("M_Sign_" + Hash(text, 3) % 997, board, .35f));
         }
 
         /// <summary>A visual-only primitive block (landmark details: church roof, parapets) with a library material.</summary>

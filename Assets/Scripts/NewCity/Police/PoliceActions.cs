@@ -147,6 +147,7 @@ namespace HooliganManager.NewCity.Police
             p.Current = CrowdPerson.State.Escorted; p.Log("6 walk");
             p.Body.WalkSpeed = 1.25f;
             var van = op.VanFor(p.Position);
+            if (van) van.Escorts++;
             team.Note = "ESCORTING 1";
             yield return Until(() =>
             {
@@ -156,6 +157,7 @@ namespace HooliganManager.NewCity.Police
                 p.Body.MoveTo(a.transform.position - a.transform.forward * .7f + a.transform.right * .25f, 1.35f);
                 return van.Parked && Vector3.Distance(a.transform.position, rear) < 1.6f;
             }, 90f);
+            if (van) van.Escorts--;
             if (!p) { Done(team, new List<PoliceBody> { a }); team.Note = ""; yield break; }
 
             // 7. van: the rear doors open; hand on the head; he steps in; doors shut
@@ -281,6 +283,8 @@ namespace HooliganManager.NewCity.Police
         public bool Driving;
         public bool Gone;
         public bool Riot;
+        /// <summary>Escorts walking a prisoner to this van (20 Dec: an idle van with none drives to a far arrest).</summary>
+        public int Escorts;
         Transform rearL, rearR;
         Quaternion rearL0, rearR0;
         readonly List<Renderer> blues = new List<Renderer>();
@@ -334,7 +338,54 @@ namespace HooliganManager.NewCity.Police
             if (rearL) rearL0 = rearL.localRotation;
             if (rearR) rearR0 = rearR.localRotation;
             foreach (var r in m.GetComponentsInChildren<Renderer>()) if (r.name.StartsWith("Light_Blue")) { blues.Add(r); r.enabled = false; }
+            Merge(m);
             NewCityHooligan.RegisterDisplay(m, m.localScale.x, NewCityHooligan.VehicleMax);
+        }
+
+        static readonly Dictionary<string, (Mesh mesh, Material[] mats)> merged = new Dictionary<string, (Mesh, Material[])>();
+
+        /// <summary>20 Dec budget: the van body, cab doors, wheels and fixed lights become one mesh with one submesh per
+        /// material (the kit vans use two or three), shared by every live van of that model, so a van is a few draws
+        /// instead of one per part plus its shadow. The rear doors (they open) and the blue lights (they flash) stay apart.</summary>
+        void Merge(Transform m)
+        {
+            var parts = m.GetComponentsInChildren<MeshRenderer>().Where(r => !blues.Contains(r) && !(rearL && r.transform.IsChildOf(rearL)) && !(rearR && r.transform.IsChildOf(rearR))).ToList();
+            if (parts.Count < 2) return;
+            string key = (Riot ? "riot:" : "van:") + string.Join(",", parts.Select(r => r.name));
+            if (!merged.TryGetValue(key, out var built))
+            {
+                var byMat = new Dictionary<Material, List<CombineInstance>>();
+                var toLocal = m.worldToLocalMatrix;
+                foreach (var r in parts)
+                {
+                    var f = r.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh) continue;
+                    var mats = r.sharedMaterials;
+                    for (int s = 0; s < f.sharedMesh.subMeshCount && s < mats.Length; s++)
+                    {
+                        if (!mats[s]) continue;
+                        if (!byMat.TryGetValue(mats[s], out var l)) { l = new List<CombineInstance>(); byMat[mats[s]] = l; }
+                        l.Add(new CombineInstance { mesh = f.sharedMesh, subMeshIndex = s, transform = toLocal * r.localToWorldMatrix });
+                    }
+                }
+                var perMat = new List<CombineInstance>(); var matList = new List<Material>();
+                foreach (var kv in byMat)
+                {
+                    var part = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                    part.CombineMeshes(kv.Value.ToArray(), true, true);
+                    perMat.Add(new CombineInstance { mesh = part, transform = Matrix4x4.identity }); matList.Add(kv.Key);
+                }
+                var mesh = new Mesh { name = "Live van merged " + key.GetHashCode(), indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.CombineMeshes(perMat.ToArray(), false, true);
+                foreach (var c in perMat) Destroy(c.mesh);
+                built = (mesh, matList.ToArray());
+                merged[key] = built;
+            }
+            var go = new GameObject("Merged body");
+            go.transform.SetParent(m, false);
+            go.AddComponent<MeshFilter>().sharedMesh = built.mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = built.mats;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            foreach (var r in parts) r.enabled = false;
         }
 
         static Transform FindDeep(Transform t, string name)

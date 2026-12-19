@@ -24,6 +24,10 @@ namespace HooliganManager.NewCity.Police
         public readonly List<string> ActionLog = new List<string>();
         readonly HashSet<string> parameters = new HashSet<string>();
         public bool Frozen;
+        /// <summary>Every live body (20 Dec: <see cref="PoliceRenderBudget"/> walks this each frame).</summary>
+        public static readonly List<PoliceBody> All = new List<PoliceBody>();
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+        void OnDestroy() { All.Remove(this); }
 
         public static PoliceBody Spawn(string name, GameObject prefab, Vector3 at, float yaw, Transform parent, float radius = .32f, float scale = NewCityHooligan.CharacterScale)
         {

@@ -20,9 +20,10 @@ namespace HooliganManager.NewCity.Police
         Canvas canvas;
         RectTransform root;
         Font font;
-        Text cardText, orderText, radioText, objectivesText, feedText, resourcesText, toastText, contextRead, reportText, followText;
+        Text cardText, cardSubText, orderText, radioText, objectivesText, feedText, resourcesText, toastText, contextRead, reportText, followText;
         Image orderFill;
-        GameObject radioPanel, taskBar, contextBar, reportPanel, toastPanel;
+        GameObject radioPanel, taskBar, contextBar, reportPanel, toastPanel, briefPanel;
+        Text briefText;
         readonly List<(Button b, Text t, PoliceTeam team, Image bar)> cards = new List<(Button, Text, PoliceTeam, Image)>();
         readonly List<(Button b, Text t, TeamTask task)> taskButtons = new List<(Button, Text, TeamTask)>();
         readonly List<(Button b, Text t)> contextButtons = new List<(Button, Text)>();
@@ -62,7 +63,12 @@ namespace HooliganManager.NewCity.Police
 
             // top centre: operation card + Public Order
             var card = PanelAt("Operation card", new Vector2(.5f, 1), new Vector2(0, -14), new Vector2(760, 112));
-            cardText = Label(card, "", 30, TextAnchor.UpperCenter, new Vector2(0, -8), new Vector2(740, 40));
+            // 20 Dec: title and clock on line 1 (best fit, one line), the operation card on its own smaller line 2; one long
+            // line overflowed into the clock on narrow screens ("MUSTER 11:00" over the time)
+            cardText = Label(card, "", 30, TextAnchor.UpperCenter, new Vector2(0, -6), new Vector2(740, 38));
+            cardText.resizeTextForBestFit = true; cardText.resizeTextMinSize = 18; cardText.resizeTextMaxSize = 30;
+            cardSubText = Label(card, "", 18, TextAnchor.UpperCenter, new Vector2(0, -44), new Vector2(740, 24));
+            cardSubText.color = new Color(.78f, .82f, .86f);
             var bg = PanelAt("Order bar", new Vector2(.5f, 1), new Vector2(0, -72), new Vector2(560, 30), card);
             bg.GetComponent<Image>().color = new Color(.18f, .2f, .22f, .9f);
             var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
@@ -128,13 +134,25 @@ namespace HooliganManager.NewCity.Police
             // toast + report
             toastPanel = PanelAt("Toast", new Vector2(.5f, 0), new Vector2(0, 190), new Vector2(620, 52)).gameObject;
             toastText = Label((RectTransform)toastPanel.transform, "", 24, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(600, 52));
-            var rep = PanelAt("Report card", new Vector2(.5f, .5f), Vector2.zero, new Vector2(720, 460));
+            var rep = PanelAt("Report card", new Vector2(.5f, .5f), Vector2.zero, new Vector2(900, 720));   // 20 Dec: room for the debrief
             reportPanel = rep.gameObject;
-            reportText = Label(rep, "", 26, TextAnchor.UpperCenter, new Vector2(0, -18), new Vector2(680, 330));
+            reportText = Label(rep, "", 24, TextAnchor.UpperCenter, new Vector2(0, -16), new Vector2(860, 580));
             Button(rep, "RETRY", new Vector2(.5f, 0), new Vector2(-150, 20), new Vector2(260, 96), () => PoliceMode.Retry(), new Vector2(.5f, 0));
             Button(rep, "CONTINUE", new Vector2(.5f, 0), new Vector2(150, 20), new Vector2(260, 96), () => reportPanel.SetActive(false), new Vector2(.5f, 0));
             reportPanel.SetActive(false);
+
+            // 20 Dec: the briefing card (clock held until DEPLOY)
+            var brief = PanelAt("Briefing card", new Vector2(.5f, .5f), new Vector2(0, -20), new Vector2(900, 560));
+            briefPanel = brief.gameObject;
+            briefText = Label(brief, "", 22, TextAnchor.UpperLeft, new Vector2(28, -22), new Vector2(844, 410), new Vector2(0, 1));
+            Button(brief, "DEPLOY", new Vector2(.5f, 0), Vector2.zero + new Vector2(0, 22), new Vector2(320, 96), () => DeployTap(), new Vector2(.5f, 0));
         }
+
+        /// <summary>DEPLOY on the briefing card (also the playtest's tap).</summary>
+        public void DeployTap() { op.Deploy(); if (briefPanel) briefPanel.SetActive(false); }
+        public bool BriefingShown => briefPanel && briefPanel.activeSelf;
+        public string BriefingText => briefText ? briefText.text : "";
+        public string ReportText => reportText ? reportText.text : "";
 
         RectTransform PanelAt(string name, Vector2 anchor, Vector2 pos, Vector2 size, RectTransform parent = null)
         {
@@ -209,7 +227,14 @@ namespace HooliganManager.NewCity.Police
 
         void Refresh()
         {
-            Set(cardText, $"<b>{op.Title}</b>  ·  {op.Clock}  ·  {op.Card}");
+            Set(cardText, $"<b>{op.Title}</b>  ·  {op.Clock}");
+            if (briefPanel && op.Stage == PoliceOperation.Phase.Briefing)
+            {
+                if (!briefPanel.activeSelf) briefPanel.SetActive(true);
+                Set(briefText, $"<size=34><b>{op.Title}</b></size>   BRIEFING · {op.Clock}\n\n" + string.Join("\n", op.Briefing));
+            }
+            string esc = op.Escalation > 0 ? $"  ·  <color=#{(op.Escalation >= 2 ? "FF4A3A" : "FFAE1A")}>{PoliceOperation.EscalationNames[op.Escalation]}</color>" : "";
+            Set(cardSubText, $"{op.Stage.ToString().ToUpperInvariant()}  ·  {op.Card}{esc}");
             float po = op.PublicOrder;
             orderFill.fillAmount = po / 100f;
             orderFill.color = po >= 60 ? Green : po >= 35 ? Amber : (Mathf.Repeat(Time.time, .6f) < .3f ? Red : new Color(.6f, .1f, .08f));
@@ -278,8 +303,8 @@ namespace HooliganManager.NewCity.Police
             {
                 reportShown = true; reportPanel.SetActive(true);
                 Set(reportText, op.Failed
-                    ? $"<size=40><b>OPERATION FAILED</b></size>\nPublic Order reached 0.\nRetry from the checkpoint.\n<size=20><color=#C8D0D8>(Lose rule pending client sign-off)</color></size>\n\nArrests {op.Arrests} · Force {op.ForceCount}"
-                    : $"<size=34><b>{op.Title}</b></size>\n<size=96><b>{op.Grade}</b></size>\nPublic Order {op.PublicOrder:0} · Arrests {op.Arrests} · Booked {op.Booked}\nForce used {op.ForceCount} · Fights stopped {op.FightsStopped}\n{string.Join("\n", op.Objectives.Select(o => (o.Done ? "<color=#5CFF52>DONE</color> " : "<color=#FF4A3A>MISSED</color> ") + o.Text))}");
+                    ? $"<size=40><b>OPERATION FAILED</b></size>\nPublic Order reached 0.\nRetry from the checkpoint.\n<size=20><color=#C8D0D8>(Lose rule pending client sign-off)</color></size>\n\nArrests {op.Arrests} · Force {op.ForceCount}\n<size=19><color=#C8D0D8>{string.Join("\n", op.Debrief)}</color></size>"
+                    : $"<size=34><b>{op.Title}</b></size>\n<size=80><b>{op.Grade}</b></size>\nPublic Order {op.PublicOrder:0} · Arrests {op.Arrests} · Booked {op.Booked}\nForce used {op.ForceCount} · Fights stopped {op.FightsStopped}\n{string.Join("\n", op.Objectives.Select(o => (o.Done ? "<color=#5CFF52>DONE</color> " : "<color=#FF4A3A>MISSED</color> ") + o.Text))}\n<size=19><color=#C8D0D8>{string.Join("\n", op.Debrief)}</color></size>");
             }
         }
         bool reportShown;

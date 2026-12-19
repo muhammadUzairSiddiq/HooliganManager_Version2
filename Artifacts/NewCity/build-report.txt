@@ -1,4 +1,4 @@
-New city build 2026-12-19 02:46:49
+New city build 2026-12-19 08:12:51
 settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
   preset lighting: reflection cubemaps day=baked dusk=baked, window glow and dusk light pools via CityPresetSwitch
 scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 m, buildings 226, points 15, crowd routes 3, navmesh 4070 verts / 1776 tris -> Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/NavMesh.asset
@@ -27,6 +27,6 @@ scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 
   dressing: 223 kit building modules, 63 vehicles, 330 props (48 lamps), 29 trees, 115 zebra stripes, 0 stadium kit pieces, 113 station/police kit pieces, 193 crowd people; off-road: moved 0, removed 0, still on road 0
   backdrop ring: 123 blocks, 4k tris, 1 draw call; density pass: 32 parked cars, 9 trees, 37 props, 21 pavement walkers, 1 traffic lanes (road 0 lane +1 blocked by an object at 74,-10; road 0 lane -1 blocked by an object at 67,-4; road 1 lane +1 blocked by an object at -30,-30; road 2 not edge to edge; road 3 lane +1 blocked by an object at 66,64; road 3 lane -1 blocked by an object at 66,65)
   combine: 2661 renderers / 756 LODGroups -> 64 cell meshes (64 m cells, 315 material draws in total, cell LODs e.g. 0.900/0.451/0.209)
-  dusk light pools: 48 quads -> 14 cell meshes (64 m)
+  dusk light pools: 48 quads -> 4 cell meshes (4096 m)
   clash check: A4: 0 prop/building clashes in 535 props vs 223 building meshes -> moved 0, shrunk 0, dropped 0, left 0; shops with Upper at pivot 0/0
 RESULT OK

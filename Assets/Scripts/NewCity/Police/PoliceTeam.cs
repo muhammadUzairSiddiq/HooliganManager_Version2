@@ -181,6 +181,8 @@ namespace HooliganManager.NewCity.Police
         public PoliceLine Line;
         public bool Selected;
         public string Note = "";
+        /// <summary>Officers hurt this operation (a breached line); they miss the next one (section 9.4).</summary>
+        public int InjuredThisOp;
         public int TalksGiven, ArrestsStarted;
         /// <summary>For the HUD: a task the game suggests (pulses).</summary>
         public TeamTask Suggested = TeamTask.Standby;

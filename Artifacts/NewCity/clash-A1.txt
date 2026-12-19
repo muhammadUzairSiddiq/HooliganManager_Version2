@@ -1,4 +1,4 @@
-A1: 18 prop/building clashes in 266 props vs 417 building meshes -> moved 4, shrunk 1, dropped 11, left 2; shops with Upper at pivot 39/39
+A1: 18 prop/building clashes in 266 props vs 417 building meshes -> moved 6, shrunk 1, dropped 11, left 0; shops with Upper at pivot 39/39
 DROPPED  Props / Bench at (-6.0, -22.0) vs PoliceStation_YardWall_W10
 MOVED 0.8 m  Trees / Tree_Street_Lime at (-96.5, 82.7) vs Terrace_3S_W5_Plain
 DROPPED  Trees / Tree_Street_Lime at (-22.0, 74.0) vs Church_StMarys
@@ -15,5 +15,5 @@ DROPPED  Trees / Tree_Street_Plane at (-69.6, 80.0) vs Terrace_2S_W4_Plain
 SHRUNK to 55%  Trees / Tree_Young at (77.6, 84.0) vs Terrace_3S_W5_Bay
 DROPPED  Trees / Tree_Street_Lime at (12.6, 30.0) vs Terrace_3S_W5_End_R
 DROPPED  Trees / Tree_Street_Tall at (12.6, -30.0) vs Terrace_3S_W4_Bay
-LEFT  Signs / Board at (-27.5, 9.7) vs Shop_Takeaway_W6
-LEFT  Signs / Board at (56.5, 9.7) vs Shop_Takeaway_W6
+NUDGED 0.10 m out, 0.0 m up  Signs / Board at (-27.5, 9.7) vs Shop_Takeaway_W6
+NUDGED 0.10 m out, 0.0 m up  Signs / Board at (56.5, 9.7) vs Shop_Takeaway_W6

@@ -404,7 +404,7 @@ namespace HooliganManager.NewCity.EditorTools
             var tri = NavMesh.CalculateTriangulation();
             if (g.Dressed) PresetLighting(root, g, navFolder, NewCityLayouts.Ground(id));
             string clash = g.Dressed ? g.Dress.ClashCheck(entry.Code) : null;   // 19 Dec WP4e placement: props vs dormers, signs, roof plant
-            string pools = g.Dressed ? g.Dress.MergePools(entry.Scene, CombineCell) : null;   // 19 Dec budget pass: one additive mesh per merge cell
+            string pools = g.Dressed ? g.Dress.MergePools(entry.Scene, 4096f) : null;   // 20 Dec: one pool mesh per area (additive quads, cheap to keep whole): -10 draw calls   // 19 Dec budget pass: one additive mesh per merge cell
             string combine = g.Dressed ? NewCityCombine.Run(root, entry.Scene, CombineCell) : null;   // after NavMesh + probe bakes: draw-call budget (WP8 part 3)
             if (!EditorSceneManager.SaveScene(scene, entry.ScenePath)) throw new InvalidOperationException("Could not save " + entry.ScenePath);
 

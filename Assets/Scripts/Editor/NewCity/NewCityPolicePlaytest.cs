@@ -78,6 +78,7 @@ namespace HooliganManager.NewCity.EditorTools
         static PoliceOperation Op => PoliceMode.Op;
         static PoliceHud Hud => PoliceMode.Hud;
         static int orders;
+        static int lastShotDc, maxShotDc;
 
         static void Look(Vector3 p, float distance = -1)
         {
@@ -151,10 +152,12 @@ namespace HooliganManager.NewCity.EditorTools
         {
             var rig = CityCameraRig.Instance; if (!rig) yield break;
             Look(focus, distance);
+            if (Hud) Hud.ForCapture(rig.Camera, true);   // 20 Dec: HUD in the camera before the wait, so TAA history has it (no ghosted text)
             yield return .15f; Look(focus, distance);   // 19 Dec: let a game-view frame render so the stats below are this view's (they were the previous frame's)
-            string stats = $"{UnityStats.triangles / 1000}k tris, {UnityStats.batches} batches, {UnityStats.drawCalls} draw calls";
+            string stats = $"{UnityStats.triangles / 1000}k tris, {UnityStats.batches} batches, {UnityStats.drawCalls} draw calls"; lastShotDc = UnityStats.drawCalls; maxShotDc = Mathf.Max(maxShotDc, lastShotDc);
             var path = $"{Folder}Captures/WP10_{Tag.ToUpperInvariant()}_{name}_1672x941.png";
-            if (Hud) Hud.ForCapture(rig.Camera, true);
+            var urpCam = rig.Camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            if (urpCam) urpCam.resetHistory = true;   // 20 Dec: the capture is a different size from the game view; stale TAA history smeared the HUD text
             NewCityPlayRunner.Capture(rig.Camera, path, 1672, 941);
             if (Hud) Hud.ForCapture(rig.Camera, false);
             Info($"shot {path} at {Op?.Clock}: {stats} (game view, HUD on)");
@@ -181,6 +184,22 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var r in casting) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             yield return .2f; parts.Add(Probe("characters cast no shadow") + $" ({casting.Count} casters)");
             foreach (var r in casting) if (r) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            // 20 Dec: the rest of the frame (HUD canvas, ambient crowd and traffic, city shadows, dressing groups)
+            var hudCanvas = Hud ? Hud.GetComponentInChildren<Canvas>(true) : null;
+            if (hudCanvas) { hudCanvas.enabled = false; yield return .2f; parts.Add(Probe("no HUD canvas")); hudCanvas.enabled = true; }
+            foreach (var c in UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsSortMode.None)) { c.enabled = false; }
+            yield return .2f; parts.Add(Probe("no ambient CityCrowd"));
+            foreach (var c in UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsInactive.Include, FindObjectsSortMode.None)) c.enabled = true;
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (urp) { float sd = urp.shadowDistance; urp.shadowDistance = 0; yield return .2f; parts.Add(Probe("no shadows at all")); urp.shadowDistance = sd; }
+            var area = UnityEngine.Object.FindObjectsByType<CityArea>(FindObjectsSortMode.None).FirstOrDefault(a => a.Id == target);
+            if (area)
+                foreach (var name in new[] { "Traffic (moving, visual only)", "Dusk light pools", "Signs", "Props", "Vehicles", "Trees", "Crowds" })
+                {
+                    var g = area.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
+                    if (!g || !g.gameObject.activeSelf) continue;
+                    g.gameObject.SetActive(false); yield return .2f; parts.Add(Probe("no " + name)); g.gameObject.SetActive(true);
+                }
             Info("budget breakdown at the default view: " + string.Join("; ", parts));
         }
 
@@ -188,7 +207,7 @@ namespace HooliganManager.NewCity.EditorTools
 
         static IEnumerator Run()
         {
-            lines.Clear(); errors.Clear(); pass = fail = 0; orders = 0;
+            lines.Clear(); errors.Clear(); pass = fail = 0; orders = 0; lastShotDc = maxShotDc = 0;
             lines.Add($"WP10 POLICE PLAYTEST {Tag.ToUpperInvariant()} {DateTime.Now:yyyy-MM-dd HH:mm:ss}  (editor Play mode, High tier, isolated police save; no device claim)");
             Application.logMessageReceived += Log;
             string persistentBefore = HashDir(Application.persistentDataPath);
@@ -212,6 +231,14 @@ namespace HooliganManager.NewCity.EditorTools
             yield return 2f;
             Op.OnOrder += (t, task) => orders++;
 
+            // P17 (20 Dec): the operation opens on the briefing card with the clock held; DEPLOY starts it
+            Check(Hud.BriefingShown && Op.Stage == PoliceOperation.Phase.Briefing && Hud.BriefingText.Contains("OBJECTIVE") && Hud.BriefingText.Contains("ON DUTY"), $"P17 briefing card first (objectives, force on duty, intel): {Op.Briefing.Count} lines");
+            yield return Shot("briefing", Op.Teams[0].Centre, CityCameraRig.Design.Default);
+            float held = Op.Minute; yield return 1.5f;
+            Check(Op.Minute == held && Op.Stage == PoliceOperation.Phase.Briefing, $"P17 clock held at {Op.Clock} during the briefing");
+            Hud.DeployTap();
+            Check(Op.Stage == PoliceOperation.Phase.Deployment && !Hud.BriefingShown, "P17 DEPLOY closes the card and starts the clock (deployment)");
+
             // P2: force, looks, NavMesh, vans
             var teams = Op.Teams;
             var expected = target == CityAreaId.A1_MarketStreet ? new[] { "A", "B" } : new[] { "A", "B", "C", "M", "K9" };
@@ -225,6 +252,8 @@ namespace HooliganManager.NewCity.EditorTools
             Check(PoliceOperation.Groups.Count > 0 || target == CityAreaId.A4_RailwayStationYard || target == CityAreaId.A1_MarketStreet, $"P4 crowd groups at start: {string.Join(", ", PoliceOperation.Groups.Select(g => g.Title + " " + g.LiveCount))}");
             yield return Shot("start_force", teams[0].Centre, 46f);
             yield return Shot("start_default", teams[0].Centre, CityCameraRig.Design.Default);
+            var budget = Op.GetComponent<PoliceRenderBudget>(); var batcher = Op.GetComponent<WorldUIBatcher>();
+            Check(lastShotDc <= 250, $"P19 Police view at the default zoom under 250 draw calls: {lastShotDc} (live meshes shadowed {budget?.Shadowed}, blob shadows {budget?.Blobs}, baked-pose crowd {budget?.Proxies}, world UI {batcher?.Pieces} pieces in {batcher?.Draws} draws; live because: {budget?.Reasons})");
             yield return Breakdown();
 
             // P3: input — a tap on an officer selects his team; a task + a world tap orders it
@@ -270,7 +299,8 @@ namespace HooliganManager.NewCity.EditorTools
             // ---------------------------------------------------------- checks
             Info("beats fired: " + string.Join(" | ", Op.Beats.Select(b => (b.Fired ? "" : "NOT ") + b.Name)));
             Check(Op.Beats.All(b => b.Fired), $"P12 every screenplay beat fired ({Op.Beats.Count(b => b.Fired)}/{Op.Beats.Count})");
-            Check(orders >= 2, $"P3 orders through task bar / context bar: {orders}");
+            int sends = Op.Log.Count(l => l.Contains(" send "));   // marker SEND (one-tap control) is an order too
+            Check(orders + sends >= 2, $"P3 orders through task bar / context bar / marker SEND: {orders} + {sends}");
             var people = PoliceOperation.Groups.SelectMany(g => g.Members).Where(p => p).ToList();
             var arrested = people.Where(p => p.Chain.Contains("4 cuff")).ToList();
             string[] chain = { "1 close in", "2 grab", "3 down", "4 cuff", "5 up", "6 walk", "7 van" };
@@ -320,6 +350,16 @@ namespace HooliganManager.NewCity.EditorTools
             }
             if (target == CityAreaId.A3_CivicSquare) Check(Op.Booked + Op.Bailed > 0 || Op.Arrests == 0, $"P7 live custody booking at the A3 custody door: booked {Op.Booked}, bail {Op.Bailed}, arrests {Op.Arrests}");
             Check(Op.Grade.Length == 1, $"P11 operation graded: {Op.Grade} (Public Order {Op.PublicOrder:0}, force {Op.ForceCount}, arrests {Op.Arrests}, fights {Op.FightsStarted}/{Op.FightsStopped} stopped, objectives {string.Join("; ", Op.Objectives.Select(o => (o.Done ? "met " : "MISSED ") + o.Text))})");
+            // P17/P18 (20 Dec): the whole flow ran, and the debrief consequences reached the career
+            var stages = new[] { "briefing", "deploy", "live (", "debrief" };
+            Check(stages.All(s => Op.Log.Any(l => l.Substring(6).StartsWith(s))) && Op.Stage == PoliceOperation.Phase.Debrief,
+                $"P17 flow briefing > deployment > live > debrief: {string.Join(" > ", Op.Log.Where(l => stages.Any(s => l.Substring(6).StartsWith(s))).Select(l => l.Substring(0, Mathf.Min(l.Length, 44))))}");
+            Info($"P17 escalation reached {Op.Escalation} {PoliceOperation.EscalationNames[Op.Escalation]}: {string.Join(" | ", Op.Log.Where(l => l.Contains(" escalation ")))}");
+            var saved = PoliceSave.Load();
+            Check(saved.xp > 0 && saved.history.Count == 1 && Op.Debrief.Any(d => d.StartsWith("BUDGET")) && Op.Debrief.Any(d => d.StartsWith("NEXT")),
+                $"P18 consequences written to the career: budget £{saved.budget}, xp {saved.xp} {saved.rank}, mission {saved.mission}, firms {string.Join(", ", saved.firms.Select(f => f.name + " " + f.strength))}, injured {saved.teams.Sum(t => t.injured)}, intel {saved.intel}");
+            Check(Hud.ReportText.Contains("BUDGET") && Hud.ReportText.Contains("NEXT"), "P18 the debrief card lists the consequences: " + string.Join(" / ", Op.Debrief));
+            Info($"P19 draw calls of every shot this run: max {maxShotDc}");
             Check(File.Exists(SavePath) && PoliceSave.Load().history.Count == 1, "P1 operation written to the isolated police save only");
             Check(HashDir(Application.persistentDataPath) == persistentBefore, "P1 nothing in persistentDataPath changed (Hooligan save and old police save untouched)");
             Check(cast <= 82, $"P16 live cast within the High budget (82): peak {cast}");

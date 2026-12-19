@@ -57,6 +57,7 @@ namespace HooliganManager.NewCity
                 var go = Instantiate(model, transform);
                 go.name = "Traffic " + model.name;
                 foreach (var col in go.GetComponentsInChildren<Collider>()) Destroy(col);
+                if (Application.isPlaying) NewCityMeshMerge.Merge(go.transform, model.name);   // 20 Dec: one mesh per car (draw calls)
                 var r = go.GetComponentsInChildren<Renderer>();
                 float length = 4.5f;
                 if (r.Length > 0) { var b = r[0].bounds; foreach (var x in r) b.Encapsulate(x.bounds); length = Mathf.Max(b.size.x, b.size.z); }

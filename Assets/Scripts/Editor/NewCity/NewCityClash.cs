@@ -93,6 +93,22 @@ namespace HooliganManager.NewCity.EditorTools
                         found++;
                         var host = owner.TryGetValue(hit, out var ht) ? ht : hit.transform;
                         string desc = $"{group.name} / {t.name} at ({t.position.x:0.0}, {t.position.z:0.0}) vs {host.name}";
+                        if (group.name == "Signs")
+                        {
+                            // 20 Dec: a shop board sits on its own fascia: nudge it off the front (5 cm steps, up to
+                            // 0.6 m out), then up (up to 0.4 m), so it clears canopies and fascia trims of the new kit
+                            var s0 = t.position; var outward = t.position - hit.bounds.center; outward.y = 0;
+                            outward = Mathf.Abs(outward.x) > Mathf.Abs(outward.z) ? new Vector3(Mathf.Sign(outward.x), 0, 0) : new Vector3(0, 0, Mathf.Sign(outward.z));
+                            bool nudged = false;
+                            for (float up = 0; up <= .401f && !nudged; up += .1f)
+                                for (float o = .05f; o <= .601f && !nudged; o += .05f)
+                                {
+                                    t.position = s0 + outward * o + Vector3.up * up; Physics.SyncTransforms();
+                                    if (!Hit()) { nudged = true; moved++; lines.Add($"NUDGED {o:0.00} m out, {up:0.0} m up  {desc}"); }
+                                }
+                            if (nudged) continue;
+                            t.position = s0; Physics.SyncTransforms();
+                        }
                         if (!movable) { lines.Add("LEFT  " + desc); left++; continue; }
                         // away from the building along the dominant axis (rows run along x or z)
                         var away = t.position - hit.bounds.ClosestPoint(t.position); away.y = 0;

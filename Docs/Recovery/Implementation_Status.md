@@ -1,3 +1,154 @@
+# New city: Police operation flow on A1-A4 (briefing, deployment, escalation, debrief, career consequences), Police budget work, HUD and A1 boards - 19/20 December 2026
+
+- Asked by the producer session as one batch.
+- Evidence comes from editor Play mode only. **This is not an Android/iOS device check and not client acceptance.**
+- **The Police-mode budget target (under 250 draw calls) is NOT met.** The numbers are below.
+
+**Complete operation flow (all four areas, design sections 6 and 9).**
+- `PoliceOperation` now runs BRIEFING → DEPLOYMENT → LIVE → DEBRIEF on every operation.
+- **Briefing.** A card shows the objectives, the force on duty, injured officers, firm intel from the career, any retry
+  checkpoint, and rank, budget, cells and vans. The clock is held until DEPLOY is tapped.
+- **Deployment.** It ends at the first order or after 3 game minutes.
+- **Escalation.** Public Order dropping below 70, 45 and 20 raises the level to TENSION, DISORDER and SERIOUS
+  DISORDER, once each. Each step:
+  - comes as a Silver radio call;
+  - raises the anger of every free group;
+  - points the objective arrow at the worst group;
+  - shows on the top bar.
+- **Debrief.** The report card lists the consequences, and they are saved to the career:
+  - budget: grant, grade bonus, and £50 per booking;
+  - XP and rank;
+  - strength per firm (Riverside, Portgate*, North End): −2 when its ringleader is lifted, +2 on a lost operation;
+  - intel flag;
+  - injured officers (a breached line hurts one, who misses the next operation);
+  - custody numbers;
+  - the next mission, which unlocks when the area's story mission is passed (A1 1, A3 2, A2 3, A4 4).
+- **Carry-over.** Firm turnout in A1, A2 and A4 follows the career firm strength.
+- **A1 First Shift** now completes:
+  - an idle van drives to an arrest more than 30 m away;
+  - the shift is 48 minutes;
+  - marker SEND taps count as orders.
+
+**Police-mode budget work.** Each part has no visible change except where noted.
+- `PoliceRenderBudget` gives real shadows only to the selected team and the 10 nearest bodies. Everyone else in frame
+  gets an instanced blob shadow. **Blob shadows are a visible change from real dusk shadows.**
+- Calm or rowdy standing crowd people beyond the nearest 16 are drawn from the WP6 baked crowd poses.
+  **This never engaged in the test views**: the people there were officers (always live), walking, or in action. The
+  reason counts are in the P19 lines.
+- `WorldUIBatcher` merges the WP12 on-map pieces into one draw per material: 19-25 pieces in 2 draws. TextMeshPro
+  text is left as is.
+- Live vans: the body is merged into one mesh per model, with a submesh per material. One van went from 40 to about
+  12 draw calls.
+- Traffic cars are merged the same way (`NewCityMeshMerge`).
+- Dusk pools are one mesh per area quadrant instead of per 64 m cell.
+- City default views (`zoom-limits` 23/0):
+
+| Area | 19 Dec (dc) | Now (dc) |
+| --- | --- | --- |
+| A1 | 169 | 158 |
+| A2 | 193 | 190 |
+| A3 | 235 | 208 |
+| A4 | 223 | 187 |
+
+- Police start views at the default zoom (P19) are still over budget:
+
+| Area | Draw calls | Characters' share | Max over the run's shots |
+| --- | --- | --- | --- |
+| A1 | 256 | 39 | 278 |
+| A2 | 324 | 109 | 324 |
+| A3 | 327 | 97 | 410 |
+| A4 | 330 | 93 | 371 |
+
+- **Remaining:** a cheaper officer rig (merge the kit props into the body mesh), GPU-skinned or baked-animation crowds
+  for walking people, and a lower shadow cascade count for the Police camera.
+
+**HUD and boards.**
+- The top bar now shows title · clock on line 1 and stage · operation card · escalation on line 2. One long line had
+  overflowed into the clock.
+- The clash pass nudges a shop board off its own fascia: both A1 takeaway boards moved 0.10 m out. A1 now has 0
+  clashes left.
+
+**Playtest.**
+- New checks:
+  - P17: briefing first, clock held, DEPLOY, then the whole flow;
+  - P18: consequences in the isolated career save and on the debrief card;
+  - P19: Police view under 250 draw calls.
+- `Shot()` resets the URP history before a capture.
+- **Finding:** the editor bridge was restoring Unity as a small window. The smaller Game view changed the zoom clamp
+  and the pan per pixel, which failed three camera checks and blurred the HUD text in captures. The wake scripts now
+  maximise the window. With that, checks pass 85/0.
+
+**Test round** (editor only):
+
+| Check | Result |
+| --- | --- |
+| `checks` | 85 / 0 |
+| WP9 Home | 58 / 0 |
+| WP9 Matchday | 39 / 0 |
+| `zoom-limits` | 23 / 0 |
+| Police A1 | 24 / 1 (P19) |
+| Police A2 | 28 / 2 (P19; P5 talk still running at the end) |
+| Police A3 | 29 / 1 (P19) |
+| Police A4 | 31 / 1 (P19) |
+
+- One A3 run ended early: an area load during the operation tore Police mode down. It was not reproduced on the
+  re-run, and the cause is open.
+- **Open:** the A3 debrief is computed at the end, before the live custody bookings that finish after it, so it shows
+  booked 0.
+
+# New city WP6b: Mixamo characters, team kits and the clip map (MODELS lane) - 19 December 2026
+
+- **Scope.** The developer's Mixamo downloads (5 characters, 26 clips), reusing the clips already in the project.
+  Blender work plus one isolated Unity check in HCVerify; the main editor was not opened. Nothing committed.
+- **Characters.** 7 characters are in `Assets/NewCity/Art/Characters/WP6b/Characters/`:
+  - Remy, Brian (Ch01), Josh (Ch23), Megan (Ch22), and Police_Foot, Police_Riot and Police_Handler (all three built on the Swat body).
+  - Each has 52 Mixamo bones, LOD 7000/3000/1000 tris and one 1024 atlas (512 on mobile).
+  - Each civilian has 3 kits (Home red, Rival blue, Neutral). The police kits are Patrol (peaked cap), Riot (helmet, visor, shield, baton) and Handler (cap, lead).
+- **Clips.** 24 Mixamo clips are renamed `MX_*` in `.../WP6b/Anims/`, each a separate Humanoid FBX with one take, in place.
+  - Waving and Soccer Tackle each had a "(1)" file that turned out to be a different clip. The better-fitting one
+    was kept: the one-hand wave, and the in-place tackle.
+  - `BL_Surrender` was authored in Blender because Mixamo has no Surrender clip.
+  - Shoving, Writing and Horse Riding are covered by existing project clips.
+- **Clip map.** `Docs/Recovery/New_City/WP6b_Characters_Anims.md` gives one clip per gameplay action, with its
+  source, loop flag and trigger, for O1-O32, H1-H7, D1-D4, S1-S19 and every Hooligan-mode state. It also lists
+  each character's roles.
+- **Evidence.** The isolated check logged **181 ok, 10 FAIL** (`Artifacts/NewCity/Art/characters_wp6b/unity_import_check.txt`).
+  - All 7 characters pass (avatar, bones, LOD tris, material, texture sizes).
+  - All 25 clip imports pass. Every clip was retargeted onto the Mixamo rig and the WP6 Quaternius rig.
+  - The check caught that root rotation "based on Original" turned every Mixamo clip 180°; fixed in the metas and in `wp6b_clips.py`.
+  - The 10 FAILs are real:
+    - 4 old `PoliceActions` kneel and duck poses sink 0.11-0.27 m on both rigs. The clip map now layers their upper body over grounded MX legs.
+    - MX_Tackle puts a hand 0.16 m under the ground mid-dive.
+  - Renders and `review_sheet.png` (police_ref_2/3 beside them) are in the same folder.
+- **For the Unity lane** (WP6b doc, section 6):
+  - Remove the random clip picks in `AgentAnimController` (strikes, falls, cheers, downtime, Police Run).
+  - Fix the Task Treat and Task Pickup clips (currently Clapping and Excited).
+  - Add the MX, BL and PA states and the upper-body layers to `AC_*`.
+  - Build the character prefabs.
+- **Not done.**
+  - No WP6b mounted rider or steward (WP6 is used for them).
+  - `Horse_SideStep` and a dog jump clip are not authored.
+  - The old characters James, Shanon, Ninja and Olivia are not rebuilt.
+  - No in-game or device test.
+
+# New city WP5b: vehicles quality pass to police_ref_1..6 (MODELS lane) - 19 December 2026
+
+- **Scope.** Vehicles only. The producer split WP5b, and street furniture stays with city-props.
+- **What it covered.**
+  - It rebuilt city-props' uncommitted vehicle and livery script changes: glass gradient, arch trims, lamps on the body, bigger police bars, roof IDs `H21`/`H47`, 7 car colours and a 3-colour panel van.
+  - It added `Car_SUV_Silver/_Black/_Blue`.
+  - It flattened the riot van's LOD1 window guards, bringing LOD1 from 2111 to 1901 tris, under the 2000 limit.
+- **Evidence.** This is an isolated Unity batch check in HCVerify only; the main editor was not touched.
+  - All 27 vehicle FBX pass with 0 problems: one LODGroup with 3 LODs, tris within budget, bodies on the single `M_Livery_Police` atlas material, lights on `M_Emissive_Lights`, door and Point children present.
+  - The pivots of the 16 existing vehicles match the committed models.
+  - Files are in `Artifacts/NewCity/Art/vehicles/`: `unity_import_check.txt`, 4 renders and `review_sheet.png` (beside police_ref_1/2).
+- **Not done.**
+  - No Play-mode check.
+  - **No Android/iOS device check.**
+  - Not client acceptance.
+- **Details.** See `Docs/Recovery/New_City/WP5_Vehicles_Props.md`, section "WP5b vehicles quality pass".
+- **Status.** Not committed.
+
 # New city: WP4e placed, warm windows, draw-call budget, A2 start, touch clamp, WP10 Police Play-tested on A2/A3 - 19 December 2026 (second batch)
 
 - Asked by the producer session on 19 Dec as one batch with one test round.

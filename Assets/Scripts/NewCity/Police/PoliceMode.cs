@@ -102,6 +102,8 @@ namespace HooliganManager.NewCity.Police
                 PoliceScenarios.Setup(op, area, host.transform);
                 Hud = host.AddComponent<PoliceHud>();
                 Hud.Bind(op);
+                PoliceRenderBudget.Attach(op);   // 20 Dec: near-set shadows, blob shadows, baked-pose crowd beyond the near set
+                WorldUIBatcher.Ensure(host);      // 20 Dec: on-map labels drawn per material, not per label
                 op.Begin();
                 Runs++;
             }

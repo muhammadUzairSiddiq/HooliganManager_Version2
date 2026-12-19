@@ -154,6 +154,15 @@ namespace HooliganManager.NewCity.Police
             return g;
         }
 
+        /// <summary>20 Dec carry-over (section 9.4): a firm's turnout follows its career strength (the new-career
+        /// strengths give the authored sizes); a booked ringleader lowers it by 2, a lost operation raises it by 2.</summary>
+        static int Turnout(PoliceOperation op, string firm, int authored)
+        {
+            if (op.Career == null) return authored;
+            int baseline = firm == "Riverside" ? 16 : firm == "Portgate*" ? 14 : 10;
+            return Mathf.Clamp(Mathf.RoundToInt(authored * op.Career.Firm(firm).strength / (float)baseline), Mathf.Max(1, authored / 2), authored * 2);
+        }
+
         static Vector3 P(string id, float x, float z) => PoliceMode.Point(id, new Vector3(x, 0, z));
         static Vector3 V(float x, float z) => new Vector3(x, 0, z);
 
@@ -205,7 +214,7 @@ namespace HooliganManager.NewCity.Police
             var awayRoute = PoliceMode.RoutePoints(Ids.A2_RouteAway);
             var home = SpawnGroup(op, root, "HOME FANS", GroupSide.Home, 10, homeRoute.Count > 0 ? homeRoute[0] : V(-120, -15), .1f);
             var away = SpawnGroup(op, root, "AWAY FANS", GroupSide.Away, 12, awayRoute.Count > 0 ? awayRoute[0] : V(100, 112), .3f, null, .3f);
-            var firm = SpawnGroup(op, root, "RIVERSIDE FIRM", GroupSide.Firm, 14, P(Ids.A2_PubFirm, -66, 63.5f) + V(4, 2), .38f, "Big Col*", .3f);
+            var firm = SpawnGroup(op, root, "RIVERSIDE FIRM", GroupSide.Firm, Turnout(op, "Riverside", 14), P(Ids.A2_PubFirm, -66, 63.5f) + V(4, 2), .38f, "Big Col*", .3f);
             var pen = P(Ids.A2_GateEast, 70, 18.5f);
             op.EscortDestination[away] = pen;
             var split = P(Ids.A2_BarrierFanZone, 50, 4);
@@ -456,7 +465,7 @@ namespace HooliganManager.NewCity.Police
                     op.Urgent("AWAY FANS · FORECOURT", () => away.Centre, () => away && !away.Escort && !away.Arrived, 2);
                     op.Feed("Away fans off the train", "icon_people", away.Centre);
                 });
-                core = SpawnGroup(op, root, "AWAY CORE", GroupSide.Away, 4, Snap(P(Ids.A4_ShopCafe, -49, -19.5f) + V(3, 3)), .5f, "Portgate* leader", .32f);
+                core = SpawnGroup(op, root, "AWAY CORE", GroupSide.Away, Turnout(op, "Portgate*", 4), Snap(P(Ids.A4_ShopCafe, -49, -19.5f) + V(3, 3)), .5f, "Portgate* leader", .32f);
             });
             op.At("13:50", "core hangs back", () => op.Radio("Mike 1", "Their lads aren't moving with the rest."));
             op.At("13:55", "Riverside ambush", () =>
@@ -469,7 +478,7 @@ namespace HooliganManager.NewCity.Police
             });
             op.At("14:00", "North End at the crossing", () =>
             {
-                north = SpawnGroup(op, root, "NORTH END", GroupSide.Firm, 6, Snap(P(Ids.A4_Corner, 59.5f, 59.6f)), .5f, null, .3f);
+                north = SpawnGroup(op, root, "NORTH END", GroupSide.Firm, Turnout(op, "North End", 6), Snap(P(Ids.A4_Corner, 59.5f, 59.6f)), .5f, null, .3f);
                 north.SetRoute(new[] { Snap(V(66, 44)), Snap(V(66, 10)), Snap(P(Ids.A4_TaxiRank, 58.5f, -9)) });
                 op.Radio("Control", "North End lads at the crossing. Train due.");
                 op.Urgent("NORTH END · LEVEL CROSSING", () => north.Centre, () => north.LiveCount > 0 && north.Moving && !north.BlockedBy, 3);
@@ -499,7 +508,7 @@ namespace HooliganManager.NewCity.Police
         static void FirstShift(PoliceOperation op, Transform root, List<PoliceVanUnit> vans)
         {
             op.Title = "FIRST SHIFT"; op.Card = "MARKET STREET · CITY SHIFT";
-            op.StartMinute = 12 * 60; op.EndMinute = 12 * 60 + 40; op.SecondsPerMinute = 2.2f;
+            op.StartMinute = 12 * 60; op.EndMinute = 12 * 60 + 48; op.SecondsPerMinute = 2.2f;   // 20 Dec: 48 min so the last arrest reaches the van
             op.ExitLane = P(Ids.A1_LaneSouth, 70, -95);
             var teams = SpawnForce(op, root, vans, r =>
                 r.letter == "A" ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(-4, -3), 0f) : r.letter == "B" ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(4, -3), 0f) : ((Vector3, float)?)null);
@@ -542,7 +551,7 @@ namespace HooliganManager.NewCity.Police
             op.At("12:26", "wanted ringleader", () =>
             {
                 Call();
-                var g = SpawnGroup(op, root, "MARKET CROSS LADS", GroupSide.Firm, 5, Snap(P(Ids.A1_CornerMarketCross, -8, -14)), .4f, "Tommo* (wanted)", .2f);
+                var g = SpawnGroup(op, root, "MARKET CROSS LADS", GroupSide.Firm, Turnout(op, "Riverside", 5), Snap(P(Ids.A1_CornerMarketCross, -8, -14)), .4f, "Tommo* (wanted)", .2f);
                 var r = g.Ringleader; r.Spotted = true;
                 op.Radio("Bronze", "Wanted man at the Market Cross. Lift him while his mates watch.");
                 op.Urgent("WANTED · MARKET CROSS", () => r ? r.Position : g.Centre, () => r && r.Free, 7);

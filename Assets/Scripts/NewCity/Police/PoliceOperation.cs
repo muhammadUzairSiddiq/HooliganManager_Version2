@@ -37,6 +37,17 @@ namespace HooliganManager.NewCity.Police
         public float StartMinute = 14 * 60 + 30, EndMinute = 16 * 60 + 50;
         public float SecondsPerMinute = 1.5f;
         public float Minute { get; private set; }
+        /// <summary>20 Dec, the operation flow of design section 6 on every area: BRIEFING (clock held, intel and
+        /// objectives on the card, DEPLOY to start), DEPLOYMENT (teams to posts; ends at the first order or after 3 game
+        /// minutes), LIVE (events and escalation), DEBRIEF (grade and the career consequences of section 9.4).</summary>
+        public enum Phase { Briefing, Deployment, Live, Debrief }
+        public Phase Stage { get; private set; } = Phase.Briefing;
+        /// <summary>0 calm, 1 tension, 2 disorder, 3 serious disorder; driven by Public Order, it only rises.</summary>
+        public int Escalation { get; private set; }
+        public static readonly string[] EscalationNames = { "CALM", "TENSION", "DISORDER", "SERIOUS DISORDER" };
+        public readonly List<string> Briefing = new List<string>();
+        public readonly List<string> Debrief = new List<string>();
+        public event Action<int> OnEscalation;
         public float PublicOrder { get; private set; } = 100f;
         public int ForceCount { get; private set; }
         public int Arrests, Booked, Bailed, Calms, FightsStarted, FightsStopped, Missiles, Injuries, Escorts;
@@ -101,6 +112,78 @@ namespace HooliganManager.NewCity.Police
             if (arrowPin) arrowPin.SetActive(false);
             if (arrowLabel) arrowLabel.gameObject.SetActive(false);
             Note("begin " + Title);
+            Stage = Phase.Briefing;
+            BuildBriefing();
+            Note("briefing");
+        }
+
+        // ------------------------------------------------------------------ 20 Dec: briefing, deployment, escalation
+
+        /// <summary>The briefing card: objectives, the force on duty, and the carry-over intel of section 9.4.</summary>
+        void BuildBriefing()
+        {
+            Briefing.Clear();
+            Briefing.Add($"{Card}");
+            foreach (var o in Objectives) Briefing.Add((o.Main ? "OBJECTIVE  " : "BONUS  ") + o.Text);
+            Briefing.Add("ON DUTY  " + string.Join(", ", Teams.Select(t => $"{t.CallSign} ({t.Strength})")));
+            if (Career != null)
+            {
+                var hurt = Career.teams.Where(t => t.injured > 0).Select(t => $"{t.letter} -{t.injured}").ToList();
+                if (hurt.Count > 0) Briefing.Add("INJURED (miss this op)  " + string.Join(", ", hurt));
+                var firms = Groups.Where(g => g && FirmOf(g) != null).Select(FirmOf).Distinct().ToList();
+                foreach (var f in firms) Briefing.Add($"INTEL  {f} turnout strength {Career.Firm(f).strength}");
+                if (Career.intel) Briefing.Add("INTEL  a booked ringleader talked: the ambush route will be marked early");
+                if (!string.IsNullOrEmpty(Career.checkpoint)) Briefing.Add($"RETRY  from the checkpoint: {Career.checkpoint}");
+                Briefing.Add($"{Career.rank} · £{Career.budget:N0} · cells {Career.cells - Career.cellsUsed}/{Career.cells} free · vans {Career.vans}");
+            }
+        }
+
+        /// <summary>DEPLOY on the briefing card: the clock starts and the teams go to their posts.</summary>
+        public void Deploy()
+        {
+            if (Stage != Phase.Briefing) return;
+            Stage = Phase.Deployment; started = Time.time; Minute = StartMinute;
+            Note("deploy");
+            Radio("Bronze", "Teams to your posts. Suggested tasks are on the bar.");
+            Changed?.Invoke();
+        }
+
+        void GoLive(string why)
+        {
+            if (Stage != Phase.Deployment) return;
+            Stage = Phase.Live; Note("live (" + why + ")");
+        }
+
+        /// <summary>The escalation ladder: Public Order 70 / 45 / 20 raise it one step each, once. Each step is
+        /// heard on the radio, raises the anger of every free group and draws the objective arrow to the worst one.</summary>
+        void CheckEscalation()
+        {
+            int level = PublicOrder < 20 ? 3 : PublicOrder < 45 ? 2 : PublicOrder < 70 ? 1 : 0;
+            while (Escalation < level)
+            {
+                Escalation++;
+                Note($"escalation {Escalation} {EscalationNames[Escalation]}");
+                Feed("ESCALATION: " + EscalationNames[Escalation], "icon_alert");
+                Radio("Silver", Escalation == 1 ? "Tension rising. Get between them before it goes." : Escalation == 2 ? "This is disorder now. Arrests on sight for anyone throwing." : "Serious disorder. Hold the lines, everything else waits.");
+                foreach (var g in Groups) if (g && g.LiveCount > 0 && !g.Dispersed) g.Anger = Mathf.Min(1f, g.Anger + .04f * Escalation);
+                var worst = Groups.Where(g => g && g.LiveCount > 0 && !g.Dispersed).OrderByDescending(g => g.Anger).FirstOrDefault();
+                if (worst) { var w = worst; Urgent(EscalationNames[Escalation] + " · " + w.Title, () => w.Centre, () => w && w.LiveCount > 0 && !w.Dispersed && w.Anger > .45f, 8); }
+                OnEscalation?.Invoke(Escalation);
+            }
+        }
+
+        /// <summary>The story mission each area opens with (section 9.6: 1 First Shift A1, 2 Town Hall Protest A3,
+        /// 3 Friendly at Riverside A2, 4 The Away Train A4).</summary>
+        public static int MissionOf(CityAreaId area) => area == CityAreaId.A1_MarketStreet ? 1 : area == CityAreaId.A3_CivicSquare ? 2 : area == CityAreaId.A2_StadiumQuarter ? 3 : 4;
+
+        /// <summary>Which career firm a group belongs to (section 9.4: Riverside, the away club, North End).</summary>
+        public static string FirmOf(CrowdGroup g)
+        {
+            if (!g) return null;
+            if (g.Title != null && g.Title.Contains("NORTH END")) return "North End";
+            if (g.Side == GroupSide.Firm) return "Riverside";
+            if (g.Side == GroupSide.Away) return "Portgate*";
+            return null;
         }
 
         public void Note(string line) { Log.Add($"{Clock} {line}"); }
@@ -121,6 +204,8 @@ namespace HooliganManager.NewCity.Police
         void Update()
         {
             if (Finished) { UpdateArrow(); return; }
+            if (Stage == Phase.Briefing) { started = Time.time; Minute = StartMinute; return; }
+            if (Stage == Phase.Deployment && Minute >= StartMinute + 3) GoLive("deployment window over");
             Minute = Mathf.Min(EndMinute, StartMinute + (Time.time - started) / Mathf.Max(.05f, SecondsPerMinute));
             for (int i = 0; i < Beats.Count; i++)   // beats may schedule more beats (index loop)
             {
@@ -250,6 +335,7 @@ namespace HooliganManager.NewCity.Police
             if (Finished) return;
             PublicOrder = Mathf.Clamp(PublicOrder + delta, 0f, 100f);
             if (why != null) Note($"order {(delta >= 0 ? "+" : "")}{delta:0} {why} -> {PublicOrder:0}");
+            CheckEscalation();
             if (PublicOrder <= 0f) Finish(true);
         }
 
@@ -296,6 +382,7 @@ namespace HooliganManager.NewCity.Police
         public void LineBreached(PoliceLine line, CrowdGroup g)
         {
             Order(-15, "line breached");
+            Injuries++; if (line.Team) line.Team.InjuredThisOp++;   // 20 Dec: a broken line costs an officer for the next operation (9.4)
             Feed($"LINE BREACHED: {line.Team.CallSign}", "icon_alert", line.Centre);
             Radio(line.Team.CallSign, "We can't hold them!");
             foreach (var o in Objectives.Where(x => x.Text.Contains("barrier line"))) o.Failed = true;
@@ -382,7 +469,16 @@ namespace HooliganManager.NewCity.Police
         public PoliceVanUnit VanFor(Vector3 p)
         {
             var v = Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity && !x.Driving).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
-            if (v) return v;
+            if (v)
+            {
+                // 20 Dec: an idle van far from the arrest (A1 shoplifter 90 m up the lane) drives over instead of a 70 s walk
+                if (v.Escorts == 0 && (v.transform.position - p).magnitude > 30f)
+                {
+                    var near = p + (v.transform.position - p).normalized * 9f;
+                    if (NavMesh.SamplePosition(near, out var nh, 8f, NavMesh.AllAreas)) { StartCoroutine(v.DriveTo(nh.position, true)); Radio("Control", $"{v.Name} coming to you."); }
+                }
+                return v;
+            }
             v = Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
             if (v) return v;
             int inUse = Vans.Count(x => x && !x.Riot);
@@ -473,13 +569,38 @@ namespace HooliganManager.NewCity.Police
             {
                 foreach (var v in Vans) if (v && !v.Gone && v.Count > 0) { Career.prisonersInTransit += v.Count; }
                 Career.history.Add(new OperationRecord { operation = Title, area = Area.ToString(), grade = Grade, publicOrder = Mathf.RoundToInt(PublicOrder), arrests = Arrests, booked = Booked, force = ForceCount, failed = failed, when = DateTime.Now.ToString("s") });
+                // 20 Dec: the consequences of section 9.4, written to the career and listed on the debrief card
+                Debrief.Clear();
+                int inTransit = Vans.Where(v => v && !v.Gone).Sum(v => v.Count);
+                int budget0 = Career.budget, xp0 = Career.xp; string rank0 = Career.rank;
                 Career.budget += failed ? 0 : Mathf.RoundToInt(1000 * (Grade == "A" ? 1.5f : Grade == "B" ? 1.25f : Grade == "C" ? 1.1f : 1f)) + Booked * 50;
                 Career.AddXp(failed ? 20 : 100 + Arrests * 15 + (Grade == "A" ? 120 : Grade == "B" ? 60 : 0));
                 Career.checkpoint = failed ? Title : "";
-                foreach (var g in Groups)
-                    if (g && g.Side == GroupSide.Firm) Career.Firm("Riverside").strength = Mathf.Clamp(Career.Firm("Riverside").strength + (failed ? 2 : -2 * (g.Ringleader && g.Ringleader.Current >= CrowdPerson.State.Cuffed ? 1 : 0)), 6, 40);
+                Debrief.Add($"BUDGET  £{budget0:N0} -> £{Career.budget:N0}" + (failed ? " (no grant: failed)" : $" (grant, grade {Grade} bonus, £50 x {Booked} booked)"));
+                Debrief.Add($"XP  {xp0} -> {Career.xp}" + (Career.rank != rank0 ? $"  ·  PROMOTED to {Career.rank}" : $"  ·  {Career.rank}"));
+                foreach (var firm in Groups.Where(g => g && FirmOf(g) != null).GroupBy(FirmOf))
+                {
+                    var rec = Career.Firm(firm.Key); int s0 = rec.strength;
+                    bool leaderLifted = firm.Any(g => g.Ringleader && g.Ringleader.Current >= CrowdPerson.State.Cuffed);
+                    rec.strength = Mathf.Clamp(rec.strength + (failed ? 2 : leaderLifted ? -2 : 0), 6, 40);
+                    Debrief.Add($"FIRM  {firm.Key} strength {s0} -> {rec.strength}" + (failed ? " (they won the day)" : leaderLifted ? " (ringleader lifted)" : " (no ringleader lifted)"));
+                    if (leaderLifted && !failed) Career.intel = true;
+                }
+                // injured officers miss the next operation: last op's injured are back now, this op's are out
+                foreach (var rec in Career.teams)
+                {
+                    var team = Teams.FirstOrDefault(t => t.Letter == rec.letter);
+                    rec.injured = team ? Mathf.Min(rec.size - 1, team.InjuredThisOp) : 0;
+                }
+                int hurt = Career.teams.Sum(t => t.injured);
+                Debrief.Add(hurt > 0 ? $"INJURED  {hurt} officer(s) miss the next operation: {string.Join(", ", Career.teams.Where(t => t.injured > 0).Select(t => t.letter + " -" + t.injured))}" : "INJURED  none");
+                Debrief.Add($"CUSTODY  booked {Booked}, bailed {Bailed}, in vans to custody {inTransit}, cells {Career.cellsUsed}/{Career.cells}");
+                if (!failed && Grade != "D" && Career.mission == MissionOf(Area)) { Career.mission++; Debrief.Add($"NEXT  mission {Career.mission} unlocked"); }
+                else Debrief.Add(failed ? $"NEXT  retry {Title} from the checkpoint" : $"NEXT  mission {Career.mission}");
+                Note("debrief " + string.Join(" | ", Debrief));
                 PoliceSave.Save(Career);
             }
+            Stage = Phase.Debrief;
             Changed?.Invoke();
         }
         public Func<Objective, bool> EvaluateAtEnd;
@@ -533,6 +654,7 @@ namespace HooliganManager.NewCity.Police
             ShowOrder(t, hit.position);
             Toast($"{t.CallSign.ToUpperInvariant()} · {t.Available} GOING");
             Note($"order {t.CallSign} {task} {hit.position.x:0},{hit.position.z:0}{(group ? " " + group.Title : "")}");
+            if (Stage == Phase.Deployment) GoLive("first order");
             OnOrder?.Invoke(t, task);
             Changed?.Invoke();
         }
