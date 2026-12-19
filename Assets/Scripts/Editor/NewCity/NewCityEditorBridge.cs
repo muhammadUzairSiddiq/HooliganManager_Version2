@@ -50,6 +50,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "wp9-away") NewCityHooliganPlaytest.Begin(false, CityAreaId.A4_RailwayStationYard);
                 else if (command.StartsWith("wp13-")) NewCityHooliganPlaytest.BeginWp13(command.Substring(5));   // WP13 T5/T6/T8: matchday, away, rts
                 else if (command == "prefab-library") NewCityPrefabLibrary.Rebuild();   // WP13 T12: Resources/NewCityPrefabLibrary.asset
+                else if (command == "old-char-scan") NewCityOldCharacterScan.Run();   // 19 Dec: no old character in the new city (report Artifacts/NewCity/old-character-scan.txt)
                 else if (command == "zoom-limits") NewCityZoomLimits.Begin();
                 else if (command == "wp10-a1") NewCityPolicePlaytest.Begin(CityAreaId.A1_MarketStreet);
                 else if (command == "wp10-a2") NewCityPolicePlaytest.Begin(CityAreaId.A2_StadiumQuarter);
