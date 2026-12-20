@@ -1,4 +1,4 @@
-FRONTEND ENTRY PASS  (55 passed, 0 failed)  2026-12-20 05:00:24
+FRONTEND ENTRY PASS  (55 passed, 0 failed)  2026-12-20 05:25:01
 Editor Play mode from Assets/Scenes/Gdpr.unity; isolated saves Artifacts/NewCity/frontend-entry-save.json and Artifacts/NewCity/frontend-entry-police.json; consent prefs restored. Editor evidence only, no device claim.
 
 PASS first launch opens GDPR with no stored consent  [Gdpr]
@@ -13,24 +13,24 @@ PASS Splash leads to Login  [Login]
 PASS Login (offline guest) leads to MainMenu  [MainMenu]
 PASS second launch skips the GDPR popup  [Splash]
 PASS second launch reaches MainMenu  [MainMenu]
-PASS capture mainmenu 2400x1080 is not blank  [mean 94.7/255, 3 canvases, mask 0x1]
+PASS capture mainmenu 2400x1080 is not blank  [mean 79.1/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_mainmenu_2400x1080.png (3 canvases, saved at 1/3 size)
-PASS capture mainmenu 2048x1536 is not blank  [mean 70.1/255, 3 canvases, mask 0x1]
+PASS capture mainmenu 2048x1536 is not blank  [mean 79.1/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_mainmenu_2048x1536.png (3 canvases, saved at 1/3 size)
 PASS mode-select cards open from PLAY
-PASS capture modeselect 2400x1080 is not blank  [mean 32.8/255, 3 canvases, mask 0x1]
+PASS capture modeselect 2400x1080 is not blank  [mean 42.8/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_modeselect_2400x1080.png (3 canvases, saved at 1/3 size)
-PASS capture modeselect 2048x1536 is not blank  [mean 32.3/255, 3 canvases, mask 0x1]
+PASS capture modeselect 2048x1536 is not blank  [mean 37.2/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_modeselect_2048x1536.png (3 canvases, saved at 1/3 size)
 PASS Shop opens through the screen transition  [Shop]
-PASS capture shop 2400x1080 is not blank  [mean 37.8/255, 3 canvases, mask 0x1]
+PASS capture shop 2400x1080 is not blank  [mean 35.1/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_shop_2400x1080.png (3 canvases, saved at 1/3 size)
-PASS capture shop 2048x1536 is not blank  [mean 35.4/255, 3 canvases, mask 0x1]
+PASS capture shop 2048x1536 is not blank  [mean 33.7/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_shop_2048x1536.png (3 canvases, saved at 1/3 size)
 PASS loading screen present on the transition
 PASS capture loading 2400x1080 is not blank  [mean 17.6/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_loading_2400x1080.png (3 canvases, saved at 1/3 size)
-PASS capture loading 2048x1536 is not blank  [mean 18.6/255, 3 canvases, mask 0x1]
+PASS capture loading 2048x1536 is not blank  [mean 18.7/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_loading_2048x1536.png (3 canvases, saved at 1/3 size)
 PASS MainMenu SETTINGS opens the settings popup  [via menu button]
 PASS settings music slider changes the stored volume  [0.25]
@@ -42,10 +42,10 @@ PASS Hooligan New: A1 Market Street loaded  [Gameplay,NewCity_A1_MarketStreet]
 PASS Hooligan New: Police mode off
 PASS Hooligan New: no old-city scene loaded  [Gameplay,NewCity_A1_MarketStreet]
 PASS Hooligan New: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [15 skinned renderers]
-PASS capture hud-hooligan 2400x1080 is not blank  [mean 34.1/255, 7 canvases, mask 0x1]
+PASS capture hud-hooligan 2400x1080 is not blank  [mean 34.4/255, 7 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_hud-hooligan_2400x1080.png (7 canvases, saved at 1/3 size)
-PASS capture hud-hooligan 2048x1536 is not blank  [mean 33.3/255, 6 canvases, mask 0x1]
-     capture Artifacts/NewCity/Captures/WP14_hud-hooligan_2048x1536.png (6 canvases, saved at 1/3 size)
+PASS capture hud-hooligan 2048x1536 is not blank  [mean 34.3/255, 7 canvases, mask 0x1]
+     capture Artifacts/NewCity/Captures/WP14_hud-hooligan_2048x1536.png (7 canvases, saved at 1/3 size)
 PASS Hooligan Continue: button available  [interactable]
 PASS Hooligan Continue: new-city Hooligan mode active and ready  [ready]
 PASS Hooligan Continue: A1 Market Street loaded  [Gameplay,NewCity_A1_MarketStreet]

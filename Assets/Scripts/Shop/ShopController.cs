@@ -38,6 +38,9 @@ public sealed class ShopController : MonoBehaviour
     void Build()
     {
         var holder = HooliganManager.UIKit.ResponsiveLayout.FindOrCreateFrame(root);   // WP14 req 7: SafeArea > Frame, edge-anchored below
+        foreach (var old in new[] { "Card", "Title", "Wallet", "TabDAILY", "TabPACKS", "TabUPGRADES", "Content", "Status" }) { var o = holder.Find(old); if (o) DestroyNow(o.gameObject); }
+        var oldVignette = root.Find("KitVignette"); if (oldVignette) DestroyNow(oldVignette.gameObject);
+        tabButtons.Clear();
         UiKitSkin_Panel(LandscapeUI.Panel("Card", holder, 40, 28, 1520, 844), true);
         HooliganManager.UIKit.UiKitSkin.Vignette(root.transform);
         LandscapeUI.Text("Title", holder, "SHOP", 180, 40, 400, 56, 44, LandscapeUI.White, true);
@@ -56,12 +59,27 @@ public sealed class ShopController : MonoBehaviour
         foreach (var n in new[] { "Title" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 0f);
         HooliganManager.UIKit.ResponsiveLayout.AnchorChild(wallet, null, 1f);
         foreach (var n in new[] { "TabDAILY", "TabPACKS", "TabUPGRADES" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 0f);
-        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find("Card") as RectTransform);
-        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(content);
+        // ONE frame: the card stretches to the safe frame on both axes (no fixed-height box in a taller frame); content fills the card height
+        var card = (RectTransform)holder.Find("Card"); Stretch(card, 40, 28, 40, 28);
+        Stretch(content, 70, 186, 70, 70, true);
         HooliganManager.UIKit.ResponsiveLayout.AnchorChild(statusLabel.rectTransform);
         var backButton = holder.Find("BackButton"); if (backButton) backButton.SetAsLastSibling();   // built by ShopSceneBuilder; stays on top of the card
         UpdateWallet();
     }
+
+    static void DestroyNow(GameObject go) { if (Application.isPlaying) { go.SetActive(false); Destroy(go); } else DestroyImmediate(go); }
+
+    /// <summary>Stretch to the frame with fixed margins (left, top, right, bottom in 1600x900 units); keepWidth: centred 1460 wide column, full height.</summary>
+    static void Stretch(RectTransform rt, float l, float t, float r, float b, bool column = false)
+    {
+        if (!rt) return;
+        rt.pivot = new Vector2(0, 1);
+        if (column) { rt.anchorMin = new Vector2(.5f, 0); rt.anchorMax = new Vector2(.5f, 1); rt.sizeDelta = new Vector2(1460, -(t + b)); rt.anchoredPosition = new Vector2(-730, -t); }
+        else { rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = new Vector2(l, b); rt.offsetMax = new Vector2(-r, -t); }
+        if (!rt.GetComponent<HooliganManager.UIKit.EdgeAnchored>()) rt.gameObject.AddComponent<HooliganManager.UIKit.EdgeAnchored>();
+    }
+
+    float ContentExtra => Mathf.Max(0f, (content ? content.rect.height : 620f) - 620f);   // spare height on tall frames (4:3)
 
     void UpdateWallet()
     {
@@ -90,17 +108,18 @@ public sealed class ShopController : MonoBehaviour
         int streak = DailyRewardService.VisibleStreak();
         var status = DailyRewardService.Status(out long wait, out int next);
         LandscapeUI.Text("Hint", content, "Claim once every 24 hours. Miss 48 hours and the streak starts over.", 0, 0, 1460, 36, 22, LandscapeUI.Muted);
+        float extra = ContentExtra, cellH = 250 + extra * .4f, cellY = 60 + extra * .1f, claimY = cellY + cellH + 40 + extra * .2f;
         for (int i = 0; i < 7; i++)
         {
             bool claimed = i < next;
             bool isNext = i == next;
-            var cell = LandscapeUI.Panel("Day" + (i + 1), content, i * 208, 60, 196, 250);
+            var cell = LandscapeUI.Panel("Day" + (i + 1), content, i * 208, cellY, 196, cellH);
             UiKitSkin_Panel(cell, isNext); if (claimed) cell.color = new Color(.6f, .65f, .7f, .75f);
             LandscapeUI.Text("Label", cell.transform, table.days[i].label, 8, 14, 180, 34, 26, isNext ? LandscapeUI.Green : LandscapeUI.White, true, TextAlignmentOptions.Center);
-            LandscapeUI.Text("Reward", cell.transform, RewardText(table.days[i]), 8, 90, 180, 70, 28, LandscapeUI.Gold, true, TextAlignmentOptions.Center);
-            if (claimed) LandscapeUI.Text("Done", cell.transform, "CLAIMED", 8, 200, 180, 30, 20, LandscapeUI.Muted, true, TextAlignmentOptions.Center);
+            LandscapeUI.Text("Reward", cell.transform, RewardText(table.days[i]), 8, cellH / 2f - 40f, 180, 70, 28, LandscapeUI.Gold, true, TextAlignmentOptions.Center);
+            if (claimed) LandscapeUI.Text("Done", cell.transform, "CLAIMED", 8, cellH - 50f, 180, 30, 20, LandscapeUI.Muted, true, TextAlignmentOptions.Center);
         }
-        claimButton = LandscapeUI.Button("Claim", content, "CLAIM", 470, 350, 520, 84, "green");
+        claimButton = LandscapeUI.Button("Claim", content, "CLAIM", 470, claimY, 520, 84, "green");
         HooliganManager.UIKit.UiKitSkin.Button(claimButton, HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary); HooliganManager.UIKit.UiKitSkin.Shine(claimButton);
         claimButton.onClick.AddListener(() =>
         {
@@ -108,7 +127,7 @@ public sealed class ShopController : MonoBehaviour
             else SetStatus("Not ready yet.");
             Show(Tab.Daily);
         });
-        dailyTimer = LandscapeUI.Text("Timer", content, "", 370, 450, 720, 44, 28, LandscapeUI.White, true, TextAlignmentOptions.Center);
+        dailyTimer = LandscapeUI.Text("Timer", content, "", 370, claimY + 100, 720, 44, 28, LandscapeUI.White, true, TextAlignmentOptions.Center);
         RefreshDailyButton();
     }
 
@@ -161,7 +180,7 @@ public sealed class ShopController : MonoBehaviour
     {
         var d = GameManager.Data;
         var t = GameplayTuning.Current;
-        var scroll = LandscapeUI.Scroll("UpgradeScroll", content, 0, 0, 1460, 620);
+        var scroll = LandscapeUI.Scroll("UpgradeScroll", content, 0, 0, 1460, 620 + ContentExtra);
         var list = scroll.content;
         // Squad-wide care
         var care = LandscapeUI.Rect("Care", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(care.gameObject, 1440, 84);

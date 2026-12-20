@@ -1,3 +1,43 @@
+# WP14 rounds 12-13: stable SEND, escort/van timing, one-tap EXTRACT (r10); layout fixes (wp14fix) - 20 December 2026 05:00-05:30 (unity-lane)
+
+- **Editor Play/edit mode only. Not device validation.**
+
+## Round 12 (hooligan-tests r10)
+
+- **Copied in:** AwayExtractionSystem (one-tap EXTRACT runs the crew to ARRIVAL), the Wp13 harness, PoliceOperation.NearestFreeTeam (3 m bands), and the Police harness.
+- **Unity-lane fixes on the harness:**
+  - The batch removed the P6 chain assertion and left a nested `if (full.Count > 0)`.
+  - Restored as: chain in order through "6 walk", and each arrest either "7 van" or still Escorted (0 stuck).
+  - Added per-arrest walk-to-van timing (game seconds), sampled every frame.
+- **away-strong 10/1, back on the wipe branch:**
+  - Members 4, 3 and 1 DOWN at 80, 85 and 100 s (HP 7, 2 and 13 of 600).
+  - 0 pushes held. EXTRACT was not exercised.
+  - The Hooligan away fight is not seeded, so the branch varies from run to run (round 10 kept 2 standing).
+- **Police:**
+  - A1 33/0 (grade A).
+  - A3 40/0 (grade B). Van timing 8.7 / 13.4 / 22.3 s.
+  - A1 van timing: 17.6 and 18.4 s; 2 escorts still en route at the end (39 and 36 s).
+- **A2:**
+  - Run 1: 39/1 (P6 IK 0 samples), grade D, PO 31.
+  - Run 2: 39/1 (P6 pair state mismatch 1), grade C, PO 54.
+  - The SEND lines now match; the first divergence is later (event count 30 vs 27).
+  - Van timing, run 1: 56.5 s; open escorts at 110.8, 50.5 and 3.2 s.
+  - Van timing, run 2: 21.9 and 26.3 s; open escorts at 110.3 and 8.4 s.
+  - **An escort still walking after about 110 s is close to the 120 s give-up, so a van may not reach some A2 arrests.**
+  - Reports kept: `Artifacts/NewCity/Police/wp10-a2-r12-run1.txt` and `-run2.txt`.
+
+## Round 13 (hooligan-spec wp14fix)
+
+- **Copied in:** UiModalCover (new), FrontendSceneBuilder, SimpleShellLayout, ShopController. The diff kept the build order, AddMotion, the gem exchange, power and the shine. Front end rebuilt.
+- **Results:** Responsive 28/0. frontend-flow 31/0. frontend-entry 55/0.
+- **MainMenu at both sizes:** good. Full-bleed art, live currency bar, no ghost tile, no letterbox.
+- **Mode select:**
+  - The opaque overlay works.
+  - At 2400×1080 the two cards sit left of centre inside the panel, with empty space on the right.
+  - At 4:3 the bottom 40 % of the panel is empty.
+- **Shop at 2400×1080:** the gold frame still ends at about 78 % of the width; the SUPPLIES and INTEL chips sit outside it.
+- **Shop at 4:3:** the frame stops at about 72 % of the height, leaving an empty band; "SIMULATED STORE" is outside the frame. The fill-height fix did not take.
+
 # WP14 rounds 10-11: SimRandom + extraction gate (r9), screen redesign (step 4) visual review - 20 December 2026 04:23-05:05 (unity-lane)
 
 - **Editor Play/edit mode only. Not device validation.**

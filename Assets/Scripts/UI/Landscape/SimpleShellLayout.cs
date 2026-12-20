@@ -48,7 +48,9 @@ public static class SimpleShellLayout
     static void BuildTitle(LandscapeFrontEnd shell)
     {
         var texture=Resources.Load<Texture2D>("M2Presentation/MainMenuBackground");
-        if(texture&&!shell.transform.Find("ReferenceMenuArtwork"))
+        var rootCanvas = shell.GetComponentInParent<Canvas>(); bool fullBleed = rootCanvas && rootCanvas.rootCanvas.transform.Find("MenuBackdrop");   // WP14: one full-bleed backdrop on the canvas replaces the framed artwork
+        if(fullBleed){var framed=shell.transform.Find("ReferenceMenuArtwork");if(framed)framed.gameObject.SetActive(false);}
+        if(texture&&!fullBleed&&!shell.transform.Find("ReferenceMenuArtwork"))
         {
             var art=LandscapeUI.Rect("ReferenceMenuArtwork",shell.transform,0,0,1600,900);
             LandscapeUI.Stretch(art);art.SetAsFirstSibling();
@@ -56,7 +58,7 @@ public static class SimpleShellLayout
         }
         var overlay = shell.transform.Find("SimpleTitle");
         if (overlay) overlay.gameObject.SetActive(false);
-        foreach (var name in new[] { "MenuShade", "Accent", "Edition", "TitleArtwork", "Tagline", "NewGame", "Settings", "Credits", "Exit", "Version", "CityCaption", "CityCaptionBody" })
+        foreach (var name in new[] { "Accent", "TitleArtwork", "Tagline", "NewGame", "Settings", "Credits", "Exit", "Version", "CityCaption", "CityCaptionBody" })
         {
             var child = shell.transform.Find(name);
             if (child) child.gameObject.SetActive(true);
