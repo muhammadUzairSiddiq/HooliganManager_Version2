@@ -6,8 +6,8 @@ task below needs them; do not reread everything (usage limits).
 
 ## 1. New PC setup (do once)
 
-1. Clone `https://github.com/muhammadUzairSiddiq/HooliganManager_Version2`. `main` and `m3-new-city` are at the same commit.
-   Work on `m3-new-city`.
+1. Clone `https://github.com/muhammadUzairSiddiq/HooliganManager_Version2`. Only `main` exists now (20 Dec); work on `main`.
+
 2. Unity **6000.0.80f1**, Android build support. First open re-imports everything (long).
 3. Restore Claude memory: `powershell -ExecutionPolicy Bypass -File Docs/ClaudeBrain/tools/restore-brain.ps1`.
 4. **Not in git: copy these manually from the old PC.**
