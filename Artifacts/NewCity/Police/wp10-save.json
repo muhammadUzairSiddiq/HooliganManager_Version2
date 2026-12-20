@@ -2,17 +2,17 @@
     "version": 1,
     "mission": 1,
     "rank": "Constable",
-    "xp": 205,
-    "budget": 6250,
+    "xp": 160,
+    "budget": 6000,
     "cells": 4,
     "cellsUsed": 0,
     "vans": 2,
     "horses": 2,
-    "prisonersInTransit": 3,
+    "prisonersInTransit": 4,
     "bookedTotal": 0,
     "bailedTotal": 0,
     "ringleadersBooked": 0,
-    "intel": true,
+    "intel": false,
     "checkpoint": "",
     "teams": [
         {
@@ -43,7 +43,7 @@
             "letter": "K9",
             "unit": 3,
             "size": 2,
-            "injured": 0
+            "injured": 1
         }
     ],
     "firms": [
@@ -62,15 +62,15 @@
     ],
     "history": [
         {
-            "operation": "TOWN HALL PROTEST",
-            "area": "A3_CivicSquare",
-            "grade": "B",
-            "publicOrder": 100,
-            "arrests": 3,
+            "operation": "KICK-OFF",
+            "area": "A2_StadiumQuarter",
+            "grade": "D",
+            "publicOrder": 27,
+            "arrests": 4,
             "booked": 0,
             "force": 0,
             "failed": false,
-            "when": "2026-12-20T06:02:28"
+            "when": "2026-12-20T07:53:44"
         }
     ]
 }
