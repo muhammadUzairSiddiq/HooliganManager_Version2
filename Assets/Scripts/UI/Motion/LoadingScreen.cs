@@ -71,12 +71,23 @@ namespace HooliganManager.UIKit
             var rt = (RectTransform)new GameObject("Loading", typeof(RectTransform)).transform; rt.SetParent(transform, false);
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
             root = rt;
+            var kit = UiKitTheme.Current;
+            if (kit) UiKitSkin.Vignette(rt, 1f);   // WP14 step 4: kit vignette behind everything
             titleText = Text(rt, "Title", "LOADING", 54, FontStyles.Bold, new Vector2(.5f, .58f), new Vector2(900, 90));
+            if (kit) titleText.color = kit.amber;
             var track = new GameObject("Bar", typeof(RectTransform), typeof(Image)); track.transform.SetParent(rt, false);
-            var tr = (RectTransform)track.transform; tr.anchorMin = tr.anchorMax = new Vector2(.5f, .46f); tr.sizeDelta = new Vector2(900, 22);
-            track.GetComponent<Image>().color = new Color(1, 1, 1, .12f); track.GetComponent<Image>().raycastTarget = false;
-            var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image)); fill.transform.SetParent(tr, false);
+            var tr = (RectTransform)track.transform; tr.anchorMin = tr.anchorMax = new Vector2(.5f, .46f); tr.sizeDelta = new Vector2(900, kit && kit.barFrame ? 44 : 22);
+            var trackImage = track.GetComponent<Image>(); trackImage.color = new Color(1, 1, 1, .12f); trackImage.raycastTarget = false;
+            var fillParent = tr;
+            if (kit && kit.barFrame && kit.barFill)
+            {   // kit progress bar: frame sprite + inset fill area; the fill grows by anchors (see SetProgress)
+                trackImage.sprite = kit.barFrame; trackImage.type = Image.Type.Sliced; trackImage.color = Color.white; trackImage.pixelsPerUnitMultiplier = 1.1f;
+                var area = new GameObject("FillArea", typeof(RectTransform)); var art = (RectTransform)area.transform; art.SetParent(tr, false);
+                art.anchorMin = Vector2.zero; art.anchorMax = Vector2.one; art.offsetMin = new Vector2(6, 6); art.offsetMax = new Vector2(-6, -6); fillParent = art;
+            }
+            var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image)); fill.transform.SetParent(fillParent, false);
             barFill = fill.GetComponent<Image>(); barFill.color = new Color32(97, 193, 116, 255); barFill.raycastTarget = false;
+            if (kit && kit.barFill) { barFill.sprite = kit.barFill; barFill.type = Image.Type.Sliced; barFill.color = Color.white; barFill.pixelsPerUnitMultiplier = 1.5f; }
             percentText = Text(rt, "Percent", "0%", 28, FontStyles.Normal, new Vector2(.5f, .41f), new Vector2(300, 50));
             tipText = Text(rt, "Tip", "", 30, FontStyles.Italic, new Vector2(.5f, .22f), new Vector2(1300, 120));
             tipText.color = new Color32(155, 173, 181, 255);

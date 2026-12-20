@@ -54,6 +54,7 @@ namespace HooliganManager.Frontend.EditorTools
             es.AddComponent(input ?? typeof(StandaloneInputModule));
             var bg = LandscapeUI.Image("Background", go.transform, 0, 0, 1600, 900, null, LandscapeUI.Ink);
             LandscapeUI.Stretch(bg.rectTransform);
+            HooliganManager.UIKit.UiKitSkin.Vignette(go.transform, .8f);   // WP14 step 4: kit vignette on the Gdpr + Splash backdrop
             return go;
         }
 

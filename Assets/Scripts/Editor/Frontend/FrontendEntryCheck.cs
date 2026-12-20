@@ -100,6 +100,7 @@ namespace HooliganManager.Frontend.EditorTools
             // ── 1. GDPR -> Splash -> Login ──
             Check(Active == "Gdpr" && !ConsentService.Answered, "first launch opens GDPR with no stored consent", Active);
             yield return NewCityPlayRunner.Until(() => FindButton("Accept"), 15);
+            foreach (var size in Sizes) yield return CaptureScreen(size.x, size.y, "gdpr", false);   // WP14 step 4 review
             var accept = FindButton("Accept");
             Check(accept, "GDPR shows ACCEPT ALL");
             if (!accept) yield break;
@@ -125,6 +126,7 @@ namespace HooliganManager.Frontend.EditorTools
             // ── responsive look: MainMenu rendered at two device sizes (overlay canvases moved to a camera for the shot) ──
             foreach (var size in new[] { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) })
                 yield return CaptureScreen(size.x, size.y, "mainmenu", false);
+            yield return ScreenShots();
 
             // ── 3. settings popup (optional) ──
             var menu0 = UnityEngine.Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
@@ -191,6 +193,46 @@ namespace HooliganManager.Frontend.EditorTools
 
         static UnityEngine.UI.Button FindButton(string name) =>
             UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == name && b.isActiveAndEnabled);
+
+        static readonly Vector2Int[] Sizes = { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) };
+
+        /// <summary>WP14 step 4 review shots from MainMenu: the mode-select cards, the Shop, and the loading cover. Returns to MainMenu.</summary>
+        static IEnumerator ScreenShots()
+        {
+            var menu = UnityEngine.Object.FindFirstObjectByType<MainMenuController>(FindObjectsInactive.Include);
+            if (menu && menu.newGameBtn && menu.modeSelectPanel)
+            {
+                menu.newGameBtn.AfterClickAnimation.Invoke();
+                yield return NewCityPlayRunner.Until(() => menu.modeSelectPanel.activeInHierarchy, 5);
+                yield return .6f;
+                Check(menu.modeSelectPanel.activeInHierarchy, "mode-select cards open from PLAY");
+                foreach (var size in Sizes) yield return CaptureScreen(size.x, size.y, "modeselect", false);
+                menu.modeBackBtn?.onClick.Invoke();
+                yield return .4f;
+            }
+            else Check(false, "mode-select cards reachable", menu ? "panel or PLAY missing" : "no MainMenuController");
+
+            HooliganManager.UIKit.UiScreenTransition.Load("Shop");
+            yield return NewCityPlayRunner.Until(() => Active == "Shop" && !HooliganManager.UIKit.UiScreenTransition.Busy, 30);
+            yield return 1f;
+            Check(Active == "Shop", "Shop opens through the screen transition", Active);
+            if (Active == "Shop") foreach (var size in Sizes) yield return CaptureScreen(size.x, size.y, "shop", false);
+
+            // loading cover: the transition's own LoadingScreen, forced visible for the shot, then hidden again
+            var tr = HooliganManager.UIKit.UiScreenTransition.Instance;
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var group = tr ? tr.GetType().GetField("group", flags)?.GetValue(tr) as CanvasGroup : null;
+            var loading = tr ? tr.GetType().GetField("loading", flags)?.GetValue(tr) as HooliganManager.UIKit.LoadingScreen : null;
+            Check(group && loading, "loading screen present on the transition");
+            if (group && loading)
+            {
+                float a = group.alpha; group.alpha = 1f; loading.Show(); loading.SetProgress(.62f);
+                yield return .5f;
+                foreach (var size in Sizes) yield return CaptureScreen(size.x, size.y, "loading", false);
+                loading.Hide(); group.alpha = a;
+            }
+            yield return BackToMenu();
+        }
 
         static IEnumerator BackToMenu()
         {

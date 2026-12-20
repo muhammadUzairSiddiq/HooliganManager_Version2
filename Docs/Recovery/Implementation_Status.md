@@ -1,3 +1,74 @@
+# WP14 rounds 10-11: SimRandom + extraction gate (r9), screen redesign (step 4) visual review - 20 December 2026 04:23-05:05 (unity-lane)
+
+- **Editor Play/edit mode only. Not device validation.**
+
+## Round 10 (hooligan-tests r9)
+
+- **Copied in:** SimRandom (new; seeded per area when the playtest sets Deterministic); PoliceActions/Team/Body/Crowd/Scenarios routed through it; AwayExtractionSystem ignores agents that are alive but inactive; the Wp13 harness seeds until turf and rivals are Complete.
+- **The diff kept the unity-lane fix:** captureFramerate 0 is restored, and SimRandom.Deterministic is reset at the end of the run.
+- **away-strong 13/1:**
+  - T6 passes: extraction unlocks (turf, rivals and awaymatchday done, extraction OPEN).
+  - Members 4 and 3 went DOWN at t=77 s and t=96 s; 2 still standing.
+  - **FAIL:** EXTRACT is requested, but the 2 standers stay about 118 m from ARRIVAL, outside the 13 m radius. Nothing walks them back, so the hold stays at 0/8 s. Either the game or the harness must move the crew to ARRIVAL on EXTRACT.
+- **Police:**
+  - A1 33/0 (grade A, PO 99). A3 40/0 (grade B, PO 100).
+  - P6 hand-gap peak: A1 0.003 m, A3 0.000 m.
+- **A2 is still not deterministic.**
+  - Run 1 was interrupted by a script reload: the unity-lane edited editor scripts during Play. Lesson: no file edits during a round.
+  - Run B: 32/2, grade D, PO 0, 9/10 beats.
+  - Run C: 34/1, grade D, PO 32, 10/10 beats.
+  - Both fail P6 chain order (0 of 3 arrests; the order includes fled/tackled/dog steps).
+  - **First divergence at 15:21:** "SEND to FIGHT" dispatches DOG 1 in run B and ALPHA in run C. The unit pick, or the unit positions before it, is still non-deterministic.
+  - Both reports are kept: `Artifacts/NewCity/Police/wp10-a2-r10-runB.txt` and `-runC.txt`.
+
+## Round 11 (hooligan-spec wp14scr, the screen redesign)
+
+- **Copied in:** UiKitSkin, CurrencyBar (new); MainMenuController, ShopController, LoadingScreen, GdprScreenController, Frontend/Shop/Consent scene builders.
+- **The diff kept the unity-lane fixes:** build order with the new city, AddMotion, gem exchange, power and the Remove Ads shine.
+- **Unity-lane:**
+  - The bridge `frontend-build` now generates the UI kit first (UiKitTheme at `Assets/Resources/UiKitTheme.asset`).
+  - FrontendEntryCheck adds GDPR, mode-select, Shop (through UiScreenTransition) and Loading captures (transition LoadingScreen forced visible) at 2400×1080 and 2048×1536.
+- **Results:**
+  - frontend-flow 31/0. frontend-entry 55/0 (16 non-blank captures).
+  - **Responsive 24/4:** the mode-select cards overlap the dimmed Credits/SHOP/REMOVE ADS buttons behind them at all 4 sizes.
+- **Visual review:**
+  - **GDPR:** clean. **Loading:** clean.
+  - **Mode-select cards:** the art crops are not stretched and look good. The dimmed menu shows through (title, SHOP, REMOVE ADS), and at 2400 the BACK button sits over "THE CITY IS YOURS".
+  - **MainMenu:** the top bar shows live £, gems, supplies and intel.
+    - A greyed ghost of the old MD tile still shows at the right.
+    - "OFFLINE · GUEST" overlaps the faint tagline.
+    - **At 2400×1080 the menu is a framed 16:9 panel over a second, different background art (seaside city)**, which looks letterboxed and cheap.
+  - **Shop:**
+    - At 2400×1080 there are two frames: the inner gold card ends at about 78 % of the width, while the outer frame and the currency bar run full width.
+    - At 4:3 the DAILY card is a box inside the outer frame, with an empty strip above it and an empty bottom quarter; "SIMULATED STORE" sits outside the frame.
+
+# WP14 round 9: deterministic Police harness, independent P6, away-strong, premium kit, 4:3 layout - 20 December 2026 03:58-04:20 (unity-lane)
+
+- **Editor Play/edit mode only. Not device validation.**
+- **Copied in:**
+  - hooligan-tests `r8`: PoliceBody hand-gap peak in LateUpdate (bone against bone); NewCityPolicePlaytest P6 uses it; the Wp13 away-strong harness fails on a wipe and logs HP after the buff, plus BUFF LOST and DOWN rows.
+  - hooligan-spec `wp14kit2`: UiKitGenerator with a gradient/bevel btn_primary and a banknote-stack icon_cash.
+  - hooligan-spec `wp14lay`: the SHOP slot in FrontendSceneBuilder, plus NewCityHud and PoliceScreenHud at 4:3.
+  - The diff against HEAD showed only layout lines replaced; no unity-lane fixes were lost.
+- **Unity-lane:** the Police playtest sets `Time.captureFramerate = 30` for the run and restores it to 0 in the finish callback.
+- **Police:**
+  - A1 33/0 (grade A). The first A1 attempt was interrupted by a script reload and was rerun.
+  - **A2 39/0 twice:** grade C with PO 48 and 5 arrests, then grade B with PO 100 and 4 arrests.
+  - **The two A2 outcomes differ, so frame time alone does not make the sim deterministic.** Unseeded `Random` in the AI is the likely remaining source.
+  - A3 40/0.
+  - P6 peak hand gap: A1 0.003 m, A2 0.002 m and 0.002 m, A3 0.000 m. These are now measured bone against bone.
+- **away-strong 13/1:**
+  - Each member at 600/600 HP after the buff. Member 4 DOWN at away t=49 s (HP 2/600, 12 enemy colliders near).
+  - Scorecard: FULL TIME · TO THE AWAY END, 2 pushes held, 0 lost, 3 travellers standing.
+  - **FAIL T6:** extraction on Platform 1 held 0/8 s, and the trip ended. The no-wipe path now reaches EXTRACT, but the hold never accrues.
+- **Front end:**
+  - Front-end rebuilt and the sprites reviewed: icon_cash is now a green banknote stack (good); btn_primary is a gold gradient with bevel and shadow (acceptable).
+  - The first rebuild ran before Unity recompiled, so it was rerun.
+  - Responsive 28/0. frontend-entry 44/0.
+  - **Captures at 2048×1536:**
+    - MainMenu: SHOP sits under the tiles, with the account line below it and no overlap.
+    - Police HUD: the bottom panels and minimap now reach the bottom edge, the title and clock are separate, and the dev row sits above the minimap, clear of DISPATCH and SAVE & MENU.
+
 # WP14 rounds 6-8: wp13 away trip-lost, responsive pass, P6b, HUD SafeArea, captures - 20 December 2026 02:36-03:20 (unity-lane)
 
 - **Editor Play/edit mode only. Not device validation.**

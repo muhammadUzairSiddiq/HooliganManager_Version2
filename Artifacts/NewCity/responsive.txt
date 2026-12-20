@@ -1,4 +1,4 @@
-WP14 RESPONSIVE CHECK 2026-12-20 04:16
+WP14 RESPONSIVE CHECK 2026-12-20 04:56
 sizes: 1672x941, 2400x1080, 2778x1284, 2048x1536; synthetic notch insets on wide phones, 2% bottom on iPad
 PASS  Gdpr @ 1672x941
 PASS  Gdpr @ 2400x1080
@@ -16,10 +16,18 @@ PASS  MainMenu @ 1672x941
 PASS  MainMenu @ 2400x1080
 PASS  MainMenu @ 2778x1284
 PASS  MainMenu @ 2048x1536
-PASS  MainMenu/FrontendModeSelect @ 1672x941
-PASS  MainMenu/FrontendModeSelect @ 2400x1080
-PASS  MainMenu/FrontendModeSelect @ 2778x1284
-PASS  MainMenu/FrontendModeSelect @ 2048x1536
+FAIL  MainMenu/FrontendModeSelect @ 1672x941
+        overlap: LandscapeMainMenu/SafeArea/Landscape/Credits x Landscape/FrontendModeSelect/Cards/Hooligan (230x18 px)
+        overlap: LandscapeMainMenu/SafeArea/Landscape/FrontendShop x Landscape/FrontendModeSelect/Cards/Police (60x4 px)
+        overlap: LandscapeMainMenu/SafeArea/Landscape/FrontendRemoveAds x Landscape/FrontendModeSelect/Cards/Police (60x61 px)
+FAIL  MainMenu/FrontendModeSelect @ 2400x1080
+        overlap: LandscapeMainMenu/SafeArea/Landscape/Credits x Landscape/FrontendModeSelect/Cards/Hooligan (258x21 px)
+FAIL  MainMenu/FrontendModeSelect @ 2778x1284
+        overlap: LandscapeMainMenu/SafeArea/Landscape/Credits x Landscape/FrontendModeSelect/Cards/Hooligan (307x25 px)
+FAIL  MainMenu/FrontendModeSelect @ 2048x1536
+        overlap: LandscapeMainMenu/SafeArea/Landscape/Credits x Landscape/FrontendModeSelect/Cards/Hooligan (287x23 px)
+        overlap: LandscapeMainMenu/SafeArea/Landscape/FrontendShop x Landscape/FrontendModeSelect/Cards/Police (115x5 px)
+        overlap: LandscapeMainMenu/SafeArea/Landscape/FrontendRemoveAds x Landscape/FrontendModeSelect/Cards/Police (115x77 px)
 PASS  MainMenu/FrontendChoice @ 1672x941
 PASS  MainMenu/FrontendChoice @ 2400x1080
 PASS  MainMenu/FrontendChoice @ 2778x1284
@@ -29,4 +37,4 @@ PASS  Shop @ 2400x1080
 PASS  Shop @ 2778x1284
 PASS  Shop @ 2048x1536
 
-RESULT: 28 pass / 0 fail
+RESULT: 24 pass / 4 fail

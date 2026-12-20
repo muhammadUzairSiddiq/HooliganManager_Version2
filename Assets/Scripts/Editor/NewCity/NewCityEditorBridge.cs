@@ -126,7 +126,7 @@ namespace HooliganManager.NewCity.EditorTools
                     EditorSceneManager.CloseScene(scene, true);
                 }
                 else if (command == "refresh") AssetDatabase.Refresh();
-                else if (command == "frontend-build") { HooliganManager.Frontend.EditorTools.FrontendSceneBuilder.BuildAll(); ShopSceneBuilder.Build(); HooliganManager.Frontend.EditorTools.ConsentSceneBuilder.BuildAll(); HooliganManager.Frontend.EditorTools.SettingsPopupBuilder.Build(); HooliganManager.UIKit.EditorTools.UiKitGenerator.Generate(); }   // WP14: Login + MainMenu wiring + Shop scene + build order
+                else if (command == "frontend-build") { HooliganManager.UIKit.EditorTools.UiKitGenerator.Generate(); HooliganManager.Frontend.EditorTools.FrontendSceneBuilder.BuildAll(); ShopSceneBuilder.Build(); HooliganManager.Frontend.EditorTools.ConsentSceneBuilder.BuildAll(); HooliganManager.Frontend.EditorTools.SettingsPopupBuilder.Build(); }   // WP14 (kit first: the theme is read by the screens): Login + MainMenu wiring + Shop scene + build order
                 else if (command == "frontend-flow") HooliganManager.Frontend.EditorTools.FrontendFlowCheck.Begin();
                 else if (command == "responsive-check") HooliganManager.Frontend.EditorTools.ResponsiveCheck.Run();   // WP14 responsive pass, edit mode, 4 resolutions
                 else if (command == "frontend-entry") HooliganManager.Frontend.EditorTools.FrontendEntryCheck.Begin();   // WP14: GDPR/Splash hops + menu entry into the new city

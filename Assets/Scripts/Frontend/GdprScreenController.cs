@@ -65,7 +65,27 @@ namespace HooliganManager.Frontend
             LandscapeUI.Button("Back", manage, "BACK", 810, 500, 430, 66, "outline").onClick.AddListener(() => { manage.gameObject.SetActive(false); main.gameObject.SetActive(true); });
             foreach (var page in new[] { main, manage }) { HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(page, null, .5f); HooliganManager.UIKit.ResponsiveLayout.AnchorChild(page); }
             manage.gameObject.SetActive(false);
+            SkinKit();
             Refresh();
+        }
+
+        /// <summary>WP14 step 4: kit panels, primary / secondary buttons, vignette. Names and click hooks are unchanged.</summary>
+        void SkinKit()
+        {
+            var R = HooliganManager.UIKit.UiKitTheme.ButtonRole.Secondary; var P = HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary;
+            foreach (var page in new[] { main, manage })
+            {
+                if (!page) continue;
+                if (page.Find("Card") is RectTransform card && card.GetComponent<Image>()) HooliganManager.UIKit.UiKitSkin.Panel(card.GetComponent<Image>(), true);
+                foreach (var b in page.GetComponentsInChildren<Button>(true))
+                {
+                    bool primary = b.name == "Accept" || b.name == "Save";
+                    HooliganManager.UIKit.UiKitSkin.Button(b, primary ? P : R);
+                    b.gameObject.AddComponent<HooliganManager.UIKit.UiPressWobble>();
+                    if (b.name == "Accept") HooliganManager.UIKit.UiKitSkin.Shine(b);
+                }
+            }
+            HooliganManager.UIKit.UiKitSkin.Vignette(transform, .85f);
         }
 
         void Refresh()

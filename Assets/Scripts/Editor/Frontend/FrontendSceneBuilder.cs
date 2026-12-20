@@ -58,7 +58,8 @@ namespace HooliganManager.Frontend.EditorTools
             var root = HooliganManager.UIKit.ResponsiveLayout.FindOrCreateFrame(canvasGo.transform);   // SafeArea > Frame, centred on every aspect
             var art = Resources.Load<Texture2D>("M2Presentation/MainMenuBackground");
             if (art) { var artRect = LandscapeUI.Rect("Artwork", canvasGo.transform, 0, 0, 1600, 900); LandscapeUI.Stretch(artRect); artRect.SetSiblingIndex(1); var raw = artRect.gameObject.AddComponent<RawImage>(); raw.texture = art; raw.raycastTarget = false; raw.color = new Color(1, 1, 1, .55f); }
-            LandscapeUI.Panel("Card", root, 500, 190, 600, 520, true);
+            HooliganManager.UIKit.UiKitSkin.Panel(LandscapeUI.Panel("Card", root, 500, 190, 600, 520, true), true);
+            HooliganManager.UIKit.UiKitSkin.Vignette(canvasGo.transform, .85f);
             LandscapeUI.Text("Title", root, "HOOLIGAN MANAGER", 500, 215, 600, 70, 44, LandscapeUI.White, true, TextAlignmentOptions.Center);
             var status = LandscapeUI.Text("Status", root, "SIGNING IN…", 520, 300, 560, 44, 24, LandscapeUI.Gold, true, TextAlignmentOptions.Center);
             var guest = LandscapeUI.Button("Guest", root, "PLAY AS GUEST", 600, 370, 400, 70, "green");
@@ -68,12 +69,15 @@ namespace HooliganManager.Frontend.EditorTools
             var emailBtn = LandscapeUI.Button("EmailSignIn", root, "SIGN IN WITH EMAIL", 600, 580, 400, 56, "dark");
             var skip = LandscapeUI.Button("Skip", root, "CONTINUE OFFLINE", 640, 650, 320, 44, "outline");
             var note = LandscapeUI.Text("Note", root, "Guest play keeps your saves on this device.", 520, 700, 560, 30, 18, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
+            var P = HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary;
+            HooliganManager.UIKit.UiKitSkin.Button(guest, P); HooliganManager.UIKit.UiKitSkin.Button(emailBtn); HooliganManager.UIKit.UiKitSkin.Button(skip);
+            foreach (var f in new[] { email, pass }) { var g = f.GetComponent<Image>(); if (g) { g.sprite = HooliganManager.UIKit.UiKitTheme.Current ? HooliganManager.UIKit.UiKitTheme.Current.panelGlass : null; if (g.sprite) { g.type = Image.Type.Sliced; g.pixelsPerUnitMultiplier = 2f; g.color = Color.white; } } }
 
             HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(root, null, .5f);   // everything on the Login card stays centred
             var host = new GameObject("LoginController").AddComponent<LoginController>();
             host.nextScene = "MainMenu"; host.statusText = status; host.guestButton = guest; host.emailButton = emailBtn; host.skipButton = skip;
             host.emailPanel = emailPanel.gameObject; host.emailField = email; host.passwordField = pass;
-            AddMotion(root, guest);
+            AddMotion(root, guest); HooliganManager.UIKit.UiKitSkin.Shine(guest);
             EditorSceneManager.SaveScene(scene, LoginPath);
         }
 
@@ -106,22 +110,9 @@ namespace HooliganManager.Frontend.EditorTools
             es.AddComponent(inputModule ?? typeof(StandaloneInputModule));
         }
 
-        /// <summary>Bottom of the lowest status tile (LandscapeFrontEnd money/fans/reputation/day), in 1600x900 top-left frame units; 80 if not found.</summary>
-        static float TilesBottom(LandscapeFrontEnd shell, Transform frame)
-        {
-            float bottom = 0; var fr = frame as RectTransform; if (!shell || !fr) return 80f;
-            var corners = new Vector3[4];
-            foreach (var t in new[] { shell.money, shell.fans, shell.reputation, shell.day })
-            {
-                if (!t) continue;
-                var tile = (t.transform.parent as RectTransform) ?? t.rectTransform;
-                tile.GetWorldCorners(corners);
-                foreach (var wc in corners) { var l = fr.InverseTransformPoint(wc); bottom = Mathf.Max(bottom, fr.rect.yMax - l.y); }
-            }
-            return bottom > 0 && bottom < 220f ? bottom : 80f;   // a parent that is the whole screen is not a tile
-        }
+        // ── MainMenu wiring (WP14 step 4: redesigned screen) ────────────────
+        static readonly Color Amber = new Color32(232, 186, 90, 255);
 
-        // ── MainMenu wiring ────────────────────────────────────────────────
         static void WireMainMenu()
         {
             var scene = EditorSceneManager.OpenScene(MenuPath, OpenSceneMode.Single);
@@ -129,50 +120,112 @@ namespace HooliganManager.Frontend.EditorTools
             if (!menu) { Debug.LogError("[Frontend] MainMenuController not found in " + MenuPath); return; }
             var shell = Object.FindFirstObjectByType<LandscapeFrontEnd>(FindObjectsInactive.Include);
             Transform parent = shell ? shell.transform : menu.transform;
-            foreach (var old in new[] { "FrontendModeSelect", "FrontendChoice", "FrontendAccount", "FrontendShop" })
+            foreach (var old in new[] { "FrontendModeSelect", "FrontendChoice", "FrontendAccount", "FrontendShop", "FrontendTopBar", "FrontendTopSettings", "FrontendRemoveAds", "FrontendWallet" })
             { var t = parent.Find(old); if (t) Object.DestroyImmediate(t.gameObject); }
+            var R = HooliganManager.UIKit.ResponsiveLayout.Reference;
+            var Primary = HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary;
 
-            // top-right slot: the status tiles (cash, fans, reputation, MD) own the top strip; SHOP and the account line stack BELOW them
-            // with a fixed 20 px gap measured from the real tile rects, so they never crowd the tiles at any aspect ratio
-            float tilesBottom = TilesBottom(shell, parent);
-            float shopY = Mathf.Max(96f, tilesBottom + 20f), accountY = shopY + 56f + 10f;
-            menu.accountLabel = LandscapeUI.Text("FrontendAccount", parent, "", 1100, accountY, 470, 32, 18, LandscapeUI.Muted, true, TextAlignmentOptions.Right);
-            HooliganManager.UIKit.ResponsiveLayout.AnchorChild(menu.accountLabel.rectTransform);
+            // the old status tiles (cash, fans, reputation, MD) are replaced by the kit top bar below; they stay in the scene, inactive
+            if (shell)
+                foreach (var label in new[] { shell.money, shell.fans, shell.reputation, shell.day })
+                {
+                    var tile = label ? label.transform.parent as RectTransform : null;
+                    if (tile && tile != shell.transform && tile.rect.width < 900f) tile.gameObject.SetActive(false);
+                }
 
-            // shop entry (top-right, under the account line)
-            menu.shopBtn = LandscapeUI.Button("FrontendShop", parent, "SHOP", 1370, shopY, 200, 56, "green");
-            HooliganManager.UIKit.ResponsiveLayout.AnchorChild((RectTransform)menu.shopBtn.transform);
+            // dark-glass top bar: account (left), currency bar (centre), SETTINGS (right)
+            var bar = LandscapeUI.Panel("FrontendTopBar", parent, 16, 10, 1568, 74);
+            HooliganManager.UIKit.UiKitSkin.Panel(bar);
+            HooliganManager.UIKit.ResponsiveLayout.AnchorChild(bar.rectTransform);
+            menu.accountLabel = LandscapeUI.Text("FrontendAccount", parent, "", 40, 30, 330, 34, 20, LandscapeUI.Muted, true, TextAlignmentOptions.Left);
+            HooliganManager.UIKit.ResponsiveLayout.AnchorChild(menu.accountLabel.rectTransform, R, 0f);
+            var wallet = LandscapeUI.Rect("FrontendWallet", parent, 392, 24, 740, 46); wallet.gameObject.AddComponent<HooliganManager.UIKit.CurrencyBar>();
+            HooliganManager.UIKit.ResponsiveLayout.AnchorChild(wallet, R, .5f);
+            menu.topSettingsBtn = LandscapeUI.Button("FrontendTopSettings", parent, "SETTINGS", 1396, 22, 172, 50, "dark");
+            HooliganManager.UIKit.UiKitSkin.Button(menu.topSettingsBtn);
+            HooliganManager.UIKit.ResponsiveLayout.AnchorChild((RectTransform)menu.topSettingsBtn.transform, R, 1f);
 
-            // mode select
+            // SHOP + REMOVE ADS: secondary buttons with shine, right column under the top bar (fixed gap, edge anchored)
+            menu.shopBtn = LandscapeUI.Button("FrontendShop", parent, "SHOP", 1340, 104, 230, 60, "dark");
+            menu.removeAdsBtn = LandscapeUI.Button("FrontendRemoveAds", parent, "REMOVE ADS", 1340, 182, 230, 60, "dark");
+            foreach (var b in new[] { menu.shopBtn, menu.removeAdsBtn })
+            {
+                HooliganManager.UIKit.UiKitSkin.Button(b); HooliganManager.UIKit.UiKitSkin.Shine(b);
+                HooliganManager.UIKit.ResponsiveLayout.AnchorChild((RectTransform)b.transform, R, 1f);
+            }
+
+            // existing scene buttons: PLAY is the big primary button with a shine, the rest are kit secondary buttons
+            if (menu.newGameBtn) { HooliganManager.UIKit.UiKitSkin.Button(menu.newGameBtn, Primary); HooliganManager.UIKit.UiKitSkin.Shine(menu.newGameBtn); }
+            foreach (var s in new Selectable[] { menu.continueBtn, menu.settingsBtn, menu.exitBtn })
+                if (s) HooliganManager.UIKit.UiKitSkin.Button(s);
+
+            // ── mode select: two large cards (HOOLIGAN / POLICE) ──
             var modes = LandscapeUI.Rect("FrontendModeSelect", parent, 0, 0, 1600, 900);
             LandscapeUI.Image("Dim", modes, 0, 0, 1600, 900, null, new Color(.02f, .04f, .06f, .94f)).raycastTarget = true;
-            LandscapeUI.Text("Heading", modes, "CHOOSE YOUR SIDE", 250, 128, 1100, 70, 40, LandscapeUI.White, true, TextAlignmentOptions.Center);
-            menu.hooliganModeBtn = LandscapeUI.Button("Hooligan", modes, "HOOLIGAN MODE", 230, 320, 540, 220, "green");
-            menu.policeModeBtn = LandscapeUI.Button("Police", modes, "POLICE MODE", 830, 320, 540, 220, "outline");
-            LandscapeUI.Text("HooliganHint", modes, "Build your firm. Recruit. Defend Home. Lead Away trips.", 230, 554, 540, 70, 21, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
-            LandscapeUI.Text("PoliceHint", modes, "Keep law and order. Run the station, send officers, arrest the ringleaders.", 830, 554, 540, 70, 21, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
-            menu.modeBackBtn = LandscapeUI.Button("Back", modes, "BACK", 650, 720, 300, 58);
+            HooliganManager.UIKit.UiKitSkin.Vignette(modes, .8f);
+            var heading = LandscapeUI.Text("Heading", modes, "CHOOSE YOUR SIDE", 250, 70, 1100, 70, 44, Amber, true, TextAlignmentOptions.Center);
+            var cards = CenteredRect("Cards", modes, 170, 160, 1260, 560);
+            menu.hooliganModeBtn = Card(cards, "Hooligan", "HOOLIGAN MODE", "Build your firm. Recruit. Defend Home. Lead Away trips.", 0, true, new Rect(0f, 0f, .5f, .62f));
+            menu.policeModeBtn = Card(cards, "Police", "POLICE MODE", "Keep law and order. Run the station, send officers, arrest the ringleaders.", 680, false, new Rect(.5f, .38f, .5f, .62f));
+            menu.modeBackBtn = LandscapeUI.Button("Back", modes, "BACK", 650, 764, 300, 60, "dark");
+            HooliganManager.UIKit.UiKitSkin.Button(menu.modeBackBtn);
+            Popup(modes, cards);
             HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(modes, null, .5f); HooliganManager.UIKit.ResponsiveLayout.AnchorChild(modes);   // overlay: stretches, content centred
             menu.modeSelectPanel = modes.gameObject;
 
-            // new / continue
+            // ── new / continue: two big kit buttons on a popup ──
             var choice = LandscapeUI.Rect("FrontendChoice", parent, 0, 0, 1600, 900);
             LandscapeUI.Image("Dim", choice, 0, 0, 1600, 900, null, new Color(.02f, .04f, .06f, .94f)).raycastTarget = true;
-            menu.choiceHeading = LandscapeUI.Text("Heading", choice, "MODE", 250, 128, 1100, 70, 40, LandscapeUI.White, true, TextAlignmentOptions.Center);
-            menu.choiceContinueBtn = LandscapeUI.Button("Continue", choice, "CONTINUE", 230, 320, 540, 220, "green");
-            menu.choiceNewBtn = LandscapeUI.Button("New", choice, "NEW GAME", 830, 320, 540, 220, "outline");
-            menu.choiceNote = LandscapeUI.Text("Note", choice, "", 230, 554, 1140, 60, 21, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
-            menu.choiceBackBtn = LandscapeUI.Button("Back", choice, "CHOOSE SIDE", 650, 720, 300, 58);
+            HooliganManager.UIKit.UiKitSkin.Vignette(choice, .8f);
+            menu.choiceHeading = LandscapeUI.Text("Heading", choice, "MODE", 250, 110, 1100, 70, 44, Amber, true, TextAlignmentOptions.Center);
+            var pair = CenteredRect("Cards", choice, 230, 270, 1140, 260);
+            menu.choiceContinueBtn = LandscapeUI.Button("Continue", pair, "CONTINUE", 0, 0, 540, 230, "dark");
+            menu.choiceNewBtn = LandscapeUI.Button("New", pair, "NEW GAME", 600, 0, 540, 230, "dark");
+            HooliganManager.UIKit.UiKitSkin.Button(menu.choiceContinueBtn, Primary); HooliganManager.UIKit.UiKitSkin.Button(menu.choiceNewBtn);
+            foreach (var b in new[] { menu.choiceContinueBtn, menu.choiceNewBtn }) { var l = b.GetComponentInChildren<TextMeshProUGUI>(); if (l) { l.fontSizeMax = 44; l.fontSize = 44; } }
+            menu.choiceNote = LandscapeUI.Text("Note", choice, "", 230, 580, 1140, 60, 22, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
+            menu.choiceBackBtn = LandscapeUI.Button("Back", choice, "CHOOSE SIDE", 650, 700, 300, 60, "dark");
+            HooliganManager.UIKit.UiKitSkin.Button(menu.choiceBackBtn);
+            Popup(choice, pair);
             HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(choice, null, .5f); HooliganManager.UIKit.ResponsiveLayout.AnchorChild(choice);
             menu.choicePanel = choice.gameObject;
             modes.gameObject.SetActive(false); choice.gameObject.SetActive(false);
-            AddMotion(modes, menu.hooliganModeBtn, menu.policeModeBtn);
-            AddMotion(choice, menu.choiceContinueBtn, menu.choiceNewBtn);
-            AddMotion(menu.shopBtn ? menu.shopBtn.transform : null, menu.shopBtn, menu.newGameBtn);   // SHOP + the main PLAY button shine
+            AddMotion(modes); AddMotion(choice, menu.choiceContinueBtn, menu.choiceNewBtn);
+            AddMotion(parent.Find("FrontendTopBar") ? menu.topSettingsBtn.transform : null);   // wobble on the top-bar buttons (shop / remove ads get theirs below)
+            AddMotion(menu.shopBtn ? menu.shopBtn.transform : null); AddMotion(menu.removeAdsBtn ? menu.removeAdsBtn.transform : null);
+            if (menu.newGameBtn) AddMotion(menu.newGameBtn.transform);
 
             EditorUtility.SetDirty(menu);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        /// <summary>A rect authored top-left like LandscapeUI, but with a centre pivot so a popup can scale around its middle.</summary>
+        static RectTransform CenteredRect(string name, Transform parent, float x, float y, float w, float h)
+        {
+            var rt = LandscapeUI.Rect(name, parent, x, y, w, h);
+            rt.pivot = new Vector2(.5f, .5f); rt.anchoredPosition += new Vector2(w / 2f, -h / 2f);
+            return rt;
+        }
+
+        /// <summary>Scale-in with overshoot + fade when the overlay opens (the controller only calls SetActive).</summary>
+        static void Popup(RectTransform overlay, RectTransform content)
+        {
+            var anim = overlay.gameObject.AddComponent<HooliganManager.UIKit.UiPopupAnimator>(); anim.content = content; anim.startScale = .86f; anim.openSeconds = .36f;
+        }
+
+        /// <summary>Mode card: kit panel as the button (name and hooks kept), art crop of the menu artwork, title + description.</summary>
+        static Button Card(RectTransform cards, string name, string title, string description, float x, bool accent, Rect uv)
+        {
+            var b = LandscapeUI.Button(name, cards, title, x, 0, 580, 560, "dark");
+            HooliganManager.UIKit.UiKitSkin.CardButton(b, accent, 40f);
+            var art = Resources.Load<Texture2D>("M2Presentation/MainMenuBackground");
+            var holder = LandscapeUI.Rect("ArtPanel", b.transform, 24, 24, 532, 330); holder.SetAsFirstSibling(); holder.gameObject.AddComponent<RectMask2D>();
+            var raw = LandscapeUI.Rect("Art", holder, 0, 0, 532, 330).gameObject.AddComponent<RawImage>(); raw.raycastTarget = false;
+            if (art) { raw.texture = art; raw.uvRect = uv; } else raw.color = new Color(.1f, .16f, .22f, 1f);
+            var shade = LandscapeUI.Image("Shade", holder, 0, 0, 532, 330, null, accent ? new Color(.03f, .12f, .05f, .30f) : new Color(.02f, .06f, .16f, .38f)); shade.raycastTarget = false;
+            LandscapeUI.Text(name + "Hint", b.transform, description, 30, 436, 520, 80, 22, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
+            return b;
         }
 
         // ── Build order: Login, MainMenu, then the rest (existing enabled flags kept) ──

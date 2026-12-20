@@ -26,7 +26,8 @@ public class MainMenuController : MonoBehaviour
     [Header("Front-end flow (optional; built by FrontendSceneBuilder, else the legacy mode list is used)")]
     public GameObject modeSelectPanel;      // Hooligan / Police
     public GameObject choicePanel;          // New / Continue for the chosen mode
-    public Button hooliganModeBtn, policeModeBtn, modeBackBtn, choiceNewBtn, choiceContinueBtn, choiceBackBtn, shopBtn;
+    public Button hooliganModeBtn, policeModeBtn, modeBackBtn, choiceNewBtn, choiceContinueBtn, choiceBackBtn, shopBtn,
+        topSettingsBtn, removeAdsBtn;           // WP14 step 4: top-bar Settings (opens SettingsPopup) and REMOVE ADS (IAP)
     public TextMeshProUGUI choiceHeading, choiceNote, accountLabel;
 
     [Header("Club Data")]
@@ -110,6 +111,14 @@ public class MainMenuController : MonoBehaviour
     void WireFrontendFlow()
     {
         if (accountLabel) { accountLabel.text = PlayFabAuthService.Caption; PlayFabAuthService.Changed += OnAuthChanged; }
+        topSettingsBtn?.onClick.AddListener(() => HooliganManager.UIKit.SettingsPopup.Open());
+        if (removeAdsBtn)
+        {
+            var ads = IapService.Instance; IapProduct pack = null;
+            if (ads != null) foreach (var p in ads.Catalog.products) if (p != null && p.removeAds) { pack = p; break; }
+            if (pack != null && ads.Owned(pack)) removeAdsBtn.gameObject.SetActive(false);        // already owned
+            else removeAdsBtn.onClick.AddListener(() => { if (pack != null && ads.CanBuy(pack)) ads.Buy(pack.id); else if (Application.CanStreamedLevelBeLoaded("Shop")) HooliganManager.UIKit.UiScreenTransition.Load("Shop"); });
+        }
         if (!modeSelectPanel) return;
         modeSelectPanel.SetActive(false);
         if (choicePanel) choicePanel.SetActive(false);

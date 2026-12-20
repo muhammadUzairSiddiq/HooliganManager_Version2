@@ -15,6 +15,7 @@ public sealed class ShopController : MonoBehaviour
     RectTransform root, content;
     TextMeshProUGUI cashLabel, gemLabel, supplyLabel, intelLabel, statusLabel, dailyTimer;
     Button claimButton;
+    readonly System.Collections.Generic.List<Button> tabButtons = new System.Collections.Generic.List<Button>();   // WP14 step 4: kit tabs
     float nextTick;
 
     void OnEnable() { EconomyService.Changed += OnEconomy; IapService.StatusChanged += SetStatus; }
@@ -37,24 +38,23 @@ public sealed class ShopController : MonoBehaviour
     void Build()
     {
         var holder = HooliganManager.UIKit.ResponsiveLayout.FindOrCreateFrame(root);   // WP14 req 7: SafeArea > Frame, edge-anchored below
-        LandscapeUI.Panel("Card", holder, 40, 28, 1520, 844);
+        UiKitSkin_Panel(LandscapeUI.Panel("Card", holder, 40, 28, 1520, 844), true);
+        HooliganManager.UIKit.UiKitSkin.Vignette(root.transform);
         LandscapeUI.Text("Title", holder, "SHOP", 180, 40, 400, 56, 44, LandscapeUI.White, true);
-        cashLabel = LandscapeUI.Text("Cash", holder, "", 560, 46, 300, 40, 30, LandscapeUI.Green, true, TextAlignmentOptions.Right);
-        supplyLabel = LandscapeUI.Text("Supplies", holder, "", 870, 52, 210, 34, 24, LandscapeUI.White, true, TextAlignmentOptions.Right);
-        intelLabel = LandscapeUI.Text("Intel", holder, "", 1090, 52, 170, 34, 24, LandscapeUI.White, true, TextAlignmentOptions.Right);
-        gemLabel = LandscapeUI.Text("Gems", holder, "", 1270, 46, 250, 40, 30, LandscapeUI.Gold, true, TextAlignmentOptions.Right);
+        var wallet = LandscapeUI.Rect("Wallet", holder, 780, 40, 740, 52);   // kit currency bar: cash, gems, supplies, intel with live EconomyService values
+        wallet.gameObject.AddComponent<HooliganManager.UIKit.CurrencyBar>();
         string[] names = { "DAILY", "PACKS", "UPGRADES" };
         for (int i = 0; i < 3; i++)
         {
             var t = (Tab)i;
             var b = LandscapeUI.Button("Tab" + names[i], holder, names[i], 70 + i * 250, 110, 236, 56, "dark");
-            b.onClick.AddListener(() => Show(t));
+            b.onClick.AddListener(() => Show(t)); tabButtons.Add(b);
         }
         content = LandscapeUI.Rect("Content", holder, 70, 186, 1460, 620);
         statusLabel = LandscapeUI.Text("Status", holder, "", 70, 818, 1460, 40, 20, LandscapeUI.Muted);
         // Edge anchoring: card stretches, title and tabs stick left, the wallet sticks right, content and status stay centred.
         foreach (var n in new[] { "Title" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 0f);
-        foreach (var n in new[] { "Cash", "Supplies", "Intel", "Gems" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 1f);
+        HooliganManager.UIKit.ResponsiveLayout.AnchorChild(wallet, null, 1f);
         foreach (var n in new[] { "TabDAILY", "TabPACKS", "TabUPGRADES" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 0f);
         HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find("Card") as RectTransform);
         HooliganManager.UIKit.ResponsiveLayout.AnchorChild(content);
@@ -73,6 +73,7 @@ public sealed class ShopController : MonoBehaviour
 
     void Show(Tab t)
     {
+        for (int i = 0; i < tabButtons.Count; i++) if (tabButtons[i]) HooliganManager.UIKit.UiKitSkin.Tab(tabButtons[i], i == (int)t);
         tab = t; LandscapeUI.Clear(content); claimButton = null; dailyTimer = null; UpdateWallet();
         if (!EconomyService.Ready) { LandscapeUI.Text("NoSave", content, "No save is loaded. Start or continue a campaign from the main menu first.", 0, 40, 1460, 60, 28, LandscapeUI.Muted); return; }
         switch (t) { case Tab.Daily: BuildDaily(); break; case Tab.Packs: BuildPacks(); break; default: BuildUpgrades(); break; }
@@ -94,12 +95,13 @@ public sealed class ShopController : MonoBehaviour
             bool claimed = i < next;
             bool isNext = i == next;
             var cell = LandscapeUI.Panel("Day" + (i + 1), content, i * 208, 60, 196, 250);
-            cell.color = isNext ? new Color(.12f, .28f, .2f, .96f) : claimed ? new Color(.08f, .12f, .14f, .8f) : cell.color;
+            UiKitSkin_Panel(cell, isNext); if (claimed) cell.color = new Color(.6f, .65f, .7f, .75f);
             LandscapeUI.Text("Label", cell.transform, table.days[i].label, 8, 14, 180, 34, 26, isNext ? LandscapeUI.Green : LandscapeUI.White, true, TextAlignmentOptions.Center);
             LandscapeUI.Text("Reward", cell.transform, RewardText(table.days[i]), 8, 90, 180, 70, 28, LandscapeUI.Gold, true, TextAlignmentOptions.Center);
             if (claimed) LandscapeUI.Text("Done", cell.transform, "CLAIMED", 8, 200, 180, 30, 20, LandscapeUI.Muted, true, TextAlignmentOptions.Center);
         }
         claimButton = LandscapeUI.Button("Claim", content, "CLAIM", 470, 350, 520, 84, "green");
+        HooliganManager.UIKit.UiKitSkin.Button(claimButton, HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary); HooliganManager.UIKit.UiKitSkin.Shine(claimButton);
         claimButton.onClick.AddListener(() =>
         {
             if (DailyRewardService.TryClaim(out var r)) SetStatus("Claimed " + RewardText(r) + ".");
@@ -126,23 +128,29 @@ public sealed class ShopController : MonoBehaviour
     {
         var iap = IapService.Instance;
         var list = iap.Catalog.products;
+        int best = BestValueIndex(list);
         for (int i = 0; i < list.Count; i++)
         {
             var p = list[i];
-            var row = LandscapeUI.Panel("Pack" + p.id, content, 0, i * 98, 1460, 88);
+            var row = LandscapeUI.Panel("Pack" + p.id, content, 0, i * 98, 1460, 88); UiKitSkin_Panel(row, i == best);
             LandscapeUI.Text("Title", row.transform, p.title, 24, 10, 640, 36, 30, LandscapeUI.White, true);
             LandscapeUI.Text("Desc", row.transform, p.description, 24, 48, 800, 30, 20, LandscapeUI.Muted);
             bool owned = iap.Owned(p);
             var buy = LandscapeUI.Button("Buy", row.transform, owned ? "OWNED" : iap.PriceOf(p), 1100, 14, 330, 60, "green");
             buy.interactable = iap.CanBuy(p);
+            bool hero = (i == best || p.removeAds) && !owned;
+            HooliganManager.UIKit.UiKitSkin.Button(buy, hero ? HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary : HooliganManager.UIKit.UiKitTheme.ButtonRole.Secondary);   // price pill
+            if (i == best && !p.removeAds) AddBadge(row, "BEST VALUE");
+            else if (p.removeAds && !owned) AddBadge(row, "NO ADS");
             string id = p.id;
             buy.onClick.AddListener(() => { iap.Buy(id); Show(Tab.Packs); });
             buy.gameObject.AddComponent<HooliganManager.UIKit.UiPressWobble>();
-            if (p.removeAds && !owned) buy.gameObject.AddComponent<HooliganManager.UIKit.UiShineSweep>();   // WP14: Remove Ads shines
+            if (hero) HooliganManager.UIKit.UiKitSkin.Shine(buy);   // shine on the best value and on Remove Ads
         }
         if (IapService.RestoreVisible)
         {
             var restore = LandscapeUI.Button("Restore", content, "RESTORE PURCHASES", 0, list.Count * 98 + 6, 360, 56, "dark");
+            HooliganManager.UIKit.UiKitSkin.Button(restore);
             restore.onClick.AddListener(() => iap.Restore());
         }
         SetStatus(iap.Status);
@@ -157,24 +165,26 @@ public sealed class ShopController : MonoBehaviour
         var list = scroll.content;
         // Squad-wide care
         var care = LandscapeUI.Rect("Care", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(care.gameObject, 1440, 84);
-        LandscapeUI.Panel("Bg", care, 0, 0, 1440, 84);
+        UiKitSkin_Panel(LandscapeUI.Panel("Bg", care, 0, 0, 1440, 84));
         LandscapeUI.Text("T", care, "SQUAD HEALTH CARE", 20, 10, 520, 36, 28, LandscapeUI.White, true);
         LandscapeUI.Text("D", care, "Restores every injured or downed member.", 20, 48, 700, 28, 20, LandscapeUI.Muted);
         var heal = LandscapeUI.Button("Heal", care, "HEAL ALL  £" + t.healthPackageCost.ToString("N0"), 1040, 12, 380, 60, "green");
         heal.interactable = d.Money >= t.healthPackageCost && d.RecruitedAgents != null && d.RecruitedAgents.Any(a => a != null && a.CurrentHp < a.MaxHp);
+        HooliganManager.UIKit.UiKitSkin.Button(heal, HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary);
         heal.onClick.AddListener(() => { SetStatus(SquadCare.RecoverAll(t.healthPackageCost) ? "Squad healed." : "Healing unavailable."); Show(Tab.Upgrades); });
 
         var power = LandscapeUI.Rect("Power", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(power.gameObject, 1440, 84);
-        LandscapeUI.Panel("Bg", power, 0, 0, 1440, 84);
+        UiKitSkin_Panel(LandscapeUI.Panel("Bg", power, 0, 0, 1440, 84));
         LandscapeUI.Text("T", power, "POWER COACHING", 20, 10, 520, 36, 28, LandscapeUI.White, true);
         LandscapeUI.Text("D", power, "Adds strength to the whole roster. " + d.PowerPackagesPurchased + " of " + t.maxPowerPackages + " used.", 20, 48, 900, 28, 20, LandscapeUI.Muted);
         var pb = LandscapeUI.Button("PowerBtn", power, "OPEN  £" + t.powerPackageCost.ToString("N0"), 1040, 12, 380, 60, "dark");
         pb.interactable = d.PowerPackagesPurchased < t.maxPowerPackages && d.Money >= t.powerPackageCost;
+        HooliganManager.UIKit.UiKitSkin.Button(pb);
         pb.onClick.AddListener(() => { SetStatus(SquadCare.BuyPower() ? "Power coaching bought: +" + t.packageStrength + " strength for every member." : "Power coaching unavailable."); Show(Tab.Upgrades); });
 
         // Gem exchange (WP14 step 3): gems convert into the earned currencies
         var gems = LandscapeUI.Rect("GemExchange", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(gems.gameObject, 1440, 84);
-        LandscapeUI.Panel("Bg", gems, 0, 0, 1440, 84);
+        UiKitSkin_Panel(LandscapeUI.Panel("Bg", gems, 0, 0, 1440, 84));
         LandscapeUI.Text("T", gems, "GEM EXCHANGE", 20, 10, 360, 36, 28, LandscapeUI.Gold, true);
         LandscapeUI.Text("D", gems, "Turn gems into cash, supplies or intel.", 20, 48, 380, 28, 20, LandscapeUI.Muted);
         for (int i = 0; i < EconomyService.GemOffers.Length; i++)
@@ -182,6 +192,7 @@ public sealed class ShopController : MonoBehaviour
             var o = EconomyService.GemOffers[i];
             var gb = LandscapeUI.Button("Gem" + o.to, gems, o.gems + " GEMS → " + o.label, 420 + i * 340, 12, 326, 60, "dark");
             gb.interactable = EconomyService.CanAfford(Currency.Gems, o.gems);
+            HooliganManager.UIKit.UiKitSkin.Button(gb);
             gb.onClick.AddListener(() => { SetStatus(EconomyService.Exchange(o) ? "Exchanged " + o.gems + " gems for " + o.label + "." : "Not enough gems."); Show(Tab.Upgrades); });
         }
 
@@ -192,7 +203,7 @@ public sealed class ShopController : MonoBehaviour
         {
             agent.EnsureManagementProfile();
             var row = LandscapeUI.Rect("Crew", list, 0, 0, 1440, 150); LandscapeUI.LayoutSize(row.gameObject, 1440, 150);
-            LandscapeUI.Panel("Bg", row, 0, 0, 1440, 150);
+            UiKitSkin_Panel(LandscapeUI.Panel("Bg", row, 0, 0, 1440, 150));
             LandscapeUI.Text("Name", row, agent.AgentName.ToUpperInvariant() + "   LV " + agent.FightLevel, 20, 8, 700, 36, 26, LandscapeUI.White, true);
             LandscapeUI.Text("Sub", row, $"HP {Mathf.Max(0, agent.CurrentHp):0}/{agent.MaxHp:0}   POW {agent.Strength:0}   SPD {agent.Speed:0.0}", 700, 12, 700, 28, 20, LandscapeUI.Muted);
             int[] ranks = { agent.HealthRank, agent.PowerRank, agent.SpeedRank, agent.StaminaRank, agent.IntelRank };
@@ -202,10 +213,27 @@ public sealed class ShopController : MonoBehaviour
                 string label = ranks[i] >= 8 ? names[i] + " MAX" : names[i] + "  £" + cost.ToString("N0");
                 var b = LandscapeUI.Button(stats[i], row, label, 16 + i * 280, 60, 266, 74, "dark");
                 b.interactable = ranks[i] < 8 && d.Money >= cost;
+                HooliganManager.UIKit.UiKitSkin.Button(b);
                 string stat = stats[i]; var who = agent;
                 b.onClick.AddListener(() => { SquadCare.Upgrade(who, stat); Show(Tab.Upgrades); });
             }
         }
+    }
+
+    static void UiKitSkin_Panel(Image image, bool accent = false) => HooliganManager.UIKit.UiKitSkin.Panel(image, accent);
+
+    /// <summary>Best value = the most gems (then cash) per pack that is not Remove Ads; -1 if none.</summary>
+    static int BestValueIndex(System.Collections.Generic.List<IapProduct> list)
+    {
+        int best = -1; long score = -1;
+        for (int i = 0; i < list.Count; i++) { var p = list[i]; if (p == null || p.removeAds) continue; long s = p.gems * 10L + p.cash; if (s > score) { score = s; best = i; } }
+        return best;
+    }
+
+    static void AddBadge(Image row, string text)
+    {
+        var pill = LandscapeUI.Image("Badge", row.transform, 690, 12, 150, 30, null, Color.white); HooliganManager.UIKit.UiKitSkin.Badge(pill);
+        var t = LandscapeUI.Text("BadgeText", pill.transform, text, 0, 0, 150, 30, 16, LandscapeUI.White, true, TextAlignmentOptions.Center); t.enableAutoSizing = true; t.fontSizeMin = 10;
     }
 
     void Update()

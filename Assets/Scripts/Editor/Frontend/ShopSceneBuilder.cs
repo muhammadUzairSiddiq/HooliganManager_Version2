@@ -42,6 +42,7 @@ public static class ShopSceneBuilder
         var back = LandscapeUI.Button("BackButton", frame, "< BACK", 70, 40, 100, 56, "dark");
         HooliganManager.UIKit.ResponsiveLayout.AnchorChild((RectTransform)back.transform, null, 0f);   // top-left corner on every aspect
         back.gameObject.AddComponent<ShopBackButton>().scene = "MainMenu";
+        HooliganManager.UIKit.UiKitSkin.Button(back);   // WP14 step 4: kit secondary button, same name and hook
         back.gameObject.AddComponent<HooliganManager.UIKit.UiPressWobble>();
         back.transform.SetAsLastSibling();
 
