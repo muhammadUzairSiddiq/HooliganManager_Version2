@@ -127,7 +127,7 @@ public class AgentController : MonoBehaviour
         // It randomises run style internally so each agent looks different.
         _anim = new AgentAnimController(animator);
         attackInterval = GameplayTuning.Current.attackInterval;
-        _attackTimer = Random.Range(0f, attackInterval * .4f);
+        _attackTimer = HooliganManager.NewCity.Police.SimRandom.Range(0f, attackInterval * .4f);
 
         // Health bar
         healthBar?.Initialise(transform, false);
@@ -623,13 +623,18 @@ public class AgentController : MonoBehaviour
         _anim?.PlayAttack();
     }
 
+    /// <summary>Diagnostics: (victim, hp actually lost, attacker or null). Editor playtests subscribe; nothing listens in normal play.</summary>
+    public static System.Action<AgentController, float, EnemyController> DamageTaken;
+
     public void TakeDamage(float amount, EnemyController attacker = null)
     {
         if(GuidedCityTutorial.CombatSuppressed||MatchdayStreetOperations.IsDetained(this)||PoliceIntervention.BlocksCombat(attacker,this))return;
         if (!IsAlive || !gameObject.activeInHierarchy) return;
         float guard = Data != null ? Mathf.Clamp(Data.Intelligence, 0, 8) * 0.03f : 0f;
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
+        float hpBefore = CurrentHp;
         CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * Mathf.Clamp(FightPace, 0.2f, 1f));
+        DamageTaken?.Invoke(this, hpBefore - CurrentHp, attacker);   // diagnostics hook (playtests: damage by attacker kind); no listener in normal play
         SyncHpToData();
         RefreshHealthBar();
         if (CurrentHp <= 0) GameManager.Save();
@@ -857,7 +862,7 @@ public class AgentController : MonoBehaviour
         if (DistanceTo(_pendingTarget.transform) > GameplayTuning.MeleeRange(Data.AttackRange) + .35f) return;
         float staminaCap = Data != null && Data.MaxStamina > 1f ? Data.MaxStamina : 100f;
         float tired = Data != null && Data.Stamina / staminaCap < 0.35f ? 0.75f : 1f;
-        _pendingTarget.TakeDamage(Mathf.Max(1, (Data.Strength + Random.Range(-1f, 1f)) * GameplayTuning.Current.playerDamageMultiplier * _strengthMultiplier * tired), this);
+        _pendingTarget.TakeDamage(Mathf.Max(1, (Data.Strength + HooliganManager.NewCity.Police.SimRandom.Range(-1f, 1f)) * GameplayTuning.Current.playerDamageMultiplier * _strengthMultiplier * tired), this);
         GameAudio.Play("impact");
     }
     public void RestoreFromData()

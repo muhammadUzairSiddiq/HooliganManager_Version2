@@ -111,9 +111,12 @@ public static partial class NewCityHooliganPlaytest
     }
 
     // ───────────────────────── T6: Away on A4 ─────────────────────────
+    const float StrongHpMul = 1f;   // away-strong: the 10-recruit roster at its own stats (1 = no buff); raise only if the balance needs a stronger firm
     static IEnumerator Wp13Away(bool strong = false)
     {
         var d = GameManager.Data; var city = CityGameplay.Instance;
+        HooliganManager.NewCity.Police.SimRandom.Deterministic = true; HooliganManager.NewCity.Police.SimRandom.Begin(1313);   // the away fight (enemy speeds, hit jitter, spawn jitter) rolls the same numbers every run
+        UnityEngine.Random.InitState(1313);
         Check(!CityGameplay.HomeMode, "T6 Away mode (HomeMode off) on A4");
         yield return Until(() => AwayMatchdayDirector.Instance && AwayExtractionSystem.Instance, 60);
         var dir = AwayMatchdayDirector.Instance; var ext = AwayExtractionSystem.Instance;
@@ -121,9 +124,21 @@ public static partial class NewCityHooliganPlaytest
         d.Reputation = 20; d.FanMorale = 50;
         Check(Crew().All(a => Vector3.Distance(Flat(a.transform.position), Flat(city.Home)) < 45f), "T6 travellers arrive together at ARRIVAL (Platform 2)");
         var strongMax = new Dictionary<string, float>(); var strongHp = new Dictionary<string, (float hp, float max)>(); var strongDown = new HashSet<string>();
+        // producer question (20 Dec): who does the damage on the away trip? turf holder vs AMBUSH vs PUSH, from AgentController.DamageTaken
+        var dmgByKind = new Dictionary<string, float>(); var dmgByVictim = new Dictionary<AgentController, Dictionary<string, float>>();
+        string KindOf(EnemyController e) { if (!e) return "non-enemy"; var g = e.MatchdayGroupName ?? e.firmName ?? ""; return g.Contains("AMBUSH") ? "ambush" : g.Contains("PUSH") ? "push enemy" : "turf holder/other (" + (string.IsNullOrEmpty(g) ? e.name : g) + ")"; }
+        System.Action<AgentController, float, EnemyController> onDmg = (v, hp, e) =>
+        {
+            if (!v || hp <= 0) return; var k = KindOf(e);
+            dmgByKind[k] = (dmgByKind.TryGetValue(k, out var t) ? t : 0) + hp;
+            if (!dmgByVictim.TryGetValue(v, out var per)) dmgByVictim[v] = per = new Dictionary<string, float>();
+            per[k] = (per.TryGetValue(k, out var t2) ? t2 : 0) + hp;
+        };
+        string Attackers(AgentController v) => dmgByVictim.TryGetValue(v, out var per) ? string.Join(", ", per.OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value:0}")) : "no damage recorded";
+        AgentController.DamageTaken += onDmg;
         if (strong)
         {   // "away-strong": the no-wipe path. Travellers get 10x HP so the trip must run kick-off -> pushes -> full time -> extraction normally.
-            foreach (var a in Crew()) { if (a.Data == null) continue; a.Data.MaxHp *= 10f; a.Data.CurrentHp = a.Data.MaxHp; a.ApplyRosterStats(); strongMax[a.Data.AgentId] = a.Data.MaxHp; rows.Add($"INFO away-strong: {a.Data.AgentName} HP {a.CurrentHp:0}/{a.Data.MaxHp:0} after the buff"); }
+            foreach (var a in Crew()) { if (a.Data == null) continue; a.Data.MaxHp *= StrongHpMul; a.Data.CurrentHp = a.Data.MaxHp; a.ApplyRosterStats(); strongMax[a.Data.AgentId] = a.Data.MaxHp; rows.Add($"INFO away-strong: {a.Data.AgentName} HP {a.CurrentHp:0}/{a.Data.MaxHp:0} after the buff"); }
             rows.Add($"INFO away-strong: {Crew().Count} travellers at 10x HP (test-only buff)");
             // producer decision 2: the harness meets the mission prerequisites (1 turf corner + 2 rival firms) so EXTRACT can unlock after full time
             int mis = CampaignMissions.ContextMission(d);
@@ -165,11 +180,13 @@ public static partial class NewCityHooliganPlaytest
                     a.Data.MaxHp = tgt; a.Data.CurrentHp = Mathf.Max(a.Data.CurrentHp, tgt * .5f); a.ApplyRosterStats();
                 }
                 if (a.IsAlive) strongHp[id] = (a.CurrentHp, a.Data.MaxHp);
-                else if (strongHp.TryGetValue(id, out var last) && strongDown.Add(id)) rows.Add($"INFO away-strong: {a.Data.AgentName} DOWN at away t={s.elapsed:0}s; last seen HP {last.hp:0}/{last.max:0} (buff target {(strongMax.TryGetValue(id, out var t2) ? t2 : 0):0}); enemies near {Physics.OverlapSphere(a.transform.position, 6f).Count(c => c.GetComponentInParent<EnemyController>())} colliders");
+                else if (strongHp.TryGetValue(id, out var last) && strongDown.Add(id)) rows.Add($"INFO away-strong: {a.Data.AgentName} DOWN at away t={s.elapsed:0}s; last seen HP {last.hp:0}/{last.max:0} (buff target {(strongMax.TryGetValue(id, out var t2) ? t2 : 0):0}); enemies near {Physics.OverlapSphere(a.transform.position, 6f).Count(c => c.GetComponentInParent<EnemyController>())} colliders; damage taken by attacker: {Attackers(a)}");
             }
             if (strong) { var aliveIds = new HashSet<string>(BattleManager.instance.PlayerAgents.Where(x => x && x.IsAlive && x.Data != null).Select(x => x.Data.AgentId)); foreach (var kv in strongHp) if (!aliveIds.Contains(kv.Key) && strongDown.Add(kv.Key)) rows.Add($"INFO away-strong: crew member {kv.Key.Substring(0, 6)} gone at away t={s.elapsed:0}s; last seen HP {kv.Value.hp:0}/{kv.Value.max:0} (buff target {(strongMax.TryGetValue(kv.Key, out var t3) ? t3 : 0):0})"); }
             yield return null;
         }
+        AgentController.DamageTaken -= onDmg;
+        { float tot = dmgByKind.Values.Sum(); rows.Add($"INFO away damage to the crew by attacker kind (hp lost, share): " + (tot > 0 ? string.Join(", ", dmgByKind.OrderByDescending(x => x.Value).Select(x => $"{x.Key} {x.Value:0} ({x.Value / tot:P0})")) : "none")); }
         Check(s.done, $"T6 full time reached (pushes held {s.pushesHeld}, lost {s.pushesLost}, at kick-off {s.crewAtKickoff})");
         Check(!string.IsNullOrEmpty(dir.LastScorecard) && dir.ScorecardShown, "T6 scorecard with EXTRACT shown at the away end: " + (dir.LastScorecard ?? "").Replace("\n", " | "));
         var alive = Crew(); rows.Add($"INFO crew standing at full time {alive.Count}/{d.SelectedAwayAgentIds?.Count}");

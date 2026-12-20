@@ -979,7 +979,7 @@ public class BattleManager : MonoBehaviour
                 spawnPoint = enemySpawnRoot.GetChild(pointIndex);
             }
 
-            Vector3 pos = spawnPoint.position + new Vector3(Random.Range(-2f, 2f), 0, Random.Range(-2f, 2f));
+            Vector3 pos = spawnPoint.position + new Vector3(HooliganManager.NewCity.Police.SimRandom.Range(-2f, 2f), 0, HooliganManager.NewCity.Police.SimRandom.Range(-2f, 2f));
             if (UnityEngine.AI.NavMesh.SamplePosition(pos, out UnityEngine.AI.NavMeshHit hit, 5f, UnityEngine.AI.NavMesh.AllAreas))
             {
                 pos = hit.position;
@@ -1690,7 +1690,7 @@ public class BattleManager : MonoBehaviour
         {
             var hitter=enemy.LastHitter;
             if(hitter.Data!=null&&hitter.Data.GrantKnockout())hitter.ApplyGrowth();
-            bool slipped=hitter.Data!=null&&hitter.Data.Intelligence>=5&&Random.value<.5f;
+            bool slipped=hitter.Data!=null&&hitter.Data.Intelligence>=5&&HooliganManager.NewCity.Police.SimRandom.Value<.5f;
             if(!slipped)LivePoliceSystem.Instance?.NotifyKill();
         }
         if (enemy != null && enemy.IsAmbientMatchdayUnit)

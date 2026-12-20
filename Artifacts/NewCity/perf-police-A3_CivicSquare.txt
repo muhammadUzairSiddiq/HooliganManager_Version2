@@ -1,29 +1,29 @@
-PERF police-A3_CivicSquare  2026-12-20T05:16:26  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
-main thread ms: avg 28.20  p95 32.34  max 116.55  spikes >33 ms: 15
-GC alloc per frame: avg 57.3 KB  max 469.7 KB  allocations avg 1003
+PERF police-A3_CivicSquare  2026-12-20T06:01:51  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 26.93  p95 29.24  max 175.74  spikes >33 ms: 8
+GC alloc per frame: avg 57.6 KB  max 462.4 KB  allocations avg 1008
 top markers (avg ms per frame, max ms):
-    8.536    10.01  UIElementsUtility.DoDispatch(Repaint Event)
-    8.124     9.57  IMGUIContainer
-    7.126     8.41  OnGUI
-    4.819     5.72  Panel.Render.GameView
-    3.532     4.09  Panel.Render.AnimatorControllerTool
-    2.535     3.19  Inl_UniversalRenderTotal
-    2.503     3.15  Inl_RenderCameraStack
-    2.045     3.13  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
-    2.004     3.09  ExecuteRenderGraph
-    1.205     1.22  Animators.Update
-    1.189     1.76  Inl_ScriptableRenderContext.Submit
-    1.179     1.35  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
-    1.073     1.08  Animator.EvaluateRetargeter
-    0.772     1.22  DrawOpaqueObjects
-    0.678     0.69  Animator.ProcessGraph
-    0.624     0.63  Animator.ProcessAnimations
-    0.458     0.66  Physics.RunSimulationStage
-    0.452     0.65  Physics.Simulate
-    0.448     0.64  PxScene.simulate
-    0.447     0.72  DrawScreenSpaceUI
-    0.445     0.46  AnimatorControllerPlayable.PrepareFrame
-    0.415     0.46  Animator.EvaluateTwistBone
-    0.366     0.40  NavMeshManager
-    0.363     0.38  Animators.WriteJob
-    0.342     0.42  Inl_ExecuteRenderGraph
+    8.589     9.31  UIElementsUtility.DoDispatch(Repaint Event)
+    8.170     8.84  IMGUIContainer
+    7.156     7.82  OnGUI
+    4.737     5.57  Panel.Render.GameView
+    3.655     4.40  Panel.Render.AnimatorControllerTool
+    2.549     3.27  Inl_UniversalRenderTotal
+    2.516     3.24  Inl_RenderCameraStack
+    1.989     2.74  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    1.947     2.70  ExecuteRenderGraph
+    1.266     1.35  Animators.Update
+    1.224     1.52  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+    1.162     1.58  Inl_ScriptableRenderContext.Submit
+    1.128     1.18  Animator.EvaluateRetargeter
+    0.733     1.04  DrawOpaqueObjects
+    0.706     0.75  Animator.ProcessGraph
+    0.647     0.66  Animator.ProcessAnimations
+    0.482     0.54  AnimatorControllerPlayable.PrepareFrame
+    0.431     0.51  Animator.EvaluateTwistBone
+    0.426     0.62  DrawScreenSpaceUI
+    0.376     0.42  Animators.WriteJob
+    0.375     0.50  Physics.RunSimulationStage
+    0.370     0.49  Physics.Simulate
+    0.366     0.49  PxScene.simulate
+    0.361     0.38  NavMeshManager
+    0.356     0.50  Inl_ExecuteRenderGraph

@@ -494,17 +494,19 @@ namespace HooliganManager.NewCity.Police
         public PoliceVanUnit VanFor(Vector3 p)
         {
             var v = Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity && !x.Driving).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
-            if (v)
+            int inUse0 = Vans.Count(x => x && !x.Riot);
+            bool farBusy = v && v.Escorts > 0 && (v.transform.position - p).magnitude > 35f && (Career == null || inUse0 < Career.vans + 2);   // A2: a second prisoner would walk 100 m at 0.8 m/s to a van loading elsewhere; call another van instead
+            if (v && !farBusy)
             {
                 // 20 Dec: an idle van far from the arrest (A1 shoplifter 90 m up the lane) drives over instead of a 70 s walk
-                if (v.Escorts == 0 && (v.transform.position - p).magnitude > 30f)
+                if (v.Escorts == 0 && (v.transform.position - p).magnitude > 14f)   // 12 s walk at 0.8 m/s at most
                 {
                     var near = p + (v.transform.position - p).normalized * 9f;
                     if (NavMesh.SamplePosition(near, out var nh, 8f, NavMesh.AllAreas)) { StartCoroutine(v.DriveTo(nh.position, true)); Radio("Control", $"{v.Name} coming to you."); }
                 }
                 return v;
             }
-            v = Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
+            v = farBusy ? null : Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
             if (v) return v;
             int inUse = Vans.Count(x => x && !x.Riot);
             if (Career != null && inUse >= Career.vans + 2) return null;

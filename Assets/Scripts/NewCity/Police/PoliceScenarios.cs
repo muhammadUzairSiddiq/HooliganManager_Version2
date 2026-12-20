@@ -213,6 +213,7 @@ namespace HooliganManager.NewCity.Police
             var teams = SpawnForce(op, root, vans, r =>
                 r.letter == "A" ? (V(-42, -25), 0f) : r.letter == "B" ? (V(-33, -25), 0f) : r.letter == "C" ? (V(-24, -25), 0f) :
                 r.letter == "K9" ? (V(-15, -25), 0f) : r.unit == UnitType.Mounted ? (P(Ids.A2_HoldingMounted, -36, 3), 90f) : ((Vector3, float)?)null);
+            if (!op.Vans.Any(v => v && !v.Riot)) LiveVan(op, root, P(Ids.A2_BarrierFanZone, 0, -10), 0f, false);   // a prisoner van staged by the fan zone (the exit lane is 175 m away: 56 s to arrive, escorts walked 110 s)
             var A = teams.FirstOrDefault(t => t.Letter == "A"); var C = teams.FirstOrDefault(t => t.Letter == "C");
             var M = teams.FirstOrDefault(t => t.Unit == UnitType.Mounted);
 

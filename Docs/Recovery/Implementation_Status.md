@@ -1,3 +1,23 @@
+# WP14 round 15: A2 van staging, seeded away fight, attacker breakdown (hooligan-tests r12) - 20 December 2026 05:36-06:20 (unity-lane)
+
+- **Editor Play mode only. Not device validation.**
+- **Copied in (r12):** PoliceScenarios/PoliceOperation (A2 van staged 10 m south of the fan zone, plus a second van when the nearest is busy and more than 35 m away); a new P6 60 s van check; pair/IK sampling every 3 frames with 2-sample persistence; Enemy/Agent/BattleManager fight rolls on SimRandom; the Wp13 harness (seed 1313, 10 recruits). The P6 chain check and the van timing survived.
+- **Unity-lane:**
+  - `AgentController.DamageTaken` static diagnostics hook (victim, hp lost, attacker); no listener in normal play.
+  - The Wp13 harness sums damage by attacker kind (ambush / push enemy / turf holder or other, by MatchdayGroupName), adds it to every DOWN row, and adds a summary row.
+  - Police harness: van timing now says "in the van, not sampled" for prisoners that leave the crowd groups. The r15 reports still have the old wording, "NOT in the van", for InVan prisoners.
+- **away-strong 13/2:**
+  - Members 4 and 3 DOWN at 56 and 76 s. 8/8 standing at full time, 2 pushes held, EXTRACT unlocked and requested.
+  - **FAIL:** one-tap EXTRACT does not move the crew (each stays about 118 m from ARRIVAL), so the hold is 0/8 s.
+  - **Damage to the crew by attacker:** turf holders 90 % (TAXI RANK 116 hp, CROSSING CORNER 111, LEVEL CROSSING 97), ambush 34 hp (10 %), push 0.
+- **Police:**
+  - A1 34/0 (grade A). Van 17.0 and 17.0 s; 2 escorts open at the end (40 and 36 s).
+  - A3 40/1 (pair state mismatch 1, despite the persistence rule). Van 8.9, 14.7 and 20.2 s.
+  - **A2 run 1: 39/2**, grade D, PO 9, 6 arrests. Van 18.3 s; escorts walked 126 and 129 s (past the 120 s give-up, then loaded); 3 open.
+  - **A2 run 2: 40/1**, grade B, PO 95, 5 arrests. Van 33.8 s; escorts walked 130 and 133 s.
+  - **A2 still diverges.** In both runs the van check FAILs: 2 escorts take over 60 s and only load after the 120 s escort give-up. Van 2 was radioed ("coming to you") at 15:37 and 16:18, so the staged van or the second-van call does not reach these arrests.
+  - Reports: `Artifacts/NewCity/Police/wp10-a2-r15-run1.txt` and `-run2.txt`.
+
 # WP14 round 14: Shop frame + centred mode select (hooligan-spec wp14r13) - 20 December 2026 05:28-05:35 (unity-lane)
 
 - **Editor only. Not device validation.**

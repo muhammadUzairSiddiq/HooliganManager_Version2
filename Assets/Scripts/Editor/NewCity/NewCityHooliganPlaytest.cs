@@ -62,8 +62,9 @@ public static partial class NewCityHooliganPlaytest
         File.Delete(Report);
         var old = SaveDataInLocal.EditorSaveOverride;
         SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(SavePath);
-        var d = new PlayerData { Money = 10000, Fans = 4, PlayerName = "QA", AcceptedPrivacyPolicy = true };
-        for (int i = 0; i < 4; i++) d.RecruitedAgents.Add(new AgentData("WP9 Member " + (i + 1), i));
+        int roster = wp13 == "away-strong" ? 10 : 4;   // away-strong: a realistic 10-recruit firm, not 4 buffed members
+        var d = new PlayerData { Money = 10000, Fans = roster, PlayerName = "QA", AcceptedPrivacyPolicy = true };
+        for (int i = 0; i < roster; i++) d.RecruitedAgents.Add(new AgentData("WP9 Member " + (i + 1), i));
         if (area == CityAreaId.A1_MarketStreet && !oldCity) d.HomeBuildings = new List<HomeBuildingState> { new HomeBuildingState { site = 1, level = 3, complete = true }, new HomeBuildingState { site = 2, level = 2, complete = true } };   // WP9b: show built sets; the HQ is built in the flow
         if (area == CityAreaId.A2_StadiumQuarter) d.HomeBuildings = new List<HomeBuildingState> { new HomeBuildingState { site = 0, level = 1, complete = true } };   // WP9b: a base opens the street war (turf corners)
         if (area == CityAreaId.A4_RailwayStationYard) { d.CurrentLevel = 2; d.LastSelectedDestination = "North End"; d.SelectedAwayAgentIds = d.RecruitedAgents.Select(a => a.AgentId).ToList(); d.ActiveAwayAgentIds = new List<string>(d.SelectedAwayAgentIds); }   // Away needs the earned Home unlock

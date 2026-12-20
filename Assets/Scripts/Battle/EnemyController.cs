@@ -253,8 +253,8 @@ public class EnemyController : MonoBehaviour
         if (_nav) _nav.enabled = true;
         // Bodies are scaled x characterScale, so their natural walk is ~3.4 m/s. The old
         // 0.8 m/s patrol / 2.2 m/s chase played walk cycles at 0.28-0.65x (slow motion).
-        patrolSpeed            = GameplayTuning.Current.rivalWalkSpeed * Random.Range(.92f, 1.08f);
-        _chaseSpeed            = Mathf.Max(speed, GameplayTuning.Current.rivalRunSpeed) * Random.Range(.94f, 1.06f);
+        patrolSpeed            = GameplayTuning.Current.rivalWalkSpeed * HooliganManager.NewCity.Police.SimRandom.Range(.92f, 1.08f);
+        _chaseSpeed            = Mathf.Max(speed, GameplayTuning.Current.rivalRunSpeed) * HooliganManager.NewCity.Police.SimRandom.Range(.94f, 1.06f);
         _nav.speed             = patrolSpeed;
         _nav.stoppingDistance  = attackRange * 0.9f;
         _nav.angularSpeed      = 540f;
@@ -268,7 +268,7 @@ public class EnemyController : MonoBehaviour
         // Run style is randomised internally so each enemy looks different.
         _anim = new AgentAnimController(animator);
         attackInterval = GameplayTuning.Current.attackInterval;
-        _attackTimer = Random.Range(0f, attackInterval * .4f);
+        _attackTimer = HooliganManager.NewCity.Police.SimRandom.Range(0f, attackInterval * .4f);
 
         healthBar?.Initialise(transform, true);
         healthBar?.SetHealth(CurrentHp, MaxHp);
@@ -618,7 +618,7 @@ public class EnemyController : MonoBehaviour
         // Standing groups spread to a body width apart (they used to stand inside each other).
         if (!_hasAggro && _nav.enabled && _nav.isOnNavMesh && !_nav.pathPending && _nav.velocity.sqrMagnitude < .04f && Time.time >= nextSpacingCheck)
         {
-            nextSpacingCheck = Time.time + Random.Range(.45f, .7f);
+            nextSpacingCheck = Time.time + HooliganManager.NewCity.Police.SimRandom.Range(.45f, .7f);
             var apart = CombatSpacing.Push(transform);
             if (apart.sqrMagnitude > .06f && (!_nav.hasPath || _nav.remainingDistance < .5f))
                 _nav.SetDestination(transform.position + apart.normalized * CombatSpacing.Gap);
@@ -796,7 +796,7 @@ public class EnemyController : MonoBehaviour
         if(_pendingEnemy&&(!_pendingEnemy.gameObject.activeInHierarchy||_pendingEnemy.LifeRevision!=_pendingEnemyLife))return;
         var target = _pendingPlayer ? _pendingPlayer.transform : _pendingEnemy ? _pendingEnemy.transform : null;
         if (!target || Vector3.Distance(transform.position, target.position) > GameplayTuning.MeleeRange(AttackRange) + .35f) return;
-        float damage = Mathf.Max(1, Strength + Random.Range(-1f, 1f));
+        float damage = Mathf.Max(1, Strength + HooliganManager.NewCity.Police.SimRandom.Range(-1f, 1f));
         if (_pendingPlayer && _pendingPlayer.IsAlive) _pendingPlayer.TakeDamage(damage, this);
         else if (_pendingEnemy && _pendingEnemy.IsAlive) _pendingEnemy.TakeDamage(damage, this);
         GameAudio.Play("impact");
