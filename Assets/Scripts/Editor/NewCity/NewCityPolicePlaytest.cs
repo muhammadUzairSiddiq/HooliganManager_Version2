@@ -331,10 +331,17 @@ namespace HooliganManager.NewCity.EditorTools
             bool shotLine = false, shotCuff = false, shotVan = false, shotBeat = false, shotTrain = false; bool shotMounted = false;
             var horseMoving = new List<(float speed, string clip, float t, float riderSpeed)>(); var horseStill = new List<string>();
             int pairSamples = 0, pairStateMiss = 0; float pairOffsetMax = 0f; var handGaps = new List<float>();
+            var walkAt = new Dictionary<CrowdPerson, float>(); var vanAt = new Dictionary<CrowdPerson, float>();   // van timing per arrest (game seconds)
             var done = new HashSet<string>();
             bool Once(string key) => done.Add(key);
             while (!Op.Finished)
             {
+                foreach (var g in PoliceOperation.Groups) foreach (var cp in g.Members)
+                {
+                    if (!cp) continue;
+                    if (!walkAt.ContainsKey(cp) && cp.Chain.Contains("6 walk")) walkAt[cp] = Time.time;
+                    if (!vanAt.ContainsKey(cp) && cp.Chain.Contains("7 van")) vanAt[cp] = Time.time;
+                }
                 float m = Op.Minute;
                 if (m != lastMinute)
                 {
@@ -402,10 +409,25 @@ namespace HooliganManager.NewCity.EditorTools
             string[] chain = { "1 close in", "2 grab", "3 down", "4 cuff", "5 up", "6 walk", "7 van" };
             bool Ordered(CrowdPerson p) { int i = 0; foreach (var s in p.Chain) if (i < chain.Length && s == chain[i]) i++; return i == chain.Length; }
             var full = arrested.Where(Ordered).ToList();
-            Check(full.Count > 0, $"P6 arrest chain close in > grab > down > cuff > up > walk > van in order: {full.Count} of {arrested.Count} arrests ({string.Join(", ", arrested.Select(p => (p.Nickname ?? p.name) + " [" + string.Join(">", p.Chain) + "]"))})");
-            if (full.Count > 0)
+            // valid branches: a suspect may flee / be tackled / be held by a dog (extra steps are skipped by Ordered). The van step also needs the van to
+            // arrive and park, which can fall after the operation ends; an escort still walking at the end is a valid state, not a broken chain.
+            bool OrderedToWalk(CrowdPerson p) { int i = 0; foreach (var s in p.Chain) if (i < 6 && s == chain[i]) i++; return i == 6; }
+            var toWalk = arrested.Where(OrderedToWalk).ToList();
+            var enRoute = toWalk.Where(p => !p.Chain.Contains("7 van") && p && p.Current == CrowdPerson.State.Escorted).ToList();
+            var chainPick = full.FirstOrDefault() ?? toWalk.FirstOrDefault();
+            var stuck = toWalk.Where(p => !p.Chain.Contains("7 van") && !enRoute.Contains(p)).ToList();
+            Check(toWalk.Count > 0 && stuck.Count == 0, $"P6 arrest chain close in > grab > down > cuff > up > walk in order, then van or still Escorted: {toWalk.Count} of {arrested.Count} arrests to walk, {full.Count} into the van, {enRoute.Count} escort(s) en route at the end, {stuck.Count} stuck ({string.Join(", ", arrested.Select(p => (p.Nickname ?? p.name) + " [" + string.Join(">", p.Chain) + "]"))})");
+            // van timing: "6 walk" (van called, VanFor) to "7 van" (pair at the open doors), game seconds; the escort step itself gives up after 120 s
+            foreach (var p in toWalk)
             {
-                var p = full[0];
+                string who = p.Nickname ?? p.name;
+                if (walkAt.TryGetValue(p, out var tw) && vanAt.TryGetValue(p, out var tv)) Info($"P6 van timing {who}: walk to van {tv - tw:0.0} s");
+                else if (walkAt.TryGetValue(p, out tw)) Info($"P6 van timing {who}: NOT in the van at the end, escorting {Time.time - tw:0.0} s (state {(p ? p.Current.ToString() : "gone")}; escort gives up at 120 s)");
+                else Info($"P6 van timing {who}: walk start not sampled");
+            }
+            if (chainPick)
+            {
+                var p = chainPick;
                 Check(p.HasCuffs, "P6 cuffs visible on the suspect's wrist from the cuff step on");
                 // WP6b 5.6: the paired BL chain on both bodies, every step started by code on the same frame
                 string[] steps = { "@Arrest_Grab", "@Arrest_Takedown", "@Arrest_Cuff", "@Arrest_Stand", "@Arrest_Escort", "@Arrest_Van" };

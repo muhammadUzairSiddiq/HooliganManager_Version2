@@ -1,4 +1,4 @@
-WP13 AWAY-STRONG FAIL  (13 passed, 1 failed, 0 console errors, 0 known)  2026-12-20 04:41:13
+WP13 AWAY-STRONG FAIL  (10 passed, 1 failed, 0 console errors, 0 known)  2026-12-20 05:08:13
 PASS T6 Away mode (HomeMode off) on A4
 PASS T6 AwayMatchdayDirector + AwayExtractionSystem present
 PASS T6 travellers arrive together at ARRIVAL (Platform 2)
@@ -11,59 +11,15 @@ PASS T6 away-strong seeded mission 3 prerequisites: 3 corner, 3 rival firms
 PASS T6 Away Matchday begins; firm THE LOCALS
 INFO capture WP13_away_1_arrival
 INFO capture WP13_away_2_ambush
-INFO away-strong: WP9 Member 4 DOWN at away t=77s; last seen HP 1/600 (buff target 600); enemies near 8 colliders
+INFO away-strong: WP9 Member 4 DOWN at away t=80s; last seen HP 7/600 (buff target 600); enemies near 10 colliders
+INFO away-strong: WP9 Member 3 DOWN at away t=85s; last seen HP 2/600 (buff target 600); enemies near 9 colliders
 PASS T6 AMBUSH beaten: cash +100 rep +2 (spec +100/+2)
-INFO away-strong: WP9 Member 3 DOWN at away t=96s; last seen HP 3/600 (buff target 600); enemies near 4 colliders
-PASS T6 kick-off presence (2 there): cash +150 morale +3 (spec +150/+3)
-PASS T6 push 1 HELD: cash +125 rep +2 morale +3 (spec +125/+2/+3)
-PASS T6 full time reached (pushes held 2, lost 0, at kick-off 2)
-PASS T6 scorecard with EXTRACT shown at the away end: FULL TIME · TO THE AWAY END | AMBUSH BEATEN · PUSHES HELD 2 · LOST 0 | 2 AT KICK-OFF · 2 TRAVELLERS STANDING
-INFO crew standing at full time 2/2
+INFO away-strong: WP9 Member 1 DOWN at away t=100s; last seen HP 13/600 (buff target 600); enemies near 7 colliders
+PASS T6 kick-off presence (1 there): cash +150 morale +3 (spec +150/+3)
+PASS T6 full time reached (pushes held 0, lost 2, at kick-off 1)
+PASS T6 scorecard with EXTRACT shown at the away end: TRIP LOST: CREW WIPED · TO THE AWAY END | AMBUSH BEATEN · PUSHES LOST 2 | NO TRAVELLERS LEFT STANDING · NOTHING TO EXTRACT
+INFO crew standing at full time 0/0
 INFO capture WP13_away_3_scorecard
-PASS T6 extraction unlocked before EXTRACT: turf done, rivals done, awaymatchday done, extraction OPEN
-INFO extraction requested: IsExtracting True, standing 2
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-INFO extraction hold 0.0/8 s: 2 standing member(s) outside 13 m of ARRIVAL (PlayerAgent(Clone) 118 m, active True, PlayerAgent(Clone) 117 m, active True), rivals within 18 m: False
-FAIL T6 extraction at ARRIVAL held 0/8 s, trip ended
-PASS T6 reload keeps PlayerData.AwayMatchday
-INFO left-behind crew hurt/arrested and the return Home are not asserted here (Away rule owner: CityGameplay.CheckCampaignCompletion)
-PASS No agent entered a building, wall or blocker (66126 agent samples, 1767 solids)
+FAIL T6 away-strong must take the no-wipe branch: crew wiped anyway (pushes held 0, lost 2); see the INFO rows for HP at each down
+PASS No agent entered a building, wall or blocker (2159 agent samples, 1767 solids)
 -- console errors --

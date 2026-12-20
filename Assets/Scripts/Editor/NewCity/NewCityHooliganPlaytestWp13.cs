@@ -183,19 +183,27 @@ public static partial class NewCityHooliganPlaytest
             yield break;
         }
         Check(CampaignMissions.ReadyForExtraction(d), "T6 extraction unlocked before EXTRACT: " + string.Join(", ", CampaignMissions.Steps(d).Select(x => x.id + (x.Complete ? " done" : " OPEN"))));
-        AgentSelectionManager.instance.SelectAll(false); ext.RequestExtraction();
+        AgentSelectionManager.instance.DeselectAll();   // one tap on EXTRACT must be enough: the game orders the whole standing crew itself
+        var startDist = BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && a.gameObject.activeInHierarchy).ToDictionary(a => a, a => CityBusinessSystem.HorizontalDistance(a.transform.position, city.Home));
+        ext.RequestExtraction();
         rows.Add($"INFO extraction requested: IsExtracting {ext.IsExtracting}, standing {BattleManager.instance.PlayerAgents.Count(a => a && a.IsAlive)}");
-        {   // a player re-orders stragglers; log why the 8 s hold is not counting (distance to ARRIVAL, rivals within 18 m)
-            double until = EditorApplication.timeSinceStartup + 400, nextLog = 0;
+        {   // log why the 8 s hold is not counting (distance to ARRIVAL, rivals within 18 m)
+            double until = EditorApplication.timeSinceStartup + 400, nextLog = 0, checkWalk = EditorApplication.timeSinceStartup + 6; bool walkChecked = false;
             while (EditorApplication.timeSinceStartup < until && ext.IsExtracting)
             {
+                if (!walkChecked && EditorApplication.timeSinceStartup >= checkWalk)
+                {   // the walk-back: every member who was outside 13 m is now clearly closer (the game ordered them, not the harness)
+                    walkChecked = true;
+                    var stragglers = startDist.Where(kv => kv.Key && kv.Key.IsAlive && kv.Value >= 13f).ToList();
+                    bool allCloser = stragglers.All(kv => CityBusinessSystem.HorizontalDistance(kv.Key.transform.position, city.Home) < kv.Value - 3f);
+                    Check(allCloser, "T6 EXTRACT is one tap: every standing traveller walks back to ARRIVAL on its own: " + string.Join(", ", stragglers.Select(kv => kv.Key.name + " " + kv.Value.ToString("0") + " -> " + CityBusinessSystem.HorizontalDistance(kv.Key.transform.position, city.Home).ToString("0") + " m")));
+                }
                 if (EditorApplication.timeSinceStartup >= nextLog)
                 {
                     nextLog = EditorApplication.timeSinceStartup + 10;
                     var far = BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && CityBusinessSystem.HorizontalDistance(a.transform.position, city.Home) >= 13f).ToList();
                     bool hostile = CityBusinessSystem.HostilesNear(city.Home, 18f);
                     rows.Add($"INFO extraction hold {d.AwayExtractionSeconds:0.0}/8 s: {far.Count} standing member(s) outside 13 m of ARRIVAL ({string.Join(", ", far.Select(a => a.name + " " + CityBusinessSystem.HorizontalDistance(a.transform.position, city.Home).ToString("0") + " m, active " + a.gameObject.activeInHierarchy))}), rivals within 18 m: {hostile}");
-                    if (far.Count > 0) { AgentSelectionManager.instance.SelectAll(false); AgentSelectionManager.instance.CommandSelectedMoveTo(city.Home); }
                 }
                 yield return null;
             }

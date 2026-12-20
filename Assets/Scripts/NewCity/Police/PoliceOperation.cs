@@ -321,13 +321,17 @@ namespace HooliganManager.NewCity.Police
         }
 
         public PoliceTeam NearestFreeTeam(Vector3 p, Func<PoliceTeam, bool> filter = null, float within = 1e4f)
-        {
-            PoliceTeam best = null; float bd = within * within;
-            foreach (var t in Teams)
+        {   // stable pick: distance in 3 m bands (busy teams count 1.6x farther), ties by the team's fixed order. Two teams a few cm apart
+            // (a NavMesh frame difference) used to flip the choice between runs; now a band decides, then the roster order.
+            PoliceTeam best = null; int bestBand = int.MaxValue;
+            for (int i = 0; i < Teams.Count; i++)
             {
+                var t = Teams[i];
                 if (!t || t.Available == 0 || filter != null && !filter(t)) continue;
-                float d = (t.Centre - p).sqrMagnitude * (t.Free ? 1f : 2.5f);
-                if (d < bd) { bd = d; best = t; }
+                float d = (t.Centre - p).magnitude * (t.Free ? 1f : 1.6f);
+                if (d > within) continue;
+                int band = Mathf.RoundToInt(d / 3f);
+                if (band < bestBand) { bestBand = band; best = t; }
             }
             return best;
         }

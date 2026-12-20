@@ -24,9 +24,10 @@ public sealed class AwayExtractionSystem : MonoBehaviour
         IsExtracting=true;
         Status="Bring every surviving traveller to ARRIVAL. Hold the clear zone for 8 seconds.";
         ModernCityHud.PublishOrderFeedback(Status);
-        // Only the chosen group moves. Other crews keep their orders until the
-        // player deliberately regroups them; extraction never selects everyone.
-        AgentSelectionManager.instance?.CommandSelectedMoveTo(city.Home);
+        // One tap: every standing, active traveller runs to ARRIVAL (their own orders are replaced; the move order shows its arrow).
+        // If rivals chase them the normal combat applies on the way; the hold only counts once everyone is inside and the area is clear.
+        var sel=AgentSelectionManager.instance;
+        if(sel){sel.SelectAll(false);sel.CommandSelectedMoveTo(city.Home);}
     }
     void Update()
     {
