@@ -37,7 +37,9 @@ public static class ZoneLabelUtil
         if (rt != null) rt.sizeDelta = new Vector2(24f, 4.5f);
         var billboard = labelGo.GetComponent<ZoneLabelBillboard>() ?? labelGo.AddComponent<ZoneLabelBillboard>();
         billboard.ForceWhite = true;
-        NewCityWorldUIAdapter.MirrorLabel(label);   // WP9b: WP12 label in the new city
+        // 20 Dec: no floating 3D text in the new city (WorldUILabel.HideInGame); the label keeps its text for the systems
+        if (!NewCityHooligan.Active) NewCityWorldUIAdapter.MirrorLabel(label);
+        else if (mr) mr.enabled = false;
         return label;
     }
 
@@ -86,7 +88,7 @@ public sealed class ZoneLabelBillboard : MonoBehaviour
 
     void LateUpdate()
     {
-        if(ModernCityHud.Instance&&!ModernCityHud.InspectWorld&&!CommandPriority){if(cachedRenderer)cachedRenderer.enabled=false;return;}
+        if(NewCityHooligan.Active||ModernCityHud.Instance&&!ModernCityHud.InspectWorld&&!CommandPriority){if(cachedRenderer&&cachedRenderer.enabled)cachedRenderer.enabled=false;return;}
         var cam = Camera.main;
         if (cam) transform.rotation = cam.transform.rotation;
         if(cachedRenderer&&cam)

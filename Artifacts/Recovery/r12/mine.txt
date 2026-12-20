@@ -1,0 +1,9 @@
+Battle/AgentController.cs
+Battle/BattleManager.cs
+Battle/EnemyController.cs
+Editor/NewCity/NewCityHooliganPlaytest.cs
+Editor/NewCity/NewCityHooliganPlaytestWp13.cs
+Editor/NewCity/NewCityPolicePlaytest.cs
+NewCity/Police/PoliceOperation.cs
+NewCity/Police/PoliceScenarios.cs
+NewCity/Police/SimRandom.cs

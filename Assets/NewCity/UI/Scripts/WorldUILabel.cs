@@ -33,10 +33,23 @@ namespace HooliganManager.NewCity.UI
         // Last built values: Set/SetMeter are called every frame by crowd labels; the mesh and the TMP text are rebuilt only on a real change.
         bool builtValid; string builtTitle, builtSubtitle, builtIcon; int builtCount, builtLit; WorldUITeam builtTeam; float builtMeter; bool builtPulse;
 
+        /// <summary>20 Dec developer rule: no floating 3D text in the game. In Play mode every world label keeps its
+        /// data (systems still write titles and counts) but draws nothing and builds no text mesh. The screen HUD
+        /// (objectives, event feed, squad panel, minimap) carries the information instead.</summary>
+        public static bool HideInGame = true;
+        bool Hidden => HideInGame && Application.isPlaying;
+
+        void HideRenderers()
+        {
+            var mr = GetComponent<MeshRenderer>(); if (mr && mr.enabled) mr.enabled = false;
+            if (text && text.enabled) text.enabled = false;
+        }
+
         public void Set(string newTitle, int newCount = -1, WorldUITeam newTeam = WorldUITeam.Police, string newIcon = null)
         {
             title = newTitle; count = newCount; team = newTeam;
             if (newIcon != null) icon = newIcon;
+            if (Hidden) { HideRenderers(); return; }
             if (builtValid && builtTitle == title && builtCount == count && builtSubtitle == subtitle && builtIcon == icon && builtTeam == team && builtPulse == pulse) return;
             Rebuild();
         }
@@ -46,6 +59,7 @@ namespace HooliganManager.NewCity.UI
         public void SetMeter(float value)
         {
             meter = value;
+            if (Hidden) { HideRenderers(); return; }
             if (builtValid && (value >= 0) == (builtMeter >= 0) && Mathf.Abs(value - builtMeter) < 0.04f && Lit(value) == builtLit) return;
             Rebuild();
         }
@@ -67,6 +81,7 @@ namespace HooliganManager.NewCity.UI
 
         protected override void Build(WorldUIMesh m)
         {
+            if (Hidden) { HideRenderers(); return; }
             EnsureText();
             string s = Compose();
             if (font) text.font = font;

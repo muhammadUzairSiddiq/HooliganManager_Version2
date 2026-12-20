@@ -7,6 +7,7 @@ public sealed class AwayExtractionSystem : MonoBehaviour
     public static AwayExtractionSystem Instance { get; private set; }
     public const float HoldSeconds=8f;
     public bool IsExtracting { get; private set; }
+    public string LastRequestReport { get; private set; }
     public string Status { get; private set; }="Complete the rival objective, then extract at ARRIVAL.";
     void Awake(){Instance=this;if(!GetComponent<AwayMatchdayDirector>())gameObject.AddComponent<AwayMatchdayDirector>();}
     void OnDestroy(){if(Instance==this)Instance=null;}
@@ -27,7 +28,28 @@ public sealed class AwayExtractionSystem : MonoBehaviour
         // One tap: every standing, active traveller runs to ARRIVAL (their own orders are replaced; the move order shows its arrow).
         // If rivals chase them the normal combat applies on the way; the hold only counts once everyone is inside and the area is clear.
         var sel=AgentSelectionManager.instance;
-        if(sel){sel.SelectAll(false);sel.CommandSelectedMoveTo(city.Home);}
+        var crew=BattleManager.instance?BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive&&a.gameObject.activeInHierarchy).ToArray():new AgentController[0];
+        int accepted=0;
+        if(sel){sel.SelectAll(false);sel.CommandSelectedMoveTo(city.Home);accepted=sel.LastAcceptedOrderCount;}
+        string why="";
+        if(accepted<crew.Length)
+        {   // the group order did not reach everyone: order each member on its own, trying approach points in widening rings around ARRIVAL
+            // (the exact point can sit on an isolated NavMesh polygon); say why anyone is still refused instead of failing silently
+            accepted=0;
+            foreach(var a in crew)
+            {
+                bool ok=a.TryCommandMoveTo(city.Home);
+                for(int ring=1;!ok&&ring<=5;ring++)
+                    for(int k=0;!ok&&k<8;k++)
+                    {
+                        float ang=k*Mathf.PI/4f;
+                        ok=a.TryCommandMoveTo(city.Home+new Vector3(Mathf.Cos(ang),0,Mathf.Sin(ang))*ring*4f);
+                    }
+                if(ok)accepted++;else why=a.name+": "+a.LastOrderFailure;
+            }
+        }
+        LastRequestReport=$"EXTRACT ordered {accepted}/{crew.Length} standing members to ARRIVAL"+(accepted<crew.Length?" - refused: "+why:"");
+        if(accepted<crew.Length){Debug.LogWarning("[Extraction] "+LastRequestReport);Status="Some travellers cannot find a route to ARRIVAL ("+why+").";}
     }
     void Update()
     {

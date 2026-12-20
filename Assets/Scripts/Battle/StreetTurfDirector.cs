@@ -24,6 +24,8 @@ public sealed class StreetTurfDirector : MonoBehaviour
         public string saveName;
         public Vector3 point;
         public int size;
+        /// <summary>Planned holders (before the away scaling in SpawnHolders).</summary>
+        public int planned;
         public bool ours, cleared, retaking, warned;
         public float capture, occupied, nextIncome, nextRetake, retakeAt, idleSince;
         public readonly List<EnemyController> lads = new List<EnemyController>();
@@ -162,6 +164,7 @@ public sealed class StreetTurfDirector : MonoBehaviour
                 firm = PickFirm(i),
                 point = point,
                 size = CityGameplay.HomeMode ? 3 + (i == 2 ? 1 : 0) : 4 + (i == 2 ? 1 : 0),
+                planned = CityGameplay.HomeMode ? 3 + (i == 2 ? 1 : 0) : 4 + (i == 2 ? 1 : 0),
                 ours = data?.CityCapturedZones?.Contains(SaveKey(Mission, names[i])) == true,
                 nextIncome = Time.time + IncomeEvery,
                 nextRetake = Time.time + RetakeMin * .8f + i * 30f
@@ -390,6 +393,9 @@ public sealed class StreetTurfDirector : MonoBehaviour
     {
         corner.lads.Clear();
         corner.lives.Clear();
+        // Away: the same scaling and cap as the ambush (never more than half the standing travellers, never below 2), so a small crew is not
+        // buried by three full corners on the walk; they only turn hostile when the crew comes within EngageRadius of a holder.
+        if (!CityGameplay.HomeMode) corner.size = AwayMatchdayDirector.Scaled(corner.planned > 0 ? corner.planned : corner.size, .5f, AwayMatchdayDirector.StandingTravellers());
         for (int i = 0; i < corner.size; i++)
         {
             float angle = i * Mathf.PI * 2f / corner.size;
@@ -406,6 +412,7 @@ public sealed class StreetTurfDirector : MonoBehaviour
         var battle = BattleManager.instance;
         if (!battle) return null;
         float hp = CityGameplay.HomeMode ? 70f : 80f, damage = CityGameplay.HomeMode ? 5.5f : 6.5f;
+        if (!CityGameplay.HomeMode) { float k = AwayMatchdayDirector.Aggression(AwayMatchdayDirector.StandingTravellers()); hp *= k; damage *= k; }   // same hp / damage scaling as the ambush
         var lad = battle.SpawnMatchdayFighter(position, corner.firm, RivalColour, hp, damage, MatchdayUnitRole.RivalSupporter, corner.firm + " · " + corner.name, true, true);
         if (!lad) return null;
         corner.lads.Add(lad);

@@ -45,3 +45,12 @@ GDPR / consent → Splash → Login (PlayFab) → Main Menu → Mode select → 
 ## Blocked on the developer
 - The PlayFab title ID, the IAP product IDs and the AppLovin SDK key and ad unit IDs. Placeholders until then.
 - **The GitHub push is blocked:** four generated combined-mesh files are over GitHub's 100 MB limit, so the history needs cleaning or Git LFS. See the 19 Dec log line.
+
+## Downloads and sources (20 Dec, the developer approved "Haan, download karo")
+- **AppLovin MAX Unity plugin 9.7.1** (Android 13.7.1, iOS 13.7.1). The official release `release_9_7_1` (published 15 Dec 2026) from github.com/AppLovin/AppLovin-MAX-Unity-Plugin/releases.
+  - Saved to `D:/Tools/Downloads/AppLovinMAX_9.7.1/AppLovin-MAX-Unity-Plugin-9.7.1-Android-13.7.1-iOS-13.7.1.unitypackage`: 645,590 bytes, which matches the release asset.
+  - SHA-256: A8D549D4E918F19BCFE9EC41DB37B2EC3A88D37F5BADD2BF74FE3E989DABA52E.
+- **Music:** Kenney (CC0) has no background music tracks.
+  - Its only music pack is "Music Jingles": 85 short stingers, CC0, and the direct zip link sits behind the site's download dialog.
+  - "Music Loops" does not exist (404).
+  - Producer decision: generate the relaxing menu and gameplay themes procedurally, in an editor tool that synthesises slow ambient pad loops. They are original, so no licence is needed. A CC0 source can replace them later if the developer names one.

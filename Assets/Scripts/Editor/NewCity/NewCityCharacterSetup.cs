@@ -512,7 +512,7 @@ namespace HooliganManager.NewCity.EditorTools
         {
             var b = new ControllerBuilder(ControllerRoot + "AC_Fan.controller", clips);
             var loco = b.BuildLocomotion(new[] { "Idle", "Idle_Talk", "Idle_FoldArms", "Idle_Phone", "Idle_No", "Crouch_Idle", "Sit_Idle" },
-                ("Walk", 1.4f), ("Run", 3.5f), ("Sprint", 6f));
+                ("MX_Walk", 1.4f), ("MX_Run", 3.5f), ("MX_Run", 6f));   // 20 Dec: Mixamo Walking / Running (the Blender Walk read as a carry)
             b.Hold("Chant", "Chanting", loco);
             b.Hold("Push", "Pushing", loco);
             foreach (var c in new[] { "Cheer", "Celebrate", "Throw", "Punch_Jab", "Punch_Cross", "Punch_Hook", "Hit_Chest", "Hit_Head", "Hit_Knockback", "Point" })
@@ -556,7 +556,7 @@ namespace HooliganManager.NewCity.EditorTools
         {
             var b = new ControllerBuilder(ControllerRoot + "AC_Police.controller", clips);
             var loco = b.BuildLocomotion(new[] { "Idle", "Idle_FoldArms", "Idle_Talk", "Idle_Phone" },
-                ("Walk_Patrol", 1.4f), ("Run", 3.5f), ("Sprint", 6f));
+                ("MX_Walk", 1.4f), ("MX_Run", 3.5f), ("MX_Run", 6f));   // 20 Dec: Mixamo Walking / Running
             // O21/O22: the shield stance walks with MX_Shield_Walk (riot Loco while the shield is up)
             var shield = b.Hold("Shield_Idle", "Shield", loco);
             shield.motion = b.SpeedBlend("Shield", ("Shield_Idle", 0f), ("MX_Shield_Walk", 1.1f));

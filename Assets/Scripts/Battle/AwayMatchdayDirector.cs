@@ -242,11 +242,11 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
 
     // ── Balance for small trips ──────────────────────────────────────────
     /// <summary>Enemy count: the planned size, but at most <paramref name="share"/> of the standing travellers (never below 2).</summary>
-    static int Scaled(int planned, float share, int travellers) =>
+    public static int Scaled(int planned, float share, int travellers) =>
         Mathf.Min(planned, Mathf.Max(2, Mathf.FloorToInt(travellers * share)));
 
     /// <summary>Enemy hp/damage multiplier: full strength for 7+ travellers, down to 0.55 for a lone traveller.</summary>
-    static float Aggression(int travellers) => Mathf.Lerp(.55f, 1f, Mathf.Clamp01((travellers - 1) / 6f));
+    public static float Aggression(int travellers) => Mathf.Lerp(.55f, 1f, Mathf.Clamp01((travellers - 1) / 6f));
 
     // ── Crew wiped: the trip ends as a consequence, never a stall ────────
     bool wipeHandled;
@@ -476,6 +476,8 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────
+    /// <summary>Standing, active travellers (the base for the away scaling).</summary>
+    public static int StandingTravellers() => Travellers().Length;
     static AgentController[] Travellers()
     {
         var battle = BattleManager.instance;

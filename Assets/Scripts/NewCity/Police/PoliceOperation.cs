@@ -492,24 +492,23 @@ namespace HooliganManager.NewCity.Police
         /// <summary>The van that takes a prisoner arrested near `p`: the nearest one with cage room; if none, a van is
         /// called in from the exit lane (Garage level permitting).</summary>
         public PoliceVanUnit VanFor(Vector3 p)
-        {
-            var v = Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity && !x.Driving).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
-            int inUse0 = Vans.Count(x => x && !x.Riot);
-            bool farBusy = v && v.Escorts > 0 && (v.transform.position - p).magnitude > 35f && (Career == null || inUse0 < Career.vans + 2);   // A2: a second prisoner would walk 100 m at 0.8 m/s to a van loading elsewhere; call another van instead
-            if (v && !farBusy)
+        {   // 20 Dec: the nearest van with cage room (a driving van counts at its destination). An idle one with no escort drives over to a far arrest;
+            // if even the nearest van is more than 35 m away (or busy at the other end), another is called from the exit lane while the cap allows.
+            PoliceVanUnit v = null; float bd = float.MaxValue;
+            foreach (var x in Vans) { if (!x || x.Gone || x.Riot || x.Count >= x.Capacity) continue; float dd = (x.Destination - p).magnitude; if (dd < bd) { bd = dd; v = x; } }
+            int inUse = Vans.Count(x => x && !x.Riot);
+            bool canCall = Career == null || inUse < Career.vans + 2;
+            if (v)
             {
-                // 20 Dec: an idle van far from the arrest (A1 shoplifter 90 m up the lane) drives over instead of a 70 s walk
-                if (v.Escorts == 0 && (v.transform.position - p).magnitude > 14f)   // 12 s walk at 0.8 m/s at most
+                if (!v.Driving && v.Escorts == 0 && bd > 14f)   // 12 s walk at 0.8 m/s at most
                 {
                     var near = p + (v.transform.position - p).normalized * 9f;
                     if (NavMesh.SamplePosition(near, out var nh, 8f, NavMesh.AllAreas)) { StartCoroutine(v.DriveTo(nh.position, true)); Radio("Control", $"{v.Name} coming to you."); }
+                    return v;
                 }
-                return v;
+                if (bd <= 35f || !canCall) return v;
             }
-            v = farBusy ? null : Vans.Where(x => x && !x.Gone && !x.Riot && x.Count < x.Capacity).OrderBy(x => (x.transform.position - p).sqrMagnitude).FirstOrDefault();
-            if (v) return v;
-            int inUse = Vans.Count(x => x && !x.Riot);
-            if (Career != null && inUse >= Career.vans + 2) return null;
+            if (!canCall) return null;
             var nv = PoliceVanUnit.Spawn("Van " + (inUse + 1), false, ExitLane, 0, transform);
             Vans.Add(nv);
             var stop = p + (ExitLane - p).normalized * 10f;

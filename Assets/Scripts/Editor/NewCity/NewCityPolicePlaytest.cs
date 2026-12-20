@@ -294,7 +294,7 @@ namespace HooliganManager.NewCity.EditorTools
             var dogs = teams.SelectMany(t => t.Dogs).ToList();
             if (expected.Contains("K9")) Check(dogs.Count == 2 && dogs.All(d => d && d.Dog), $"P2 two police dogs from Police_Dog.fbx animate with the Playables mixer ({dogs.Count(d => d && d.Dog)}/2)");
             Check(teams.All(t => t.Officers.All(o => o && o.Agent.isOnNavMesh)), "P2 all officers on the NavMesh");
-            Check(Op.Vans.Count > 0, $"P2 vans live: {string.Join(", ", Op.Vans.Select(v => v.Name + (v.Adopted ? " (adopted from the dressing)" : " (driven in)")))}");
+            Check(Op.Vans.Count > 0, $"P2 vans live: {string.Join(", ", Op.Vans.Select(v => v.Name + (v.Adopted ? " (adopted from the dressing)" : " (driven in)") + $" at {v.transform.position.x:0},{v.transform.position.z:0}"))}");
             Check(PoliceOperation.Groups.Count > 0 || target == CityAreaId.A4_RailwayStationYard || target == CityAreaId.A1_MarketStreet, $"P4 crowd groups at start: {string.Join(", ", PoliceOperation.Groups.Select(g => g.Title + " " + g.LiveCount))}");
             yield return Shot("start_force", teams[0].Centre, 46f);
             yield return Shot("start_default", teams[0].Centre, CityCameraRig.Design.Default);
@@ -330,7 +330,7 @@ namespace HooliganManager.NewCity.EditorTools
             float lastMinute = -1;
             bool shotLine = false, shotCuff = false, shotVan = false, shotBeat = false, shotTrain = false; bool shotMounted = false;
             var horseMoving = new List<(float speed, string clip, float t, float riderSpeed)>(); var horseStill = new List<string>();
-            int pairSamples = 0, pairStateMiss = 0; float pairOffsetMax = 0f; var handGaps = new List<float>(); var pairMissed = new HashSet<PoliceBody>();
+            int pairSamples = 0, pairStateMiss = 0; float pairOffsetMax = 0f; var handGaps = new List<float>(); var pairMissed = new Dictionary<PoliceBody, float>(); string pairMissWhat = "";
             var walkAt = new Dictionary<CrowdPerson, float>(); var vanAt = new Dictionary<CrowdPerson, float>();   // van timing per arrest (game seconds)
             var done = new HashSet<string>();
             bool Once(string key) => done.Add(key);
@@ -341,6 +341,10 @@ namespace HooliganManager.NewCity.EditorTools
                     if (!cp) continue;
                     if (!walkAt.ContainsKey(cp) && cp.Chain.Contains("6 walk")) walkAt[cp] = Time.time;
                     if (!vanAt.ContainsKey(cp) && cp.Chain.Contains("7 van")) vanAt[cp] = Time.time;
+                }
+                foreach (var cp in walkAt.Keys)   // a loaded prisoner leaves the crowd groups (InVan, inactive): keep timing everyone seen walking
+                {
+                    if (cp && !vanAt.ContainsKey(cp) && cp.Chain.Contains("7 van")) vanAt[cp] = Time.time;
                 }
                 float m = Op.Minute;
                 if (m != lastMinute)
@@ -374,7 +378,7 @@ namespace HooliganManager.NewCity.EditorTools
                         string name = PoliceArrestStates.FirstOrDefault(n => st.IsName(n));
                         if (name == null) continue;
                         pairSamples++;
-                        if (!ss.IsName(name)) { if (pairMissed.Contains(o)) pairStateMiss++; else pairMissed.Add(o); }   // a one-sample difference is the animators switching on different frames; it only counts if it persists
+                        if (!ss.IsName(name)) { if (!pairMissed.TryGetValue(o, out var since)) pairMissed[o] = Time.time; else if (Time.time - since > .5f) { pairStateMiss++; pairMissWhat = $"{o.name}: officer {name}, suspect {heldP.Body.Anim.GetCurrentAnimatorClipInfo(0).FirstOrDefault().clip?.name}"; pairMissed[o] = Time.time; } }   // the two animators switch on different frames; a difference only counts if it lasts over half a second
                         else pairMissed.Remove(o);
                         var want = heldP.transform.position + heldP.transform.rotation * new Vector3(.42f, 0, -.20f);
                         pairOffsetMax = Mathf.Max(pairOffsetMax, Vector3.Distance(o.transform.position, want), Quaternion.Angle(o.transform.rotation, heldP.transform.rotation) > 2f ? 1f : 0f);
@@ -429,6 +433,7 @@ namespace HooliganManager.NewCity.EditorTools
             }
             {   // every escort reaches a van fast: in the van within 60 s of the walk start, or (still walking at the end) not past 60 s yet
                 var slow = toWalk.Where(q => walkAt.TryGetValue(q, out var w0) && (vanAt.TryGetValue(q, out var v0) ? v0 - w0 : Time.time - w0) > 60f).ToList();
+            foreach (var v in Op.Vans) if (v) Info($"P6 van {v.Name}: at {v.transform.position.x:0},{v.transform.position.z:0}, {(v.Driving ? "driving to " + v.Destination.x.ToString("0") + "," + v.Destination.z.ToString("0") : "parked")}, cage {v.Count}/{v.Capacity}, escorts {v.Escorts}, riot {v.Riot}");
                 Check(slow.Count == 0, $"P6 every escort reaches the van in under 60 s: {toWalk.Count(q => vanAt.ContainsKey(q))} reached it, {slow.Count} slower than 60 s ({string.Join(", ", slow.Select(q => (q.Nickname ?? q.name) + " " + (vanAt.TryGetValue(q, out var v1) && walkAt.TryGetValue(q, out var w1) ? (v1 - w1).ToString("0") : (Time.time - walkAt[q]).ToString("0")) + " s"))})");
             }
             if (chainPick)
@@ -441,7 +446,7 @@ namespace HooliganManager.NewCity.EditorTools
                 var officers = Op.Teams.SelectMany(t => t.Officers).Where(o => o && o.ActionLog.Contains("@Arrest_Grab")).ToList();
                 var bestOfficer = officers.OrderByDescending(o => steps.Count(c => o.ActionLog.Contains(c))).FirstOrDefault();
                 Check(bestOfficer && steps.All(c => bestOfficer.ActionLog.Contains(c)), $"P6 officer plays the paired chain O10-O15 (BL_Arrest_*_Officer) on {officers.Count} officers: {(bestOfficer ? string.Join(",", bestOfficer.ActionLog.Where(a => a.StartsWith("@"))) : "none")}");
-                Check(pairSamples > 0 && pairOffsetMax < .08f && pairStateMiss == 0, $"P6 pair offset: officer at suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing, both in the same Arrest_ state: {pairSamples} samples, worst offset {pairOffsetMax:0.000} m, state mismatches {pairStateMiss}");
+                Check(pairSamples > 0 && pairOffsetMax < .08f && pairStateMiss == 0, $"P6 pair offset: officer at suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing, both in the same Arrest_ state: {pairSamples} samples, worst offset {pairOffsetMax:0.000} m, state mismatches {pairStateMiss} {pairMissWhat}");
                 Check((handGaps.Count > 0 || !arrested.Any(a => a.Chain.Contains("5 up"))) && (handGaps.Count == 0 || handGaps.Max() < .05f), $"P6 left-hand IK on the cuffs during Cuff / Stand / Escort: {handGaps.Count} samples, gap officer LeftHand bone to the suspect's posed wrist bone (peak per 10 frames, LateUpdate) max {(handGaps.Count > 0 ? handGaps.Max() : -1):0.000} m, mean {(handGaps.Count > 0 ? handGaps.Average() : -1):0.000} m");
             }
             var talks = people.Where(p => p.Chain.Contains("talk:talking")).ToList();

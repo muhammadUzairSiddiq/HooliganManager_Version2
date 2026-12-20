@@ -27,19 +27,38 @@ namespace HooliganManager.NewCity.EditorTools
         public const string Prefix = "WP6b_";
         static readonly (string look, string clip)[][] Sets =
         {
-            // Home (red): the four WP6b civilians in the Home kit
-            new[] { ("WP6b_Remy_Home", "Cheer"), ("WP6b_Brian_Home", "Chant"), ("WP6b_Josh_Home", "Celebrate"), ("WP6b_Megan_Home", "Cheer"), ("WP6b_Remy_Home", "Chant"), ("WP6b_Brian_Home", "Idle_Talk"), ("WP6b_Megan_Home", "Chant"), ("WP6b_Josh_Home", "Cheer"), ("WP6b_Brian_Home", "Walk"), ("WP6b_Megan_Home", "Walk") },   // 8, 9: pavement walkers
-            // Rival (blue)
-            new[] { ("WP6b_Remy_Rival", "Chant"), ("WP6b_Brian_Rival", "Cheer"), ("WP6b_Josh_Rival", "Push"), ("WP6b_Megan_Rival", "Idle_No"), ("WP6b_Remy_Rival", "Celebrate"), ("WP6b_Brian_Rival", "Chant") },
+            // 20 Dec: Mixamo clips only (WP6b/Anims: MX_Cheer, MX_Clap, MX_Taunt, MX_Taunt_Gesture, MX_Walk, MX_Look_Around, MX_Talk).
+            // Index meaning is kept for the dressing's action lists: 0-7 standing supporters, 8-9 pavement walkers.
+            // Home: the four WP6b civilians in the Home kit
+            new[] { ("WP6b_Remy_Home", "MX_Cheer"), ("WP6b_Brian_Home", "MX_Clap"), ("WP6b_Josh_Home", "MX_Taunt"), ("WP6b_Megan_Home", "MX_Taunt_Gesture"), ("WP6b_Remy_Home", "MX_Clap"), ("WP6b_Brian_Home", "MX_Cheer"), ("WP6b_Megan_Home", "MX_Clap"), ("WP6b_Josh_Home", "MX_Cheer"), ("WP6b_Brian_Home", "MX_Walk"), ("WP6b_Megan_Home", "MX_Walk") },
+            // Rival
+            new[] { ("WP6b_Remy_Rival", "MX_Taunt"), ("WP6b_Brian_Rival", "MX_Cheer"), ("WP6b_Josh_Rival", "MX_Taunt_Gesture"), ("WP6b_Megan_Rival", "MX_Clap"), ("WP6b_Remy_Rival", "MX_Cheer"), ("WP6b_Brian_Rival", "MX_Taunt") },
             // Police (hi-vis foot, riot with shields)
-            new[] { ("WP6b_Police_Foot", "Idle"), ("WP6b_Police_Foot", "Idle_FoldArms"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Foot", "Idle_Talk"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Handler", "Idle") },
+            new[] { ("WP6b_Police_Foot", "Idle"), ("WP6b_Police_Foot", "MX_Look_Around"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Foot", "MX_Talk"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Handler", "MX_Look_Around") },
             // Steward: the WP6b Brian steward kit (orange polo, 20 Dec)
-            new[] { ("WP6b_Brian_Steward", "Idle"), ("WP6b_Brian_Steward", "Idle_FoldArms"), ("WP6b_Brian_Steward", "Idle_Talk") },
+            new[] { ("WP6b_Brian_Steward", "Idle"), ("WP6b_Brian_Steward", "MX_Look_Around"), ("WP6b_Brian_Steward", "MX_Talk") },
             // Mounted (WP6 horse + WP6b rider)
             new[] { ("Police_Horse_Mounted", "Horse_Idle") },
         };
 
         public static bool Available => File.Exists(Prefabs + "WP6b_Remy_Home.prefab") && File.Exists(Clips);
+
+        /// <summary>Bridge "crowd-rebake" (20 Dec): rebakes the pose libraries and their impostor atlases in place (same
+        /// asset paths, so the dressed area scenes keep their references). Returns a one-line summary.</summary>
+        public static string Rebake()
+        {
+            var libs = Libraries();
+            var names = System.Enum.GetNames(typeof(CityCrowd.Kit));
+            var parts = new List<string>();
+            for (int i = 0; i < libs.Length; i++)
+            {
+                if (!libs[i]) { parts.Add(names[i] + " MISSING"); continue; }
+                if (names[i] != "Mounted") Dresser.ImpostorMaterial(libs[i], "WP6bImpostors_" + names[i], true);
+                parts.Add($"{names[i]} {libs[i].variants.Length} variants [{string.Join(", ", libs[i].variants.Select(v => v.name.Split('/').Last().Trim()).Distinct())}]");
+            }
+            AssetDatabase.SaveAssets();
+            return string.Join("; ", parts);
+        }
 
         static readonly Dictionary<Texture, Texture2D> readable = new Dictionary<Texture, Texture2D>();
         /// <summary>A CPU copy of a kit texture (256 px, sRGB values as stored), without touching its importer.</summary>
@@ -63,12 +82,18 @@ namespace HooliganManager.NewCity.EditorTools
             var result = new CrowdPoseLibrary[names.Length];
             if (!Available) return result;
             var clips = AssetDatabase.LoadAllAssetsAtPath(Clips).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToList();
+            mx.Clear();   // 20 Dec: Mixamo clips by file name (MX_Walk ...)
+            foreach (var file in Directory.GetFiles("Assets/NewCity/Art/Characters/WP6b/Anims", "*.fbx"))
+            {
+                var c = AssetDatabase.LoadAllAssetsAtPath(file.Replace('\\', '/')).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__preview"));
+                if (c) mx[Path.GetFileNameWithoutExtension(file)] = c;
+            }
             var horseClips = AssetDatabase.LoadAllAssetsAtPath("Assets/NewCity/Art/Characters/Police_Horse.fbx").OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToList();
             for (int k = 0; k < names.Length && k < Sets.Length; k++)
             {
                 string path = Folder + Prefix + names[k] + ".asset";
                 var lib = AssetDatabase.LoadAssetAtPath<CrowdPoseLibrary>(path);
-                if (lib && lib.variants != null && lib.variants.Length == Sets[k].Length) { result[k] = lib; continue; }
+                if (lib && lib.variants != null && lib.variants.Select(v => v.name).SequenceEqual(Sets[k].Select(s => s.look + " / " + s.clip))) { result[k] = lib; continue; }   // rebake when a look or clip changes
                 Directory.CreateDirectory(Folder);
                 if (!lib) { lib = ScriptableObject.CreateInstance<CrowdPoseLibrary>(); AssetDatabase.CreateAsset(lib, path); }
                 else foreach (var old in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().ToArray()) Object.DestroyImmediate(old, true);   // rebake: drop the old pose meshes
@@ -87,8 +112,9 @@ namespace HooliganManager.NewCity.EditorTools
             return result;
         }
 
-        static AnimationClip Find(List<AnimationClip> clips, string name) =>
-            clips.FirstOrDefault(c => c.name == name) ?? clips.FirstOrDefault(c => c.name.EndsWith("|" + name) || c.name.EndsWith(name));
+        static readonly Dictionary<string, AnimationClip> mx = new Dictionary<string, AnimationClip>();
+        static AnimationClip Find(List<AnimationClip> clips, string name) => mx.TryGetValue(name, out var m) ? m :
+            (clips.FirstOrDefault(c => c.name == name) ?? clips.FirstOrDefault(c => c.name.EndsWith("|" + name) || c.name.EndsWith(name)));
 
         static CrowdPoseLibrary.Variant Bake(string look, string clipName, List<AnimationClip> clips, List<AnimationClip> horseClips)
         {

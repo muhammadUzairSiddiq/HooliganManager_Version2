@@ -1,0 +1,27 @@
+P=/c/Users/User/AppData/Local/Temp/claude/s/382717383771/scratchpad; W="C:\Users\User\AppData\Local\Temp\claude\s\382717383771\scratchpad\wake-unity.ps1"
+cd "/d/Holligan Manager Version 2/HooliganManager_Version2"
+wake() { powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$W" "$@" >/dev/null; }
+cmd() { printf "$1" > .utmp/newcity-command.txt; wake -NoRefresh; s0=$(date +%s); until [ ! -f .utmp/newcity-command.txt ] || [ $(($(date +%s)-s0)) -gt 120 ]; do sleep 3; wake -NoRefresh; done; }
+sp() { cmd stop-play; sleep 4; }
+suite() { # name command report timeout
+  sp; rm -f "$3"; cmd "$2"; s=$(date +%s); until { [ -f "$3" ] && ! grep -q '^RUNNING' "$3"; } || [ $(($(date +%s)-s)) -gt $4 ]; do sleep 6; done; sleep 3
+  echo "== $1: $(grep -m1 -E 'RESULT|PASS|FAIL' "$3" | cut -c1-140)"; grep -E '^FAIL' "$3" | head -10 | cut -c1-260; }
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$P/restore.ps1" >/dev/null
+wake
+s1=$(date +%s); until { [ Library/ScriptAssemblies/Assembly-CSharp-Editor.dll -nt Assets/Scripts/Editor/NewCity/NewCityHooliganPlaytest.cs ] && [ Library/ScriptAssemblies/Assembly-CSharp.dll -nt Assets/Scripts/NewCity/NewCityRenderCuller.cs ]; } || [ $(($(date +%s)-s1)) -gt 600 ]; do sleep 5; wake -NoRefresh; done
+echo "compiled: $(stat -c %y Library/ScriptAssemblies/Assembly-CSharp.dll | cut -c12-19)"; sleep 8
+sp
+# 1. controllers + prefabs with the Mixamo locomotion (imports the new MX clips)
+r=Artifacts/NewCity/wp6-unity-check.txt; t0=$(stat -c %Y $r 2>/dev/null || echo 0)
+printf wp6b-build > .utmp/wp6-command.txt; wake -NoRefresh; s=$(date +%s); until { [ -f $r ] && [ $(stat -c %Y $r) -gt $t0 ] && [ ! -f .utmp/wp6-command.txt ]; } || [ $(($(date +%s)-s)) -gt 900 ]; do sleep 6; wake -NoRefresh; done
+echo "== wp6b-build: $(head -3 $r | tr '\n' ' ' | cut -c1-200)"; grep -E '^FAIL|ERROR' $r | head -8 | cut -c1-200
+# 2. crowd pose libraries + impostors from the Mixamo clips
+rm -f Artifacts/NewCity/crowd-rebake.txt; cmd crowd-rebake; s=$(date +%s); until [ -f Artifacts/NewCity/crowd-rebake.txt ] || [ $(($(date +%s)-s)) -gt 900 ]; do sleep 6; wake -NoRefresh; done
+echo "== crowd: $(cat Artifacts/NewCity/crowd-rebake.txt | cut -c1-600)"; echo "status: $(cat Artifacts/NewCity/editor-status.txt | cut -c1-300)"
+# 3. play checks
+suite "wp9 home" wp9-home Artifacts/NewCity/wp9-home.txt 1500
+suite "wp9 away" wp9-away Artifacts/NewCity/wp9-away.txt 1500
+suite "zoom" zoom-limits Artifacts/NewCity/camera-match.txt 900
+suite "old-char" old-char-scan Artifacts/NewCity/old-character-scan.txt 400
+sp; echo "ROUND DONE"

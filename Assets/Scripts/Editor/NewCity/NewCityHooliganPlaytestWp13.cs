@@ -203,7 +203,7 @@ public static partial class NewCityHooliganPlaytest
         AgentSelectionManager.instance.DeselectAll();   // one tap on EXTRACT must be enough: the game orders the whole standing crew itself
         var startDist = BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && a.gameObject.activeInHierarchy).ToDictionary(a => a, a => CityBusinessSystem.HorizontalDistance(a.transform.position, city.Home));
         ext.RequestExtraction();
-        rows.Add($"INFO extraction requested: IsExtracting {ext.IsExtracting}, standing {BattleManager.instance.PlayerAgents.Count(a => a && a.IsAlive)}");
+        rows.Add($"INFO extraction requested: {ext.LastRequestReport}; IsExtracting {ext.IsExtracting}, standing {BattleManager.instance.PlayerAgents.Count(a => a && a.IsAlive)}");
         {   // log why the 8 s hold is not counting (distance to ARRIVAL, rivals within 18 m)
             double until = EditorApplication.timeSinceStartup + 400, nextLog = 0, checkWalk = EditorApplication.timeSinceStartup + 6; bool walkChecked = false;
             while (EditorApplication.timeSinceStartup < until && ext.IsExtracting)
@@ -211,6 +211,7 @@ public static partial class NewCityHooliganPlaytest
                 if (!walkChecked && EditorApplication.timeSinceStartup >= checkWalk)
                 {   // the walk-back: every member who was outside 13 m is now clearly closer (the game ordered them, not the harness)
                     walkChecked = true;
+                    foreach (var kv in startDist) if (kv.Key) rows.Add($"INFO extraction walk-back {kv.Key.name}: state {kv.Key.CurrentState}, order {kv.Key.CurrentOrder}, {kv.Value:0} -> {CityBusinessSystem.HorizontalDistance(kv.Key.transform.position, city.Home):0} m, last refusal '{kv.Key.LastOrderFailure}'");
                     var stragglers = startDist.Where(kv => kv.Key && kv.Key.IsAlive && kv.Value >= 13f).ToList();
                     bool allCloser = stragglers.All(kv => CityBusinessSystem.HorizontalDistance(kv.Key.transform.position, city.Home) < kv.Value - 3f);
                     Check(allCloser, "T6 EXTRACT is one tap: every standing traveller walks back to ARRIVAL on its own: " + string.Join(", ", stragglers.Select(kv => kv.Key.name + " " + kv.Value.ToString("0") + " -> " + CityBusinessSystem.HorizontalDistance(kv.Key.transform.position, city.Home).ToString("0") + " m")));

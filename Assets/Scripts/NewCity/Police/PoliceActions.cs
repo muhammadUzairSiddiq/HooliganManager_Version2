@@ -171,15 +171,29 @@ namespace HooliganManager.NewCity.Police
             if (van) van.Escorts++;
             team.Note = "ESCORTING 1";
             Step("Escort"); p.Body.PairSteer(true);
-            yield return Until(() =>
-            {
-                if (!p || !van) return true;
-                var rear = van.RearPoint;
-                p.Body.MoveTo(rear, .8f);
-                a.SnapTo(p.Body);
-                a.PairSpeed(p.Body.Speed / .8f); p.Body.PairSpeed(p.Body.Speed / .8f);
-                return van.Parked && Vector3.Distance(p.Position, rear) < 1.2f;
-            }, 120f);
+            {   // walk to the van's rear doors. The van may be re-chosen: if it is still far from the prisoner after 15 s and not parked
+                // beside him, ask for the nearest one again (a new van drives to him). The arrival tolerance grows with the wait so a crowded
+                // or off-mesh rear point cannot hold the pair for the whole 120 s.
+                float tWalk = Time.time, recheck = tWalk + 15f;
+                while (p && van && Time.time - tWalk < 120f)
+                {
+                    var rear = van.RearPoint;
+                    p.Body.MoveTo(rear, .8f);
+                    a.SnapTo(p.Body);
+                    a.PairSpeed(p.Body.Speed / .8f); p.Body.PairSpeed(p.Body.Speed / .8f);
+                    float tol = 1.2f + .05f * (Time.time - tWalk);
+                    if (van.Parked && Vector3.Distance(p.Position, rear) < tol) break;
+                    if (Time.time >= recheck)
+                    {
+                        recheck = Time.time + 15f;
+                        if ((van.Destination - p.Position).magnitude > 35f)
+                        {
+                            van.Escorts--; var other = op.VanFor(p.Position); if (other) { van = other; } van.Escorts++;
+                        }
+                    }
+                    yield return null;
+                }
+            }
             if (van) van.Escorts--;
             if (!p) { a.PairEnd(); Done(team, new List<PoliceBody> { a }); team.Note = ""; yield break; }
             p.Body.PairSteer(false); p.Body.PairSpeed(1f); a.PairSpeed(1f);
@@ -481,13 +495,16 @@ namespace HooliganManager.NewCity.Police
             DoorsOpen = open;
         }
         public bool DoorsOpen { get; private set; }
+        /// <summary>Where the van is, or where it is driving to.</summary>
+        public Vector3 Destination => Driving ? driveTarget : transform.position;
+        Vector3 driveTarget;
 
         public void Load(CrowdPerson p) { if (!Cage.Contains(p)) Cage.Add(p); }
 
         /// <summary>Kinematic drive along a NavMesh path at up to 9 m/s with lights.</summary>
         public IEnumerator DriveTo(Vector3 target, bool withLights, float speed = 9f)
         {
-            Parked = false; Driving = true; Lights(withLights);
+            driveTarget = target; Parked = false; Driving = true; Lights(withLights);
             var path = new NavMeshPath();
             var corners = new List<Vector3>();
             if (NavMesh.CalculatePath(transform.position, target, NavMesh.AllAreas, path) && path.corners.Length > 1) corners.AddRange(path.corners.Skip(1));

@@ -32,7 +32,9 @@ namespace HooliganManager.NewCity
             // 19 Dec camera match to police_ref_1/3 (Camera_Match.md): lower pitch + wider lens = more perspective, the street grid
             // running diagonally into the distance; 76 m keeps characters ~50 px. Max is a ceiling: each area lowers it so the
             // frame never shows past its ground + backdrop ring (MaxFor).
-            public const float Yaw = 45f, Fov = 40f, Default = 76f, Min = 32f, Max = 90f;   // 90: developer asked for a lower zoom-out; mobile draw-call budget
+            // 20 Dec developer: zoom-out cut again so about half as much city is on screen at once (ground area ~ distance^2:
+            // 90 -> 60 m max is 44% of the old area; default 76 -> 54 m). Mobile draw calls, triangles and memory.
+            public const float Yaw = 45f, Fov = 40f, Default = 54f, Min = 26f, Max = 60f;
             public static readonly Vector3 Pitch = new Vector3(44f, 37f, 35f);
         }
 

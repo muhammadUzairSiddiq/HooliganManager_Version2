@@ -61,7 +61,7 @@ public sealed class ShopController : MonoBehaviour
         foreach (var n in new[] { "TabDAILY", "TabPACKS", "TabUPGRADES" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 0f);
         // ONE frame: the card stretches to the safe frame on both axes (no fixed-height box in a taller frame); content fills the card height
         Stretch(cardImage.rectTransform, 40, 28, 40, 28);
-        Stretch(content, 70, 186, 70, 70, true);
+        Stretch(content, 70, 186, 70, 70);   // full frame width and height between tabs and status; rows are centred with Ox
         HooliganManager.UIKit.ResponsiveLayout.AnchorChild(statusLabel.rectTransform);
         var backButton = holder.Find("BackButton"); if (backButton) backButton.SetAsLastSibling();   // built by ShopSceneBuilder; stays on top of the card
         UpdateWallet();
@@ -79,7 +79,10 @@ public sealed class ShopController : MonoBehaviour
         if (!rt.GetComponent<HooliganManager.UIKit.EdgeAnchored>()) rt.gameObject.AddComponent<HooliganManager.UIKit.EdgeAnchored>();
     }
 
-    float ContentExtra => Mathf.Max(0f, (content ? content.rect.height : 620f) - 620f);   // spare height on tall frames (4:3)
+    /// <summary>Spare height on tall frames (4:3): frame height minus the 186 top and 70 bottom margins, over the 620 design height.</summary>
+    float ContentExtra { get { var fr = content ? content.parent as RectTransform : null; float h = fr && fr.rect.height > 1 ? fr.rect.height - 256f : 620f; return Mathf.Max(0f, h - 620f); } }
+    /// <summary>Left offset that centres the 1460-wide design column in the real content width.</summary>
+    float Ox { get { var fr = content ? content.parent as RectTransform : null; float w = fr && fr.rect.width > 1 ? fr.rect.width - 140f : 1460f; return Mathf.Max(0f, (w - 1460f) / 2f); } }
 
     void UpdateWallet()
     {
@@ -107,19 +110,19 @@ public sealed class ShopController : MonoBehaviour
         var table = DailyRewardTable.Load();
         int streak = DailyRewardService.VisibleStreak();
         var status = DailyRewardService.Status(out long wait, out int next);
-        LandscapeUI.Text("Hint", content, "Claim once every 24 hours. Miss 48 hours and the streak starts over.", 0, 0, 1460, 36, 22, LandscapeUI.Muted);
-        float extra = ContentExtra, cellH = 250 + extra * .4f, cellY = 60 + extra * .1f, claimY = cellY + cellH + 40 + extra * .2f;
+        LandscapeUI.Text("Hint", content, "Claim once every 24 hours. Miss 48 hours and the streak starts over.", Ox, 0, 1460, 36, 22, LandscapeUI.Muted);
+        float extra = ContentExtra, ox = Ox, rowX = ox + (1460f - 1444f) / 2f, cellH = 250 + extra * .55f, cellY = 60 + extra * .1f, claimY = cellY + cellH + 40 + extra * .25f;
         for (int i = 0; i < 7; i++)
         {
             bool claimed = i < next;
             bool isNext = i == next;
-            var cell = LandscapeUI.Panel("Day" + (i + 1), content, i * 208, cellY, 196, cellH);
+            var cell = LandscapeUI.Panel("Day" + (i + 1), content, rowX + i * 208, cellY, 196, cellH);
             UiKitSkin_Panel(cell, isNext); if (claimed) cell.color = new Color(.6f, .65f, .7f, .75f);
             LandscapeUI.Text("Label", cell.transform, table.days[i].label, 8, 14, 180, 34, 26, isNext ? LandscapeUI.Green : LandscapeUI.White, true, TextAlignmentOptions.Center);
             LandscapeUI.Text("Reward", cell.transform, RewardText(table.days[i]), 8, cellH / 2f - 40f, 180, 70, 28, LandscapeUI.Gold, true, TextAlignmentOptions.Center);
             if (claimed) LandscapeUI.Text("Done", cell.transform, "CLAIMED", 8, cellH - 50f, 180, 30, 20, LandscapeUI.Muted, true, TextAlignmentOptions.Center);
         }
-        claimButton = LandscapeUI.Button("Claim", content, "CLAIM", 470, claimY, 520, 84, "green");
+        claimButton = LandscapeUI.Button("Claim", content, "CLAIM", ox + 470, claimY, 520, 84, "green");
         HooliganManager.UIKit.UiKitSkin.Button(claimButton, HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary); HooliganManager.UIKit.UiKitSkin.Shine(claimButton);
         claimButton.onClick.AddListener(() =>
         {
@@ -127,7 +130,7 @@ public sealed class ShopController : MonoBehaviour
             else SetStatus("Not ready yet.");
             Show(Tab.Daily);
         });
-        dailyTimer = LandscapeUI.Text("Timer", content, "", 370, claimY + 100, 720, 44, 28, LandscapeUI.White, true, TextAlignmentOptions.Center);
+        dailyTimer = LandscapeUI.Text("Timer", content, "", ox + 370, claimY + 100, 720, 44, 28, LandscapeUI.White, true, TextAlignmentOptions.Center);
         RefreshDailyButton();
     }
 
@@ -151,7 +154,7 @@ public sealed class ShopController : MonoBehaviour
         for (int i = 0; i < list.Count; i++)
         {
             var p = list[i];
-            var row = LandscapeUI.Panel("Pack" + p.id, content, 0, i * 98, 1460, 88); UiKitSkin_Panel(row, i == best);
+            var row = LandscapeUI.Panel("Pack" + p.id, content, Ox, i * 98, 1460, 88); UiKitSkin_Panel(row, i == best);
             LandscapeUI.Text("Title", row.transform, p.title, 24, 10, 640, 36, 30, LandscapeUI.White, true);
             LandscapeUI.Text("Desc", row.transform, p.description, 24, 48, 800, 30, 20, LandscapeUI.Muted);
             bool owned = iap.Owned(p);
@@ -168,7 +171,7 @@ public sealed class ShopController : MonoBehaviour
         }
         if (IapService.RestoreVisible)
         {
-            var restore = LandscapeUI.Button("Restore", content, "RESTORE PURCHASES", 0, list.Count * 98 + 6, 360, 56, "dark");
+            var restore = LandscapeUI.Button("Restore", content, "RESTORE PURCHASES", Ox, list.Count * 98 + 6, 360, 56, "dark");
             HooliganManager.UIKit.UiKitSkin.Button(restore);
             restore.onClick.AddListener(() => iap.Restore());
         }
@@ -180,7 +183,7 @@ public sealed class ShopController : MonoBehaviour
     {
         var d = GameManager.Data;
         var t = GameplayTuning.Current;
-        var scroll = LandscapeUI.Scroll("UpgradeScroll", content, 0, 0, 1460, 620 + ContentExtra);
+        var scroll = LandscapeUI.Scroll("UpgradeScroll", content, Ox, 0, 1460, 620 + ContentExtra);
         var list = scroll.content;
         // Squad-wide care
         var care = LandscapeUI.Rect("Care", list, 0, 0, 1440, 84); LandscapeUI.LayoutSize(care.gameObject, 1440, 84);

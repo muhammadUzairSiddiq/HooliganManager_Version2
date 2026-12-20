@@ -1,3 +1,51 @@
+# 20 Dec developer issues: no 3D world text, zoom 60 m, render culler, Mixamo walk/run + crowd rebake - 20 December 2026 07:00-07:45 (manager, stopped for the PC move)
+
+Restart point: `Docs/ClaudeBrain/GLOBAL_HANDOFF.md`, which has the full issue list and pending order.
+
+**Changes:**
+- **No floating 3D text or pins in the new city:**
+  - `WorldUILabel.HideInGame` covers the area, crowd, group, task and Police labels.
+  - Zone labels are never drawn.
+  - `AddTaskPins` is off.
+- **Camera:** default 54 m, min 26 m, max 60 m (was 76/32/90). Display scale now runs over 28-60 m.
+- **New `NewCityRenderCuller`:**
+  - The far clip follows the frame, 80-320 m. It was 2500 m on the Hooligan camera.
+  - Static area renderers past the frame's reach get `forceRenderingOff`, so they leave the shadow map too.
+  - Small props stop at 78% of that reach.
+- **Animator culling:** off-screen non-police WP6 bodies use `CullUpdateTransforms`.
+- **Locomotion:** Fan and Police locomotion uses `MX_Walk` and `MX_Run`. These are the developer's Mixamo Walking and
+  Running, copied into WP6b/Anims. They replace the Blender Walk, which read as a carry.
+- **Crowd:**
+  - The pose libraries are rebaked with Mixamo Cheer, Clap, Taunt, Taunt Gesture and Walk (Police and stewards use Look
+    Around and Talk).
+  - The impostors are rebaked in place.
+  - New bridge command `crowd-rebake`.
+
+**Evidence** (Unity editor only, no device):
+
+| Check | Result |
+|---|---|
+| Offline csc compile, runtime and editor | 0 errors |
+| `wp6b-build` | RESULT PASS; AC_Fan and AC_Police reference MX_Walk and MX_Run |
+| `crowd-rebake` | Home 10 / Rival 6 / Police 6 / Steward 3 variants |
+| wp9 Home | 63/1, 0 console errors. The new "0 pins, no world label drawn" check PASS. The only FAIL is the stale display-scale check, which still expects 38/84 m instead of 28/60. |
+
+**Not run** (stopped by the developer):
+- wp9 Away;
+- zoom-limits;
+- old-char-scan;
+- the Police suites;
+- perf numbers;
+- captures of the new walk and crowd.
+
+**Pending:**
+- Squad-panel faces: the code is ready in `Docs/ClaudeBrain/pending-code/`.
+- Deleting the old characters, after the developer approves the list.
+- The full mobile optimization pass, with before and after numbers.
+- Textured crowd.
+- Event-driven crowd actions.
+- UI overlap and popup cleanup.
+
 # WP14 round 15: A2 van staging, seeded away fight, attacker breakdown (hooligan-tests r12) - 20 December 2026 05:36-06:20 (unity-lane)
 
 - **Editor Play mode only. Not device validation.**

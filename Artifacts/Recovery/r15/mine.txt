@@ -1,0 +1,8 @@
+Battle/AwayExtractionSystem.cs
+Battle/AwayMatchdayDirector.cs
+Battle/StreetTurfDirector.cs
+Editor/NewCity/NewCityHooliganPlaytestWp13.cs
+Editor/NewCity/NewCityPolicePlaytest.cs
+NewCity/Police/PoliceActions.cs
+NewCity/Police/PoliceOperation.cs
+NewCity/Police/PoliceScenarios.cs

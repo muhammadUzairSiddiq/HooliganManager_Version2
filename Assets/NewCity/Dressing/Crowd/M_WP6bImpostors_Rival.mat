@@ -33,6 +33,6 @@ Material:
     - _BaseColor: {r: 0.8, g: 0.06999998, b: 0.079999976, a: 1}
     - _Cell: {r: 0, g: 0, b: 0, a: 0}
     - _Grid: {r: 32, g: 6, b: 8, a: 4}
-    - _Size: {r: 0.51359874, g: 1.0271975, b: 0.89593345, a: 0}
+    - _Size: {r: 0.5655995, g: 1.131199, b: 0.9866448, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

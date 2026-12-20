@@ -15,3 +15,4 @@
 - [Push at usage limit (19 Dec)](hooligan-push-at-limit.md) — commit+push m3-new-city when usage ~95-99%, else local only
 - [ClaudeBrain in repo (20 Dec)](hooligan-claudebrain-in-repo.md) — all memory/notes/state mirrored in Docs/ClaudeBrain; sync + commit on every change
 - [Fresh sessions OK (19 Dec)](hooligan-fresh-sessions-ok.md) — start new sessions without asking when context is high; handoff md; log swap
+- [Mobile quality rules (20 Dec)](hooligan-mobile-quality-rules.md) — no 3D world text, only Mixamo chars, optimize w/o quality loss, purposeful Mixamo anims; restart at Docs/ClaudeBrain/GLOBAL_HANDOFF.md

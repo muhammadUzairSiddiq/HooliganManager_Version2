@@ -237,7 +237,7 @@ public static partial class NewCityHooliganPlaytest
                     Check(UnityEngine.Object.FindObjectsByType<ReferenceTerritoryWash>(FindObjectsSortMode.None).Length == 0, "No translucent territory wash in the new city");
                 }
                 Check(PoliceRoadSpline.Instance && PoliceRoadSpline.Instance.IsReady, "Police road route ready on the area roads");
-                Check(NewCityHooligan.TaskPins.Count(p => p) == 5, "5 WP12 task pins");
+                Check(NewCityHooligan.TaskPins.Count(p => p) == 0 && !UnityEngine.Object.FindObjectsByType<HooliganManager.NewCity.UI.WorldUILabel>(FindObjectsSortMode.None).Any(l => l.GetComponent<MeshRenderer>().enabled), "20 Dec: no floating 3D task pins or world labels drawn (" + NewCityHooligan.TaskPins.Count(p => p) + " pins)");
                 // camera on the HQ, then capture
                 CameraPanTouchOnly.Instance?.CenterOnSelection();
                 if (!OldCity && string.IsNullOrEmpty(Wp13)) HooliganManager.NewCity.EditorTools.NewCityPerf.Begin("hooligan-" + Tag);   // 19 Dec lag report: 300-frame CPU sample at the default view

@@ -3,6 +3,7 @@
 This folder holds everything Claude sessions have learned about the project: memory, rules, session notes, handoffs and the done, current and pending work. It lives in git, so a clone on a new machine loses no context.
 
 ## Read order for a new Claude session
+0. **`GLOBAL_HANDOFF.md` first** (20 Dec, PC move): the one-file restart point with every open issue. Usually enough on its own.
 1. `PROJECT_STATE.md`: what is done, what is in progress, what is pending, and the session lanes.
 2. `memory/MEMORY.md` and its linked files: the developer's standing rules. They all apply.
 3. `DOCS_INDEX.md`: map of every design, spec and handoff doc in `Docs/`.

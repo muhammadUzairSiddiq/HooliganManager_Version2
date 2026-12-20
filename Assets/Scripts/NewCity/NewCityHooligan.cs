@@ -115,7 +115,7 @@ public static class NewCityHooligan
     // ---- WP9b camera option A (Camera_Match.md): zoom-dependent DISPLAY scale, visual only.
     // Registered transforms are visual model children (people, horses, riders, rings) or vehicle models; agent roots,
     // colliders and NavMesh agents keep true scale. One update for all, and only when the zoom blend changes.
-    public const float DisplayNear = 38f, DisplayFar = 84f, DisplayMax = 2.0f, VehicleMax = 1.4f;   // 16 Dec: full at the 84 m default (~47 px people)
+    public const float DisplayNear = 28f, DisplayFar = 60f, DisplayMax = 2.0f, VehicleMax = 1.4f;   // 20 Dec: follows the 26-60 m zoom (was 38-84)
     /// <summary>Hooligan-mode camera pitch (CityCameraRig.Design default pitch).</summary>
     public const float CameraPitch = 40f;
     public static float DisplayScale { get; private set; } = 1f;
@@ -135,7 +135,11 @@ public static class NewCityHooligan
         if (Time.unscaledTime < nextDiscover) return; nextDiscover = Time.unscaledTime + 1f;
         foreach (var a in Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
             if (a.runtimeAnimatorController && !displayedSet.Contains(a.transform) && System.Array.IndexOf(Wp6Controllers, a.runtimeAnimatorController.name) >= 0)
+            {
                 RegisterDisplay(a.transform, a.transform.localScale.x);   // found at true scale
+                // 20 Dec mobile budget: off-screen bodies stop updating bones (paired police arrests set their own mode)
+                if (a.cullingMode == AnimatorCullingMode.AlwaysAnimate && !a.GetComponentInParent<HooliganManager.NewCity.Police.PoliceBody>()) a.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            }
         foreach (var v in Object.FindObjectsByType<PolicePatrolVehicle>(FindObjectsSortMode.None))
             foreach (Transform c in v.transform)
                 if (c.name.EndsWith(" model") && !displayedSet.Contains(c)) RegisterDisplay(c, c.localScale.x, VehicleMax);
@@ -702,6 +706,7 @@ public static class NewCityHooligan
         /// Prefabs load through the AssetDatabase in the editor; player builds need them referenced (WP9 step 7).</summary>
         void AddTaskPins()
         {
+            if (HooliganManager.NewCity.UI.WorldUILabel.HideInGame) return;   // 20 Dec: no floating 3D markers; tasks live in the objectives panel
             GameObject prefab = WorldUI(TaskPinPrefabName);
             if (!prefab) { Debug.LogWarning("[NewCityHooligan] WP12 task pin prefab not available in this build"); return; }
             var root = new GameObject("WP12 task pins").transform; root.SetParent(transform, false);
