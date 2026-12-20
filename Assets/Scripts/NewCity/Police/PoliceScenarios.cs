@@ -23,6 +23,7 @@ namespace HooliganManager.NewCity.Police
         public static void Setup(PoliceOperation op, CityArea area, Transform root)
         {
             Random.InitState(1009 + (int)area.Id);
+            SimRandom.Begin(1009 + (int)area.Id);   // the Police AI rolls from its own stream (seeded in playtests, fresh in normal play)
             parked = ParkedVanSpots(area);
             var vans = new List<PoliceVanUnit>();   // live vans come per unit (SpawnForce) or on demand
             switch (area.Id)
@@ -277,7 +278,7 @@ namespace HooliganManager.NewCity.Police
             op.At("14:55", "flare in the away queue", () =>
             {
                 if (!barrierUp) { op.Feed("Home and away routes mixing at the split", "icon_alert"); home.Anger += .15f; away.Anger += .2f; }
-                var holder = away.Members.Where(m => m && m.Free && !m.Ringleader).OrderBy(m => Random.value).FirstOrDefault();
+                var holder = away.Members.Where(m => m && m.Free && !m.Ringleader).OrderBy(m => SimRandom.Value).FirstOrDefault();
                 if (!holder) return;
                 holder.ForcedMood = (int)PersonMood.Violent; holder.Nickname = "flare holder";
                 holder.Body.Trigger("Cheer");
@@ -408,7 +409,7 @@ namespace HooliganManager.NewCity.Police
             });
             op.At("11:18", "bottle thrown", () =>
             {
-                var thrower = counter.Members.Where(m => m && m.Free && !m.Ringleader).OrderBy(m => Random.value).FirstOrDefault();
+                var thrower = counter.Members.Where(m => m && m.Free && !m.Ringleader).OrderBy(m => SimRandom.Value).FirstOrDefault();
                 if (!thrower) return;
                 thrower.ForcedMood = (int)PersonMood.Violent; thrower.Nickname = "bottle thrower";
                 thrower.Body.Face(protest.Centre); thrower.Body.Trigger("Throw");

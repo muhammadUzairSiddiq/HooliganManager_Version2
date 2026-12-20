@@ -41,7 +41,7 @@ namespace HooliganManager.NewCity.Police
             agent.radius = radius; agent.height = 1.8f; agent.speed = 1.4f; agent.acceleration = 14f; agent.angularSpeed = 600f;
             agent.stoppingDistance = .15f; agent.autoBraking = true;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
-            agent.avoidancePriority = Random.Range(30, 70);
+            agent.avoidancePriority = SimRandom.Range(30, 70);
             body.Agent = agent;
             GameObject model;
             if (prefab) model = Instantiate(prefab, root.transform, false);

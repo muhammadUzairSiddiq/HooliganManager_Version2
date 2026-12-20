@@ -43,7 +43,7 @@ namespace HooliganManager.NewCity.Police
             yield return new WaitForSeconds(1.4f);
             o.SetBool("Talking", false);
             bool riot = team.Unit == UnitType.Riot;
-            if (p.Mood == PersonMood.Violent || riot && Random.value < .5f)
+            if (p.Mood == PersonMood.Violent || riot && SimRandom.Value < .5f)
             {   // TALK fails on a violent man (and riot kit is not calming): he swings, it becomes an arrest
                 o.Trigger(p.Body.Strike());
                 p.Log("talk:failed");
@@ -80,7 +80,7 @@ namespace HooliganManager.NewCity.Police
 
             // 1. close in: two officers jog in from two sides; he may run (dogs chase)
             p.Log("1 close in");
-            if (!dogFirst && p.Mood == PersonMood.Violent && !p.Ringleader && p.Current == CrowdPerson.State.Free && Random.value < op.FleeChance)
+            if (!dogFirst && p.Mood == PersonMood.Violent && !p.Ringleader && p.Current == CrowdPerson.State.Free && SimRandom.Value < op.FleeChance)
             {
                 p.Current = CrowdPerson.State.Fleeing;
                 var away = p.Position - a.transform.position; away.y = 0;

@@ -36,7 +36,7 @@ namespace HooliganManager.NewCity.EditorTools
             runner = new NewCityPlayRunner("HM.NewCityPolicePlaytest", Run, error =>
             {
                 Application.logMessageReceived -= Log;
-                Time.timeScale = 1f; Time.captureFramerate = 0;   // restore free-running frame time
+                Time.timeScale = 1f; Time.captureFramerate = 0; HooliganManager.NewCity.Police.SimRandom.Deterministic = false;   // restore free-running frame time
                 if (error != null) { lines.Add("ERROR " + error); fail++; }
                 lines.Insert(1, $"RESULT {pass} PASS / {fail} FAIL, console errors {errors.Count}");
                 if (errors.Count > 0) { lines.Add("console errors:"); lines.AddRange(errors.Select(e => "  " + e)); }
@@ -251,6 +251,7 @@ namespace HooliganManager.NewCity.EditorTools
             lines.Add($"WP10 POLICE PLAYTEST {Tag.ToUpperInvariant()} {DateTime.Now:yyyy-MM-dd HH:mm:ss}  (editor Play mode, High tier, isolated police save, captureFramerate 30; no device claim)");
             Application.logMessageReceived += Log;
             Time.captureFramerate = 30;   // deterministic sim: every frame advances 1/30 s of game time (x timeScale), independent of editor frame rate
+            HooliganManager.NewCity.Police.SimRandom.Deterministic = true; HooliganManager.NewCity.Police.SimRandom.Begin(1009 + (int)target);   // the Police AI rolls the same numbers every run
             string persistentBefore = HashDir(Application.persistentDataPath);
 
             // P1: save round trip on the isolated file; nothing else written

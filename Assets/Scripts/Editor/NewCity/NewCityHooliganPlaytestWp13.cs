@@ -127,7 +127,7 @@ public static partial class NewCityHooliganPlaytest
             rows.Add($"INFO away-strong: {Crew().Count} travellers at 10x HP (test-only buff)");
             // producer decision 2: the harness meets the mission prerequisites (1 turf corner + 2 rival firms) so EXTRACT can unlock after full time
             int mis = CampaignMissions.ContextMission(d);
-            CampaignMissions.RecordTerritory(d, "WP13 seeded corner"); CampaignMissions.RecordRival(d, "WP13 firm A"); CampaignMissions.RecordRival(d, "WP13 firm B");
+            for (int i = 0; i < 8 && CampaignMissions.Steps(d).Any(x => (x.id == "turf" || x.id == "rivals") && !x.Complete); i++) { CampaignMissions.RecordTerritory(d, "WP13 seeded corner " + i); CampaignMissions.RecordRival(d, "WP13 firm " + i); }   // up to the mission's own targets (mission 3 needs 3 firms, not 2)
             Check(CampaignMissions.TerritoryCount(d, mis) >= 1 && CampaignMissions.RivalCount(d, mis) >= 2, $"T6 away-strong seeded mission {mis} prerequisites: {CampaignMissions.TerritoryCount(d, mis)} corner, {CampaignMissions.RivalCount(d, mis)} rival firms");
         }
         Time.timeScale = 4f;
@@ -182,9 +182,26 @@ public static partial class NewCityHooliganPlaytest
             var lostSave = Reload(); Check(lostSave?.AwayMatchday != null && lostSave.AwayMatchday.crewWiped && lostSave.AwayMatchday.done, "T6 reload keeps the trip-lost state");
             yield break;
         }
+        Check(CampaignMissions.ReadyForExtraction(d), "T6 extraction unlocked before EXTRACT: " + string.Join(", ", CampaignMissions.Steps(d).Select(x => x.id + (x.Complete ? " done" : " OPEN"))));
         AgentSelectionManager.instance.SelectAll(false); ext.RequestExtraction();
+        rows.Add($"INFO extraction requested: IsExtracting {ext.IsExtracting}, standing {BattleManager.instance.PlayerAgents.Count(a => a && a.IsAlive)}");
+        {   // a player re-orders stragglers; log why the 8 s hold is not counting (distance to ARRIVAL, rivals within 18 m)
+            double until = EditorApplication.timeSinceStartup + 400, nextLog = 0;
+            while (EditorApplication.timeSinceStartup < until && ext.IsExtracting)
+            {
+                if (EditorApplication.timeSinceStartup >= nextLog)
+                {
+                    nextLog = EditorApplication.timeSinceStartup + 10;
+                    var far = BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && CityBusinessSystem.HorizontalDistance(a.transform.position, city.Home) >= 13f).ToList();
+                    bool hostile = CityBusinessSystem.HostilesNear(city.Home, 18f);
+                    rows.Add($"INFO extraction hold {d.AwayExtractionSeconds:0.0}/8 s: {far.Count} standing member(s) outside 13 m of ARRIVAL ({string.Join(", ", far.Select(a => a.name + " " + CityBusinessSystem.HorizontalDistance(a.transform.position, city.Home).ToString("0") + " m, active " + a.gameObject.activeInHierarchy))}), rivals within 18 m: {hostile}");
+                    if (far.Count > 0) { AgentSelectionManager.instance.SelectAll(false); AgentSelectionManager.instance.CommandSelectedMoveTo(city.Home); }
+                }
+                yield return null;
+            }
+        }
         yield return Until(() => !ext.IsExtracting && d.AwayExtractionSeconds >= AwayExtractionSystem.HoldSeconds, 400);
-        Check(d.AwayExtractionSeconds >= AwayExtractionSystem.HoldSeconds && !ext.IsExtracting, $"T6 extraction on Platform 1 held {d.AwayExtractionSeconds:0}/{AwayExtractionSystem.HoldSeconds:0} s, trip ended");
+        Check(d.AwayExtractionSeconds >= AwayExtractionSystem.HoldSeconds && !ext.IsExtracting, $"T6 extraction at ARRIVAL held {d.AwayExtractionSeconds:0}/{AwayExtractionSystem.HoldSeconds:0} s, trip ended");
         var re = Reload(); Check(re?.AwayMatchday != null && re.AwayMatchday.done && re.AwayMatchday.pushesHeld == s.pushesHeld, "T6 reload keeps PlayerData.AwayMatchday");
         rows.Add("INFO left-behind crew hurt/arrested and the return Home are not asserted here (Away rule owner: CityGameplay.CheckCampaignCompletion)");
     }

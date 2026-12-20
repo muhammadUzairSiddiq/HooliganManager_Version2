@@ -113,8 +113,8 @@ namespace HooliganManager.NewCity.Police
             Stress += dt * crowd * (1.05f - hold) * .55f;
             if (Time.time > nextBash && g.Anger > .3f)
             {
-                nextBash = Time.time + Random.Range(1.8f, 2.8f);
-                var o = Team.LineOfficers.OrderBy(x => Random.value).FirstOrDefault();
+                nextBash = Time.time + SimRandom.Range(1.8f, 2.8f);
+                var o = Team.LineOfficers.OrderBy(x => SimRandom.Value).FirstOrDefault();
                 if (o)
                 {
                     if (Team.Unit == UnitType.Riot) { o.Trigger("Shield_Bash"); Stress = Mathf.Max(0, Stress - .14f); g.Anger = Mathf.Max(0, g.Anger - .02f); }

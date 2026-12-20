@@ -32,7 +32,7 @@ public sealed class AwayExtractionSystem : MonoBehaviour
     {
         if(!IsExtracting||CityGameplay.HomeMode||!BattleManager.instance)return;
         var d=GameManager.Data;
-        var alive=BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive).ToArray();
+        var alive=BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive&&a.gameObject.activeInHierarchy).ToArray();
         bool covered=alive.Length>0&&alive.All(a=>CityBusinessSystem.HorizontalDistance(a.transform.position,CityGameplay.Instance.Home)<13f)
             &&!CityBusinessSystem.HostilesNear(CityGameplay.Instance.Home,18f);
         d.AwayExtractionSeconds=covered?d.AwayExtractionSeconds+Time.deltaTime:0f;

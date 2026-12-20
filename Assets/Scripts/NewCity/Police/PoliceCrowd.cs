@@ -169,7 +169,7 @@ namespace HooliganManager.NewCity.Police
             int i = offsets.Count;
             // a loose block: rows of 4 behind the leader, jittered so it does not read as a parade
             int row = i / 4, col = i % 4;
-            var off = new Vector3((col - 1.5f) * Spacing + Random.Range(-.3f, .3f), 0, -row * Spacing + Random.Range(-.3f, .3f));
+            var off = new Vector3((col - 1.5f) * Spacing + SimRandom.Range(-.3f, .3f), 0, -row * Spacing + SimRandom.Range(-.3f, .3f));
             offsets.Add(i == 0 ? Vector3.zero : off);
         }
 
