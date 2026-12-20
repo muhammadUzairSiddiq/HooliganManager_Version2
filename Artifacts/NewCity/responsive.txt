@@ -1,4 +1,4 @@
-WP14 RESPONSIVE CHECK 2026-12-20 05:20
+WP14 RESPONSIVE CHECK 2026-12-20 05:29
 sizes: 1672x941, 2400x1080, 2778x1284, 2048x1536; synthetic notch insets on wide phones, 2% bottom on iPad
 PASS  Gdpr @ 1672x941
 PASS  Gdpr @ 2400x1080

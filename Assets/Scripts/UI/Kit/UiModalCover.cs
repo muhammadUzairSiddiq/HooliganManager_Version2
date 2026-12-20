@@ -11,6 +11,8 @@ namespace HooliganManager.UIKit
     [ExecuteAlways, DisallowMultipleComponent]
     public sealed class UiModalCover : MonoBehaviour
     {
+        /// <summary>Sibling names that stay visible (backdrop art).</summary>
+        public string[] keep = new string[0];
         struct Saved { public CanvasGroup group; public bool added; public float alpha; public bool blocks, interactable; }
         readonly List<Saved> saved = new List<Saved>();
 
@@ -21,7 +23,7 @@ namespace HooliganManager.UIKit
             for (int i = 0; i < parent.childCount; i++)
             {
                 var t = parent.GetChild(i);
-                if (t == transform || t.GetComponent<UiModalCover>() || !t.gameObject.activeSelf) continue;
+                if (t == transform || t.GetComponent<UiModalCover>() || !t.gameObject.activeSelf || System.Array.IndexOf(keep, t.name) >= 0) continue;
                 var g = t.GetComponent<CanvasGroup>(); bool added = false;
                 if (!g) { g = t.gameObject.AddComponent<CanvasGroup>(); added = true; }
                 saved.Add(new Saved { group = g, added = added, alpha = g.alpha, blocks = g.blocksRaycasts, interactable = g.interactable });

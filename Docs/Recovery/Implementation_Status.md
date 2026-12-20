@@ -1,3 +1,19 @@
+# WP14 round 14: Shop frame + centred mode select (hooligan-spec wp14r13) - 20 December 2026 05:28-05:35 (unity-lane)
+
+- **Editor only. Not device validation.**
+- **Copied in:**
+  - ShopController: DestroyImmediate plus a direct Card reference.
+  - FrontendSceneBuilder: mode/choice as canvas-level overlays with their own SafeArea, cards centred.
+  - UiModalCover: a keep list.
+  - The diff kept every unity-lane fix. Front end rebuilt.
+- **Results:** Responsive 28/0. frontend-flow 31/0. frontend-entry 55/0.
+- **Captures:**
+  - Mode select at 2400×1080 and 2048×1536: centred cards over a dark dimmed backdrop, BACK at top-left. OK.
+  - Shop at both sizes: one gold frame fills the safe area, with the currency chips and "SIMULATED STORE" inside. OK.
+- **Minor, left as is:**
+  - At 2400×1080 the day cards sit about 100 px left of centre.
+  - At 4:3 the lower 40 % of the Shop frame is empty (the DAILY tab has little content).
+
 # WP14 rounds 12-13: stable SEND, escort/van timing, one-tap EXTRACT (r10); layout fixes (wp14fix) - 20 December 2026 05:00-05:30 (unity-lane)
 
 - **Editor Play/edit mode only. Not device validation.**

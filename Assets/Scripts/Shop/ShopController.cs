@@ -41,7 +41,7 @@ public sealed class ShopController : MonoBehaviour
         foreach (var old in new[] { "Card", "Title", "Wallet", "TabDAILY", "TabPACKS", "TabUPGRADES", "Content", "Status" }) { var o = holder.Find(old); if (o) DestroyNow(o.gameObject); }
         var oldVignette = root.Find("KitVignette"); if (oldVignette) DestroyNow(oldVignette.gameObject);
         tabButtons.Clear();
-        UiKitSkin_Panel(LandscapeUI.Panel("Card", holder, 40, 28, 1520, 844), true);
+        var cardImage = LandscapeUI.Panel("Card", holder, 40, 28, 1520, 844); UiKitSkin_Panel(cardImage, true);
         HooliganManager.UIKit.UiKitSkin.Vignette(root.transform);
         LandscapeUI.Text("Title", holder, "SHOP", 180, 40, 400, 56, 44, LandscapeUI.White, true);
         var wallet = LandscapeUI.Rect("Wallet", holder, 780, 40, 740, 52);   // kit currency bar: cash, gems, supplies, intel with live EconomyService values
@@ -60,14 +60,14 @@ public sealed class ShopController : MonoBehaviour
         HooliganManager.UIKit.ResponsiveLayout.AnchorChild(wallet, null, 1f);
         foreach (var n in new[] { "TabDAILY", "TabPACKS", "TabUPGRADES" }) HooliganManager.UIKit.ResponsiveLayout.AnchorChild(holder.Find(n) as RectTransform, null, 0f);
         // ONE frame: the card stretches to the safe frame on both axes (no fixed-height box in a taller frame); content fills the card height
-        var card = (RectTransform)holder.Find("Card"); Stretch(card, 40, 28, 40, 28);
+        Stretch(cardImage.rectTransform, 40, 28, 40, 28);
         Stretch(content, 70, 186, 70, 70, true);
         HooliganManager.UIKit.ResponsiveLayout.AnchorChild(statusLabel.rectTransform);
         var backButton = holder.Find("BackButton"); if (backButton) backButton.SetAsLastSibling();   // built by ShopSceneBuilder; stays on top of the card
         UpdateWallet();
     }
 
-    static void DestroyNow(GameObject go) { if (Application.isPlaying) { go.SetActive(false); Destroy(go); } else DestroyImmediate(go); }
+    static void DestroyNow(GameObject go) { DestroyImmediate(go); }   // immediate: a deferred Destroy would leave the old "Card" findable by name for the rest of the frame
 
     /// <summary>Stretch to the frame with fixed margins (left, top, right, bottom in 1600x900 units); keepWidth: centred 1460 wide column, full height.</summary>
     static void Stretch(RectTransform rt, float l, float t, float r, float b, bool column = false)

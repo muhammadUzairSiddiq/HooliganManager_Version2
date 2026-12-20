@@ -123,6 +123,8 @@ namespace HooliganManager.Frontend.EditorTools
             foreach (var old in new[] { "FrontendModeSelect", "FrontendChoice", "FrontendAccount", "FrontendShop", "FrontendTopBar", "FrontendTopSettings", "FrontendRemoveAds", "FrontendWallet" })
             { var t = parent.Find(old); if (t) Object.DestroyImmediate(t.gameObject); }
             var R = HooliganManager.UIKit.ResponsiveLayout.Reference;
+            var canvasT = (shell ? shell.GetComponentInParent<Canvas>().rootCanvas.transform : parent);
+            foreach (var old in new[] { "FrontendModeSelect", "FrontendChoice" }) { var t = canvasT.Find(old); if (t) Object.DestroyImmediate(t.gameObject); }
             FullBleedBackdrop(shell);
             HideOldTiles(parent);
             var Primary = HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary;
@@ -155,39 +157,37 @@ namespace HooliganManager.Frontend.EditorTools
                 if (s) HooliganManager.UIKit.UiKitSkin.Button(s);
 
             // ── mode select: two large cards (HOOLIGAN / POLICE) ──
-            var modes = LandscapeUI.Rect("FrontendModeSelect", parent, 0, 0, 1600, 900);
-            LandscapeUI.Image("Dim", modes, 0, 0, 1600, 900, null, new Color(.02f, .04f, .06f, 1f)).raycastTarget = true;
+            var modes = Overlay(canvasT, "FrontendModeSelect", out var mf);   // canvas-level: dim covers the whole screen, content sits in a safe Frame
             HooliganManager.UIKit.UiKitSkin.Vignette(modes, .8f);
-            var heading = LandscapeUI.Text("Heading", modes, "CHOOSE YOUR SIDE", 250, 70, 1100, 70, 44, Amber, true, TextAlignmentOptions.Center);
-            var cards = CenteredRect("Cards", modes, 170, 160, 1260, 560);
+            var heading = LandscapeUI.Text("Heading", mf, "CHOOSE YOUR SIDE", 250, 70, 1100, 70, 44, Amber, true, TextAlignmentOptions.Center);
+            var cards = CenteredRect("Cards", mf, 170, 160, 1260, 560);
             menu.hooliganModeBtn = Card(cards, "Hooligan", "HOOLIGAN MODE", "Build your firm. Recruit. Defend Home. Lead Away trips.", 0, true, new Rect(0f, 0f, .5f, .62f));
             menu.policeModeBtn = Card(cards, "Police", "POLICE MODE", "Keep law and order. Run the station, send officers, arrest the ringleaders.", 680, false, new Rect(.5f, .38f, .5f, .62f));
-            menu.modeBackBtn = LandscapeUI.Button("Back", modes, "< BACK", 40, 28, 190, 56, "dark");
+            menu.modeBackBtn = LandscapeUI.Button("Back", mf, "< BACK", 40, 28, 190, 56, "dark");
             HooliganManager.UIKit.UiKitSkin.Button(menu.modeBackBtn);
             HooliganManager.UIKit.ResponsiveLayout.AnchorChild((RectTransform)menu.modeBackBtn.transform, null, 0f);   // top-left safe corner, clear of every caption
             Popup(modes, cards);
-            HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(modes, null, .5f); HooliganManager.UIKit.ResponsiveLayout.AnchorChild(modes);   // overlay: stretches, content centred
+            HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(mf, null, .5f);   // heading centred; the cards are already centre-anchored
             menu.modeSelectPanel = modes.gameObject;
-            modes.gameObject.AddComponent<HooliganManager.UIKit.UiModalCover>();
+            AddCover(modes);
 
             // ── new / continue: two big kit buttons on a popup ──
-            var choice = LandscapeUI.Rect("FrontendChoice", parent, 0, 0, 1600, 900);
-            LandscapeUI.Image("Dim", choice, 0, 0, 1600, 900, null, new Color(.02f, .04f, .06f, 1f)).raycastTarget = true;
+            var choice = Overlay(canvasT, "FrontendChoice", out var cf);
             HooliganManager.UIKit.UiKitSkin.Vignette(choice, .8f);
-            menu.choiceHeading = LandscapeUI.Text("Heading", choice, "MODE", 250, 110, 1100, 70, 44, Amber, true, TextAlignmentOptions.Center);
-            var pair = CenteredRect("Cards", choice, 230, 270, 1140, 260);
+            menu.choiceHeading = LandscapeUI.Text("Heading", cf, "MODE", 250, 110, 1100, 70, 44, Amber, true, TextAlignmentOptions.Center);
+            var pair = CenteredRect("Cards", cf, 230, 270, 1140, 260);
             menu.choiceContinueBtn = LandscapeUI.Button("Continue", pair, "CONTINUE", 0, 0, 540, 230, "dark");
             menu.choiceNewBtn = LandscapeUI.Button("New", pair, "NEW GAME", 600, 0, 540, 230, "dark");
             HooliganManager.UIKit.UiKitSkin.Button(menu.choiceContinueBtn, Primary); HooliganManager.UIKit.UiKitSkin.Button(menu.choiceNewBtn);
             foreach (var b in new[] { menu.choiceContinueBtn, menu.choiceNewBtn }) { var l = b.GetComponentInChildren<TextMeshProUGUI>(); if (l) { l.fontSizeMax = 44; l.fontSize = 44; } }
-            menu.choiceNote = LandscapeUI.Text("Note", choice, "", 230, 580, 1140, 60, 22, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
-            menu.choiceBackBtn = LandscapeUI.Button("Back", choice, "< CHOOSE SIDE", 40, 28, 260, 56, "dark");
+            menu.choiceNote = LandscapeUI.Text("Note", cf, "", 230, 580, 1140, 60, 22, LandscapeUI.Muted, false, TextAlignmentOptions.Center);
+            menu.choiceBackBtn = LandscapeUI.Button("Back", cf, "< CHOOSE SIDE", 40, 28, 260, 56, "dark");
             HooliganManager.UIKit.UiKitSkin.Button(menu.choiceBackBtn);
             HooliganManager.UIKit.ResponsiveLayout.AnchorChild((RectTransform)menu.choiceBackBtn.transform, null, 0f);
             Popup(choice, pair);
-            HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(choice, null, .5f); HooliganManager.UIKit.ResponsiveLayout.AnchorChild(choice);
+            HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(cf, null, .5f);
             menu.choicePanel = choice.gameObject;
-            choice.gameObject.AddComponent<HooliganManager.UIKit.UiModalCover>();
+            AddCover(choice);
             modes.gameObject.SetActive(false); choice.gameObject.SetActive(false);
             AddMotion(modes); AddMotion(choice, menu.choiceContinueBtn, menu.choiceNewBtn);
             AddMotion(parent.Find("FrontendTopBar") ? menu.topSettingsBtn.transform : null);   // wobble on the top-bar buttons (shop / remove ads get theirs below)
@@ -230,9 +230,26 @@ namespace HooliganManager.Frontend.EditorTools
         /// <summary>A rect authored top-left like LandscapeUI, but with a centre pivot so a popup can scale around its middle.</summary>
         static RectTransform CenteredRect(string name, Transform parent, float x, float y, float w, float h)
         {
-            var rt = LandscapeUI.Rect(name, parent, x, y, w, h);
-            rt.pivot = new Vector2(.5f, .5f); rt.anchoredPosition += new Vector2(w / 2f, -h / 2f);
+            var rt = LandscapeUI.Rect(name, parent, x, y, w, h);   // authored top-left in the 1600x900 frame; stored centre-anchored so it stays centred on any frame size
+            rt.anchorMin = rt.anchorMax = new Vector2(.5f, .5f); rt.pivot = new Vector2(.5f, .5f);
+            rt.sizeDelta = new Vector2(w, h); rt.anchoredPosition = new Vector2(x + w / 2f - 800f, 450f - (y + h / 2f));
+            rt.gameObject.AddComponent<HooliganManager.UIKit.EdgeAnchored>();
             return rt;
+        }
+
+        /// <summary>Full-screen modal root on the canvas: opaque dim edge to edge + a safe Frame for the content.</summary>
+        static RectTransform Overlay(Transform canvas, string name, out RectTransform frame)
+        {
+            var root = LandscapeUI.Rect(name, canvas, 0, 0, 1600, 900); LandscapeUI.Stretch(root);
+            var dim = LandscapeUI.Image("Dim", root, 0, 0, 1600, 900, null, new Color(.02f, .04f, .06f, .93f)); dim.raycastTarget = true; LandscapeUI.Stretch(dim.rectTransform);
+            frame = HooliganManager.UIKit.ResponsiveLayout.FindOrCreateFrame(root);
+            return root;
+        }
+
+        static void AddCover(RectTransform overlay)
+        {
+            var cover = overlay.gameObject.AddComponent<HooliganManager.UIKit.UiModalCover>();
+            cover.keep = new[] { "Backdrop", "MenuBackdrop", "MenuBackdropVignette" };   // the art stays visible behind the dim
         }
 
         /// <summary>Scale-in with overshoot + fade when the overlay opens (the controller only calls SetActive).</summary>
