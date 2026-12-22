@@ -116,9 +116,17 @@ public sealed class GameFeedback : MonoBehaviour
         if (bursts) bursts.Clear();
         nextStateCheck = 0; SelectMusic();
     }
+    /// <summary>22 Dec: the music/SFX sources are children of a DontDestroyOnLoad object; a scene teardown or a domain reload
+    /// in Play mode can destroy them while the arrays still hold them (NullReferenceException every frame). Recreate on use.</summary>
+    void EnsureSources()
+    {
+        for (int i = 0; i < music.Length; i++) if (!music[i]) { music[i] = MakeSource("Music " + i); music[i].loop = true; music[i].priority = 32; }
+        for (int i = 0; i < voices.Length; i++) if (!voices[i]) voices[i] = MakeSource("SFX " + i);
+    }
     void SelectMusic()
     {
         if (!profile) return;
+        EnsureSources();
         bool gameplay = SceneManager.GetActiveScene().name == GameManager.SCENE_GAME;
         var clip = gameplay ? (StadiumMatchdayActivity.IsMatchdayActive ? profile.matchdayMusic : profile.explorationMusic) : profile.menuMusic;
         if (!clip || music[activeMusic].clip == clip) return;
@@ -129,6 +137,7 @@ public sealed class GameFeedback : MonoBehaviour
     }
     void Update()
     {
+        EnsureSources();
         if (Time.unscaledTime >= nextStateCheck) { nextStateCheck = Time.unscaledTime + .5f; SelectMusic(); }
         transition = Mathf.Clamp01(transition + Time.unscaledDeltaTime / (profile ? Mathf.Max(.1f, profile.crossfadeSeconds) : 1.5f));
         float gain = (MusicMuted ? 0 : MusicVolume) * (profile ? profile.musicGain : .2f) * (Time.unscaledTime < duckUntil ? .35f : 1);
@@ -162,6 +171,7 @@ public sealed class GameFeedback : MonoBehaviour
     }
     bool PlayClip(AudioClip clip, float gain, float cooldown, GameFeedbackEvent kind, Vector3? point)
     {
+        EnsureSources();
         if (!clip || SfxGain <= 0 || MasterVolume <= 0) return false;
         if (played.TryGetValue(clip, out float when) && Time.unscaledTime - when < Mathf.Max(.065f, cooldown)) return false;
         bool ui = kind <= GameFeedbackEvent.UnitSelected;

@@ -319,7 +319,7 @@ namespace ITHappy
         {
             Dispose(m_RCarsData);
 
-            foreach(var buffer in m_RSplinesData)
+            if (m_RSplinesData != null) foreach(var buffer in m_RSplinesData)   // 22 Dec: null when the manager is torn down before Start (old-city traffic off in the new city)
             {
                 Dispose(buffer);
             }

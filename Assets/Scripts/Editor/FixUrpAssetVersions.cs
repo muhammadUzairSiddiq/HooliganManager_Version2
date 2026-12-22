@@ -17,7 +17,8 @@ public static class FixUrpAssetVersions
 
     static FixUrpAssetVersions()
     {
-        EditorApplication.delayCall += ClampAll;
+        // 22 Dec: only for 6000.0 / URP 17.0.4. On 6000.7 / URP 17.7 clamping down makes URP re-upgrade the assets every load.
+        if (Application.unityVersion.StartsWith("6000.0.")) EditorApplication.delayCall += ClampAll;
     }
 
     [MenuItem("Tools/URP/Fix Asset Versions For Build")]
