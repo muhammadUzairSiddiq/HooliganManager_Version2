@@ -2,6 +2,32 @@
 
 Last update: 20 Dec 2026, about 07:45 PKT. **Work stopped for the PC move; read `GLOBAL_HANDOFF.md` first** (the 20 Dec developer issues, what is done and what is pending). Update this file whenever state changes.
 
+## NIGHT PLAN 23 Dec (developer's order; the auto-resume runs at 02:05, 07:05 and 12:05 execute this)
+Goal by morning (at the latest after the 12:00 reset): a fully functional, client-ready build. Police mode and Hooligan
+mode 100% in the new city; new UI with Login, Shop, IAP, rewarded ads and the new Loading screen all working; gameplay
+well optimized and smooth; ONLY new WP6b characters moving around the city; a NEW tutorial UI in the new WP15 style
+(replace the current tutorial UI completely) for Hooligan, and a hand-holding Police tutorial that shows the player what
+to do step by step. NO testing after each task: do all the work first, then ONE big test-and-fix round at the end.
+Run several lanes in parallel when usage allows (Sonnet, medium effort; only unity-lane drives the editor).
+State at 22 Dec ~23:30: compile 0 errors on 6000.7; committed b3afc1fb/2cebb2d6 (Police, economy, perf, crowd, music,
+AppLovin MAX, nav walls 0, no world text, old chars 0, P0 main menu fixed). WP15 UI part 1+2 code is IN the repo but its
+scenes/prefabs are not built and it is uncommitted (~820 changed files).
+Steps (each step: the named lane, then commit):
+1. unity-lane: build the WP15 UI in the scenes (Login, MainMenu with current BG, Mode Select, Shop with Daily free,
+   popups, Loading A, Settings, Hooligan HUD, Police HUD, result modal), wire `mode:home/away/police`, commit all.
+2. ui-design-lane (code, parallel with 1): new tutorial UI in WP15 style replacing `GuidedCityTutorial`/`FirstSessionGuide`
+   visuals for Hooligan; restyle police-lane's 7-step Police tutorial into a hand-holding flow (dim veil, highlight the
+   real button, hand pointer, wait for the real action and result). Hand files to unity-lane.
+3. police-lane (code, parallel): finish Police 100% per client words + refs (anything left from its audit), and
+   Hooligan Home/Matchday/Away gaps in the new city (EXTRACT, crew wipe flow).
+4. perf-lane (code, parallel): optimization pass 2 so gameplay is smooth (fix `perf-render` readings, GC < 5 KB/frame,
+   LODs, crowd impostor distance), plus remove any remaining non-WP6b character from the new city.
+5. unity-lane: integrate 2-4, Login/PlayFab guest + offline fallback, IAP (Unity Purchasing, placeholder IDs) and
+   AppLovin rewarded ads working in editor simulation; commit.
+6. ONE big test-and-fix round (unity-lane + writers fixing): entry flow, Hooligan Home/Matchday/Away, Police A1-A4,
+   tutorials, shop/ads/IAP simulation, nav-wall 0, perf numbers. Fix, commit, push `main`.
+7. Report to the developer in Roman Urdu with percentages and what still needs his IDs.
+
 ## 22 Dec: new PC
 - 22 Dec unity-lane: 6000.7 compile 0 errors with all handovers + AppLovin MAX; nav-walls 0 inside A1-A4; commits 85b0a1b7, 5f50d65f, b3afc1fb. Details top of Docs/Recovery/Implementation_Status.md. Open: EXTRACT untested, one test round after Police.
 - **Engine is now Unity 6000.7.1f1** (developer's choice; was 6000.0.80f1). Script port done, runtime compiles 0 errors

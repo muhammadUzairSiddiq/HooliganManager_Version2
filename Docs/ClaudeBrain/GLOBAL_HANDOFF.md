@@ -189,6 +189,21 @@ Evidence (Unity editor only, no device):
 
 ## 6. Standing rules (short; full set in `Docs/ClaudeBrain/memory/`)
 
+**Global quality gates (developer, 22 Dec): check these BEFORE and AFTER every piece of work, in every lane.**
+1. **Character movement is realistic:** natural walk/run speeds and Mixamo locomotion, no sliding, no slow motion,
+   no clustering or overlap in fights.
+2. **Characters walk only on footpaths (pavements) and roads.** Nobody passes through walls, houses or fences, and
+   nobody ends up behind a wall. A NavMesh or path change must be re-checked with the nav-wall check (target 0
+   path points inside buildings).
+3. **Well optimized and stable:** draw calls, batches, frame time and FPS stay stable; no per-frame GC spikes. Any
+   change that adds characters, effects, UI or audio is measured before and after (`perf-render`). Editor numbers
+   are not device numbers.
+4. **Police mode follows the client exactly:** the client's words in `Docs/Recovery/Sources/Client_Messages_December_09.md`
+   (commander + hybrid, teams assigned to tasks that act automatically, live follow, re-assign anytime, shifts AND
+   matchdays, escort to station, career AND missions) and the reference images in
+   `Docs/Recovery/Sources/December_09_References/police_ref_1..6.jpg` (inspiration for layout and atmosphere, not a copy).
+These are permanent watch items: treat any violation as a bug and fix it before new features.
+
 - The client's words drive design. Existing code is only backend. Act as the producer and decide; do not wait.
 - Log every change and its test evidence in `Docs/Recovery/Implementation_Status.md` (top) and `PROJECT_STATE.md`.
 - Verify in Play mode before saying "done". Batch the work, then one test round. Few captures.

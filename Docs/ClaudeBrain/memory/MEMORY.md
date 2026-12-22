@@ -16,5 +16,9 @@
 - [ClaudeBrain in repo (20 Dec)](hooligan-claudebrain-in-repo.md) — all memory/notes/state mirrored in Docs/ClaudeBrain; sync + commit on every change
 - [Fresh sessions OK (19 Dec)](hooligan-fresh-sessions-ok.md) — start new sessions without asking when context is high; handoff md; log swap
 - [Senior producer + usage + all in repo (22 Dec)](hooligan-senior-producer-usage-22dec.md) — new PC: decide everything as 15+ yr producer, save usage, every md in repo; engine now Unity 6000.7.1f1
+- [Roman Urdu or English only (22 Dec)](hooligan-language-roman-urdu.md) — talk to the developer in Roman Urdu or English, never Hindi words
+- [Approvals via manager + notify (22 Dec)](hooligan-approvals-via-manager.md) — all approvals/inputs come to the developer in the manager session, with a push notification
+- [Global quality gates (22 Dec)](hooligan-global-quality-gates.md) — before all work: realistic movement, pavement/road only (no walls), stable perf/FPS, Police exactly per client chat + ref images
+- [Priorities + auto-resume (22 Dec)](hooligan-priorities-autoresume-22dec.md) — gameplay bugs + complete Police M3 + Police tutorial first; 3-hourly auto-resume task restarts lanes
 - [Session manager (22 Dec)](hooligan-session-manager-22dec.md) — this session manages all other sessions; old PC lanes are gone, start new ones as needed
 - [Mobile quality rules (20 Dec)](hooligan-mobile-quality-rules.md) — no 3D world text, only Mixamo chars, optimize w/o quality loss, purposeful Mixamo anims; restart at Docs/ClaudeBrain/GLOBAL_HANDOFF.md

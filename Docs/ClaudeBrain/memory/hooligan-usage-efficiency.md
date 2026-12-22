@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 2bdf7987-3a52-4baa-85bc-b04e89e74956
-  modified: 2026-12-19T11:17:25.249Z
+  modified: 2026-12-22T17:58:17.741Z
 ---
 
 The developer (19 Dec): "usage well maintained rkho and zada kaam km usage mein efficiently krwao"; 25% of the 5-hour limit went in 15 min.
@@ -21,5 +21,11 @@ The developer (19 Dec): "usage well maintained rkho and zada kaam km usage mein 
 - Brief each session in one message.
 
 Related: [[hooligan-finish-before-weekly-limit]], [[hooligan-batch-then-test]].
+
+22 Dec (new PC): the developer repeated it: avoid repeated work, especially reading many long files again and again. Read only the needed part (offset/limit, grep for the lines), never re-read a file already read this session, never read whole docs like AI_SCOPE_GUARDRAILS or Implementation_Status unless the task needs that section, and pass lanes a short brief instead of telling them to read everything.
+
+22 Dec: 13% of the 5-hour limit went before real work started (3 lanes reading code cold + long manager context). Rule: code-writer lanes run on Sonnet (`claude-sonnet-5-5`), only unity-lane on Opus; start at most 2-3 lanes; the manager does no file reading itself once lanes run.
+
+22 Dec night: usage hit 80% of the 5-hour window (developer very unhappy). Causes: the long manager context, 4-5 Opus lanes reading code cold, repeated status checks. Rules now: ALL lanes on Sonnet at medium effort (unity-lane included); manager does no file reads, answers from lane notes only, no screenshots; lanes read exact line ranges only and never re-read; at most 2 lanes working at once.
 
 19 Dec night: the developer said stop all tests for now ("sare tests ruk do filhal"); usage is near its end, so only gameplay code (compile-check only). Run tests again only when the developer asks or usage resets.
