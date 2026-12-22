@@ -77,7 +77,7 @@ police (blue star badge), game mark (HM shield).
 |---|---|---|
 | 00 | Style sheet | colours, type scale, button states, components, command tiles, icon set, crests, motion tokens |
 | 01 | Login | crest + wordmark, Play as guest (PlayFab guest), Link account, cloud-save state, language, privacy/terms, version |
-| 02 | Main menu | firm card + level, 4 currency chips, nav tiles (Crew, Objectives, Shop, Ranks), news, daily payout, next matchday + PLAY |
+| 02 | Main menu | **background = the current game art `Assets/Resources/M2Presentation/MainMenuBackground.png`** (loaded by `SimpleShellLayout`, 1672×941, cover-cropped at 50% / 35%) under a top/bottom + left/right dark vignette so the panels read; firm card + level, 4 currency chips, nav tiles (Crew, Objectives, Shop, Ranks), news, daily payout, next matchday + PLAY |
 | 03 | Mode selection | Home (green), Away (red), Police (blue, NEW) cards with crest, 3 goals each, play buttons; selected card lifted + glow |
 | 04a | Shop · Daily free | Watch & earn: 5 rewarded ads per day (counter 3/5, reset timer), each row shows what it gives; states ready / cooldown timer / claimed. 7-day login track (claimed, today, locked, day-7 rare). Daily deal with strike price |
 | 04b | Shop · Offers | Starter bundle (first purchase, once only, x5 value), limited-time Derby weekend (countdown, stock 1 left, strike price), No ads, Weekly gem pass in OWNED state with daily claim |
@@ -124,6 +124,9 @@ Global tokens: **Pop-in** scale 0.6→1.08→1, 320 ms back-out · **Press** sin
 - Icons: import the SVGs from `WP15_UI_Assets/` as 96–128 px sprites (or Vector Graphics package), white, tinted by plate.
 - Do not use blur behind popups; use the dim overlay.
 - Device check on a real Android/iOS phone is still needed after the build; editor captures alone are not device validation.
+
+## 9b. Approval (22 Dec)
+The developer approved the direction ("good work, now put it in the game"). The Main Menu keeps its current background image (path above).
 
 ## 10. Choices for the developer
 1. Approve the Floodlight Steel theme as a whole (or list the screens to change).
