@@ -79,14 +79,25 @@ police (blue star badge), game mark (HM shield).
 | 01 | Login | crest + wordmark, Play as guest (PlayFab guest), Link account, cloud-save state, language, privacy/terms, version |
 | 02 | Main menu | firm card + level, 4 currency chips, nav tiles (Crew, Objectives, Shop, Ranks), news, daily payout, next matchday + PLAY |
 | 03 | Mode selection | Home (green), Away (red), Police (blue, NEW) cards with crest, 3 goals each, play buttons; selected card lifted + glow |
-| 04 | Shop | tabs (Offers, Gems, Cash, Supplies & Intel, No ads), featured starter pack with timer, gem packs, free rewarded ad, cash for gems, No-ads. Prices are samples; the store shows real local prices |
+| 04a | Shop · Daily free | Watch & earn: 5 rewarded ads per day (counter 3/5, reset timer), each row shows what it gives; states ready / cooldown timer / claimed. 7-day login track (claimed, today, locked, day-7 rare). Daily deal with strike price |
+| 04b | Shop · Offers | Starter bundle (first purchase, once only, x5 value), limited-time Derby weekend (countdown, stock 1 left, strike price), No ads, Weekly gem pass in OWNED state with daily claim |
+| 04c | Shop · Currencies | packs for all 4 currencies: Gems for real money; Cash, Supplies and Intel for gems. Tags +%, Most popular, Best value |
+| 04d | Shop · Strategic items | recruit token, rare recruit, recovery kit, field hospital, speed-up 1 h / 8 h, police-heat reducer (daily limit reached state), bail out (Intel price); Owned count on every card |
 | 05 | Settings popup | Game/Graphics/Controls/Account tabs, music/SFX sliders, vibration + alerts toggles, quality segmented, language, restore purchases, privacy, support, player ID |
 | 06 | Reward popup | light rays, crest, "Objective complete" band, 3 reward tiles, Double it (rewarded ad) + Claim |
+| 06b | Ad reward popup | after a rewarded ad: +5 Gems, 4/5 left today, reset timer, Watch another + Collect |
 | 07 | Confirm popup | gold band question, item/crew preview, gem cost chip, Cancel + Confirm |
-| 08 | Loading | firm crest VS rival crest, mode band, tip card, progress bar |
+| 08A | Loading · variant A (Hooligan) | full-bleed dusk key art (firm with flares vs police shield line under stadium floodlights), area card "A1 Harbourne Docks", mode tag, tip with dots, crests VS, full-width sheen bar + % |
+| 08B | Loading · variant B (Police) | cinematic letterbox, night key art (precinct, light bars, shield line, searchlights), left brief panel: area "B3 Old Town", shift brief, tip, 12-segment bar + % |
 | 09 | Hooligan RTS HUD | top bar (firm, 4 currencies, heat, matchday), objectives, news, selected squad, 7 commands, minimap, world pins, move path |
 | 10 | Police RTS HUD | precinct bar (budget, intel, gems, public order, kick-off timer), incidents, radio, selected unit with visible kit, 6 police commands, one objective arrow, tap-to-send-officers feedback, minimap |
 | 11 | Matchday/Away result | VICTORY band, match report, MVP, rewards, Double rewards + Continue (defeat variant = red band) |
+
+## 7b. Shop and economy rules (placeholder numbers; real values from WP16_Economy_Design.md)
+- Currency bar on every screen after login (Cash, Supplies, Intel, Gems). Each green + opens the Shop on that currency. Over popups the bar stays above the dim. Hidden only on Login and Loading.
+- Gems are bought with real money; Cash, Supplies and Intel are bought with gems (steel price buttons with a gem icon). Real-money buttons are gold with the store price.
+- Card states: normal, tagged (+%, Most popular, Best value, Rare, x5 value), timer, stock left, strike price, owned (green border + Owned tag), limit reached (greyed), cooldown (greyed timer), claimed (check).
+- Rewarded ads are always optional; the No-ads purchase removes forced ads only.
 
 ## 8. Motion notes (for the transitions phase; also sticky notes under each board)
 Global tokens: **Pop-in** scale 0.6→1.08→1, 320 ms back-out · **Press** sink 5 px 90 ms, release 1.04→1 spring ·
@@ -99,7 +110,10 @@ Global tokens: **Pop-in** scale 0.6→1.08→1, 320 ms back-out · **Press** sin
 - Settings: dim 150 ms, panel pop 0.8→1.04→1; tab content cross-slides 40 px; toggle knob squash; exit 1→0.9 fade.
 - Reward: rays spin, crest drop + 10 px shake, items pop 120 ms apart with count-up; Claim flies items to bar; Double button breathes.
 - Confirm: small pop 0.85→1.03→1 (220 ms); shake if the player cannot afford it; exit 120 ms.
-- Loading: crests slide in and clash (shake + flash); bar sheen; tips cross-fade every 4 s; exit wipe to city.
+- Loading A: key-art push-in 1.06→1, two smoke layers drift (parallax), flares flicker, floodlight light sweep; area card stamps in; tips cross-fade every 4 s; bar sheen moves; 100% flash + wipe into the city.
+- Loading B: letterbox bars slide in, searchlights sweep, light bars alternate blue/red, brief lines type in, each bar segment pops with a spark; bars slide away at 100%.
+- Shop: tab content slides 60 px; ad rows wiggle when ready, cooldown counts live; login tile flips to a check; buys burst icons to the matching chip (punch + count-up); limit reached shakes 6 px.
+- Ad reward: gem drop + bounce, +5 count-up, counter punch, Collect arcs gems to the chip.
 - Hooligan HUD: panels slide in from their own edges (80 ms stagger); command lift + ring; target ring pulse; new row slide + flash; heat meter pulses red when rising.
 - Police HUD: same timings, blue accent; incident card slides in with 2 blue flashes; objective arrow bobs 8 px; dispatch stamp + dashed path draws.
 - Result: dim; VICTORY band slams 2→1 + 10 px shake; stats count up row by row; MVP flips in; rewards fly to the bar. Defeat: red, slower, no shake.
@@ -110,3 +124,8 @@ Global tokens: **Pop-in** scale 0.6→1.08→1, 320 ms back-out · **Press** sin
 - Icons: import the SVGs from `WP15_UI_Assets/` as 96–128 px sprites (or Vector Graphics package), white, tinted by plate.
 - Do not use blur behind popups; use the dim overlay.
 - Device check on a real Android/iOS phone is still needed after the build; editor captures alone are not device validation.
+
+## 10. Choices for the developer
+1. Approve the Floodlight Steel theme as a whole (or list the screens to change).
+2. Loading screen: variant **A** (full-bleed key art + bottom bar) or **B** (cinematic letterbox + left brief panel). Either layout works for both modes by swapping the key art and accent.
+3. Shop layout: four tabs (Daily free first, then Offers, Currencies, Items). Keep Daily free as the opening tab?
