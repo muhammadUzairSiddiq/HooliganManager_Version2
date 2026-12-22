@@ -1,3 +1,22 @@
+# Unity 6000.7 integration round - 22 December 2026 (unity-lane)
+
+**Committed:** `85b0a1b7` (packages, `UnityStats.batches` compat), `5f50d65f` (P0 GameFeedback), `b3afc1fb` (integration: Police, economy, perf, crowd, music, AppLovin MAX, walls, world UI, EXTRACT).
+
+**Evidence (editor only, no device claim):**
+| Check | Result |
+|---|---|
+| Unity compile, 6000.7.1f1, all handovers + MAX | 0 `error CS` (both assemblies rebuilt 23:33) |
+| `frontend-entry` (Splash > GDPR > Login > MainMenu > Hooligan/Police New+Continue) | 55/55 before the world-UI scan; 59/63 after adding it (4 fails = 3D world UI, fixed since, not re-run) |
+| `nav-walls` A1-A4 | 0 NavMesh triangles in buildings, 0 of 1600 path samples through buildings; crowd walker tracks 0 points in buildings (was 1407 inside, 12 %) |
+| `wp9-matchday`, `wp9-away` | 44/45 each; only fail = 3D world UI (fixed since, not re-run) |
+| `wp13-away-strong` | FAIL: crew wiped by turf holders (0 pushes held, 2 lost), EXTRACT never reached |
+| `perf-render` | UNUSABLE: 17 draw calls / 13 tris reported (Game view not visible to the profiler); GC ~13.7 KB/frame |
+| `crowd-atlas-rebake` | OK, Home 12 / Rival 8 variants |
+
+**Changes:** crowd walkers fit to the NavMesh (`CityCrowd.FitTrack`), City Road cost 3 (+ van routes road-first), shop-sign `TextMesh` hidden and world `HealthBarCanvas` off in the new city, bridge `nav-walls` / `world-scan` / `wp6b-portraits` / `music-profile` / `max-define` / `economy-wp16`, WP6b squad face atlas (`Resources/NewCityPortraits/CrewFaces.png`), GameFeedback source recreation, `FixUrpAssetVersions` only on 6000.0, AppLovin MAX 9.7.1 (SHA-256 a8d549d4e918f19bcfe9ec41db37b2ec3a88d37f5badd2bf74fe3e989daba52e, github.com/AppLovin/AppLovin-MAX-Unity-Plugin release_9_7_1, `APPLOVIN_MAX` on Android + iPhone; keys still placeholders), GDK packages removed (nothing used them).
+
+**Not done / not verified:** EXTRACT fix (`AwayExtractionSystem` re-orders walkers every 1.5 s) never run; `APPLOVIN_MAX` branch not compiled in the editor (Android/iPhone only); no Play run since integration (wp9, Police A1-A3, nav-walls after Police files, squad panel capture); music not listened to; stale wp9 Home 38/84 -> 28/60 check updated but not run; `unused-characters-list.md` awaits a yes (nothing deleted); UI parts 1-2 not integrated.
+
 # Engine upgrade to Unity 6000.7.1f1 (new PC) - 22 December 2026 (manager session)
 
 Developer's decision (22 Dec): the new PC has only Unity 6000.7.1f1, so the project moves to it instead of reinstalling

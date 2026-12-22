@@ -3,10 +3,62 @@
 Last update: 20 Dec 2026, about 07:45 PKT. **Work stopped for the PC move; read `GLOBAL_HANDOFF.md` first** (the 20 Dec developer issues, what is done and what is pending). Update this file whenever state changes.
 
 ## 22 Dec: new PC
+- 22 Dec unity-lane: 6000.7 compile 0 errors with all handovers + AppLovin MAX; nav-walls 0 inside A1-A4; commits 85b0a1b7, 5f50d65f, b3afc1fb. Details top of Docs/Recovery/Implementation_Status.md. Open: EXTRACT untested, one test round after Police.
 - **Engine is now Unity 6000.7.1f1** (developer's choice; was 6000.0.80f1). Script port done, runtime compiles 0 errors
   offline; details and remaining checks in `Docs/Recovery/Implementation_Status.md` (top).
 - This Claude session is the **session manager** (developer, 22 Dec). The old PC lanes (unity-lane, hooligan-spec,
   hooligan-tests) do not exist here; new lanes are started from this session and listed below when they exist.
+- Lanes started 22 Dec (new PC):
+  - `unity-lane` (local_8800db20): ONLY Unity owner. 6000.7 compile + GDK package decision, baseline suites, stale
+    test thresholds (28/60, zoom 26-60), squad portraits (5.1), unused-character LIST only (5.2, no delete).
+  - `ui-crowd-lane` (local_12d0ca98): code writer in its scratchpad. One result modal / popup cleanup (5.7), crowd
+    event actions (5.6).
+  - `perf-lane` (local_6a2566a2): code writer in its scratchpad. Mobile optimization pass + perf command (5.3), crowd
+    texture atlas (5.5).
+  - The manager forwards writer handovers to unity-lane between rounds.
+  - Later on 22 Dec (usage at 20%, nothing visible yet): perf-lane STOPPED. unity-lane narrowed to commit the compile,
+    portraits (5.1) and the Away one-tap EXTRACT fix, with no full baseline round. ui-crowd-lane continues on Sonnet.
+    The developer then asked to keep optimization running: perf-lane RESUMED (Sonnet), optimization pass first, crowd
+    textures after.
+  - Developer, 22 Dec, "most important": characters walk through houses/walls; they must walk only on pavements and
+    roads. Given to unity-lane as top priority (NavMesh cause + rebake A1-A4 + path-inside-building check = 0) and to
+    ui-crowd-lane (crowd movers follow NavMesh/pavement paths).
+  - Developer, 22 Dec: old 3D world-space UI and OLD characters are still visible in play. Given to unity-lane as the
+    second top priority: check every menu route lands in the new city, Play-mode scan for world-space UI and non-WP6b
+    characters (reusable bridge command), fix to 0/0.
+  - Developer, 22 Dec: the UI is still poor. New `ui-design-lane` (local_71084368) makes high-fidelity HTML/SVG
+    mockups of every screen in ONE professional strategy-RTS theme for approval FIRST (doc
+    `Docs/Recovery/New_City/WP15_UI_Theme_Mockups.md`). After approval: build in Unity, then juicy transitions. No local
+    image model or Blender on this PC, so mockups are vector and rebuildable 1:1 in Unity UI.
+  - perf-lane and ui-crowd-lane finished their first tasks in scratchpads (0 compile errors, untested); handovers
+    forwarded to unity-lane for one round after the two top priorities.
+  - Developer, 22 Dec: strong full RTS economy per client requirements, with rewarded ads, IAP and a proper shop that
+    has daily free ads. ui-crowd-lane now writes `Docs/Recovery/New_City/WP16_Economy_Design.md` and the code;
+    ui-design-lane's shop mockup includes the daily free ad section. Real IDs still blocked on the developer.
+  - Developer, 22 Dec: music and loading screen are very poor. ui-design-lane: premium loading screen mockup (2 variants).
+    perf-lane: music audit + licensed shortlist + `WP17_Music_Plan.md` + music director code; downloads only after the
+    developer approves the list.
+  - Decisions 22 Dec (developer): mockups approved (Main Menu keeps its current background) -> ui-design-lane now
+    writes the Unity UI + juicy transitions in its scratchpad for unity-lane. Ad SDK = **AppLovin MAX** (SDK not on
+    this PC; download pending developer's OK). Economy v1 numbers/prices: producer-approved, tune after playtest.
+    Music: must stay light (<~4 MB, max 5 tracks, streamed Vorbis) and the developer listens before any download.
+  - AppLovin MAX 9.7.1 unitypackage downloaded with the developer's OK (official GitHub release_9_7_1, SHA-256
+    a8d549d4...a52e) to the manager scratchpad; unity-lane imports it with the economy handover (ui-crowd-lane:
+    economy v1 on AppLovin MAX, rewarded-only, interstitials off). Music shortlist (5 tracks, ~3.1 MB) awaits the
+    developer's listening choice; plan in `WP17_Music_Plan.md`.
+  - Speed-up (developer wants the UI in fast): unity-lane order = P0 loading -> one integration round (perf, crowd,
+    economy, MAX, nav-walls) -> new UI part 1 (theme, Loading, Main Menu, Mode Select, Shop, popups) -> old-UI scan.
+    ui-design-lane hands the UI over in 2 parts. The manager decided the music itself (5 tracks); downloads running.
+- **Lane ids (for the auto-resume task):** manager = this session (local_6c262e36); unity-lane = local_8800db20;
+  police-lane = local_268a7084 (Sonnet); ui-design-lane = local_71084368; ui-crowd-lane = local_12d0ca98 (Sonnet,
+  idle, work done); perf-lane = local_6a2566a2 (Sonnet, idle, work done).
+- **Priorities (developer, 22 Dec evening):** gameplay bugs + complete Police M3 + full Police tutorial first; UI parts
+  after. police-lane audits Police (manager estimate 45-50% of the M3 Police scope), fixes A2 van/escort and
+  determinism, builds shift structure, Public Order, Police Matchday, career/missions and the tutorial.
+- **Auto-resume:** scheduled task `hooligan-auto-resume` every 3 h nudges idle/stalled lanes after the 5-hour limit
+  resets and appends a line here.
+- The mesh simplifier package is embedded in `Packages/com.whinarn.unitymeshsimplifier` (v3.1.1, MIT), so no Git is
+  needed to open the project.
 - Old-PC-only items still missing here: portable Blender, `D:\Tools\Mixamo_Downloads`, the 4 gitignored >100 MB meshes.
 
 ## Project
