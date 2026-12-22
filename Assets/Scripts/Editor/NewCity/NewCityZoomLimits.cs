@@ -52,7 +52,7 @@ namespace HooliganManager.NewCity.EditorTools
 
         static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; }
 
-        static string Stats() => $"{UnityStats.triangles / 1000}k tris, {UnityStats.batches} batches, {UnityStats.drawCalls} draw calls";
+        static string Stats() => $"{UnityStats.triangles / 1000}k tris, {UnityStatsCompat.Batches} batches, {UnityStats.drawCalls} draw calls";
 
         /// <summary>Ground hits of the four frame corners of the camera as rendered.</summary>
         static Vector3[] Corners(Camera cam)

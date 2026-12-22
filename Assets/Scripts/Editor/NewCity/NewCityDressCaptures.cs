@@ -107,7 +107,7 @@ namespace HooliganManager.NewCity.EditorTools
                         string path = $"{Folder}{Prefix}_dressed_{f.tag}_{p}_{s.x}x{s.y}.png";
                         NewCityPlayRunner.Capture(rig.Camera, path, s.x, s.y);
                         var (meshes, impostors) = crowd && crowd.enabled ? crowd.DrawnIn(rig.Camera) : (0, 0);
-                        lines.Add($"{path}  focus ({f.focus.x:0},{f.focus.z:0}) {f.distance:0} m, pitch {rig.Pitch:0.0}; frame stats {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityEditor.UnityStats.batches} batches, {UnityEditor.UnityStats.drawCalls} draw calls, {UnityEditor.UnityStats.setPassCalls} set-pass; crowd in frame {meshes + impostors} people: {meshes} meshes = {meshes * (crowd ? crowd.TrianglesPerPerson : 0) / 1000}k tris + {impostors} impostors = {impostors * 2} tris");
+                        lines.Add($"{path}  focus ({f.focus.x:0},{f.focus.z:0}) {f.distance:0} m, pitch {rig.Pitch:0.0}; frame stats {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityStatsCompat.Batches} batches, {UnityEditor.UnityStats.drawCalls} draw calls, {UnityEditor.UnityStats.setPassCalls} set-pass; crowd in frame {meshes + impostors} people: {meshes} meshes = {meshes * (crowd ? crowd.TrianglesPerPerson : 0) / 1000}k tris + {impostors} impostors = {impostors * 2} tris");
                     }
                 }
             }
@@ -126,7 +126,7 @@ namespace HooliganManager.NewCity.EditorTools
                     rig.SetDistance(f.distance, true); rig.FocusOn(f.focus, true); rig.ApplyPose();
                     yield return .3f;
                     rig.Camera.Render(); yield return .1f;
-                    lines.Add($"breakdown {f.tag} day, shadows off{(pass == 1 ? ", crowd off" : "")}: {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityEditor.UnityStats.batches} batches");
+                    lines.Add($"breakdown {f.tag} day, shadows off{(pass == 1 ? ", crowd off" : "")}: {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityStatsCompat.Batches} batches");
                 }
             }
             for (int i = 0; i < casters.Count; i++) casters[i].shadows = shadowModes[i];

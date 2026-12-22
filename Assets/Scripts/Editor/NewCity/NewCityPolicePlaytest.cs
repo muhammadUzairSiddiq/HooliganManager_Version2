@@ -157,7 +157,7 @@ namespace HooliganManager.NewCity.EditorTools
             Look(focus, distance);
             if (Hud) Hud.ForCapture(rig.Camera, true);   // 20 Dec: HUD in the camera before the wait, so TAA history has it (no ghosted text)
             yield return .15f; Look(focus, distance);   // 19 Dec: let a game-view frame render so the stats below are this view's (they were the previous frame's)
-            string stats = $"{UnityStats.triangles / 1000}k tris, {UnityStats.batches} batches, {UnityStats.drawCalls} draw calls"; lastShotDc = UnityStats.drawCalls; maxShotDc = Mathf.Max(maxShotDc, lastShotDc);
+            string stats = $"{UnityStats.triangles / 1000}k tris, {UnityStatsCompat.Batches} batches, {UnityStats.drawCalls} draw calls"; lastShotDc = UnityStats.drawCalls; maxShotDc = Mathf.Max(maxShotDc, lastShotDc);
             var path = $"{Folder}Captures/WP10_{Tag.ToUpperInvariant()}_{name}_1672x941.png";
             var urpCam = rig.Camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             if (urpCam) urpCam.resetHistory = true;   // 20 Dec: the capture is a different size from the game view; stale TAA history smeared the HUD text
