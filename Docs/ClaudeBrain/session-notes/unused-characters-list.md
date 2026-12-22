@@ -62,3 +62,4 @@ None of them is in the build. They only need to compile.
    - Then delete Group B (about 82 MB, about 59 MB of it reached through Resources).
 
 After any deletion, run `old-char-scan`, wp9 Home/Matchday/Away and Police A1.
+- 22 Dec: developer approved Group A deletion; deleted in commit 85654b45 (411 files, ~340 MB). Group B waits for the old-city decision.

@@ -22,6 +22,10 @@ Steps (each step: the named lane, then commit):
    Hooligan Home/Matchday/Away gaps in the new city (EXTRACT, crew wipe flow).
 4. perf-lane (code, parallel): optimization pass 2 so gameplay is smooth (fix `perf-render` readings, GC < 5 KB/frame,
    LODs, crowd impostor distance), plus remove any remaining non-WP6b character from the new city.
+   Producer decision 22 Dec: the old city is no longer shipped. Also remove Group B of
+   `Docs/ClaudeBrain/session-notes/unused-characters-list.md` (~82 MB: `Generated/NewRoleCharacters`, `Floreswa`,
+   `Models/Character`, `Resources/RoleCharacterModels.asset`) with the code/scene changes listed there; old-city
+   checks (wp9-oldcity) are retired. unity-lane does the scene part in step 5.
 5. unity-lane: integrate 2-4, Login/PlayFab guest + offline fallback, IAP (Unity Purchasing, placeholder IDs) and
    AppLovin rewarded ads working in editor simulation; commit.
 6. ONE big test-and-fix round (unity-lane + writers fixing): entry flow, Hooligan Home/Matchday/Away, Police A1-A4,
