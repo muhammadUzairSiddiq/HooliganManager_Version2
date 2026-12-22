@@ -124,7 +124,7 @@ public class RecruitDialogBox : MonoBehaviour
         brt.offsetMax = new Vector2(-28f, -64f);
         _body.alignment = TextAlignmentOptions.TopLeft;
         _body.color = new Color(0.92f, 0.94f, 0.97f);
-        _body.enableWordWrapping = true;
+        _body.textWrappingMode = TextWrappingModes.Normal;
 
         var rowGo = new GameObject("Buttons", typeof(RectTransform), typeof(HorizontalLayoutGroup));
         rowGo.transform.SetParent(_root.transform, false);

@@ -88,7 +88,7 @@ public sealed class SocialNpc : MonoBehaviour
     public void Configure(string location, bool showPrompt)
     {
         venue = string.IsNullOrWhiteSpace(location) ? "CITY STREET" : location.ToUpperInvariant();
-        int index = GetInstanceID() & int.MaxValue;
+        int index = this.StableId() & int.MaxValue;
         string[] names;
         string[] lines;
         if (venue.Contains("MARKET")) { names = MarketNames; lines = MarketLines; }
@@ -117,7 +117,7 @@ public sealed class SocialNpc : MonoBehaviour
     public string ReplyTo(string question)
     {
         string q=(question??string.Empty).ToLowerInvariant();
-        int variant=(GetInstanceID()&int.MaxValue)%3;
+        int variant=(this.StableId()&int.MaxValue)%3;
         if(q.Contains("weather")||q.Contains("rain")||q.Contains("sun"))
             return variant==0?"Looks dry for now, but the wind is picking up near the ground.":variant==1?"Clouds are coming over. Good weather for keeping the streets busy.":"It should stay clear through the next matchday rush.";
         if(q.Contains("stadium")||q.Contains("match")||q.Contains("game")||q.Contains("football"))

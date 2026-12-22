@@ -107,7 +107,7 @@ public static class NewCityHooligan
     {
         var npc = person.GetComponent<SocialNpc>();
         if (npc && npc.DisplayName.Contains("STEWARD")) return Character(Steward);
-        int h = StableHash(person.name + person.GetInstanceID());
+        int h = StableHash(person.name + person.StableId());
         if (person.name == "Matchday Supporter") return Character((h & 1) == 0 ? HomeFans[(h >> 1) % HomeFans.Length] : RivalFans[(h >> 1) % RivalFans.Length]);
         return Character(Neutral[h % Neutral.Length]);
     }

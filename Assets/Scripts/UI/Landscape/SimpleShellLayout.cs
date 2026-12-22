@@ -192,7 +192,7 @@ public static class SimpleShellLayout
         note.text = "LAST SAVE    " + GameManager.LastSaveCaption();
         note.fontSize = 15f;
         note.enableAutoSizing = false;
-        note.enableWordWrapping = false;
+        note.textWrappingMode = TextWrappingModes.NoWrap;
         note.overflowMode = TextOverflowModes.Ellipsis;
         note.alignment = TextAlignmentOptions.Left;
         note.raycastTarget = false;

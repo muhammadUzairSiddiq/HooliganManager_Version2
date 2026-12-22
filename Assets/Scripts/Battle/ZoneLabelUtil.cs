@@ -22,7 +22,7 @@ public static class ZoneLabelUtil
         label.alignment = TextAlignmentOptions.Center;
         label.fontStyle = FontStyles.Bold;
         label.color = Color.white;
-        label.enableWordWrapping = false;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Overflow;
         ApplyReadableMaterial(label);
         var mr = label.GetComponent<Renderer>();
@@ -46,7 +46,6 @@ public static class ZoneLabelUtil
     static void ApplyReadableMaterial(TextMeshPro label)
     {
         if (!label) return;
-        ShaderUtilities.GetShaderPropertyIDs();
         var mat = label.fontMaterial;
         if (!mat) return;
         mat.EnableKeyword("OUTLINE_ON");

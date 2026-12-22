@@ -70,7 +70,7 @@ public static class HudIconFactory
             LandscapeUI.Place(label.rectTransform, 12 + iconSize + 6, 4, Mathf.Max(50, width - iconSize - 24), height - 8);
             label.alignment = TextAlignmentOptions.Center;
             label.color = Color.white;
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
             label.enableAutoSizing = true;
             label.fontSizeMin = 12;

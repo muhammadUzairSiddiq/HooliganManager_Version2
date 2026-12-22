@@ -63,7 +63,7 @@ public static class TrainRaidPlaytest
             foreach(var actor in group.Members)
             {
                 var nav=actor?actor.GetComponent<NavMeshAgent>():null;
-                rows.Add(actor&&nav?$"DETAIL actor={actor.GetInstanceID()}, alive={actor.IsAlive}, position={actor.transform.position}, type={nav.agentTypeID}, mask={nav.areaMask}, onMesh={nav.isOnNavMesh}, hasPath={nav.hasPath}, pending={nav.pathPending}, status={nav.pathStatus}, remaining={nav.remainingDistance}, escortFailure={actor.LastEscortFailure}":"DETAIL missing arrival actor or NavMeshAgent");
+                rows.Add(actor&&nav?$"DETAIL actor={actor.StableId()}, alive={actor.IsAlive}, position={actor.transform.position}, type={nav.agentTypeID}, mask={nav.areaMask}, onMesh={nav.isOnNavMesh}, hasPath={nav.hasPath}, pending={nav.pathPending}, status={nav.pathStatus}, remaining={nav.remainingDistance}, escortFailure={actor.LastEscortFailure}":"DETAIL missing arrival actor or NavMeshAgent");
             }
         }
         File.WriteAllLines(Report,rows);
@@ -121,7 +121,7 @@ public static class TrainRaidPlaytest
         // must walk to an actual business and finish exposed work there.
         var sites=CityBusinessSystem.Instance.Sites;var target=sites.FirstOrDefault(s=>director.TryStartShopRaid(s));
         Check(target&&director.ActiveRaids.Count==1,"An unguarded actual business accepts a real existing-gang raid assignment");if(!target)yield break;
-        var raid=director.ActiveRaids[0];var crewIds=raid.Crew.Select(a=>a.GetInstanceID()).ToArray();var origins=raid.Crew.Select(a=>a.transform.position).ToArray();int cash=d.Money,heat=d.PoliceHeat;
+        var raid=director.ActiveRaids[0];var crewIds=raid.Crew.Select(a=>a.StableId()).ToArray();var origins=raid.Crew.Select(a=>a.transform.position).ToArray();int cash=d.Money,heat=d.PoliceHeat;
         Check(raid.Crew.Length>=2&&raid.Crew.All(a=>!a.IsAmbientMatchdayUnit&&battle.EnemyAgents.Contains(a))&&raid.Crew.Select(a=>a.firmName).Distinct().Count()==1,"Raid uses multiple existing members of one real firm and does not invent an ambient army");
         CameraPanTouchOnly.Instance.FocusOn(target.transform.position);yield return new WaitForSeconds(4);
         Check(raid.Crew.Select((a,i)=>Vector3.Distance(a.transform.position,origins[i])>1).Any(value=>value),"Assigned raiders physically travel toward the shop");

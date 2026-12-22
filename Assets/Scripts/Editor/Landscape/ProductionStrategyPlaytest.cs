@@ -139,9 +139,9 @@ public static class ProductionStrategyPlaytest
         yield return HomeUntil(home,crew[0],()=>home.Progress>4||!home.IsBuilding,"Upgrade before native save");
         float savedWork=home.Progress;GameManager.Save();var loaded=SaveDataInLocal.DataLoad();
         Check(savedWork>0&&loaded.HomeBuildings.Any(b=>b.site==1&&b.constructing&&b.targetLevel==2&&b.workSeconds>=savedWork-.1f&&b.workerIds.Contains(crew[0].Data.AgentId)),"Native save retains unfinished investment, work progress and actual builder identity");
-        string builderId=crew[0].Data.AgentId;int oldHomeId=home.GetInstanceID();Time.timeScale=1;
+        string builderId=crew[0].Data.AgentId;int oldHomeId=home.StableId();Time.timeScale=1;
         GameData.instance.PlayerData=loaded;SceneManager.LoadScene("Gameplay");
-        yield return Until(()=>Ready()&&HomeTerritorySystem.Instance.GetInstanceID()!=oldHomeId,100);yield return new WaitForSecondsRealtime(3);Isolate();
+        yield return Until(()=>Ready()&&HomeTerritorySystem.Instance.StableId()!=oldHomeId,100);yield return new WaitForSecondsRealtime(3);Isolate();
         data=GameManager.Data;city=CityGameplay.Instance;home=HomeTerritorySystem.Instance;hud=ModernCityHud.Instance;select=AgentSelectionManager.instance;crew=BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive).ToArray();
         if(!home||!home.IsBuilding||home.Progress<savedWork-.1f)
         {

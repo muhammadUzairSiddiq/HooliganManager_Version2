@@ -70,13 +70,13 @@ public static class LandscapeUI
         t.enableAutoSizing = true; t.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
         t.alignment = align; t.color = color ?? White; t.raycastTarget = false;
         t.overflowMode = TextOverflowModes.Ellipsis;
-        t.enableWordWrapping = true;
+        t.textWrappingMode = TextWrappingModes.Normal;
         return t;
     }
     public static void FitBoxed(TextMeshProUGUI t, float minSize = 10f)
     {
         if (!t) return;
-        t.enableWordWrapping = false;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.overflowMode = TextOverflowModes.Ellipsis;
         t.enableAutoSizing = true;
@@ -112,7 +112,7 @@ public static class LandscapeUI
         var rim = Image("ResponseRim", i.transform, 2, 2, w - 4, 2, null, new Color(.4f, .89f, .83f, 0));
         var labelText = Text("Label", i.transform, label, 16, 4, w - 32, h - 8, Mathf.Clamp(h * .36f, 16, 22), null, true, TextAlignmentOptions.Center);
         i.gameObject.AddComponent<ConciseButtonCaption>();
-        labelText.enableWordWrapping = false;
+        labelText.textWrappingMode = TextWrappingModes.NoWrap;
         labelText.textWrappingMode = TextWrappingModes.NoWrap;
         labelText.fontSizeMin = 8;
         labelText.overflowMode = TextOverflowModes.Ellipsis;

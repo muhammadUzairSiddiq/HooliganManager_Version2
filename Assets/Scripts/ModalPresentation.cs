@@ -106,7 +106,7 @@ public sealed class ModalPresentation : MonoBehaviour
         _stampLabel.fontStyle = FontStyles.Bold;
         _stampLabel.color = new Color(0.92f, 0.05f, 0.06f, 1f);
         _stampLabel.raycastTarget = false;
-        _stampLabel.enableWordWrapping = false;
+        _stampLabel.textWrappingMode = TextWrappingModes.NoWrap;
         _stampRoot = canvasGo;
         _stampRoot.SetActive(false);
     }

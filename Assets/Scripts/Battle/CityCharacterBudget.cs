@@ -66,7 +66,7 @@ public sealed class CityCharacterVisibility : MonoBehaviour
         }
         budget.holdFall = false;
         budget.SetVisible(true);
-        budget.nextCheck = Time.frameCount + Mathf.Abs(target.GetInstanceID() % 7);
+        budget.nextCheck = Time.frameCount + Mathf.Abs(target.StableId() % 7);
         return budget;
     }
 

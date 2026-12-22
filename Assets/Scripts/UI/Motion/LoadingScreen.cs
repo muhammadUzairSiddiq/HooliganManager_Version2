@@ -99,7 +99,7 @@ namespace HooliganManager.UIKit
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)); go.transform.SetParent(p, false);
             var r = (RectTransform)go.transform; r.anchorMin = r.anchorMax = anchor; r.sizeDelta = sizeDelta;
             var t = go.GetComponent<TextMeshProUGUI>(); t.text = s; t.fontSize = size; t.fontStyle = style; t.alignment = TextAlignmentOptions.Center;
-            t.color = new Color32(238, 241, 234, 255); t.raycastTarget = false; t.enableWordWrapping = true;
+            t.color = new Color32(238, 241, 234, 255); t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.Normal;
             return t;
         }
     }

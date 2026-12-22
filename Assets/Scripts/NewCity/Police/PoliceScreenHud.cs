@@ -133,7 +133,7 @@ namespace HooliganManager.NewCity.Police
                 var c = caption.rectTransform; c.anchorMin = new Vector2(0, 1); c.anchorMax = new Vector2(1, 1); c.pivot = new Vector2(0, 1);
                 c.offsetMin = new Vector2(36, c.offsetMin.y); c.offsetMax = new Vector2(-(1600 - 1110 + 14), c.offsetMax.y);
                 c.sizeDelta = new Vector2(c.sizeDelta.x, 46);
-                caption.enableWordWrapping = true; caption.overflowMode = TextOverflowModes.Ellipsis; caption.fontSizeMin = 12;   // stacks to two lines / shrinks
+                caption.textWrappingMode = TextWrappingModes.Normal; caption.overflowMode = TextOverflowModes.Ellipsis; caption.fontSizeMin = 12;   // stacks to two lines / shrinks
             }
             // Officers: top fixed under the news feed, bottom on the bottom edge (grows with the frame)
             if (frame.Find("Officers") is RectTransform squad)

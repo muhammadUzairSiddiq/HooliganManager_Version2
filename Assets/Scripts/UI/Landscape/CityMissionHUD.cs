@@ -45,7 +45,7 @@ public sealed class CityMissionHUD : MonoBehaviour
             {
                 members.richText = true;
                 members.fontSize = 13;
-                members.enableWordWrapping = true;
+                members.textWrappingMode = TextWrappingModes.Normal;
                 members.color = Color.white;
             }
 

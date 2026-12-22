@@ -97,7 +97,7 @@ public sealed class CityNewsFeed:MonoBehaviour
     public static void ReportCasualty(AgentController member)
     {
         if(!member||member.Data==null)return;var feed=Ensure();if(!feed)return;feed.BindCampaign();
-        int actorId=member.GetInstanceID();if(feed.casualties.Contains(actorId))return;
+        int actorId=member.StableId();if(feed.casualties.Contains(actorId))return;
         if(feed.casualties.Count>=128)feed.casualties.Remove(feed.casualtyOrder.Dequeue());
         feed.casualties.Add(actorId);feed.casualtyOrder.Enqueue(actorId);
         // The existing game treats a fallen member as recoverable; report the

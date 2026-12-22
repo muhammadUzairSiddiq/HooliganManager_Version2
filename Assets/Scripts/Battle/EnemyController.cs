@@ -322,8 +322,8 @@ public class EnemyController : MonoBehaviour
             var d = GameManager.Data;
             bool ours = d != null && !string.IsNullOrEmpty(firmName) && (firmName == d.ClubName || firmName == d.FirmName || firmName == d.ClubShortName);
             IsLeader = !ours && firmName != "POLICE" && NewCityHooligan.ClaimRivalLeader(this);   // WP13 T1: the firm's first live member leads
-            characterPrefab = firmName == "POLICE" ? NewCityHooligan.PoliceOfficer(name + GetInstanceID())   // WP6b only in the new city, no old-city fallback (WP13 T1)
-                : ours ? NewCityHooligan.HomeFan(name + GetInstanceID()) : IsLeader ? NewCityHooligan.Character(NewCityHooligan.RivalLeader) : NewCityHooligan.RivalFan(name + GetInstanceID());
+            characterPrefab = firmName == "POLICE" ? NewCityHooligan.PoliceOfficer(name + this.StableId())   // WP6b only in the new city, no old-city fallback (WP13 T1)
+                : ours ? NewCityHooligan.HomeFan(name + this.StableId()) : IsLeader ? NewCityHooligan.Character(NewCityHooligan.RivalLeader) : NewCityHooligan.RivalFan(name + this.StableId());
             wp6 = true;
         }
         if (characterPrefab == null) return;
@@ -398,7 +398,7 @@ public class EnemyController : MonoBehaviour
         if (_impactPending && Time.time >= impactAt) AnimEvent_DealDamage();
         if (Time.time >= nextInterestCheck || !simulationActive && (_hasAggro || escortActive))
         {
-            nextInterestCheck = Time.time + .19f + Mathf.Abs(GetInstanceID() % 7) * .012f;
+            nextInterestCheck = Time.time + .19f + Mathf.Abs(this.StableId() % 7) * .012f;
             bool interested = escortActive || !CityActivityStreaming.Instance ||
                 CityActivityStreaming.Interested(transform.position, simulationActive) || _hasAggro;
             if (interested != simulationActive)

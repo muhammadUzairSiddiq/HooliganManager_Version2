@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 0860f333-5fa2-467b-b637-80934e26adbf
-  modified: 2026-12-19T19:38:36.611Z
+  modified: 2026-12-22T16:21:45.373Z
 ---
 
 On 20 Dec the developer asked for all memory, skills, md context, and pending, current and done work in one folder in the Unity repo, uploaded to GitHub. All future changes go there too, so a new machine or a clone loses nothing.
@@ -19,3 +19,4 @@ On 20 Dec the developer asked for all memory, skills, md context, and pending, c
 - Add new session-note groups to `session-notes/map.txt`.
 - On a fresh machine, run `tools/restore-brain.ps1`.
 - No secrets in the folder.
+- 22 Dec (new PC, repeated firmly): "not even a single thing out" — every md, doc, handoff, session note and state file goes inside the repo. Also copy anything written in a scratchpad or outside the repo into `Docs/ClaudeBrain/` before the turn ends. See [[hooligan-senior-producer-usage-22dec]].

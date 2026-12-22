@@ -57,7 +57,7 @@ namespace HooliganManager.NewCity
             if (Time.unscaledTime < nextScan) return;
             nextScan = Time.unscaledTime + 1.5f;
             var now = new HashSet<int>();
-            for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (IsArea(s)) now.Add(s.handle); }
+            for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (IsArea(s)) now.Add(s.GetHashCode()); }
             anyArea = now.Count > 0;
             if (now.SetEquals(scenes)) { PruneDestroyed(); return; }
             scenes.Clear(); scenes.UnionWith(now);

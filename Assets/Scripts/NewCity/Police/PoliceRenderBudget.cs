@@ -193,7 +193,7 @@ namespace HooliganManager.NewCity.Police
                     var lib = libs[kit];
                     var v = lib.variants[e.variant % lib.variants.Length];
                     if (v.poses == null || v.poses.Length == 0) continue;
-                    int pose = (Mathf.FloorToInt(Time.time * v.poses.Length / Mathf.Max(.2f, v.duration)) + e.variant * 5 + (e.body.GetInstanceID() & 7)) % v.poses.Length;
+                    int pose = (Mathf.FloorToInt(Time.time * v.poses.Length / Mathf.Max(.2f, v.duration)) + e.variant * 5 + (e.body.StableId() & 7)) % v.poses.Length;
                     var mesh = v.poses[pose];
                     if (!proxyDraws.TryGetValue(mesh, out var list)) { list = new List<Matrix4x4>(); proxyDraws[mesh] = list; proxyMat[mesh] = kitMats[kit]; }
                     list.Add(Matrix4x4.TRS(m.position, m.rotation, Vector3.one * s));

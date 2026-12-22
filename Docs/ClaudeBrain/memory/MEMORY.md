@@ -15,4 +15,6 @@
 - [Push at usage limit (19 Dec)](hooligan-push-at-limit.md) — commit+push m3-new-city when usage ~95-99%, else local only
 - [ClaudeBrain in repo (20 Dec)](hooligan-claudebrain-in-repo.md) — all memory/notes/state mirrored in Docs/ClaudeBrain; sync + commit on every change
 - [Fresh sessions OK (19 Dec)](hooligan-fresh-sessions-ok.md) — start new sessions without asking when context is high; handoff md; log swap
+- [Senior producer + usage + all in repo (22 Dec)](hooligan-senior-producer-usage-22dec.md) — new PC: decide everything as 15+ yr producer, save usage, every md in repo; engine now Unity 6000.7.1f1
+- [Session manager (22 Dec)](hooligan-session-manager-22dec.md) — this session manages all other sessions; old PC lanes are gone, start new ones as needed
 - [Mobile quality rules (20 Dec)](hooligan-mobile-quality-rules.md) — no 3D world text, only Mixamo chars, optimize w/o quality loss, purposeful Mixamo anims; restart at Docs/ClaudeBrain/GLOBAL_HANDOFF.md

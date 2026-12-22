@@ -475,7 +475,7 @@ public static class RtsControlPlaytest
         LivePoliceSystem.Instance.StopAllCoroutines();LivePoliceSystem.Instance.enabled=false;
         foreach(var march in UnityEngine.Object.FindObjectsByType<MatchdayMarch>(FindObjectsSortMode.None))march.enabled=false;
         foreach(var enemy in battle.EnemyAgents)if(enemy){enemy.StopAllCoroutines();enemy.SetCinematicIdle(true);enemy.enabled=false;}
-        var victims=battle.EnemyAgents.Where(e=>e&&e.IsAlive).GroupBy(e=>e.GetComponentInChildren<Animator>().avatar.GetInstanceID()).Select(g=>g.First()).Take(3).ToArray();
+        var victims=battle.EnemyAgents.Where(e=>e&&e.IsAlive).GroupBy(e=>e.GetComponentInChildren<Animator>().avatar.StableId()).Select(g=>g.First()).Take(3).ToArray();
         foreach(var victim in victims)
         {
             victim.SetCinematicIdle(true);

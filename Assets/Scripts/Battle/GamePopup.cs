@@ -117,7 +117,7 @@ public class GamePopup : MonoBehaviour
         var closeX=Button("CloseX",dialog.transform,"X",1416,28,64,60,"red");
         closeX.onClick.AddListener(Hide);
         body=Text("Body",dialog.transform,"",64,140,1376,400,30,White,false,TextAlignmentOptions.Center);
-        body.richText=true;body.overflowMode=TextOverflowModes.Overflow;body.enableWordWrapping=true;body.fontSizeMin=20;
+        body.richText=true;body.overflowMode=TextOverflowModes.Overflow;body.textWrappingMode = TextWrappingModes.Normal;body.fontSizeMin=20;
         scroll=Scroll("Options",dialog.transform,64,560,1376,230,grid:true);buttons=scroll.content;
         var grid=buttons.gameObject.AddComponent<GridLayoutGroup>();grid.spacing=new Vector2(14,14);grid.padding=new RectOffset(6,6,6,6);
         root.SetActive(false);

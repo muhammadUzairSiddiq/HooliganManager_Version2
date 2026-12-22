@@ -1,3 +1,29 @@
+# Engine upgrade to Unity 6000.7.1f1 (new PC) - 22 December 2026 (manager session)
+
+Developer's decision (22 Dec): the new PC has only Unity 6000.7.1f1, so the project moves to it instead of reinstalling
+6000.0.80f1. On 20 Dec the editor had already upgraded the packages (`Logs/Packages-Update.log`): Input System 6.7.0,
+URP 17.7.0, uGUI/TMP 2.7.0, Timeline 6.7.0, Purchasing 5.4.4 -> 5.5.1 (the guardrails said 5.4.4 is pinned; re-check
+the IAP flow on 5.5.1), plus 8 new built-in modules, and `com.unity.modules.vr` was removed.
+
+**Changes (script port, behaviour unchanged):**
+- New `Assets/Scripts/Compat/UnityObjectIdCompat.cs`: `StableId()` extension. `Object.GetInstanceID()` is a compile error
+  in 6000.7; game code only used it as a per-session int (hash seeds, set keys, graph names), so it now uses
+  `GetEntityId().GetHashCode()`. 13 runtime + 4 editor-playtest call sites changed.
+- TMP `enableWordWrapping = true/false` -> `textWrappingMode = TextWrappingModes.Normal/NoWrap` (16 sites).
+- `ZoneLabelUtil`: removed `ShaderUtilities.GetShaderPropertyIDs()` (the IDs are static readonly now).
+- `NewCityRenderCuller`: scene set keyed by `Scene.GetHashCode()` instead of `scene.handle` (now a `SceneHandle`).
+- Git for Windows installed on the new PC: Unity needs it for the git-URL package `com.whinarn.unitymeshsimplifier`.
+
+**Evidence:**
+| Check | Result |
+|---|---|
+| Offline csc (6000.7.1f1 Roslyn), Assembly-CSharp | 0 errors |
+| Offline csc, Assembly-CSharp-Editor | only `UnityMeshSimplifier` missing (package not fetched before Git was installed) |
+
+**Not yet done:** editor recompile after Unity restarts with Git; ~40 CS0618 obsolete warnings (FindObjectsSortMode,
+FindFirstObjectByType) left as warnings; no Play-mode suite has run on 6000.7 yet; Android build on 6000.7 not tried;
+no device check.
+
 # 20 Dec developer issues: no 3D world text, zoom 60 m, render culler, Mixamo walk/run + crowd rebake - 20 December 2026 07:00-07:45 (manager, stopped for the PC move)
 
 Restart point: `Docs/ClaudeBrain/GLOBAL_HANDOFF.md`, which has the full issue list and pending order.

@@ -2,8 +2,15 @@
 
 Last update: 20 Dec 2026, about 07:45 PKT. **Work stopped for the PC move; read `GLOBAL_HANDOFF.md` first** (the 20 Dec developer issues, what is done and what is pending). Update this file whenever state changes.
 
+## 22 Dec: new PC
+- **Engine is now Unity 6000.7.1f1** (developer's choice; was 6000.0.80f1). Script port done, runtime compiles 0 errors
+  offline; details and remaining checks in `Docs/Recovery/Implementation_Status.md` (top).
+- This Claude session is the **session manager** (developer, 22 Dec). The old PC lanes (unity-lane, hooligan-spec,
+  hooligan-tests) do not exist here; new lanes are started from this session and listed below when they exist.
+- Old-PC-only items still missing here: portable Blender, `D:\Tools\Mixamo_Downloads`, the 4 gitignored >100 MB meshes.
+
 ## Project
-- Unity 6000.0.80f1 mobile RTS, landscape. Repo branch `m3-new-city`; GitHub origin is `muhammadUzairSiddiq/HooliganManager_Version2`.
+- Unity mobile RTS, landscape (6000.7.1f1 since 22 Dec). Repo branch `m3-new-city`; GitHub origin is `muhammadUzairSiddiq/HooliganManager_Version2`.
 - People:
   - Developer: Uzair, who writes Roman Urdu. Reports go to him in short Roman Urdu with percentages.
   - Client: O Kilic. The client's words drive design (see `Docs/Recovery/Sources/`).

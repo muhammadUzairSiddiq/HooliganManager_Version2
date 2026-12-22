@@ -308,7 +308,7 @@ namespace HooliganManager.NewCity.Police
             animator.runtimeAnimatorController = null;
             animator.cullingMode = AnimatorCullingMode.CullCompletely;
             var dog = model.AddComponent<DogAnimator>();
-            dog.graph = PlayableGraph.Create("WP10 dog " + model.GetInstanceID());
+            dog.graph = PlayableGraph.Create("WP10 dog " + model.StableId());
             dog.graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
             dog.mixer = AnimationMixerPlayable.Create(dog.graph, clips.Length);
             for (int i = 0; i < clips.Length; i++)

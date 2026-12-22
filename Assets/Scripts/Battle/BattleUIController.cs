@@ -253,7 +253,7 @@ public class BattleUIController : MonoBehaviour
         {
             _nextSquadSummary = Time.unscaledTime + 0.25f;
             playerCountText.richText = true;
-            playerCountText.enableWordWrapping = true;
+            playerCountText.textWrappingMode = TextWrappingModes.Normal;
             playerCountText.fontSize = 13f;
             playerCountText.text = SquadSummary();
         }
@@ -581,7 +581,7 @@ public class BattleUIController : MonoBehaviour
         // Twice the normal size so ALERT lines are readable on phone.
         selectedUnitsLabel.fontSize = Mathf.Max(_alertBaseFontSize * 2f, 44f);
         selectedUnitsLabel.text = message;
-        selectedUnitsLabel.enableWordWrapping = true;
+        selectedUnitsLabel.textWrappingMode = TextWrappingModes.Normal;
 
         var rt = selectedUnitsLabel.rectTransform;
         if (rt != null)
@@ -710,7 +710,7 @@ public class BattleUIController : MonoBehaviour
         label.enableAutoSizing = true;
         label.fontSizeMin = 13;
         label.fontSizeMax = 20;
-        label.enableWordWrapping = false;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
         label.overflowMode = TextOverflowModes.Overflow;
         label.gameObject.SetActive(true);
         var icon = pauseButton.transform.Find("Icon")?.GetComponent<UnityEngine.UI.Image>();
