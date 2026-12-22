@@ -1,0 +1,336 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using HooliganManager.NewCity;
+using Unity.Profiling;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+
+namespace HooliganManager.NewCity.EditorTools
+{
+    /// <summary>
+    /// 22 Dec mobile optimization tooling (perf-lane). Bridge commands (write into .utmp/newcity-command.txt):
+    ///   perf-materials[:fix]            SRP-Batcher / GPU-instancing report for character, kit and dressing materials; :fix turns instancing on
+    ///   perf-lod[:fix]                  WP6b character LODGroups: triangles per LOD (LOD0 limit 8000), screen sizes, distances; :fix rewrites thresholds
+    ///   perf-static:A1..A4[:apply]      static-batching report for an area scene; :apply sets BatchingStatic on safe renderers and saves the scene
+    ///   perf-textures[:apply]           Android/iOS ASTC + max-size rules for NewCity textures (report, :apply writes only the platform overrides)
+    ///   crowd-atlas-rebake              rebakes the crowd pose libraries with the per-kit texture atlas (uv0 kept) and the impostor atlases
+    ///   perf-render:&lt;label&gt;[:A1,A2]       Play-mode render measurement matrix (draw calls, batches, set-pass, tris, shadow casters, ms, GC)
+    /// Reports go to Artifacts/NewCity/perf-*.txt. Editor numbers rank costs; they are not device numbers.
+    /// </summary>
+    public static class NewCityMobilePerf
+    {
+        const string Out = "Artifacts/NewCity/";
+        const int Lod0TriLimit = 8000;
+
+        public static bool Handles(string c) => c.StartsWith("perf-materials") || c.StartsWith("perf-lod") || c.StartsWith("perf-static:") || c.StartsWith("perf-textures")
+            || c.StartsWith("perf-render:") || c == "crowd-atlas-rebake";
+
+        public static void Run(string command)
+        {
+            Directory.CreateDirectory(Out);
+            var p = command.Split(':');
+            bool flag = p.Length > 1 && (p[p.Length - 1] == "fix" || p[p.Length - 1] == "apply");
+            if (p[0] == "perf-materials") Materials(flag);
+            else if (p[0] == "perf-lod") Lods(flag);
+            else if (p[0] == "perf-static") Static(p.Length > 1 ? p[1] : "A2", flag);
+            else if (p[0] == "perf-textures") Textures(flag);
+            else if (p[0] == "crowd-atlas-rebake")
+            {
+                NewCityCrowdPoses.ForceRebake = true;
+                try { File.AppendAllText(Out + "crowd-rebake.txt", DateTime.Now.ToString("s") + " atlas " + NewCityCrowdPoses.Rebake() + "\n"); }
+                finally { NewCityCrowdPoses.ForceRebake = false; }
+            }
+            else if (p[0] == "perf-render") RenderBegin(p.Length > 1 ? p[1] : "run", p.Length > 2 ? p[2] : "A1,A2");
+        }
+
+        // ------------------------------------------------------------------ materials
+
+        static readonly MethodInfo BatcherCode = typeof(ShaderUtil).GetMethod("GetSRPBatcherCompatibilityCode", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(Shader), typeof(int) }, null);
+
+        static string Batcher(Shader s)
+        {
+            if (!s) return "no shader";
+            if (BatcherCode == null) return "unknown (API missing)";
+            try { return (int)BatcherCode.Invoke(null, new object[] { s, 0 }) == 0 ? "compatible" : "NOT compatible"; } catch { return "unknown"; }
+        }
+
+        static void Materials(bool fix)
+        {
+            var folders = new[] { "Assets/NewCity" }.Where(Directory.Exists).ToArray();
+            var mats = AssetDatabase.FindAssets("t:Material", folders).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Material>).Where(m => m).ToList();
+            var sb = new StringBuilder($"MATERIALS {DateTime.Now:s}  {mats.Count} under Assets/NewCity (fix={fix})\n");
+            int notBatcher = 0, changed = 0, off = 0;
+            foreach (var g in mats.GroupBy(m => m.shader ? m.shader.name : "none").OrderByDescending(g => g.Count()))
+            {
+                string bat = Batcher(g.First().shader);
+                int inst = g.Count(m => m.enableInstancing);
+                sb.AppendLine($"  {g.Count(),4} x {g.Key,-50} SRP Batcher {bat}; instancing {inst}/{g.Count()}");
+                if (bat.StartsWith("NOT")) notBatcher += g.Count();
+                foreach (var m in g)
+                {
+                    if (m.enableInstancing) continue; off++;
+                    if (!fix || g.Key.StartsWith("Hidden") || g.Key == "none") continue;
+                    m.enableInstancing = true; EditorUtility.SetDirty(m); changed++;
+                }
+            }
+            sb.AppendLine($"materials with instancing off: {off}; changed: {changed}; on shaders that are NOT SRP Batcher compatible: {notBatcher}");
+            sb.AppendLine("note: when the SRP Batcher accepts a material it batches by shader variant and ignores instancing; instancing helps only the incompatible shaders and DrawMeshInstanced crowds.");
+            // renderers with a MaterialPropertyBlock break the SRP Batcher: scan loaded scenes
+            var mpb = new Dictionary<string, int>();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (r.HasPropertyBlock()) { var k = r.GetType().Name + " " + (r.sharedMaterial ? r.sharedMaterial.name : "-"); mpb[k] = mpb.TryGetValue(k, out var n) ? n + 1 : 1; }
+            sb.AppendLine($"renderers with a MaterialPropertyBlock in the open scenes (excluded from the SRP Batcher): {mpb.Values.Sum()}");
+            foreach (var kv in mpb.OrderByDescending(x => x.Value).Take(15)) sb.AppendLine($"  {kv.Value,4} {kv.Key}");
+            if (changed > 0) AssetDatabase.SaveAssets();
+            File.WriteAllText(Out + "perf-materials.txt", sb.ToString());
+        }
+
+        // ------------------------------------------------------------------ character LODs
+
+        static int Tris(Renderer r)
+        {
+            Mesh m = r is SkinnedMeshRenderer s ? s.sharedMesh : r.GetComponent<MeshFilter>() ? r.GetComponent<MeshFilter>().sharedMesh : null;
+            if (!m) return 0;
+            long n = 0; for (int i = 0; i < m.subMeshCount; i++) n += m.GetIndexCount(i) / 3;
+            return (int)n;
+        }
+
+        // vertical FOV 40 (CityCameraRig.Design); characters are drawn at the crowd display scale (1.5)
+        static float Rel(float height, float distance) => height * 1.5f / (2f * distance * Mathf.Tan(CityCameraRig.Design.Fov * .5f * Mathf.Deg2Rad));
+
+        static void Lods(bool fix)
+        {
+            const string dir = "Assets/NewCity/Art/Prefabs/Characters/";
+            var sb = new StringBuilder($"CHARACTER LODS {DateTime.Now:s} (LOD0 limit {Lod0TriLimit} tris; fix={fix}); camera distances min {CityCameraRig.Design.Min}, default {CityCameraRig.Design.Default}, max {CityCameraRig.Design.Max}\n");
+            foreach (var path in Directory.GetFiles(dir, "WP6b_*.prefab").Select(f => f.Replace('\\', '/')))
+            {
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    var group = root.GetComponentInChildren<LODGroup>(true);
+                    var all = root.GetComponentsInChildren<Renderer>(true);
+                    if (!group) { sb.AppendLine($"{Path.GetFileName(path)}: NO LODGroup ({all.Length} renderers, {all.Sum(Tris)} tris)"); continue; }
+                    var lods = group.GetLODs();
+                    var tris = lods.Select(l => l.renderers.Where(r => r).Sum(Tris)).ToArray();
+                    var b = new Bounds(); bool any = false;
+                    foreach (var r in lods[0].renderers) if (r) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+                    float h = Mathf.Max(b.size.y, 1.7f);
+                    string state = string.Join(" / ", lods.Select((l, i) => $"LOD{i} {tris[i]} tris @{l.screenRelativeTransitionHeight:0.000}"));
+                    string flag = tris[0] > Lod0TriLimit ? $"  <-- LOD0 over {Lod0TriLimit}" : "";
+                    string at = $"screen height at {CityCameraRig.Design.Min:0}/{CityCameraRig.Design.Default:0}/{CityCameraRig.Design.Max:0} m: {Rel(h, CityCameraRig.Design.Min):0.000}/{Rel(h, CityCameraRig.Design.Default):0.000}/{Rel(h, CityCameraRig.Design.Max):0.000}";
+                    sb.AppendLine($"{Path.GetFileName(path)}: {state}{flag}; height {h:0.0} m; {at}");
+                    if (fix && lods.Length == 3)
+                    {   // LOD0 only while closer than 34 m (tight zoom), LOD1 to 66 m, LOD2 to 140 m, culled beyond
+                        lods[0].screenRelativeTransitionHeight = Rel(h, 34f); lods[1].screenRelativeTransitionHeight = Rel(h, 66f); lods[2].screenRelativeTransitionHeight = Rel(h, 140f);
+                        group.SetLODs(lods); group.fadeMode = LODFadeMode.None; group.RecalculateBounds();
+                        PrefabUtility.SaveAsPrefabAsset(root, path);
+                        sb.AppendLine($"   -> thresholds set to {lods[0].screenRelativeTransitionHeight:0.000} / {lods[1].screenRelativeTransitionHeight:0.000} / {lods[2].screenRelativeTransitionHeight:0.000}");
+                    }
+                }
+                finally { PrefabUtility.UnloadPrefabContents(root); }
+            }
+            File.WriteAllText(Out + "perf-lod.txt", sb.ToString());
+        }
+
+        // ------------------------------------------------------------------ static batching
+
+        static void Static(string area, bool apply)
+        {
+            var path = Directory.GetFiles(NewCityBuilder.ScenesFolder, "NewCity_" + area + "_*.unity").First().Replace(Path.DirectorySeparatorChar, '/');
+            if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode first.");
+            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            var sb = new StringBuilder($"STATIC BATCHING {area} {DateTime.Now:s} apply={apply}  {path}\n");
+            var skip = new Dictionary<string, int>(); int already = 0, set = 0, eligible = 0; var verts = 0L;
+            foreach (var r in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(true)))
+            {
+                string why = null;
+                var go = r.gameObject; var mf = r.GetComponent<MeshFilter>();
+                if (GameObjectUtility.AnyStaticEditorFlagsSet(go, StaticEditorFlags.BatchingStatic)) { already++; continue; }
+                if (!mf || !mf.sharedMesh) why = "no mesh";
+                else if (!mf.sharedMesh.isReadable && false) why = "unreadable";
+                else if (go.layer == 5) why = "UI layer";
+                else if (r.GetComponentInParent<Animator>(true) || r.GetComponentInParent<Animation>(true)) why = "animated";
+                else if (r.GetComponentInParent<NavMeshAgent>(true) || r.GetComponentInParent<Rigidbody>(true)) why = "moves (agent/rigidbody)";
+                else if (r.GetComponentInParent<UI.WorldUIElement>(true)) why = "world UI";
+                else if (mf.sharedMesh.vertexCount > 20000) why = "mesh over 20k vertices (static batch limit 64k per batch)";
+                else if (r.HasPropertyBlock()) why = "property block";
+                else if (r.GetComponentInParent<CityCrowd>(true) || r.GetComponentInParent<CityTraffic>(true)) why = "crowd/traffic";
+                else if (r.sharedMaterials.Any(m => !m)) why = "missing material";
+                if (why != null) { skip[why] = skip.TryGetValue(why, out var n) ? n + 1 : 1; continue; }
+                eligible++; verts += mf.sharedMesh.vertexCount;
+                if (!apply) continue;
+                GameObjectUtility.SetStaticEditorFlags(go, GameObjectUtility.GetStaticEditorFlags(go) | StaticEditorFlags.BatchingStatic); set++;
+            }
+            sb.AppendLine($"already BatchingStatic {already}; eligible to add {eligible} ({verts / 1000}k vertices; static batching copies meshes into combined buffers: memory +{verts * 32 / 1048576f:0.0} MB, check the APK/RAM budget); set now {set}");
+            foreach (var kv in skip.OrderByDescending(x => x.Value)) sb.AppendLine($"  skipped {kv.Value,5}: {kv.Key}");
+            sb.AppendLine("PlayerSettings static batching for Android is the bridge command static-batching-android (run it once).");
+            if (apply && set > 0) EditorSceneManager.SaveScene(scene);
+            EditorSceneManager.CloseScene(scene, true);
+            File.WriteAllText(Out + "perf-static-" + area + ".txt", sb.ToString());
+        }
+
+        // ------------------------------------------------------------------ textures (Android / iOS ASTC)
+
+        static float Bpp(TextureImporterFormat f) => f == TextureImporterFormat.ASTC_4x4 ? 8f : f == TextureImporterFormat.ASTC_5x5 ? 5.12f : f == TextureImporterFormat.ASTC_6x6 ? 3.56f : f == TextureImporterFormat.ASTC_8x8 ? 2f : f == TextureImporterFormat.ASTC_10x10 ? 1.28f : 4f;
+
+        static void Textures(bool apply)
+        {
+            var sb = new StringBuilder($"TEXTURES (Android ASTC rules) {DateTime.Now:s} apply={apply}\n");
+            sb.AppendLine("rules: character kit textures max 1024 ASTC 6x6; env base colour max 1024 ASTC 6x6; normals max 1024 ASTC 5x5; masks/AO max 512 ASTC 8x8; UI sprites untouched (ASTC 4x4 kept); lightmaps/others untouched. Only lowers sizes, never raises.");
+            double before = 0, after = 0; int changed = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/NewCity" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (path.StartsWith("Assets/NewCity/UI") || path.Contains("/Downloads/") || path.Contains("/Dressing/Crowd/")) continue;
+                var imp = AssetImporter.GetAtPath(path) as TextureImporter; if (!imp || imp.textureType == TextureImporterType.Sprite || imp.textureType == TextureImporterType.Lightmap) continue;
+                var lower = Path.GetFileName(path).ToLowerInvariant();
+                bool normal = imp.textureType == TextureImporterType.NormalMap || lower.Contains("normal");
+                bool mask = lower.Contains("mask") || lower.Contains("_ao") || lower.Contains("rough") || lower.Contains("metal");
+                int cap = mask && !normal ? 512 : 1024;
+                var fmt = normal ? TextureImporterFormat.ASTC_5x5 : mask ? TextureImporterFormat.ASTC_8x8 : TextureImporterFormat.ASTC_6x6;
+                var cur = imp.GetPlatformTextureSettings("Android");
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path); if (!tex) continue;
+                int curMax = cur.overridden ? cur.maxTextureSize : imp.maxTextureSize;
+                int srcMax = Mathf.Max(tex.width, tex.height);   // imported size
+                int newMax = Mathf.Min(curMax, cap);
+                float curBpp = cur.overridden ? Bpp(cur.format) : 4f;   // default Android compression is ASTC-ish ~4 bpp when not overridden (estimate)
+                double b = Math.Pow(Mathf.Min(srcMax, curMax), 2) * curBpp / 8 * 1.33, a = Math.Pow(Mathf.Min(srcMax, newMax), 2) * Bpp(fmt) / 8 * 1.33;
+                before += b; after += Math.Min(a, b);
+                if (a >= b && cur.overridden && cur.format == fmt) continue;
+                changed++; sb.AppendLine($"  {path}: {srcMax}px, Android {(cur.overridden ? cur.format + " " + cur.maxTextureSize : "default")} -> {fmt} {newMax}  ({b / 1048576:0.00} -> {Math.Min(a, b) / 1048576:0.00} MB)");
+                if (!apply) continue;
+                cur.name = "Android"; cur.overridden = true; cur.maxTextureSize = newMax; cur.format = fmt; cur.textureCompression = TextureImporterCompression.Compressed;
+                imp.SetPlatformTextureSettings(cur);
+                var ios = imp.GetPlatformTextureSettings("iPhone"); ios.name = "iPhone"; ios.overridden = true; ios.maxTextureSize = newMax; ios.format = fmt; ios.textureCompression = TextureImporterCompression.Compressed;
+                imp.SetPlatformTextureSettings(ios);
+                imp.SaveAndReimport();
+            }
+            sb.AppendLine($"textures needing a change: {changed}; estimated GPU size {before / 1048576:0.0} MB -> {after / 1048576:0.0} MB (estimate, device APK size comes from a real build report)");
+            File.WriteAllText(Out + "perf-textures.txt", sb.ToString());
+        }
+
+        // ------------------------------------------------------------------ render measurement (Play mode)
+
+        const string RunKey = "HM.NewCityPerfRender.Run";
+        static NewCityPlayRunner runner;
+        static readonly List<string> rows = new List<string>();
+
+        [InitializeOnLoadMethod]
+        static void Init() { runner = new NewCityPlayRunner(RunKey, Measure, error => { if (error != null) rows.Add("ERROR " + error); Write(); }) { TimeoutSeconds = 1200 }; }
+
+        static void RenderBegin(string label, string areas)
+        {
+            SessionState.SetString(RunKey + ".label", label); SessionState.SetString(RunKey + ".areas", areas);
+            File.WriteAllText(Out + $"perf-render-{label}.txt", "RUNNING " + DateTime.Now.ToString("s"));
+            runner.Begin();
+        }
+
+        static void Write()
+        {
+            var label = SessionState.GetString(RunKey + ".label", "run");
+            File.WriteAllLines(Out + $"perf-render-{label}.txt", rows);
+        }
+
+        static readonly Dictionary<string, (CityAreaId id, Vector3 focus)> AreaTable = new Dictionary<string, (CityAreaId, Vector3)>
+        {
+            { "A1", (CityAreaId.A1_MarketStreet, new Vector3(-10, 0, 4)) },
+            { "A2", (CityAreaId.A2_StadiumQuarter, new Vector3(-68, 0, 30)) },
+            { "A3", (CityAreaId.A3_CivicSquare, new Vector3(10, 0, -6)) },
+            { "A4", (CityAreaId.A4_RailwayStationYard, new Vector3(4, 0, 4)) },
+        };
+
+        sealed class Rec
+        {
+            public ProfilerRecorder draw, batches, setPass, tris, shadow, verts, gc, main;
+            public Rec()
+            {
+                draw = Start("Draw Calls Count"); batches = Start("Batches Count"); setPass = Start("SetPass Calls Count"); tris = Start("Triangles Count");
+                shadow = Start("Shadow Casters Count"); verts = Start("Vertices Count");
+                gc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+                main = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread");
+            }
+            static ProfilerRecorder Start(string name) => ProfilerRecorder.StartNew(ProfilerCategory.Render, name);
+            public void Dispose() { draw.Dispose(); batches.Dispose(); setPass.Dispose(); tris.Dispose(); shadow.Dispose(); verts.Dispose(); gc.Dispose(); main.Dispose(); }
+        }
+
+        /// <summary>Averages over <paramref name="frames"/> rendered frames after a short settle. Counters that this Unity build does not expose print n/a.</summary>
+        static IEnumerator Sample(string name, int frames = 90)
+        {
+            for (int i = 0; i < 20; i++) yield return null;   // settle: culler slices (4 frames), LODs, animators
+            var rec = new Rec();
+            var draw = new List<double>(); var bat = new List<double>(); var sp = new List<double>(); var tr = new List<double>(); var sh = new List<double>(); var ve = new List<double>();
+            var gc = new List<double>(); var main = new List<double>(); var dt = new List<double>();
+            int last = Time.frameCount;
+            while (dt.Count < frames)
+            {
+                yield return null;
+                if (Time.frameCount == last) continue; last = Time.frameCount;
+                dt.Add(Time.unscaledDeltaTime * 1000.0);
+                void Add(List<double> l, ProfilerRecorder r) { if (r.Valid && r.Count > 0) l.Add(r.LastValue); }
+                Add(draw, rec.draw); Add(bat, rec.batches); Add(sp, rec.setPass); Add(tr, rec.tris); Add(sh, rec.shadow); Add(ve, rec.verts); Add(gc, rec.gc); Add(main, rec.main);
+            }
+            rec.Dispose();
+            string Avg(List<double> l, double div = 1, string f = "0") => l.Count == 0 ? "n/a" : (l.Average() / div).ToString(f);
+            var sorted = dt.OrderBy(x => x).ToList();
+            var culler = NewCityRenderCuller.Instance; var crowd = UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsSortMode.None).FirstOrDefault(c => c.isActiveAndEnabled);
+            var tiers = CityQualityTiers.Instance;
+            rows.Add($"{name,-46} | draw {Avg(draw),5} batches {Avg(bat),5} setpass {Avg(sp),4} tris {Avg(tr, 1000),6}k verts {Avg(ve, 1000),6}k shadowCasters {Avg(sh),5} | " +
+                     $"frame ms avg {sorted.Average():0.0} p95 {sorted[(int)(sorted.Count * .95f)]:0.0} (main thread {Avg(main, 1e6, "0.0")}) GC {Avg(gc, 1024, "0.0")} KB/frame | " +
+                     $"culler {(culler ? culler.Culled + "/" + culler.Tracked : "-")} reach {(culler ? culler.Reach.ToString("0") : "-")} m, smallShadowsOff {(culler ? culler.ShadowsOff : 0)}, shadowDist {(tiers ? tiers.ShadowDistanceNow.ToString("0") : "-")} m, " +
+                     $"crowd mesh/impostor {(crowd ? crowd.LastMesh + "/" + crowd.LastImpostor : "-")}");
+        }
+
+        static IEnumerator Measure()
+        {
+            rows.Clear();
+            var label = SessionState.GetString(RunKey + ".label", "run");
+            var areas = SessionState.GetString(RunKey + ".areas", "A1,A2").Split(',');
+            rows.Add($"PERF RENDER '{label}' {DateTime.Now:s} (editor Play mode, Game view must be visible; counters are ProfilerRecorder Render category; NOT device numbers)");
+            rows.Add($"culler default: Enabled={NewCityRenderCuller.Enabled}, SmallPropShadowsOff={NewCityRenderCuller.SmallPropShadowsOff}, shadow follows zoom={CityQualityTiers.ShadowFollowsZoom} x{CityQualityTiers.ShadowZoomFactor}");
+            yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);
+            var loader = AreaLoader.Instance; var rig = CityCameraRig.Instance; var lighting = CityLightingManager.Instance;
+            bool cullerWas = NewCityRenderCuller.Enabled, smallWas = NewCityRenderCuller.SmallPropShadowsOff, followWas = CityQualityTiers.ShadowFollowsZoom;
+            foreach (var tag in areas)
+            {
+                if (!AreaTable.TryGetValue(tag.Trim(), out var a)) { rows.Add("unknown area " + tag); continue; }
+                loader.Load(a.id);
+                yield return NewCityPlayRunner.Until(() => !loader.IsLoading && loader.CurrentId == a.id, 90f);
+                yield return .6f;
+                lighting.Apply(CityLightingPresetId.MatchdayDusk);
+                rows.Add("");
+                foreach (var zoom in new[] { "default", "max" })
+                {
+                    rig.SetDistance(zoom == "default" ? rig.DefaultDistance : rig.MaxZoom, true); rig.FocusOn(a.focus, true); rig.ApplyPose(); NewCityHooligan.RefreshDisplayScale();
+                    yield return .4f;
+                    string z = $"{tag} {zoom} {rig.Distance:0}m";
+                    foreach (var on in new[] { true, false })
+                    {
+                        NewCityRenderCuller.Enabled = on; if (!on) yield return .4f;
+                        yield return Sample($"{z} culler {(on ? "ON " : "OFF")}");
+                    }
+                    NewCityRenderCuller.Enabled = true;
+                    // single-switch probes (culler on): what each optimisation is worth at this view
+                    NewCityRenderCuller.SmallPropShadowsOff = false; yield return .3f; yield return Sample($"{z} + small-prop shadows ON (old)");
+                    NewCityRenderCuller.SmallPropShadowsOff = smallWas;
+                    CityQualityTiers.ShadowFollowsZoom = false; yield return .3f; yield return Sample($"{z} + shadow distance fixed (old)");
+                    CityQualityTiers.ShadowFollowsZoom = followWas;
+                    CityCrowd.MeshDistanceScale = 0f; yield return .3f; yield return Sample($"{z} + crowd impostors only");
+                    CityCrowd.MeshDistanceScale = 1f;
+                }
+            }
+            NewCityRenderCuller.Enabled = cullerWas; NewCityRenderCuller.SmallPropShadowsOff = smallWas; CityQualityTiers.ShadowFollowsZoom = followWas; CityCrowd.MeshDistanceScale = 1f;
+            rows.Add("");
+            rows.Add("done");
+        }
+    }
+}
+#endif

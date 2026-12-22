@@ -194,7 +194,32 @@ namespace HooliganManager.NewCity.Police
         int patrolLeg;
         bool lineBuilding;
 
-        public string UnitName => Unit == UnitType.Riot ? "RIOT" : Unit == UnitType.Mounted ? "MOUNTED" : Unit == UnitType.Dog ? "DOGS" : "FOOT";
+        public string UnitName => Unit == UnitType.Riot ? "RIOT" : Unit == UnitType.Mounted ? "MOUNTED" : Unit == UnitType.Dog ? "DOGS" : Unit == UnitType.Rapid ? "RAPID RESPONSE" : Unit == UnitType.Traffic ? "TRAFFIC CONTROL" : "FOOT";
+        /// <summary>22 Dec (client refs): "Team A (Patrol)", "Team B (Intervention)", "Team C (Crowd Control)": the role is what the team is doing now.</summary>
+        public string RoleName
+        {
+            get
+            {
+                switch (Task)
+                {
+                    case TeamTask.Patrol: return "Patrol";
+                    case TeamTask.Intervene: return "Intervention";
+                    case TeamTask.Separate: case TeamTask.Block: return "Crowd Control";
+                    case TeamTask.Escort: return "Escort";
+                    case TeamTask.Retreat: return "Retreat";
+                    case TeamTask.Move: return "Moving";
+                    case TeamTask.Guard: return "Security";
+                    case TeamTask.Disperse: return "Dispersal";
+                    case TeamTask.Support: return "Support";
+                }
+                return Unit == UnitType.Rapid ? "Rapid Response" : Unit == UnitType.Traffic ? "Traffic Control" : "Standby";
+            }
+        }
+        public string TeamTitle => $"Team {Letter} ({RoleName})";
+        /// <summary>Squad card numbers (client ref 1 and 3): health = officers not lost to injury this operation; stamina drains on heavy tasks and recovers on light ones.</summary>
+        public float Stamina = 100f;
+        public float HealthPercent => Strength + InjuredThisOp <= 0 ? 100f : 100f * Strength / (Strength + InjuredThisOp);
+        public PoliceTeam TargetTeam;
         public string TaskName
         {
             get
@@ -206,6 +231,11 @@ namespace HooliganManager.NewCity.Police
                     case TeamTask.Separate: return "CROWD SEPARATION";
                     case TeamTask.Escort: return "ESCORT";
                     case TeamTask.Retreat: return "RETREAT";
+                    case TeamTask.Move: return "MOVE";
+                    case TeamTask.Guard: return "GUARD";
+                    case TeamTask.Disperse: return "DISPERSE";
+                    case TeamTask.Block: return "BLOCK";
+                    case TeamTask.Support: return "SUPPORT";
                 }
                 return "STANDBY";
             }
@@ -284,6 +314,12 @@ namespace HooliganManager.NewCity.Police
                 case TeamTask.Retreat:
                     Post = Van ? Van.RearPoint : Home;
                     break;
+                case TeamTask.Disperse:
+                    if (!TargetGroup) TargetGroup = NearestHostile(point, 40f);
+                    break;
+                case TeamTask.Support:
+                    TargetTeam = PoliceOperation.Instance ? PoliceOperation.Instance.SupportTarget(this) : null;
+                    break;
             }
             foreach (var o in Officers) if (o && !Busy.Contains(o)) o.Trigger("Point");
         }
@@ -331,9 +367,15 @@ namespace HooliganManager.NewCity.Police
                 case TeamTask.Separate: Separate(); break;
                 case TeamTask.Escort: EscortTick(); break;
                 case TeamTask.Retreat: Formation(Post, true); break;
+                case TeamTask.Move: Formation(Post, (Centre - Post).sqrMagnitude > 900f); if ((Centre - Post).sqrMagnitude < 12f) { Task = TeamTask.Standby; Note = ""; } break;
+                case TeamTask.Guard: Formation(Post, false); Note = "HOLDING"; break;
+                case TeamTask.Disperse: DisperseTick(); break;
+                case TeamTask.Support: SupportTick(); break;
             }
             Heel();
             AutoReact();
+            bool heavy = Task == TeamTask.Intervene || Task == TeamTask.Disperse || Task == TeamTask.Retreat || Task == TeamTask.Support || OnLine || Busy.Count > 0;
+            Stamina = Mathf.Clamp(Stamina + (heavy ? -.6f : .45f), 0f, 100f);   // per .3 s tick: about -2 %/s heavy, +1.5 %/s light
         }
 
         void Formation(Vector3 at, bool run)
@@ -463,6 +505,36 @@ namespace HooliganManager.NewCity.Police
 
         /// <summary>Section 3 automatic reactions: patrols TALK amber people and arrest red ones within 18 m; dogs
         /// chase runners within 40 m; mounted spot ringleaders within 35 m.</summary>
+        float lastReactNote;
+        void ReactNote(PoliceOperation op, string what)
+        {   // the feed shows that an automatic reaction happened (client: "automatically react if trouble starts"), at most once per 8 s per team
+            if (Time.time - lastReactNote < 8f || Task == TeamTask.Intervene) return;
+            lastReactNote = Time.time; op.Feed($"{CallSign} reacting: {what}", "icon_patrol", Centre);
+        }
+
+        /// <summary>DISPERSE: walk up to the group, then move it on (the existing crowd Disperse route). Dispersing an angry group counts as force.</summary>
+        void DisperseTick()
+        {
+            var op = PoliceOperation.Instance; var g = TargetGroup;
+            if (!g || g.Dispersed || g.LiveCount == 0) { Note = ""; Task = TeamTask.Standby; Post = Centre; return; }
+            var c = Centre;
+            if (Vector3.Distance(c, g.Centre) > 10f) { Formation(g.Centre + (c - g.Centre).normalized * 7f, true); Note = "MOVING IN"; return; }
+            var away = g.Centre + (g.Centre - c).normalized * 70f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(away, out var h, 40f, UnityEngine.AI.NavMesh.AllAreas)) away = h.position;
+            g.Disperse(away);
+            if (op) { if (g.Anger > .5f) op.Force("dispersal of " + g.Title); op.Feed($"{CallSign}: {g.Title} moved on", "icon_check", g.Centre); }
+            Note = ""; Task = TeamTask.Standby; Post = c;
+        }
+
+        /// <summary>SUPPORT: stay beside the team that needs help (and, via AutoReact, deal with trouble around it).</summary>
+        void SupportTick()
+        {
+            var op = PoliceOperation.Instance;
+            if (!TargetTeam || TargetTeam.Available == 0) { TargetTeam = op ? op.SupportTarget(this) : null; if (!TargetTeam) { Note = ""; Task = TeamTask.Standby; Post = Centre; return; } }
+            var t = TargetTeam; var tc = t.Centre; var c = Centre;
+            Formation(tc + (c - tc).normalized * 4f, (tc - c).sqrMagnitude > 400f); Note = "SUPPORTING " + t.CallSign.ToUpperInvariant();
+        }
+
         void AutoReact()
         {
             var op = PoliceOperation.Instance; if (!op || op.Finished) return;
@@ -479,16 +551,16 @@ namespace HooliganManager.NewCity.Police
                 foreach (var g in PoliceOperation.Groups) foreach (var m in g.Members)
                         if (m && m.Current == CrowdPerson.State.Fleeing && !op.Chased(m) && (m.Position - c).sqrMagnitude < 40f * 40f && FreeDog(m.Position))
                         { op.StartCoroutine(PoliceActions.Arrest(op, this, m, true)); return; }
-            if (Task == TeamTask.Patrol || Task == TeamTask.Intervene || Task == TeamTask.Standby && Unit != UnitType.Riot)
+            if (Task == TeamTask.Patrol || Task == TeamTask.Intervene || Task == TeamTask.Support || Task == TeamTask.Guard || Task == TeamTask.Standby && Unit != UnitType.Riot)
             {
-                float r = Task == TeamTask.Intervene ? 25f : 18f;
+                float r = Task == TeamTask.Intervene || Task == TeamTask.Support ? 25f : Task == TeamTask.Guard ? 12f : Task == TeamTask.Patrol ? 22f : 18f;   // 22 Dec: the Public Safety (patrol) team reacts to trouble in its area by itself
                 foreach (var g in PoliceOperation.Groups) foreach (var m in g.Members)
                     {
                         if (!m || !m.Free || op.Claimed(m) || (m.Position - c).sqrMagnitude > r * r) continue;
                         if (m.Mood == PersonMood.Violent && Available >= 2 && Unit != UnitType.Mounted && !(g.LiveCount > 3 * Available && g.Anger > .8f))
-                        { op.StartCoroutine(PoliceActions.Arrest(op, this, m, false)); return; }
+                        { ReactNote(op, "arresting"); op.StartCoroutine(PoliceActions.Arrest(op, this, m, false)); return; }
                         if (m.Mood == PersonMood.Rowdy && Available >= 1 && Unit == UnitType.Foot && Task != TeamTask.Separate)
-                        { op.StartCoroutine(PoliceActions.Talk(op, this, m)); return; }
+                        { ReactNote(op, "talking him down"); op.StartCoroutine(PoliceActions.Talk(op, this, m)); return; }
                     }
             }
         }
@@ -499,7 +571,7 @@ namespace HooliganManager.NewCity.Police
             if (label)
             {
                 label.transform.position = c + Vector3.up * (3.2f * NewCityHooligan.DisplayScale);
-                string title = Letter + " · " + TaskName;
+                string title = TeamTitle;
                 string sub = UnitName + (Note.Length > 0 ? " · " + Note : "");
                 if (label.title != title || label.count != Available || label.subtitle != sub) { label.subtitle = sub; label.Set(title, Available, WorldUITeam.Police, Icon); }
             }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
+using HooliganManager.NewCity;
 
 /// <summary>
 /// The Matchday backbone (Assets/HOOLIGAN.md §4): a named rival firm launches escalating raids on
@@ -166,6 +167,7 @@ public sealed class MatchdayRaidDirector : MonoBehaviour
         if (billboard) { billboard.CommandPriority = true; billboard.ForceWhite = false; }
         MiniMapIconFactory.Register(host, MiniMapIconFactory.Kind.Gang, "RAID · " + Name(target));
         raids.Add(raid);
+        CityCrowd.Play(CityCrowd.Kit.Rival, CityCrowd.CrowdAction.Taunt, 10f, point, 45f);   // crowd actions: a rival group in range of the target taunts
         UpdateLabel(raid);
         return raid;
     }
@@ -194,6 +196,8 @@ public sealed class MatchdayRaidDirector : MonoBehaviour
         // A police stop freezes every rival in its radius: the raid is over either way.
         if (RaidersHeldByPolice(raid))
         {
+            CityCrowd.Play(CityCrowd.Kit.Rival, CityCrowd.CrowdAction.Run, 4f, raid.point, 40f);   // crowd actions: police charge -> rival fans flee
+            CityCrowd.Play(CityCrowd.Kit.Home, CityCrowd.CrowdAction.Run, 4f, raid.point, 20f);
             if (CrewHeldByPoliceAt(raid.point) || NearestCrew(raid.point, ArriveRadius + 4f)) { News($"POLICE BROKE IT UP · your crew held the {raid.TargetName}."); Resolve(raid, true); }
             else { raid.phase = Phase.Dispersed; raid.resolution = "police dispersed"; raid.phaseAt = Time.time; UpdateLabel(raid); News($"POLICE DISPERSED · {raid.firm} turned back before reaching your {raid.TargetName}."); }
             return;
@@ -317,6 +321,8 @@ public sealed class MatchdayRaidDirector : MonoBehaviour
             News($"RAID REPELLED · {raid.firm} driven off your {raid.TargetName}. +£{RepelCash}, +{RepelReputation} reputation.");
             GameFeedback.Emit(GameFeedbackEvent.TaskComplete);
             AgentAnimController.CrewEvent("Cheer", 1.6f, raid.point, ArriveRadius + 6f);   // WP13 S2b: the defenders cheer the repelled raid
+            CityCrowd.Play(CityCrowd.Kit.Home, CityCrowd.CrowdAction.Cheer, 8f, raid.point, 45f);   // crowd actions: repelled raid -> our fans cheer
+            CityCrowd.Play(CityCrowd.Kit.Rival, CityCrowd.CrowdAction.Run, 4f, raid.point, 40f);    // ...and theirs flee
             // Runners left and crew on the spot: the player gets the CHASE / HOLD call.
             raid.choicePending = raid.Standing > 0 && NearestCrew(raid.point, ArriveRadius + 6f);
             // The beaten lads start walking off at once; the call decides whether anyone follows.
@@ -325,6 +331,7 @@ public sealed class MatchdayRaidDirector : MonoBehaviour
         else
         {
             if (state != null) state.raidsLost++;
+            CityCrowd.Play(CityCrowd.Kit.Rival, CityCrowd.CrowdAction.Cheer, 8f, raid.point, 45f);  // crowd actions: raid lost -> rival fans cheer
             switch (raid.target)
             {
                 case Target.Headquarters:

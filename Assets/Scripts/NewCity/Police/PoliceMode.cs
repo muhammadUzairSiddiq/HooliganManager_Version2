@@ -41,12 +41,22 @@ namespace HooliganManager.NewCity.Police
         }
 
         /// <summary>Inside NewCity_Persistent: start Police mode on `area` (loads it if it is not the current area).</summary>
-        public static void Run(CityAreaId area)
+        public static void Run(CityAreaId area) { PoliceCampaign.Pick(area); RunPicked(area); }
+
+        /// <summary>22 Dec: play a campaign mission (replay of any unlocked one) or an endless shift (no = 0).</summary>
+        public static bool RunMission(int no)
+        {
+            if (no == 0) { PoliceCampaign.SelectEndless(); RunPicked(Area == CityAreaId.None ? CityAreaId.A1_MarketStreet : Area, true); return true; }
+            if (!PoliceCampaign.Select(no)) return false;
+            RunPicked(PoliceCampaign.Current.Area, true); return true;
+        }
+
+        static void RunPicked(CityAreaId area, bool reload = false)
         {
             Area = area; Active = true; LastError = null;
             if (!Hook()) return;
             var loader = AreaLoader.Instance;
-            if (loader.CurrentArea && loader.CurrentArea.Id == area && !loader.IsLoading) Build(loader.CurrentArea);
+            if (!reload && loader.CurrentArea && loader.CurrentArea.Id == area && !loader.IsLoading) Build(loader.CurrentArea);
             else loader.Load(area);
         }
 
@@ -84,6 +94,7 @@ namespace HooliganManager.NewCity.Police
         {
             if (!Active || !area) return;
             Area = area.Id;
+            if (!PoliceCampaign.EndlessRequested && (PoliceCampaign.Current == null || PoliceCampaign.Current.Area != area.Id)) PoliceCampaign.Pick(area.Id);   // 22 Dec: menu entry (Begin) and area changes pick the mission of this area
             Build(area);
         }
 
@@ -98,6 +109,7 @@ namespace HooliganManager.NewCity.Police
                 var op = host.AddComponent<PoliceOperation>();
                 op.Area = area.Id;
                 op.Career = PoliceSave.Load();
+                PoliceStation.Apply(op.Career); op.CuffSeconds *= PoliceStation.CuffFactor(op.Career);   // 22 Dec: station upgrades
                 Op = op;
                 PoliceScenarios.Setup(op, area, host.transform);
                 Hud = host.AddComponent<PoliceHud>();
@@ -105,6 +117,7 @@ namespace HooliganManager.NewCity.Police
                 PoliceRenderBudget.Attach(op);   // 20 Dec: near-set shadows, blob shadows, baked-pose crowd beyond the near set
                 WorldUIBatcher.Ensure(host);      // 20 Dec: on-map labels drawn per material, not per label
                 op.Begin();
+                if (PoliceTutorial.Wanted(op)) { op.Beats.Clear(); PoliceTutorial.Attach(op, host.transform); }   // 22 Dec: first-time tutorial in mission 1 (the authored beats would bury the lesson)
                 Runs++;
             }
             catch (System.Exception e)

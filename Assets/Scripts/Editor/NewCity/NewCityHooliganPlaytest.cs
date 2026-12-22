@@ -294,7 +294,7 @@ public static partial class NewCityHooliganPlaytest
                     Check(squad && squad.activeInHierarchy, "WP12 squad label over the crew");
                     var body = crew.FirstOrDefault()?.GetComponentInChildren<Animator>()?.transform;
                     Check(body && Mathf.Abs(body.localScale.x - NewCityHooligan.CharacterScale * NewCityHooligan.DisplayScale) < .01f && crew.All(a => Mathf.Abs(a.transform.localScale.x - 1f) < .01f), $"Character display scale {NewCityHooligan.DisplayScale:0.00} at the play camera (visual only, agent roots at true scale)");
-                    Check(Mathf.Abs(NewCityHooligan.DisplayFactor(38f) - 1f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(84f) - 2f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(120f) - 2f) < .001f && Mathf.Abs(NewCityHooligan.VehicleFactor(84f) - 1.4f) < .001f, "Display scale 1.0 at 38 m, people 2.0 / vehicles 1.4 at 84 m and beyond");
+                    Check(Mathf.Abs(NewCityHooligan.DisplayFactor(NewCityHooligan.DisplayNear) - 1f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(NewCityHooligan.DisplayFar) - 2f) < .001f && Mathf.Abs(NewCityHooligan.DisplayFactor(120f) - 2f) < .001f && Mathf.Abs(NewCityHooligan.VehicleFactor(NewCityHooligan.DisplayFar) - 1.4f) < .001f, $"Display scale 1.0 at {NewCityHooligan.DisplayNear:0} m, people 2.0 / vehicles 1.4 at {NewCityHooligan.DisplayFar:0} m and beyond");
                 }
                 Check(HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.BeginBuild(0), "HQ build order accepted (crew go to the kit HQ)");
                 readyAt = EditorApplication.timeSinceStartup + 2.5; stage = 12;
@@ -432,6 +432,13 @@ public static partial class NewCityHooliganPlaytest
 
     static void Finish()
     {
+        if (!OldCity && EditorApplication.isPlaying)
+        {
+            var scan = HooliganManager.NewCity.EditorTools.NewCityWorldScan.Scan();   // 22 Dec: world UI + old characters at the end of the run
+            File.AppendAllLines(HooliganManager.NewCity.EditorTools.NewCityWorldScan.Report, new[] { $"{DateTime.Now:s} {Path.GetFileNameWithoutExtension(Report)}: world UI {scan.ui}, old characters {scan.chars}" }.Concat(scan.lines));
+            Check(scan.ui == 0, $"No 3D world-space UI ({scan.ui} found, see world-scan.txt)");
+            Check(scan.chars == 0, $"No old character source ({scan.chars} found, see world-scan.txt)");
+        }
         if (!OldCity) Check(navSamples > 0 && navHits.Count == 0, $"No agent entered a building, wall or blocker ({navSamples} agent samples, {navSolids?.Count ?? 0} solids){(navHits.Count > 0 ? ": " + string.Join("; ", navHits) : "")}");
         int fail = rows.Count(r => r.StartsWith("FAIL"));
         int known = errors.Count(e => Known.Any(k => e.Contains(k)));

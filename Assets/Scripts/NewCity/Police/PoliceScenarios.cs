@@ -15,7 +15,7 @@ namespace HooliganManager.NewCity.Police
     /// (7.3), A1 "First Shift" (7.6, mission 1). Names marked * are placeholders for client sign-off.
     /// Clock: one game minute = SecondsPerMinute real seconds (compressed so an operation is 2-4 minutes).
     /// </summary>
-    public static class PoliceScenarios
+    public static partial class PoliceScenarios
     {
         /// <summary>19 Dec developer feedback: the mounted unit (horse and rider together) at 50% of its WP6 size.</summary>
         public const float HorseScale = .5f;
@@ -26,6 +26,10 @@ namespace HooliganManager.NewCity.Police
             SimRandom.Begin(1009 + (int)area.Id);   // the Police AI rolls from its own stream (seeded in playtests, fresh in normal play)
             parked = ParkedVanSpots(area);
             var vans = new List<PoliceVanUnit>();   // live vans come per unit (SpawnForce) or on demand
+            var mission = PoliceCampaign.Current;   // 22 Dec: the campaign table decides what this operation is (set by PoliceMode.RunMission / Run)
+            op.MissionNo = mission != null ? mission.No : 0; op.Difficulty = mission != null ? mission.Difficulty : 1f;
+            if (mission != null && mission.Kind == PoliceCampaign.Kind.Shift) { CityShift(op, area, root, vans, mission); return; }
+            if (mission == null && PoliceCampaign.EndlessRequested) { CityShift(op, area, root, vans, null); return; }
             switch (area.Id)
             {
                 case CityAreaId.A2_StadiumQuarter: KickOff(op, root, vans); break;
@@ -33,13 +37,14 @@ namespace HooliganManager.NewCity.Police
                 case CityAreaId.A4_RailwayStationYard: AwayTrain(op, root, vans, area); break;
                 default: FirstShift(op, root, vans); break;
             }
+            if (area.Id != CityAreaId.A1_MarketStreet) { int breaches = 0; op.OnBreach += l => breaches++; op.DebriefExtra += d => Scorecard(op, d, breaches); }   // 22 Dec: matchday scorecard (section 2.5)
         }
 
         // ------------------------------------------------------------------ spawning
 
         static string CallSign(string letter)
         {
-            switch (letter) { case "A": return "Alpha"; case "B": return "Bravo"; case "C": return "Charlie"; case "D": return "Delta"; case "E": return "Echo"; case "M": return "Mike 1"; case "K9": return "Dog 1"; }
+            switch (letter) { case "A": return "Alpha"; case "B": return "Bravo"; case "C": return "Charlie"; case "D": return "Delta"; case "E": return "Echo"; case "M": return "Mike 1"; case "K9": return "Dog 1"; case "R": return "Rapid 1"; case "T": return "Traffic 1"; }
             return letter;
         }
 
@@ -106,6 +111,7 @@ namespace HooliganManager.NewCity.Police
                         b.WalkSpeed = 1.7f; b.RunSpeed = 3.5f; b.SprintSpeed = 6f; break;
                     default:
                         b = PoliceBody.Spawn($"{t.CallSign} {i + 1}", NewCityHooligan.Character(rec.unit == UnitType.Dog ? NewCityHooligan.PoliceHandler : NewCityHooligan.PoliceFoot), pos, yaw, go.transform);
+                        if (rec.unit == UnitType.Rapid) { b.WalkSpeed = 1.6f; b.RunSpeed = 4.6f; b.SprintSpeed = 6.5f; }   // 22 Dec Rapid Response: the fast team (cars abstracted as speed)
                         break;
                 }
                 b.IdleStyle(1);
@@ -145,14 +151,15 @@ namespace HooliganManager.NewCity.Police
             g.Title = title; g.Side = side; g.Anger = anger;
             for (int i = 0; i < count; i++)
             {
-                var off = Random.insideUnitCircle * Mathf.Sqrt(count) * .9f;
+                float ang = SimRandom.Range(0f, 6.2831853f), rad = Mathf.Sqrt(SimRandom.Value) * Mathf.Sqrt(count) * .9f;   // 22 Dec: spawn jitter from the seeded Police stream (UnityEngine.Random is shared with visuals: A2 runs diverged)
+                var off = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * rad;
                 var pos = at + new Vector3(off.x, 0, off.y);
                 GameObject prefab = side == GroupSide.Away || side == GroupSide.Counter ? NewCityHooligan.RivalFan(title + i) :
                     side == GroupSide.Protest ? NewCityHooligan.Character(Protesters[i % Protesters.Length]) : NewCityHooligan.HomeFan(title + i);
                 if (i == 0 && ringleader != null && side != GroupSide.Protest)   // WP6b section 3: Josh (blazer) is the top boy, the ringleader target
                     prefab = NewCityHooligan.Character(side == GroupSide.Away || side == GroupSide.Counter ? NewCityHooligan.RivalLeader : NewCityHooligan.HomeLeader);
-                var body = PoliceBody.Spawn($"{title} {i + 1}", prefab, pos, Random.Range(0, 360f), go.transform);
-                var p = CrowdPerson.Create(body, g, Random.Range(0f, temper));
+                var body = PoliceBody.Spawn($"{title} {i + 1}", prefab, pos, SimRandom.Range(0f, 360f), go.transform);
+                var p = CrowdPerson.Create(body, g, SimRandom.Range(0f, temper));
                 if (i == 0 && ringleader != null) { p.Ringleader = true; p.Nickname = ringleader; p.Temper = temper + .1f; }
                 g.Add(p);
             }
@@ -166,7 +173,7 @@ namespace HooliganManager.NewCity.Police
         {
             if (op.Career == null) return authored;
             int baseline = firm == "Riverside" ? 16 : firm == "Portgate*" ? 14 : 10;
-            return Mathf.Clamp(Mathf.RoundToInt(authored * op.Career.Firm(firm).strength / (float)baseline), Mathf.Max(1, authored / 2), authored * 2);
+            return Mathf.Clamp(Mathf.RoundToInt(authored * op.Career.Firm(firm).strength / (float)baseline * op.Difficulty), Mathf.Max(1, authored / 2), authored * 3);   // 22 Dec: campaign difficulty scales the turnout
         }
 
         static Vector3 P(string id, float x, float z) => PoliceMode.Point(id, new Vector3(x, 0, z));
@@ -207,12 +214,12 @@ namespace HooliganManager.NewCity.Police
 
         static void KickOff(PoliceOperation op, Transform root, List<PoliceVanUnit> vans)
         {
-            op.Title = "KICK-OFF"; op.Card = "RIVERSIDE v PORTGATE* · KO 15:00";
+            op.Title = "KICK-OFF"; op.Card = "RIVERSIDE v PORTGATE* · KO 15:00"; op.SetMatch("RIVERSIDE FC", "PORTGATE*", 15 * 60);
             op.StartMinute = 14 * 60 + 30; op.EndMinute = 16 * 60 + 50; op.SecondsPerMinute = 1.5f;
             op.ExitLane = P(Ids.A2_LaneWestHome, -125, -20);
             var teams = SpawnForce(op, root, vans, r =>
                 r.letter == "A" ? (V(-42, -25), 0f) : r.letter == "B" ? (V(-33, -25), 0f) : r.letter == "C" ? (V(-24, -25), 0f) :
-                r.letter == "K9" ? (V(-15, -25), 0f) : r.unit == UnitType.Mounted ? (P(Ids.A2_HoldingMounted, -36, 3), 90f) : ((Vector3, float)?)null);
+                r.letter == "K9" ? (V(-15, -25), 0f) : r.unit == UnitType.Rapid ? (V(-6, -25), 0f) : r.unit == UnitType.Traffic ? (V(-51, -25), 0f) : r.unit == UnitType.Mounted ? (P(Ids.A2_HoldingMounted, -36, 3), 90f) : ((Vector3, float)?)null);
             if (!op.Vans.Any(v => v && !v.Riot)) LiveVan(op, root, P(Ids.A2_BarrierFanZone, 0, -10), 0f, false);   // a prisoner van staged by the fan zone (the exit lane is 175 m away: 56 s to arrive, escorts walked 110 s)
             var A = teams.FirstOrDefault(t => t.Letter == "A"); var C = teams.FirstOrDefault(t => t.Letter == "C");
             var M = teams.FirstOrDefault(t => t.Unit == UnitType.Mounted);

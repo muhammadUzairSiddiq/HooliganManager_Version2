@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Currencies the shop and rewards can grant. Values map onto existing PlayerData fields.</summary>
@@ -12,6 +13,30 @@ public sealed class ShopState
     public long lastClaimUtc;       // unix seconds of the last claim, 0 = never
     public long highestSeenUtc;     // latest UTC the game has ever observed: guards against clock rewinds
     public int totalClaims;
+    // ── WP16 economy (all additive; JsonUtility gives old saves the defaults) ──
+    public int economyVersion;
+    public List<AdOfferRecord> adOffers = new List<AdOfferRecord>();   // per-offer count and last time in the current window
+    public long adWindowStartUtc;       // rolling window anchor (first offer after the previous window ended)
+    public int adsInWindow;             // rewards granted in the window (all offers)
+    public long lastAdUtc;              // last granted ad reward (global cooldown)
+    public int lastClaimNo;             // totalClaims at the last daily claim = the claim the double applies to
+    public int doubledClaimNo;          // claim already doubled by ad (0 = none)
+    public Currency lastClaimCurrency, lastClaimBonusCurrency;
+    public int lastClaimAmount, lastClaimBonusAmount;
+    public long exchangeWindowStartUtc; // gem exchange cap window
+    public int exchangesInWindow;
+    public long limitedStartUtc, limitedNextUtc;   // limited offer window and the earliest next appearance
+    public bool limitedBought;
+    public List<string> ownedCosmetics = new List<string>();
+}
+
+/// <summary>Per-offer counter of the rewarded-ad offers (serializable list instead of a dictionary).</summary>
+[Serializable]
+public sealed class AdOfferRecord
+{
+    public string id;
+    public int count;
+    public long lastUtc;
 }
 
 /// <summary>Optional backend mirror (PlayFab). The offline stub is the default and keeps everything local.</summary>
@@ -129,20 +154,18 @@ public static class EconomyService
         public readonly int gems, amount; public readonly Currency to; public readonly string label;
         public GemOffer(int gems, Currency to, int amount, string label) { this.gems = gems; this.to = to; this.amount = amount; this.label = label; }
     }
-    public static readonly GemOffer[] GemOffers =
-    {
-        new GemOffer(10, Currency.Cash, 2000, "£2,000 CASH"),
-        new GemOffer(10, Currency.Supplies, 5, "5 SUPPLIES"),
-        new GemOffer(10, Currency.Intel, 5, "5 INTEL"),
-    };
+    /// <summary>Gem exchange offers; rates come from the balance table (WP16: 10 gems = £1,000 / 5 supplies / 5 intel, max 3 a day).</summary>
+    public static GemOffer[] GemOffers => EconomyBalanceTable.Load().BuildGemOffers();
 
     /// <summary>Spend gems for one offer and grant its currency in one save. Changes nothing if either side fails.</summary>
     public static bool Exchange(GemOffer o)
     {
         var d = GameManager.Data;
+        if (!ShopService.ExchangeAllowed()) return false;   // WP16: daily cap
         if (d == null || o.gems <= 0 || o.amount <= 0 || Balance(Currency.Gems) < o.gems || Balance(o.to) > MaxBalance - o.amount) return false;
         if (!TrySpend(Currency.Gems, o.gems, "exchange:" + o.to, false)) return false;
         if (!Grant(o.to, o.amount, "exchange:" + o.to, false)) { Grant(Currency.Gems, o.gems, "exchange-refund", false); return false; }
+        ShopService.RecordExchange();
         GameManager.Save();
         return true;
     }
@@ -152,7 +175,9 @@ public static class EconomyService
         get
         {
             var d = GameManager.Data; if (d == null) return null;
-            return d.Shop ??= new ShopState();
+            var s = d.Shop ??= new ShopState();
+            if (s.economyVersion < EconomyMigration.Version) EconomyMigration.Run(d, s);   // WP16 additive migration, grants nothing
+            return s;
         }
     }
 }

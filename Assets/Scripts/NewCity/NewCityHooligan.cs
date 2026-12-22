@@ -63,6 +63,10 @@ public static class NewCityHooligan
     public const string HomeLeader = "WP6b_Josh_Home", RivalLeader = "WP6b_Josh_Rival";
     public const string PoliceFoot = "WP6b_Police_Foot", PoliceRiot = "WP6b_Police_Riot", PoliceHandler = "WP6b_Police_Handler";
     public const string Steward = "WP6b_Brian_Steward";
+    /// <summary>22 Dec (GLOBAL_HANDOFF 5.1): cell order of Resources/NewCityPortraits/CrewFaces (built by the editor bridge "wp6b-portraits").</summary>
+    public static readonly string[] PortraitLooks = { "WP6b_Josh_Home", "WP6b_Remy_Home", "WP6b_Brian_Home", "WP6b_Megan_Home", "WP6b_Josh_Rival", "WP6b_Remy_Rival", "WP6b_Brian_Rival", "WP6b_Megan_Rival" };
+    /// <summary>Atlas cell of the body this crew member wears in the new city, or -1.</summary>
+    public static int PortraitSlot(string name) { var body = CrewMember(name); return body ? System.Array.IndexOf(PortraitLooks, body.name) : -1; }
     /// <summary>WP6 characters are authored at real scale; the old 2.25x gameplay scale makes them giants next to the kit.</summary>
     public const float CharacterScale = 1.1f;
     /// <summary>Controllers of the WP6 characters; any other Animator in a new-city scene is an old-city character.</summary>
@@ -211,7 +215,7 @@ public static class NewCityHooligan
     public static float DisplayBlendAt(float distance) => !DisplayEnabled ? 0f : Mathf.SmoothStep(0f, 1f, (distance - DisplayNear) / (DisplayFar - DisplayNear));
     /// <summary>People: 1.0 at 38 m, 2.0 at 84 m (the default) and beyond.</summary>
     public static float DisplayFactor(float distance) => 1f + (DisplayMax - 1f) * DisplayBlendAt(distance);
-    /// <summary>Vehicles: 1.0 at 38 m, 1.4 at 84 m and beyond.</summary>
+    /// <summary>Vehicles: 1.0 at 28 m, 1.4 at 60 m and beyond.</summary>
     public static float VehicleFactor(float distance) => 1f + (VehicleMax - 1f) * DisplayBlendAt(distance);
     /// <summary>Re-evaluate now (captures move the camera and render in the same frame).</summary>
     public static void RefreshDisplayScale() => UpdateDisplayScale();

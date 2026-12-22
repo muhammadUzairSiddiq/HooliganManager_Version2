@@ -7,6 +7,8 @@ public sealed class DailyReward
     public string label = "Day";
     public Currency currency = Currency.Cash;
     [Min(1)] public int amount = 500;
+    [Tooltip("WP16: optional second reward on the same day (0 = none).")] public Currency bonusCurrency = Currency.Cash;
+    [Min(0)] public int bonusAmount = 0;
 }
 
 /// <summary>Seven-day reward calendar. Create via Assets > Create > Hooligan Manager > Daily Rewards, or let the shop builder make the default.</summary>
@@ -14,17 +16,22 @@ public sealed class DailyReward
 public sealed class DailyRewardTable : ScriptableObject
 {
     public const string ResourcePath = "Shop/DailyRewards";
+
+    /// <summary>Raise with the defaults: an older asset is then ignored in memory (see WP16_Economy_Design.md section 5).</summary>
+    public const int CurrentVersion = 2;
+    [Tooltip("0 = asset predates WP16: the defaults are used in memory. Set to the current version after retuning the table.")]
+    public int balanceVersion;
     public DailyReward[] days = Defaults();
 
     public static DailyReward[] Defaults() => new[]
     {
-        new DailyReward { label = "DAY 1", currency = Currency.Cash,     amount = 500 },
-        new DailyReward { label = "DAY 2", currency = Currency.Cash,     amount = 750 },
-        new DailyReward { label = "DAY 3", currency = Currency.Supplies, amount = 3 },
-        new DailyReward { label = "DAY 4", currency = Currency.Cash,     amount = 1000 },
-        new DailyReward { label = "DAY 5", currency = Currency.Intel,    amount = 3 },
-        new DailyReward { label = "DAY 6", currency = Currency.Cash,     amount = 1500 },
-        new DailyReward { label = "DAY 7", currency = Currency.Gems,     amount = 20 },
+        new DailyReward { label = "DAY 1", currency = Currency.Cash,     amount = 1000 },
+        new DailyReward { label = "DAY 2", currency = Currency.Cash,     amount = 1500 },
+        new DailyReward { label = "DAY 3", currency = Currency.Supplies, amount = 3, bonusCurrency = Currency.Cash, bonusAmount = 500 },
+        new DailyReward { label = "DAY 4", currency = Currency.Cash,     amount = 2000 },
+        new DailyReward { label = "DAY 5", currency = Currency.Intel,    amount = 3, bonusCurrency = Currency.Cash, bonusAmount = 500 },
+        new DailyReward { label = "DAY 6", currency = Currency.Cash,     amount = 3000 },
+        new DailyReward { label = "DAY 7", currency = Currency.Gems,     amount = 20, bonusCurrency = Currency.Cash, bonusAmount = 3000 },
     };
 
     static DailyRewardTable cached;
@@ -33,7 +40,7 @@ public sealed class DailyRewardTable : ScriptableObject
         if (cached) return cached;
         cached = Resources.Load<DailyRewardTable>(ResourcePath);
         if (!cached) cached = CreateInstance<DailyRewardTable>(); // in-memory defaults when no asset exists
-        if (cached.days == null || cached.days.Length != 7) cached.days = Defaults();
+        if (cached.days == null || cached.days.Length != 7 || cached.balanceVersion < CurrentVersion) { cached.days = Defaults(); cached.balanceVersion = CurrentVersion; }   // old asset: in-memory defaults
         return cached;
     }
 }
@@ -95,10 +102,19 @@ public static class DailyRewardService
         long now = Math.Max(UtcNow(), s.highestSeenUtc);
         if (s.lastClaimUtc > 0 && now - s.lastClaimUtc >= StreakBreakSeconds) s.streak = 0;
         index = s.streak % 7;
-        reward = DailyRewardTable.Load().days[index];
-        if (!EconomyService.Grant(reward.currency, reward.amount, "daily:" + (index + 1), false)) { reward = null; return false; }
+        var def = DailyRewardTable.Load().days[index];
+        // WP16: each completed week adds a cash bonus (max +50 %), never to gems/supplies/intel.
+        var bal = EconomyBalanceTable.Load();
+        float week = 1f + Mathf.Min(bal.weekBonusMaxWeeks, s.streak / 7) * bal.weekBonusPerWeek;
+        int main = def.currency == Currency.Cash ? Mathf.RoundToInt(def.amount * week) : def.amount;
+        int extra = def.bonusAmount > 0 ? (def.bonusCurrency == Currency.Cash ? Mathf.RoundToInt(def.bonusAmount * week) : def.bonusAmount) : 0;
+        if (EconomyService.Balance(def.currency) > EconomyService.MaxBalance - main || (extra > 0 && EconomyService.Balance(def.bonusCurrency) > EconomyService.MaxBalance - extra - (def.bonusCurrency == def.currency ? main : 0))) return false;
+        EconomyService.Grant(def.currency, main, "daily:" + (index + 1), false);
+        if (extra > 0) EconomyService.Grant(def.bonusCurrency, extra, "daily-bonus:" + (index + 1), false);
+        reward = new DailyReward { label = def.label, currency = def.currency, amount = main, bonusCurrency = def.bonusCurrency, bonusAmount = extra };
         s.streak++; s.totalClaims++; s.lastClaimUtc = now; s.highestSeenUtc = now;
-        GameManager.Save();
+        s.lastClaimNo = s.totalClaims; s.lastClaimCurrency = def.currency; s.lastClaimAmount = main; s.lastClaimBonusCurrency = def.bonusCurrency; s.lastClaimBonusAmount = extra;   // the optional ad double reads these
+        GameManager.Save();   // grants, streak and claim record share one save: a claim can never repeat
         return true;
     }
 

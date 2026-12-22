@@ -357,7 +357,9 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
     const float CrewRowHeight = 62;
     const float CrewRowStep = 66;
     TextMeshProUGUI squadTitle, emptyCrew, instruction;
-    Texture2D profileAtlas;
+    Texture2D profileAtlas, newCityFaces;
+    // 22 Dec (GLOBAL_HANDOFF 5.1): in the new city the squad panel shows the WP6b bodies (Resources/NewCityPortraits/CrewFaces), not the old M2 faces
+    Texture2D Faces => NewCityHooligan.Active && (newCityFaces || (newCityFaces = Resources.Load<Texture2D>("NewCityPortraits/CrewFaces"))) ? newCityFaces : profileAtlas;
     ReferenceStatusBar statusBar;
     RectTransform squadPanel, portraits, commandDock;
     ScrollRect crewScroll;
@@ -635,22 +637,27 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             int index = first + i;
             var actor = selected[index];
             tile.Rect.anchoredPosition = new Vector2(1, -index * CrewRowStep);
-            tile.Bind(actor, profileAtlas, FaceCrop(actor.Data));
+            tile.Bind(actor, Faces, FaceCrop(actor.Data));
         }
     }
 
     Rect FaceCrop(AgentData member)
     {
+        if (Faces == newCityFaces && newCityFaces && member != null)
+        {
+            int cell = NewCityHooligan.PortraitSlot(member.AgentName);
+            if (cell >= 0) return new Rect(cell % 4 * .25f + .002f, (3 - cell / 4) * .25f + .002f, .246f, .246f);
+        }
         int face = profileSlots.TryGetValue(member, out int slot) ? slot : 0;
         return new Rect(face % 4 * .25f + .004f, (3 - face / 4) * .25f + .025f, .242f, .219f);
     }
 
     public void SetPortrait(RawImage image, AgentData member)
     {
-        image.texture = profileAtlas;
+        image.texture = Faces;
         image.uvRect = FaceCrop(member);
         image.raycastTarget = false;
-        image.enabled = profileAtlas;
+        image.enabled = image.texture;
     }
 
     public void UpdatePortraitAssignments()

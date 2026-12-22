@@ -959,6 +959,7 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 Directory.CreateDirectory(folder);
                 var bake = new Material(Shader.Find("Hidden/NewCity/Crowd Impostor Bake"));
+                if (source.atlas) { bake.SetTexture("_MainTex", source.atlas); bake.SetFloat("_Atlas", 1f); }   // 22 Dec: WP6b libraries sample the kit atlas (uv0), not vertex colour
                 var rt = new RenderTexture(cols * cellW, rows * cellH, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
                 var cmd = new UnityEngine.Rendering.CommandBuffer { name = "Crowd impostor bake" };
                 cmd.SetRenderTarget(rt); cmd.ClearRenderTarget(true, true, Color.clear);

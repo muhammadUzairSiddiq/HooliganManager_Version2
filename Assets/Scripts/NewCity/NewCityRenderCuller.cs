@@ -26,6 +26,11 @@ namespace HooliganManager.NewCity
         /// <summary>Switch for A/B captures and the perf check.</summary>
         public static bool Enabled = true;
 
+        /// <summary>22 Dec: small props (bins, bollards, lamps, signs: bounds radius below <see cref="ShadowRadius"/>) stop casting shadows; a shadow under 0.6 m is a pixel or two at the game zoom and each caster costs a shadow-pass draw. Runtime only (restored on disable); switch for A/B.</summary>
+        public static bool SmallPropShadowsOff = true;
+        public const float ShadowRadius = .6f;
+        public int ShadowsOff { get; private set; }
+
         const float SmallRadius = 1.6f, HugeRadius = 45f, Margin = 12f;
         const float SmallShare = .78f;   // small props stop at 78% of the frame reach
         const int Slices = 4;            // a quarter of the list is checked each frame
@@ -33,6 +38,8 @@ namespace HooliganManager.NewCity
         readonly List<Renderer> renderers = new List<Renderer>(4096);
         readonly List<Vector3> centres = new List<Vector3>(4096);
         readonly List<float> radii = new List<float>(4096);
+        readonly List<UnityEngine.Rendering.ShadowCastingMode> shadowModes = new List<UnityEngine.Rendering.ShadowCastingMode>(4096);
+        static readonly Vector3[] Corners = { new Vector3(0, 1), new Vector3(1, 1), new Vector3(0, 0), new Vector3(1, 0) };   // 22 Dec: was a new Vector3[4] every frame
         readonly HashSet<int> scenes = new HashSet<int>();
         int slice; float nextScan; bool anyArea;
 
@@ -67,13 +74,14 @@ namespace HooliganManager.NewCity
         void PruneDestroyed()
         {
             for (int i = renderers.Count - 1; i >= 0; i--)
-                if (!renderers[i]) { renderers.RemoveAt(i); centres.RemoveAt(i); radii.RemoveAt(i); }
+                if (!renderers[i]) { renderers.RemoveAt(i); centres.RemoveAt(i); radii.RemoveAt(i); shadowModes.RemoveAt(i); }
         }
 
         void Rescan()
         {
+            RestoreShadows();
             foreach (var r in renderers) if (r) r.forceRenderingOff = false;
-            renderers.Clear(); centres.Clear(); radii.Clear();
+            renderers.Clear(); centres.Clear(); radii.Clear(); shadowModes.Clear();
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
                 var s = SceneManager.GetSceneAt(i);
@@ -83,7 +91,7 @@ namespace HooliganManager.NewCity
                     {
                         if (!Eligible(r)) continue;
                         var b = r.bounds;
-                        renderers.Add(r); centres.Add(b.center); radii.Add(b.extents.magnitude);
+                        renderers.Add(r); centres.Add(b.center); radii.Add(b.extents.magnitude); shadowModes.Add(r.shadowCastingMode);
                     }
             }
         }
@@ -105,7 +113,7 @@ namespace HooliganManager.NewCity
             if (!Ground(cam, new Vector3(.5f, .5f), out var focus)) focus = cam.transform.position + Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up).normalized * 40f;
             focus.y = 0; Focus = focus;
             float reach = 0, farthest = 0;
-            foreach (var v in new[] { new Vector3(0, 1), new Vector3(1, 1), new Vector3(0, 0), new Vector3(1, 0) })
+            foreach (var v in Corners)
             {
                 if (Ground(cam, v, out var hit))
                 {
@@ -118,6 +126,7 @@ namespace HooliganManager.NewCity
             if (Enabled) cam.farClipPlane = Mathf.Clamp(farthest * 1.1f + 25f, 80f, 320f);
 
             if (renderers.Count == 0) return;
+            ApplySmallShadows();
             int n = renderers.Count, per = (n + Slices - 1) / Slices, start = slice * per, end = Mathf.Min(n, start + per);
             slice = (slice + 1) % Slices;
             float bigReach = reach + Margin, smallReach = reach * SmallShare + Margin;
@@ -131,6 +140,28 @@ namespace HooliganManager.NewCity
                 if (r.forceRenderingOff != off) r.forceRenderingOff = off;
             }
             if (slice == 0) { for (int i = 0; i < n; i++) if (renderers[i] && renderers[i].forceRenderingOff) culled++; Culled = culled; }
+        }
+
+        bool shadowsApplied;
+        /// <summary>Applies or restores the small-prop shadow switch when <see cref="SmallPropShadowsOff"/> changes (cheap bool compare per frame).</summary>
+        void ApplySmallShadows()
+        {
+            bool want = SmallPropShadowsOff;
+            if (want == shadowsApplied) return;
+            shadowsApplied = want; int n = 0;
+            for (int i = 0; i < renderers.Count; i++)
+            {
+                var r = renderers[i]; if (!r || radii[i] >= ShadowRadius) continue;
+                if (want && shadowModes[i] != UnityEngine.Rendering.ShadowCastingMode.Off) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; n++; }
+                else if (!want) r.shadowCastingMode = shadowModes[i];
+            }
+            ShadowsOff = want ? n : 0;
+        }
+
+        void RestoreShadows()
+        {
+            for (int i = 0; i < renderers.Count; i++) if (renderers[i] && radii[i] < ShadowRadius) renderers[i].shadowCastingMode = shadowModes[i];
+            shadowsApplied = false; ShadowsOff = 0;
         }
 
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
@@ -148,6 +179,7 @@ namespace HooliganManager.NewCity
 
         void OnDisable()
         {
+            RestoreShadows();
             foreach (var r in renderers) if (r) r.forceRenderingOff = false;
         }
     }

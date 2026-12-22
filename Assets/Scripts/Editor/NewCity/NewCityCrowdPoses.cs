@@ -30,9 +30,9 @@ namespace HooliganManager.NewCity.EditorTools
             // 20 Dec: Mixamo clips only (WP6b/Anims: MX_Cheer, MX_Clap, MX_Taunt, MX_Taunt_Gesture, MX_Walk, MX_Look_Around, MX_Talk).
             // Index meaning is kept for the dressing's action lists: 0-7 standing supporters, 8-9 pavement walkers.
             // Home: the four WP6b civilians in the Home kit
-            new[] { ("WP6b_Remy_Home", "MX_Cheer"), ("WP6b_Brian_Home", "MX_Clap"), ("WP6b_Josh_Home", "MX_Taunt"), ("WP6b_Megan_Home", "MX_Taunt_Gesture"), ("WP6b_Remy_Home", "MX_Clap"), ("WP6b_Brian_Home", "MX_Cheer"), ("WP6b_Megan_Home", "MX_Clap"), ("WP6b_Josh_Home", "MX_Cheer"), ("WP6b_Brian_Home", "MX_Walk"), ("WP6b_Megan_Home", "MX_Walk") },
+            new[] { ("WP6b_Remy_Home", "MX_Cheer"), ("WP6b_Brian_Home", "MX_Clap"), ("WP6b_Josh_Home", "MX_Taunt"), ("WP6b_Megan_Home", "MX_Taunt_Gesture"), ("WP6b_Remy_Home", "MX_Clap"), ("WP6b_Brian_Home", "MX_Cheer"), ("WP6b_Megan_Home", "MX_Clap"), ("WP6b_Josh_Home", "MX_Cheer"), ("WP6b_Brian_Home", "MX_Walk"), ("WP6b_Megan_Home", "MX_Walk"), ("WP6b_Remy_Home", "MX_Run"), ("WP6b_Josh_Home", "MX_Run") },   // 10-11: flee (CityCrowd.Play Run)
             // Rival
-            new[] { ("WP6b_Remy_Rival", "MX_Taunt"), ("WP6b_Brian_Rival", "MX_Cheer"), ("WP6b_Josh_Rival", "MX_Taunt_Gesture"), ("WP6b_Megan_Rival", "MX_Clap"), ("WP6b_Remy_Rival", "MX_Cheer"), ("WP6b_Brian_Rival", "MX_Taunt") },
+            new[] { ("WP6b_Remy_Rival", "MX_Taunt"), ("WP6b_Brian_Rival", "MX_Cheer"), ("WP6b_Josh_Rival", "MX_Taunt_Gesture"), ("WP6b_Megan_Rival", "MX_Clap"), ("WP6b_Remy_Rival", "MX_Cheer"), ("WP6b_Brian_Rival", "MX_Taunt"), ("WP6b_Remy_Rival", "MX_Run"), ("WP6b_Josh_Rival", "MX_Run") },   // 6-7: flee
             // Police (hi-vis foot, riot with shields)
             new[] { ("WP6b_Police_Foot", "Idle"), ("WP6b_Police_Foot", "MX_Look_Around"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Foot", "MX_Talk"), ("WP6b_Police_Riot", "Shield_Idle"), ("WP6b_Police_Handler", "MX_Look_Around") },
             // Steward: the WP6b Brian steward kit (orange polo, 20 Dec)
@@ -40,6 +40,9 @@ namespace HooliganManager.NewCity.EditorTools
             // Mounted (WP6 horse + WP6b rider)
             new[] { ("Police_Horse_Mounted", "Horse_Idle") },
         };
+
+        /// <summary>Bridge crowd-atlas-rebake sets this so every kit library is baked again (uv0 kept, kit atlas written).</summary>
+        public static bool ForceRebake;
 
         public static bool Available => File.Exists(Prefabs + "WP6b_Remy_Home.prefab") && File.Exists(Clips);
 
@@ -93,30 +96,91 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 string path = Folder + Prefix + names[k] + ".asset";
                 var lib = AssetDatabase.LoadAssetAtPath<CrowdPoseLibrary>(path);
-                if (lib && lib.variants != null && lib.variants.Select(v => v.name).SequenceEqual(Sets[k].Select(s => s.look + " / " + s.clip))) { result[k] = lib; continue; }   // rebake when a look or clip changes
+                if (!ForceRebake && lib && lib.atlas && lib.variants != null && lib.variants.Select(v => v.name).SequenceEqual(Sets[k].Select(s => s.look + " / " + s.clip))) { result[k] = lib; continue; }   // rebake when a look or clip changes
                 Directory.CreateDirectory(Folder);
                 if (!lib) { lib = ScriptableObject.CreateInstance<CrowdPoseLibrary>(); AssetDatabase.CreateAsset(lib, path); }
                 else foreach (var old in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().ToArray()) Object.DestroyImmediate(old, true);   // rebake: drop the old pose meshes
                 var variants = new List<CrowdPoseLibrary.Variant>();
+                var atlas = new AtlasBuilder();
                 foreach (var (look, clipName) in Sets[k])
                 {
-                    var v = Bake(look, clipName, clips, horseClips);
-                    if (v == null) continue;
-                    foreach (var m in v.poses) AssetDatabase.AddObjectToAsset(m, lib);
-                    variants.Add(v);
+                    var v = Bake(look, clipName, clips, horseClips, atlas);
+                    if (v != null) variants.Add(v);
                 }
-                lib.variants = variants.ToArray();
+                lib.atlas = atlas.Finish(variants, Folder + Prefix + names[k] + "_Atlas.png");
+                foreach (var v in variants) foreach (var m in v.poses) AssetDatabase.AddObjectToAsset(m, lib);
                 EditorUtility.SetDirty(lib); AssetDatabase.SaveAssets();
+                lib.variants = variants.ToArray();
                 result[k] = lib.variants.Length > 0 ? lib : null;
             }
             return result;
+        }
+
+        /// <summary>
+        /// 22 Dec: one texture atlas per kit library. Slot 0 is white (skins without a kit texture); every other slot is a
+        /// kit texture (Remy/Brian/Josh/Megan ...) at 256 px. Meshes keep their own uv0 while baking; Finish() remaps uv0 into
+        /// the slot's cell (inset by 2 px against bilinear/mip bleed) and writes the atlas PNG with mips and ASTC for Android/iOS.
+        /// </summary>
+        sealed class AtlasBuilder
+        {
+            const int Cell = 256; const float Pad = 2f / Cell;
+            readonly List<Texture2D> slots = new List<Texture2D> { null };
+            public int Slot(Texture2D tex)
+            {
+                if (!tex) return 0;
+                int i = slots.IndexOf(tex);
+                if (i < 0) { slots.Add(tex); i = slots.Count - 1; }
+                return i;
+            }
+
+            public Texture2D Finish(List<CrowdPoseLibrary.Variant> variants, string png)
+            {
+                int grid = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(slots.Count)));
+                var pixels = new Color32[grid * Cell * grid * Cell];
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, 255);
+                for (int s = 1; s < slots.Count; s++)
+                {
+                    var src = slots[s].GetPixels32(); int cx = (s % grid) * Cell, cy = (s / grid) * Cell;
+                    for (int y = 0; y < Cell; y++)
+                        for (int x = 0; x < Cell; x++) pixels[(cy + y) * grid * Cell + cx + x] = src[y * Cell + x];
+                }
+                var uv0 = new List<Vector2>(); var uv1 = new List<Vector2>(); int clamped = 0;
+                foreach (var v in variants) foreach (var m in v.poses)
+                {
+                    m.GetUVs(0, uv0); m.GetUVs(1, uv1);
+                    for (int i = 0; i < uv0.Count; i++)
+                    {
+                        int s = Mathf.RoundToInt(uv1[i].x);
+                        var u = uv0[i];
+                        if (u.x < 0 || u.x > 1 || u.y < 0 || u.y > 1) clamped++;
+                        float lx = Mathf.Lerp(Pad, 1 - Pad, Mathf.Clamp01(u.x)), ly = Mathf.Lerp(Pad, 1 - Pad, Mathf.Clamp01(u.y));
+                        uv0[i] = new Vector2(((s % grid) + lx) / grid, ((s / grid) + ly) / grid);
+                    }
+                    m.SetUVs(0, uv0); m.uv2 = null;
+                }
+                if (clamped > 0) Debug.LogWarning($"NewCityCrowdPoses: {clamped} vertex UVs outside 0..1 were clamped into their atlas cell ({png})");
+                var tex = new Texture2D(grid * Cell, grid * Cell, TextureFormat.RGBA32, false, false);
+                tex.SetPixels32(pixels); tex.Apply();
+                Directory.CreateDirectory(Path.GetDirectoryName(png));
+                File.WriteAllBytes(png, tex.EncodeToPNG()); Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(png, ImportAssetOptions.ForceSynchronousImport);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(png);
+                importer.textureType = TextureImporterType.Default; importer.sRGBTexture = true; importer.alphaSource = TextureImporterAlphaSource.None;
+                importer.mipmapEnabled = true; importer.wrapMode = TextureWrapMode.Clamp; importer.filterMode = FilterMode.Bilinear;
+                importer.npotScale = TextureImporterNPOTScale.None; importer.maxTextureSize = 1024; importer.isReadable = false;
+                importer.textureCompression = TextureImporterCompression.Compressed;
+                foreach (var platform in new[] { "Android", "iPhone" })
+                    importer.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = platform, overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.ASTC_6x6, textureCompression = TextureImporterCompression.Compressed });
+                importer.SaveAndReimport();
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(png);
+            }
         }
 
         static readonly Dictionary<string, AnimationClip> mx = new Dictionary<string, AnimationClip>();
         static AnimationClip Find(List<AnimationClip> clips, string name) => mx.TryGetValue(name, out var m) ? m :
             (clips.FirstOrDefault(c => c.name == name) ?? clips.FirstOrDefault(c => c.name.EndsWith("|" + name) || c.name.EndsWith(name)));
 
-        static CrowdPoseLibrary.Variant Bake(string look, string clipName, List<AnimationClip> clips, List<AnimationClip> horseClips)
+        static CrowdPoseLibrary.Variant Bake(string look, string clipName, List<AnimationClip> clips, List<AnimationClip> horseClips, AtlasBuilder atlas)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + look + ".prefab");
             if (!prefab) { Debug.LogWarning("NewCityCrowdPoses: missing " + look); return null; }
@@ -151,7 +215,7 @@ namespace HooliganManager.NewCity.EditorTools
                         players[i].SetTime(c.length * p / Poses);
                         graphs[i].Evaluate(0);
                     }
-                    var verts = new List<Vector3>(); var normals = new List<Vector3>(); var colours = new List<Color>(); var tris = new List<int>();
+                    var verts = new List<Vector3>(); var normals = new List<Vector3>(); var colours = new List<Color>(); var tris = new List<int>(); var uv0s = new List<Vector2>(); var slotUvs = new List<Vector2>();
                     foreach (var skin in skins)
                     {
                         var baked = new Mesh(); skin.BakeMesh(baked, true);
@@ -159,12 +223,7 @@ namespace HooliganManager.NewCity.EditorTools
                         var v = baked.vertices; var n = baked.normals; var col = baked.colors; var uv = baked.uv;
                         var tint = skin.sharedMaterial && skin.sharedMaterial.HasProperty("_BaseColor") ? skin.sharedMaterial.GetColor("_BaseColor") : Color.white;
                         var kitTex = skin.sharedMaterial && skin.sharedMaterial.HasProperty("_BaseMap") ? Readable(skin.sharedMaterial.GetTexture("_BaseMap")) : null;
-                        if (kitTex && uv.Length == v.Length && col.Length != v.Length)
-                        {   // WP6b: textured kit -> vertex colour (opaque, AO 1)
-                            col = new Color[v.Length];
-                            for (int i = 0; i < v.Length; i++) col[i] = kitTex.GetPixelBilinear(uv[i].x, uv[i].y);
-                            for (int i = 0; i < v.Length; i++) col[i].a = 1f;
-                        }
+                        int slot = atlas.Slot(kitTex);   // 22 Dec: kit texture goes to the per-kit atlas, uv0 is kept (no vertex-colour sampling)
                         int start = verts.Count;
                         for (int i = 0; i < v.Length; i++)
                         {
@@ -172,13 +231,14 @@ namespace HooliganManager.NewCity.EditorTools
                             normals.Add(n.Length == v.Length ? m.MultiplyVector(n[i]).normalized : Vector3.up);
                             var c = col.Length == v.Length ? col[i] : Color.white;
                             colours.Add(new Color(c.r * c.a * tint.r, c.g * c.a * tint.g, c.b * c.a * tint.b, 1f));   // RGB x baked AO, opaque
+                            uv0s.Add(uv.Length == v.Length ? uv[i] : Vector2.zero); slotUvs.Add(new Vector2(slot, 0));   // 22 Dec: keep uv0, remapped into the kit atlas by AtlasBuilder.Finish
                         }
                         foreach (int t in baked.triangles) tris.Add(start + t);
                         Object.DestroyImmediate(baked);
                     }
                     var mesh = new Mesh { name = $"{look}_{clipName}_{p:00}", indexFormat = verts.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
                     mesh.SetVertices(verts); mesh.SetNormals(normals); mesh.SetColors(colours);
-                    mesh.SetUVs(0, new Vector2[verts.Count]); mesh.SetTriangles(tris, 0); mesh.RecalculateBounds();
+                    mesh.SetUVs(0, uv0s); mesh.SetUVs(1, slotUvs); mesh.SetTriangles(tris, 0); mesh.RecalculateBounds();
                     variant.poses[p] = mesh;
                 }
                 return variant;

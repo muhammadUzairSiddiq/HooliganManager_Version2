@@ -29,6 +29,13 @@ namespace HooliganManager.NewCity
         public bool Applied { get; private set; }
         public event Action<CityQualityTier> Changed;
 
+        /// <summary>22 Dec: shadow distance follows the camera zoom (factor x camera distance), never above the tier asset's own value. Runtime copies of the URP assets carry it, so the asset files are never edited.</summary>
+        public static float ShadowZoomFactor = 1.5f;
+        public static bool ShadowFollowsZoom = true;
+        public float ShadowDistanceNow { get; private set; }
+        UniversalRenderPipelineAsset runtimeHigh, runtimeMedium, activeCopy;
+        float tierShadowMax;
+
         RenderPipelineAsset previousPipeline;
         float previousLodBias;
         AnisotropicFiltering previousAniso;
@@ -37,7 +44,20 @@ namespace HooliganManager.NewCity
         public void Configure(UniversalRenderPipelineAsset high, UniversalRenderPipelineAsset medium, CityLightingManager lights)
         { highAsset = high; mediumAsset = medium; lighting = lights; }
 
-        public UniversalRenderPipelineAsset AssetFor(CityQualityTier tier) => tier == CityQualityTier.High ? highAsset : mediumAsset;
+        public UniversalRenderPipelineAsset AssetFor(CityQualityTier tier)
+        {   // the runtime copy once made (so QualitySettings.renderPipeline == AssetFor(tier) holds), else the project asset
+            var copy = tier == CityQualityTier.High ? runtimeHigh : runtimeMedium;
+            return copy ? copy : tier == CityQualityTier.High ? highAsset : mediumAsset;
+        }
+
+        UniversalRenderPipelineAsset Copy(CityQualityTier tier)
+        {
+            var src = tier == CityQualityTier.High ? highAsset : mediumAsset;
+            if (!src) return null;
+            ref var slot = ref (tier == CityQualityTier.High ? ref runtimeHigh : ref runtimeMedium);
+            if (!slot) { slot = Instantiate(src); slot.name = src.name + " (runtime)"; }
+            return slot;
+        }
 
         void Awake()
         {
@@ -61,7 +81,7 @@ namespace HooliganManager.NewCity
 
         public void Apply(CityQualityTier tier, bool remember = false)
         {
-            var asset = AssetFor(tier);
+            var asset = Copy(tier);
             if (!asset) { Debug.LogWarning("[CityQualityTiers] Missing URP asset for " + tier, this); return; }
             if (!captured)
             {
@@ -70,6 +90,7 @@ namespace HooliganManager.NewCity
                 previousAniso = QualitySettings.anisotropicFiltering;
                 captured = true;
             }
+            activeCopy = asset; tierShadowMax = (tier == CityQualityTier.High ? highAsset : mediumAsset).shadowDistance;
             QualitySettings.renderPipeline = asset;
             QualitySettings.lodBias = tier == CityQualityTier.High ? 1f : .7f;
             // WP9b clarity: anisotropic filtering on the oblique ground and facades (High forced, Medium per texture);
@@ -86,6 +107,15 @@ namespace HooliganManager.NewCity
             Changed?.Invoke(tier);
         }
 
+        void LateUpdate()
+        {
+            if (!Applied || !activeCopy) return;
+            var rig = CityCameraRig.Instance;
+            float want = ShadowFollowsZoom && rig ? Mathf.Clamp(rig.Distance * ShadowZoomFactor, 30f, tierShadowMax) : tierShadowMax;
+            if (Mathf.Abs(want - ShadowDistanceNow) < 1f) return;   // no churn while the zoom eases
+            ShadowDistanceNow = want; activeCopy.shadowDistance = want;
+        }
+
         public void Toggle() => Apply(Current == CityQualityTier.High ? CityQualityTier.Medium : CityQualityTier.High, true);
 
         void OnDestroy()
@@ -97,6 +127,8 @@ namespace HooliganManager.NewCity
                 QualitySettings.anisotropicFiltering = previousAniso;
                 QualitySettings.lodBias = previousLodBias;
             }
+            if (runtimeHigh) Destroy(runtimeHigh);
+            if (runtimeMedium) Destroy(runtimeMedium);
         }
     }
 }

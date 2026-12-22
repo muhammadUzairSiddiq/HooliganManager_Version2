@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dependencies>
+    <androidPackages>
+        <androidPackage spec="com.applovin:applovin-sdk:13.7.1" />
+    </androidPackages>
+    <remoteSwiftPackage url="https://github.com/AppLovin/AppLovin-MAX-Swift-Package.git" version="13.7.1">
+        <swiftPackage name="AppLovinSDK" replacesPod="AppLovinSDK" target="All" />
+    </remoteSwiftPackage>
+</dependencies>

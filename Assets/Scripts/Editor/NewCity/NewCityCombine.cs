@@ -114,7 +114,7 @@ namespace HooliganManager.NewCity.EditorTools
             int removedGroups = 0;
 
             bool Usable(Renderer r) => r is MeshRenderer && r.enabled && r.gameObject.activeInHierarchy &&
-                GameObjectUtility.AreStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic) &&
+                GameObjectUtility.AnyStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic) &&
                 r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh;
             (int, int) CellOf(Vector3 p) => (Mathf.FloorToInt(p.x / cell), Mathf.FloorToInt(p.z / cell));
 

@@ -79,7 +79,7 @@ public static class EnhancementChecks
             var t = GameplayTuning.Current;
             Check(Mathf.Approximately(t.characterScale, 1.5f), "Shared character scale is 1.5");
             Check(t.impactDelay < t.attackInterval && t.combatHeight < t.explorationHeight, "Impact timing and fight framing constraints");
-            foreach (string name in new[] { "click", "popup", "impact", "capture", "recovery", "injury", "loading", "move", "menu_music", "gameplay_music" })
+            foreach (string name in new[] { "click", "popup", "impact", "capture", "recovery", "injury", "loading", "move" })   // 22 Dec WP17: legacy menu_music/gameplay_music removed (MusicDirector)
                 Check(Resources.Load<AudioClip>("Audio/" + name) != null, "Audio present: " + name);
             Check(Resources.Load<GameplayTuning>("GameplayTuning") != null, "Editable tuning asset ships in Resources");
         }

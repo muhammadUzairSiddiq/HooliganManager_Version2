@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using HooliganManager.NewCity;
 
 /// <summary>
 /// Lightweight, mobile-safe matchday life around the home stadium.
@@ -332,6 +333,7 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
             case MatchdayPhase.RivalPressure:
                 SetPhaseText("RIVAL FANS ARRIVING",new Color(1f,.28f,.24f));
                 SpawnRivalFans();SpawnPolicePresence(3);
+                CityCrowd.Play(CityCrowd.Kit.Rival,CityCrowd.CrowdAction.Taunt,14f,stadiumCenter,80f);   // crowd actions: rival group arrives in range -> taunt
                 if(!StreetOperations.Automatic)
                 {
                     BeginConcurrentFlashpoints(2);
@@ -343,12 +345,18 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
                 SetPhaseText("KICKOFF",new Color(.25f,1f,.60f));
                 CityGameplay.Instance?.PostEvent("KICKOFF · STADIUM APPROACH IS ACTIVE · KEEP THE ROUTES CLEAR");
                 AssignPhaseTasks("TURNSTILE MOVEMENT");
+                CityCrowd.Play(CityCrowd.Kit.Home,CityCrowd.CrowdAction.Clap,10f);   // crowd actions: kick-off applause
+                CityCrowd.Play(CityCrowd.Kit.Rival,CityCrowd.CrowdAction.Clap,10f);
                 break;
             case MatchdayPhase.Dispersal:
                 SetPhaseText("DISPERSAL",new Color(.45f,.78f,1f));
                 foreach(var group in groups.Where(g=>g.InConflict).ToArray())EndConflict(group);
-                CityGameplay.Instance?.PostEvent("FULL TIME · fans are heading back to the station.");
+                CityGameplay.Instance?.PostEvent("DISPERSAL · fans are heading back to the station.");
                 AssignPhaseTasks("RETURN TO STATION");
+                {   // crowd actions: full time. The winning side cheers (raids held vs lost so far).
+                    var street=GameManager.Data?.MatchdayStreet;bool homeWon=street==null||street.raidsRepelled>=street.raidsLost;
+                    CityCrowd.Play(homeWon?CityCrowd.Kit.Home:CityCrowd.Kit.Rival,CityCrowd.CrowdAction.Cheer,12f);
+                }
                 break;
             case MatchdayPhase.Aftermath:
                 SetPhaseText("POST-MATCH",new Color(.45f,.78f,1f));
@@ -799,6 +807,11 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
             SetGroupTask(g,"REGROUPING",g.HomePocket,2.2f);
             g.NextTaskAt=Time.time+18f;
         }
+        {   // crowd actions: police charge -> the fans around the flashpoint run
+            var at=group.Members.FirstOrDefault(m=>m)?.transform.position??stadiumCenter;
+            CityCrowd.Play(CityCrowd.Kit.Rival,CityCrowd.CrowdAction.Run,4f,at,35f);
+            CityCrowd.Play(CityCrowd.Kit.Home,CityCrowd.CrowdAction.Run,4f,at,20f);
+        }
         CityGameplay.Instance?.PostEvent("POLICE SEPARATED A FLASHPOINT · GROUPS ARE REGROUPING");
     }
 
@@ -974,6 +987,7 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
             rival.AlertToTarget(nearest);
             nearest.AlertToTarget(rival);
             rival.GetComponent<MatchdayMarch>()?.SetConflictActive(true);
+            CityCrowd.Play(CityCrowd.Kit.Rival,CityCrowd.CrowdAction.Taunt,6f,rival.transform.position,30f);   // crowd actions: rival group in range of a clash taunts
             nearest.GetComponent<MatchdayMarch>()?.SetConflictActive(true);
             if(!StreetOperations.Automatic)
                 CityGameplay.Instance?.PostEvent(rival.firmName + " IS CLASHING WITH HOME SUPPORT");

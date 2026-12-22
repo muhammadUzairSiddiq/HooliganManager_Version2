@@ -24,6 +24,17 @@ namespace HooliganManager.NewCity.Police
         Image orderFill;
         GameObject radioPanel, taskBar, contextBar, reportPanel, toastPanel, briefPanel;
         Text briefText;
+        (Button b, Text t) nextButton;
+
+        /// <summary>22 Dec: NEXT MISSION / NEXT SHIFT / REPLAY on the report card (campaign progress is in the Police save).</summary>
+        public int NextTarget()
+        {
+            int cur = op.MissionNo; var c = op.Career;
+            if (cur == 0) return 0;
+            if (c != null && !op.Failed && c.mission > cur) return cur + 1 > PoliceCampaign.All.Length ? 0 : cur + 1;
+            return cur;
+        }
+        public void NextTap() { PoliceMode.RunMission(NextTarget()); }
         readonly List<(Button b, Text t, PoliceTeam team, Image bar)> cards = new List<(Button, Text, PoliceTeam, Image)>();
         readonly List<(Button b, Text t, TeamTask task)> taskButtons = new List<(Button, Text, TeamTask)>();
         readonly List<(Button b, Text t)> contextButtons = new List<(Button, Text)>();
@@ -115,11 +126,14 @@ namespace HooliganManager.NewCity.Police
             // bottom: task bar
             taskBar = new GameObject("Task bar", typeof(RectTransform)); taskBar.transform.SetParent(root, false);
             var trt = (RectTransform)taskBar.transform; trt.anchorMin = trt.anchorMax = new Vector2(.5f, 0); trt.pivot = new Vector2(.5f, 0); trt.anchoredPosition = new Vector2(0, 18); trt.sizeDelta = new Vector2(1000, 100);
-            var tasks = new[] { TeamTask.Patrol, TeamTask.Intervene, TeamTask.Separate, TeamTask.Escort, TeamTask.Retreat };
+            // 22 Dec (client refs 1, 3, 4): MOVE / PATROL / INTERVENE / SEPARATE / ARREST / RETREAT on the main row, GUARD / DISPERSE / BLOCK / SUPPORT / ESCORT on the second
+            var tasks = new[] { TeamTask.Move, TeamTask.Patrol, TeamTask.Intervene, TeamTask.Separate, TeamTask.Arrest, TeamTask.Retreat, TeamTask.Guard, TeamTask.Disperse, TeamTask.Block, TeamTask.Support, TeamTask.Escort };
+            trt.sizeDelta = new Vector2(1000, 144);
             for (int k = 0; k < tasks.Length; k++)
             {
-                var task = tasks[k];
-                var b = Button(trt, task.ToString().ToUpperInvariant(), new Vector2(0, 0), new Vector2(10 + k * 198, 0), new Vector2(188, 96), () => TaskTap(task), new Vector2(0, 0));
+                var task = tasks[k]; int row = k < 6 ? 0 : 1, col = k < 6 ? k : k - 6;
+                var b = Button(trt, task.ToString().ToUpperInvariant(), new Vector2(0, 0), new Vector2(6 + col * 164, row == 0 ? 74 : 0), new Vector2(156, 68), () => TaskTap(task), new Vector2(0, 0));
+                b.t.fontSize = 22;
                 taskButtons.Add((b.b, b.t, task));
             }
 
@@ -141,8 +155,10 @@ namespace HooliganManager.NewCity.Police
             var rep = PanelAt("Report card", new Vector2(.5f, .5f), Vector2.zero, new Vector2(900, 720));   // 20 Dec: room for the debrief
             reportPanel = rep.gameObject;
             reportText = Label(rep, "", 24, TextAnchor.UpperCenter, new Vector2(0, -16), new Vector2(860, 580));
-            Button(rep, "RETRY", new Vector2(.5f, 0), new Vector2(-150, 20), new Vector2(260, 96), () => PoliceMode.Retry(), new Vector2(.5f, 0));
-            Button(rep, "CONTINUE", new Vector2(.5f, 0), new Vector2(150, 20), new Vector2(260, 96), () => reportPanel.SetActive(false), new Vector2(.5f, 0));
+            Button(rep, "RETRY", new Vector2(.5f, 0), new Vector2(-300, 20), new Vector2(260, 96), () => PoliceMode.Retry(), new Vector2(.5f, 0));
+            Button(rep, "CONTINUE", new Vector2(.5f, 0), new Vector2(0, 20), new Vector2(260, 96), () => reportPanel.SetActive(false), new Vector2(.5f, 0));
+            Button(rep, "STATION", new Vector2(1, 1), new Vector2(-12, -12), new Vector2(190, 64), () => { if (op.Career != null) PoliceStationPanel.Show(op.Career, transform); }, new Vector2(1, 1));
+            nextButton = Button(rep, "NEXT MISSION", new Vector2(.5f, 0), new Vector2(300, 20), new Vector2(260, 96), NextTap, new Vector2(.5f, 0));
             reportPanel.SetActive(false);
 
             // 20 Dec: the briefing card (clock held until DEPLOY)
@@ -315,6 +331,7 @@ namespace HooliganManager.NewCity.Police
             if (op.Finished && !reportShown)
             {
                 reportShown = true; reportPanel.SetActive(true);
+                { int nt = NextTarget(); if (nextButton.t) nextButton.t.text = nt == 0 ? "NEXT SHIFT" : nt == op.MissionNo ? (op.Failed ? "RETRY MISSION" : "REPLAY") : "NEXT MISSION"; if (nextButton.b) nextButton.b.gameObject.SetActive(!op.Failed); }
                 Set(reportText, op.Failed
                     ? $"<size=40><b>OPERATION FAILED</b></size>\nPublic Order reached 0.\nRetry from the checkpoint.\n<size=20><color=#C8D0D8>(Lose rule pending client sign-off)</color></size>\n\nArrests {op.Arrests} · Force {op.ForceCount}\n<size=19><color=#C8D0D8>{string.Join("\n", op.Debrief)}</color></size>"
                     : $"<size=34><b>{op.Title}</b></size>\n<size=80><b>{op.Grade}</b></size>\nPublic Order {op.PublicOrder:0} · Arrests {op.Arrests} · Booked {op.Booked}\nForce used {op.ForceCount} · Fights stopped {op.FightsStopped}\n{string.Join("\n", op.Objectives.Select(o => (o.Done ? "<color=#5CFF52>DONE</color> " : "<color=#FF4A3A>MISSED</color> ") + o.Text))}\n<size=19><color=#C8D0D8>{string.Join("\n", op.Debrief)}</color></size>");

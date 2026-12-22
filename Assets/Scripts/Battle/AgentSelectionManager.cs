@@ -71,6 +71,7 @@ public class AgentSelectionManager : MonoBehaviour
         if (Time.timeScale == 0f || LiveMiniMap.IsExpanded) return true;
         if(PoliceCityMode.Instance&&PoliceCityMode.Instance.IsDispatchOpen)return true;
         if (ModernCityHud.Instance && (ModernCityHud.Instance.SheetOpen || ModernCityHud.Instance.OrdersOpen)) return true;
+        if (HooliganManager.UIKit.ResultModal.IsOpen) return true;   // full-time card: edge buttons, world cards and taps stay under it
         if (GamePopup.AnyOpen || RecruitPackagePanel.AnyOpen || RecruitDialogBox.AnyOpen) return true;
         if (CityMissionHUD.MissionOpen || (CityDevelopmentSystem.Instance && CityDevelopmentSystem.Instance.IsOpen)) return true;
         if (NpcConversationUI.Instance && NpcConversationUI.Instance.IsConversationOpen) return true;

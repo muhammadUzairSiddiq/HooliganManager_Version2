@@ -191,9 +191,28 @@ namespace HooliganManager.NewCity.Police
             Paired = true;
         }
 
+        static readonly string[] ArrestStates = { "Arrest_Grab", "Arrest_Takedown", "Arrest_Cuff", "Arrest_Stand", "Arrest_Escort", "Arrest_Van" };
+        float pairMissSince;
+
         void LateUpdate()
         {   // the officer follows his suspect after the suspect's NavMesh move this frame (no one-frame lag on turns)
-            if (Paired && Partner && Partner.gameObject.activeInHierarchy) SnapTo(Partner);
+            if (Paired && Partner && Partner.gameObject.activeInHierarchy) { SnapTo(Partner); SyncPairState(); }
+        }
+
+        /// <summary>22 Dec (A3 "P6 pair offset: state mismatches 1"): the two animators switch on different frames and a
+        /// non-looping step (Stand, Van) can end on one body first. If the officer has been in a different Arrest_ state than
+        /// his suspect for more than 0.25 s, the suspect leads: the officer is put into the suspect's state at the same
+        /// normalized time (no crossfade), exactly as PairPlay does at the start of a step.</summary>
+        void SyncPairState()
+        {
+            if (!Anim || !Partner.Anim || Anim.IsInTransition(0) || Partner.Anim.IsInTransition(0)) { pairMissSince = 0; return; }
+            var mine = Anim.GetCurrentAnimatorStateInfo(0); var theirs = Partner.Anim.GetCurrentAnimatorStateInfo(0);
+            string his = null, my = null;
+            foreach (var n in ArrestStates) { if (his == null && theirs.IsName(n)) his = n; if (my == null && mine.IsName(n)) my = n; }
+            if (his == null || my == null || his == my) { pairMissSince = 0; return; }
+            if (pairMissSince == 0) { pairMissSince = Time.time; return; }
+            if (Time.time - pairMissSince < .25f) return;
+            Anim.Play(his, 0, theirs.normalizedTime); pairMissSince = 0;
         }
 
         /// <summary>Starts the paired state on this frame with no crossfade (the partner calls it on the same frame).</summary>
@@ -315,7 +334,7 @@ namespace HooliganManager.NewCity.Police
             {
                 if (!clips[i]) continue;
                 var p = AnimationClipPlayable.Create(dog.graph, clips[i]);
-                p.SetTime(Random.value * clips[i].length);
+                p.SetTime(Random.value * clips[i].length);   // visual only (animation phase)
                 dog.graph.Connect(p, 0, dog.mixer, i);
             }
             dog.weights[0] = 1f; dog.mixer.SetInputWeight(0, 1f);

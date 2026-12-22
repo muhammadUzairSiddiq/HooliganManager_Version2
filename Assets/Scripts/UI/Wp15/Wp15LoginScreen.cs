@@ -1,0 +1,43 @@
+using HooliganManager.Frontend;
+using TMPro;
+using UnityEngine;
+
+namespace HooliganManager.UIKit.Wp15
+{
+    /// <summary>Screen 01: Login. Current menu art, crest, Play as guest (PlayFab guest login), terms line.</summary>
+    public sealed class Wp15LoginScreen : Wp15Screen
+    {
+        public System.Action<bool> LoggedIn;   // integration: load MainMenu on success
+        Wp15Button guest; TextMeshProUGUI status;
+
+        protected override void Build()
+        {
+            Wp15CoverImage.Create(Back, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath));
+            Wp15Ui.Fade(Back, true, 300, .8f); Wp15Ui.Fade(Back, false, 520, .95f);
+            var crest = Wp15Ui.Image("Logo", Safe, Wp15Anchor.Top, 0, 120, 300, 330, Wp15Atlas.Crest("logo"), Color.white);
+            var title = Wp15Ui.Text(Safe, "Hooligan Manager", Wp15Anchor.Top, 0, 470, 1400, 110, T.d1, T.text, true, TextAlignmentOptions.Center);
+            var tag = Wp15Ui.Text(Safe, "Run the firm. Own the city.", Wp15Anchor.Top, 0, 580, 1200, 50, T.h3, T.textMuted, false, TextAlignmentOptions.Center);
+            guest = Wp15Ui.Button(Safe, "Play as guest", "play", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 190, 700);
+            guest.Clicked += Login; guest.gameObject.AddComponent<Wp15Breathe>().amount = .025f;
+            status = Wp15Ui.Text(Safe, "", Wp15Anchor.Bottom, 0, 130, 1200, 44, 26, T.textMuted, false, TextAlignmentOptions.Center);
+            var legal = Wp15Ui.Text(Safe, "By playing you accept the Terms of Service and Privacy Policy", Wp15Anchor.Bottom, 0, 48, 1400, 40, 24, T.textMuted, false, TextAlignmentOptions.Center);
+            var settings = Wp15Ui.IconButton(Safe, "gear", "Settings", Wp15Anchor.TopRight, 48, 28);
+            settings.Clicked += Route(Wp15Router.Settings);
+            Enter(crest, Wp15Enter.Pop, .05f); Enter(title, Wp15Enter.SlideUp, .15f); Enter(tag, Wp15Enter.Fade, .25f);
+            Enter(guest, Wp15Enter.Pop, .35f); Enter(legal, Wp15Enter.Fade, .45f); Enter(settings, Wp15Enter.Fade, .3f);
+        }
+
+        void Login()
+        {
+            guest.Interactable = false; UiText.Set(status, "Signing in…");
+            PlayFabAuthService.LoginGuest((ok, msg) =>
+            {
+                if (!this) return;
+                guest.Interactable = true;
+                UiText.Set(status, ok ? "" : (string.IsNullOrEmpty(msg) ? "Could not sign in. Playing offline is still possible." : msg));
+                if (LoggedIn != null) LoggedIn(ok);
+                else if (ok) GameManager.LoadScene(GameManager.SCENE_MAIN_MENU);
+            });
+        }
+    }
+}

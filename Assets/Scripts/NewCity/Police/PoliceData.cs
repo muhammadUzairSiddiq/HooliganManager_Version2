@@ -6,10 +6,10 @@ using UnityEngine;
 namespace HooliganManager.NewCity.Police
 {
     /// <summary>WP10 unit types (design section 2).</summary>
-    public enum UnitType { Foot, Riot, Mounted, Dog }
+    public enum UnitType { Foot, Riot, Mounted, Dog, Rapid, Traffic }
 
     /// <summary>WP10 team tasks (design section 3).</summary>
-    public enum TeamTask { Standby, Patrol, Intervene, Separate, Escort, Retreat }
+    public enum TeamTask { Standby, Patrol, Intervene, Separate, Escort, Retreat, Move, Guard, Disperse, Block, Support, Arrest }
 
     /// <summary>Suspect read: white (calm supporter), amber (rowdy, TALK calms him), red (violent, ARREST).</summary>
     public enum PersonMood { Calm, Rowdy, Violent }
@@ -54,7 +54,7 @@ namespace HooliganManager.NewCity.Police
     [Serializable]
     public sealed class PoliceCareer
     {
-        public int version = 1;
+        public int version = 2;
         public int mission = 1;
         public string rank = "Constable";
         public int xp;
@@ -69,6 +69,11 @@ namespace HooliganManager.NewCity.Police
         public int ringleadersBooked;
         public bool intel;
         public string checkpoint = "";
+        /// <summary>22 Dec: best grade per campaign mission (index 0 = mission 1), endless shifts finished, station upgrade levels (cells, garage, training: 0-3) and the tutorial flag.</summary>
+        public List<string> missionGrades = new List<string>();
+        public int shiftsDone, bestShiftScore;
+        public int upCells, upGarage, upTraining;
+        public bool tutorialDone;
         public List<TeamRecord> teams = new List<TeamRecord>();
         public List<FirmRecord> firms = new List<FirmRecord>();
         public List<OperationRecord> history = new List<OperationRecord>();

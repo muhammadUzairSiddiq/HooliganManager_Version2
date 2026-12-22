@@ -68,7 +68,14 @@ namespace HooliganManager.NewCity
         /// <summary>Every CityPoint authored in this scene (including inactive ones).</summary>
         public List<CityPoint> Points() => new List<CityPoint>(GetComponentsInChildren<CityPoint>(true));
 
-        void OnEnable() { Current = this; Enabled?.Invoke(this); }
+        // 22 Dec: people prefer pavements; roads cost 3x (also in ProjectSettings/NavMeshAreas). Vehicles path on the road mask only.
+        void OnEnable()
+        {
+            UnityEngine.AI.NavMesh.SetAreaCost(3, 3f);
+            // 22 Dec (developer: no 3D world text): shop-sign lettering is TextMesh; the boards stay, the letters go
+            foreach (var t in GetComponentsInChildren<TextMesh>(true)) if (t.TryGetComponent<MeshRenderer>(out var mr)) mr.enabled = false;
+            Current = this; Enabled?.Invoke(this);
+        }
         void OnDisable() { if (Current == this) Current = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

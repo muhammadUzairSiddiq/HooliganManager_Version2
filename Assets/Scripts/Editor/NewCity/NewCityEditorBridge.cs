@@ -51,6 +51,9 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command.StartsWith("wp13-")) NewCityHooliganPlaytest.BeginWp13(command.Substring(5));   // WP13 T5/T6/T8: matchday, away, rts
                 else if (command == "prefab-library") NewCityPrefabLibrary.Rebuild();   // WP13 T12: Resources/NewCityPrefabLibrary.asset
                 else if (command == "old-char-scan") NewCityOldCharacterScan.Run();   // 19 Dec: no old character in the new city (report Artifacts/NewCity/old-character-scan.txt)
+                else if (command == "world-scan") NewCityWorldScan.RunNow("bridge");   // 22 Dec: world UI + old characters in the current Play state
+                else if (command == "nav-walls") NewCityNavWallCheck.Run();   // 22 Dec: paths/NavMesh inside buildings, target 0 (Artifacts/NewCity/nav-walls.txt)
+                else if (command == "wp6b-portraits") { File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " OK wp6b-portraits " + NewCityPortraits.Build()); return; }   // 22 Dec: squad-panel faces from the WP6b bodies
                 else if (command == "zoom-limits") NewCityZoomLimits.Begin();
                 else if (command == "wp10-a1") NewCityPolicePlaytest.Begin(CityAreaId.A1_MarketStreet);
                 else if (command == "wp10-a2") NewCityPolicePlaytest.Begin(CityAreaId.A2_StadiumQuarter);
@@ -114,7 +117,7 @@ namespace HooliganManager.NewCity.EditorTools
                     var lines = new System.Collections.Generic.List<string> { "batch report " + path };
                     var rs = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(true)).Where(r => r.enabled && r.gameObject.activeInHierarchy).ToList();
                     string Group(Transform t) { var parts = new System.Collections.Generic.List<string>(); for (var p = t; p != null; p = p.parent) parts.Insert(0, p.name); return string.Join("/", parts.Take(3)); }
-                    bool St(Renderer r) => GameObjectUtility.AreStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic);
+                    bool St(Renderer r) => GameObjectUtility.AnyStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic);
                     var st = rs.Where(r => St(r) && r is MeshRenderer).ToList(); var dyn = rs.Except(st).ToList();
                     var lods = rs.Count(r => r.GetComponentInParent<LODGroup>());
                     lines.Add($"renderers {rs.Count}: static {st.Count} ({st.SelectMany(r => r.sharedMaterials).Distinct().Count()} materials, {st.Sum(r => r.sharedMaterials.Length)} submesh draws), non-static {dyn.Count}, under LODGroups {lods}");
@@ -124,6 +127,24 @@ namespace HooliganManager.NewCity.EditorTools
                     foreach (var grp in dyn.GroupBy(r => Group(r.transform)).OrderByDescending(x => x.Count()).Take(30)) lines.Add($"  {grp.Count(),5} {grp.Key} ({grp.First().GetType().Name})");
                     File.WriteAllLines("Artifacts/NewCity/batch-report-" + area + ".txt", lines);
                     EditorSceneManager.CloseScene(scene, true);
+                }
+                else if (NewCityMobilePerf.Handles(command)) NewCityMobilePerf.Run(command);   // 22 Dec perf-lane
+                else if (command == "economy-wp16") HooliganManager.Frontend.EditorTools.EconomyChecks.Begin();   // 22 Dec WP16
+                else if (command == "music-profile") File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
+                else if (command.StartsWith("max-test:"))   // compile check of the MAX branch in the editor: max-test:on / max-test:off (Standalone only)
+                {
+                    var t = UnityEditor.Build.NamedBuildTarget.Standalone; var d = PlayerSettings.GetScriptingDefineSymbols(t).Split(';').Where(x => x != "" && x != "APPLOVIN_MAX").ToList();
+                    if (command.EndsWith(":on")) d.Add("APPLOVIN_MAX");
+                    PlayerSettings.SetScriptingDefineSymbols(t, string.Join(";", d));
+                }
+                else if (command == "max-define")   // 22 Dec WP14: AppLovin MAX on for Android + iOS
+                {
+                    foreach (var t in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS })
+                    {
+                        var d = PlayerSettings.GetScriptingDefineSymbols(t);
+                        if (!d.Split(';').Contains("APPLOVIN_MAX")) PlayerSettings.SetScriptingDefineSymbols(t, string.IsNullOrEmpty(d) ? "APPLOVIN_MAX" : d + ";APPLOVIN_MAX");
+                    }
+                    AssetDatabase.SaveAssets();
                 }
                 else if (command == "refresh") AssetDatabase.Refresh();
                 else if (command == "crowd-rebake") File.AppendAllText("Artifacts/NewCity/crowd-rebake.txt", DateTime.Now.ToString("s") + " " + NewCityCrowdPoses.Rebake() + "\n");   // 20 Dec: Mixamo crowd clips

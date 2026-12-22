@@ -4,6 +4,8 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
+using HooliganManager.NewCity;
+using HooliganManager.UIKit;
 
 /// <summary>Saved progress of the Away Matchday for the current Away chapter.</summary>
 [Serializable]
@@ -149,6 +151,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         BuildAwayEnd();
         News($"AWAY MATCHDAY · {RivalVoice.Crew(s.firm)} know you're in town. Walk to the {EndName} before kick-off.");
         GameFeedback.Emit(GameFeedbackEvent.CommandBlocked);
+        CityCrowd.Play(CityCrowd.Kit.Home, CityCrowd.CrowdAction.Clap, 8f);   // crowd actions: the walk-out is applauded
         GameManager.Save();
     }
 
@@ -166,6 +169,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         var g = Launch("AMBUSH", centre, Scaled(1 + s.mission, .5f, crew.Length), 28f);
         if (g == null) { s.ambushResult = 2; return; }
         News($"AMBUSH · {Leader}: \"Wrong end of town, lads.\" {s.firm} ({g.size}) jump your travellers. Fight them off.");
+        CityCrowd.Play(CityCrowd.Kit.Rival, CityCrowd.CrowdAction.Taunt, 10f, centre, 45f);   // rival fans in range of the ambush taunt
     }
 
     void Kickoff()
@@ -174,6 +178,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         s.kickoffChecked = true;
         s.crewAtKickoff = Travellers().Count(a => Flat(a.transform.position, AwayEnd) < EndRadius);
         var d = GameManager.Data;
+        CityCrowd.Play(CityCrowd.Kit.Home, CityCrowd.CrowdAction.Clap, 8f);    // crowd actions: kick-off applause
         if (s.crewAtKickoff > 0)
         {
             d.Money += ArriveCash;
@@ -198,6 +203,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         if (g == null) { s.pushesLost++; return; }
         string[] lines = { "\"This is our end.\"", "\"Last chance to run.\"" };
         News($"PUSH ON THE {EndName} · {Leader}: {lines[Mathf.Min(wave, lines.Length - 1)]} {s.firm} ({g.size}) coming. GUARD the end.");
+        CityCrowd.Play(CityCrowd.Kit.Rival, CityCrowd.CrowdAction.TauntGesture, 10f, AwayEnd, 60f);   // rival fans in range taunt the end
         GameFeedback.Emit(GameFeedbackEvent.CommandBlocked);
     }
 
@@ -210,8 +216,9 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         string ambush = s.ambushResult == 1 ? "AMBUSH BEATEN" : "AMBUSH ESCAPED";
         LastScorecard = s.crewWiped ? $"TRIP LOST: CREW WIPED · {EndName}\nAMBUSH {(s.ambushResult == 1 ? "BEATEN" : "ESCAPED")} · PUSHES LOST {s.pushesLost}\nNO TRAVELLERS LEFT STANDING · NOTHING TO EXTRACT" : $"FULL TIME · {EndName}\n{ambush} · PUSHES HELD {s.pushesHeld} · LOST {s.pushesLost}\n" +
                         $"{s.crewAtKickoff} AT KICK-OFF · {Travellers().Length} TRAVELLERS STANDING";
-        if (s.crewWiped) News("TRIP LOST: CREW WIPED · nothing to extract. Return to HQ, recover and replay the mission.");
-        else News($"FULL TIME · {ambush.ToLowerInvariant()}, {s.pushesHeld} push(es) held, {s.pushesLost} lost. Extract at ARRIVAL to bring everyone home.");
+        // UI pass 22 Dec: the full-time result lives ONLY in the ResultModal (ShowScorecard below); the event feed no longer repeats it.
+        bool won = !s.crewWiped && s.pushesHeld >= s.pushesLost;
+        CityCrowd.Play(won ? CityCrowd.Kit.Home : CityCrowd.Kit.Rival, CityCrowd.CrowdAction.Cheer, 10f);   // win: our end cheers; loss: theirs
         GameFeedback.Emit(s.pushesHeld >= s.pushesLost ? GameFeedbackEvent.TaskComplete : GameFeedbackEvent.TaskFailed);
         AgentAnimController.CrewEvent(s.pushesHeld >= s.pushesLost ? "Celebrate" : "MX_Defeated", 3f, AwayEnd, EndRadius);   // WP13 S2c / match lost
         foreach (var g in groups) if (!g.resolved) Withdraw(g);
@@ -224,18 +231,15 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
     public void ShowScorecard()
     {
         if (!endMarker || string.IsNullOrEmpty(LastScorecard)) return;
-        var bar = endMarker.GetComponent<WorldChoiceBar>();
-        if (!bar) bar = endMarker.gameObject.AddComponent<WorldChoiceBar>();
-        bar.WideTitle = 560f;
+        // One result modal (UI kit) instead of a world choice bar: it sits above the map, minimap, edge buttons and feed.
         if (State != null && State.crewWiped)
-            WorldChoiceBar.Present(endMarker, LastScorecard,
-                ("RETURN TO HQ", LandscapeUI.Green, () => { GameManager.Save(); GameManager.instance?.ReturnToDashboard(); }),
-                ("STAY", LandscapeUI.PanelColor, () => { }));
+            ResultModal.Present(LastScorecard,
+                new ResultModal.Choice("RETURN TO HQ", UiKitTheme.ButtonRole.Primary, () => { GameManager.Save(); GameManager.instance?.ReturnToDashboard(); }),
+                new ResultModal.Choice("STAY", UiKitTheme.ButtonRole.Secondary, null));
         else
-        WorldChoiceBar.Present(endMarker, LastScorecard,
-            ("EXTRACT", LandscapeUI.Green, () => AwayExtractionSystem.Instance?.RequestExtraction()),
-            ("CONTINUE", LandscapeUI.PanelColor, () => { }));
-        bar.PriorityInteraction = true;
+            ResultModal.Present(LastScorecard,
+                new ResultModal.Choice("EXTRACT", UiKitTheme.ButtonRole.Primary, () => AwayExtractionSystem.Instance?.RequestExtraction(), "away.scorecard.extract"),
+                new ResultModal.Choice("CONTINUE", UiKitTheme.ButtonRole.Secondary, null, "away.scorecard.continue"));
         ScorecardShown = true;
     }
     public bool ScorecardShown { get; private set; }
@@ -272,7 +276,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
         d.Reputation = Mathf.Max(0, d.Reputation - 3);
         d.FanMorale = Mathf.Clamp(d.FanMorale - 8, 0, 100);
         News($"CREW WIPED · all {sent} travellers are down at {s.elapsed:0}s. -3 reputation, -8 morale. The trip is over: kick-off and the pushes go on without you.");
-        ModalPresentation.ShowStamp("CREW WIPED", 3f, null);
+        // UI pass 22 Dec: no CREW WIPED stamp; the full-time ResultModal (TRIP LOST) follows at once and would sit under it.
         GameFeedback.Emit(GameFeedbackEvent.TaskFailed);
         if (!s.kickoffChecked) { s.kickoffChecked = true; s.crewAtKickoff = 0; }
         int remaining = Mathf.Max(0, PushAt.Length - s.pushesLaunched);
@@ -407,7 +411,12 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
             GameFeedback.Emit(GameFeedbackEvent.TaskFailed);
         }
         Withdraw(g);
-        if (beaten) { AgentAnimController.Flee(g.lads); AgentAnimController.CrewEvent("Cheer", 1.6f, g.point, EndRadius + 6f); }   // WP13 S14 / S2b: they run, the crew cheers
+        if (beaten)
+        {
+            AgentAnimController.Flee(g.lads); AgentAnimController.CrewEvent("Cheer", 1.6f, g.point, EndRadius + 6f);   // WP13 S14 / S2b: they run, the crew cheers
+            CityCrowd.Play(CityCrowd.Kit.Rival, CityCrowd.CrowdAction.Run, 4f, g.point, 40f);                          // rival fans in range flee
+            CityCrowd.Play(CityCrowd.Kit.Home, CityCrowd.CrowdAction.Cheer, 6f, g.point, 40f);                         // our fans in range cheer
+        }
         GameManager.Save();
     }
 

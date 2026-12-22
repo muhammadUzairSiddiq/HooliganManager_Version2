@@ -41,6 +41,8 @@ public sealed class MonetizationConfig : ScriptableObject
     [Tooltip("Opens the MAX mediation debugger after init (test builds only).")] public bool showMediationDebugger = false;
 
     [Header("Ad frequency caps")]
+    [Tooltip("Client rule: rewarded ads only. Keep false; interstitials never show while false, and the No Interruptions product stays hidden.")]
+    public bool interstitialsEnabled = false;
     [Min(0)] public float minSecondsBetweenInterstitials = 120f;
     [Min(0)] public int maxInterstitialsPerSession = 6;
     [Tooltip("No interstitial or banner in the first N game sessions (rewarded ads are always allowed).")]
@@ -49,14 +51,18 @@ public sealed class MonetizationConfig : ScriptableObject
     [Header("Editor / no-SDK simulated ads")]
     [Min(0)] public float simulatedAdSeconds = 1.5f;
 
-    public static List<IapProductIds> DefaultProducts() => new List<IapProductIds>
+    /// <summary>Product keys of the WP16 catalogue (IapCatalog defaults). The developer replaces every REPLACE_ME id with the store id.</summary>
+    public static readonly string[] CatalogueKeys =
     {
-        new IapProductIds { key = "gems_small",  androidId = "REPLACE_ME_ANDROID_gems_small",  iosId = "REPLACE_ME_IOS_gems_small" },
-        new IapProductIds { key = "gems_medium", androidId = "REPLACE_ME_ANDROID_gems_medium", iosId = "REPLACE_ME_IOS_gems_medium" },
-        new IapProductIds { key = "gems_large",  androidId = "REPLACE_ME_ANDROID_gems_large",  iosId = "REPLACE_ME_IOS_gems_large" },
-        new IapProductIds { key = "cash_pack",   androidId = "REPLACE_ME_ANDROID_cash_pack",   iosId = "REPLACE_ME_IOS_cash_pack" },
-        new IapProductIds { key = "remove_ads",  androidId = "REPLACE_ME_ANDROID_remove_ads",  iosId = "REPLACE_ME_IOS_remove_ads", nonConsumable = true },
+        "gems_small", "gems_medium", "gems_large", "gems_huge", "gems_vault", "cash_small", "cash_pack", "cash_large", "supplies_pack", "intel_pack",
+        "starter_bundle", "limited_weekend", "remove_ads", "cos_outfit_ultras", "cos_outfit_casuals", "cos_banner_pack",
     };
+    static readonly string[] NonConsumableKeys = { "remove_ads", "cos_outfit_ultras", "cos_outfit_casuals", "cos_banner_pack" };
+
+    public static List<IapProductIds> DefaultProducts() => CatalogueKeys.Select(k => new IapProductIds
+    {
+        key = k, androidId = "REPLACE_ME_ANDROID_" + k, iosId = "REPLACE_ME_IOS_" + k, nonConsumable = NonConsumableKeys.Contains(k),
+    }).ToList();
 
     public string StoreId(string key, bool isIos)
     {
@@ -65,7 +71,7 @@ public sealed class MonetizationConfig : ScriptableObject
     }
 
     public AdUnitIds Units(bool isIos) => isIos ? ios : android;
-    public static bool IsPlaceholder(string id) => string.IsNullOrWhiteSpace(id) || id.StartsWith("REPLACE_ME", StringComparison.Ordinal);
+    public static bool IsPlaceholder(string id) => string.IsNullOrWhiteSpace(id) || id.StartsWith("REPLACE_ME", StringComparison.Ordinal) || id.Contains(".REPLACE_ME.") || id.Contains("com.placeholder");
 
     static MonetizationConfig cached;
     public static MonetizationConfig Load()
@@ -73,6 +79,15 @@ public sealed class MonetizationConfig : ScriptableObject
         if (cached) return cached;
         cached = Resources.Load<MonetizationConfig>(ResourcePath);
         if (!cached) cached = CreateInstance<MonetizationConfig>(); // in-memory placeholders when the asset is missing
+        // WP16: keys missing from an older asset are added in memory with placeholder ids (a copy: the asset on disk is not touched)
+        if (cached.iapProducts == null) cached.iapProducts = DefaultProducts();
+        var missing = CatalogueKeys.Where(k => !cached.iapProducts.Any(p => p != null && p.key == k)).ToList();
+        if (missing.Count > 0)
+        {
+            cached = Instantiate(cached);
+            cached.iapProducts = new List<IapProductIds>(cached.iapProducts);
+            foreach (var d in DefaultProducts()) if (missing.Contains(d.key)) cached.iapProducts.Add(d);
+        }
         return cached;
     }
 }

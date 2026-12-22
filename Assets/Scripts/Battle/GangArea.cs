@@ -370,7 +370,7 @@ public sealed class WorldChoiceBar : MonoBehaviour
         float x = local.x - _frame.rect.xMin;
         if (PriorityInteraction && projected.z > 0) x = Mathf.Clamp(x, 620f, _frame.rect.width - 350f);
         float y = Mathf.Clamp(_frame.rect.yMax - local.y,285f,_frame.rect.height-155f);
-        bool visible = (!AgentSelectionManager.BlocksWorldTap()||GuidedCityTutorial.AllowsWorldChoice) && projected.z > 0.1f && x > 80f && x < _frame.rect.width - 80f && y > 110f && y < _frame.rect.height - 70f;
+        bool visible = !HooliganManager.UIKit.ResultModal.IsOpen && (!AgentSelectionManager.BlocksWorldTap()||GuidedCityTutorial.AllowsWorldChoice) && projected.z > 0.1f && x > 80f && x < _frame.rect.width - 80f && y > 110f && y < _frame.rect.height - 70f;
         SetOn(visible);
         if (!visible) return;
         float row = 156f * _buttons.Count + 8f * Mathf.Max(0, _buttons.Count - 1);

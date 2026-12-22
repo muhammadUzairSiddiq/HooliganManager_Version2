@@ -323,7 +323,8 @@ public sealed class CrewVanSystem : MonoBehaviour
         Vector3 start = from, end = to;
         if (NavMesh.SamplePosition(from, out var a, 10f, NavMesh.AllAreas)) start = a.position;
         if (NavMesh.SamplePosition(to, out var b, 10f, NavMesh.AllAreas)) end = b.position;
-        if (NavMesh.CalculatePath(start, end, NavMesh.AllAreas, path) && path.corners != null && path.corners.Length >= 2)
+        // 22 Dec: road-only first (City Road costs 3 now so people prefer pavements; the van must still prefer roads)
+        if ((NavMesh.CalculatePath(start, end, 1 << 3, path) && path.status == NavMeshPathStatus.PathComplete || NavMesh.CalculatePath(start, end, NavMesh.AllAreas, path)) && path.corners != null && path.corners.Length >= 2)
         {
             var corners = path.corners;
             corners[0] = from;

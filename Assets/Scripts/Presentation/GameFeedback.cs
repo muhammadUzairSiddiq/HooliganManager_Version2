@@ -125,6 +125,7 @@ public sealed class GameFeedback : MonoBehaviour
     }
     void SelectMusic()
     {
+        if (HooliganManager.Audio.MusicDirector.Handles) return;   // WP17: MusicDirector owns music when its profile has tracks
         if (!profile) return;
         EnsureSources();
         bool gameplay = SceneManager.GetActiveScene().name == GameManager.SCENE_GAME;
@@ -160,6 +161,7 @@ public sealed class GameFeedback : MonoBehaviour
     public static void Emit(GameFeedbackEvent kind, Vector3? worldPoint = null)
     {
         var owner = Ensure(); if (!owner) return;
+        if (kind == GameFeedbackEvent.Warning || kind == GameFeedbackEvent.Arrest || kind == GameFeedbackEvent.Reward || kind == GameFeedbackEvent.TaskFailed || kind == GameFeedbackEvent.TaskComplete) HooliganManager.Audio.MusicDirector.Duck(.9f);   // WP17
         bool sounded=owner.cues.TryGetValue(kind,out var cue)&&owner.PlayClip(cue.clip,cue.gain,cue.cooldown,kind,cue.spatial?worldPoint:null);
         bool success = kind == GameFeedbackEvent.BuildComplete || kind == GameFeedbackEvent.TaskComplete || kind == GameFeedbackEvent.Loot || kind == GameFeedbackEvent.Arrest || kind == GameFeedbackEvent.Reward;
         if (success && !ReducedMotion)

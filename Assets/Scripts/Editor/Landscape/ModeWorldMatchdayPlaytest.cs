@@ -126,7 +126,7 @@ public static class ModeWorldMatchdayPlaytest
         ExecuteEvents.ExecuteHierarchy(top,pointer,ExecuteEvents.pointerUpHandler);
         return ExecuteEvents.ExecuteHierarchy(top,pointer,ExecuteEvents.pointerClickHandler)==button.gameObject;
     }
-    static Button Choice(string caption) => WorldButtonLayer.ChoiceFrame().GetComponentsInChildren<Button>()
+    static Button Choice(string caption) => HooliganManager.UIKit.ResultModal.FindButton(caption) ?? WorldButtonLayer.ChoiceFrame().GetComponentsInChildren<Button>()
         .FirstOrDefault(button=>button.GetComponentInChildren<TextMeshProUGUI>()?.text==caption);
     static void Warp(AgentController actor,Vector3 position)
     {
@@ -1263,14 +1263,14 @@ public static class ModeWorldMatchdayPlaytest
             "Ignoring the optional guard dispatches a named rival group into the city");
         yield return Until(()=>control.ScorecardShows>shows||data.MatchDay>day,150);
         Time.timeScale=1;
-        var scoreTitle=UnityEngine.Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None).FirstOrDefault(t=>t.name=="ChoiceTitle"&&t.isActiveAndEnabled);
+        string scoreText=HooliganManager.UIKit.ResultModal.AllText;   // UI pass 22 Dec: the full-time card is the ResultModal now
         rows.Add($"Aftermath panel: shows={control.ScorecardShows - shows} open={control.ScorecardOpen} skip={control.ScorecardSkip} aftermath={owner.IsAftermath} day={data.MatchDay} text="+(control.LastScorecard??"<none>").Replace("\n"," / ")+
-            " ui="+(scoreTitle?scoreTitle.text.Replace("\n"," / "):"<none>"));
+            " ui="+(scoreText.Length>0?scoreText.Replace("\n"," / "):"<none>"));
         string card=control.LastScorecard??"";
         Check(control.ScorecardShows>shows&&card.Contains("CORDONS HELD "+data.MatchdayStreet.barriersHeld)&&
             card.Contains("BROKEN "+data.MatchdayStreet.barriersBroken)&&card.Contains("RAIDS REPELLED")&&card.Contains("AWAY CREDIT"),
             "Full time opens the aftermath panel with raids, cordons held/broken and Away credit");
-        Check(control.ScorecardOpen&&scoreTitle&&scoreTitle.text.Contains("CORDONS HELD")&&Choice("CONTINUE"),
+        Check(control.ScorecardOpen&&scoreText.Contains("CORDONS HELD")&&Choice("CONTINUE")!=null&&AgentSelectionManager.BlocksWorldTap(),
             "The aftermath panel is on screen with a CONTINUE action");
         if(owner.IsAftermath)
         {

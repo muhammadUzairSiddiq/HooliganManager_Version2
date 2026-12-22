@@ -11,6 +11,7 @@ public sealed class AwayExtractionSystem : MonoBehaviour
     public string Status { get; private set; }="Complete the rival objective, then extract at ARRIVAL.";
     void Awake(){Instance=this;if(!GetComponent<AwayMatchdayDirector>())gameObject.AddComponent<AwayMatchdayDirector>();}
     void OnDestroy(){if(Instance==this)Instance=null;}
+    float nextReissue;
     public void RequestExtraction()
     {
         var city=CityGameplay.Instance;
@@ -29,6 +30,8 @@ public sealed class AwayExtractionSystem : MonoBehaviour
         // If rivals chase them the normal combat applies on the way; the hold only counts once everyone is inside and the area is clear.
         var sel=AgentSelectionManager.instance;
         var crew=BattleManager.instance?BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive&&a.gameObject.activeInHierarchy).ToArray():new AgentController[0];
+        // 22 Dec: members held by a fight/job (activity lock) refused the order silently and stayed behind: release them first
+        foreach(var m in crew){m.SetActivityLocked(false,m.transform.position);m.EndJob();}
         int accepted=0;
         if(sel){sel.SelectAll(false);sel.CommandSelectedMoveTo(city.Home);accepted=sel.LastAcceptedOrderCount;}
         string why="";
@@ -60,6 +63,20 @@ public sealed class AwayExtractionSystem : MonoBehaviour
             &&!CityBusinessSystem.HostilesNear(CityGameplay.Instance.Home,18f);
         d.AwayExtractionSeconds=covered?d.AwayExtractionSeconds+Time.deltaTime:0f;
         Status=covered?$"EXTRACTION {d.AwayExtractionSeconds:0}/{HoldSeconds:0}s":"Regroup all surviving travellers at ARRIVAL; clear nearby rivals.";
+        // 22 Dec: a one-shot move order is dropped when a member re-engages a rival or goes idle on the way (the crew stood still
+        // short of ARRIVAL and the hold never counted): every 1.5 s send anyone not walking and not yet home back again.
+        if(Time.time>=nextReissue)
+        {
+            nextReissue=Time.time+1.5f;
+            foreach(var a in alive)
+            {
+                if(CityBusinessSystem.HorizontalDistance(a.transform.position,CityGameplay.Instance.Home)<10f)continue;
+                if(a.CurrentState==AgentController.State.MovingToPoint&&a.CurrentOrder==AgentController.StandingOrder.None)continue;
+                a.SetActivityLocked(false,a.transform.position);
+                if(!a.TryCommandMoveTo(CityGameplay.Instance.Home))
+                    for(int k=0;k<8;k++){float ang=k*Mathf.PI/4f;if(a.TryCommandMoveTo(CityGameplay.Instance.Home+new Vector3(Mathf.Cos(ang),0,Mathf.Sin(ang))*6f))break;}
+            }
+        }
         if(d.AwayExtractionSeconds<HoldSeconds)return;
         IsExtracting=false;
         CampaignMissions.RecordAction(d,"extraction","departed");

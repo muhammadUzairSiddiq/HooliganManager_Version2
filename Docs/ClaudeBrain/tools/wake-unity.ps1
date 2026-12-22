@@ -11,7 +11,7 @@ public static class WakeUnity {
   [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
 }
 "@
-$p = Get-Process Unity -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and ($_.MainWindowTitle -like "HooliganManager_Version2*" -or $_.Id -eq 20716) } | Select-Object -First 1
+$p = Get-Process Unity -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and ($_.MainWindowTitle -like "HooliganManager_Version2*" -or $_.MainWindowTitle -like "*Unity 6*") } | Select-Object -First 1
 if (-not $p) { Write-Output "Unity editor window not found (busy?)"; exit 0 }
 if ([WakeUnity]::IsIconic($p.MainWindowHandle)) { [WakeUnity]::ShowWindow($p.MainWindowHandle, 3) | Out-Null }
 [WakeUnity]::SetForegroundWindow($p.MainWindowHandle) | Out-Null

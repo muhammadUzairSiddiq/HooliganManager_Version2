@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: MusicProfile
+  m_EditorClassIdentifier: Assembly-CSharp:HooliganManager.Audio:MusicProfile
+  tracks:
+  - state: 0
+    clip: {fileID: 8300000, guid: 1fd3343326ff08341b73cf9f2043a3b8, type: 3}
+    gain: 1
+  - state: 1
+    clip: {fileID: 8300000, guid: 5ea1cf6aa0bd4d85906d9e90a258323a, type: 3}
+    gain: 1
+  - state: 2
+    clip: {fileID: 8300000, guid: 8abc26f9faa14674b76c39a9d8207de6, type: 3}
+    gain: 1
+  - state: 3
+    clip: {fileID: 8300000, guid: 3af2fe1f4c7d3984b80203f92076f4ee, type: 3}
+    gain: 1
+  victoryStinger: {fileID: 8300000, guid: 20d351bbcd7ddfa4297adc8c6496569d, type: 3}
+  defeatStinger: {fileID: 8300000, guid: 71ba2f23eef74b0680c14af48033273b, type: 3}
+  stingerGain: 1
+  baseGain: 0.55
+  crossfadeSeconds: 2.5
+  duckLevel: 0.4
+  stingerDuckLevel: 0.2
+  duckRelease: 0.8

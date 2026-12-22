@@ -32,6 +32,10 @@ namespace HooliganManager.NewCity.Police
 
         public CityAreaId Area;
         public string Title = "OPERATION";
+        /// <summary>22 Dec: campaign mission number 1-8 (0 = endless shift) and the difficulty factor of that mission (1 = authored).</summary>
+        public int MissionNo; public float Difficulty = 1f;
+        /// <summary>22 Dec: lets scenarios (city shift, matchday) add scorecard lines to the debrief before the career is saved.</summary>
+        public event System.Action<System.Collections.Generic.List<string>> DebriefExtra;
         public string Card = "";
         public PoliceCareer Career;
         public float StartMinute = 14 * 60 + 30, EndMinute = 16 * 60 + 50;
@@ -491,12 +495,13 @@ namespace HooliganManager.NewCity.Police
 
         /// <summary>The van that takes a prisoner arrested near `p`: the nearest one with cage room; if none, a van is
         /// called in from the exit lane (Garage level permitting).</summary>
+        int vanSerial = 1;
         public PoliceVanUnit VanFor(Vector3 p)
         {   // 20 Dec: the nearest van with cage room (a driving van counts at its destination). An idle one with no escort drives over to a far arrest;
             // if even the nearest van is more than 35 m away (or busy at the other end), another is called from the exit lane while the cap allows.
             PoliceVanUnit v = null; float bd = float.MaxValue;
             foreach (var x in Vans) { if (!x || x.Gone || x.Riot || x.Count >= x.Capacity) continue; float dd = (x.Destination - p).magnitude; if (dd < bd) { bd = dd; v = x; } }
-            int inUse = Vans.Count(x => x && !x.Riot);
+            int inUse = Vans.Count(x => x && !x.Riot && !x.Gone);   // 22 Dec: vans that already drove out no longer count against the cap (escorts waited 110-120 s for a van that could never be called)
             bool canCall = Career == null || inUse < Career.vans + 2;
             if (v)
             {
@@ -509,7 +514,7 @@ namespace HooliganManager.NewCity.Police
                 if (bd <= 35f || !canCall) return v;
             }
             if (!canCall) return null;
-            var nv = PoliceVanUnit.Spawn("Van " + (inUse + 1), false, ExitLane, 0, transform);
+            var nv = PoliceVanUnit.Spawn("Van " + (++vanSerial), false, ExitLane, 0, transform);
             Vans.Add(nv);
             var stop = p + (ExitLane - p).normalized * 10f;
             if (NavMesh.SamplePosition(stop, out var hit, 8f, NavMesh.AllAreas)) stop = hit.position;
@@ -530,7 +535,8 @@ namespace HooliganManager.NewCity.Police
         {
             int n = v.Count;
             yield return v.DriveOut(ExitLane);
-            if (Career != null) Career.prisonersInTransit += n;
+            foreach (var pr in v.Cage.ToList()) Book(pr);   // 22 Dec: the van reaches the station: each prisoner is booked (cell free) or bailed, in every area (tutorial step "book at station")
+            v.Cage.Clear();
             Note($"transport {v.Name} {n}");
         }
 
@@ -628,8 +634,11 @@ namespace HooliganManager.NewCity.Police
                 int hurt = Career.teams.Sum(t => t.injured);
                 Debrief.Add(hurt > 0 ? $"INJURED  {hurt} officer(s) miss the next operation: {string.Join(", ", Career.teams.Where(t => t.injured > 0).Select(t => t.letter + " -" + t.injured))}" : "INJURED  none");
                 Debrief.Add($"CUSTODY  booked {Booked}, bailed {Bailed}, in vans to custody {inTransit}, cells {Career.cellsUsed}/{Career.cells}");
-                if (!failed && Grade != "D" && Career.mission == MissionOf(Area)) { Career.mission++; Debrief.Add($"NEXT  mission {Career.mission} unlocked"); }
+                if (!failed && Grade != "D" && MissionNo > 0 && Career.mission == MissionNo) { Career.mission++; Debrief.Add($"NEXT  mission {Career.mission} unlocked"); }
                 else Debrief.Add(failed ? $"NEXT  retry {Title} from the checkpoint" : $"NEXT  mission {Career.mission}");
+                try { DebriefExtra?.Invoke(Debrief); } catch (Exception e) { Debug.LogException(e); }
+                if (MissionNo > 0) { while (Career.missionGrades.Count < MissionNo) Career.missionGrades.Add(""); if (!failed && string.CompareOrdinal(Grade, Career.missionGrades[MissionNo - 1] == "" ? "Z" : Career.missionGrades[MissionNo - 1]) < 0) Career.missionGrades[MissionNo - 1] = Grade; }
+                else if (!failed) Career.shiftsDone++;
                 Note("debrief " + string.Join(" | ", Debrief));
                 PoliceSave.Save(Career);
             }
@@ -664,6 +673,7 @@ namespace HooliganManager.NewCity.Police
                 else if (Selected.TargetPoint != Vector3.zero) Issue(Selected, task, Selected.TargetPoint, Selected.TargetGroup, null);
                 PendingTask = TeamTask.Standby; Changed?.Invoke(); return;
             }
+            if (task == TeamTask.Support) { var tgt = SupportTarget(Selected); if (!tgt) Toast("NO TEAM NEEDS SUPPORT"); else Issue(Selected, task, tgt.Centre, null, null); PendingTask = TeamTask.Standby; Changed?.Invoke(); return; }
             if (task == TeamTask.Retreat) { Issue(Selected, task, Selected.Van ? Selected.Van.RearPoint : Selected.Home, null, null); PendingTask = TeamTask.Standby; Changed?.Invoke(); return; }
             PendingTask = task; Note("task armed " + task);
             Changed?.Invoke();
@@ -680,6 +690,7 @@ namespace HooliganManager.NewCity.Police
 
         public void Issue(PoliceTeam t, TeamTask task, Vector3 point, CrowdGroup group, CrowdPerson person)
         {
+            if (task == TeamTask.Block) task = TeamTask.Separate;   // 22 Dec: BLOCK (client ref 3) puts a barrier line on the street: the SEPARATE behaviour
             var why = CannotDo(t, task);
             if (why != null) { Toast($"{t.CallSign.ToUpperInvariant()} {why}"); return; }
             if (!NavMesh.SamplePosition(point, out var hit, 8f, NavMesh.AllAreas)) { Toast($"{t.CallSign.ToUpperInvariant()} · NO PATH"); return; }
@@ -776,6 +787,43 @@ namespace HooliganManager.NewCity.Police
         /// <summary>Scenario-known destinations for ESCORT (the away fans to the East Gate...).</summary>
         public readonly Dictionary<CrowdGroup, Vector3> EscortDestination = new Dictionary<CrowdGroup, Vector3>();
 
+        /// <summary>22 Dec: the team that most needs backup: busy or hurt teams and teams on INTERVENE / SEPARATE / ESCORT, nearest first (null if none).</summary>
+        public PoliceTeam SupportTarget(PoliceTeam me)
+        {
+            return Teams.Where(x => x && x != me && x.Strength > 0 && (x.Task == TeamTask.Intervene || x.Task == TeamTask.Separate || x.Task == TeamTask.Escort || x.Available < x.Strength))
+                        .OrderBy(x => (x.Centre - me.Centre).sqrMagnitude).FirstOrDefault();
+        }
+
+        public CrowdPerson NearestPerson(Vector3 p, float within)
+        {
+            CrowdPerson best = null; float bd = within * within;
+            foreach (var g in Groups) { if (!g) continue; foreach (var m in g.Members) { if (!m || !m.Arrestable) continue; float d = (m.Position - p).sqrMagnitude; if (d < bd) { bd = d; best = m; } } }
+            return best;
+        }
+
+        // 22 Dec: matchday card (client ref 3: crests, score, half, clock). The score is display only (seeded goal minutes); it does not change play.
+        public string HomeClub, AwayClub; public float KickOffMinute = -1f;
+        readonly List<(float minute, bool home)> goals = new List<(float, bool)>();
+        public void SetMatch(string home, string away, float kickOff)
+        {
+            HomeClub = home; AwayClub = away; KickOffMinute = kickOff; goals.Clear();
+            int n = SimRandom.Range(1, 5);
+            for (int i = 0; i < n; i++) { float m = SimRandom.Range(4, 41) + (SimRandom.Value < .5f ? 0 : 60); goals.Add((kickOff + m, SimRandom.Value < .55f)); }
+        }
+        /// <summary>Null when this operation is not a match. Phases from kick-off: 1ST HALF 0-45, HALF TIME 45-60, 2ND HALF 60-105, FULL TIME.</summary>
+        public string MatchCard
+        {
+            get
+            {
+                if (KickOffMinute < 0f) return null;
+                float m = Minute - KickOffMinute;
+                string half = m < 0 ? "PRE-MATCH" : m < 45 ? "1ST HALF" : m < 60 ? "HALF TIME" : m < 105 ? "2ND HALF" : "FULL TIME";
+                int clock = m < 0 ? 0 : m < 45 ? Mathf.FloorToInt(m) : m < 60 ? 45 : m < 105 ? Mathf.FloorToInt(m) - 15 : 90;
+                int h = goals.Count(g => g.home && g.minute <= Minute), a = goals.Count(g => !g.home && g.minute <= Minute);
+                return $"{HomeClub} {h}-{a} {AwayClub} · {half}" + (m >= 0 && m < 105 && !(m >= 45 && m < 60) ? $" {clock}:00" : "");
+            }
+        }
+
         public void TapMarker(Marker m) { Ctx = Context.Marker; CtxMarker = m; CtxPerson = null; CtxGroup = null; Note("tap marker " + m.Text); Changed?.Invoke(); }
 
         public void MarkerSend()
@@ -796,6 +844,8 @@ namespace HooliganManager.NewCity.Police
             {
                 var t = Selected; var task = PendingTask;
                 PendingTask = TeamTask.Standby;
+                if (task == TeamTask.Arrest) { var tp = person ?? NearestPerson(point, 8f); if (tp && tp.Arrestable) { Note("arrest armed on " + (tp.Nickname ?? tp.name)); StartCoroutine(PoliceActions.Arrest(this, t, tp, false)); Toast($"{t.CallSign.ToUpperInvariant()} · ARREST"); Changed?.Invoke(); } else Toast("TAP A PERSON TO ARREST"); return; }
+                if (task == TeamTask.Disperse && !group && person) group = person.Group;
                 if (task == TeamTask.Escort && PendingEscort) { var g = PendingEscort; PendingEscort = null; Issue(t, TeamTask.Escort, point, g, null); }
                 else if (task == TeamTask.Escort && group) { Issue(t, TeamTask.Escort, EscortDestination.TryGetValue(group, out var d) ? d : t.Home, group, null); }
                 else if (task == TeamTask.Intervene && person) Issue(t, task, point, null, person);

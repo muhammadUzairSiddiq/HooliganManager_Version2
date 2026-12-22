@@ -76,7 +76,7 @@ public sealed class StadiumMatchdayControl : MonoBehaviour
     {if(index<choiceIds.Length)TutorialAnchor.Tag(button,choiceIds[index]);}
     void Choices(string title,string[] ids,params (string label,Color color,Action action)[] options)
     {
-        choiceIds=ids;ScorecardOpen=false;
+        choiceIds=ids;scorecardFlag=false;
         var bar=GetComponent<WorldChoiceBar>();if(!bar)bar=gameObject.AddComponent<WorldChoiceBar>();
         bar.PriorityInteraction=false;bar.WideTitle=nextWide;nextWide=0;
         WorldChoiceBar.Present(transform,title,options);
@@ -91,29 +91,26 @@ public sealed class StadiumMatchdayControl : MonoBehaviour
         LastScorecard=street.Scorecard;ScorecardShows++;
         var data=GameManager.Data;
         bool away=data.MatchdayIncidentResolved&&CampaignMissions.HomeCleared(data)&&data.CurrentLevel>1&&!CampaignMissions.Completed(data,CampaignMissions.MissionCount);
-        // Automatic Matchdays roll the calendar on by themselves, so CONTINUE only closes the card.
-        nextWide=560f;
+        // UI pass 22 Dec: one ResultModal (UI kit) above map, minimap, edge buttons and feed; replaces the wide world choice bar.
         if(away)
-            Choices(street.Scorecard,new[]{"world.matchday.away","world.matchday.scorecard"},
-                ("PLAN AWAY",LandscapeUI.Green,()=>owner.CloseMatchday(true)),
-                ("CONTINUE",LandscapeUI.PanelColor,CloseScorecard));
+            HooliganManager.UIKit.ResultModal.Present(street.Scorecard,
+                new HooliganManager.UIKit.ResultModal.Choice("PLAN AWAY",HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary,()=>owner.CloseMatchday(true),"world.matchday.away"),
+                new HooliganManager.UIKit.ResultModal.Choice("CONTINUE",HooliganManager.UIKit.UiKitTheme.ButtonRole.Secondary,CloseScorecard,"world.matchday.scorecard"));
         else
-            Choices(street.Scorecard,new[]{"world.matchday.scorecard"},
-                ("CONTINUE",LandscapeUI.Green,CloseScorecard));
-        // Full time is a priority card: it stays on screen even while the camera is away from the stadium.
-        var bar=GetComponent<WorldChoiceBar>();if(bar)bar.PriorityInteraction=true;
-        ScorecardOpen=true;
+            HooliganManager.UIKit.ResultModal.Present(street.Scorecard,
+                new HooliganManager.UIKit.ResultModal.Choice("CONTINUE",HooliganManager.UIKit.UiKitTheme.ButtonRole.Primary,CloseScorecard,"world.matchday.scorecard"));
+        scorecardFlag=true;
     }
     float nextWide;
-    public bool ScorecardOpen{get;private set;}
+    bool scorecardFlag;
+    public bool ScorecardOpen=>scorecardFlag&&HooliganManager.UIKit.ResultModal.IsOpen;
     public string LastScorecard{get;private set;}
     public string ScorecardSkip{get;private set;}
     public int ScorecardShows{get;private set;}
     public void CloseScorecard()
     {
-        var bar=GetComponent<WorldChoiceBar>();
-        if(ScorecardOpen&&bar)bar.CloseIfOpen();
-        ScorecardOpen=false;
+        if(scorecardFlag)HooliganManager.UIKit.ResultModal.Close();
+        scorecardFlag=false;
     }
     public void Activate()
     {

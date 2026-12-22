@@ -46,8 +46,14 @@ public class AgentHealthBar : MonoBehaviour
             fillImage.color = ratio < 0.30f ? lowHpColor : playerColor;
     }
 
+    Canvas _canvas;
     void LateUpdate()
     {
+        // 22 Dec (developer: no 3D world UI): the new city shows health in the squad panel only, never as a floating world bar
+        if (!_canvas) _canvas = GetComponentInParent<Canvas>(true);
+        bool hide = NewCityHooligan.Active || HooliganManager.NewCity.Police.PoliceMode.Active;
+        if (_canvas && _canvas.enabled == hide) _canvas.enabled = !hide;
+        if (hide) return;
         // Always face the camera (billboard)
         if (_mainCam != null)
             transform.rotation = Quaternion.LookRotation(

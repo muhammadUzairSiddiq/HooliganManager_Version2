@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
 using UnityEngine.Rendering;
+using UnityEngine.AI;
 
 namespace HooliganManager.NewCity
 {
@@ -75,12 +76,22 @@ namespace HooliganManager.NewCity
             public Material mat, impostor; public CrowdPoseLibrary.Variant variant; public int kit, action, phase; public bool still;
             public readonly List<Matrix4x4> list = new List<Matrix4x4>(), near = new List<Matrix4x4>(), far = new List<Matrix4x4>();
             public readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+            public readonly HashSet<int> walkerIdx = new HashSet<int>();   // indices in list that are pavement walkers
         }
         struct Candidate { public float distance; public int bucket, person; }
         /// <summary>A pavement walker: moves along its group's line, turning at the ends (matrix rewritten each frame).</summary>
-        class Walker { public int bucket, person; public Vector3 a, dir, side; public float length, t, speed, lateral, sign; }
+        class Walker { public int bucket, person; public Vector3 a, dir, side; public float length, t, speed, lateral, sign; public bool hidden; }
+        bool walkersFitted;
         readonly List<Walker> walkers = new List<Walker>();
         public int Walkers => walkers.Count;
+
+        /// <summary>22 Dec perf tuning (runtime only, never serialised): scales meshDistance (0 = impostors only, for A/B), caps mesh people (-1 = field value).</summary>
+        public static float MeshDistanceScale = 1f;
+        public static int MeshPeopleCap = -1;
+        /// <summary>People drawn as meshes / as impostors in the last Update (perf report).</summary>
+        public int LastMesh { get; private set; }
+        public int LastImpostor { get; private set; }
+        static readonly int AtlasId = Shader.PropertyToID("_Atlas"), MainTexId = Shader.PropertyToID("_MainTex");
 
         static readonly Comparison<Candidate> ByDistance = (x, y) => x.distance.CompareTo(y.distance);
         static readonly int CellId = Shader.PropertyToID("_Cell"), ColourId = Shader.PropertyToID("_BaseColor"), GridId = Shader.PropertyToID("_Grid");
@@ -100,7 +111,8 @@ namespace HooliganManager.NewCity
         public int Population { get; private set; }
         public int VerticesPerPerson { get; private set; }
         public int TrianglesPerPerson { get; private set; }
-        public bool HasImpostors => impostorMats.Any(m => m);
+        bool hasImpostors;   // 22 Dec: cached (the LINQ Any() allocated every frame)
+        public bool HasImpostors => hasImpostors;
 
         /// <summary>People inside the camera frustum (for budget reports).</summary>
         public int VisibleIn(Camera cam) { Split(cam); return candidates.Count; }
@@ -129,13 +141,16 @@ namespace HooliganManager.NewCity
             }
             if (!HasImpostors) return candidates.Count;
             candidates.Sort(ByDistance);
-            float limit = meshDistance * meshDistance; int mesh = 0;
-            while (mesh < candidates.Count && mesh < maxMeshPeople && candidates[mesh].distance < limit) mesh++;
+            float md = meshDistance * MeshDistanceScale, limit = md * md; int mesh = 0, cap = MeshPeopleCap >= 0 ? Mathf.Min(MeshPeopleCap, maxMeshPeople) : maxMeshPeople;
+            while (mesh < candidates.Count && mesh < cap && candidates[mesh].distance < limit) mesh++;
             return mesh;
         }
 
+        static readonly List<CityCrowd> active = new List<CityCrowd>();
+
         void OnEnable()
         {
+            if (!active.Contains(this)) active.Add(this);
             var fallback = poseLibrary;   // 19 Dec: never the old Resources FloreswaCrowd poses in the new city; a kit with no WP6b library draws nobody
             var shader = Shader.Find("Hooligan/Supplied Instanced Supporter");
             if (!shader || !SystemInfo.supportsInstancing) { enabled = false; return; }
@@ -146,10 +161,12 @@ namespace HooliganManager.NewCity
                 var own = i < kitLibraries.Length && kitLibraries[i] && kitLibraries[i].variants != null && kitLibraries[i].variants.Length > 0 ? kitLibraries[i] : null;
                 libraries[i] = own ? own : fallback;
                 mats[i] = new Material(shader) { enableInstancing = true, name = "CityCrowd " + (Kit)i }; mats[i].SetColor(ColourId, colours[i]);
+                if (libraries[i] && libraries[i].atlas) { mats[i].SetTexture(MainTexId, libraries[i].atlas); mats[i].SetFloat(AtlasId, 1f); }   // 22 Dec: kit atlas on uv0
                 // an impostor atlas must come from the same library the meshes use
                 var imp = own ? (i < kitImpostors.Length ? kitImpostors[i] : null) : impostorMaterial;
                 if (imp) { impostorMats[i] = new Material(imp) { enableInstancing = true, name = "CityCrowd impostor " + (Kit)i }; impostorMats[i].SetColor(ColourId, colours[i]); anyImpostor = true; }
             }
+            hasImpostors = anyImpostor;
             if (anyImpostor)
             {
                 quad = new Mesh { name = "CityCrowd impostor quad" };
@@ -183,6 +200,7 @@ namespace HooliganManager.NewCity
                             wb = new Bucket { kit = (int)g.kit, mat = mats[(int)g.kit], impostor = impostorMats[(int)g.kit], variant = library.variants[action], action = action, phase = phase };
                             map.Add(key, wb); buckets.Add(wb);
                         }
+                        wb.walkerIdx.Add(wb.list.Count);
                         var w = new Walker { bucket = buckets.IndexOf(wb), person = wb.list.Count, a = g.a, dir = dir, side = side, length = length,
                             t = (float)random.NextDouble() * length, speed = g.speed * (.85f + (float)random.NextDouble() * .3f), sign = random.Next(2) == 0 ? 1f : -1f };
                         w.lateral = (w.sign > 0 ? 1f : -1f) * (.25f + (float)random.NextDouble() * g.spread);   // keep left: opposite flows pass
@@ -208,17 +226,218 @@ namespace HooliganManager.NewCity
             }
         }
 
+        // ── Crowd actions with a purpose (22 Dec) ───────────────────────────────────────────────────────────────────────
+        // Directors call CityCrowd.Play(kit, action, seconds[, centre, radius]) when something happens (rival group arrives in
+        // range, goal/win, kick-off, police charge). It swaps the pose variant of the people of that kit (everyone, or only those
+        // within radius metres of centre) for the given time, then they fall back to their authored action. No allocations per
+        // frame, no Animator: the override only picks another baked variant (by clip name) for the same instanced draw.
+        public enum CrowdAction { Cheer, Clap, Taunt, TauntGesture, Walk, Run }
+
+        sealed class Override
+        {
+            public Kit kit; public CrowdAction action; public float start, until, radius; public Vector3 centre; public int[] variants;
+            public readonly Dictionary<int, float> reach = new Dictionary<int, float>();   // per person: how far the flee may go on the NavMesh
+            public bool Local => radius > 0f;
+        }
+        readonly List<Override> overrides = new List<Override>();
+        readonly Override[] activeOverride = new Override[Kits];
+        readonly Dictionary<(int kit, int variant, int phase), OverrideBucket> overrideBuckets = new Dictionary<(int, int, int), OverrideBucket>();
+        sealed class OverrideBucket { public Mesh[] poses; public float duration; public int kit, variant, phase; public readonly List<Matrix4x4> near = new List<Matrix4x4>(), far = new List<Matrix4x4>(); }
+        const float FleeDistance = 5f;
+
+        static string ClipOf(CrowdAction a) =>
+            a == CrowdAction.Cheer ? "MX_Cheer" : a == CrowdAction.Clap ? "MX_Clap" : a == CrowdAction.Taunt ? "MX_Taunt" :
+            a == CrowdAction.TauntGesture ? "MX_Taunt_Gesture" : a == CrowdAction.Walk ? "MX_Walk" : "MX_Run";
+
+        /// <summary>Variant indices of a library whose clip is the action (variant names are "look / clip").</summary>
+        public static int[] VariantsFor(CrowdPoseLibrary library, CrowdAction action)
+        {
+            var list = new List<int>();
+            if (library && library.variants != null)
+            {
+                string tail = "/ " + ClipOf(action);
+                for (int i = 0; i < library.variants.Length; i++)
+                    if (library.variants[i] != null && library.variants[i].name != null && library.variants[i].name.EndsWith(tail, StringComparison.Ordinal)) list.Add(i);
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>Event API for the directors: every active crowd plays <paramref name="action"/> for <paramref name="seconds"/> on
+        /// the people of <paramref name="kit"/>; with a <paramref name="radius"/> above zero only the people within it of
+        /// <paramref name="centre"/> (ground distance). Run makes them run away from the centre (and back). Same kit/action/place again
+        /// just extends the time. Returns how many crowds had that action baked (0 = rebake the pose libraries with crowd-rebake).</summary>
+        public static int Play(Kit kit, CrowdAction action, float seconds, Vector3? centre = null, float radius = 0f)
+        {
+            int n = 0;
+            for (int i = 0; i < active.Count; i++) if (active[i] && active[i].Begin(kit, action, seconds, centre, radius)) n++;
+            return n;
+        }
+
+        /// <summary>Stops every override of the kit right away (scene change, full-time card closed ...).</summary>
+        public static void Stop(Kit kit) { for (int i = 0; i < active.Count; i++) if (active[i]) active[i].overrides.RemoveAll(o => o.kit == kit); }
+
+        /// <summary>True while any crowd plays an override for this kit (QA fixtures).</summary>
+        public static bool IsPlaying(Kit kit, CrowdAction action)
+        {
+            for (int i = 0; i < active.Count; i++)
+                if (active[i] && active[i].overrides.Exists(o => o.kit == kit && o.action == action && o.until > Time.time)) return true;
+            return false;
+        }
+
+        bool Begin(Kit kit, CrowdAction action, float seconds, Vector3? centre, float radius)
+        {
+            var library = libraries[(int)kit];
+            if (!library) return false;
+            var variants = VariantsFor(library, action);
+            if (variants.Length == 0 && action == CrowdAction.Run) variants = VariantsFor(library, CrowdAction.Walk);   // library not rebaked with MX_Run yet
+            if (variants.Length == 0) return false;
+            var at = centre ?? Vector3.zero; at.y = 0;
+            if (radius > 0f && !AnyPersonWithin(kit, at, radius + 4f)) return false;       // nobody of that kit near: this crowd stays out of it
+            foreach (var o in overrides)
+                if (o.kit == kit && o.action == action && o.Local == radius > 0f && (!o.Local || (o.centre - at).sqrMagnitude < 9f)) { o.until = Mathf.Max(o.until, Time.time + seconds); return true; }
+            overrides.Add(new Override { kit = kit, action = action, start = Time.time, until = Time.time + Mathf.Max(.5f, seconds), radius = radius, centre = at, variants = variants });
+            return true;
+        }
+
+        bool AnyPersonWithin(Kit kit, Vector3 at, float radius)
+        {
+            float r2 = radius * radius;
+            foreach (var b in buckets)
+            {
+                if (b.kit != (int)kit) continue;
+                for (int i = 0; i < b.list.Count; i++)
+                {
+                    Vector3 p = b.list[i].GetColumn(3); float dx = p.x - at.x, dz = p.z - at.z;
+                    if (dx * dx + dz * dz <= r2) return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>The override that applies to this person, or null (latest started wins; walkers only react to Run).</summary>
+        Override OverrideFor(Bucket b, int person, Vector3 p)
+        {
+            var o = activeOverride[b.kit];
+            if (o == null) return null;
+            if (o.action != CrowdAction.Run && b.walkerIdx.Contains(person)) return null;
+            if (o.Local) { float dx = p.x - o.centre.x, dz = p.z - o.centre.z; if (dx * dx + dz * dz > o.radius * o.radius) return null; }
+            return o;
+        }
+
+        void UpdateOverrides()
+        {
+            for (int k = 0; k < Kits; k++) activeOverride[k] = null;
+            for (int i = overrides.Count - 1; i >= 0; i--)
+            {
+                var o = overrides[i];
+                if (o.until <= Time.time) { overrides.RemoveAt(i); continue; }
+                activeOverride[(int)o.kit] = activeOverride[(int)o.kit] ?? o;     // newest first (list is walked backwards)
+            }
+            foreach (var kv in overrideBuckets) { kv.Value.near.Clear(); kv.Value.far.Clear(); }
+        }
+
+        /// <summary>0..1 share of FleeDistance this person may run: the flee ray is checked once against the NavMesh (walls and
+        /// buildings are holes in it), so fleeing never goes through a building. Off the NavMesh (or no NavMesh) = stays put.</summary>
+        float FleeReach(Override o, Bucket b, int person, Vector3 p, Vector3 away)
+        {
+            int key = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(b) * 31 + person;
+            if (o.reach.TryGetValue(key, out var r)) return r;
+            r = 0f;
+            if (NavMesh.SamplePosition(p, out var start, 1.5f, NavMesh.AllAreas))
+            {
+                var end = start.position + away * FleeDistance;
+                r = NavMesh.Raycast(start.position, end, out var hit, NavMesh.AllAreas) ? Mathf.Clamp01((hit.distance - .4f) / FleeDistance) : 1f;
+            }
+            o.reach[key] = r;
+            return r;
+        }
+
+        /// <summary>Sends one person to the override pool; returns false when it should be drawn normally.</summary>
+        bool TryOverride(Bucket b, int person, bool far)
+        {
+            Vector3 p = b.list[person].GetColumn(3);
+            var o = OverrideFor(b, person, p); if (o == null) return false;
+            int variant = o.variants[(person + b.phase + (int)b.action) % o.variants.Length];
+            var key = (b.kit, variant, b.phase);
+            if (!overrideBuckets.TryGetValue(key, out var ob))
+            {
+                var v = libraries[b.kit].variants[variant];
+                ob = new OverrideBucket { poses = v.poses, duration = v.duration, kit = b.kit, variant = variant, phase = b.phase };
+                overrideBuckets.Add(key, ob);
+            }
+            var m = b.list[person];
+            if (o.action == CrowdAction.Run)
+            {
+                float t = Mathf.Clamp01((Time.time - o.start) / Mathf.Max(.5f, o.until - o.start));
+                var away = p - o.centre; away.y = 0; if (away.sqrMagnitude < .01f) away = new Vector3(Mathf.Sin(person * 2.4f), 0, Mathf.Cos(person * 2.4f));
+                away.Normalize();
+                float out01 = Mathf.Sin(t * Mathf.PI) * FleeReach(o, b, person, p, away);   // run away and come back: no pop; never through a wall
+                bool coming = t > .5f;
+                m = Matrix4x4.TRS(p + away * (FleeDistance * out01), Quaternion.LookRotation(coming ? -away : away, Vector3.up), Vector3.one * Scale);
+            }
+            (far ? ob.far : ob.near).Add(m);
+            return true;
+        }
+
         Matrix4x4 WalkerMatrix(Walker w)
         {
             var p = w.a + w.dir * w.t + w.side * w.lateral;
             return Matrix4x4.TRS(p, Quaternion.LookRotation(w.dir * w.sign, Vector3.up), Vector3.one * Scale);
         }
 
+        /// <summary>22 Dec (developer: "characters walk through houses"): walker lines were straight a-b tracks with a side offset,
+        /// and 12% of their points lay inside buildings (nav-walls check). Once the area NavMesh is loaded, each walker keeps only
+        /// the longest stretch of its track that is on the NavMesh on both of its keep-left sides (the NavMesh has no building
+        /// interiors and keeps the agent radius off walls). A walker with under 2 m left is hidden.</summary>
+        void FitWalkersToNavMesh()
+        {
+            if (!UnityEngine.AI.NavMesh.SamplePosition(walkers[0].a, out _, 60f, UnityEngine.AI.NavMesh.AllAreas)) return;   // area NavMesh not registered yet
+            walkersFitted = true;
+            int hidden = 0;
+            foreach (var w in walkers)
+            {
+                if (!FitTrack(w.a, w.dir, w.side, ref w.lateral, w.length, out float bestStart, out float bestEnd)) { w.hidden = true; hidden++; buckets[w.bucket].list[w.person] = Matrix4x4.TRS(w.a + Vector3.down * 500f, Quaternion.identity, Vector3.zero); continue; }
+                w.a += w.dir * bestStart; w.length = bestEnd - bestStart; w.t = Mathf.Clamp(w.t - bestStart, 0, w.length);
+            }
+            WalkersHidden = hidden;
+        }
+        /// <summary>Longest stretch [start, end] of the track a + dir*t (t in 0..length) that is on the NavMesh at both side offsets
+        /// +-lateral. False when it is under 2 m. Shared with the editor check NewCityNavWallCheck.</summary>
+        public static bool FitTrack(Vector3 a, Vector3 dir, Vector3 side, ref float lateral, float length, out float bestStart, out float bestEnd)
+        {
+            // narrow the keep-left offset when the pavement is tight: take the scale that keeps the longest stretch
+            float bestLat = lateral, keepS = 0, keepE = -1;
+            foreach (float k in new[] { 1f, .6f, .3f, 0f })
+            {
+                if (Run(a, dir, side, lateral * k, length, out float s, out float e) && e - s > keepE - keepS + .5f) { keepS = s; keepE = e; bestLat = lateral * k; }
+            }
+            bestStart = keepS; bestEnd = keepE; lateral = bestLat;
+            return keepE - keepS >= 2f;
+        }
+        static bool Run(Vector3 a, Vector3 dir, Vector3 side, float lateral, float length, out float bestStart, out float bestEnd)
+        {
+            const float step = .75f;
+            bestStart = 0; bestEnd = -1; float runStart = -1;
+            for (float t = 0; ; t += step)
+            {
+                bool last = t >= length; if (last) t = length;
+                bool ok = OnNav(a + dir * t + side * lateral) && OnNav(a + dir * t - side * lateral);
+                if (ok && runStart < 0) runStart = t;
+                if (ok && t - runStart > bestEnd - bestStart) { bestStart = runStart; bestEnd = t; }
+                if (!ok) runStart = -1;
+                if (last) break;
+            }
+            return bestEnd - bestStart >= 2f;
+        }
+        static bool OnNav(Vector3 p) => UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, .5f, UnityEngine.AI.NavMesh.AllAreas) && Mathf.Abs(hit.position.y - p.y) < 1f;
+        public int WalkersHidden { get; private set; }
+
         void MoveWalkers()
         {
             float dt = Time.deltaTime;
             foreach (var w in walkers)
             {
+                if (w.hidden) continue;
                 w.t += w.sign * w.speed * dt;
                 if (w.t > w.length) { w.t = w.length; w.sign = -1f; w.lateral = -w.lateral; }
                 else if (w.t < 0f) { w.t = 0f; w.sign = 1f; w.lateral = -w.lateral; }
@@ -228,6 +447,7 @@ namespace HooliganManager.NewCity
 
         void OnDisable()
         {
+            active.Remove(this); overrides.Clear();
             walkers.Clear();
             buckets.Clear();
             for (int i = 0; i < Kits; i++)
@@ -275,18 +495,24 @@ namespace HooliganManager.NewCity
         {
 if (farBlock == null) farBlock = new MaterialPropertyBlock();
             var cam = viewCamera ? viewCamera : Camera.main;
-            if (walkers.Count > 0) MoveWalkers();
+            if (walkers.Count > 0) { if (!walkersFitted) FitWalkersToNavMesh(); MoveWalkers(); }
             foreach (var b in buckets) { b.near.Clear(); b.far.Clear(); }
+            UpdateOverrides();
+            int meshCount = 0, farCount = 0;
             if (cam)
             {
                 int mesh = Split(cam);
                 for (int i = 0; i < candidates.Count; i++)
                 {
                     var c = candidates[i]; var b = buckets[c.bucket];
-                    (i < mesh || !b.impostor ? b.near : b.far).Add(b.list[c.person]);   // kits without an impostor (mounted) stay meshes
+                    bool far = !(i < mesh || !b.impostor);
+                    if (far) farCount++; else meshCount++;
+                    if (overrides.Count > 0 && TryOverride(b, c.person, far)) continue;   // crowd action in play for this person
+                    (far ? b.far : b.near).Add(b.list[c.person]);   // kits without an impostor (mounted) stay meshes
                 }
             }
             else foreach (var b in buckets) b.near.AddRange(b.list);
+            LastMesh = meshCount; LastImpostor = farCount;
 
             for (int k = 0; k < Kits; k++) { farMatrices[k].Clear(); farCells[k].Clear(); }
             foreach (var b in buckets)
@@ -299,6 +525,18 @@ if (farBlock == null) farBlock = new MaterialPropertyBlock();
                 var cell = new Vector4(b.action, pose * frames / poses.Length, 0, 0);
                 farMatrices[b.kit].AddRange(b.far);
                 for (int i = 0; i < b.far.Count; i++) farCells[b.kit].Add(cell);
+            }
+            // crowd actions in play (CityCrowd.Play): same instanced draws, other baked variant
+            foreach (var kv in overrideBuckets)
+            {
+                var ob = kv.Value; if (ob.near.Count == 0 && ob.far.Count == 0) continue;
+                int pose = (Mathf.FloorToInt(Time.time * ob.poses.Length / Mathf.Max(.2f, ob.duration)) + ob.phase * 5) % ob.poses.Length;
+                Draw(ob.poses[pose], mats[ob.kit], ob.near, null);
+                if (ob.far.Count == 0 || !impostorMats[ob.kit]) continue;
+                int frames = Mathf.Max(1, Mathf.RoundToInt(impostorMats[ob.kit].GetVector(GridId).w));
+                var cell = new Vector4(ob.variant, pose * frames / ob.poses.Length, 0, 0);
+                farMatrices[ob.kit].AddRange(ob.far);
+                for (int i = 0; i < ob.far.Count; i++) farCells[ob.kit].Add(cell);
             }
             // impostors: one instanced draw per kit (per-instance _Cell), not one per variant/phase bucket
             for (int k = 0; k < Kits; k++)

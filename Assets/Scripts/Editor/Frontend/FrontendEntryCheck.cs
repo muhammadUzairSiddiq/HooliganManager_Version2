@@ -288,6 +288,11 @@ namespace HooliganManager.Frontend.EditorTools
             int total = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None).Length;
             Check(old.Count == 0, tag + ": no live character mesh outside Assets/NewCity/ (runtime old-character scan)",
                 old.Count == 0 ? total + " skinned renderers" : string.Join("; ", old.Take(3).Select(x => x.r.name + " <- " + x.path)) + (old.Count > 3 ? " (+" + (old.Count - 3) + ")" : ""));
+            yield return 8f;   // 22 Dec: let directors, crowd and HUD spawn, then scan world UI + every character source
+            var scan = NewCityWorldScan.Scan();
+            File.AppendAllLines(NewCityWorldScan.Report, new[] { $"{DateTime.Now:s} frontend-entry {tag}: world UI {scan.ui}, old characters {scan.chars}" }.Concat(scan.lines));
+            Check(scan.ui == 0, tag + ": no 3D world-space UI (TMP 3D, TextMesh, world canvas, sprite pins, lines; rings/arrow allowed)", scan.ui + " found, see world-scan.txt");
+            Check(scan.chars == 0, tag + ": no old character (animator avatar, skinned mesh, crowd library, squad face atlas)", scan.chars + " found, see world-scan.txt");
             if (pick == "New")   // responsive look at the in-game HUD (world + overlay HUD)
                 foreach (var size in new[] { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) })
                     yield return CaptureScreen(size.x, size.y, "hud-" + mode.ToLowerInvariant(), true);

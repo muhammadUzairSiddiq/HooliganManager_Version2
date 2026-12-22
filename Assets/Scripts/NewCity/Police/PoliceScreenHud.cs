@@ -26,6 +26,17 @@ namespace HooliganManager.NewCity.Police
         readonly ReferenceObjectiveTick[] ticks = new ReferenceObjectiveTick[4];
         readonly TextMeshProUGUI[] taskTitles = new TextMeshProUGUI[4], taskProgress = new TextMeshProUGUI[4];
         readonly List<(Button b, TextMeshProUGUI t, PoliceTeam team)> rows = new List<(Button, TextMeshProUGUI, PoliceTeam)>();
+        readonly Dictionary<PoliceTeam, (RectTransform hp, RectTransform sta)> bars = new Dictionary<PoliceTeam, (RectTransform, RectTransform)>();
+
+        static RectTransform SquadBar(Transform parent, float y, Color c)
+        {
+            var track = new GameObject("BarTrack", typeof(RectTransform), typeof(Image)); track.transform.SetParent(parent, false);
+            var trt = (RectTransform)track.transform; trt.anchorMin = new Vector2(0, 0); trt.anchorMax = new Vector2(1, 0); trt.pivot = new Vector2(.5f, 0); trt.offsetMin = new Vector2(10, y); trt.offsetMax = new Vector2(-10, y + 4);
+            var im = track.GetComponent<Image>(); im.color = new Color(.16f, .2f, .22f, .9f); im.raycastTarget = false;
+            var fill = new GameObject("BarFill", typeof(RectTransform), typeof(Image)); fill.transform.SetParent(track.transform, false);
+            var frt = (RectTransform)fill.transform; frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
+            var fi = fill.GetComponent<Image>(); fi.color = c; fi.raycastTarget = false; return frt;
+        }
         readonly Dictionary<TextMeshProUGUI, string> shown = new Dictionary<TextMeshProUGUI, string>();
         // minimap
         RectTransform mapFrame, iconLayer; RawImage feed; RenderTexture mapRt; Rect area; float zoom = 1f;
@@ -109,7 +120,8 @@ namespace HooliganManager.NewCity.Police
                 var button = LandscapeUI.Button("Team" + t.Letter, roster, "", 0, 0, ReferenceHudSkin.SquadWidth - 36, 50); LandscapeUI.LayoutSize(button.gameObject, ReferenceHudSkin.SquadWidth - 36, 50);
                 button.onClick.AddListener(() => { if (op.Selected == team) op.Deselect(); else op.SelectTeam(team); });
                 var label = button.GetComponentInChildren<TextMeshProUGUI>(); label.fontSizeMax = 18; label.fontSizeMin = 13; label.richText = true; label.alignment = TextAlignmentOptions.Left;
-                rows.Add((button, label, team));
+                rows.Add((button, label, team)); label.alignment = TextAlignmentOptions.TopLeft;
+                bars[team] = (SquadBar(button.transform, 4, new Color(.36f, 1f, .32f)), SquadBar(button.transform, 10, new Color(1f, .68f, .1f)));   // 22 Dec (client ref 1/3): health and stamina bars on the squad card
             }
             // SELECT ALL: orders go to one team at a time in WP10, so it steps through the teams on duty
             LandscapeUI.Button("SelectAll", squad, "SELECT ALL", 8, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38).onClick.AddListener(NextTeam);
@@ -353,7 +365,7 @@ namespace HooliganManager.NewCity.Police
             string poColour = po >= 60 ? "5CFF52" : po >= 35 ? "FFAE1A" : "FF4A3A";
             string esc = op.Escalation > 0 ? $" · <color=#{(op.Escalation >= 2 ? "FF4A3A" : "FFAE1A")}>{PoliceOperation.EscalationNames[op.Escalation]}</color>" : "";
             Set(caption, $"POLICE · {op.Title} · {op.Clock} · <color=#{poColour}>PUBLIC ORDER {po:0}</color>{esc}");
-            Set(shiftTitle, $"{op.Stage.ToString().ToUpperInvariant()} · {op.Card}");
+            Set(shiftTitle, op.MatchCard != null ? $"{op.Stage.ToString().ToUpperInvariant()} · {op.MatchCard}" : $"{op.Stage.ToString().ToUpperInvariant()} · {op.Card}");
             for (int i = 0; i < taskTitles.Length; i++)
             {
                 var o = i < op.Objectives.Count ? op.Objectives[i] : null;
@@ -376,7 +388,8 @@ namespace HooliganManager.NewCity.Police
             {
                 if (!team) continue;
                 string note = team.Note.Length > 0 ? " · " + team.Note : "";
-                Set(t, $"{team.Letter} · {team.UnitName} · {team.TaskName}\n<size=80%>{team.Available}/{team.Strength} on duty{note}</size>");
+                Set(t, $"{team.TeamTitle} · {team.UnitName}\n<size=80%>{team.Available}/{team.Strength} on duty · HP {team.HealthPercent:0}% · STA {team.Stamina:0}%{note}</size>");
+                if (bars.TryGetValue(team, out var br)) { br.hp.anchorMax = new Vector2(Mathf.Clamp01(team.HealthPercent / 100f), 1); br.sta.anchorMax = new Vector2(Mathf.Clamp01(team.Stamina / 100f), 1); }
                 t.color = team.Selected ? new Color(.35f, .8f, 1f) : team.Available == 0 ? LandscapeUI.Muted : LandscapeUI.White;
             }
             RefreshMap();

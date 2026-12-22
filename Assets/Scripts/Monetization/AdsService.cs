@@ -99,6 +99,7 @@ public sealed class AdsService : MonoBehaviour
     {
         why = "";
         config = MonetizationConfig.Load();
+        if (!config.interstitialsEnabled) { why = "interstitials-disabled"; return false; }   // client 9 Dec: rewarded ads only
         if (RemoveAds) { why = "remove-ads"; return false; }
         if (Sessions <= config.noAdsFirstSessions) { why = "grace-sessions"; return false; }
         if (interstitialsThisSession >= config.maxInterstitialsPerSession) { why = "session-cap"; return false; }
@@ -145,6 +146,26 @@ public sealed class AdsService : MonoBehaviour
         if (realActive) MaxSdk.LoadRewardedAd(Units.rewarded);
 #endif
     }
+
+    // ── WP16 rewarded offers ────────────────────────────────────────────
+    /// <summary>True only with the real MAX SDK initialised (APPLOVIN_MAX defined, real keys, not the editor).</summary>
+    public bool RealRewardedActive
+    {
+        get
+        {
+#if APPLOVIN_MAX
+            return UsingRealSdk && initialised && realActive;
+#else
+            return false;
+#endif
+        }
+    }
+    public bool RewardedBusy => rewardedBusy;
+    /// <summary>The offers may reward only on a real MAX completion or on the labelled editor simulation. A device build without the SDK or
+    /// with placeholder keys must never "complete" a simulated ad, so it reports false here (the generic simulation in ShowRewarded stays for old callers).</summary>
+    public bool OfferRewardedAvailable => !rewardedBusy && (Application.isEditor || RealRewardedActive);
+    /// <summary>Forced ad formats that Remove Ads would remove. False in the shipped configuration (rewarded only).</summary>
+    public static bool ForcedAdsEnabled { get { var c = MonetizationConfig.Load(); return c.interstitialsEnabled || c.bannerEnabled; } }
 
     // ── Interstitial ────────────────────────────────────────────────────
     /// <summary>Show an interstitial at a natural break if every cap allows it. Returns true if one was shown.</summary>

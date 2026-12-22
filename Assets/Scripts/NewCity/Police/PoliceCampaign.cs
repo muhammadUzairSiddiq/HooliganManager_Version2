@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Linq;
+using HooliganManager.NewCity;
+
+namespace HooliganManager.NewCity.Police
+{
+    /// <summary>
+    /// 22 Dec (M3 checklist 3, "a short Police campaign of 8 missions"): the mission table. Missions 1-4 are the authored
+    /// story operations (First Shift A1, Town Hall Protest A3, Friendly at Riverside A2, The Away Train A4); 5-8 replay the
+    /// city on a harder footing with a twist each (city shifts and matchdays). After mission 8 the career plays endless
+    /// shifts for XP. The career (separate Police save) holds <c>mission</c> = the next mission to play (9 = campaign done).
+    /// </summary>
+    public static class PoliceCampaign
+    {
+        public enum Kind { Story, Shift }
+        public enum Twist { None, FullCells, ExtraFirm, NightShift, CupFinal }
+
+        public sealed class Mission
+        {
+            public int No; public string Title, Brief; public CityAreaId Area; public Kind Kind; public float Difficulty = 1f; public Twist Twist;
+            public int ShiftMinutes = 90, CallGoal = 5, ArrestGoal = 2;
+        }
+
+        public static readonly Mission[] All =
+        {
+            new Mission { No = 1, Title = "FIRST SHIFT",            Area = CityAreaId.A1_MarketStreet,     Kind = Kind.Story, Brief = "Your first day on Market Street. Learn the controls: calls, arrests, the van." },
+            new Mission { No = 2, Title = "TOWN HALL PROTEST",      Area = CityAreaId.A3_CivicSquare,      Kind = Kind.Story, Brief = "A march and a counter-protest meet at the Town Hall. Keep them apart." },
+            new Mission { No = 3, Title = "FRIENDLY AT RIVERSIDE",  Area = CityAreaId.A2_StadiumQuarter,   Kind = Kind.Story, Brief = "Riverside v Portgate*. Two firms, one stadium, a barrier line to hold." },
+            new Mission { No = 4, Title = "THE AWAY TRAIN",         Area = CityAreaId.A4_RailwayStationYard, Kind = Kind.Story, Brief = "The away fans arrive by train. Escort them out without a clash." },
+            new Mission { No = 5, Title = "LATE SHIFT ON THE HIGH STREET", Area = CityAreaId.A1_MarketStreet, Kind = Kind.Shift, Difficulty = 1.2f, CallGoal = 6, ArrestGoal = 2, Twist = Twist.ExtraFirm,
+                          Brief = "Pubs are turning out. Calls come faster and a firm is gathering at the Market Cross." },
+            new Mission { No = 6, Title = "NIGHT SHIFT, CIVIC SQUARE", Area = CityAreaId.A3_CivicSquare, Kind = Kind.Shift, Difficulty = 1.3f, CallGoal = 7, ArrestGoal = 3, Twist = Twist.FullCells,
+                          Brief = "The cells are almost full. Every booking counts: bail is the price of a full cell." },
+            new Mission { No = 7, Title = "DERBY DAY",              Area = CityAreaId.A2_StadiumQuarter,   Kind = Kind.Story, Difficulty = 1.4f, Twist = Twist.ExtraFirm,
+                          Brief = "Riverside brought extra lads. The same barriers, a much bigger firm." },
+            new Mission { No = 8, Title = "CUP FINAL NIGHT",        Area = CityAreaId.A4_RailwayStationYard, Kind = Kind.Story, Difficulty = 1.5f, Twist = Twist.CupFinal,
+                          Brief = "The biggest day of the season. Both firms, the whole force, no mistakes." },
+        };
+
+        /// <summary>The mission the next operation plays (null = none: legacy area scenario).</summary>
+        public static Mission Current;
+        /// <summary>Set by the menu for an endless shift in the area given to PoliceMode.Run.</summary>
+        public static bool EndlessRequested;
+
+        public static Mission Get(int no) => All.FirstOrDefault(m => m.No == no);
+
+        /// <summary>Run(area) from the city HUD / menu: the career's next mission when it is in this area, else the story mission of the area.</summary>
+        public static Mission Pick(CityAreaId area)
+        {
+            EndlessRequested = false;
+            var career = PoliceSave.Load();
+            var next = Get(career.mission);
+            if (next != null && next.Area == area) return Current = next;
+            if (next == null && career.mission > All.Length) { EndlessRequested = true; return Current = null; }   // campaign finished: endless shifts
+            return Current = All.FirstOrDefault(m => m.Area == area && m.Kind == Kind.Story && m.No <= 4);
+        }
+
+        /// <summary>Play a specific mission (replay allowed for any mission up to the career's next one).</summary>
+        public static bool Select(int no)
+        {
+            var career = PoliceSave.Load(); var m = Get(no);
+            if (m == null || no > career.mission) return false;
+            EndlessRequested = false; Current = m; return true;
+        }
+
+        public static void SelectEndless() { EndlessRequested = true; Current = null; }
+        public static string Describe(Mission m, PoliceCareer c)
+        {
+            string grade = c != null && m.No - 1 < c.missionGrades.Count ? c.missionGrades[m.No - 1] : "";
+            return $"{m.No}. {m.Title}" + (grade != "" ? $"  [{grade}]" : c != null && m.No > c.mission ? "  [locked]" : "");
+        }
+    }
+}

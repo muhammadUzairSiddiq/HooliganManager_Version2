@@ -174,9 +174,11 @@ namespace HooliganManager.NewCity.Police
             {   // walk to the van's rear doors. The van may be re-chosen: if it is still far from the prisoner after 15 s and not parked
                 // beside him, ask for the nearest one again (a new van drives to him). The arrival tolerance grows with the wait so a crowded
                 // or off-mesh rear point cannot hold the pair for the whole 120 s.
-                float tWalk = Time.time, recheck = tWalk + 15f;
-                while (p && van && Time.time - tWalk < 120f)
+                float tWalk = Time.time, recheck = tWalk + 15f; bool summoned = false;
+                while (p && van && Time.time - tWalk < 75f)
                 {
+                    // 22 Dec: a van that already drove out (Gone) is never waited for: ask for another at once
+                    if (van.Gone) { van.Escorts--; var fresh = op.VanFor(p.Position); if (!fresh || fresh.Gone) { van = null; break; } van = fresh; van.Escorts++; recheck = Time.time + 15f; }
                     var rear = van.RearPoint;
                     p.Body.MoveTo(rear, .8f);
                     a.SnapTo(p.Body);
@@ -188,11 +190,21 @@ namespace HooliganManager.NewCity.Police
                         recheck = Time.time + 15f;
                         if ((van.Destination - p.Position).magnitude > 35f)
                         {
-                            van.Escorts--; var other = op.VanFor(p.Position); if (other) { van = other; } van.Escorts++;
+                            van.Escorts--; var other = op.VanFor(p.Position); if (other && !other.Gone) { van = other; } van.Escorts++;
                         }
+                    }
+                    // failsafe: 30 s in and the van is parked but still far from the prisoner (blocked road, off-mesh stop): it drives to him once
+                    if (!summoned && Time.time - tWalk > 30f && !van.Driving && Vector3.Distance(van.transform.position, p.Position) > 12f)
+                    {
+                        summoned = true;
+                        var near = p.Position + (van.transform.position - p.Position).normalized * 6f;
+                        if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 6f, UnityEngine.AI.NavMesh.AllAreas)) op.StartCoroutine(van.DriveTo(nh.position, true));
                     }
                     yield return null;
                 }
+                // 75 s is the hard limit; a parked van within 15 m takes him anyway (he is placed at the doors), otherwise he waits cuffed
+                if (p && van && !van.Gone && !van.Driving && Vector3.Distance(p.Position, van.RearPoint) > 3f && Vector3.Distance(p.Position, van.RearPoint) < 15f) p.Body.Place(van.RearPoint, van.transform.position);
+                else if (p && van && (van.Gone || Vector3.Distance(p.Position, van.RearPoint) >= 15f)) { if (van) van.Escorts--; van = null; op.Feed("No van reached him: held in cuffs", "icon_alert", p.Position); }
             }
             if (van) van.Escorts--;
             if (!p) { a.PairEnd(); Done(team, new List<PoliceBody> { a }); team.Note = ""; yield break; }

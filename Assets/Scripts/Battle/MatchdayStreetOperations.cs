@@ -337,9 +337,7 @@ public sealed class MatchdayStreetOperations : MonoBehaviour
             int credit=AwayCredit;
             data.MatchdayTravelCredit=Mathf.Max(data.MatchdayTravelCredit,credit);
             CampaignMissions.RecordAction(data,"matchday","day-"+data.MatchDay);
-            CityGameplay.Instance?.PostEvent($"FULL TIME · raids repelled {State.raidsRepelled}/{MatchdayRaidDirector.Waves + 1} · £{credit} Away fare credit · {State.barriersHeld} cordons held"+
-                $" · {State.barriersBroken} broken"+
-                (string.IsNullOrEmpty(State.reinforcedBy)?".":$" · {State.reinforcedBy.ToUpperInvariant()} grew stronger (approach unguarded)."));
+            // UI pass 22 Dec: the full-time result is the ResultModal below; the feed does not repeat it.
             GameManager.Save();
             StadiumMatchdayControl.Instance?.ShowScorecard();
             CityGameplay.Instance?.CheckCampaignCompletion(false);

@@ -10,6 +10,7 @@ public static class CityUiSheets
     {
         if(owner&&owner!=next){var previous=close;owner=null;close=null;previous?.Invoke();}
         WorldChoiceBar.DismissCurrent();
+        HooliganManager.UIKit.ResultModal.Close();   // a sheet takes over from the full-time card (one overlay at a time)
         owner=next;close=dismiss;
     }
     public static void CloseCurrent()
