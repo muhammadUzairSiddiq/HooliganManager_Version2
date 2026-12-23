@@ -5,22 +5,46 @@ using UnityEngine;
 namespace HooliganManager.Frontend
 {
     /// <summary>
-    /// Cloud copy of the firm campaign save in PlayFab UserData (keys hm_save + hm_stamp), over REST.
-    /// Rules (never lose progress): on login a cloud save is restored ONLY when this device has no campaign yet (reinstall / new phone);
-    /// if both exist the local one stays and <see cref="CloudNewer"/> tells the UI a newer cloud copy exists (UseCloud() applies it on request).
-    /// Uploads: at most every 90 s while the save changed, always on pause/quit and after a purchase. The save already carries the
-    /// purchase receipt markers, so restoring it can never re-grant a bought pack. Offline or without a title id everything is a no-op.
-    /// The Police career save (separate store) is not synced yet.
+    /// Cloud copy of the two campaign saves in PlayFab UserData, over REST: the firm campaign (hm_save/hm_stamp) and the Police career
+    /// (hm_police/hm_police_stamp). Rules (never lose progress): on login a cloud save is restored ONLY when this device has no such save yet
+    /// (reinstall / new phone); if both exist the local one stays, <see cref="NewerFound"/> fires and the UI asks "Use cloud / Keep local"
+    /// (UseCloud applies it on request). Uploads: at most every 90 s while a save changed, always on pause/quit and after a purchase.
+    /// The saves already carry the purchase receipt markers, so restoring one can never re-grant a bought pack.
+    /// Offline or without a title id everything is a no-op.
     /// </summary>
     public static class CloudSaveService
     {
-        const string StampKey = "HM.Cloud.Stamp", HashKey = "HM.Cloud.Hash";
-        const int MaxSaveBytes = 250_000;                    // PlayFab: ~300 KB of UserData per player
+        public enum Kind { Firm, Police }
+
+        sealed class Slot
+        {
+            public string label, dataKey, stampKey, prefStamp, prefHash;
+            public Func<bool> hasLocal; public Func<string> raw; public Func<string, bool> restore; public Action reload;
+            public string cloudJson, cloudStamp; public bool newer;
+        }
+
+        static readonly Slot Firm = new Slot
+        {
+            label = "firm campaign", dataKey = "hm_save", stampKey = "hm_stamp", prefStamp = "HM.Cloud.Stamp", prefHash = "HM.Cloud.Hash",
+            hasLocal = SaveDataInLocal.HasSavedCampaign, raw = SaveDataInLocal.RawJson, restore = SaveDataInLocal.RestoreRaw,
+            reload = () => GameData.instance?.LoadData(),
+        };
+        static readonly Slot Police = new Slot
+        {
+            label = "Police career", dataKey = "hm_police", stampKey = "hm_police_stamp", prefStamp = "HM.Cloud.PoliceStamp", prefHash = "HM.Cloud.PoliceHash",
+            hasLocal = () => PoliceCampaignStore.Exists, raw = PoliceCampaignStore.RawJson, restore = PoliceCampaignStore.RestoreRaw,
+            reload = null,                                   // loaded from the store the next time a Police shift starts
+        };
+        static Slot Of(Kind k) => k == Kind.Firm ? Firm : Police;
+
+        const int MaxSaveBytes = 140_000;                    // PlayFab: ~300 KB of UserData per player, shared by both saves
         public static string Status { get; private set; } = "Cloud save idle.";
-        public static bool CloudNewer { get; private set; }
-        static string cloudJson, cloudStamp;
+        public static bool CloudNewer => Firm.newer || Police.newer;
+        public static bool IsNewer(Kind k) => Of(k).newer;
         static float lastPushAt = -999f; static bool pushing;
         public static event Action<string> StatusChanged;
+        /// <summary>A newer cloud copy of this save exists and the local one was kept: the UI asks Use cloud / Keep local.</summary>
+        public static event Action<Kind> NewerFound;
         static void Say(string s) { Status = s; StatusChanged?.Invoke(s); }
 
         static bool Usable => PlayFabAuthService.Online && PlayFabRest.HasSession && PlayFabConfig.EffectiveTitleId.Length > 0;
@@ -30,54 +54,80 @@ namespace HooliganManager.Frontend
         {
             if (!Usable) { done?.Invoke(); return; }
             Say("Checking cloud save...");
-            PlayFabRest.Post(PlayFabConfig.EffectiveTitleId, "GetUserData", "{\"Keys\":[\"hm_save\",\"hm_stamp\"]}", 8, (ok, body) =>
+            PlayFabRest.Post(PlayFabConfig.EffectiveTitleId, "GetUserData", "{\"Keys\":[\"hm_save\",\"hm_stamp\",\"hm_police\",\"hm_police_stamp\"]}", 8, (ok, body) =>
             {
                 try
                 {
                     if (!ok) { Say("Cloud save unavailable (" + body + "). Playing with the local save."); return; }
-                    var r = JsonUtility.FromJson<PlayFabRest.UserDataResponse>(body);
-                    var map = r?.data?.Data;
-                    if (map?.hm_save == null || string.IsNullOrEmpty(map.hm_save.Value)) { Say("No cloud save yet."); return; }
-                    cloudJson = map.hm_save.Value; cloudStamp = map.hm_stamp?.Value ?? "0";
-                    if (!SaveDataInLocal.HasSavedCampaign())
-                    {
-                        if (SaveDataInLocal.RestoreRaw(cloudJson)) { PlayerPrefs.SetString(StampKey, cloudStamp); PlayerPrefs.SetString(HashKey, Hash(cloudJson)); PlayerPrefs.Save(); Say("Campaign restored from the cloud."); GameData.instance?.LoadData(); }
-                        else Say("Cloud save could not be read. Playing with a fresh start.");
-                        return;
-                    }
-                    long local = long.TryParse(PlayerPrefs.GetString(StampKey, "0"), out var l) ? l : 0, cloud = long.TryParse(cloudStamp, out var c) ? c : 0;
-                    CloudNewer = cloud > local && Hash(cloudJson) != Hash(SaveDataInLocal.RawJson());
-                    Say(CloudNewer ? "A newer cloud save exists. Your local save was kept." : "Cloud save is in sync.");
+                    var map = JsonUtility.FromJson<PlayFabRest.UserDataResponse>(body)?.data?.Data;
+                    if (map == null) { Say("No cloud save yet."); return; }
+                    string said = null;
+                    said = Pull(Firm, map.hm_save, map.hm_stamp) ?? said;
+                    said = Pull(Police, map.hm_police, map.hm_police_stamp) ?? said;
+                    Say(said ?? "No cloud save yet.");
+                    if (Firm.newer) NewerFound?.Invoke(Kind.Firm);
+                    if (Police.newer) NewerFound?.Invoke(Kind.Police);
                 }
                 finally { done?.Invoke(); }
             });
         }
 
-        /// <summary>Settings button: replace the local campaign with the newer cloud copy (the caller confirms with the player first).</summary>
-        public static bool UseCloud()
+        static string Pull(Slot s, PlayFabRest.DataEntry save, PlayFabRest.DataEntry stamp)
         {
-            if (!CloudNewer || string.IsNullOrEmpty(cloudJson) || !SaveDataInLocal.RestoreRaw(cloudJson)) return false;
-            PlayerPrefs.SetString(StampKey, cloudStamp ?? "0"); PlayerPrefs.SetString(HashKey, Hash(cloudJson)); PlayerPrefs.Save();
-            CloudNewer = false; Say("Cloud save applied."); GameData.instance?.LoadData(); return true;
+            s.newer = false;
+            if (save == null || string.IsNullOrEmpty(save.Value)) return null;
+            s.cloudJson = save.Value; s.cloudStamp = stamp?.Value ?? "0";
+            if (!s.hasLocal())
+            {
+                if (!s.restore(s.cloudJson)) return "Cloud " + s.label + " could not be read. Playing with a fresh start.";
+                Remember(s, s.cloudStamp, s.cloudJson); s.reload?.Invoke();
+                return "Your " + s.label + " was restored from the cloud.";
+            }
+            long local = long.TryParse(PlayerPrefs.GetString(s.prefStamp, "0"), out var l) ? l : 0, cloud = long.TryParse(s.cloudStamp, out var c) ? c : 0;
+            s.newer = cloud > local && Hash(s.cloudJson) != Hash(s.raw());
+            return s.newer ? "A newer cloud " + s.label + " exists. Your local save was kept." : "Cloud " + s.label + " is in sync.";
         }
+
+        /// <summary>Replaces the local save with the newer cloud copy (the caller asked the player first).</summary>
+        public static bool UseCloud(Kind kind)
+        {
+            var s = Of(kind);
+            if (!s.newer || string.IsNullOrEmpty(s.cloudJson) || !s.restore(s.cloudJson)) return false;
+            Remember(s, s.cloudStamp ?? "0", s.cloudJson); s.newer = false; Say("Cloud " + s.label + " applied."); s.reload?.Invoke(); return true;
+        }
+        public static bool UseCloud() { bool any = false; if (Firm.newer) any |= UseCloud(Kind.Firm); if (Police.newer) any |= UseCloud(Kind.Police); return any; }
+
+        /// <summary>The player chose to keep the local save: it becomes the cloud copy at the next upload.</summary>
+        public static void KeepLocal(Kind kind) { var s = Of(kind); s.newer = false; PlayerPrefs.SetString(s.prefStamp, "0"); PlayerPrefs.DeleteKey(s.prefHash); PlayerPrefs.Save(); Push(true); }
+
+        static void Remember(Slot s, string stamp, string json) { PlayerPrefs.SetString(s.prefStamp, stamp); PlayerPrefs.SetString(s.prefHash, Hash(json)); PlayerPrefs.Save(); }
 
         // ── push ──
         public static void Push(bool force, Action<bool> done = null)
         {
             if (!Usable || pushing) { done?.Invoke(false); return; }
             if (!force && Time.realtimeSinceStartup - lastPushAt < 90f) { done?.Invoke(false); return; }
-            string json = SaveDataInLocal.RawJson();
-            if (string.IsNullOrEmpty(json)) { done?.Invoke(false); return; }
-            if (json.Length > MaxSaveBytes) { Say("Save too large for the cloud copy."); done?.Invoke(false); return; }
-            string hash = Hash(json);
-            if (hash == PlayerPrefs.GetString(HashKey, "")) { done?.Invoke(true); return; }   // nothing changed
-            pushing = true; lastPushAt = Time.realtimeSinceStartup;
             string stamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-            string body = "{\"Data\":{\"hm_save\":\"" + PlayFabRest.Esc(json) + "\",\"hm_stamp\":\"" + stamp + "\"},\"Permission\":\"Private\"}";
-            PlayFabRest.Post(PlayFabConfig.EffectiveTitleId, "UpdateUserData", body, 10, (ok, msg) =>
+            var sb = new System.Text.StringBuilder("{\"Data\":{");
+            var sent = new System.Collections.Generic.List<(Slot, string)>(); int bytes = 0;
+            foreach (var s in new[] { Firm, Police })
+            {
+                if (s.newer) continue;                                  // never overwrite a newer cloud copy the player has not decided on
+                string json = s.raw();
+                if (string.IsNullOrEmpty(json) || Hash(json) == PlayerPrefs.GetString(s.prefHash, "")) continue;
+                bytes += json.Length;
+                if (bytes > MaxSaveBytes) { Say("Save too large for the cloud copy."); continue; }
+                if (sent.Count > 0) sb.Append(',');
+                sb.Append("\"").Append(s.dataKey).Append("\":\"").Append(PlayFabRest.Esc(json)).Append("\",\"").Append(s.stampKey).Append("\":\"").Append(stamp).Append("\"");
+                sent.Add((s, json));
+            }
+            if (sent.Count == 0) { done?.Invoke(true); return; }          // nothing changed
+            sb.Append("},\"Permission\":\"Private\"}");
+            pushing = true; lastPushAt = Time.realtimeSinceStartup;
+            PlayFabRest.Post(PlayFabConfig.EffectiveTitleId, "UpdateUserData", sb.ToString(), 10, (ok, msg) =>
             {
                 pushing = false;
-                if (ok) { PlayerPrefs.SetString(StampKey, stamp); PlayerPrefs.SetString(HashKey, hash); PlayerPrefs.Save(); CloudNewer = false; Say("Cloud save updated."); }
+                if (ok) { foreach (var (s, json) in sent) { Remember(s, stamp, json); s.newer = false; } Say("Cloud save updated."); }
                 else Say("Cloud save failed (" + msg + "). Will retry.");
                 done?.Invoke(ok);
             });

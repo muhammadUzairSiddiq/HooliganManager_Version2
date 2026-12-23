@@ -159,6 +159,20 @@ public static class AdOfferService
         return started;
     }
 
+    /// <summary>Rewarded "field medic": fully recovers the most injured living crew member (the care offer speeds recovery up for real).</summary>
+    static bool HealMostInjured(PlayerData d)
+    {
+        var worst = d.RecruitedAgents?.Where(a => a != null && a.MaxHp > 0f && a.CurrentHp > 0f && a.CurrentHp < a.MaxHp)
+            .OrderBy(a => a.CurrentHp / a.MaxHp).FirstOrDefault();
+        if (worst == null) return false;
+        BattleManager.instance?.PersistBattleProgress();
+        worst.FullHeal();
+        BattleManager.instance?.RestoreRecoveredAgent(worst);
+        GameData.instance?.SyncFanCountWithAgents();
+        GameAudio.Play("recovery");
+        return true;
+    }
+
     /// <summary>Applies one offer to the wallet (SDK callback, or a test). Re-checks every rule at grant time.</summary>
     public static bool Grant(string id, PlayerData wallet)
     {
@@ -179,6 +193,7 @@ public static class AdOfferService
             bonusCurrency = s.lastClaimBonusCurrency; bonus = bonusCurrency == Currency.Gems ? 0 : Mathf.RoundToInt(s.lastClaimBonusAmount * bal.dailyDoubleShare);
             if (amount <= 0 && bonus <= 0) return false;
         }
+        else if (def.healsOne) { amount = 0; if (!HealMostInjured(d)) return false; }
         else amount = bal.AmountFor(def, d.CurrentLevel);
         if (amount > 0 && EconomyService.Balance(currency) > EconomyService.MaxBalance - amount) return false;
         if (bonus > 0 && EconomyService.Balance(bonusCurrency) > EconomyService.MaxBalance - bonus - (bonusCurrency == currency ? amount : 0)) return false;

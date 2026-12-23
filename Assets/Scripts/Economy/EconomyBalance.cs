@@ -17,6 +17,8 @@ public sealed class AdOfferDef
     [Min(0)] public int cooldownSeconds = 600;
     [Tooltip("Only offered while someone in the roster is injured (recovery itself is never gated).")]
     public bool needsInjured;
+    [Tooltip("Reward is a free full recovery of the most injured crew member instead of currency (speeds up recovery).")]
+    public bool healsOne;
     [Tooltip("Reward is a share of the last claimed login reward instead of a fixed amount.")]
     public bool doublesDailyLogin;
 }
@@ -58,7 +60,7 @@ public sealed class EconomyBalanceTable : ScriptableObject
     public static List<AdOfferDef> DefaultAdOffers() => new List<AdOfferDef>
     {
         new AdOfferDef { id = "ad_cash",     label = "COLLECTION MONEY", currency = Currency.Cash,     amount = 600, levelScale = .2f, dailyCap = 4, cooldownSeconds = 600 },
-        new AdOfferDef { id = "ad_care",     label = "CARE FUND",        currency = Currency.Cash,     amount = 500, levelScale = .2f, dailyCap = 2, cooldownSeconds = 900, needsInjured = true },
+        new AdOfferDef { id = "ad_care",     label = "FIELD MEDIC",      currency = Currency.Cash,     amount = 1,   levelScale = 0,   dailyCap = 2, cooldownSeconds = 900, needsInjured = true, healsOne = true },
         new AdOfferDef { id = "ad_supplies", label = "SUPPLY RUN",       currency = Currency.Supplies, amount = 2,   levelScale = 0,   dailyCap = 2, cooldownSeconds = 1200 },
         new AdOfferDef { id = "ad_intel",    label = "STREET INTEL",     currency = Currency.Intel,    amount = 2,   levelScale = 0,   dailyCap = 2, cooldownSeconds = 1200 },
         new AdOfferDef { id = "ad_daily_double", label = "DOUBLE TODAY'S LOGIN", currency = Currency.Cash, amount = 0, levelScale = 0, dailyCap = 1, cooldownSeconds = 0, doublesDailyLogin = true },

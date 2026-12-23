@@ -28,6 +28,7 @@ public sealed class ShopState
     public long limitedStartUtc, limitedNextUtc;   // limited offer window and the earliest next appearance
     public bool limitedBought;
     public List<string> ownedCosmetics = new List<string>();
+    public string equippedOutfit = "";   // cosmetic id of the outfit tint on the crew, "" = default kit
 }
 
 /// <summary>Per-offer counter of the rewarded-ad offers (serializable list instead of a dictionary).</summary>

@@ -83,7 +83,7 @@ namespace HooliganManager.Frontend
         [Serializable] public sealed class LoginData { public string PlayFabId; public string SessionTicket; public bool NewlyCreated; }
         [Serializable] public sealed class LoginResponse { public int code; public LoginData data; }
         [Serializable] public sealed class DataEntry { public string Value; public string LastUpdated; }
-        [Serializable] public sealed class UserDataMap { public DataEntry hm_save; public DataEntry hm_stamp; }
+        [Serializable] public sealed class UserDataMap { public DataEntry hm_save; public DataEntry hm_stamp; public DataEntry hm_police; public DataEntry hm_police_stamp; }
         [Serializable] public sealed class UserDataResult { public UserDataMap Data; }
         [Serializable] public sealed class UserDataResponse { public int code; public UserDataResult data; }
     }
