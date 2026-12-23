@@ -333,6 +333,7 @@ namespace ITHappy
 
         private void DisposeArrays()
         {
+            if (m_SplineData == null) return;
             foreach (var buffer in m_SplineData)
             {
                 Dispose(buffer);

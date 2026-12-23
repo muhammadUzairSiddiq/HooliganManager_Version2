@@ -27,7 +27,7 @@ namespace HooliganManager.NewCity.EditorTools
         public struct Result { public int ui, chars; public List<string> lines; }
 
         static bool Allowed(string path) => string.IsNullOrEmpty(path) || AllowedChar.Any(path.StartsWith) || path.StartsWith("Library/") || path.StartsWith("Resources/unity_builtin");
-        static bool Kept(Component c) { var n = c.name.ToLowerInvariant(); return n.Contains("ring") || n.Contains("arrow"); }
+        static bool Kept(Component c) { var n = c.name.ToLowerInvariant(); return n.Contains("ring") || n.Contains("arrow") || n.Contains("route"); }
         static string Path(Transform t) { var s = t.name; for (var p = t.parent; p && s.Length < 140; p = p.parent) s = p.name + "/" + s; return s; }
         static string Owner(Component c) { var m = c.GetComponentsInParent<MonoBehaviour>(true).FirstOrDefault(x => x && x.GetType().Assembly.GetName().Name.StartsWith("Assembly-CSharp")); return m ? m.GetType().Name : "-"; }
 

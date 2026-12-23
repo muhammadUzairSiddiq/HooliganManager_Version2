@@ -175,7 +175,7 @@ namespace HooliganManager.NewCity
                 quad.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
                 quad.bounds = new Bounds(Vector3.zero, Vector3.one * 4f);
             }
-            var first = libraries.FirstOrDefault(l => l && l.variants != null && l.variants.Length > 0);
+            var first = libraries.FirstOrDefault(l => l && l.variants != null && l.variants.Length > 0 && l.variants[0] != null && l.variants[0].poses != null && l.variants[0].poses.Length > 0 && l.variants[0].poses[0]);
             if (!first) { enabled = false; return; }
             VerticesPerPerson = first.variants[0].poses[0].vertexCount;
             TrianglesPerPerson = (int)(first.variants[0].poses[0].GetIndexCount(0) / 3);

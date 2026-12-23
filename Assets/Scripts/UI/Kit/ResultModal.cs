@@ -159,7 +159,7 @@ namespace HooliganManager.UIKit
             }
             GameAudio.Play("popup");
             root.SetActive(true);
-            var group = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+            var group = root.GetComponent<CanvasGroup>(); if (!group) group = root.AddComponent<CanvasGroup>();
             group.alpha = wp15 ? 0f : 1f; group.blocksRaycasts = !wp15; group.interactable = !wp15;   // stays open for IsOpen / FindButton / QA, drawn by WP15
             if (wp15) HooliganManager.UIKit.Wp15.Wp15HudBridge.PresentResult(heading.text, body.text, bad, choices, i => { if (i >= 0 && i < made.Count && made[i]) made[i].onClick.Invoke(); });
             LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);

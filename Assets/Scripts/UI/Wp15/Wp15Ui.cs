@@ -104,13 +104,13 @@ namespace HooliganManager.UIKit.Wp15
 
         public static void Size(Component c, float w, float h)
         {
-            var le = c.GetComponent<LayoutElement>() ?? c.gameObject.AddComponent<LayoutElement>();
+            var le = c.GetComponent<LayoutElement>(); if (!le) le = c.gameObject.AddComponent<LayoutElement>();
             if (w > 0) { le.preferredWidth = w; le.minWidth = w; }
             if (h > 0) { le.preferredHeight = h; le.minHeight = h; }
             var rt = (RectTransform)c.transform; rt.sizeDelta = new Vector2(w > 0 ? w : rt.sizeDelta.x, h > 0 ? h : rt.sizeDelta.y);
         }
 
-        public static CanvasGroup Group(Component c) => c.GetComponent<CanvasGroup>() ?? c.gameObject.AddComponent<CanvasGroup>();
+        public static CanvasGroup Group(Component c) { var g = c.GetComponent<CanvasGroup>(); return g ? g : c.gameObject.AddComponent<CanvasGroup>(); }   // not "??": editor GetComponent returns a fake-null
 
         // ---------- graphics ----------
 

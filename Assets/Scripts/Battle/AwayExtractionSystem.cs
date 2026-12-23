@@ -31,7 +31,7 @@ public sealed class AwayExtractionSystem : MonoBehaviour
         var sel=AgentSelectionManager.instance;
         var crew=BattleManager.instance?BattleManager.instance.PlayerAgents.Where(a=>a&&a.IsAlive&&a.gameObject.activeInHierarchy).ToArray():new AgentController[0];
         // 22 Dec: members held by a fight/job (activity lock) refused the order silently and stayed behind: release them first
-        foreach(var m in crew){m.SetActivityLocked(false,m.transform.position);m.EndJob();}
+        foreach(var m in crew){m.SetCinematicIdle(false);m.SetActivityLocked(false,m.transform.position);m.EndJob();}
         int accepted=0;
         if(sel){sel.SelectAll(false);sel.CommandSelectedMoveTo(city.Home);accepted=sel.LastAcceptedOrderCount;}
         string why="";
@@ -72,7 +72,7 @@ public sealed class AwayExtractionSystem : MonoBehaviour
             {
                 if(CityBusinessSystem.HorizontalDistance(a.transform.position,CityGameplay.Instance.Home)<10f)continue;
                 if(a.CurrentState==AgentController.State.MovingToPoint&&a.CurrentOrder==AgentController.StandingOrder.None)continue;
-                a.SetActivityLocked(false,a.transform.position);
+                a.SetCinematicIdle(false);a.SetActivityLocked(false,a.transform.position);
                 if(!a.TryCommandMoveTo(CityGameplay.Instance.Home))
                     for(int k=0;k<8;k++){float ang=k*Mathf.PI/4f;if(a.TryCommandMoveTo(CityGameplay.Instance.Home+new Vector3(Mathf.Cos(ang),0,Mathf.Sin(ang))*6f))break;}
             }
