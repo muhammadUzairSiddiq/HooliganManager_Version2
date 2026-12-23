@@ -131,6 +131,7 @@ namespace HooliganManager.NewCity.EditorTools
                 }
                 else if (NewCityMobilePerf.Handles(command)) NewCityMobilePerf.Run(command);   // 22 Dec perf-lane
                 else if (NewCityMobileImport.Handles(command)) NewCityMobileImport.Run(command);   // 23 Dec mobile import audit/apply
+                else if (HooliganManager.NewCity.EditorTools.NewCityBuildAudit.Handles(command)) HooliganManager.NewCity.EditorTools.NewCityBuildAudit.Run(command);   // 23 Dec build-audit / dev builds
                 else if (command == "economy-wp16") HooliganManager.Frontend.EditorTools.EconomyChecks.Begin();   // 22 Dec WP16
                 else if (command == "shop-wp16") HooliganManager.Frontend.EditorTools.ShopChecks.Begin();   // 23 Dec WP16 shop/ads/IAP/login playtest
                 else if (command == "music-profile") File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
