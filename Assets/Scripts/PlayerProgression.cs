@@ -20,6 +20,7 @@ public static class PlayerProgression
         public const string Select = "h.select", Move = "h.move", Attack = "h.attack", Guard = "h.guard", Hq = "h.hq", Recruit = "h.recruit",
             Patrol = "h.patrol", Retreat = "h.retreat", Matchday = "h.matchday", AwayDay = "h.awayday",
             // full game (after the last level): background systems the new player must not meet early
+            Minimap = "h.minimap", Stats = "h.stats", Feed = "h.feed", HudFull = "h.hudfull",
             ShopOffers = "h.shopoffers", Heat = "h.heat", Morale = "h.morale", Events = "h.events", RivalRaids = "h.rivalraids", Popups = "h.popups";
         // Police: the new-player ladder (PoliceLessons): L1 move, L2 intervene, L3 arrest, L4 separate, L5 patrol/guard/block, L6 disperse/support, L7 escort, then the full campaign
         public const string PoliceSelect = "p.select", PoliceMove = "p.move", PoliceIntervene = "p.intervene", PoliceArrest = "p.arrest", PoliceSeparate = "p.separate",
@@ -34,6 +35,7 @@ public static class PlayerProgression
         (F.Guard, Mode.Hooligan, 3),
         (F.Hq, Mode.Hooligan, 4), (F.Recruit, Mode.Hooligan, 4),
         (F.Patrol, Mode.Hooligan, 5), (F.Retreat, Mode.Hooligan, 5),
+        (F.Minimap, Mode.Hooligan, 2), (F.Stats, Mode.Hooligan, 4), (F.Feed, Mode.Hooligan, 5), (F.HudFull, Mode.Hooligan, 6),   // HUD pieces (Wp15HudGate)
         (F.Matchday, Mode.Hooligan, 6),
         (F.AwayDay, Mode.Hooligan, 7),
         (F.ShopOffers, Mode.Hooligan, 8), (F.Heat, Mode.Hooligan, 8), (F.Morale, Mode.Hooligan, 8),

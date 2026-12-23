@@ -273,23 +273,46 @@ namespace HooliganManager.UIKit.Wp15
             return cfg;
         }
 
-        // ── L7: away day, then the full game ─────────────────────────────────
+        // ── L7: a real away day, then the full game ──────────────────────────
         static Wp15Ftue.Config L7(AgentSelectionManager sel)
         {
             var cfg = Cfg(7, "Away day", "Next stop: their ground. Plan the trip and take the lads.", 1);
-            bool seen = false;
             cfg.GrantRewards = () => { EconomyService.Grant(Currency.Cash, 500, "levels_complete"); EconomyService.Grant(Currency.Gems, 20, "levels_complete"); };
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Plan the away day", Instruction = "HOME \u203A AWAY TRIPS \u203A PLAN TRIP", Waiting = "Open HOME",
-                Line = "Open HOME, pick AWAY TRIPS and plan the trip.", Result = "That's the firm. The whole city is open.",
-                NeedsScene = false,
-                Enter = () => seen = false,
-                PrimaryLabel = "Got it", Primary = () => seen = true,   // the planner opens only after Home is cleared: "Got it" always ends the level
-                Button = () => CampaignMissions.HomeCleared(GameManager.Data) ? Wp15Ftue.FindButton("firm.home") : null,
-                Done = () => seen || PlayerPrefs.GetInt("OpenAwayPlannerOnLoad", 0) == 1 || GameManager.Data.LastSessionMode == "AwayPlan",
+                Goal = "Play the away day", Instruction = "HOME \u203A AWAY TRIPS \u203A PLAN TRIP", Waiting = "Open HOME",
+                Line = "Open HOME, pick AWAY TRIPS, plan the trip and go.", Result = "That's the firm. The whole city is open.",
+                NeedsScene = false,   // the trip changes the scene; the level finishes on arrival at the away ground
+                Button = () => Wp15Ftue.FindButton("firm.home"),
+                Done = () => !CityGameplay.HomeMode && BattleManager.instance && BattleManager.instance.BattleActive,
             });
             return cfg;
+        }
+
+        // ── Settings › Replay basics ─────────────────────────────────────────
+        /// <summary>True once the player is past level 1 (or the campaign is old/complete): "Replay basics" is worth showing.</summary>
+        public static bool HasSeenBasics => PlayerProgression.UnlockAll || PlayerProgression.Level(PlayerProgression.Mode.Hooligan) > 1;
+        /// <summary>Replays one lesson (default level 1) as practice: nothing is locked again and no progression changes.</summary>
+        public static void Replay(int level = 1)
+        {
+            if (Wp15Ftue.Running || !BattleManager.instance || !BattleManager.instance.BattleActive) return;
+            level = Mathf.Clamp(level, 1, PlayerProgression.LevelCount(PlayerProgression.Mode.Hooligan));
+            Start(level, GameManager.Data);
+        }
+
+        // ── HUD gate: Wp15HudGate asks with its own ids, PlayerProgression answers with the level table ──
+        static readonly Dictionary<string, string> gateIds = new Dictionary<string, string>
+        {
+            { "cmd.move", PlayerProgression.F.Move }, { "cmd.stop", PlayerProgression.F.Move }, { "cmd.attack", PlayerProgression.F.Attack }, { "cmd.guard", PlayerProgression.F.Guard },
+            { "cmd.patrol", PlayerProgression.F.Patrol }, { "cmd.retreat", PlayerProgression.F.Retreat }, { "cmd.special", PlayerProgression.F.Popups },
+            { "minimap", PlayerProgression.F.Minimap }, { "stats", PlayerProgression.F.Stats }, { "feed", PlayerProgression.F.Feed }, { "hud.full", PlayerProgression.F.HudFull },
+        };
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        static void ConnectHudGate()
+        {
+            Wp15HudGate.Connect(
+                id => !gateIds.TryGetValue(id ?? "", out var mine) || PoliceCityMode.Active && id.StartsWith("cmd.") || PlayerProgression.IsUnlocked(mine),
+                notify => PlayerProgression.OnUnlocked += f => { foreach (var kv in gateIds) if (kv.Value == f && kv.Key != "cmd.stop") notify(kv.Key); });
         }
     }
 }

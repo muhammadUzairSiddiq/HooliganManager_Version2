@@ -226,6 +226,7 @@ public static class CampaignMissions
     {
         Ensure(d);
         if(d==null)return false;
+        if(d.RecoveryGuidedStart&&d.ProgHooligan>=7)return true;   // progression: a brand-new firm that finished level 6 may plan its first away day (level 7)
         return Completed(d,1)||d.CurrentLevel>1;
     }
 

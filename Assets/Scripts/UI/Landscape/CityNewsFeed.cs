@@ -79,7 +79,9 @@ public sealed class CityNewsFeed:MonoBehaviour
     {if(!string.IsNullOrWhiteSpace(message)){Recent.Add(message);if(Recent.Count>40)Recent.RemoveAt(0);}var feed=Ensure();return feed&&feed.Add(message,channel,critical,uniqueKey);}
     bool Add(string message,CityNewsChannel channel,bool critical,string uniqueKey)
     {
-        if(string.IsNullOrWhiteSpace(message))return false;BindCampaign();if(data==null)return false;
+        if(string.IsNullOrWhiteSpace(message))return false;
+        if(!PoliceCityMode.Active&&!PlayerProgression.IsUnlocked(PlayerProgression.F.Feed))return false;   // progression: the event feed opens at level 5
+        BindCampaign();if(data==null)return false;
         message=message.Trim();if(message.Length>400)message=message.Substring(0,397)+"...";
         var history=data.CityNews;
         if(!string.IsNullOrEmpty(uniqueKey))for(int i=history.Count-1;i>=0;i--)if(history[i].uniqueKey==uniqueKey)return false;

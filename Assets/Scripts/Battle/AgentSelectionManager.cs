@@ -436,7 +436,7 @@ public class AgentSelectionManager : MonoBehaviour
     public static bool CommandOpen(string feature)
     {
         if (PoliceCityMode.Active || PlayerProgression.IsUnlocked(feature)) return true;
-        NotifyCommand("LOCKED - OPENS AT LEVEL " + PlayerProgression.UnlockLevel(feature));
+        Debug.Log("[Progression] order refused, opens at level " + PlayerProgression.UnlockLevel(feature) + ": " + feature);   // silent for the player: locked things are simply not there
         return false;
     }
 
