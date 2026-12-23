@@ -1,15 +1,21 @@
 ---
 name: hooligan-editor-only-dev-tests-mobile
-description: "23 Dec: lanes work and test in the Unity editor only; the developer tests on mobile himself by hand"
+description: "23 Dec: test in editor + Windows dev builds; always design/optimize for iOS AND Android; the developer tests on phones himself"
 metadata:
   node_type: memory
   type: feedback
   originSessionId: 3a4737e6-7f01-42f9-b23e-561d088191e9
-  modified: 2026-12-23T08:56:55.780Z
+  modified: 2026-12-23T08:58:16.345Z
 ---
 
-23 Dec 2026, the developer (angry): "bs editor pe kaam karna he mobile ke hisab se, mobile pe test main khud manually karonga".
+23 Dec 2026, the developer: work in the editor; "for testing windows build bana liya karo, but zahen mein mobile rahe lazmi, iOS + Android both". He tests on phones himself, by hand.
 
-**Why:** he wants speed; device/Windows builds and repeated "no device validation" caveats waste time and usage.
+**Why:** he wants speed. Windows builds give real (non-editor) numbers cheaply; the target is still mobile on both platforms.
 
-**How to apply:** no Windows/Android dev builds unless he asks; design and optimize for mobile but verify in the editor only; in reports, state editor results plainly and do not keep repeating "not tested on device" (one mention in the final client notes is enough). See [[hooligan-global-quality-gates]], [[hooligan-usage-efficiency]].
+**How to apply:**
+- Verify in the editor, and use Windows development builds for real timings (streaming hitch, frame time).
+- No Android/iOS builds unless he asks.
+- Every decision (UI safe areas, texture formats, perf budgets, IAP/ads paths) must work for BOTH iOS and Android.
+- Report editor/Windows results plainly; don't repeat "not tested on device" in every report (once in the client notes is enough).
+
+See [[hooligan-global-quality-gates]], [[hooligan-usage-efficiency]].

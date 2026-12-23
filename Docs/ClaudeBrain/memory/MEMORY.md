@@ -22,4 +22,4 @@
 - [Priorities + auto-resume (22 Dec)](hooligan-priorities-autoresume-22dec.md) — gameplay bugs + complete Police M3 + Police tutorial first; 3-hourly auto-resume task restarts lanes
 - [Session manager (22 Dec)](hooligan-session-manager-22dec.md) — this session manages all other sessions; old PC lanes are gone, start new ones as needed
 - [Mobile quality rules (20 Dec)](hooligan-mobile-quality-rules.md) — no 3D world text, only Mixamo chars, optimize w/o quality loss, purposeful Mixamo anims; restart at Docs/ClaudeBrain/GLOBAL_HANDOFF.md
-- [Editor only, dev tests mobile (23 Dec)](hooligan-editor-only-dev-tests-mobile.md) — no device builds; verify in editor; developer tests on phone himself
+- [Editor + Windows builds, mobile target (23 Dec)](hooligan-editor-only-dev-tests-mobile.md) — test in editor/Windows dev builds; always iOS+Android in mind; developer tests phones himself
