@@ -19,7 +19,16 @@ namespace HooliganManager
     /// </summary>
     public sealed class MobileLifecycle : MonoBehaviour
     {
-        static readonly string[] MenuScenes = { "Gdpr", "Splash", "Login", "MainMenu", "DashboardScene", "Shop" };
+        /// <summary>The one place scene names live for lifecycle logic.</summary>
+        public static class Scenes
+        {
+            public const string MainMenu = "MainMenu";
+            public static readonly string[] Menus = { "Gdpr", "Splash", "Login", MainMenu, "DashboardScene", "Shop" };
+            public static readonly string[] MatchExact = { "Gameplay" };
+            public static readonly string[] MatchPrefix = { "NewCity_" };
+            public static bool IsMenu(string n) { return Array.IndexOf(Menus, n) >= 0; }
+            public static bool IsMatch(string n) { if (Array.IndexOf(MatchExact, n) >= 0) return true; foreach (var p in MatchPrefix) if (n.StartsWith(p)) return true; return false; }
+        }
         public static MobileLifecycle Instance { get; private set; }
         public static bool PausePanelOpen => Instance && Instance.panel;
         static readonly List<Func<bool>> backHandlers = new List<Func<bool>>();
@@ -50,15 +59,13 @@ namespace HooliganManager
         void OnDestroy() { Application.lowMemory -= OnLowMemory; }
 
         // ── scene state ─────────────────────────────────────────────────────
-        static bool IsMenuScene(string n) { return Array.IndexOf(MenuScenes, n) >= 0; }
         public static bool InMatch
         {
             get
             {
                 for (int i = 0; i < SceneManager.sceneCount; i++)
                 {
-                    var n = SceneManager.GetSceneAt(i).name;
-                    if (n == "Gameplay" || n.StartsWith("NewCity_")) return true;
+                    if (Scenes.IsMatch(SceneManager.GetSceneAt(i).name)) return true;
                 }
                 return false;
             }
@@ -83,22 +90,37 @@ namespace HooliganManager
             if (Time.unscaledTime >= nextNetCheck) { nextNetCheck = Time.unscaledTime + 5f; PollNetwork(); }
         }
 
+        public enum BackAction { None, CloseQuitPanel, ResumePanel, ClosePopup, Handler, ShowPause, ShowQuit, LoadMainMenu }
+
+        /// <summary>Pure decision table (no side effects) so back-check can assert it. Handlers (legacy battle HUD pause, front-end pages) come after popups.</summary>
+        public static BackAction ResolveBack(string scene, bool inMatch, bool panelOpen, bool quitPanel, bool popupOpen, bool handlerWouldConsume, bool settingsOpen, bool frontEndPresent)
+        {
+            if (panelOpen) return quitPanel ? BackAction.CloseQuitPanel : BackAction.ResumePanel;
+            if (popupOpen) return BackAction.ClosePopup;
+            if (handlerWouldConsume) return BackAction.Handler;
+            if (scene == Scenes.MainMenu) return settingsOpen ? BackAction.None : BackAction.ShowQuit;
+            if (inMatch) return BackAction.ShowPause;
+            if (Scenes.IsMenu(scene) && scene != "DashboardScene" && !frontEndPresent) return (scene == "Shop" || scene == "Login") ? BackAction.LoadMainMenu : BackAction.ShowQuit;
+            return BackAction.None;
+        }
+
+        /// <summary>Same path as the hardware back key; used by back-check.</summary>
+        public static void SimulateBack() { if (Instance) Instance.OnBack(); }
+
         void OnBack()
         {
-            if (panel) { if (panel.name == "QuitConfirm") ClosePanel(); else Resume(); return; }
-            if (UIKit.Wp15.Wp15Popups.IsOpen) { UIKit.Wp15.Wp15Popups.Close(); return; }
-            for (int i = backHandlers.Count - 1; i >= 0; i--) { bool used; try { used = backHandlers[i](); } catch (Exception e) { Debug.LogException(e); used = false; } if (used) return; }
             string scene = SceneManager.GetActiveScene().name;
-            if (scene == "MainMenu") { if (!GameFeedback.SettingsOpen) ShowQuitConfirm(); return; }
-            if (InMatch)
+            // handlers run only when no panel/popup is up; the first that returns true consumed the press
+            if (!panel && !UIKit.Wp15.Wp15Popups.IsOpen)
+                for (int i = backHandlers.Count - 1; i >= 0; i--) { bool used; try { used = backHandlers[i](); } catch (Exception e) { Debug.LogException(e); used = false; } if (used) return; }
+            switch (ResolveBack(scene, InMatch, panel, panel && panel.name == "QuitConfirm", UIKit.Wp15.Wp15Popups.IsOpen, false, GameFeedback.SettingsOpen, FindFirstObjectByType<LandscapeFrontEnd>()))
             {
-                if (BattlePauseMenuController.instance) return;   // legacy battle HUD owns Escape (pause menu)
-                ShowPause();
-                return;
-            }
-            if (IsMenuScene(scene) && scene != "DashboardScene" && !FindFirstObjectByType<LandscapeFrontEnd>())
-            {
-                if (scene == "Shop" || scene == "Login") SceneManager.LoadScene("MainMenu"); else ShowQuitConfirm();
+                case BackAction.CloseQuitPanel: ClosePanel(); break;
+                case BackAction.ResumePanel: Resume(); break;
+                case BackAction.ClosePopup: UIKit.Wp15.Wp15Popups.Close(); break;
+                case BackAction.ShowPause: ShowPause(); break;
+                case BackAction.ShowQuit: ShowQuitConfirm(); break;
+                case BackAction.LoadMainMenu: SceneManager.LoadScene(Scenes.MainMenu); break;
             }
         }
 
@@ -156,7 +178,7 @@ namespace HooliganManager
         {
             if (panel) return;
             savedScale = Time.timeScale > 0f ? Time.timeScale : 1f; savedValid = true; Time.timeScale = 0f;
-            panel = BuildPanel("PausePanel", "PAUSED", "Resume", Resume, "Main menu", () => { GameManager.Save(); Resume(); SceneManager.LoadScene("MainMenu"); });
+            panel = BuildPanel("PausePanel", "PAUSED", "Resume", Resume, "Main menu", () => { GameManager.Save(); Resume(); SceneManager.LoadScene(Scenes.MainMenu); });
         }
         void Resume() { ClosePanel(); if (savedValid) { Time.timeScale = savedScale; savedValid = false; } }
         void ShowQuitConfirm() { if (!panel) panel = BuildPanel("QuitConfirm", "QUIT THE GAME?", "Stay", ClosePanel, "Quit", Application.Quit); }

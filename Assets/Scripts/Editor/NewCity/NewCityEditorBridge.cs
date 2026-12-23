@@ -133,6 +133,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (NewCityMobileImport.Handles(command)) NewCityMobileImport.Run(command);   // 23 Dec mobile import audit/apply
                 else if (HooliganManager.NewCity.EditorTools.NewCityBuildAudit.Handles(command)) HooliganManager.NewCity.EditorTools.NewCityBuildAudit.Run(command);   // 23 Dec build-audit / dev builds
                 else if (HooliganManager.NewCity.EditorTools.NewCityTouchAudit.Handles(command)) HooliganManager.NewCity.EditorTools.NewCityTouchAudit.Run(command);   // 23 Dec 48dp tap-target audit
+                else if (HooliganManager.NewCity.EditorTools.NewCityBackCheck.Handles(command)) HooliganManager.NewCity.EditorTools.NewCityBackCheck.Run(command);   // 23 Dec back-button decision check
                 else if (command == "economy-wp16") HooliganManager.Frontend.EditorTools.EconomyChecks.Begin();   // 22 Dec WP16
                 else if (HooliganManager.NewCity.EditorTools.NewCitySizeAudit.Handles(command)) HooliganManager.NewCity.EditorTools.NewCitySizeAudit.Run(command);   // 23 Dec size-audit
                 else if (command == "shop-wp16") HooliganManager.Frontend.EditorTools.ShopChecks.Begin();   // 23 Dec WP16 shop/ads/IAP/login playtest

@@ -14,6 +14,8 @@ public sealed class LandscapeBattleHUD : MonoBehaviour
     float nextScan, nextLegacySearch;
     public static LandscapeBattleHUD Instance { get; private set; }
     void Awake() { Instance = this; }
+    void OnEnable() { HooliganManager.MobileLifecycle.PushBack(HandleBack); }
+    void OnDisable() { HooliganManager.MobileLifecycle.RemoveBack(HandleBack); }
     void OnDestroy() { if (Instance == this) Instance = null; }
     // Last values shown: the strings are rebuilt only when these change (they allocated every frame).
     long shownCash = long.MinValue; int shownReputation = int.MinValue, shownLevel = int.MinValue;
@@ -77,12 +79,16 @@ public sealed class LandscapeBattleHUD : MonoBehaviour
                 if(!heatPlaced) heatPlaced=Dock("HeatBar",heatSlot,260,40);
             }
         }
-        if(Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            if(GameFeedback.SettingsOpen){GameFeedback.CloseSettings();return;}
-            var controller=BattlePauseMenuController.instance;
-            if(controller) { if(controller.IsVisible) controller.Hide(); else controller.Show(); }
-        }
+    }
+
+    /// <summary>Back owner: MobileLifecycle calls this (registered via PushBack); this HUD no longer reads Escape itself.</summary>
+    public bool HandleBack()
+    {
+        if(GameFeedback.SettingsOpen){GameFeedback.CloseSettings();return true;}
+        var controller=BattlePauseMenuController.instance;
+        if(!controller)return false;
+        if(controller.IsVisible)controller.Hide();else controller.Show();
+        return true;
     }
 
     /// <summary>Re-capture authored positions after runtime HUD builders reposition widgets.</summary>

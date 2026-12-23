@@ -24,8 +24,8 @@ public sealed class LandscapeFrontEnd : MonoBehaviour
     float nextRefresh;
     LandscapeScreenMotion motion;
 
-    void OnEnable() { GameData.OnSavingData += Refresh; GameData.OnMatchDayEnded += Refresh; }
-    void OnDisable() { GameData.OnSavingData -= Refresh; GameData.OnMatchDayEnded -= Refresh; }
+    void OnEnable() { GameData.OnSavingData += Refresh; GameData.OnMatchDayEnded += Refresh; HooliganManager.MobileLifecycle.PushBack(HandleBack); }
+    void OnDisable() { GameData.OnSavingData -= Refresh; GameData.OnMatchDayEnded -= Refresh; HooliganManager.MobileLifecycle.RemoveBack(HandleBack); }
     void Start()
     {
         if(!GetComponent<ConciseCityButtons>())gameObject.AddComponent<ConciseCityButtons>();
@@ -55,11 +55,13 @@ public sealed class LandscapeFrontEnd : MonoBehaviour
     void Update()
     {
         if (Time.unscaledTime >= nextRefresh) { nextRefresh = Time.unscaledTime + 1f; RefreshStats(); }
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            if (settingsPanel && settingsPanel.activeSelf) Navigate("close-settings");
-            else if (!mainMenu && currentPage != "trips") Navigate("trips");
-        }
+    }
+    /// <summary>Back owner: MobileLifecycle calls this (PushBack); this screen no longer reads Escape itself.</summary>
+    public bool HandleBack()
+    {
+        if (settingsPanel && settingsPanel.activeSelf) { Navigate("close-settings"); return true; }
+        if (!mainMenu && currentPage != "trips") { Navigate("trips"); return true; }
+        return false;
     }
     public void Navigate(string action)
     {
