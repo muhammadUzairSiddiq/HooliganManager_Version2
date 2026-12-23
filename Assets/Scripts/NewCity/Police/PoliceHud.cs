@@ -281,7 +281,7 @@ namespace HooliganManager.NewCity.Police
             if (deployButton && deployButton.gameObject.activeSelf != (op.Stage == PoliceOperation.Phase.Briefing)) deployButton.gameObject.SetActive(op.Stage == PoliceOperation.Phase.Briefing);
             // no briefing text block while the tutorial coaches: its card and the objectives rail carry the briefing
             bool briefOn = op.Stage == PoliceOperation.Phase.Briefing && !(deployButton && HooliganManager.UIKit.Wp15.Wp15Ftue.Running);
-            if (briefPanel && !briefOn && briefPanel.activeSelf && op.Stage == PoliceOperation.Phase.Briefing) briefPanel.SetActive(false);
+            if (briefPanel && !briefOn && briefPanel.activeSelf) briefPanel.SetActive(false);   // also Live from frame 1 (lessons: SkipBriefing)
             if (briefPanel && briefOn)
             {
                 if (!briefPanel.activeSelf) briefPanel.SetActive(true);

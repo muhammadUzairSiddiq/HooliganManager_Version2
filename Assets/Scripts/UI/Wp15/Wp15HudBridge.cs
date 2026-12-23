@@ -20,14 +20,14 @@ namespace HooliganManager.UIKit.Wp15
         public static bool Enabled = true;
 
         static Wp15RtsHud hooligan, police;
-        static string[] hoolFeatures, policeFeatures; static bool gateHooked;
+        static string[] hoolFeatures, policeFeatures; static bool gateHooked; static int lockMask;
 
         /// <summary>Shows only the unlocked command tiles in both modes; re-run on every unlock (Wp15HudGate.Refresh).</summary>
         static void FilterGated()
         {
             if (!gateHooked) { gateHooked = true; Wp15HudGate.Refresh += FilterGated; }
             if (hooligan && hoolFeatures != null) hooligan.FilterCommands(i => i >= hoolFeatures.Length || Wp15HudGate.On(hoolFeatures[i]));
-            if (police && policeFeatures != null) police.FilterCommands(i => i >= policeFeatures.Length || Wp15HudGate.On(policeFeatures[i]));
+            if (police && policeFeatures != null) police.FilterCommands(i => i >= policeFeatures.Length || (Wp15HudGate.On(policeFeatures[i]) && (lockMask & (1 << i)) == 0));
         }
         static TeamTask[] policeTasks;
         static bool resultOpen;
@@ -108,6 +108,7 @@ namespace HooliganManager.UIKit.Wp15
             if (police) UnityEngine.Object.Destroy(police.gameObject);
             police = Make(Wp15HudMode.Police, owner);
             police.SetCommands(list, 6, 128f);
+            lockMask = 0;
             policeFeatures = new string[tasks.Length]; for (int i = 0; i < tasks.Length; i++) policeFeatures[i] = Wp15HudGate.Command(tasks[i].ToString());
             FilterGated();
             police.ShowCommands(false);
@@ -140,6 +141,7 @@ namespace HooliganManager.UIKit.Wp15
         public static bool PoliceTaskBar(PoliceOperation op, bool show)
         {
             if (!Enabled || !police || policeTasks == null || !op) return false;
+            { int mask = 0; for (int i = 0; i < policeTasks.Length && i < 31; i++) if (op.TaskLocked(policeTasks[i])) mask |= 1 << i; if (mask != lockMask) { lockMask = mask; FilterGated(); } }   // lesson locks (police-lane 9fd64d63): only the taught orders show
             if (police.CommandsShown != show) police.ShowCommands(show);
             if (!show || !op.Selected) return true;
             for (int i = 0; i < policeTasks.Length && i < police.CommandCount; i++)

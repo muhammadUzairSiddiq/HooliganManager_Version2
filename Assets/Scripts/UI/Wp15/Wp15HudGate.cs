@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using HooliganManager.NewCity.Police;
 
 namespace HooliganManager.UIKit.Wp15
 {
@@ -18,14 +19,43 @@ namespace HooliganManager.UIKit.Wp15
         public const string Move = "cmd.move", Minimap = "minimap", Stats = "stats", Feed = "feed", Full = "hud.full";
         public static string Command(string name) => "cmd." + (name ?? "").Trim().ToLowerInvariant();
 
-        /// <summary>Set from PlayerProgression.IsUnlocked. Null = no progression yet = everything unlocked.</summary>
+        /// <summary>Test override. Null = PlayerProgression decides (wired automatically on first use).</summary>
         public static Func<string, bool> IsUnlocked;
         /// <summary>Playtests / captures of the full HUD.</summary>
         public static bool UnlockAll;
         /// <summary>Raised when a feature unlocks (from PlayerProgression.OnUnlocked via <see cref="NotifyUnlocked"/>).</summary>
         public static event Action<string> Unlocked;
 
-        public static bool On(string feature) => UnlockAll || IsUnlocked == null || string.IsNullOrEmpty(feature) || IsUnlocked(feature);
+        public static bool On(string feature)
+        {
+            if (UnlockAll || PlayerProgression.UnlockAll || string.IsNullOrEmpty(feature)) return true;
+            if (IsUnlocked != null) return IsUnlocked(feature);
+            Hook();
+            return PlayerProgression.IsUnlocked(Map(feature, PoliceMode.Active));
+        }
+
+        /// <summary>HUD piece -> PlayerProgression feature (the level table stays in PlayerProgression only).
+        /// Pieces with no own id ride on the feature of their level: minimap L2, stats L4, feed L5, full HUD L6.</summary>
+        public static string Map(string id, bool police)
+        {
+            switch (id)
+            {
+                case Minimap: return police ? PlayerProgression.F.PoliceIntervene : PlayerProgression.F.Attack;
+                case Stats: return police ? PlayerProgression.F.PoliceSeparate : PlayerProgression.F.Hq;
+                case Feed: return police ? PlayerProgression.F.PolicePatrol : PlayerProgression.F.Patrol;
+                case Full: return police ? PlayerProgression.F.PoliceDisperse : PlayerProgression.F.Matchday;
+                case "cmd.special": return PlayerProgression.F.Matchday;
+            }
+            if (id.StartsWith("cmd.")) return (police ? "p." : "h.") + id.Substring(4);   // h.move, h.attack, h.guard, h.patrol, h.retreat
+            return id;
+        }
+
+        static bool hooked;
+        static void Hook()
+        {
+            if (hooked) return; hooked = true;
+            PlayerProgression.OnUnlocked += NotifyUnlocked;
+        }
 
         /// <summary>One call when PlayerProgression lands: Wp15HudGate.Connect(PlayerProgression.IsUnlocked, h => PlayerProgression.OnUnlocked += h).</summary>
         public static void Connect(Func<string, bool> isUnlocked, Action<Action<string>> subscribe)
@@ -48,6 +78,18 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>One line per unlock, shown in the coach card (no popup).</summary>
         public static readonly Dictionary<string, string> Lines = new Dictionary<string, string>
         {
+            { PlayerProgression.F.Attack, "New: ATTACK + MINIMAP. Hit them first." },
+            { PlayerProgression.F.Guard, "New: GUARD. Hold a corner." },
+            { PlayerProgression.F.Hq, "New: HQ, CASH and CREW. Build your base." },
+            { PlayerProgression.F.Patrol, "New: PATROL, RETREAT and the FEED." },
+            { PlayerProgression.F.Matchday, "New: MATCHDAY. Morale and heat count now." },
+            { PlayerProgression.F.AwayDay, "New: AWAY DAY. Take the firm on the road." },
+            { PlayerProgression.F.PoliceIntervene, "New: INTERVENE + MINIMAP. Step in fast." },
+            { PlayerProgression.F.PoliceArrest, "New: ARREST. Take one in." },
+            { PlayerProgression.F.PoliceSeparate, "New: SEPARATE. Keep the groups apart." },
+            { PlayerProgression.F.PolicePatrol, "New: PATROL, GUARD, BLOCK and the FEED." },
+            { PlayerProgression.F.PoliceDisperse, "New: DISPERSE + SUPPORT. Clear the street." },
+            { PlayerProgression.F.PoliceEscort, "New: ESCORT. Walk them out." },
             { Minimap, "New: MINIMAP. See the whole area." },
             { Stats, "New: CASH and CREW. Watch your money." },
             { Feed, "New: EVENT FEED. News from the streets." },

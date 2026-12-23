@@ -178,6 +178,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "ftue-hooligan") HooliganManager.Frontend.EditorTools.Wp15FtuePlaytest.Begin("hooligan");
                 else if (command == "ftue-police") HooliganManager.Frontend.EditorTools.Wp15FtuePlaytest.Begin("police");
                 else if (command == "hud-wp15") HooliganManager.Frontend.EditorTools.Wp15HudPlaytest.Begin();
+                else if (command == "hud-progression") HooliganManager.Frontend.EditorTools.Wp15HudProgressionCheck.Run();   // 23 Dec: HUD grows by level (edit mode)
                 else if (command == "refresh") AssetDatabase.Refresh();
                 else if (command == "crowd-rebake") File.AppendAllText("Artifacts/NewCity/crowd-rebake.txt", DateTime.Now.ToString("s") + " " + NewCityCrowdPoses.Rebake() + "\n");   // 20 Dec: Mixamo crowd clips
                 else if (command == "responsive-wp15") HooliganManager.Frontend.EditorTools.ResponsiveCheckWp15.Run();
