@@ -68,9 +68,9 @@ namespace HooliganManager.UIKit.Wp15
             return new Wp15Ftue.Config
             {
                 Id = IdOf(level), Accent = Wp15Accent.Firm, Light = true,
-                Speaker = "Big Ray", Role = "Firm leader \u00B7 " + (string.IsNullOrEmpty(d?.FirmName) ? "North City Crew" : d.FirmName),
-                Portrait = "leader", KeyArt = "M2Presentation/MainMenuBackground",
-                Story = new[] { new Wp15StoryCard("Level " + level + " \u00B7 " + chapter, line) },
+                Speaker = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).speaker, Role = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).role + " \u00B7 " + (string.IsNullOrEmpty(d?.FirmName) ? "North City Crew" : d.FirmName),
+                Portrait = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).portrait, KeyArt = "M2Presentation/MainMenuBackground",
+                Story = new[] { new Wp15StoryCard("Level " + level + " \u00B7 " + chapter, StoryLines.Intro(PlayerProgression.Mode.Hooligan, level)) },
                 Alive = () => BattleManager.instance && BattleManager.instance.BattleActive,
                 Finished = completed => Finish(level),
             };
@@ -85,6 +85,7 @@ namespace HooliganManager.UIKit.Wp15
                 var data = GameManager.Data;
                 if (data != null) { data.MobileTutorialRequired = false; data.MatchdayTutorialPending = false; data.LearnedSelection = true; data.LearnedMoveOrders = Mathf.Max(2, data.LearnedMoveOrders); GameManager.Save(); }
                 Wp15Ftue.ResetProgress("hooligan"); PlayerPrefs.SetInt("HM_WP15_FTUE_hooligan_done", 1);   // the old 7-step FTUE is replaced by the levels
+                Wp15Toast.Show(StoryLines.Intro(PlayerProgression.Mode.Hooligan, 8));   // level 8: the full game, one line
             }
         }
 
@@ -104,6 +105,8 @@ namespace HooliganManager.UIKit.Wp15
                 case 6: cfg = L6(sel); break;
                 default: cfg = L7(sel); break;
             }
+            var outro = StoryLines.Outro(PlayerProgression.Mode.Hooligan, level);   // the closing line hooks the next level
+            if (!string.IsNullOrEmpty(outro) && cfg.Steps.Count > 0) cfg.Steps[cfg.Steps.Count - 1].Result = outro;
             Wp15Ftue.Run(cfg).name = "WP15 FTUE " + IdOf(level);
         }
 

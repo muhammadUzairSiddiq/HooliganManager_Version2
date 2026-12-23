@@ -1,0 +1,51 @@
+/// <summary>
+/// The ONE story table for the basic levels, both modes (24 Dec). One short arc per mode, every line at most 10 words, UK tone, no swearing,
+/// no real club names. Each level has an intro (said by the speaker, icon + name) and an outro that hooks the next level.
+/// Hooligan: a new lad joins the firm, proves himself, holds the corner, builds the HQ, runs the street, first matchday, away day, leads the firm.
+/// Police: a probationer's first shift, calms the street, first arrest, leads two teams, walks the beat, matchday command, protest command, inspector.
+/// Level 8 is the full game: it has an intro only. Both lanes read this file and only edit their own mode's rows.
+/// </summary>
+public static class StoryLines
+{
+    public struct Line
+    {
+        public string speaker, role, portrait, intro, outro;
+        public Line(string speaker, string role, string portrait, string intro, string outro) { this.speaker = speaker; this.role = role; this.portrait = portrait; this.intro = intro; this.outro = outro; }
+    }
+
+    // index 0 = level 1. Hooligan speaker: Big Ray (portrait "leader"). Police speaker: Sergeant Hale (portrait "commander").
+    static readonly Line[] Hooligan =
+    {
+        new Line("Big Ray", "The gaffer", "leader", "New lad? Welcome. Meet the lads at the pub.", "Good start. Now prove you can fight."),
+        new Line("Big Ray", "The gaffer", "leader", "East Town are sniffing round. Show them who you are.", "They ran. Now hold our corner."),
+        new Line("Big Ray", "The gaffer", "leader", "A corner's only ours while we stand on it.", "Held it. Time we had our own place."),
+        new Line("Big Ray", "The gaffer", "leader", "Every firm needs a front door. Build the HQ.", "HQ's up. Now walk the streets."),
+        new Line("Big Ray", "The gaffer", "leader", "Walk the streets. Know when to pull back.", "The streets know you. Saturday's coming."),
+        new Line("Big Ray", "The gaffer", "leader", "Matchday. Keep it tidy, keep it ours.", "Good day's work. Next, we travel."),
+        new Line("Big Ray", "The gaffer", "leader", "Away day. Their ground, their rules. Stay tight.", "That's a proper firm. It's yours now."),
+        new Line("Big Ray", "The gaffer", "leader", "You run this firm now, gaffer.", ""),
+    };
+
+    static readonly Line[] Police =
+    {
+        new Line("Sergeant Hale", "Public order", "commander", "First shift, probationer. Stay close to me.", "Steady start. The street needs calming."),
+        new Line("Sergeant Hale", "Public order", "commander", "Tempers are up. Calm the street.", "Calm holds. Now someone needs arresting."),
+        new Line("Sergeant Hale", "Public order", "commander", "Make your first arrest. By the book.", "Clean arrest. You can lead teams now."),
+        new Line("Sergeant Hale", "Public order", "commander", "Lead two teams. Keep them together.", "Good teamwork. Time to walk the beat."),
+        new Line("Sergeant Hale", "Public order", "commander", "Walk the beat. Eyes open, hands ready.", "Quiet streets. Matchday needs you tomorrow."),
+        new Line("Sergeant Hale", "Public order", "commander", "Matchday. Command the cordon, keep fans moving.", "Cordon held. A protest is gathering."),
+        new Line("Sergeant Hale", "Public order", "commander", "Protest command. Calm heads, firm lines.", "Command suits you. The inspector wants you."),
+        new Line("Sergeant Hale", "Public order", "commander", "Inspector now. The whole city is yours.", ""),
+    };
+
+    public const int Levels = 8;
+
+    /// <summary>Row for level 1..8 of the mode (clamped); never null fields.</summary>
+    public static Line Get(PlayerProgression.Mode mode, int level)
+    {
+        var t = mode == PlayerProgression.Mode.Hooligan ? Hooligan : Police;
+        return t[System.Math.Max(0, System.Math.Min(t.Length - 1, level - 1))];
+    }
+    public static string Intro(PlayerProgression.Mode mode, int level) => Get(mode, level).intro ?? "";
+    public static string Outro(PlayerProgression.Mode mode, int level) => Get(mode, level).outro ?? "";
+}
