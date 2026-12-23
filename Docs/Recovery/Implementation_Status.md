@@ -1,3 +1,14 @@
+# Test round part 2, 23 Dec (unity-lane, editor only, no device claim)
+| Area | Result |
+|---|---|
+| Streaming drag in Police (A1>A2>A1>A3>A1>A4>A1), `wp10-stream` | PASS 19/0: focus area follows, NavMesh under camera each stop, one 144 ms editor hitch loading A2, others under 120 ms; units crossing borders NOT tested |
+| Streaming in Hooligan Home | NOT WORKING by design: Home has no `CityCameraRig` (uses `CameraPanTouchOnly`), `CityAreaStreamer` stays inert; needs a camera adapter + bounds (perf-lane) |
+| nav-walls after the A2-A4 move | PASS 0 inside |
+| Police A4 | 36/1 before the fix: P6 arrest chain 0 of 0 arrests; 13 console errors = `PoliceRenderBudget.Draw` null mesh (guard added) |
+| economy-wp16 | PASS 35/0 (check updated: per-offer cooldown counts) |
+| responsive-check | PASS 28/0 but covers the legacy front-end (Gdpr/Splash/Login/MainMenu/Shop) only, not the WP15 screens |
+| guided-tutorial-playtest | FAIL (watchdog): legacy old-city test; no automated check exists for the new-city Hooligan tutorial, the FTUE or the Police tutorial |
+NOT run: WP15 HUD / result at 2400x1080 and 2048x1536 (no capture check built), shop / ads / IAP simulation (per `shop2/HANDOVER-shop-ads-login.md`), Police tutorial, FTUE checks.
 # Test round 23 Dec 2026 (unity-lane, editor Play mode, isolated saves, NO device claim)
 Commits: `63b4a51d` (fixes), `5e55134e`, `5bed5f41`, `7e22f028`, `5025d302`, `346995a3`.
 | Area | Result |

@@ -1,0 +1,38 @@
+ECONOMY WP16 PASS  (35 passed, 0 failed)  2026-12-23 12:03:05
+Editor Play mode, isolated save Artifacts/NewCity/economy-save.json. Editor evidence only, no device claim.
+
+PASS reached MainMenu  [MainMenu]
+PASS migration ran, nothing granted, start purse intact  [cash 5000]
+PASS day 1 login pays £1,000
+PASS second claim the same day refused
+PASS day 3 pays 3 supplies + £500
+PASS streak and claim count saved  [3/3]
+PASS ad_cash available, £600 at level 1  [Available 600]
+PASS request starts the ad
+PASS cancelled ad grants nothing and uses no cap
+PASS second attempt starts
+PASS reward callback repeated 3 times grants once  [cash 600]
+PASS a cooldown (global 90 s or the offer cooldown, whichever is longer) blocks the next offer
+PASS second ad_cash granted after cooldown, immediate third blocked
+PASS ad_cash capped at 4 a day  [4]
+PASS 8 rewards used  [8]
+PASS global window cap reached  [OfferCapReached]
+PASS a new 24 h window reopens the caps
+PASS clock rewind blocks ads
+PASS double offer = half of the claim  [Available 500]
+PASS double granted once per claim
+PASS reward for another save is refused and consumes nothing
+PASS gem exchange capped at 3 a window  [3]
+PASS starter bundle hidden before Mission 1
+PASS starter bundle sold after Mission 1
+PASS starter delivers the bundle
+PASS same transaction twice grants once
+PASS second transaction of a one-time bundle grants nothing and cannot be bought again
+PASS starter unlocks its cosmetic
+PASS no-ads offer visible only while forced ads exist (MAX config: interstitials/banner off = hidden)  [forced False]
+PASS full wallet: delivery refused whole, no receipt
+PASS UI-agnostic offer list builds
+PASS catalogue sells no recruit/heal/speed-up/heat/upgrade item for real money
+PASS cosmetics and starter pack are in the catalogue
+PASS guard rejects strategic product ids
+PASS 7-day track present

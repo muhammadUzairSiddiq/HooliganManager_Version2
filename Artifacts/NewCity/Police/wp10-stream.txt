@@ -1,0 +1,25 @@
+WP10 STREAM DRAG (Police mode) 2026-12-23 12:01:42  RESULT 19 PASS / 0 FAIL, console errors 0  (editor Play mode; no device claim)
+INFO save ready
+INFO loader ready, starting Police A1
+INFO police operation up
+PASS S1 streamer and camera rig exist in Police mode
+INFO start: focus area A1_MarketStreet, loaded 2, loads 1, unloads 0
+PASS S2 drag to A2_StadiumQuarter: focus area A2_StadiumQuarter, loaded 1, busy False
+PASS S3 A2_StadiumQuarter: walkable NavMesh under the camera (no hole)
+PASS S4 A2_StadiumQuarter: slowest editor frame 144 ms (hitch over 120 ms: yes), new loads 1, last activate 228.5 ms
+PASS S2 drag to A1_MarketStreet: focus area A1_MarketStreet, loaded 2, busy False
+PASS S3 A1_MarketStreet: walkable NavMesh under the camera (no hole)
+PASS S4 A1_MarketStreet: slowest editor frame 118 ms (hitch over 120 ms: no), new loads 1, last activate 170.1 ms
+PASS S2 drag to A3_CivicSquare: focus area A3_CivicSquare, loaded 3, busy False
+PASS S3 A3_CivicSquare: walkable NavMesh under the camera (no hole)
+PASS S4 A3_CivicSquare: slowest editor frame 101 ms (hitch over 120 ms: no), new loads 1, last activate 147.6 ms
+PASS S2 drag to A1_MarketStreet: focus area A1_MarketStreet, loaded 3, busy False
+PASS S3 A1_MarketStreet: walkable NavMesh under the camera (no hole)
+PASS S4 A1_MarketStreet: slowest editor frame 19 ms (hitch over 120 ms: no), new loads 0, last activate 147.6 ms
+PASS S2 drag to A4_RailwayStationYard: focus area A4_RailwayStationYard, loaded 3, busy False
+PASS S3 A4_RailwayStationYard: walkable NavMesh under the camera (no hole)
+PASS S4 A4_RailwayStationYard: slowest editor frame 74 ms (hitch over 120 ms: no), new loads 1, last activate 128.8 ms
+PASS S2 drag to A1_MarketStreet: focus area A1_MarketStreet, loaded 3, busy False
+PASS S3 A1_MarketStreet: walkable NavMesh under the camera (no hole)
+PASS S4 A1_MarketStreet: slowest editor frame 20 ms (hitch over 120 ms: no), new loads 0, last activate 128.8 ms
+INFO end: focus area A1_MarketStreet, loaded 3, loads 5, unloads 3

@@ -1,19 +1,31 @@
 {
-    "version": 1,
+    "version": 2,
     "mission": 1,
     "rank": "Constable",
-    "xp": 160,
-    "budget": 6000,
+    "xp": 220,
+    "budget": 6500,
     "cells": 4,
     "cellsUsed": 0,
     "vans": 2,
     "horses": 2,
-    "prisonersInTransit": 4,
+    "prisonersInTransit": 0,
     "bookedTotal": 0,
     "bailedTotal": 0,
     "ringleadersBooked": 0,
     "intel": false,
     "checkpoint": "",
+    "missionGrades": [
+        "",
+        "",
+        "",
+        "A"
+    ],
+    "shiftsDone": 0,
+    "bestShiftScore": 0,
+    "upCells": 0,
+    "upGarage": 0,
+    "upTraining": 0,
+    "tutorialDone": false,
     "teams": [
         {
             "letter": "A",
@@ -43,7 +55,7 @@
             "letter": "K9",
             "unit": 3,
             "size": 2,
-            "injured": 1
+            "injured": 0
         }
     ],
     "firms": [
@@ -62,15 +74,15 @@
     ],
     "history": [
         {
-            "operation": "KICK-OFF",
-            "area": "A2_StadiumQuarter",
-            "grade": "D",
-            "publicOrder": 27,
-            "arrests": 4,
+            "operation": "AWAY TRAIN",
+            "area": "A4_RailwayStationYard",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 0,
             "booked": 0,
             "force": 0,
             "failed": false,
-            "when": "2026-12-20T07:53:44"
+            "when": "2026-12-23T12:19:40"
         }
     ]
 }

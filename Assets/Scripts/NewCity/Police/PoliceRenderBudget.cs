@@ -214,6 +214,7 @@ namespace HooliganManager.NewCity.Police
 
         void Draw(Mesh mesh, Material mat, List<Matrix4x4> list)
         {
+            if (!mesh || !mat) return;   // 23 Dec: a mesh/material destroyed with a streamed-out area
             for (int start = 0; start < list.Count; start += batch.Length)
             {
                 int n = Mathf.Min(batch.Length, list.Count - start);

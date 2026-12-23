@@ -1,0 +1,6 @@
+WP13 STREAM FAIL  (3 passed, 1 failed, 0 console errors, 0 known)  2026-12-23 11:39:31
+FAIL S1 streamer and camera rig exist in Hooligan Home (streamer yes)
+PASS No 3D world-space UI (0 found, see world-scan.txt)
+PASS No old character source (0 found, see world-scan.txt)
+PASS No agent entered a building, wall or blocker (1576 agent samples, 1968 solids)
+-- console errors --
