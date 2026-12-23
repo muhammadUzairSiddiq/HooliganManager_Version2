@@ -69,7 +69,7 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>Same as tapping the coach card button (Send van, End shift, Open shop, Got it).</summary>
         public void PressPrimary() { if (coach != null) coach.PrimaryPressed?.Invoke(); }
         public static void MarkIntroSeen(string id) => PlayerPrefs.SetInt(Prefix + id + "_intro", 1);
-        Config cfg; Wp15Coach coach; Wp15GoalBanner banner; Wp15TypedText typer;
+        Config cfg; Wp15Coach coach; Wp15GoalBanner banner; Wp15TypedText typer; bool refocused;
         int index = -1; Wp15FtueStep step; float doneHold = -1f; float searchAt; RectTransform found; bool ended;
 
         // ---------- progress (PlayerPrefs: never touches the game save) ----------
@@ -112,7 +112,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (step != null) { try { step.Exit?.Invoke(); } catch (Exception e) { Debug.LogException(e); } }
             if (skipped && step != null) Unlock(step.Unlock);
-            index++; doneHold = -1f; found = null; searchAt = 0f;
+            index++; doneHold = -1f; found = null; searchAt = 0f; refocused = false;
             if (index >= cfg.Steps.Count) { Complete(); return; }
             PlayerPrefs.SetInt(Prefix + cfg.Id + "_step", index); PlayerPrefs.Save();
             step = cfg.Steps[index];
@@ -171,7 +171,12 @@ namespace HooliganManager.UIKit.Wp15
                 if (found) { coach.Target(found); return; }
             }
             var w = step.WorldTarget?.Invoke();
-            if (w.HasValue) { coach.TargetWorldPoint(w.Value, step.WorldSize); return; }
+            if (w.HasValue)
+            {
+                coach.TargetWorldPoint(w.Value, step.WorldSize);
+                if (coach.TargetUnderCard && !refocused) { refocused = true; Focus(w.Value); }   // never under the card: pan once; the coach docks the card at the bottom if it stays under
+                return;
+            }
             coach.ClearTarget();
         }
 
@@ -249,7 +254,13 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>Camera auto-focus: new-city rig first (Police + new city), then the legacy touch camera.</summary>
         public static void Focus(Vector3 point)
         {
-            if (CityCameraRig.Instance) { CityCameraRig.Instance.FocusOn(point); return; }
+            var rig = CityCameraRig.Instance;
+            if (rig)
+            {   // 23 Dec: the target lands in the lower-middle of the screen (36% up), never under the top coach card
+                if (rig.GroundPoint(new Vector2(Screen.width * .5f, Screen.height * .5f), out var mid) && rig.GroundPoint(new Vector2(Screen.width * .5f, Screen.height * .36f), out var low))
+                { var off = mid - low; off.y = 0f; if (off.sqrMagnitude < 60f * 60f) point += off; }
+                rig.FocusOn(point); return;
+            }
             if (CameraPanTouchOnly.Instance) CameraPanTouchOnly.Instance.FocusOn(point);
         }
     }

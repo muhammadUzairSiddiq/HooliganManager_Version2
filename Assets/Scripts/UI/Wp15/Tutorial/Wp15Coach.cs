@@ -16,7 +16,7 @@ namespace HooliganManager.UIKit.Wp15
     /// </summary>
     public sealed class Wp15Coach : MonoBehaviour
     {
-        public const float CardWidth = 960, CardTopFallback = 104, CardRead = 330, CardDo = 190, CardCompact = 104, CardResult = 170;
+        public const float CardWidth = 960, CardTopFallback = 104, CardBottomInset = 214, CardRead = 330, CardDo = 190, CardCompact = 104, CardResult = 170;
 
         public Action PrimaryPressed, SecondaryPressed, SkipStepPressed, SkipAllPressed;
         public TutorialGesture Gesture = TutorialGesture.Tap;
@@ -36,7 +36,10 @@ namespace HooliganManager.UIKit.Wp15
         TextMeshProUGUI progress, title, body; Image speaker; RectTransform rectRing, edgeArrow; CanvasGroup rectRingGroup; Image pill, portraitRing; RectTransform foot; readonly Image[] dots = new Image[12]; int stepTotal;
         RectTransform trackedUi; Transform trackedWorld; Transform worldAnchor; Vector3 worldOffset; Vector2 worldSize; Rect fixedScreen; bool hasFixed;
         Wp15VeilMode veilMode = Wp15VeilMode.Block; bool rectangular, passThrough = true, veilBuilt; float veilAlpha = .62f;
-        Rect lastHole; bool showHand = true;
+        Rect lastHole; bool showHand = true; bool dockBottom; float underSince = -1f;
+        /// <summary>True while a world target is drawn under (or touching) the coach card.</summary>
+        public bool TargetUnderCard { get; private set; }
+        Rect CardScreenRect() { card.GetWorldCorners(corners); return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y); }   // overlay canvas: world = screen
         static readonly Vector3[] corners = new Vector3[4];
 
         public static Wp15Coach Create(string name = "WP15 Coach", int sortingOrder = 30000, Transform parent = null)
@@ -156,6 +159,7 @@ namespace HooliganManager.UIKit.Wp15
             var T = Wp15Theme.Current;
             card.gameObject.SetActive(true);
             bool compact = kind == CardKind.Compact, result = kind == CardKind.Result;
+            if (kind != CardKind.Result) { dockBottom = false; underSince = -1f; }   // a new step starts at the top again
             UiText.Set(title, heading ?? ""); title.color = result ? T.firm : T.text;
             tick.gameObject.SetActive(result);
             if (result) Wp15Motion.Pop(tick, .05f, .3f);
@@ -205,6 +209,7 @@ namespace HooliganManager.UIKit.Wp15
         float dockedY = -1f, nextDock;
         void Dock(bool force = true)
         {
+            if (dockBottom) { if (force || dockedY != -2f) { dockedY = -2f; Wp15Ui.Place(card, Wp15Anchor.Bottom, 0, CardBottomInset, CardWidth, card.sizeDelta.y); } return; }   // above the command tiles
             float y = CardTopFallback;
             if (TopBar && TopBar.gameObject.activeInHierarchy)
             {
@@ -282,6 +287,11 @@ namespace HooliganManager.UIKit.Wp15
             else if (hasFixed) sr = fixedScreen;
             TargetScreenRect = sr;
             bool visible = sr.width > 1f;
+            // 23 Dec: a world target must never sit under the card. Ftue pans once; if it is still under it 1.5 s later the card docks bottom-centre
+            bool under = visible && !ui && card.gameObject.activeSelf && CardScreenRect().Overlaps(new Rect(sr.x - 24f, sr.y - 24f, sr.width + 48f, sr.height + 48f));
+            TargetUnderCard = under;
+            if (!under) underSince = -1f; else if (underSince < 0f) underSince = Time.unscaledTime;
+            else if (!dockBottom && Time.unscaledTime - underSince > 1.5f) { dockBottom = true; Dock(); }
             if (arrow != edgeArrow.gameObject.activeSelf) edgeArrow.gameObject.SetActive(arrow);
             if (arrow)
             {
