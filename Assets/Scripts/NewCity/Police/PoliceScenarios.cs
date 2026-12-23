@@ -28,6 +28,7 @@ namespace HooliganManager.NewCity.Police
             parked = ParkedVanSpots(area);
             var vans = new List<PoliceVanUnit>();   // live vans come per unit (SpawnForce) or on demand
             var mission = PoliceCampaign.Current;   // 22 Dec: the campaign table decides what this operation is (set by PoliceMode.RunMission / Run)
+            if (mission != null && mission.Lesson > 0 && !PoliceLessons.Enabled && !PoliceLessons.Replaying) mission = PoliceCampaign.Pick(area.Id);   // 24 Dec: a lesson picked earlier (before the isolated save was set) never survives into a run with lessons off
             op.MissionNo = mission != null ? mission.No : 0; op.Difficulty = mission != null ? mission.Difficulty : 1f;
             if (mission != null && mission.Lesson > 0) { Lesson(op, area, root, vans, mission); return; }   // 23 Dec: the new-player ladder
             if (mission != null && mission.Kind == PoliceCampaign.Kind.Shift) { CityShift(op, area, root, vans, mission); return; }

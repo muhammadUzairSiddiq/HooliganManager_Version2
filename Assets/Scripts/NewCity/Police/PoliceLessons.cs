@@ -23,6 +23,8 @@ namespace HooliganManager.NewCity.Police
 
         /// <summary>Playtests: true = lessons on, false = off; null = automatic (on for the real save, off on an isolated editor save so the A1-A4 scenario tests stay intact).</summary>
         public static bool? Force;
+        /// <summary>True while a Settings replay (ReplayAsPractice) is the pick, so the stale-lesson guard in Setup lets it run.</summary>
+        public static bool Replaying;
         public static bool Enabled
         {
             get
@@ -75,7 +77,7 @@ namespace HooliganManager.NewCity.Police
             var op = PoliceMode.Op;
             if (op && !op.Finished) return false;
             var m = ByNo(First); if (m == null) return false;
-            PoliceCampaign.Current = m;
+            PoliceCampaign.Current = m; Replaying = true;
             PoliceMode.RunPicked(m.Area);
             return true;
         }

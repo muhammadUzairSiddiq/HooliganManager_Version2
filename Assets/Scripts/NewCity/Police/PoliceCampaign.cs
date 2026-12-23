@@ -49,7 +49,7 @@ namespace HooliganManager.NewCity.Police
         /// <summary>Run(area) from the city HUD / menu: the career's next mission when it is in this area, else the story mission of the area.</summary>
         public static Mission Pick(CityAreaId area)
         {
-            EndlessRequested = false;
+            EndlessRequested = false; PoliceLessons.Replaying = false;
             var career = PoliceSave.Load();
             var lesson = PoliceLessons.Next(career); if (lesson != null) return Current = lesson;   // 23 Dec: a new career starts on the lesson ladder
             var next = Get(career.mission);

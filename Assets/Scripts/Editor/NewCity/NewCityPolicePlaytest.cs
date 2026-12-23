@@ -41,7 +41,7 @@ namespace HooliganManager.NewCity.EditorTools
                 lines.Insert(1, $"RESULT {pass} PASS / {fail} FAIL, console errors {errors.Count}");
                 if (errors.Count > 0) { lines.Add("console errors:"); lines.AddRange(errors.Select(e => "  " + e)); }
                 File.WriteAllLines(Report, lines);
-                PoliceSave.OverridePath = null;
+                PoliceSave.OverridePath = null; PoliceLessons.Force = null;
             }) { TimeoutSeconds = 900 };
         }
 
@@ -270,6 +270,7 @@ namespace HooliganManager.NewCity.EditorTools
             // P1: save round trip on the isolated file; nothing else written
             Directory.CreateDirectory(Folder);
             PoliceSave.OverridePath = Path.GetFullPath(SavePath);
+            PoliceLessons.Force = false; PoliceLessons.Replaying = false;   // 24 Dec: an old forced-on state can never leak into the scenario runs
             if (File.Exists(SavePath)) File.Delete(SavePath);
             var career = PoliceCareer.NewCareer(); career.xp = 123; career.cellsUsed = 1;
             PoliceSave.Save(career);
