@@ -160,6 +160,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (NewCityStreamingLayout.Handles(command)) NewCityStreamingLayout.Run(command);   // 23 Dec perf-lane
                 else if (NewCityCrowdRelink.Handles(command)) NewCityCrowdRelink.Run(command);   // 23 Dec perf-lane: re-link lost crowd pose meshes
                 else if (NewCityStreamSplit.Handles(command)) NewCityStreamSplit.Run(command);   // 23 Dec perf-lane: core + companion scenes per area
+                else if (NewCityPerfBuild.Handles(command)) NewCityPerfBuild.Run(command);   // 23 Dec perf-lane: Windows dev build for perf-frames.txt
                 else if (command.StartsWith("gp-shots:")) HooliganManager.Frontend.EditorTools.Wp15GameplayShots.Begin(command.Substring(9));
                 else if (command == "wp15-shots") HooliganManager.Frontend.EditorTools.Wp15Shots.Run();
                 else if (command == "ftue-hooligan") HooliganManager.Frontend.EditorTools.Wp15FtuePlaytest.Begin("hooligan");

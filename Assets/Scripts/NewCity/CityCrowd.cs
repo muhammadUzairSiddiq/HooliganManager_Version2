@@ -89,6 +89,8 @@ namespace HooliganManager.NewCity
         public static float MeshDistanceScale = 1f;
         /// <summary>23 Dec matchday life: share of each kit (index = Kit) that is on the street right now (1 = all). Driven by NewCityMatchdayLife; people are thinned by a fixed per-person hash, so nobody flickers.</summary>
         public static readonly float[] KitDensity = { 1f, 1f, 1f, 1f, 1f };
+        /// <summary>23 Dec: device tier cap on the share of people drawn (Low 0.5, Mid 0.75, High 1), set by MobileQualityTier. Applied on top of KitDensity with the same stable per-person hash.</summary>
+        public static float TierDensity = 1f;
         /// <summary>Walkers go faster when the crowd is on the move (towards the stadium, away from it).</summary>
         public static float WalkSpeedScale = 1f;
         public static int MeshPeopleCap = -1;
@@ -157,7 +159,7 @@ namespace HooliganManager.NewCity
             if (!active.Contains(this)) active.Add(this);
             var fallback = poseLibrary;   // 19 Dec: never the old Resources FloreswaCrowd poses in the new city; a kit with no WP6b library draws nobody
             var shader = Shader.Find("Hooligan/Supplied Instanced Supporter");
-            if (!shader || !SystemInfo.supportsInstancing) { enabled = false; return; }
+            if (!shader || !SystemInfo.supportsInstancing) { Debug.LogWarning($"[CityCrowd] {name} disabled: shader {(shader ? "ok" : "MISSING")}, instancing {SystemInfo.supportsInstancing}"); enabled = false; return; }
             var colours = new[] { home, rival, police, steward, police };
             bool anyImpostor = false;
             for (int i = 0; i < Kits; i++)
@@ -180,7 +182,7 @@ namespace HooliganManager.NewCity
                 quad.bounds = new Bounds(Vector3.zero, Vector3.one * 4f);
             }
             var first = libraries.FirstOrDefault(l => l && l.variants != null && l.variants.Length > 0 && l.variants[0] != null && l.variants[0].poses != null && l.variants[0].poses.Length > 0 && l.variants[0].poses[0]);
-            if (!first) { enabled = false; return; }
+            if (!first) { Debug.LogWarning($"[CityCrowd] {name} disabled: no pose library with poses (kitLibraries {kitLibraries?.Length ?? 0}, poseLibrary {(poseLibrary ? poseLibrary.name : "none")})"); enabled = false; return; }
             VerticesPerPerson = first.variants[0].poses[0].vertexCount;
             TrianglesPerPerson = (int)(first.variants[0].poses[0].GetIndexCount(0) / 3);
             var map = new Dictionary<(int, int, int), Bucket>();
@@ -513,7 +515,7 @@ if (farBlock == null) farBlock = new MaterialPropertyBlock();
                     var c = candidates[i]; var b = buckets[c.bucket];
                     bool far = !(i < mesh || !b.impostor);
                     if (far) farCount++; else meshCount++;
-                    if (KitDensity[b.kit] < .999f && ((c.person * 2654435761u + (uint)c.bucket * 40503u) >> 8 & 255u) > KitDensity[b.kit] * 255f) continue;   // thinned for the matchday phase
+                    if (KitDensity[b.kit] * TierDensity < .999f && ((c.person * 2654435761u + (uint)c.bucket * 40503u) >> 8 & 255u) > KitDensity[b.kit] * TierDensity * 255f) continue;   // thinned for the matchday phase
                     if (overrides.Count > 0 && TryOverride(b, c.person, far)) continue;   // crowd action in play for this person
                     (far ? b.far : b.near).Add(b.list[c.person]);   // kits without an impostor (mounted) stay meshes
                 }

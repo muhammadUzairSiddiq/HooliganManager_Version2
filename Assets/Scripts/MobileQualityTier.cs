@@ -46,6 +46,7 @@ namespace HooliganManager
                 case Tier.High: scale = 1.0f;  shadow = 50f; lod = 1.2f; msaa = 4; break;
                 default:        scale = 0.8f;  shadow = 35f; lod = 1.0f; msaa = 2; break;
             }
+            NewCity.CityCrowd.TierDensity = t == Tier.Low ? 0.5f : t == Tier.Mid ? 0.75f : 1f;   // 23 Dec: fewer people on weak devices
             QualitySettings.lodBias = lod;
             QualitySettings.shadowDistance = shadow;
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;

@@ -8,6 +8,8 @@ using System.Reflection;
 using System.Text;
 using HooliganManager.NewCity;
 using Unity.Profiling;
+using Unity.Profiling.LowLevel;
+using Unity.Profiling.LowLevel.Unsafe;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -33,7 +35,7 @@ namespace HooliganManager.NewCity.EditorTools
         const int Lod0TriLimit = 8000;
 
         public static bool Handles(string c) => c.StartsWith("perf-materials") || c.StartsWith("perf-lod") || c.StartsWith("perf-static:") || c.StartsWith("perf-textures")
-            || c.StartsWith("perf-render:") || c.StartsWith("perf-gc") || c == "crowd-atlas-rebake";
+            || c.StartsWith("perf-render:") || c.StartsWith("perf-gc") || c.StartsWith("perf-cpu") || c == "crowd-atlas-rebake";
 
         public static void Run(string command)
         {
@@ -50,7 +52,8 @@ namespace HooliganManager.NewCity.EditorTools
                 try { File.AppendAllText(Out + "crowd-rebake.txt", DateTime.Now.ToString("s") + " atlas " + NewCityCrowdPoses.Rebake() + "\n"); }
                 finally { NewCityCrowdPoses.ForceRebake = false; }
             }
-            else if (p[0] == "perf-gc") GcBegin(p.Length > 1 ? p[1] : "A1");
+            else if (p[0] == "perf-gc") { SessionState.SetBool(GcKey + ".cpu", false); GcBegin(p.Length > 1 ? p[1] : "A1"); }
+            else if (p[0] == "perf-cpu") { SessionState.SetBool(GcKey + ".cpu", true); GcBegin(p.Length > 1 ? p[1] : "A1"); }
             else if (p[0] == "perf-render") RenderBegin(p.Length > 1 ? p[1] : "run", p.Length > 2 ? p[2] : "A1,A2");
         }
 
@@ -273,11 +276,12 @@ namespace HooliganManager.NewCity.EditorTools
 
         /// <summary>Averages over <paramref name="frames"/> rendered frames after a settle. Two independent sources per row: UnityStats (Game view) and the ProfilerRecorder Render counters;
         /// a row is flagged SUSPECT when they disagree by more than 3x or the draw count is implausibly low (the 22 Dec run read 17 draw calls with the recorders alone).</summary>
-        static int EmptyFrames; static double LastDraw, LastMainMs, LastFrameMs;
+        static int EmptyFrames; static double LastDraw, LastMainMs, LastFrameMs; static bool CaptureMarkers;
         static IEnumerator Sample(string name, int frames = 120)
         {
             for (int i = 0; i < 20; i++) yield return null;   // settle: culler slices (4 frames), LODs, animators
             var rec = new Rec();
+            var markers = CaptureMarkers ? StartMarkers(frames + 12) : null;   // 23 Dec: every Scripts/Animation/UI/Physics/Particles/Render marker that exists now, one value per frame
             var l = new Dictionary<string, List<double>>();
             List<double> L(string k) { if (!l.TryGetValue(k, out var v)) l[k] = v = new List<double>(frames); return v; }
             var timings = new FrameTiming[1];
@@ -312,6 +316,7 @@ namespace HooliganManager.NewCity.EditorTools
             }
             UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= OnCam;
             rec.Dispose(); mainT.Dispose(); renderT.Dispose();
+            if (markers != null) rows.AddRange(SummariseMarkers(markers, name));
             if (cam) { cam.targetTexture = texWas; cam.enabled = camWas; }
             rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
             string Avg(string k, double div = 1, string f = "0") => l.TryGetValue(k, out var v) && v.Count > 0 ? (v.Average() / div).ToString(f) : "n/a";
@@ -364,6 +369,37 @@ namespace HooliganManager.NewCity.EditorTools
                 sb.Append($"\n        {kv.Key,-60} {kv.Value[0],4} {kv.Value[1],4} {kv.Value[2],4} {kv.Value[3],4} | {kv.Value[4],4} {kv.Value[5],4}k");
             return sb.ToString();
         }
+        /// <summary>One recorder per profiler marker of the interesting categories (MonoBehaviour updates are "Class.Update()" in Scripts). Editor-only overhead markers are ranked too; read the
+        /// project ones (CityCrowd, NewCity*, Police*, AgentController...). SumAllSamplesInFrame so a marker called per unit adds up to its frame total.</summary>
+        static List<(string cat, string name, ProfilerRecorder rec)> StartMarkers(int capacity)
+        {
+            var handles = new List<ProfilerRecorderHandle>(); ProfilerRecorderHandle.GetAvailable(handles);
+            var keep = new HashSet<string> { "Scripts", "Animation", "Gui", "UI", "Physics", "Ai", "Particles", "Render", "Lighting", "Loading", "Internal", "Memory", "Video", "Audio" };
+            var list = new List<(string, string, ProfilerRecorder)>();
+            foreach (var h in handles)
+            {
+                var d = ProfilerRecorderHandle.GetDescription(h);
+                if (d.UnitType != ProfilerMarkerDataUnit.TimeNanoseconds || !keep.Contains(d.Category.Name) || d.Category.Name == "Internal" && !d.Name.StartsWith("PlayerLoop")) continue;
+                if (list.Count >= 900) break;
+                list.Add((d.Category.Name, d.Name, new ProfilerRecorder(h, capacity, ProfilerRecorderOptions.Default | ProfilerRecorderOptions.SumAllSamplesInFrame)));
+            }
+            foreach (var m in list) m.Item3.Start();
+            return list;
+        }
+
+        static List<string> SummariseMarkers(List<(string cat, string name, ProfilerRecorder rec)> markers, string sample)
+        {
+            var res = new List<(double avg, double max, string cat, string name)>(); var buf = new List<ProfilerRecorderSample>();
+            foreach (var m in markers)
+            {
+                buf.Clear(); if (m.rec.Valid && m.rec.Count > 0) { m.rec.CopyTo(buf); if (buf.Count > 0) res.Add((buf.Average(s => s.Value) / 1e6, buf.Max(s => s.Value) / 1e6, m.cat, m.name)); }
+                m.rec.Dispose();
+            }
+            var rows2 = new List<string> { $"      TOP MARKERS for '{sample}' (ms per frame, avg / max; nested markers overlap their parents, editor-only entries included, project ones are the class names):" };
+            foreach (var r in res.OrderByDescending(x => x.avg).Take(40)) rows2.Add($"        {r.avg,7:0.00} / {r.max,7:0.00}  [{r.cat}] {r.name}");
+            return rows2;
+        }
+
 
         static Vector3 WorldFocus(CityAreaId id, Vector3 local) { if (!CityWorldLayout.Streamed(id)) return local; var o = CityWorldLayout.Offset(id); return local + new Vector3(o.x, 0, o.y); }
 
@@ -407,9 +443,9 @@ namespace HooliganManager.NewCity.EditorTools
                     {
                         rig.SetDistance(zoom == "default" ? rig.DefaultDistance : rig.MaxZoom, true); rig.FocusOn(WorldFocus(a.id, a.focus), true); rig.ApplyPose(); NewCityHooligan.RefreshDisplayScale();
                         yield return .6f;
-                        string zz = $"{tag} MATCHDAY {zoom} {rig.Distance:0}m";
+                        string zz = $"{tag} MATCHDAY {zoom} {rig.Distance:0}m"; CaptureMarkers = true;
                         yield return Sample(zz);
-                        bool ok = LastDraw < 250 && LastMainMs < 16;
+                        CaptureMarkers = false; bool ok = LastDraw < 250 && LastMainMs < 16;
                         rows.Add($"      BUDGET {(ok ? "PASS" : "FAIL")}: draw calls {LastDraw:0} (< 250), CPU main thread {LastMainMs:0.0} ms (< 16), frame {LastFrameMs:0.0} ms");
                         CityCrowd.MeshDistanceScale = 0f; yield return .3f; yield return Sample(zz + " + crowd impostors only");
                         rows.Add($"      with impostors only: draw calls {LastDraw:0}, CPU main thread {LastMainMs:0.0} ms");
@@ -436,6 +472,14 @@ namespace HooliganManager.NewCity.EditorTools
                     CityQualityTiers.ShadowFollowsZoom = followWas;
                     CityCrowd.MeshDistanceScale = 0f; yield return .3f; yield return Sample($"{z} + crowd impostors only");
                     CityCrowd.MeshDistanceScale = 1f;
+                    // 23 Dec GPU-vs-CPU probes (editor, URP runtime copy): if frame ms barely moves with a cheaper pixel path, the cost is CPU; if it drops, it is GPU fill/MSAA/shadows
+                    if (zoom == "default" && GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp)
+                    {
+                        int msWas = urp.msaaSampleCount; float rsWas = urp.renderScale, sdWas = urp.shadowDistance;
+                        urp.msaaSampleCount = 1; yield return .3f; yield return Sample($"{z} + MSAA off (GPU probe)"); urp.msaaSampleCount = msWas;
+                        urp.renderScale = .7f; yield return .3f; yield return Sample($"{z} + render scale 0.7 (GPU probe)"); urp.renderScale = rsWas;
+                        urp.shadowDistance = 0f; yield return .3f; yield return Sample($"{z} + shadows off (GPU probe)"); urp.shadowDistance = sdWas;
+                    }
                 }
             }
             QualitySettings.vSyncCount = vsyncWas; Application.targetFrameRate = fpsWas;
@@ -451,23 +495,26 @@ namespace HooliganManager.NewCity.EditorTools
         static readonly List<string> gcRows = new List<string>();
 
         [InitializeOnLoadMethod]
-        static void InitGc() { gcRunner = new NewCityPlayRunner(GcKey, GcMeasure, error => { if (error != null) gcRows.Add("ERROR " + error); File.WriteAllLines(Out + "perf-gc.txt", gcRows); }) { TimeoutSeconds = 1500 }; }
+        static void InitGc() { gcRunner = new NewCityPlayRunner(GcKey, GcMeasure, error => { if (error != null) gcRows.Add("ERROR " + error); File.WriteAllLines(Out + GcFile, gcRows.Select(x => CpuMode ? x.Replace("KB/frame", "ms PlayerLoop CPU/frame") : x)); }) { TimeoutSeconds = 1500 }; }
 
         static void GcBegin(string area)
         {
             SessionState.SetString(GcKey + ".area", area);
-            File.WriteAllText(Out + "perf-gc.txt", "RUNNING " + DateTime.Now.ToString("s"));
+            File.WriteAllText(Out + GcFile, "RUNNING " + DateTime.Now.ToString("s"));
             gcRunner.Begin();
         }
+
+        static bool CpuMode => SessionState.GetBool(GcKey + ".cpu", false);
+        static string GcFile => CpuMode ? "perf-cpu.txt" : "perf-gc.txt";
 
         static IEnumerator GcWindow(Action<double> result, int frames = 45)
         {
             for (int i = 0; i < 12; i++) yield return null;
-            var r = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            bool cpu = CpuMode; var r = cpu ? ProfilerRecorder.StartNew(ProfilerCategory.Internal, "PlayerLoop") : ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             var v = new List<double>(); int last = Time.frameCount;
             while (v.Count < frames) { yield return null; if (Time.frameCount == last) continue; last = Time.frameCount; if (r.Valid && r.Count > 0) v.Add(r.LastValue); }
             r.Dispose();
-            result(v.Count == 0 ? double.NaN : v.Average() / 1024.0);
+            result(v.Count == 0 ? double.NaN : cpu ? v.Average() / 1e6 : v.Average() / 1024.0);   // perf-cpu: PlayerLoop ns -> ms
         }
 
         /// <summary>Which script types allocate per frame? Switches every instance of one MonoBehaviour type off at a time (0.75 s), measures GC KB/frame, and ranks the saving against the baseline. Editor allocations stay in the baseline; the ranking is what matters. Types in UnityEngine.*, Unity.*, TMPro and the audio/camera rig are skipped.</summary>
