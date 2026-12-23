@@ -32,6 +32,10 @@ public class PlayerData
     [System.Runtime.Serialization.OptionalField] public bool LearnedSplitSelection;
     [System.Runtime.Serialization.OptionalField] public bool LearnedGuard;
     [System.Runtime.Serialization.OptionalField] public bool LearnedPatrol;
+    // Progression (PlayerProgression): per-mode level, ProgVersion 0 = not migrated yet.
+    [System.Runtime.Serialization.OptionalField] public int ProgVersion;
+    [System.Runtime.Serialization.OptionalField] public int ProgHooligan;
+    [System.Runtime.Serialization.OptionalField] public int ProgPolice;
     [System.Runtime.Serialization.OptionalField] public List<CityBusinessState> CityBusinesses;
     [System.Runtime.Serialization.OptionalField] public float BusinessEconomySeconds;
     [System.Runtime.Serialization.OptionalField] public int BusinessIncomeEarned;

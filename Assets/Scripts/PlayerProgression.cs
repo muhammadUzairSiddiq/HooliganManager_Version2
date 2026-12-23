@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Shared progression API (Hooligan + Police): a new player learns ONE thing per level, features open slowly.
+/// Level numbers are 1-based; Level(mode) == LevelCount(mode)+1 means "every level done: full game".
+/// The level table lives in ONE place (<see cref="Table"/>); a feature that is not in the table is always unlocked.
+/// Saved inside the campaign (PlayerData.ProgHooligan / ProgPolice). Campaigns that already have progress start fully
+/// unlocked, so nobody loses features. <see cref="UnlockAll"/> is the override for playtests (editor play runner turns it on).
+/// </summary>
+public static class PlayerProgression
+{
+    public enum Mode { Hooligan = 0, Police = 1 }
+
+    /// <summary>Feature ids (strings so any lane can add one in the table below without touching other code).</summary>
+    public static class F
+    {
+        // Hooligan
+        public const string Select = "h.select", Move = "h.move", Attack = "h.attack", Guard = "h.guard", Hq = "h.hq", Recruit = "h.recruit",
+            Patrol = "h.patrol", Retreat = "h.retreat", Matchday = "h.matchday", AwayDay = "h.awayday",
+            // full game (after the last level): background systems the new player must not meet early
+            ShopOffers = "h.shopoffers", Heat = "h.heat", Morale = "h.morale", Events = "h.events", RivalRaids = "h.rivalraids", Popups = "h.popups";
+        // Police (placeholder table, police-lane owns the real order)
+        public const string PoliceSelect = "p.select", PoliceMove = "p.move", PoliceArrest = "p.arrest", PoliceBlock = "p.block",
+            PoliceTeams = "p.teams", PoliceOps = "p.ops", PoliceFull = "p.full";
+    }
+
+    /// <summary>The level table: feature, mode, level at which it is unlocked. 0 = never locked. Edit ONLY here.</summary>
+    static readonly (string feature, Mode mode, int level)[] Table =
+    {
+        (F.Select, Mode.Hooligan, 1), (F.Move, Mode.Hooligan, 1),
+        (F.Attack, Mode.Hooligan, 2),
+        (F.Guard, Mode.Hooligan, 3),
+        (F.Hq, Mode.Hooligan, 4), (F.Recruit, Mode.Hooligan, 4),
+        (F.Patrol, Mode.Hooligan, 5), (F.Retreat, Mode.Hooligan, 5),
+        (F.Matchday, Mode.Hooligan, 6),
+        (F.AwayDay, Mode.Hooligan, 7),
+        (F.ShopOffers, Mode.Hooligan, 8), (F.Heat, Mode.Hooligan, 8), (F.Morale, Mode.Hooligan, 8),
+        (F.Events, Mode.Hooligan, 8), (F.RivalRaids, Mode.Hooligan, 8), (F.Popups, Mode.Hooligan, 8),
+
+        (F.PoliceSelect, Mode.Police, 1), (F.PoliceMove, Mode.Police, 1),
+        (F.PoliceArrest, Mode.Police, 2),
+        (F.PoliceBlock, Mode.Police, 3),
+        (F.PoliceTeams, Mode.Police, 4),
+        (F.PoliceOps, Mode.Police, 5),
+        (F.PoliceFull, Mode.Police, 6),
+    };
+
+    /// <summary>Number of levels per mode. Hooligan: 7 (L7 = away day, then the full game). Police: 5.</summary>
+    public static int LevelCount(Mode mode) => mode == Mode.Hooligan ? 7 : 5;
+
+    /// <summary>Raised when a feature opens (after <see cref="CompleteLevel"/>), with the feature id.</summary>
+    public static event Action<string> OnUnlocked;
+    /// <summary>Raised after a level was completed: (mode, level that was just finished).</summary>
+    public static event Action<Mode, int> OnLevelCompleted;
+
+    static bool unlockAllRuntime;
+    const string SessionKey = "HM.Prog.UnlockAll";
+    /// <summary>Playtest override: everything unlocked. Editor: on by default for play runners (they set the SessionState key); the progression playtest turns it off.</summary>
+    public static bool UnlockAll
+    {
+        get
+        {
+#if UNITY_EDITOR
+            if (UnityEditor.SessionState.GetBool(SessionKey, false)) return true;
+#endif
+            return unlockAllRuntime;
+        }
+        set
+        {
+            unlockAllRuntime = value;
+#if UNITY_EDITOR
+            UnityEditor.SessionState.SetBool(SessionKey, value);
+#endif
+        }
+    }
+
+    static PlayerData Data => GameManager.Data;
+
+    /// <summary>Migration: a campaign with real progress starts fully unlocked; a brand-new one starts on level 1.</summary>
+    static void Ensure(PlayerData d)
+    {
+        if (d == null || d.ProgVersion >= 1) return;
+        d.ProgVersion = 1;
+        bool fresh = d.RecoveryGuidedStart && d.CurrentLevel <= 1 && (d.CompletedCampaignMissions == null || d.CompletedCampaignMissions.Count == 0);
+        d.ProgHooligan = fresh ? 1 : LevelCount(Mode.Hooligan) + 1;
+        d.ProgPolice = fresh ? 1 : LevelCount(Mode.Police) + 1;
+    }
+
+    /// <summary>Current level of the mode (1..LevelCount, or LevelCount+1 when all levels are done).</summary>
+    public static int Level(Mode mode)
+    {
+        var d = Data; if (d == null) return LevelCount(mode) + 1;
+        Ensure(d);
+        return Mathf.Clamp(mode == Mode.Hooligan ? d.ProgHooligan : d.ProgPolice, 1, LevelCount(mode) + 1);
+    }
+
+    public static bool IsComplete(Mode mode) => UnlockAll || Level(mode) > LevelCount(mode);
+
+    /// <summary>Is the feature open? Unknown ids and "no save yet" are open (never block by accident).</summary>
+    public static bool IsUnlocked(string feature)
+    {
+        if (UnlockAll || string.IsNullOrEmpty(feature)) return true;
+        for (int i = 0; i < Table.Length; i++)
+            if (Table[i].feature == feature) return Level(Table[i].mode) >= Table[i].level;
+        return true;
+    }
+
+    /// <summary>Level at which the feature opens (0 when it is never locked / unknown).</summary>
+    public static int UnlockLevel(string feature)
+    {
+        for (int i = 0; i < Table.Length; i++) if (Table[i].feature == feature) return Table[i].level;
+        return 0;
+    }
+
+    /// <summary>Features that open when the mode reaches <paramref name="level"/>.</summary>
+    public static List<string> FeaturesOf(Mode mode, int level)
+    {
+        var l = new List<string>();
+        for (int i = 0; i < Table.Length; i++) if (Table[i].mode == mode && Table[i].level == level) l.Add(Table[i].feature);
+        return l;
+    }
+
+    /// <summary>The current level is finished: the next one opens, its features raise <see cref="OnUnlocked"/>, the campaign is saved.</summary>
+    public static bool CompleteLevel(Mode mode)
+    {
+        var d = Data; if (d == null) return false;
+        Ensure(d);
+        int cur = Level(mode);
+        if (cur > LevelCount(mode)) return false;
+        if (mode == Mode.Hooligan) d.ProgHooligan = cur + 1; else d.ProgPolice = cur + 1;
+        GameManager.Save();
+        try { OnLevelCompleted?.Invoke(mode, cur); } catch (Exception e) { Debug.LogException(e); }
+        foreach (var f in FeaturesOf(mode, cur + 1))
+        {
+            try { OnUnlocked?.Invoke(f); } catch (Exception e) { Debug.LogException(e); }
+        }
+        return true;
+    }
+
+    /// <summary>Test/debug: set the level directly (no events, no save).</summary>
+    public static void SetLevel(Mode mode, int level)
+    {
+        var d = Data; if (d == null) return;
+        Ensure(d);
+        level = Mathf.Clamp(level, 1, LevelCount(mode) + 1);
+        if (mode == Mode.Hooligan) d.ProgHooligan = level; else d.ProgPolice = level;
+    }
+}

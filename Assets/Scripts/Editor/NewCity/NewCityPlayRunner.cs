@@ -41,6 +41,7 @@ namespace HooliganManager.NewCity.EditorTools
         public void Begin()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
+            SessionState.SetBool("HM.Prog.UnlockAll", true);   // playtests keep the full command set (PlayerProgression.UnlockAll); the progression test turns it off
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
                 if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty)
                     throw new InvalidOperationException("Open scene has unsaved changes; save or discard them first.");
