@@ -629,6 +629,7 @@ public static class NewCityHooligan
             LightArea();
             AddTaskPins();
             Ready = true; Stage = "ready";
+            if (!gameObject.GetComponent<CityAreaStreamer>()) gameObject.AddComponent<CityAreaStreamer>();   // 23 Dec: Home streams A1-A4 too
             if (!gameObject.GetComponent<AreaExit>()) gameObject.AddComponent<AreaExit>();   // WP13 T7
         }
 
