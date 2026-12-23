@@ -1,0 +1,63 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Linq;
+using HooliganManager.NewCity;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+
+/// <summary>
+/// 23 Dec seamless-city drag check (bridge "wp13-stream", report Artifacts/NewCity/wp13-stream.txt): Hooligan Home on A1, the
+/// camera is dragged A1 > A2 > A1 > A3 > A1 > A4 > A1 in small steps (what a thumb drag does), the streamer must have the area
+/// loaded under the camera, the slowest editor frame during each leg is logged (hitch = over 120 ms), and one crew member is
+/// ordered across the A1/A2 border. Editor evidence only; not a device number.
+/// </summary>
+public static partial class NewCityHooliganPlaytest
+{
+    static IEnumerator Wp13Stream()
+    {
+        yield return Until(() => CityAreaStreamer.Instance && CityCameraRig.Instance && !CityAreaStreamer.Instance.Busy, 90);
+        var st = CityAreaStreamer.Instance; var rig = CityCameraRig.Instance;
+        Check(st && rig, "S1 streamer and camera rig exist in Hooligan Home (streamer " + (st ? "yes" : "no") + ")");
+        if (!st || !rig) yield break;
+        rows.Add($"INFO start: focus area {st.FocusArea}, loaded {st.LoadedCount}, loads {st.Loads}, unloads {st.Unloads}");
+        Time.timeScale = 1f;
+        var stops = new[] { CityAreaId.A2_StadiumQuarter, CityAreaId.A1_MarketStreet, CityAreaId.A3_CivicSquare, CityAreaId.A1_MarketStreet, CityAreaId.A4_RailwayStationYard, CityAreaId.A1_MarketStreet };
+        foreach (var id in stops)
+        {
+            var g = CityWorldLayout.Ground(id); var target = new Vector3(g.center.x, 0, g.center.y);
+            var from = rig.Focus; float worst = 0; double last = EditorApplication.timeSinceStartup; int legLoads = st.Loads;
+            const int steps = 90;
+            for (int i = 1; i <= steps; i++)
+            {
+                rig.FocusOn(Vector3.Lerp(from, target, i / (float)steps), true);
+                yield return null;
+                double now = EditorApplication.timeSinceStartup; worst = Mathf.Max(worst, (float)(now - last)); last = now;
+            }
+            yield return Until(() => st.FocusArea == id && !st.Busy, 25);
+            yield return 1.0;
+            bool loaded = st.FocusArea == id && !st.Busy;
+            var probe = new Vector3(target.x, 0, target.z);
+            bool nav = NavMesh.SamplePosition(probe, out var hit, 40f, NavMesh.AllAreas);
+            Check(loaded, $"S2 drag to {id}: streamer focus area {st.FocusArea}, loaded {st.LoadedCount}, busy {st.Busy}");
+            Check(nav, $"S3 {id}: walkable NavMesh under the camera (no hole){(nav ? "" : " NONE within 40 m")}");
+            Check(worst < .25f, $"S4 {id}: slowest editor frame during the drag {worst * 1000f:0} ms (info: hitch over 120 ms = {(worst > .12f ? "yes" : "no")}), new loads {st.Loads - legLoads}, last activate {st.LastActivateMs:0.0} ms");
+        }
+        rows.Add($"INFO end: focus area {st.FocusArea}, loaded {st.LoadedCount}, loads {st.Loads}, unloads {st.Unloads}");
+        // units crossing the A1/A2 border
+        var crew = Crew(); Check(crew.Count > 0, "S5 crew present");
+        if (crew.Count == 0) yield break;
+        var gA2 = CityWorldLayout.Ground(CityAreaId.A2_StadiumQuarter); var a = crew[0];
+        rig.FocusOn(a.transform.position, true);
+        var dest = new Vector3(gA2.xMin + 25f, 0, gA2.center.y);
+        yield return Until(() => st.LoadedCount >= 2, 20);
+        bool ok = NavMesh.SamplePosition(dest, out var dh, 20f, NavMesh.AllAreas);
+        bool acc = ok && a.TryCommandMoveTo(dh.position);
+        Check(ok && acc, $"S5 order a member across the A1/A2 border to x={dest.x:0}: " + (acc ? "accepted" : (ok ? "refused: " + a.LastOrderFailure : "no NavMesh at the target (A2 not loaded?)")));
+        float d0 = Vector3.Distance(a.transform.position, dest);
+        Time.timeScale = 3f; yield return 12.0; Time.timeScale = 1f;
+        float d1 = Vector3.Distance(a.transform.position, dest);
+        Check(!acc || d1 < d0 - 15f, $"S5 member crosses the border: {d0:0} m -> {d1:0} m, now x={a.transform.position.x:0}, still alive {a.IsAlive}");
+    }
+}
+#endif

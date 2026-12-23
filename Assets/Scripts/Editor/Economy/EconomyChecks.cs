@@ -100,7 +100,7 @@ namespace HooliganManager.Frontend.EditorTools
             Check(AdOfferService.Request("ad_cash"), "second attempt starts");
             Complete(true, 3);
             Check(d.Money == cash0 + 600 && AdOfferService.View("ad_cash").usedToday == 1, "reward callback repeated 3 times grants once", "cash " + (d.Money - cash0));
-            Check(AdOfferService.View("ad_cash").status == AdOfferStatus.GlobalCooldown && !AdOfferService.Request("ad_cash"), "global 90 s cooldown blocks the next offer");
+            Check((AdOfferService.View("ad_cash").status == AdOfferStatus.GlobalCooldown || AdOfferService.View("ad_cash").status == AdOfferStatus.OfferCooldown) && !AdOfferService.Request("ad_cash"), "a cooldown (global 90 s or the offer cooldown, whichever is longer) blocks the next offer");
             clock += 700;
             Check(Watch("ad_cash") && Watch2("ad_cash", 0) == false, "second ad_cash granted after cooldown, immediate third blocked");
             int watched = 2;

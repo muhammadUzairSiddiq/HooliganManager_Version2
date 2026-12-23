@@ -358,7 +358,16 @@ namespace HooliganManager.NewCity.Police
 
         void Set(TextMeshProUGUI t, string s) { if (!t) return; if (shown.TryGetValue(t, out var was) && was == s) return; shown[t] = s; t.text = s; }
 
+        float nextText;
+        // 23 Dec (GC pass): the caption/objective/squad strings were rebuilt every frame (interpolation, LINQ); 10 Hz is invisible and Set() skips unchanged text anyway
         void Update()
+        {
+            if (!op) return;
+            if (Time.unscaledTime >= nextText) { nextText = Time.unscaledTime + .1f; RefreshTexts(); }
+            RefreshMap();
+        }
+
+        void RefreshTexts()
         {
             if (!op) return;
             float po = op.PublicOrder;
@@ -392,7 +401,6 @@ namespace HooliganManager.NewCity.Police
                 if (bars.TryGetValue(team, out var br)) { br.hp.anchorMax = new Vector2(Mathf.Clamp01(team.HealthPercent / 100f), 1); br.sta.anchorMax = new Vector2(Mathf.Clamp01(team.Stamina / 100f), 1); }
                 t.color = team.Selected ? new Color(.35f, .8f, 1f) : team.Available == 0 ? LandscapeUI.Muted : LandscapeUI.White;
             }
-            RefreshMap();
         }
 
         /// <summary>Captures: draw this canvas into the camera for one render (as PoliceHud).</summary>

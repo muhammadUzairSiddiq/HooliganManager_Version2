@@ -55,6 +55,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "nav-walls") NewCityNavWallCheck.Run();   // 22 Dec: paths/NavMesh inside buildings, target 0 (Artifacts/NewCity/nav-walls.txt)
                 else if (command == "wp6b-portraits") { File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " OK wp6b-portraits " + NewCityPortraits.Build()); return; }   // 22 Dec: squad-panel faces from the WP6b bodies
                 else if (command == "zoom-limits") NewCityZoomLimits.Begin();
+                else if (command == "wp10-stream") HooliganManager.NewCity.EditorTools.NewCityStreamDragCheck.Begin();
                 else if (command == "wp10-a1") NewCityPolicePlaytest.Begin(CityAreaId.A1_MarketStreet);
                 else if (command == "wp10-a2") NewCityPolicePlaytest.Begin(CityAreaId.A2_StadiumQuarter);
                 else if (command == "wp10-a3") NewCityPolicePlaytest.Begin(CityAreaId.A3_CivicSquare);

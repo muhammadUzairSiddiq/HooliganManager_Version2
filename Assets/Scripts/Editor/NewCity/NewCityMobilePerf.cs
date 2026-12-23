@@ -280,11 +280,23 @@ namespace HooliganManager.NewCity.EditorTools
             var l = new Dictionary<string, List<double>>();
             List<double> L(string k) { if (!l.TryGetValue(k, out var v)) l[k] = v = new List<double>(frames); return v; }
             var timings = new FrameTiming[1];
-            int last = Time.frameCount, n = 0;
+            // 23 Dec: independent of the Game view. The main camera is switched off and rendered explicitly into a 2400x1080 RenderTexture once per frame,
+            // so the counters describe exactly those renders (the Game view stats read 15 draws / 12 tris when the view was hidden).
+            var cam = Camera.main; var rt = new RenderTexture(2400, 1080, 24, RenderTextureFormat.Default) { name = "perf-render RT" }; rt.Create();
+            bool camWas = cam && cam.enabled; var texWas = cam ? cam.targetTexture : null; if (cam) { cam.enabled = false; cam.targetTexture = rt; }
+            var sw = new System.Diagnostics.Stopwatch(); double renderCallMs = 0;
+            var mainT = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread"); var renderT = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Render Thread");
+            int last = Time.frameCount, n = 0, skip = 1;
             while (n < frames)
             {
+                if (cam) { sw.Restart(); cam.Render(); sw.Stop(); renderCallMs = sw.Elapsed.TotalMilliseconds; }
                 yield return null;
-                if (Time.frameCount == last) continue; last = Time.frameCount; n++;
+                if (Time.frameCount == last) continue; last = Time.frameCount;
+                if (skip > 0) { skip--; continue; }   // the first frame after switching the camera off still holds the Game view's own render
+                n++;
+                if (mainT.Valid && mainT.Count > 0) L("mt").Add(mainT.LastValue);
+                if (renderT.Valid && renderT.Count > 0) L("rt").Add(renderT.LastValue);
+                L("rcall").Add(renderCallMs);
                 L("dt").Add(Time.unscaledDeltaTime * 1000.0);
                 void Add(string k, ProfilerRecorder r) { if (r.Valid && r.Count > 0) L(k).Add(r.LastValue); }
                 Add("rdraw", rec.draw); Add("rbat", rec.batches); Add("rsp", rec.setPass); Add("rtri", rec.tris); Add("rsh", rec.shadow); Add("rver", rec.verts); Add("gc", rec.gc); Add("pl", rec.playerLoop); Add("pr", rec.present);
@@ -295,17 +307,19 @@ namespace HooliganManager.NewCity.EditorTools
                     if (FrameTimingManager.GetLatestTimings(1, timings) > 0) { if (timings[0].cpuFrameTime > 0) L("ftcpu").Add(timings[0].cpuFrameTime); if (timings[0].gpuFrameTime > 0) L("ftgpu").Add(timings[0].gpuFrameTime); }
                 }
             }
-            rec.Dispose();
+            rec.Dispose(); mainT.Dispose(); renderT.Dispose();
+            if (cam) { cam.targetTexture = texWas; cam.enabled = camWas; }
+            rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
             string Avg(string k, double div = 1, string f = "0") => l.TryGetValue(k, out var v) && v.Count > 0 ? (v.Average() / div).ToString(f) : "n/a";
             double A(string k) => l.TryGetValue(k, out var v) && v.Count > 0 ? v.Average() : double.NaN;
             var dt = l["dt"].OrderBy(x => x).ToList();
             double ud = A("udrawCalls"), rd = A("rdraw");
-            bool suspect = (!double.IsNaN(ud) && !double.IsNaN(rd) && (ud > rd * 3 || rd > ud * 3)) || (!double.IsNaN(ud) ? ud : rd) < 40;
+            bool suspect = (!double.IsNaN(ud) && !double.IsNaN(rd) && (ud > rd * 3 || rd > ud * 3)) || rd < 40;
             var culler = NewCityRenderCuller.Instance; var crowd = UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsSortMode.None).FirstOrDefault(c => c.isActiveAndEnabled);
             var tiers = CityQualityTiers.Instance;
             rows.Add($"{name,-46} | GAMEVIEW draw {Avg("udrawCalls"),5} batches {Avg("ubatches"),5} setpass {Avg("usetPassCalls"),4} tris {Avg("utriangles", 1000),6}k verts {Avg("uvertices", 1000),6}k shadowCasters {Avg("ushadowCasters"),5} | " +
-                     $"RECORDERS draw {Avg("rdraw"),5} batches {Avg("rbat"),5} setpass {Avg("rsp"),4} tris {Avg("rtri", 1000),6}k shadowCasters {Avg("rsh"),5} | " +
-                     $"frame ms avg {dt.Average():0.0} p95 {dt[(int)(dt.Count * .95f)]:0.0}; CPU PlayerLoop {Avg("pl", 1e6, "0.0")} ms, present wait {Avg("pr", 1e6, "0.0")} ms, FrameTiming cpu {Avg("ftcpu", 1, "0.0")} gpu {Avg("ftgpu", 1, "0.0")} | GC {Avg("gc", 1024, "0.0")} KB/frame | " +
+                     $"RECORDERS(explicit 2400x1080 render) draw {Avg("rdraw"),5} batches {Avg("rbat"),5} setpass {Avg("rsp"),4} tris {Avg("rtri", 1000),6}k shadowCasters {Avg("rsh"),5} | " +
+                     $"CPU main thread {Avg("mt", 1e6, "0.0")} ms, render thread {Avg("rt", 1e6, "0.0")} ms, Camera.Render call {Avg("rcall", 1, "0.0")} ms; frame ms avg {dt.Average():0.0} p95 {dt[(int)(dt.Count * .95f)]:0.0}; CPU PlayerLoop {Avg("pl", 1e6, "0.0")} ms, present wait {Avg("pr", 1e6, "0.0")} ms, FrameTiming cpu {Avg("ftcpu", 1, "0.0")} gpu {Avg("ftgpu", 1, "0.0")} | GC {Avg("gc", 1024, "0.0")} KB/frame | " +
                      $"culler {(culler ? culler.Culled + "/" + culler.Tracked : "-")} reach {(culler ? culler.Reach.ToString("0") : "-")} m, smallShadowsOff {(culler ? culler.ShadowsOff : 0)}, shadowDist {(tiers ? tiers.ShadowDistanceNow.ToString("0") : "-")} m, " +
                      $"crowd mesh/impostor {(crowd ? crowd.LastMesh + "/" + crowd.LastImpostor : "-")}" + (suspect ? "  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)" : ""));
         }
@@ -315,7 +329,7 @@ namespace HooliganManager.NewCity.EditorTools
             rows.Clear();
             var label = SessionState.GetString(RunKey + ".label", "run");
             var areas = SessionState.GetString(RunKey + ".areas", "A1,A2").Split(',');
-            rows.Add($"PERF RENDER '{label}' {DateTime.Now:s} (editor Play mode, Game view must be visible; counters are ProfilerRecorder Render category; NOT device numbers)");
+            rows.Add($"PERF RENDER '{label}' {DateTime.Now:s} (editor Play mode; the main camera is rendered explicitly into a 2400x1080 RenderTexture, the Game view is not needed; counters are ProfilerRecorder Render category; NOT device numbers)");
             rows.Add($"culler default: Enabled={NewCityRenderCuller.Enabled}, SmallPropShadowsOff={NewCityRenderCuller.SmallPropShadowsOff}, shadow follows zoom={CityQualityTiers.ShadowFollowsZoom} x{CityQualityTiers.ShadowZoomFactor}");
             yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);
             var loader = AreaLoader.Instance; var rig = CityCameraRig.Instance; var lighting = CityLightingManager.Instance;
@@ -413,6 +427,14 @@ namespace HooliganManager.NewCity.EditorTools
                 foreach (var m in list) if (m) m.enabled = true;
                 results.Add((g.Key.FullName, list.Count, baseline - v));
             }
+            // 23 Dec: the FLOOR. Every listed script type off at once: what is left is the engine, the editor (IMGUI, inspector, profiler), UI canvases and animators,
+            // i.e. the part no project script can remove; baseline minus floor is what the project's own scripts allocate (spread wide, so single types stay small).
+            double floor = double.NaN;
+            var every = groups.SelectMany(g => g).Where(m => m).ToList();
+            foreach (var m in every) m.enabled = false;
+            yield return GcWindow(x => floor = x, 30);
+            foreach (var m in every) if (m) m.enabled = true;
+            gcRows.Add($"FLOOR (all {every.Count} project scripts off) {floor:0.0} KB/frame -> project scripts together allocate {baseline - floor:0.0} KB/frame; editor + engine {floor:0.0}");
             yield return GcWindow(x => baseline2 = x);
             gcRows.Add($"baseline after the sweep {baseline2:0.0} KB/frame (drift shows the noise floor; savings under ~0.3 KB are noise)");
             gcRows.Add("type | instances | KB/frame saved when switched off");

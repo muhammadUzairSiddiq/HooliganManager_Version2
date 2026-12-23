@@ -247,12 +247,13 @@ namespace HooliganManager.NewCity.Police
 
         // ------------------------------------------------------------------ frame
 
+        float nextRefreshAt;
         void Update()
         {
             if (!op) return;
             HandlePointer();
             if (CityCameraRig.Instance && CityCameraRig.Instance.IsDragging) op.StopFollow();
-            Refresh();
+            if (Time.unscaledTime >= nextRefreshAt) { nextRefreshAt = Time.unscaledTime + .1f; Refresh(); }   // 23 Dec GC pass: strings and LINQ at 10 Hz, not every frame
         }
 
         void Refresh()

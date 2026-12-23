@@ -381,7 +381,7 @@ namespace HooliganManager.NewCity.Police
             Heel();
             AutoReact();
             bool heavy = Task == TeamTask.Intervene || Task == TeamTask.Disperse || Task == TeamTask.Retreat || Task == TeamTask.Support || OnLine || Busy.Count > 0;
-            Stamina = Mathf.Clamp(Stamina + (heavy ? -.6f : .45f), 0f, 100f);   // per .3 s tick: about -2 %/s heavy, +1.5 %/s light
+            Stamina = Mathf.Clamp(Stamina + (heavy ? -.22f : .6f), 0f, 100f);   // per .3 s tick: about -0.7 %/s heavy (exhausted after ~100 s of a fight), +2 %/s light
             float eff = Effort;
             foreach (var o in Officers)
             {

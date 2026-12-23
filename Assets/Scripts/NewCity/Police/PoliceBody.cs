@@ -209,6 +209,12 @@ namespace HooliganManager.NewCity.Police
             var mine = Anim.GetCurrentAnimatorStateInfo(0); var theirs = Partner.Anim.GetCurrentAnimatorStateInfo(0);
             string his = null, my = null;
             foreach (var n in ArrestStates) { if (his == null && theirs.IsName(n)) his = n; if (my == null && mine.IsName(n)) my = n; }
+            if (my != null && his == null)
+            {   // 23 Dec (A1 "officer in Arrest_Takedown, suspect still Idle_FoldArms"): the suspect missed the paired state, so it enters the officer's
+                if (pairMissSince == 0) { pairMissSince = Time.time; return; }
+                if (Time.time - pairMissSince < .25f) return;
+                Partner.Anim.Play(my, 0, mine.normalizedTime); pairMissSince = 0; return;
+            }
             if (his == null || my == null || his == my) { pairMissSince = 0; return; }
             if (pairMissSince == 0) { pairMissSince = Time.time; return; }
             if (Time.time - pairMissSince < .25f) return;

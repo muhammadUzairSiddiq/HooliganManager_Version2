@@ -22,6 +22,7 @@ namespace HooliganManager.NewCity.Police
 
         public static void Setup(PoliceOperation op, CityArea area, Transform root)
         {
+            areaShift = new Vector3(area.GroundRect.center.x, 0, area.GroundRect.center.y);
             Random.InitState(1009 + (int)area.Id);
             SimRandom.Begin(1009 + (int)area.Id);   // the Police AI rolls from its own stream (seeded in playtests, fresh in normal play)
             parked = ParkedVanSpots(area);
@@ -177,7 +178,9 @@ namespace HooliganManager.NewCity.Police
         }
 
         static Vector3 P(string id, float x, float z) => PoliceMode.Point(id, new Vector3(x, 0, z));
-        static Vector3 V(float x, float z) => new Vector3(x, 0, z);
+        /// <summary>23 Dec (seamless city): A2/A3/A4 are shifted in the world after stream-layout:apply. V() takes area-local design coordinates and adds the area shift (0 before apply).</summary>
+        static Vector3 areaShift;
+        static Vector3 V(float x, float z) => new Vector3(x + areaShift.x, 0, z + areaShift.z);
 
         static void EnterGate(PoliceOperation op, CrowdGroup g)
         {   // fans go in: they leave the live cast one by one at the gate

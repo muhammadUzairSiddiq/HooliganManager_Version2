@@ -110,6 +110,8 @@ namespace HooliganManager.NewCity.EditorTools
             return Op.Selected == t;
         }
 
+        /// <summary>23 Dec: literals in Policy() are area-local design coordinates; the streamed areas are shifted in the world.</summary>
+        static Vector3 Loc(float x, float z) { var a = HooliganManager.NewCity.CityArea.Current; var c = a ? a.GroundRect.center : Vector2.zero; return new Vector3(x + c.x, 0, z + c.y); }
         static void Task(string letter, TeamTask task, Vector3 ground)
         {
             if (!Select(letter)) return;
@@ -530,28 +532,28 @@ namespace HooliganManager.NewCity.EditorTools
             switch (target)
             {
                 case CityAreaId.A2_StadiumQuarter:
-                    if (m >= 14 * 60 + 30 && once("A patrol split")) Task("A", TeamTask.Patrol, PoliceMode.Point(CityPointIds.A2_BarrierFanZone, new Vector3(50, 0, 4)) + new Vector3(-6, 0, 6));
+                    if (m >= 14 * 60 + 30 && once("A patrol split")) Task("A", TeamTask.Patrol, PoliceMode.Point(CityPointIds.A2_BarrierFanZone, Loc(50, 4)) + new Vector3(-6, 0, 6));
                     if (m >= 14 * 60 + 32 && once("escort away")) TapGroup(Group("AWAY FANS"), TeamTask.Escort);
                     if (m >= 14 * 60 + 41 && once("separate firm")) TapGroup(Group("RIVERSIDE FIRM"), TeamTask.Separate);
                     if (m >= 14 * 60 + 56 && once("arrest flare")) { var f = Group("AWAY FANS")?.Members.FirstOrDefault(p => p && p.Nickname == "flare holder"); if (f && f.Free) TapPerson(f, "ARREST"); }
                     if (m >= 15 * 60 + 21 && once("send fight")) SendMarker("FIGHT");
-                    if (m >= 16 * 60 + 10 && once("dogs split")) Task("K9", TeamTask.Separate, PoliceMode.Point(CityPointIds.A2_BarrierFanZone, new Vector3(50, 0, 4)) + new Vector3(4, 0, 0));
+                    if (m >= 16 * 60 + 10 && once("dogs split")) Task("K9", TeamTask.Separate, PoliceMode.Point(CityPointIds.A2_BarrierFanZone, Loc(50, 4)) + new Vector3(4, 0, 0));
                     if (m >= 16 * 60 + 21 && once("mounted sweep")) { var z = Group("FAN ZONE"); if (z) { Select("M"); Hud.TaskTap(TeamTask.Intervene); TapWorld(z.Centre, 0f); } }
                     break;
                 case CityAreaId.A3_CivicSquare:
-                    if (m >= 11 * 60 + 2 && once("C west road")) Task("C", TeamTask.Separate, new Vector3(-30, 0, -8));
-                    if (m >= 11 * 60 + 3 && once("A patrol square")) Task("A", TeamTask.Patrol, new Vector3(-6, 0, -14));
+                    if (m >= 11 * 60 + 2 && once("C west road")) Task("C", TeamTask.Separate, Loc(-30, -8));
+                    if (m >= 11 * 60 + 3 && once("A patrol square")) Task("A", TeamTask.Patrol, Loc(-6, -14));
                     if (m >= 11 * 60 + 5 && once("M march")) { Select("M"); Hud.TaskTap(TeamTask.Escort); var g = Group("TOWN HALL PROTEST"); if (g) TapWorld(g.Centre, 2.6f); }
-                    if (m >= 11 * 60 + 6 && once("B patrol hall")) Task("B", TeamTask.Patrol, new Vector3(20, 0, 20));
+                    if (m >= 11 * 60 + 6 && once("B patrol hall")) Task("B", TeamTask.Patrol, Loc(20, 20));
                     if (m >= 11 * 60 + 19 && once("arrest bottle")) { var b = Group("COUNTER-PROTEST")?.Members.FirstOrDefault(p => p && p.Nickname == "bottle thrower"); if (b && b.Free) TapPerson(b, "ARREST"); }
                     if (m >= 11 * 60 + 29 && once("arrest ringleader")) { var r = Group("COUNTER-PROTEST")?.Ringleader; if (r && r.Free) TapPerson(r, "ARREST"); }
                     if (m >= 11 * 60 + 40 && once("talk rowdy")) { var p = PoliceOperation.Groups.SelectMany(g => g.Members).FirstOrDefault(x => x && x.Free && x.Mood == PersonMood.Rowdy); if (p) TapPerson(p, "TALK"); }
                     break;
                 case CityAreaId.A4_RailwayStationYard:
-                    if (m >= 13 * 60 + 45 && once("C approach")) Task("C", TeamTask.Separate, new Vector3(-34, 0, -12));
+                    if (m >= 13 * 60 + 45 && once("C approach")) Task("C", TeamTask.Separate, Loc(-34, -12));
                     if (m >= 13 * 60 + 47 && Group("AWAY FANS") && once("escort away")) TapGroup(Group("AWAY FANS"), TeamTask.Escort);
                     if (m >= 13 * 60 + 51 && once("A talk core")) { var c = Group("AWAY CORE")?.Members.FirstOrDefault(p => p && p.Free && p.Mood != PersonMood.Calm); if (c) TapPerson(c, "TALK"); }
-                    if (m >= 14 * 60 + 1 && once("M crossing")) Task("M", TeamTask.Separate, new Vector3(70, 0, 24));
+                    if (m >= 14 * 60 + 1 && once("M crossing")) Task("M", TeamTask.Separate, Loc(70, 24));
                     break;
                 default:
                     if (m >= 12 * 60 + 3 && once("runner")) SendMarker("RUNNER");
