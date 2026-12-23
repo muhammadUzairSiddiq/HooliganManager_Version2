@@ -22,7 +22,8 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>Test override. Null = PlayerProgression decides (wired automatically on first use).</summary>
         public static Func<string, bool> IsUnlocked;
         /// <summary>Playtests / captures of the full HUD.</summary>
-        public static bool UnlockAll;
+        public static bool UnlockAll { get => unlockAll; set { if (unlockAll == value) return; unlockAll = value; Refresh?.Invoke(); } }   // re-applies to a HUD built before the playtest set it
+        static bool unlockAll;
         /// <summary>Raised when a feature unlocks (from PlayerProgression.OnUnlocked via <see cref="NotifyUnlocked"/>).</summary>
         public static event Action<string> Unlocked;
 

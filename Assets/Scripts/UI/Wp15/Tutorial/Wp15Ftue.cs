@@ -122,7 +122,7 @@ namespace HooliganManager.UIKit.Wp15
             coach.Gesture = step.Gesture;
             coach.Card(Wp15Coach.CardKind.Do, cfg.Speaker, step.Goal, Instruction(step), step.PrimaryLabel, true, true);
             BindTyper();
-            coach.Veil(Wp15VeilMode.Soft, .55f, false, true);
+            veilState = 0; VeilFor(false);   // Retarget below sets the dim when the step has a target
             coach.SetHand(true);
             var focus = (step.CameraFocus ?? step.WorldTarget)?.Invoke();
             if (focus.HasValue) Focus(focus.Value);
@@ -162,24 +162,33 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (step.Button != null)
             {
-                var b = step.Button(); if (b) { if (b != found) { found = b; coach.Target(b); } return; }
+                var b = step.Button(); if (b) { if (b != found) { found = b; coach.Target(b); } VeilFor(true); return; }
                 // 23 Dec: the step says "no button now" (e.g. PATROL already armed): drop the stale spotlight, or a second tap on it disarms the order (ftue-police stuck at Patrol)
                 if (string.IsNullOrEmpty(step.ButtonName)) found = null;
             }
             if (!string.IsNullOrEmpty(step.ButtonName))
             {
                 if (!found || !found.gameObject.activeInHierarchy) found = FindButton(step.ButtonName);
-                if (found) { coach.Target(found); return; }
+                if (found) { coach.Target(found); VeilFor(true); return; }
             }
             var w = step.WorldTarget?.Invoke();
             if (w.HasValue)
             {
                 coach.TargetWorldPoint(w.Value, step.WorldSize);
                 if (coach.TargetUnderCard && !refocused) { refocused = true; Focus(w.Value); }   // never under the card: pan once; the coach docks the card at the bottom if it stays under
+                VeilFor(true);
                 return;
             }
-            coach.ClearTarget();
+            coach.ClearTarget(); VeilFor(false);
         }
+
+        /// <summary>unity-lane 23 Dec: with no target the 0.55 veil dimmed the whole screen with no hole (steps 3 and 5). Dim only around a real target; light tint otherwise.</summary>
+        void VeilFor(bool hasTarget)
+        {
+            int want = hasTarget ? 1 : 2; if (veilState == want) return; veilState = want;
+            coach.Veil(Wp15VeilMode.Soft, hasTarget ? .55f : .18f, false, true);
+        }
+        int veilState;
 
         /// <summary>
         /// Real button for a step, 4x per second while a step waits. Order: TutorialAnchor id (city HUD, matchday, minimap:
