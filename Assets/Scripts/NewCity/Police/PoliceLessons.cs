@@ -28,6 +28,7 @@ namespace HooliganManager.NewCity.Police
             get
             {
                 if (Force.HasValue) return Force.Value;
+                if (!string.IsNullOrEmpty(PoliceSave.OverridePath)) return false;   // every automated check uses an isolated police save: it keeps the A1-A4 scenarios
 #if UNITY_EDITOR
                 return string.IsNullOrEmpty(SaveDataInLocal.EditorSaveOverride);
 #else
