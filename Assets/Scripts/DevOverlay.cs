@@ -55,7 +55,7 @@ namespace HooliganManager
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             if (label == null) { label = new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true }; button = new GUIStyle(GUI.skin.button) { fontSize = 16 }; }
             float sw = Screen.width / scale, sh = Screen.height / scale;
-            float w = Mathf.Min(420, sw * 0.45f), h = Mathf.Min(330, sh - 20);
+            float w = Mathf.Min(420, sw * 0.45f), h = Mathf.Min(372, sh - 20);
             GUI.Box(new Rect(10, 10, w, h), "DEV  (3-finger tap closes)");
             float y = 36; float lh = 22;
             void Line(string s) { GUI.Label(new Rect(18, y, w - 16, lh), s, label); y += lh; }
@@ -63,6 +63,7 @@ namespace HooliganManager
             Line("CPU main " + (cpuMs >= 0 ? cpuMs.ToString("F1") + " ms" : "n/a") + "   GPU " + (gpuMs >= 0 ? gpuMs.ToString("F1") + " ms" : "n/a (enable Frame Timing Stats)"));
             Line("Tier <b>" + MobileQualityTier.Current + "</b>   crowd <b>" + crowd + "</b> (density " + (NewCity.CityCrowd.TierDensity * 100f).ToString("F0") + "%)");
             Line("Mem " + (Profiler.GetTotalAllocatedMemoryLong() >> 20) + " MB alloc / " + (Profiler.GetTotalReservedMemoryLong() >> 20) + " MB reserved   RAM " + SystemInfo.systemMemorySize + " MB");
+            Line("Adaptive: <b>" + (AdaptiveQuality.Enabled ? "on" : "off") + "</b>  " + AdaptiveQuality.Status);
             Line("Scenes: " + scenes);
             Line("Warm-up: " + (ShaderWarmup.Done ? "done" : ShaderWarmup.Running ? (ShaderWarmup.Progress * 100f).ToString("F0") + "%" : "-") + "   " + Screen.width + "x" + Screen.height);
             y += 4; float bh = 46f, bw = (w - 36) / 3f;
@@ -73,7 +74,8 @@ namespace HooliganManager
             if (GUI.Button(new Rect(18, y, bw * 1.5f, bh), "Crowd 50%", button)) NewCity.CityCrowd.TierDensity = 0.5f;
             if (GUI.Button(new Rect(18 + bw * 1.5f + 6, y, bw * 1.5f, bh), "Crowd 100%", button)) NewCity.CityCrowd.TierDensity = 1f;
             y += bh + 6;
-            if (GUI.Button(new Rect(18, y, w - 36, bh), "Share log", button)) DevLog.Share();
+            if (GUI.Button(new Rect(18, y, bw * 1.5f, bh), "Share log", button)) DevLog.Share();
+            if (GUI.Button(new Rect(18 + bw * 1.5f + 6, y, bw * 1.5f, bh), "Adaptive on/off", button)) { AdaptiveQuality.Enabled = !AdaptiveQuality.Enabled; UserSettings.Reapply(); }
         }
 
         static void SetTier(MobileQualityTier.Tier t) { PlayerPrefs.SetInt("QualityTierOverride", (int)t); MobileQualityTier.Apply(t); }

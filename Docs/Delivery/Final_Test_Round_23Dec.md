@@ -95,6 +95,7 @@ perf-lane's own list is in `Docs/Recovery/New_City/WP17_Perf_Final_Round.md`; ru
 | 8.3 | CityCrowd time-sliced bake and CityTraffic time-sliced spawn | no single-frame spike on area enable; fans and cars appear within about 1 s | perf-lane |
 | 8.4 | `perf-build-win`, then three runs `HooliganPerf.exe -screen-width 2400 -screen-height 1080 -screen-fullscreen 0 -perfAutoplay A2Matchday -tier Low\|Mid\|High -seconds 60` | `perf-autoplay-<Tier>.txt` average at most 16 ms (this is a Windows number, not a phone number) | perf-lane |
 | 8.5 | In that build: Low has soft shadows off and 1 cascade (MobileQualityTier log line plus one screenshot) | confirmed | perf-lane |
+| 8.6 | Adaptive quality (editor): dev overlay (F10) > "Adaptive on/off" to on; in Play force load with `-targetFrameRate` 60 and a heavy view (A2Matchday, Low shadows off) so frames stay above 16.7 ms; wait 8 s per notch. Then stop the load and wait 30 s | `hm-log.txt` shows `[Adaptive] DOWN notch` lines in order: scale (floor 0.6), crowd, shadow, tier; then `UP` only after 30 s of headroom, one notch at a time, never DOWN/UP in a loop (a quick DOWN after an UP doubles the wait). With Graphics = Low/Medium/High (manual) only scale notches appear. Switching it off restores render scale, crowd and shadows. Editor evidence only; phone heat behaviour is not claimed | perf-lane / unity-lane |
 
 ## 9. Builds and delivery
 | Order | Command | PASS | Owner |
