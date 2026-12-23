@@ -40,6 +40,14 @@ Steps (each step: the named lane, then commit):
    AppLovin rewarded ads working in editor simulation; commit.
 6. ONE big test-and-fix round (unity-lane + writers fixing): entry flow, Hooligan Home/Matchday/Away, Police A1-A4,
    tutorials, shop/ads/IAP simulation, nav-wall 0, perf numbers. Fix, commit, push `main`.
+   Hooligan checklist added 23 Dec (police-lane audit):
+   - [ ] Natural full playthrough: Home + 4 Away chapters, no seeded crew; tune costs, travel times, rival growth.
+   - [ ] Away balance (`EnemyController.AwayTurfFactor` 0.5) and EXTRACT end to end (wp13-away-strong must not wipe the crew).
+   - [ ] Fight pace: knobs in `Resources/GameplayTuning` (fightDamageScale .4, staggerSeconds .55, reinforceWaveSize 3,
+     reinforceWaveGapSeconds 6, popupMergeSeconds 20, oneModalPerChain). Check fights last ~2-3x longer, visible back-and-forth,
+     no popup spam; multi-choice decisions wait for the open modal (never dropped). Retune if crews now never lose.
+   - [ ] Matchday life: pubs busy, rivals arriving, police presence, escalation choice; visual + perf check.
+   - [ ] Device test (Android/iOS): touch, safe areas, FPS. Editor checks do not count.
 7. Report to the developer in Roman Urdu with percentages and what still needs his IDs.
 
 ## 22 Dec: new PC
@@ -89,7 +97,7 @@ Steps (each step: the named lane, then commit):
   - Speed-up (developer wants the UI in fast): unity-lane order = P0 loading -> one integration round (perf, crowd,
     economy, MAX, nav-walls) -> new UI part 1 (theme, Loading, Main Menu, Mode Select, Shop, popups) -> old-UI scan.
     ui-design-lane hands the UI over in 2 parts. The manager decided the music itself (5 tracks); downloads running.
-- **Lane ids (for the auto-resume task):** manager = this session (local_6c262e36); unity-lane = local_8800db20;
+- **Lane ids (for the auto-resume task):** manager = this session (local_6c262e36); unity-lane = local_8800db20;; qa-lane local_21551bf5-36b2-48c8-907f-961f0929ebf2 (Sonnet); android-lane local_a916a4c9-4833-42ec-8084-7cb789d8efc2 (Sonnet)
   police-lane = local_268a7084 (Sonnet); ui-design-lane = local_71084368; ui-crowd-lane = local_12d0ca98 (Sonnet,
   idle, work done); perf-lane = local_6a2566a2 (Sonnet, idle, work done).
 - **Priorities (developer, 22 Dec evening):** gameplay bugs + complete Police M3 + full Police tutorial first; UI parts
@@ -101,6 +109,10 @@ Steps (each step: the named lane, then commit):
   needed to open the project.
 - Old-PC-only items still missing here: portable Blender, `D:\Tools\Mixamo_Downloads`, the 4 gitignored >100 MB meshes.
 - Night run 23 Dec 09:05: dispatched unity-lane: step 1; ui-design-lane: step 2; police-lane: step 3; perf-lane: step 4 (code only, no file deletion). ui-crowd-lane idle, no step. Steps 5-6 not started. Needs the developer: PlayFab ID, store product IDs, AppLovin keys, OK to delete the Group B character files (~82 MB).
+- Night run 23 Dec 10:20: dispatched police-lane: step 3 rest + apply step 4 code (streaming, perf2, Group B code patch only, PoliceTrain offset); ui-design-lane: step 2 rest (guessed tutorial button names, step events). BLOCKED: unity-lane step 1, Unity stuck at "Opening project..." since 09:06 with no valid licence, so steps 5-6 cannot start; shop/login, tutorial and Police code is in the repo uncommitted, offline compile only. perf-lane and ui-crowd-lane idle, code handed over. Needs the developer: activate the Unity licence in Unity Hub (first), PlayFab ID, store product IDs, AppLovin keys, OK to delete the Group B character files (~82 MB).
+- Night run 23 Dec 11:15: dispatched nothing. unity-lane is working on step 6 (big test-and-fix round, currently a crew-locked bug at the Away end); Unity opens again and steps 1-5 are committed locally up to 5e55134e, not pushed. police-lane, ui-design-lane, perf-lane and ui-crowd-lane are idle with their steps handed over; they wait for step 6 defects, so no parallel code edits disturb the test run. Needs the developer: PlayFab ID, store product IDs, AppLovin keys, yes/no on the Barlow font download, OK to delete the Group B character files (~82 MB).
+- Night run 23 Dec 12:15: dispatched nothing. unity-lane is working on step 6 (last commit e2df0f4c at 12:01, streaming drag checks; main is 22 commits ahead of origin, not pushed). police-lane (Police A1-A3 fixes) and perf-lane (perf-render/perf-gc rework, HUD refresh 10 Hz) handed over code, offline compile only per the lanes; unity-lane has been asked to rerun Police A1-A3, perf-render and perf-gc. Open without a cause: Police A2 P6 left-hand IK 0 samples (needs a rerun log). All four writer lanes idle, waiting for step 6 defects. Needs the developer: PlayFab ID, store product IDs, AppLovin keys, yes/no on the Barlow font download, OK to delete the Group B character files (~82 MB).
+- Night run 23 Dec 13:15: dispatched nothing. unity-lane is working on step 6 (last commit 3badbda4 at 12:19; main is 23 commits ahead of origin, not pushed). Per perf-lane, the combined static street meshes (gitignored `Assets/NewCity/Dressing/Combined/*.asset`) are missing on this PC, so the perf-render numbers so far describe a nearly empty city and must not be trusted; queued with unity-lane: bridge `build`, then `stream-layout:apply`, then `perf-render:r8:A1,A2`. police-lane fixed the A3 P6 escort (shift end waits up to 60 s for an escorted prisoner), offline compile only; A1-A3 rerun queued with unity-lane. All four writer lanes idle, waiting for step 6 results. Needs the developer: PlayFab ID, store product IDs, AppLovin keys, yes/no on the Barlow font download, OK to delete the Group B character files (~82 MB).
 
 ## Project
 - Unity mobile RTS, landscape (6000.7.1f1 since 22 Dec). Repo branch `m3-new-city`; GitHub origin is `muhammadUzairSiddiq/HooliganManager_Version2`.
