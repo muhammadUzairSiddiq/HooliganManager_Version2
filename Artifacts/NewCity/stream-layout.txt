@@ -1,0 +1,16 @@
+stream-layout APPLY 10:27
+  A1 ground now (x:-120.00, y:-100.00, width:240.00, height:200.00) target (x:-120.00, y:-100.00, width:240.00, height:200.00) delta (0.00, 0.00, 0.00) ringSplit False
+    no backdrop ring mesh to split
+    NavMesh rebaked -> Assets/NewCity/Scenes/NewCity_A1_MarketStreet/NavMesh.asset
+  A2 ground now (x:-130.00, y:-120.00, width:260.00, height:240.00) target (x:120.00, y:-120.00, width:260.00, height:240.00) delta (250.00, 0.00, 0.00) ringSplit False
+    moved roots, groundRect, crowd groups, traffic lanes
+    no backdrop ring mesh to split
+    NavMesh rebaked -> Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter/NavMesh.asset
+  A3 ground now (x:-100.00, y:-90.00, width:200.00, height:180.00) target (x:-100.00, y:100.00, width:200.00, height:180.00) delta (0.00, 0.00, 190.00) ringSplit False
+    moved roots, groundRect, crowd groups, traffic lanes
+    no backdrop ring mesh to split
+    NavMesh rebaked -> Assets/NewCity/Scenes/NewCity_A3_CivicSquare/NavMesh.asset
+  A4 ground now (x:-120.00, y:-80.00, width:240.00, height:160.00) target (x:-120.00, y:-260.00, width:240.00, height:160.00) delta (0.00, 0.00, -180.00) ringSplit False
+    moved roots, groundRect, crowd groups, traffic lanes
+    no backdrop ring mesh to split
+    NavMesh rebaked -> Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/NavMesh.asset

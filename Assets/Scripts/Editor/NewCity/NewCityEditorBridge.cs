@@ -137,6 +137,13 @@ namespace HooliganManager.NewCity.EditorTools
                     if (command.EndsWith(":on")) d.Add("APPLOVIN_MAX");
                     PlayerSettings.SetScriptingDefineSymbols(t, string.Join(";", d));
                 }
+                else if (command == "streamer-setup")   // 23 Dec: CityAreaStreamer on the AreaLoader object of NewCity_Persistent
+                {
+                    var sc = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/NewCity/Scenes/NewCity_Persistent.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+                    var al = UnityEngine.Object.FindFirstObjectByType<HooliganManager.NewCity.AreaLoader>();
+                    if (al && !al.GetComponent<HooliganManager.NewCity.CityAreaStreamer>()) { al.gameObject.AddComponent<HooliganManager.NewCity.CityAreaStreamer>(); UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(sc); UnityEditor.SceneManagement.EditorSceneManager.SaveScene(sc); }
+                    System.IO.File.WriteAllText("Artifacts/NewCity/streamer-setup.txt", al ? "AreaLoader found, streamer present: " + al.GetComponent<HooliganManager.NewCity.CityAreaStreamer>() : "NO AreaLoader in persistent scene");
+                }
                 else if (command == "wp15-theme") { EditorApplication.ExecuteMenuItem("Hooligan/WP15/Create Theme Asset"); foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/Wp15/Portraits" })) { var p = AssetDatabase.GUIDToAssetPath(g); var ti = AssetImporter.GetAtPath(p) as TextureImporter; if (ti && ti.textureType != TextureImporterType.Sprite) { ti.textureType = TextureImporterType.Sprite; ti.SaveAndReimport(); } } }
                 else if (command == "max-define")   // 22 Dec WP14: AppLovin MAX on for Android + iOS
                 {

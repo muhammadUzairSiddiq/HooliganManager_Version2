@@ -1,0 +1,1 @@
+AreaLoader found, streamer present: City Systems (HooliganManager.NewCity.CityAreaStreamer)
