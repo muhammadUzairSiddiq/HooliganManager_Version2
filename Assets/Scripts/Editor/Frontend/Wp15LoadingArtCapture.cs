@@ -114,7 +114,11 @@ namespace HooliganManager.Frontend.EditorTools
                 yield return 1.6f;
                 var crew = bm.PlayerAgents.Where(a => a && a.IsAlive).Select(a => a.transform.position).ToList();
                 var focus = crew.Count > 0 ? crew.Aggregate(Vector3.zero, (s, v) => s + v) / crew.Count : CityCameraRig.Instance.Focus;
-                yield return Shot("CrewWalking", focus, 30f, -6f, 0f, hooligan: true, police: false);
+                yield return Shot("CrewWalking", focus, 30f, -14f, 0f, hooligan: true, police: false);
+                yield return 1.2f;
+                crew = bm.PlayerAgents.Where(a => a && a.IsAlive).Select(a => a.transform.position).ToList();
+                if (crew.Count > 0) focus = crew.Aggregate(Vector3.zero, (s, v) => s + v) / crew.Count;
+                yield return Shot("CrewCloseUp", focus + Vector3.up * 1.2f, 16f, -18f, -28f, hooligan: true, police: false);
                 yield break;
             }
 
@@ -126,10 +130,10 @@ namespace HooliganManager.Frontend.EditorTools
 
             var spots = new (CityAreaId area, string name, string[] points, float dist, float pitch, float yaw)[]
             {
-                (CityAreaId.A1_MarketStreet, "A1_HighStreet", new[] { CityPointIds.A1_CornerMarketCross, CityPointIds.A1_Landmark, CityPointIds.A1_CameraStart }, 48f, -8f, -12f),
-                (CityAreaId.A2_StadiumQuarter, "A2_StadiumPlaza", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone, CityPointIds.A2_CameraStart }, 58f, -6f, 10f),
-                (CityAreaId.A3_CivicSquare, "A3_TownHall", new[] { CityPointIds.A3_TownHall, CityPointIds.A3_Square, CityPointIds.A3_CameraStart }, 52f, -8f, -8f),
-                (CityAreaId.A4_RailwayStationYard, "A4_StationYard", new[] { CityPointIds.A4_ClockTower, CityPointIds.A4_Arrival, CityPointIds.A4_CameraStart }, 52f, -8f, 12f),
+                (CityAreaId.A1_MarketStreet, "A1_HighStreet", new[] { CityPointIds.A1_CornerMarketCross, CityPointIds.A1_Landmark, CityPointIds.A1_CameraStart }, 40f, -14f, -12f),
+                (CityAreaId.A2_StadiumQuarter, "A2_StadiumPlaza", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone, CityPointIds.A2_CameraStart }, 50f, -13f, 10f),
+                (CityAreaId.A3_CivicSquare, "A3_TownHall", new[] { CityPointIds.A3_TownHall, CityPointIds.A3_Square, CityPointIds.A3_CameraStart }, 44f, -14f, -8f),
+                (CityAreaId.A4_RailwayStationYard, "A4_StationYard", new[] { CityPointIds.A4_ClockTower, CityPointIds.A4_Arrival, CityPointIds.A4_CameraStart }, 44f, -14f, 12f),
             };
             foreach (var s in spots)
             {
@@ -161,7 +165,9 @@ namespace HooliganManager.Frontend.EditorTools
             var at = vans.Count > 0 ? vans : bodies.Count > 0 ? bodies : teams.Select(t => t.Home).ToList();
             var center = at.Count > 0 ? at.Aggregate(Vector3.zero, (s, v) => s + v) / at.Count : CityCameraRig.Instance.Focus;
             P("van line: vans " + vans.Count + " officers " + bodies.Count + " focus " + center);
-            yield return Shot("VanLine", center, 34f, -6f, 0f, hooligan: false, police: true);
+            yield return Shot("VanLine", center, 30f, -14f, 0f, hooligan: false, police: true);
+            var line = bodies.Count > 0 ? bodies.Aggregate(Vector3.zero, (s, v) => s + v) / bodies.Count : center;
+            yield return Shot("OfficerLine", line + Vector3.up * 1.2f, 16f, -18f, 26f, hooligan: false, police: true);
         }
 
         static void Dusk()
@@ -179,8 +185,9 @@ namespace HooliganManager.Frontend.EditorTools
             {
                 var pixels = Render(rig, focus, dist, pitchDelta, yawDelta);
                 if (pixels == null) { P("FAIL " + name + ": no camera"); yield break; }
-                if (hooligan) Save(pixels, "Hooligan", name, false);
-                if (police) Save(pixels, "Police", name, true);
+                var painted = Paint(pixels);
+                if (hooligan) Save(painted, "Hooligan", name, false);
+                if (police) Save(painted, "Police", name, true);
                 P("shot " + name);
             }
             catch (Exception e) { P("FAIL " + name + ": " + e.Message); }
@@ -214,22 +221,85 @@ namespace HooliganManager.Frontend.EditorTools
             finally { RenderTexture.ReleaseTemporary(rt); UnityEngine.Object.DestroyImmediate(go); }
         }
 
-        /// <summary>Team grade on a copy: Hooligan warm with green shadows, Police cool blue; gentle contrast and a vignette.</summary>
-        static void Save(Color32[] src, string team, string name, bool police)
+        // ------------------------------------------------------------------ painterly key-art pass (24 Dec: no screenshots, painted look)
+
+        /// <summary>Paint result: brush-filtered colour (r,g,b interleaved) and an edge map for the rim light.</summary>
+        sealed class Painted { public float[] rgb; public float[] edge; }
+
+        /// <summary>
+        /// Kuwahara brush filter (radius 5, 4 quadrants, the flattest quadrant's mean wins: flat strokes, kept edges) via
+        /// summed-area tables, so it costs the same for any radius; then a Sobel edge map on the result for the rim light.
+        /// </summary>
+        static Painted Paint(Color32[] src)
         {
-            var px = new Color32[src.Length];
-            float cx = W * .5f, cy = H * .5f, inv = 1f / Mathf.Sqrt(cx * cx + cy * cy);
+            const int R = 5; int SW = W + 1, n = W * H;
+            var sr = new double[SW * (H + 1)]; var sg = new double[sr.Length]; var sb = new double[sr.Length]; var sl = new double[sr.Length]; var sl2 = new double[sr.Length];
+            for (int y = 0; y < H; y++)
+            {
+                double rr = 0, gg = 0, bb = 0, ll = 0, l2 = 0;
+                for (int x = 0; x < W; x++)
+                {
+                    var c = src[y * W + x]; double r = c.r / 255.0, g = c.g / 255.0, b = c.b / 255.0, l = r * .299 + g * .587 + b * .114;
+                    rr += r; gg += g; bb += b; ll += l; l2 += l * l;
+                    int i = (y + 1) * SW + x + 1, up = i - SW;
+                    sr[i] = sr[up] + rr; sg[i] = sg[up] + gg; sb[i] = sb[up] + bb; sl[i] = sl[up] + ll; sl2[i] = sl2[up] + l2;
+                }
+            }
+            double Sum(double[] s, int x0, int y0, int x1, int y1) => s[(y1 + 1) * SW + x1 + 1] - s[y0 * SW + x1 + 1] - s[(y1 + 1) * SW + x0] + s[y0 * SW + x0];
+            var outRgb = new float[n * 3]; var lum = new float[n];
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
-                    int i = y * W + x; var c = src[i];
-                    float r = c.r / 255f, g = c.g / 255f, b = c.b / 255f, l = r * .299f + g * .587f + b * .114f, sh = 1f - l;
-                    if (police) { r = r * .84f; g = g * .95f + .01f; b = b * 1.1f + .06f * sh; }
-                    else { r = r * 1.06f + .03f * l; g = g * 1.03f + .025f * sh; b = b * .84f; }
-                    // gentle S-curve and a soft vignette (keeps the title and bar readable)
+                    double best = double.MaxValue; float mr = 0, mg = 0, mb = 0;
+                    for (int q = 0; q < 4; q++)
+                    {
+                        int x0 = q % 2 == 0 ? x - R : x, x1 = q % 2 == 0 ? x : x + R, y0 = q < 2 ? y - R : y, y1 = q < 2 ? y : y + R;
+                        if (x0 < 0) x0 = 0; if (y0 < 0) y0 = 0; if (x1 >= W) x1 = W - 1; if (y1 >= H) y1 = H - 1;
+                        double area = (x1 - x0 + 1) * (y1 - y0 + 1), m = Sum(sl, x0, y0, x1, y1) / area, v = Sum(sl2, x0, y0, x1, y1) / area - m * m;
+                        if (v < best) { best = v; mr = (float)(Sum(sr, x0, y0, x1, y1) / area); mg = (float)(Sum(sg, x0, y0, x1, y1) / area); mb = (float)(Sum(sb, x0, y0, x1, y1) / area); }
+                    }
+                    int i = y * W + x; outRgb[i * 3] = mr; outRgb[i * 3 + 1] = mg; outRgb[i * 3 + 2] = mb; lum[i] = mr * .299f + mg * .587f + mb * .114f;
+                }
+            var edge = new float[n];
+            for (int y = 1; y < H - 1; y++)
+                for (int x = 1; x < W - 1; x++)
+                {
+                    int i = y * W + x;
+                    float gx = lum[i - W + 1] + 2 * lum[i + 1] + lum[i + W + 1] - lum[i - W - 1] - 2 * lum[i - 1] - lum[i + W - 1];
+                    float gy = lum[i + W - 1] + 2 * lum[i + W] + lum[i + W + 1] - lum[i - W - 1] - 2 * lum[i - W] - lum[i - W + 1];
+                    edge[i] = Mathf.Clamp01((Mathf.Sqrt(gx * gx + gy * gy) - .08f) * 2.2f);
+                }
+            return new Painted { rgb = outRgb, edge = edge };
+        }
+
+        /// <summary>
+        /// Key-art finish per team on the painted image: soft posterize (paint bands), the menu art's warm/teal split tone
+        /// (teal shadows, warm highlights), team tint (Hooligan warm/green, Police cool/blue), saturation, rim light on edges,
+        /// S-curve, strong vignette and a slight grain.
+        /// </summary>
+        static void Save(Painted p, string team, string name, bool police)
+        {
+            var px = new Color32[W * H];
+            float cx = W * .5f, cy = H * .55f, inv = 1f / Mathf.Sqrt(cx * cx + cy * cy);
+            var rim = police ? new Vector3(.62f, .8f, 1f) : new Vector3(1f, .82f, .52f);
+            uint seed = 2166136261u;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    int i = y * W + x;
+                    float r = p.rgb[i * 3], g = p.rgb[i * 3 + 1], b = p.rgb[i * 3 + 2];
+                    r = Mathf.Lerp(r, Mathf.Round(r * 9f) / 9f, .4f); g = Mathf.Lerp(g, Mathf.Round(g * 9f) / 9f, .4f); b = Mathf.Lerp(b, Mathf.Round(b * 9f) / 9f, .4f);
+                    float l = r * .299f + g * .587f + b * .114f, sh = (1f - l) * (1f - l), hi = l * l;
+                    r += -.04f * sh + .14f * hi; g += .07f * sh + .06f * hi; b += .09f * sh - .05f * hi;      // teal shadows, warm highlights
+                    if (police) { r *= .88f; g *= .97f; b = b * 1.1f + .02f; } else { r *= 1.05f; g *= 1.02f; b *= .9f; }
+                    l = r * .299f + g * .587f + b * .114f;
+                    r = l + (r - l) * 1.2f; g = l + (g - l) * 1.2f; b = l + (b - l) * 1.2f;                       // saturation
+                    float e = p.edge[i] * (.35f + .65f * l) * .32f;                                              // rim light on lit edges
+                    r += rim.x * e; g += rim.y * e; b += rim.z * e;
                     r = Curve(r); g = Curve(g); b = Curve(b);
-                    float dx = (x - cx), dy = (y - cy), v = 1f - .38f * Mathf.SmoothStep(.45f, 1f, Mathf.Sqrt(dx * dx + dy * dy) * inv);
-                    px[i] = new Color32((byte)(Mathf.Clamp01(r * v) * 255f), (byte)(Mathf.Clamp01(g * v) * 255f), (byte)(Mathf.Clamp01(b * v) * 255f), 255);
+                    float dx = x - cx, dy = y - cy, v = 1f - .6f * Mathf.SmoothStep(.35f, 1.05f, Mathf.Sqrt(dx * dx + dy * dy) * inv);
+                    seed ^= (uint)i; seed *= 16777619u; float grain = ((seed >> 8) & 255) / 255f * .05f - .025f;
+                    px[i] = new Color32((byte)(Mathf.Clamp01(r * v + grain) * 255f), (byte)(Mathf.Clamp01(g * v + grain) * 255f), (byte)(Mathf.Clamp01(b * v + grain) * 255f), 255);
                 }
             var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
             tex.SetPixels32(px); tex.Apply(false);
@@ -238,7 +308,7 @@ namespace HooliganManager.Frontend.EditorTools
             UnityEngine.Object.DestroyImmediate(tex);
         }
 
-        static float Curve(float v) { v = Mathf.Clamp01(v); return Mathf.Lerp(v, v * v * (3f - 2f * v), .35f); }
+        static float Curve(float v) { v = Mathf.Clamp01(v); return Mathf.Lerp(v, v * v * (3f - 2f * v), .45f); }
     }
 
     /// <summary>Import rules for Resources/LoadingArt: ASTC 6x6 on Android/iOS, max 2048, no Read/Write, no mips, sRGB, no NPOT scaling.</summary>

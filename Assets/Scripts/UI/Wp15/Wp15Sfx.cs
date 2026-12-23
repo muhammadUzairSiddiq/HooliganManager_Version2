@@ -153,6 +153,9 @@ namespace HooliganManager.UIKit.Wp15
                 Play("coin", Group.Reward, .75f, .02f, null, 0f, 0f, 1f + (4 - cascadeLeft) * .08f);
                 cascadeLeft--; cascadeAt = now + .07f;
             }
+            bool any = false;
+            for (int i = 0; i < Voices; i++) if (src[i] && src[i].isPlaying) { any = true; break; }
+            AnyPlaying = any;   // 24 Dec: the music ducks -6 dB in gameplay while any SFX voice plays
             for (int i = 0; i < Voices; i++)
             {
                 if (stopAt[i] < 0f || !src[i] || !src[i].isPlaying) continue;
@@ -162,6 +165,9 @@ namespace HooliganManager.UIKit.Wp15
             }
         }
 
-        void OnDestroy() { if (runner == this) runner = null; }
+        /// <summary>True while any pooled SFX voice is playing (updated every frame).</summary>
+        public static bool AnyPlaying { get; private set; }
+
+        void OnDestroy() { if (runner == this) { runner = null; AnyPlaying = false; } }
     }
 }

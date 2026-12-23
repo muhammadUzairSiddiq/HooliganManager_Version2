@@ -30,6 +30,14 @@ namespace HooliganManager.Audio
         [Range(0, 1)] public float duckLevel = .4f, stingerDuckLevel = .2f;
         [Range(.05f, 3)] public float duckRelease = .8f;
         [Tooltip("Fade-in when a scene starts new music.")] [Range(0, 6)] public float sceneFadeIn = 2f;
+        [Header("24 Dec playlists (filled by the editor from Assets/Audio/Music/Frontend and /Gameplay)")]
+        [Tooltip("Login, GDPR, menu, mode select, loading, shop: epic sports tracks, random order, never the same twice in a row.")]
+        public List<AudioClip> frontendPlaylist = new List<AudioClip>();
+        [Tooltip("Gameplay (city, matchday, police): slow strategy tracks, random order, low volume.")]
+        public List<AudioClip> gameplayPlaylist = new List<AudioClip>();
+        [Range(0, 1)] public float frontendVolume = .5f;
+        [Tooltip("Absolute music level in gameplay (before the player's music volume): low so SFX lead.")] [Range(0, 1)] public float gameplayVolume = .2f;
+        [Tooltip("Extra duck in gameplay while sound effects play (0.5 = -6 dB).")] [Range(0, 1)] public float gameplaySfxDuck = .5f;
     }
 
     /// <summary>
@@ -45,7 +53,7 @@ namespace HooliganManager.Audio
     {
         public static MusicDirector Instance { get; private set; }
         /// <summary>True when the director owns the music (a profile with at least one track is loaded).</summary>
-        public static bool Handles => Instance && Instance.profile && Instance.profile.tracks.Count > 0;
+        public static bool Handles => Instance && Instance.profile && (Instance.profile.tracks.Count > 0 || Instance.profile.frontendPlaylist.Count > 0 || Instance.profile.gameplayPlaylist.Count > 0);
         public MusicState State { get; private set; } = MusicState.Menu;
         public string NowPlaying => active.clip ? active.clip.name : "-";
         public float CurrentGain { get; private set; }
@@ -132,8 +140,33 @@ namespace HooliganManager.Audio
             return MusicState.City;
         }
 
+        static bool Gameplay(MusicState s) => s == MusicState.City || s == MusicState.Matchday || s == MusicState.Police;
+        List<AudioClip> playingList; float sfxDuck = 1f;
+        readonly Dictionary<List<AudioClip>, AudioClip> lastOf = new Dictionary<List<AudioClip>, AudioClip>();
+
+        /// <summary>24 Dec: random playlist track (never the same twice in a row); null when that playlist is empty.</summary>
+        MusicProfile.Track PickPlaylist(MusicState state)
+        {
+            var list = state == MusicState.Menu ? profile.frontendPlaylist : Gameplay(state) ? profile.gameplayPlaylist : null;
+            if (list == null) return null;
+            int count = 0; for (int i = 0; i < list.Count; i++) if (list[i]) count++;
+            if (count == 0) return null;
+            if (playing != null && playingList == list && active.clip == playing.clip && active.isPlaying) return playing;
+            lastOf.TryGetValue(list, out var last);
+            AudioClip pick = null;
+            for (int tries = 0; tries < 8 && (!pick || (pick == last && count > 1)); tries++) pick = list[UnityEngine.Random.Range(0, list.Count)];
+            if (!pick) for (int i = 0; i < list.Count && !pick; i++) pick = list[i];
+            lastOf[list] = pick;
+            float vol = state == MusicState.Menu ? profile.frontendVolume : profile.gameplayVolume;
+            var t = new MusicProfile.Track { state = state, clip = pick, gain = vol / Mathf.Max(.01f, profile.baseGain), pitch = 1f, underlay = null };
+            playingList = list;
+            return t;
+        }
+
         MusicProfile.Track Pick(MusicState state)
         {
+            var fromList = PickPlaylist(state); if (fromList != null) return fromList;
+            playingList = null;
             if (!byState.TryGetValue(state, out var list) || list.Count == 0)
                 if (!byState.TryGetValue(MusicState.City, out list) || list.Count == 0) return null;   // fall back to the city loops
             cursor.TryGetValue(state, out int i);
@@ -155,7 +188,7 @@ namespace HooliganManager.Audio
 
         void Update()
         {
-            if (!profile || byState.Count == 0) return;
+            if (!profile || (byState.Count == 0 && profile.frontendPlaylist.Count == 0 && profile.gameplayPlaylist.Count == 0)) return;
             float now = Time.unscaledTime;
             if (now >= nextCheck)
             {
@@ -189,7 +222,10 @@ namespace HooliganManager.Audio
                 stingerSource = idle; stingerUntil = now + pendingStinger.length + .5f; pendingStinger = null;
             }
             float user = GameFeedback.MusicMuted ? 0f : GameFeedback.MusicVolume;   // master volume is applied by AudioListener.volume (GameFeedback)
-            float baseGain = user * profile.baseGain * current;
+            // gameplay: a further -6 dB while sound effects play, so SFX are the focus (fast down, slow release)
+            float sfxTarget = Gameplay(State) && HooliganManager.UIKit.Wp15.Wp15Sfx.AnyPlaying ? profile.gameplaySfxDuck : 1f;
+            sfxDuck = Mathf.MoveTowards(sfxDuck, sfxTarget, Time.unscaledDeltaTime / (sfxTarget < sfxDuck ? .12f : .9f));
+            float baseGain = user * profile.baseGain * current * sfxDuck;
             CurrentGain = baseGain;
             bool dropBed = crowdLive && State == MusicState.Matchday && playing != null && playing.underlay;
             bedGain = Mathf.MoveTowards(bedGain, dropBed ? 0f : 1f, Time.unscaledDeltaTime / Mathf.Max(.1f, profile.crossfadeSeconds));
