@@ -376,9 +376,11 @@ namespace HooliganManager.NewCity.Police
             Note("feed " + text);
         }
 
-        public void Radio(string who, string line)
+        /// <summary>Portrait id of the last radio speaker (StoryLines, e.g. "commander" = Sergeant Hale); the HUD can show it beside the line.</summary>
+        public string RadioPortrait;
+        public void Radio(string who, string line, string portrait = null)
         {
-            RadioWho = who; RadioLine = line; RadioUntil = Time.time + 3.5f;
+            RadioWho = who; RadioLine = line; RadioPortrait = portrait; RadioUntil = Time.time + 3.5f;
             var speaker = Teams.FirstOrDefault(t => t && who.StartsWith(t.CallSign));   // WP6b O4: the bark comes from an officer of that team
             var officer = speaker && speaker.Unit != UnitType.Mounted ? speaker.Officers.FirstOrDefault(o => o && !speaker.Busy.Contains(o)) : null;   // riders: H6 radio layer not authored on AC_Rider
             if (officer) officer.Trigger("PA_PoliceRadio");

@@ -28,13 +28,13 @@ public static class StoryLines
 
     static readonly Line[] Police =
     {
-        new Line("Sergeant Hale", "Public order", "commander", "First shift, probationer. Stay close to me.", "Steady start. The street needs calming."),
-        new Line("Sergeant Hale", "Public order", "commander", "Tempers are up. Calm the street.", "Calm holds. Now someone needs arresting."),
-        new Line("Sergeant Hale", "Public order", "commander", "Make your first arrest. By the book.", "Clean arrest. You can lead teams now."),
-        new Line("Sergeant Hale", "Public order", "commander", "Lead two teams. Keep them together.", "Good teamwork. Time to walk the beat."),
-        new Line("Sergeant Hale", "Public order", "commander", "Walk the beat. Eyes open, hands ready.", "Quiet streets. Matchday needs you tomorrow."),
-        new Line("Sergeant Hale", "Public order", "commander", "Matchday. Command the cordon, keep fans moving.", "Cordon held. A protest is gathering."),
-        new Line("Sergeant Hale", "Public order", "commander", "Protest command. Calm heads, firm lines.", "Command suits you. The inspector wants you."),
+        new Line("Sergeant Hale", "Public order", "commander", "Day one. Send Alpha to Mr Patel's shop.", "Good. Being there is the job."),
+        new Line("Sergeant Hale", "Public order", "commander", "Two locals arguing. Intervene, talk first.", "Calm holds. Now someone needs arresting."),
+        new Line("Sergeant Hale", "Public order", "commander", "Shoplifter running. Arrest him, by the book.", "Clean arrest. You can lead two teams."),
+        new Line("Sergeant Hale", "Public order", "commander", "Two groups squaring up. Separate them.", "Line held. Time to walk the beat."),
+        new Line("Sergeant Hale", "Public order", "commander", "Quiet spell. Patrol, then guard the Crown.", "Quiet streets. Matchday needs you tomorrow."),
+        new Line("Sergeant Hale", "Public order", "commander", "Matchday. Disperse the fans, support your team.", "Cordon held. A protest is gathering."),
+        new Line("Sergeant Hale", "Public order", "commander", "Town Hall protest. Every team, and escort.", "Command suits you. The inspector wants you."),
         new Line("Sergeant Hale", "Public order", "commander", "Inspector now. The whole city is yours.", ""),
     };
 
