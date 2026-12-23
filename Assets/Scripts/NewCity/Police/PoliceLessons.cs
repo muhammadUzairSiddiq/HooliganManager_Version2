@@ -68,6 +68,17 @@ namespace HooliganManager.NewCity.Police
         public static PoliceCampaign.Mission Next(PoliceCareer c) => Active(c) ? All[Mathf.Clamp(c.lesson, 0, 6)] : null;
         public static PoliceCampaign.Mission ByNo(int no) => All.FirstOrDefault(m => m.No == no);
 
+        /// <summary>Settings > Replay basics (Police): plays lesson 1 again as practice. Changes no progress (Complete never lowers a level, nothing re-locks); no-op while an operation is running. Returns true when the lesson started.</summary>
+        public static bool ReplayAsPractice()
+        {
+            var op = PoliceMode.Op;
+            if (op && !op.Finished) return false;
+            var m = ByNo(First); if (m == null) return false;
+            PoliceCampaign.Current = m;
+            PoliceMode.RunPicked(m.Area);
+            return true;
+        }
+
         /// <summary>The orders a level has taught so far (null = all).</summary>
         static string Feature(TeamTask t)
         {

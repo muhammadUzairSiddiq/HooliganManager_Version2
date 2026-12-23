@@ -74,7 +74,7 @@ namespace HooliganManager.NewCity.Police
             RunPicked(PoliceCampaign.Current.Area, true); return true;
         }
 
-        static void RunPicked(CityAreaId area, bool reload = false)
+        public static void RunPicked(CityAreaId area, bool reload = false)
         {
             Area = area; Active = true; LastError = null;
             if (!Hook()) return;
