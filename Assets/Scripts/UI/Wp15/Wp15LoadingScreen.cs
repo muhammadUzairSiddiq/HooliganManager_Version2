@@ -40,6 +40,32 @@ namespace HooliganManager.UIKit.Wp15
         };
 
         const int Dots = 10;
+
+        // ---- 24 Dec safety net: the loading screen never stays up. It hides 1.5 s after the target scene is active (or after
+        // it opened, if no scene change follows) unless a real load is still running (SceneTransitionManager routine or an area
+        // load), and even then after 20 s at most.
+        static float sceneActiveAt;
+        float openedAt = float.MaxValue;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void HookScenes()
+        {
+            sceneActiveAt = 0f;
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= OnActiveScene;
+            UnityEngine.SceneManagement.SceneManager.activeSceneChanged += OnActiveScene;
+        }
+        static void OnActiveScene(UnityEngine.SceneManagement.Scene a, UnityEngine.SceneManagement.Scene b) => sceneActiveAt = Time.unscaledTime;
+
+        void SafetyNet()
+        {
+            if (!Application.isPlaying || openedAt == float.MaxValue) return;
+            float now = Time.unscaledTime, since = now - Mathf.Max(sceneActiveAt, openedAt);
+            bool busy = SceneTransitionManager.Busy || (HooliganManager.NewCity.AreaLoader.Instance && HooliganManager.NewCity.AreaLoader.Instance.IsLoading);
+            if (since > 1.5f && !busy || now - openedAt > 20f)
+            {
+                if (since <= 1.5f || busy) Debug.LogWarning("[Wp15LoadingScreen] safety net: closed after 20 s");
+                openedAt = float.MaxValue; Hide();
+            }
+        }
         bool police; string[] tips; int tipIndex; float nextTip, shown, target, clock;
         Image grade;
 
@@ -62,7 +88,7 @@ namespace HooliganManager.UIKit.Wp15
                 if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject);
             }
             instance.Configure(policeMode); instance.SetArea(code, area); instance.SetProgress(0f, true); instance.SetStatus("");
-            instance.Show();
+            instance.openedAt = Time.unscaledTime; instance.Show();
             return instance;
         }
 
@@ -75,7 +101,7 @@ namespace HooliganManager.UIKit.Wp15
             return s;
         }
 
-        public static void CloseIfOpen() { if (instance) instance.Hide(); }
+        public static void CloseIfOpen() { if (instance) { instance.openedAt = float.MaxValue; instance.Hide(); } }
 
         protected override void Build()
         {
@@ -165,6 +191,7 @@ namespace HooliganManager.UIKit.Wp15
         protected override void Update()
         {
             base.Update();
+            SafetyNet();
             float dt = Time.unscaledDeltaTime;
             if (!Mathf.Approximately(shown, target))
             {
@@ -199,8 +226,8 @@ namespace HooliganManager.UIKit.Wp15
                 }
                 if (Application.isPlaying) Resources.UnloadAsset(manifest);
             }
-            list.Add(policeMode ? PoliceArt : HooliganArt);
-            if (list.Count < 2) list.Add(policeMode ? HooliganArt : PoliceArt);   // fallback: both painted key arts
+            // 24 Dec: the painted key arts were rejected by the developer: no longer in the pool (files stay, other screens use them)
+            if (list.Count == 0) list.Add("");   // empty pool: the generated team backdrop (T.KeyArt), never a stuck or missing image
             return list.ToArray();
         }
 
@@ -221,7 +248,7 @@ namespace HooliganManager.UIKit.Wp15
             poolAt = PickOther(last);
             PlayerPrefs.SetString(LastKey(police), pool[poolAt]);
             front = 0; fadeT = -1f;
-            SetSlide(0, pool[poolAt], Resources.Load<Texture2D>(pool[poolAt]), 1f);
+            SetSlide(0, pool[poolAt], pool[poolAt].Length > 0 ? Resources.Load<Texture2D>(pool[poolAt]) : null, 1f);
             slide[1].color = new Color(1, 1, 1, 0);
             slide[0].transform.SetSiblingIndex(0); slide[1].transform.SetSiblingIndex(1);
             nextSwap = Time.unscaledTime + SlideSeconds;

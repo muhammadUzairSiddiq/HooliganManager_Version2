@@ -155,7 +155,7 @@ namespace HooliganManager.UIKit.Wp15
             }
             for (int i = 0; i < Voices; i++)
             {
-                if (stopAt[i] < 0f || !src[i].isPlaying) continue;
+                if (stopAt[i] < 0f || !src[i] || !src[i].isPlaying) continue;
                 float left = stopAt[i] - now;
                 if (left <= 0f) { src[i].Stop(); stopAt[i] = -1f; }
                 else if (left < .5f) src[i].volume = fadeFrom[i] * (left / .5f);

@@ -244,6 +244,17 @@ namespace HooliganManager.Frontend.EditorTools
     /// <summary>Import rules for Resources/LoadingArt: ASTC 6x6 on Android/iOS, max 2048, no Read/Write, no mips, sRGB, no NPOT scaling.</summary>
     public sealed class LoadingArtImport : AssetPostprocessor
     {
+        /// <summary>Images dropped into Resources/LoadingArt by any lane are listed in manifest.txt automatically.</summary>
+        static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+        {
+            bool Art(string p) => p.Replace('\\', '/').StartsWith(Wp15LoadingArtCapture.ArtDir) && p.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+            if (imported.Any(Art) || deleted.Any(Art) || moved.Any(Art) || movedFrom.Any(Art))
+            {
+                Wp15LoadingArtCapture.WriteManifest();
+                AssetDatabase.ImportAsset(Wp15LoadingArtCapture.ArtDir + "manifest.txt");
+            }
+        }
+
         void OnPreprocessTexture()
         {
             if (!assetPath.Replace('\\', '/').Contains("/Resources/LoadingArt/")) return;
