@@ -211,3 +211,4 @@ These are permanent watch items: treat any violation as a bug and fix it before 
 - Do not commit `wp9-save.json` or `wp10-save.json`, `ProjectSettings/QualitySettings.asset`, `Assets/NewCity/Art/Models/**`
   (unless intended), files over 100 MB, or secrets/IDs.
 - Never report Android/iOS validation from editor checks.
+- Before committing runtime code, run `powershell -File Docs/ClaudeBrain/tools/player-compile.ps1` (Android/iOS x dev/release, no UNITY_EDITOR; `-Head` checks the committed tree). It must say 0 errors; the editor compile hides editor-only API leaks that break device builds.
