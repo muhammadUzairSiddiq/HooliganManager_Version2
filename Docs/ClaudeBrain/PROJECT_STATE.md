@@ -255,3 +255,4 @@ Steps (each step: the named lane, then commit):
 - Real store/ad/PlayFab IDs + privacy URL: developer sets them manually. Lanes must NOT wait on or ask for them.
 - Everything else must be finished: crowd visible, vehicles (scale/grounding), Police FTUE step 4, juice pass 1+2, loading screen, music (existing clips), minimap, fight feel, Settings, A2/A4 reruns, perf rerun, build/size/back/startup checks.
 - New top priority: simple start + level-by-level progression in both modes (PlayerProgression by ui-crowd-lane; HUD growth by ui-design-lane; Police levels by police-lane). Target: L1-L3 tonight, L1-L7 tomorrow ~14:00.
+- 21:05 developer: "testing aik sth baad me". NO per-change playtests/captures now. Lanes write code (0 compile errors + player-compile.ps1) and commit; unity-lane only refreshes/compiles, runs apply/bake tools and commits. ONE big test + capture round at the end, when the manager calls it.
