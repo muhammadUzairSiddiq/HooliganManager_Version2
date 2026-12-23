@@ -9860,117 +9860,117 @@ MonoBehaviour:
   variants:
   - name: WP6b_Police_Foot / Idle
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 7696426731145134895}
+    - {fileID: -8393799871948786617}
+    - {fileID: 4285672564021442060}
+    - {fileID: 6461282177898833632}
+    - {fileID: 8271406893618001198}
+    - {fileID: 5285871522310003313}
+    - {fileID: -7201010031071318655}
+    - {fileID: -2060798134462781764}
+    - {fileID: -1411340037505175054}
+    - {fileID: -3948959955825288802}
+    - {fileID: 7441569783822805451}
+    - {fileID: -2153311334115655408}
+    - {fileID: -1925326408643001559}
+    - {fileID: 7193093741222412729}
+    - {fileID: -3342501837180795285}
+    - {fileID: -3580684344840588216}
     duration: 2.5000002
   - name: WP6b_Police_Foot / MX_Look_Around
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 5108128332649458308}
+    - {fileID: -4590017292025347110}
+    - {fileID: 5332424298516250630}
+    - {fileID: -2110470475594748700}
+    - {fileID: -7208424653706810018}
+    - {fileID: 6246882699996536719}
+    - {fileID: -6626989549015205348}
+    - {fileID: -3790597347057807155}
+    - {fileID: -5503381801450726490}
+    - {fileID: 6129689124708419381}
+    - {fileID: 250820078755838283}
+    - {fileID: -430825372355401776}
+    - {fileID: 7150971661500523803}
+    - {fileID: -8871473195105778714}
+    - {fileID: 443505607008290382}
+    - {fileID: 8405948873529108798}
     duration: 6.3333335
   - name: WP6b_Police_Riot / Shield_Idle
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: -1275255089425412826}
+    - {fileID: -8677666485677936397}
+    - {fileID: 2927776744949342977}
+    - {fileID: -2434215552994241970}
+    - {fileID: -5702718688864760768}
+    - {fileID: 8572409776784694545}
+    - {fileID: -858477771289988864}
+    - {fileID: -5826469525775556039}
+    - {fileID: 6206672679813508908}
+    - {fileID: -3590537580737581457}
+    - {fileID: -1333266630804007970}
+    - {fileID: -3690912105385246187}
+    - {fileID: -831801866248356132}
+    - {fileID: -5196996245587559967}
+    - {fileID: -5294254036081097036}
+    - {fileID: -4042175512852849579}
     duration: 2.5000002
   - name: WP6b_Police_Foot / MX_Talk
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: -7589447360339222536}
+    - {fileID: 2725392537613788501}
+    - {fileID: -4935955553109378024}
+    - {fileID: -751078248386420176}
+    - {fileID: -5661460400446296056}
+    - {fileID: -9010723020662635585}
+    - {fileID: -4973944033170909595}
+    - {fileID: -7635761253605022581}
+    - {fileID: 6142083000901075085}
+    - {fileID: -6778078953793000378}
+    - {fileID: -6949978666892680437}
+    - {fileID: 6678520497294460095}
+    - {fileID: -6616390436671166977}
+    - {fileID: -1320341423828234085}
+    - {fileID: -6951896731322085308}
+    - {fileID: 4030917242337181626}
     duration: 3.9333336
   - name: WP6b_Police_Riot / Shield_Idle
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: -1275255089425412826}
+    - {fileID: -8677666485677936397}
+    - {fileID: 2927776744949342977}
+    - {fileID: -2434215552994241970}
+    - {fileID: -5702718688864760768}
+    - {fileID: 8572409776784694545}
+    - {fileID: -858477771289988864}
+    - {fileID: -5826469525775556039}
+    - {fileID: 6206672679813508908}
+    - {fileID: -3590537580737581457}
+    - {fileID: -1333266630804007970}
+    - {fileID: -3690912105385246187}
+    - {fileID: -831801866248356132}
+    - {fileID: -5196996245587559967}
+    - {fileID: -5294254036081097036}
+    - {fileID: -4042175512852849579}
     duration: 2.5000002
   - name: WP6b_Police_Handler / MX_Look_Around
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 1333222145811746505}
+    - {fileID: -8055714960957122874}
+    - {fileID: 2163888776876591269}
+    - {fileID: -6453499799998819159}
+    - {fileID: 259356273780420816}
+    - {fileID: 2281211376130624376}
+    - {fileID: 1539076123359775947}
+    - {fileID: 8764709674294039831}
+    - {fileID: 6700483738035831096}
+    - {fileID: 1517761274896038596}
+    - {fileID: -164913630212302072}
+    - {fileID: 1102556069995449179}
+    - {fileID: -1477624125530898488}
+    - {fileID: 2412255856887752625}
+    - {fileID: 6384588611109786944}
+    - {fileID: -1036727943821701936}
     duration: 6.3333335
   atlas: {fileID: 2800000, guid: cac1988e68df36143a5a57334108a3ce, type: 3}
 --- !u!43 &250820078755838283
