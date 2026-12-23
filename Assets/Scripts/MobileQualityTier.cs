@@ -36,6 +36,16 @@ namespace HooliganManager
             return Tier.Mid;
         }
 
+        static void SetUrpField(object asset, string field, object value)
+        {
+            try
+            {
+                var f = typeof(UniversalRenderPipelineAsset).GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (f != null) f.SetValue(asset, value);
+            }
+            catch (System.Exception e) { Debug.LogWarning("[MobileQualityTier] " + field + ": " + e.Message); }
+        }
+
         public static void Apply(Tier t)
         {
             Current = t;
@@ -55,8 +65,8 @@ namespace HooliganManager
                 urp.renderScale = scale;
                 urp.shadowDistance = shadow;
                 urp.msaaSampleCount = msaa;
-                urp.supportsSoftShadows = t != Tier.Low;                       // 23 Dec: soft shadows off on Low
-                urp.shadowCascadeCount = t == Tier.Low ? 1 : t == Tier.Mid ? 2 : 3;
+                SetUrpField(urp, "m_SoftShadowsSupported", t != Tier.Low);   // 23 Dec: soft shadows off on Low (property is read-only in this URP)
+                SetUrpField(urp, "m_ShadowCascadeCount", t == Tier.Low ? 1 : t == Tier.Mid ? 2 : 3);
                 DynamicResolution.Begin(urp, t, scale);
             }
             else QualitySettings.antiAliasing = msaa == 1 ? 0 : msaa;
