@@ -36,13 +36,13 @@ namespace HooliganManager.NewCity
             outPath = Arg("-perfOut") ?? Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? ".", $"perf-autoplay-{tierName}.txt");
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
             Say($"PERF AUTOPLAY {Arg("-perfAutoplay")} tier={tierName} {seconds:0}s {DateTime.Now:s} {Application.platform} {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} dev={Debug.isDebugBuild}");
-            if (Enum.TryParse(tierName, true, out MobileQualityTier.Tier tier)) { PlayerPrefs.SetInt("QualityTierOverride", (int)tier); MobileQualityTier.Apply(tier); }
+            if (Enum.TryParse(tierName, true, out MobileQualityTier.Tier tier)) { PlayerPrefs.SetInt("QualityTierOverride", (int)tier); MobileQualityTier.Apply(tier); Application.targetFrameRate = -1; }
 
             NewCityHooligan.Begin(CityAreaId.A1_MarketStreet);
             float until = Time.realtimeSinceStartup + 120f;
             while ((!NewCityHooligan.Ready || AreaLoader.Instance == null) && NewCityHooligan.LastError == null && Time.realtimeSinceStartup < until) yield return null;
             if (!NewCityHooligan.Ready || AreaLoader.Instance == null) { Say("FAIL: city not ready: " + (NewCityHooligan.LastError ?? "timeout")); Application.Quit(2); yield break; }
-            if (Enum.TryParse(tierName, true, out MobileQualityTier.Tier tier2)) MobileQualityTier.Apply(tier2);   // the scene load may have reset URP values
+            if (Enum.TryParse(tierName, true, out MobileQualityTier.Tier tier2)) { MobileQualityTier.Apply(tier2); Application.targetFrameRate = -1; }   // the scene load may have reset URP values; measure uncapped
 
             var loader = AreaLoader.Instance; loader.Load(CityAreaId.A2_StadiumQuarter);
             until = Time.realtimeSinceStartup + 90f;
