@@ -58,6 +58,7 @@ namespace HooliganManager.UIKit.Wp15
             hooligan = Make(Wp15HudMode.Hooligan, owner);
             hooligan.SetCommands(list);
             hooligan.CommandPressed += (i, _) => { if (i >= 0 && i < old.Length && old[i]) old[i].onClick.Invoke(); };
+            hooligan.CommandPressed += (i, icon) => { Wp15OrderPings.LastCommand = icon; Wp15OrderPings.LastCommandAt = Time.unscaledTime; };   // the map ping shows this command
             // keep the order feedback line (it sits inside the dock), hide the old tiles
             var feedback = commandDock.Find("OrderFeedback");
             if (feedback && commandDock.parent) feedback.SetParent(commandDock.parent, true);
@@ -86,7 +87,7 @@ namespace HooliganManager.UIKit.Wp15
             police.CommandPressed += (i, _) => { if (owner && i >= 0 && i < policeTasks.Length) owner.TaskTap(policeTasks[i]); };
         }
 
-        static string Icon(TeamTask t)
+        public static string Icon(TeamTask t)
         {
             switch (t)
             {

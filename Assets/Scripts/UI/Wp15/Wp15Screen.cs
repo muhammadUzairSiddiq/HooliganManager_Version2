@@ -62,6 +62,7 @@ namespace HooliganManager.UIKit.Wp15
             EnsureBuilt();
             hideAt = -1f; gameObject.SetActive(true);
             group.alpha = 1f; group.blocksRaycasts = true; ((RectTransform)transform).localScale = Vector3.one;
+            Wp15Motion.Open((RectTransform)transform, group, 0f, .97f);   // 23 Dec juice: whole screen scale-punch + fade in
             for (int i = 0; i < entries.Count; i++) Play(entries[i]);
             OnShown();
         }

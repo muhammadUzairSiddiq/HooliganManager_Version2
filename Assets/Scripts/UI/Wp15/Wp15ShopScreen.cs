@@ -121,7 +121,7 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Ui.FillWidth(ads.rectTransform, 0, 0, 0, 420);   // stretch: safe-area width differs per device
             adCounter = Wp15Ui.Tag(ads.transform, Source.AdsLeftToday + " / " + Source.AdsPerDay + " left today", T.firm, T.textOnLight, Wp15Anchor.TopRight, 30, 10, 44, 26).GetComponentInChildren<TextMeshProUGUI>();
             adNote = Wp15Ui.Text(ads.transform, "", Wp15Anchor.TopRight, 380, 10, 420, 44, 26, T.textMuted, false, TextAlignmentOptions.MidlineRight);
-            var row = Wp15Ui.Rect("Row", ads.transform); Wp15Ui.Fill(row, 30, 30, 30, 90); Wp15Ui.Row(row, 24, TextAnchor.MiddleLeft, true).childControlHeight = true;
+            var row = Wp15Ui.Rect("Row", ads.transform); Wp15Ui.Fill(row, 30, 30, 30, 90); { var hl = Wp15Ui.Row(row, 24, TextAnchor.MiddleLeft, true); hl.childControlHeight = true; hl.childForceExpandHeight = true; }   // 23 Dec: cards fill the row height (they collapsed to their tiny preferred height)
             var cards = Source.AdRewards; var pops = new RectTransform[cards.Count];
             for (int i = 0; i < cards.Count; i++) pops[i] = Card(row, cards[i], 0, 0).transform as RectTransform;
             Wp15Motion.StaggerPop(pops, .05f, .06f, .85f);
@@ -129,7 +129,7 @@ namespace HooliganManager.UIKit.Wp15
             var login = Wp15Ui.Panel("Login", page, Wp15Anchor.TopLeft, 0, 460, 1850, 400, "7-day login", T.reward);
             Wp15Ui.FillWidth(login.rectTransform, 0, 0, 460, 400);
             loginNote = Wp15Ui.Text(login.transform, "", Wp15Anchor.TopRight, 30, 10, 520, 44, 26, T.textMuted, false, TextAlignmentOptions.MidlineRight);
-            var days = Wp15Ui.Rect("Days", login.transform); Wp15Ui.Fill(days, 30, 30, 30, 90); Wp15Ui.Row(days, 16, TextAnchor.MiddleLeft, true).childControlHeight = true;
+            var days = Wp15Ui.Rect("Days", login.transform); Wp15Ui.Fill(days, 30, 30, 30, 90); { var hl = Wp15Ui.Row(days, 16, TextAnchor.MiddleLeft, true); hl.childControlHeight = true; hl.childForceExpandHeight = true; }   // 23 Dec: cards fill the row height (they collapsed to their tiny preferred height)
             var list = Source.LoginDays; var dpops = new RectTransform[list.Count];
             for (int i = 0; i < list.Count; i++)
             {
@@ -197,10 +197,11 @@ namespace HooliganManager.UIKit.Wp15
         {
             var card = Wp15Ui.Panel("Card_" + c.id, parent, Wp15Anchor.TopLeft, x, y, 440, 300, null, null, false);
             if (c.highlight) { var glow = Wp15Ui.Image("Glow", card.transform, Wp15Atlas.Get("glow"), new Color(T.reward.r, T.reward.g, T.reward.b, .35f)); Wp15Ui.Fill(glow.rectTransform, -30, -30, -30, -30); glow.transform.SetAsFirstSibling(); }
+            if (!c.locked) Wp15Premium.Plate(card.transform, Wp15Anchor.Top, 0, 6, 210, c.highlight ? T.reward : T.Accent(c.accent));   // 23 Dec premium: radial plate by type
             var icon = Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Top, 0, 46, 130, 130, Wp15Atlas.Get(c.sprite), c.locked ? new Color(1, 1, 1, .4f) : Color.white);
             Wp15Ui.Text(card.transform, c.title, Wp15Anchor.Top, 0, 184, 400, 44, 32, T.text, true, TextAlignmentOptions.Center);
             if (!string.IsNullOrEmpty(c.subtitle)) Wp15Ui.Text(card.transform, c.subtitle, Wp15Anchor.Top, 0, 226, 400, 36, 24, T.textMuted, false, TextAlignmentOptions.Center);
-            if (!string.IsNullOrEmpty(c.tag)) Wp15Ui.Tag(card.transform, c.tag, T.reward, T.textOnGold, Wp15Anchor.TopLeft, -8, -12, 44, 24);
+            if (!string.IsNullOrEmpty(c.tag)) Wp15Premium.Ribbon(card.transform, c.tag, c.tag.IndexOf("sale", System.StringComparison.OrdinalIgnoreCase) >= 0 ? T.rival : T.reward, Wp15Anchor.TopLeft, -14, -14, 220, 48, 24);   // 23 Dec premium: SALE / BEST VALUE ribbon
             Wp15Button btn;
             if (c.owned)
             {
@@ -208,7 +209,7 @@ namespace HooliganManager.UIKit.Wp15
             }
             else
             {
-                btn = Wp15Ui.Button(card.transform, c.price, c.adButton ? "ad" : null, c.accent, Wp15ButtonSize.Small, Wp15Anchor.Bottom, 0, 22, 360);
+                btn = Wp15Ui.Button(card.transform, c.price, c.adButton ? "ad" : null, c.accent, Wp15ButtonSize.Small, Wp15Anchor.Bottom, 0, 22, 360); btn.Primary();
                 if (c.priceCurrency.HasValue && btn.icon) { btn.icon.sprite = Wp15Atlas.Currency(c.priceCurrency.Value); btn.icon.color = Color.white; btn.icon.gameObject.SetActive(true); }
                 btn.Interactable = !c.locked;
                 string id = c.id; bool ad = c.adButton;

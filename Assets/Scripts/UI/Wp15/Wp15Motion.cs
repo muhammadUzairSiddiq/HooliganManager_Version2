@@ -13,9 +13,10 @@ namespace HooliganManager.UIKit.Wp15
     {
         public const float PopTime = .32f, SlideTime = .28f, FadeTime = .18f, PressTime = .09f, PunchTime = .26f, ShakeTime = .18f;
         public const float Stagger = .07f;
+        const float SlideOvershoot = 1.15f;
         const int Capacity = 256;
 
-        enum Kind : byte { Scale, Position, Alpha, Punch, Shake }
+        enum Kind : byte { Scale, Position, Alpha, Punch, Shake, Count }
         public enum Ease : byte { OutBack, OutCubic, InCubic, Linear, OutElastic }
 
         struct Tween
@@ -23,6 +24,7 @@ namespace HooliganManager.UIKit.Wp15
             public bool active; public Kind kind; public Ease ease;
             public RectTransform rt; public CanvasGroup group;
             public float start, duration; public Vector3 from, to; public float amount;
+            public TMPro.TMP_Text text; public string format;   // Count only
         }
 
         static Wp15Motion runner;
@@ -68,7 +70,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (!rt) return;
             Vector3 home = Home(rt);
-            Start(Kind.Position, Ease.OutCubic, rt, null, delay, duration, home + (Vector3)offset, home, 0f);
+            Start(Kind.Position, Ease.OutBack, rt, null, delay, duration, home + (Vector3)offset, home, SlideOvershoot);   // 23 Dec juice: slide lands with a small overshoot
         }
 
         /// <summary>Slide from the current anchored position by an offset (exits).</summary>
@@ -134,6 +136,118 @@ namespace HooliganManager.UIKit.Wp15
             for (int i = 0; i < items.Length; i++) if (items[i] && items[i].gameObject.activeInHierarchy) Pop(items[i], delay + i * step, from);
         }
 
+        // ---------- 23 Dec juice: screen open, count-up, burst, screen shake ----------
+
+        /// <summary>Whole screen / panel open: scale punch from <paramref name="from"/> with overshoot plus fade-in.</summary>
+        public static void Open(RectTransform rt, CanvasGroup group, float delay = 0f, float from = .94f)
+        {
+            if (!rt) return;
+            Start(Kind.Scale, Ease.OutBack, rt, null, delay, PopTime, Vector3.one * from, Vector3.one, 2.2f);
+            if (group) FadeTo(group, 0f, 1f, FadeTime + .04f, delay);
+        }
+
+        /// <summary>
+        /// Counts a number up on a TMP text (rewards, scores). <paramref name="format"/> is a TMP SetText format such as
+        /// "+{0:0}" or "{0:0} XP": no string is built per frame. Reduced motion writes the end value at once.
+        /// </summary>
+        public static void CountUp(TMPro.TMP_Text text, float from, float to, float duration = .7f, float delay = 0f, string format = "{0:0}")
+        {
+            if (!text) return;
+            Start(Kind.Count, Ease.OutCubic, null, null, delay, duration, new Vector3(from, 0, 0), new Vector3(to, 0, 0), 0f, text, format);
+        }
+
+        /// <summary>Small shake of the whole screen (the safe-area root of the canvas <paramref name="anyChild"/> is on). Big rewards, defeats.</summary>
+        public static void ScreenShake(Transform anyChild, float pixels = 14f, float duration = .26f, float delay = 0f)
+        {
+            if (!anyChild || Reduced) return;
+            var canvas = anyChild.GetComponentInParent<Canvas>(); if (!canvas) return;
+            var root = canvas.rootCanvas.transform;
+            var target = root.childCount > 0 ? root.GetChild(0) as RectTransform : null;   // Wp15Ui puts SafeArea first
+            if (target) Shake(target, pixels, duration, delay);
+        }
+
+        const int Sparks = 48;
+        static RectTransform[] spark;
+        static UnityEngine.UI.Image[] sparkImage;
+        static RectTransform sparkLayer;
+        static int sparkNext;
+
+        /// <summary>
+        /// Particle burst at <paramref name="at"/>: <paramref name="count"/> diamonds fly out and shrink (pooled, 48 max,
+        /// drawn on a top overlay canvas). Skipped under reduced motion.
+        /// </summary>
+        public static void Burst(RectTransform at, Color color, int count = 16, float delay = 0f, float radius = 220f)
+        {
+            if (!at || Reduced || !Application.isPlaying) return;
+            var canvas = at.GetComponentInParent<Canvas>(); if (!canvas) return;
+            canvas = canvas.rootCanvas;
+            Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, at.position);
+            EnsureSparks();
+            float px = Screen.height / 1080f;   // the mockup is 1080 tall; sparks are drawn in screen pixels
+            count = Mathf.Min(count, Sparks);
+            for (int i = 0; i < count; i++)
+            {
+                int s = sparkNext; sparkNext = (sparkNext + 1) % Sparks;
+                var rt = spark[s]; sparkImage[s].color = i % 3 == 2 ? Color.white : color;
+                float size = (14f + 12f * Random.value) * px; rt.sizeDelta = new Vector2(size, size);
+                float angle = (i + Random.value * .6f) / count * Mathf.PI * 2f;
+                float dist = radius * (.55f + .45f * Random.value) * px;
+                Vector3 end = screen + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * dist;
+                float d = .45f + .2f * Random.value;
+                Start(Kind.Position, Ease.OutCubic, rt, null, delay, d, screen, end, 0f);
+                Start(Kind.Scale, Ease.InCubic, rt, null, delay, d, Vector3.one * 1.2f, Vector3.zero, 0f);
+            }
+        }
+
+        /// <summary>
+        /// Counts up a label that shows a plain number such as "+500", "x3", "84" or "250 XP" (parsed once, here).
+        /// Labels with separators or other text are left as they are. Returns true when it counts.
+        /// </summary>
+        public static bool TryCountUp(TMPro.TMP_Text text, string shown, float delay = 0f, float duration = .7f)
+        {
+            if (!text || string.IsNullOrEmpty(shown)) return false;
+            int a = 0; while (a < shown.Length && (shown[a] == '+' || shown[a] == 'x' || shown[a] == '\u00D7' || shown[a] == ' ')) a++;
+            int b = a; while (b < shown.Length && char.IsDigit(shown[b])) b++;
+            if (b == a || b - a > 7) return false;
+            string rest = shown.Substring(b);
+            if (rest.IndexOfAny(new[] { '{', '}', ',', '.', '/', ':' }) >= 0 || (rest.Length > 0 && char.IsDigit(rest[0]))) return false;
+            float to = float.Parse(shown.Substring(a, b - a), System.Globalization.CultureInfo.InvariantCulture);
+            if (to < 2f) return false;
+            CountUp(text, 0f, to, duration, delay, shown.Substring(0, a) + "{0:0}" + rest);
+            return true;
+        }
+
+        static void EnsureSparks()
+        {
+            if (sparkLayer) return;
+            var go = new GameObject("WP15 Burst", typeof(RectTransform), typeof(Canvas));
+            DontDestroyOnLoad(go);
+            var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 32000;   // above every HUD and popup, no raycaster
+            sparkLayer = (RectTransform)go.transform;
+            spark = new RectTransform[Sparks]; sparkImage = new UnityEngine.UI.Image[Sparks];
+            for (int i = 0; i < Sparks; i++)
+            {
+                var s = new GameObject("Spark", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                var rt = (RectTransform)s.transform; rt.SetParent(sparkLayer, false);
+                rt.anchorMin = rt.anchorMax = Vector2.zero; rt.pivot = new Vector2(.5f, .5f);
+                rt.localRotation = Quaternion.Euler(0, 0, 45f); rt.localScale = Vector3.zero;
+                var img = s.GetComponent<UnityEngine.UI.Image>(); img.raycastTarget = false;
+                spark[i] = rt; sparkImage[i] = img;
+            }
+        }
+
+        /// <summary>Big reward moment: count-up on <paramref name="value"/>, punch, burst, small screen shake.</summary>
+        public static void RewardLand(TMPro.TMP_Text value, float amount, Color color, float delay = 0f, string format = "+{0:0}", bool big = true)
+        {
+            if (!value) return;
+            CountUp(value, 0f, amount, .7f, delay, format);
+            var rt = value.rectTransform;
+            Start(Kind.Punch, Ease.Linear, rt, null, delay + .7f, PunchTime, Vector3.one, Vector3.one, 1.25f);
+            Burst(rt, color, big ? 18 : 10, delay + .7f);
+            if (big) ScreenShake(rt, 10f, .22f, delay + .7f);
+        }
+
         /// <summary>Stops every tween on the object and leaves it where it is.</summary>
         public static void Kill(Object target)
         {
@@ -151,7 +265,7 @@ namespace HooliganManager.UIKit.Wp15
             return rt.anchoredPosition;
         }
 
-        static void Start(Kind kind, Ease ease, RectTransform rt, CanvasGroup g, float delay, float duration, Vector3 from, Vector3 to, float amount)
+        static void Start(Kind kind, Ease ease, RectTransform rt, CanvasGroup g, float delay, float duration, Vector3 from, Vector3 to, float amount, TMPro.TMP_Text text = null, string format = null)
         {
             bool positional = kind == Kind.Position || kind == Kind.Shake;
             bool scalar = kind == Kind.Scale || kind == Kind.Punch;
@@ -160,18 +274,18 @@ namespace HooliganManager.UIKit.Wp15
             {
                 ref var t = ref tweens[i];
                 if (!t.active) { if (slot < 0) slot = i; continue; }
-                bool same = g ? t.group == g : t.rt == rt && ((positional && (t.kind == Kind.Position || t.kind == Kind.Shake)) || (scalar && (t.kind == Kind.Scale || t.kind == Kind.Punch)));
+                bool same = text ? t.text == text : g ? t.group == g : t.rt == rt && ((positional && (t.kind == Kind.Position || t.kind == Kind.Shake)) || (scalar && (t.kind == Kind.Scale || t.kind == Kind.Punch)));
                 if (same) { t.active = false; if (slot < 0) slot = i; }
             }
             if (Reduced || !Application.isPlaying)
             {
-                Apply(kind, rt, g, kind == Kind.Shake ? from : to, 1f, amount, true);
+                Apply(kind, rt, g, kind == Kind.Shake ? from : to, 1f, amount, true, text, format);
                 return;
             }
-            if (slot < 0) { if (highWater >= Capacity) { Apply(kind, rt, g, to, 1f, amount, true); return; } slot = highWater++; }
+            if (slot < 0) { if (highWater >= Capacity) { Apply(kind, rt, g, to, 1f, amount, true, text, format); return; } slot = highWater++; }
             EnsureRunner();
-            tweens[slot] = new Tween { active = true, kind = kind, ease = ease, rt = rt, group = g, start = Time.unscaledTime + delay, duration = Mathf.Max(.01f, duration), from = from, to = to, amount = amount };
-            Apply(kind, rt, g, from, 0f, amount, false);    // hold the start pose during the delay (no first-frame flash)
+            tweens[slot] = new Tween { active = true, kind = kind, ease = ease, rt = rt, group = g, start = Time.unscaledTime + delay, duration = Mathf.Max(.01f, duration), from = from, to = to, amount = amount, text = text, format = format };
+            Apply(kind, rt, g, from, 0f, amount, false, text, format);    // hold the start pose during the delay (no first-frame flash)
         }
 
         void Update()
@@ -183,13 +297,13 @@ namespace HooliganManager.UIKit.Wp15
                 ref var t = ref tweens[i];
                 if (!t.active) continue;
                 top = i + 1;
-                if ((t.rt == null && t.group == null) || (t.kind != Kind.Alpha && !t.rt) || (t.kind == Kind.Alpha && !t.group)) { t.active = false; continue; }
+                if (t.kind == Kind.Count ? !t.text : (t.rt == null && t.group == null) || (t.kind != Kind.Alpha && !t.rt) || (t.kind == Kind.Alpha && !t.group)) { t.active = false; continue; }
                 if (now < t.start) continue;
                 float k = Mathf.Clamp01((now - t.start) / t.duration);
                 if (k >= 1f) { Finish(i, true); continue; }
                 float e = Evaluate(t.ease, k, t.amount);
-                Vector3 v = t.kind == Kind.Alpha || t.kind == Kind.Scale || t.kind == Kind.Position ? Vector3.LerpUnclamped(t.from, t.to, e) : t.from;
-                Apply(t.kind, t.rt, t.group, v, k, t.amount, false);
+                Vector3 v = t.kind == Kind.Alpha || t.kind == Kind.Scale || t.kind == Kind.Position || t.kind == Kind.Count ? Vector3.LerpUnclamped(t.from, t.to, e) : t.from;
+                Apply(t.kind, t.rt, t.group, v, k, t.amount, false, t.text, t.format);
             }
             highWater = top;
         }
@@ -197,17 +311,18 @@ namespace HooliganManager.UIKit.Wp15
         static void Finish(int i, bool snapToEnd)
         {
             ref var t = ref tweens[i];
-            if (snapToEnd) Apply(t.kind, t.rt, t.group, t.kind == Kind.Shake ? t.from : t.to, 1f, t.amount, true);
-            t.active = false; t.rt = null; t.group = null;
+            if (snapToEnd) Apply(t.kind, t.rt, t.group, t.kind == Kind.Shake ? t.from : t.to, 1f, t.amount, true, t.text, t.format);
+            t.active = false; t.rt = null; t.group = null; t.text = null;
         }
 
-        static void Apply(Kind kind, RectTransform rt, CanvasGroup g, Vector3 v, float k, float amount, bool end)
+        static void Apply(Kind kind, RectTransform rt, CanvasGroup g, Vector3 v, float k, float amount, bool end, TMPro.TMP_Text text = null, string format = null)
         {
             switch (kind)
             {
                 case Kind.Scale: if (rt) rt.localScale = v; break;
                 case Kind.Position: if (rt) rt.anchoredPosition = v; break;
                 case Kind.Alpha: if (g) g.alpha = v.x; break;
+                case Kind.Count: if (text) text.SetText(format ?? "{0:0}", end ? v.x : Mathf.Floor(v.x)); break;   // SetText(string, float) formats without allocating
                 case Kind.Punch:
                     if (!rt) break;
                     float p = end ? 1f : 1f + (amount - 1f) * Mathf.Sin(k * Mathf.PI) * (1f - k * .35f);

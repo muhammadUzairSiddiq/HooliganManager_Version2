@@ -86,7 +86,7 @@ public sealed class ModernCityHud : MonoBehaviour
         =>LandscapeUI.Text(name,parent,value,x,y,w,h,size,color??LandscapeUI.White,true);
     static Button Button(Transform parent,string name,string caption,float x,float y,float w,float h,Action action)
     {var b=LandscapeUI.Button(name,parent,caption,x,y,w,h,"dark");b.onClick.AddListener(()=>{AgentSelectionManager.ConsumeUiPointer();action?.Invoke();});return b;}
-    void Update(){HudModalFocus.Sync();StreetTurfDirector.Ensure();if(Time.unscaledTime>=next){next=Time.unscaledTime+.2f;Refresh();}}
+    void Update(){HudModalFocus.Sync();StreetTurfDirector.Ensure();if(BattleManager.instance)HooliganManager.UIKit.Wp15.Wp15OrderPings.Tick(BattleManager.instance.PlayerAgents);if(Time.unscaledTime>=next){next=Time.unscaledTime+.2f;Refresh();}}
     void Refresh()
     {
         var d=GameManager.Data;if(d==null||!goal)return;
@@ -368,6 +368,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
     readonly List<AgentController> selected = new();
     readonly Dictionary<AgentData, int> profileSlots = new();
     readonly ReferenceObjectiveTick[] ticks = new ReferenceObjectiveTick[4];
+    HooliganManager.UIKit.Wp15.Wp15CompactRail compactRail;   // 23 Dec simple HUD: goals as icons, tap to read
     readonly TextMeshProUGUI[] taskTitles = new TextMeshProUGUI[4];
     readonly TextMeshProUGUI[] taskProgress = new TextMeshProUGUI[4];
 
@@ -410,6 +411,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             ReferenceHudSkin.Type(taskProgress[i]);
         }
         PlaceButton(objective.Find("Next").GetComponent<Button>(), 8, 202, PanelWidth - 16, 33, 19);
+        compactRail = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled ? HooliganManager.UIKit.Wp15.Wp15CompactRail.Attach(objective, ticks.Length, 44, 40, (RectTransform)objective.Find("Next"), ticks) : null;
         var matchday = (RectTransform)frame.Find("LiveMatchday");
         LandscapeUI.Place(matchday, PanelWidth + 26, 70, 690, 48);
         LandscapeUI.Place((RectTransform)matchday.Find("Headline"), 12, 4, 500, 40);
@@ -550,10 +552,12 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             for (int i = 0; i < ticks.Length; i++)
             {
                 bool has = i < duties.Count;
+                if (compactRail && !has) compactRail.SetRow(i, HooliganManager.UIKit.Wp15.Wp15GoalState.None);
                 ticks[i].gameObject.SetActive(has);
                 if (!has) { taskTitles[i].text = ""; taskProgress[i].text = ""; continue; }
                 var duty = duties[i];
                 ticks[i].SetComplete(duty.done);
+                if (compactRail) compactRail.SetRow(i, duty.done ? HooliganManager.UIKit.Wp15.Wp15GoalState.Done : duty.open ? HooliganManager.UIKit.Wp15.Wp15GoalState.Current : HooliganManager.UIKit.Wp15.Wp15GoalState.Pending);
                 taskTitles[i].text = duty.title;
                 taskTitles[i].color = duty.open && !duty.done ? Color.white : LandscapeUI.Muted;
                 taskProgress[i].text = duty.progress ?? "";
@@ -577,6 +581,8 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             bool counter = hasStep && all[index].target > 1;
             taskProgress[i].text = counter ? $"{Mathf.Min(all[index].progress, all[index].target)}/{all[index].target}" : "";
             taskTitles[i].rectTransform.sizeDelta = new Vector2(PanelWidth - (counter ? 99 : 54), 38);
+            if (compactRail) compactRail.SetRow(i, !(custom || hasStep) ? HooliganManager.UIKit.Wp15.Wp15GoalState.None : hasStep && all[index].Complete ? HooliganManager.UIKit.Wp15.Wp15GoalState.Done : custom || index == active ? HooliganManager.UIKit.Wp15.Wp15GoalState.Current : HooliganManager.UIKit.Wp15.Wp15GoalState.Pending,
+                counter ? Mathf.Min(all[index].progress, all[index].target) : 0, counter ? all[index].target : 0);
         }
     }
 
@@ -696,6 +702,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         readonly Image portrait, health, stamina;
         readonly RawImage profile;
         readonly TextMeshProUGUI initial, name, hp, energy;
+        readonly HooliganManager.UIKit.Wp15.Wp15Rings rings;
         AgentController actor;
 
         public CrewTile(RectTransform parent, int index)
@@ -726,6 +733,14 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             ReferenceHudSkin.Type(energy);
             health = Meter("Health", 33, new Color(.36f,.88f,.23f));
             stamina = Meter("Stamina", 54, new Color(.95f,.75f,.21f));
+            if (HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled)
+            {   // 23 Dec simple HUD: HP / STA rings round the portrait instead of two text lines and two meters
+                foreach (var g in new Graphic[] { portrait, profile, initial }) { var r = g.rectTransform; r.sizeDelta = new Vector2(44, 44); r.anchoredPosition += new Vector2(10, -6); }
+                rings = HooliganManager.UIKit.Wp15.Wp15Rings.Around(portrait.rectTransform, 58);
+                hp.gameObject.SetActive(false); energy.gameObject.SetActive(false);
+                health.transform.parent.gameObject.SetActive(false); stamina.transform.parent.gameObject.SetActive(false);
+                name.rectTransform.anchoredPosition += new Vector2(0, -18);
+            }
         }
 
         Image Meter(string label, float y, Color color)
@@ -755,6 +770,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             energy.SetText("Stamina   {0:0}%", 100 * staminaRatio);
             health.rectTransform.sizeDelta = new Vector2((MeterWidth - 10) * Mathf.Clamp01(member.CurrentHp / Mathf.Max(1, member.Data.MaxHp)), 4);
             stamina.rectTransform.sizeDelta = new Vector2((MeterWidth - 10) * staminaRatio, 4);
+            if (rings) rings.Set(member.CurrentHp / Mathf.Max(1f, member.Data.MaxHp), staminaRatio);
         }
     }
 }

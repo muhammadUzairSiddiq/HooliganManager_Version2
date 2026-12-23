@@ -40,13 +40,18 @@ namespace HooliganManager.UIKit.Wp15
                 float w = showAdd ? 262 : 206;
                 Wp15Ui.Size(chip, w, 72);
                 chips[i] = chip.rectTransform;
+                // 23 Dec premium: chunky pill (inner gloss band + dark lip), glossy plate behind the currency icon
+                var gloss = Wp15Ui.Image("Gloss", chip.transform, Wp15Atlas.Get("pill"), new Color(1, 1, 1, .1f)); gloss.type = Image.Type.Sliced; Wp15Ui.FillWidth(gloss.rectTransform, 6, 6, 5, 30);
+                chip.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -5);
+                Wp15Premium.Plate(chip.transform, Wp15Anchor.Left, -34, 0, 120, Color.white);
                 var icon = Wp15Ui.Image("Icon", chip.transform, Wp15Anchor.Left, -14, 0, 80, 80, Wp15Atlas.Currency(Order[i]), Color.white);
                 values[i] = Wp15Ui.Text(chip.transform, "0", Wp15Anchor.Left, 74, 0, w - 74 - (showAdd ? 70 : 16), 72, 36, th.text, true);
-                values[i].fontStyle = FontStyles.Bold; values[i].characterSpacing = 0; values[i].enableAutoSizing = true; values[i].fontSizeMin = 24;
+                values[i].fontStyle = values[i].font == Wp15Fonts.Display ? FontStyles.Normal : FontStyles.Bold; values[i].characterSpacing = 1; values[i].enableAutoSizing = true; values[i].fontSizeMin = 24;
                 if (showAdd)
                 {
                     var add = Wp15Ui.IconButton(chip.transform, "plus", "Add_" + Keys[i], Wp15Anchor.Right, 9, 0, 54, Wp15Accent.Firm);
-                    add.body.sprite = Wp15Atlas.Get("circle"); add.body.type = Image.Type.Simple; add.body.color = th.firm;
+                    add.body.sprite = Wp15Atlas.Get("pill"); add.body.type = Image.Type.Sliced; add.body.color = th.firm;   // 23 Dec premium: bevelled glossy "+"
+                    add.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -4);
                     add.icon.color = th.textOnLight;
                     string action = "shop:" + Keys[i];
                     add.Clicked += () => Wp15Router.Request(action);
@@ -82,15 +87,16 @@ namespace HooliganManager.UIKit.Wp15
                 if (shown[i] == target[i]) continue;
                 float k = Wp15Motion.Reduced ? 1f : Mathf.Clamp01((Time.unscaledTime - countStart[i]) / .6f);
                 int v = k >= 1f ? target[i] : Mathf.RoundToInt(Mathf.Lerp(shown[i], target[i], k * k * (3f - 2f * k)));
-                if (k >= 1f) { shown[i] = target[i]; Write(i, v, true); } else Write(i, v, false);
+                if (k >= 1f) { shown[i] = target[i]; Write(i, v, true); Wp15Motion.Punch(values[i].rectTransform, 1.22f, .22f); }   // number bounce on landing
+                else Write(i, v, false);
             }
         }
 
         void Write(int i, int v, bool final)
         {
             if (!values[i]) return;
-            if (final) UiText.Set(values[i], v.ToString("N0"));
-            else values[i].SetText("{0}", v);   // allocation-free while counting
+            if (final) UiText.Set(values[i], "<mspace=.56em>" + v.ToString("N0"));   // tabular digits: the bar does not jitter while counting
+            else values[i].SetText("<mspace=.56em>{0}", v);   // allocation-free while counting
         }
     }
 }

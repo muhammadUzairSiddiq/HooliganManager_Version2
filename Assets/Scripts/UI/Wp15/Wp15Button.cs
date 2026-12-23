@@ -40,6 +40,7 @@ namespace HooliganManager.UIKit.Wp15
             normalSprite = Wp15Atlas.Get("button"); pressedSprite = Wp15Atlas.Get("buttonPressed");
             body = gameObject.AddComponent<Image>(); body.sprite = normalSprite; body.type = Image.Type.Sliced;
             body.pixelsPerUnitMultiplier = 104f / height;
+            var drop = gameObject.AddComponent<Shadow>(); drop.effectColor = new Color(0, 0, 0, .45f); drop.effectDistance = new Vector2(0, -7);   // 23 Dec premium: outer drop shadow
             SetAccent(accent);
             content = Wp15Ui.Rect("Content", rt); Wp15Ui.Fill(content, 18, 8, 18, 0);
             Wp15Ui.Row(content, 14, TextAnchor.MiddleCenter);
@@ -101,6 +102,14 @@ namespace HooliganManager.UIKit.Wp15
             if (label) label.color = labelColor;
             if (icon) icon.color = iconColor;
         }
+
+        Wp15Badge badge; Wp15Shine shine;
+
+        /// <summary>Primary CTA (PLAY, SELECT, WATCH, BUY): slow shine sweep. Safe to call twice.</summary>
+        public Wp15Button Primary() { if (!shine) shine = Wp15Premium.Shine((RectTransform)transform); return this; }
+
+        /// <summary>Red count badge top-right (0 hides it).</summary>
+        public void SetBadge(int n) { if (!badge) { if (n <= 0) return; badge = Wp15Premium.Badge((RectTransform)transform); } badge.Set(n); }
 
         public void SetLabel(string text) { if (label) UiText.Set(label, text); }
 

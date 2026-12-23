@@ -148,6 +148,7 @@ namespace HooliganManager.UIKit.Wp15
             var shadow = Image("Shadow", root, Wp15Atlas.Get("shadow"), new Color(0, 0, 0, .55f)); Fill(shadow.rectTransform, -26, -34, -26, -18);
             var img = root.gameObject.AddComponent<Image>(); img.sprite = Wp15Atlas.Get("panel"); img.type = UnityEngine.UI.Image.Type.Sliced; img.color = Color.white; img.raycastTarget = raycast;
             var hatch = Image("Hatch", root, Wp15Atlas.Get("hatch"), Color.white); hatch.type = UnityEngine.UI.Image.Type.Tiled; Fill(hatch.rectTransform, 2, 2, 2, 2);
+            if (w >= 260 && h >= 140) Wp15Premium.Brackets(root, new Color(T.steelHi.r, T.steelHi.g, T.steelHi.b, .55f));   // 23 Dec premium: metal corner brackets
             if (title != null) Header(root, title, tick ?? T.firm, w);
             return img;
         }
@@ -198,7 +199,13 @@ namespace HooliganManager.UIKit.Wp15
             t.fontSize = size; t.color = color; t.alignment = align; t.raycastTarget = false;
             t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Ellipsis;
             t.enableAutoSizing = true; t.fontSizeMax = size; t.fontSizeMin = Mathf.Max(T.label * .85f, size * .6f);
-            if (display) { t.fontStyle = FontStyles.Bold | FontStyles.UpperCase; t.characterSpacing = T.display || Wp15Fonts.Display ? 2f : -1f; }
+            if (display)
+            {   // 23 Dec premium: Barlow Condensed is already bold (no faux bold), wider tracking, shared outline + drop shadow material
+                bool barlow = font && font == Wp15Fonts.Display;
+                t.fontStyle = barlow ? FontStyles.UpperCase : FontStyles.Bold | FontStyles.UpperCase;
+                t.characterSpacing = T.display || barlow ? (size >= 40 ? 4f : 3f) : -1f;
+                if (barlow && size >= 24 && Wp15Fonts.DisplayFx) t.fontSharedMaterial = Wp15Fonts.DisplayFx;
+            }
             else t.fontStyle = FontStyles.Normal;
         }
 
@@ -234,8 +241,16 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>Accent ribbon with arrow ends (modal header band).</summary>
         public static Image Ribbon(Transform parent, string text, Wp15Accent accent, Wp15Anchor a, float x, float y, float w, float h, float size = 46)
         {
+            // 23 Dec premium: dark fold triangles under both ends (drawn first = behind the band)
+            var fsp = Wp15Atlas.Get("fold");
+            if (fsp) for (int i = 0; i < 2; i++)
+            {
+                var f = Image("Fold" + i, parent, a, x + (i == 0 ? -w * .5f + h * .3f : w * .5f - h * .3f), y + h * .78f, h * .42f, h * .42f, fsp, new Color(0, 0, 0, .6f));
+                if (i == 0) f.rectTransform.localScale = new Vector3(-1, 1, 1);
+            }
             var img = Image("Ribbon", parent, a, x, y, w, h, Wp15Atlas.Get("ribbon"), T.Accent(accent));
             img.pixelsPerUnitMultiplier = 72f / h;
+            var rs = img.gameObject.AddComponent<Shadow>(); rs.effectColor = new Color(0, 0, 0, .5f); rs.effectDistance = new Vector2(0, -8);
             var t = Text(img.transform, text, Wp15Anchor.Center, 0, 0, w - 90, h, size, T.OnAccent(accent), true, TextAlignmentOptions.Center);
             t.characterSpacing = 4;
             return img;

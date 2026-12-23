@@ -64,6 +64,16 @@ namespace HooliganManager.UIKit.Wp15
             new Entry("cur_gems", 802, 396, 96, 96, 0, 0, 0, 0),
             new Entry("cur_supplies", 902, 396, 96, 96, 0, 0, 0, 0),
             new Entry("cur_intel", 2, 296, 96, 96, 0, 0, 0, 0),
+            new Entry("icon_van", 102, 296, 96, 96, 0, 0, 0, 0),    // 23 Dec: drawn into the free slots (bake/add_icons.ps1, i-van.svg)
+            // 23 Dec premium pass (bake/premium.html): bottom strip, free before
+            new Entry("shine", 0, 4, 48, 120, 0, 0, 0, 0),
+            new Entry("badge", 60, 76, 48, 48, 0, 0, 0, 0),
+            new Entry("starFill", 120, 60, 64, 64, 0, 0, 0, 0),
+            new Entry("bracket", 196, 96, 28, 28, 0, 0, 0, 0),
+            new Entry("plateRadial", 240, 4, 120, 120, 0, 0, 0, 0),
+            new Entry("fold", 372, 84, 40, 40, 0, 0, 0, 0),
+            new Entry("confetti", 424, 114, 20, 10, 0, 0, 0, 0),
+            new Entry("icon_cell", 202, 296, 96, 96, 0, 0, 0, 0),   // i-cell.svg
             new Entry("crest_firm", 0, 124, 120, 140, 0, 0, 0, 0),
             new Entry("crest_rival", 130, 124, 120, 140, 0, 0, 0, 0),
             new Entry("crest_police", 260, 124, 120, 140, 0, 0, 0, 0),

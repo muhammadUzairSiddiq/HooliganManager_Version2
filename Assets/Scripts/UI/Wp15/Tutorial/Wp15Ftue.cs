@@ -54,7 +54,21 @@ namespace HooliganManager.UIKit.Wp15
         public static bool Running => Current;
         public static event Action<string> Unlocked;
 
-        const string Prefix = "HM_WP15_FTUE_";
+        const string RealPrefix = "HM_WP15_FTUE_";
+        /// <summary>Editor playtests set a QA prefix so a run never touches the player's real tutorial progress.</summary>
+        public static string QaPrefix;
+        static string Prefix => string.IsNullOrEmpty(QaPrefix) ? RealPrefix : QaPrefix;
+
+        // ---------- QA hooks (editor playtests ftue-hooligan / ftue-police; read-only apart from PressPrimary) ----------
+        public int StepIndex => index;
+        public int StepCount => cfg != null ? cfg.Steps.Count : 0;
+        public Wp15FtueStep CurrentStep => step;
+        public RectTransform Spotlit => found;
+        public bool Ended => ended;
+        public bool Celebrating => doneHold >= 0f;
+        /// <summary>Same as tapping the coach card button (Send van, End shift, Open shop, Got it).</summary>
+        public void PressPrimary() { if (coach != null) coach.PrimaryPressed?.Invoke(); }
+        public static void MarkIntroSeen(string id) => PlayerPrefs.SetInt(Prefix + id + "_intro", 1);
         Config cfg; Wp15Coach coach; Wp15GoalBanner banner; Wp15TypedText typer;
         int index = -1; Wp15FtueStep step; float doneHold = -1f; float searchAt; RectTransform found; bool ended;
 
@@ -138,7 +152,12 @@ namespace HooliganManager.UIKit.Wp15
 
         void Retarget()
         {
-            if (step.Button != null) { var b = step.Button(); if (b) { if (b != found) { found = b; coach.Target(b); } return; } }
+            if (step.Button != null)
+            {
+                var b = step.Button(); if (b) { if (b != found) { found = b; coach.Target(b); } return; }
+                // 23 Dec: the step says "no button now" (e.g. PATROL already armed): drop the stale spotlight, or a second tap on it disarms the order (ftue-police stuck at Patrol)
+                if (string.IsNullOrEmpty(step.ButtonName)) found = null;
+            }
             if (!string.IsNullOrEmpty(step.ButtonName))
             {
                 if (!found || !found.gameObject.activeInHierarchy) found = FindButton(step.ButtonName);

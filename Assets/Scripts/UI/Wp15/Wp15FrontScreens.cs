@@ -38,6 +38,8 @@ namespace HooliganManager.UIKit.Wp15
     public sealed class Wp15MainMenuScreen : Wp15Screen
     {
         TextMeshProUGUI firm, club, rank, matchday, opponent, payout; Wp15Meter rep, heat; Wp15Button play;
+        Wp15Button shopTile;
+        static PlayerData fresh;   // new-save defaults for the no-career card
 
         protected override void Build()
         {
@@ -82,13 +84,14 @@ namespace HooliganManager.UIKit.Wp15
             matchday = Wp15Ui.Text(next.transform, "", Wp15Anchor.TopLeft, 46, 76, 540, 50, T.h3, T.text, true);
             opponent = Wp15Ui.Text(next.transform, "", Wp15Anchor.TopLeft, 46, 126, 540, 40, 26, T.textMuted);
             play = Wp15Ui.Button(Safe, "Play", "play", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.BottomRight, 48, 48, 620);
-            play.Clicked += Route(Wp15Router.Play); play.gameObject.AddComponent<Wp15Breathe>().amount = .025f;
+            play.Primary(); play.Clicked += Route(Wp15Router.Play); play.gameObject.AddComponent<Wp15Breathe>().amount = .025f;
             Enter(next, Wp15Enter.SlideLeft, .2f); Enter(play, Wp15Enter.Pop, .3f);
         }
 
         void NavTile(Transform parent, string icon, string label, string action, Color c)
         {
             var b = Wp15Ui.CommandTile(parent, icon, label, c, 144); Wp15Ui.Size(b, 200, 144);
+            if (action == "shop") shopTile = b;
             b.Clicked += Route(action);
         }
 
@@ -98,15 +101,21 @@ namespace HooliganManager.UIKit.Wp15
         public void Refresh()
         {
             var d = GameManager.Data;
-            UiText.Set(firm, d != null ? d.FirmName : "Your firm");
-            UiText.Set(club, d != null ? d.ClubName : "");
-            if (d != null)
-            {
-                rep.Set(Mathf.Clamp01(d.Reputation / 100f)); heat.Set(Mathf.Clamp01(d.PoliceHeat / 5f));
-                rank.SetText("#{0}", d.Ranking); matchday.SetText("Matchday {0}", d.MatchDay);
-                UiText.Set(opponent, "vs " + d.RivalClubName);
-            }
+            // 23 Dec: before a career exists the card shows the new-save defaults (club, first fixture), never blanks
+            var p = d ?? (fresh ??= new PlayerData());
+            UiText.Set(firm, d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Start your firm");
+            UiText.Set(club, string.IsNullOrEmpty(p.ClubName) ? "North City FC" : p.ClubName);
+            rep.Set(Mathf.Clamp01(Mathf.Max(d != null ? 0f : .08f, p.Reputation / 100f))); heat.Set(Mathf.Clamp01(p.PoliceHeat / 5f));
+            if (d != null && d.Ranking > 0) rank.SetText("#{0}", d.Ranking); else UiText.Set(rank, "New");
+            matchday.SetText("Matchday {0}", Mathf.Max(1, p.MatchDay));
+            UiText.Set(opponent, "vs " + (string.IsNullOrEmpty(p.RivalClubName) ? "East Town FC" : p.RivalClubName));
             var s = DailyRewardService.Status(out _, out _);
+            if (shopTile)
+            {   // 23 Dec premium: red badge = free things waiting in the shop (login claim + ads ready now)
+                int n = s == DailyStatus.Ready ? 1 : 0;
+                foreach (var v in AdOfferService.Views()) if (v.CanWatch) n++;
+                shopTile.SetBadge(n);
+            }
             UiText.Set(payout, s == DailyStatus.Ready ? "Daily reward ready" : "");
         }
     }
@@ -124,7 +133,7 @@ namespace HooliganManager.UIKit.Wp15
             Enter(back, Wp15Enter.SlideRight, 0); Enter(title, Wp15Enter.SlideRight, .04f);
 
             var row = Wp15Ui.Rect("Cards", Safe); Wp15Ui.Fill(row, 120, 120, 120, 170);
-            Wp15Ui.Row(row, 48, TextAnchor.MiddleCenter, true).childControlHeight = true;
+            { var hl = Wp15Ui.Row(row, 48, TextAnchor.MiddleCenter, true); hl.childControlHeight = true; hl.childForceExpandHeight = true; }   // 23 Dec: cards fill the row height (they collapsed to their tiny preferred height)
             Card(row, "Home turf", "Defend your streets", "firm", Wp15Accent.Firm, "mode:home", .1f);
             Card(row, "Away day", "Take the fight to them", "rival", Wp15Accent.Rival, "mode:away", .17f);
             Card(row, "Police", "Keep the city calm", "police", Wp15Accent.Police, "mode:police", .24f);
@@ -138,7 +147,7 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Ui.Image("Crest", card.transform, Wp15Anchor.Top, 0, 70, 240, 266, Wp15Atlas.Crest(crest), Color.white);
             Wp15Ui.Text(card.transform, name, Wp15Anchor.Top, 0, 380, 540, 70, T.h1, T.text, true, TextAlignmentOptions.Center);
             Wp15Ui.Text(card.transform, line, Wp15Anchor.Top, 0, 456, 540, 44, 28, T.textMuted, false, TextAlignmentOptions.Center);
-            var b = Wp15Ui.Button(card.transform, "Select", "play", accent, Wp15ButtonSize.Medium, Wp15Anchor.Bottom, 0, 40, 480);
+            var b = Wp15Ui.Button(card.transform, "Select", "play", accent, Wp15ButtonSize.Medium, Wp15Anchor.Bottom, 0, 40, 480); b.Primary();
             b.Clicked += Route(action);
             var hit = card.gameObject.AddComponent<Button>(); hit.transition = Selectable.Transition.None;
             hit.onClick.AddListener(() => { Wp15Motion.Punch(card.rectTransform, 1.04f); Go(action); });

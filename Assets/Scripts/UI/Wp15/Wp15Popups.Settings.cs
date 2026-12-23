@@ -28,7 +28,7 @@ namespace HooliganManager.UIKit.Wp15
             var col = Wp15Ui.Column(body, 26); col.childControlHeight = false;
             SliderRow(body, "Music", SettingsService.MusicVolume, v => SettingsService.MusicVolume = v);
             SliderRow(body, "Sound FX", SettingsService.SfxVolume, v => SettingsService.SfxVolume = v);
-            var toggles = Wp15Ui.Rect("Toggles", body); Wp15Ui.Size(toggles, 990, 90); Wp15Ui.Row(toggles, 20, TextAnchor.MiddleLeft, true).childControlHeight = true;
+            var toggles = Wp15Ui.Rect("Toggles", body); Wp15Ui.Size(toggles, 990, 90); { var hl = Wp15Ui.Row(toggles, 20, TextAnchor.MiddleLeft, true); hl.childControlHeight = true; hl.childForceExpandHeight = true; }   // 23 Dec: cards fill the row height (they collapsed to their tiny preferred height)
             ToggleCard(toggles, "vibrate", "Vibration", SettingsService.Vibration, v => SettingsService.Vibration = v);
             ToggleCard(toggles, "special", "Reduced motion", GameFeedback.ReducedMotion, v => GameFeedback.ReducedMotion = v);
             var qLabel = Wp15Ui.Text(body, "Graphics quality", Wp15Anchor.TopLeft, 0, 0, 600, 34, 26, T.textMuted, true); Wp15Ui.Size(qLabel, 990, 34);

@@ -327,6 +327,7 @@ namespace HooliganManager.UIKit.Wp15
         public Wp15ResultChoice[] choices;        // when set: these buttons replace Replay / Double / Continue
         public Action onClosedByChoice;           // runs after any choice closes the popup
         public bool victory; public string title, subtitle; public Wp15HudMode mode;
+        public int stars = -1;                    // 0..3 star rating; -1 = auto (victory: 3 with 3+ rewards, else 2; defeat: none)
         public (string label, string value)[] stats;
         public Wp15RewardItem[] rewards;
         public Action onContinue, onReplay, onDouble;   // onDouble = optional rewarded-ad "Double rewards"
@@ -341,8 +342,16 @@ namespace HooliganManager.UIKit.Wp15
             var panel = Wp15Popups.Frame("ResultPopup", 1300, 820, 40);
             var accent = s.victory ? (s.mode == Wp15HudMode.Police ? Wp15Accent.Police : Wp15Accent.Firm) : Wp15Accent.Rival;
             Wp15Ui.Ribbon(panel.transform, s.title ?? (s.victory ? "Victory" : "Defeat"), accent, Wp15Anchor.Top, 0, -48, 760, 100, 64);
+            if (s.victory)
+            {   // 23 Dec premium: star rating above the banner + confetti shower
+                int st = s.stars >= 0 ? Mathf.Clamp(s.stars, 0, 3) : s.rewards != null && s.rewards.Length >= 3 ? 3 : 2;
+                Wp15Premium.Stars(panel.transform, Wp15Anchor.Top, 0, -150, st, 3, 84);
+                Wp15Premium.Confetti(panel.transform);
+            }
             if (s.victory) Wp15Motion.Shake(panel.rectTransform, 12f, .22f, .3f);
-            Wp15Ui.Image("Crest", panel.transform, Wp15Anchor.TopLeft, 70, 90, 220, 244, Wp15Atlas.Crest(s.mode == Wp15HudMode.Police ? "police" : "firm"), s.victory ? Color.white : new Color(1, 1, 1, .5f));
+            else Wp15Motion.ScreenShake(panel.transform, 14f, .3f, .25f);   // 23 Dec juice: defeat thud
+            var crest = Wp15Ui.Image("Crest", panel.transform, Wp15Anchor.TopLeft, 70, 90, 220, 244, Wp15Atlas.Crest(s.mode == Wp15HudMode.Police ? "police" : "firm"), s.victory ? Color.white : new Color(1, 1, 1, .5f));
+            if (s.victory) Wp15Motion.Burst(crest.rectTransform, T.Accent(accent), 16, .32f);
             if (!string.IsNullOrEmpty(s.subtitle)) Wp15Ui.Text(panel.transform, s.subtitle, Wp15Anchor.TopLeft, 330, 90, 900, 50, T.h3, T.textMuted);
             var stats = Wp15Ui.Rect("Stats", panel.transform, Wp15Anchor.TopLeft, 330, 160, 900, 260); Wp15Ui.Column(stats, 10);
             int n = s.stats != null ? s.stats.Length : 0; var rows = new RectTransform[n];
@@ -350,7 +359,8 @@ namespace HooliganManager.UIKit.Wp15
             {
                 var row = Wp15Ui.Rect("Stat" + i, stats); Wp15Ui.Size(row, 900, 52); rows[i] = row;
                 Wp15Ui.Text(row, s.stats[i].label, Wp15Anchor.Left, 0, 0, 560, 52, 28, T.textMuted);
-                Wp15Ui.Text(row, s.stats[i].value, Wp15Anchor.Right, 0, 0, 320, 52, 34, T.text, true, TextAlignmentOptions.MidlineRight);
+                var valueText = Wp15Ui.Text(row, s.stats[i].value, Wp15Anchor.Right, 0, 0, 320, 52, 34, T.text, true, TextAlignmentOptions.MidlineRight);
+                Wp15Motion.TryCountUp(valueText, s.stats[i].value, .3f + i * Wp15Motion.Stagger, .55f);
             }
             Wp15Motion.StaggerIn(rows, new Vector2(80, 0), .25f);
             if (n == 0 && !string.IsNullOrEmpty(s.body)) { var bt = Wp15Ui.Text(panel.transform, s.body, Wp15Anchor.TopLeft, 330, 160, 900, 270, 30, T.text, false, TextAlignmentOptions.TopLeft); bt.enableAutoSizing = true; bt.fontSizeMin = 20; }
@@ -362,10 +372,12 @@ namespace HooliganManager.UIKit.Wp15
                 {
                     var chip = Wp15Ui.Image("Reward" + i, rw, Wp15Atlas.Get("pillFrame"), new Color(.1f, .14f, .2f, .95f)); Wp15Ui.Size(chip, 260, 96);
                     Wp15Ui.Image("Icon", chip.transform, Wp15Anchor.Left, -6, 0, 100, 100, Wp15Atlas.Get(s.rewards[i].sprite), Color.white);
-                    Wp15Ui.Text(chip.transform, s.rewards[i].amount, Wp15Anchor.Left, 100, 0, 150, 96, 36, T.text, true);
+                    var amountText = Wp15Ui.Text(chip.transform, s.rewards[i].amount, Wp15Anchor.Left, 100, 0, 150, 96, 36, T.text, true);
+                    if (Wp15Motion.TryCountUp(amountText, s.rewards[i].amount, .55f + i * .1f)) Wp15Motion.Burst(chip.rectTransform, T.reward, 10, 1.2f + i * .1f, 160f);
                     pops[i] = chip.rectTransform;
                 }
                 Wp15Motion.StaggerPop(pops, .5f, .1f, .4f);
+                if (s.victory && s.rewards.Length >= 3) Wp15Motion.ScreenShake(panel.transform, 8f, .2f, 1.25f);   // big reward
             }
             var buttons = Wp15Ui.Rect("Buttons", panel.transform, Wp15Anchor.Bottom, 0, 44, 1200, 96); Wp15Ui.Row(buttons, 24, TextAnchor.MiddleCenter);
             if (s.choices != null && s.choices.Length > 0)

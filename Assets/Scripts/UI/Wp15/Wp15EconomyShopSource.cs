@@ -25,6 +25,7 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         // ── Daily: rewarded ads ─────────────────────────────────────────
+        static bool IsMedic(string id) => EconomyBalanceTable.Load().Offer(id)?.healsOne ?? false;
         static AdOfferView Any() => AdOfferService.Views().FirstOrDefault();
         public int AdsPerDay => Any()?.windowCap ?? EconomyBalanceTable.Load().adsPerWindow;
         public int AdsLeftToday { get { var v = Any(); return v == null ? 0 : Mathf.Max(0, v.windowCap - v.windowUsed); } }
@@ -53,6 +54,9 @@ namespace HooliganManager.UIKit.Wp15
             }
         }
 
+        /// <summary>Display amount before a career exists: the table amount at level 1 (claiming still uses AdOfferService).</summary>
+        static int BaseAmount(string id) { var bal = EconomyBalanceTable.Load(); var def = bal.Offer(id); return def == null || def.doublesDailyLogin || def.healsOne ? 0 : bal.AmountFor(def, 1); }
+
         public IReadOnlyList<Wp15ShopCard> AdRewards
         {
             get
@@ -65,7 +69,7 @@ namespace HooliganManager.UIKit.Wp15
                     adCards.Add(new Wp15ShopCard
                     {
                         id = v.id, adButton = true, price = "Watch", locked = !v.CanWatch, sprite = Wp15RewardItem.Of(v.currency, 0).sprite,
-                        title = v.id == "ad_daily_double" ? "Double login" : "+" + ShopService.Text(v.currency, v.amount),
+                        title = v.id == "ad_daily_double" ? "Double login" : IsMedic(v.id) ? "Field medic" : "+" + ShopService.Text(v.currency, v.amount > 0 ? v.amount : BaseAmount(v.id)),   // 23 Dec: no save yet = the level-1 amount from the economy table, not 0
                         subtitle = v.CanWatch ? Math.Max(0, v.capToday - v.usedToday) + " / " + v.capToday + " left" : v.Reason,
                     });
                 }
@@ -119,6 +123,11 @@ namespace HooliganManager.UIKit.Wp15
                     locked = o.availability == OfferAvailability.Unavailable, highlight = o.badge == "BEST VALUE" || o.Kind == IapKind.StarterBundle,
                     sprite = Sprite(o),
                 };
+                if (itemTab && OutfitService.IsOutfit(o.Key) && OutfitService.Owned(o.Key))
+                {   // owned outfit: tap to equip / unequip (visual tint on the crew, no stat effect)
+                    bool on = OutfitService.Equipped == o.Key;
+                    c.owned = false; c.locked = false; c.price = on ? "Equipped" : "Equip"; c.tag = on ? "ON CREW" : null; c.subtitle = "Tap to " + (on ? "take off" : "wear");
+                }
                 if (o.Kind == IapKind.LimitedOffer && o.secondsLeft > 0) c.subtitle = "Ends in " + DailyRewardService.Format(o.secondsLeft);
                 scratch.Add(c);
             }
@@ -168,6 +177,12 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (!rewarded) { Changed?.Invoke(); return; }                // cancelled / failed: nothing was granted, no cap used
             var after = AdOfferService.View(v.id);
+            if (IsMedic(v.id))
+            {
+                Wp15Popups.Reward(new Wp15RewardSpec { ribbon = "Field medic", headline = "Crew member recovered", subline = "Fully healed and back on their feet", primary = "OK",
+                    counterTag = Math.Max(0, after.windowCap - after.windowUsed) + " / " + after.windowCap + " left today", counterNote = AdResetText });
+                Changed?.Invoke(); return;
+            }
             Wp15Popups.AdReward(v.currency, v.amount, Math.Max(0, after.windowCap - after.windowUsed), after.windowCap, AdResetText,
                 after.CanWatch ? (Action)(() => WatchAd(v.id)) : null, null);
             Changed?.Invoke();
@@ -197,6 +212,12 @@ namespace HooliganManager.UIKit.Wp15
                     if (ShopService.Exchange(o)) Wp15Popups.Reward(new Wp15RewardSpec { ribbon = "Exchanged", headline = o.label, items = new[] { Wp15RewardItem.Of(o.to, o.amount) } });
                     Changed?.Invoke();
                 });
+                return;
+            }
+            if (OutfitService.IsOutfit(cardId) && OutfitService.Owned(cardId))
+            {
+                OutfitService.Equip(OutfitService.Equipped == cardId ? "" : cardId);
+                Changed?.Invoke();
                 return;
             }
             var p = IapService.Instance.Catalog.Find(cardId);

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace HooliganManager.UIKit.Wp15
 {
     /// <summary>
-    /// The single WP15 UI texture (Resources/Wp15/wp15_atlas.png, 1024x1024: 9-slice shapes, 41 icons, 4 crests), sliced at runtime.
+    /// The single WP15 UI texture (Resources/Wp15/wp15_atlas.png, 1024x1024: 9-slice shapes, 43 icons (van, cell added 23 Dec), 4 crests), sliced at runtime.
     /// Sprites are created once on first use and cached, so screens share one texture and one draw-call batch.
     /// Shape sprites are white or greyscale and tinted with Image.color; currency icons and crests are full colour.
     /// </summary>

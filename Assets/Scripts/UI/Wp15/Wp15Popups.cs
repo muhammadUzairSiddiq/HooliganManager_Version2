@@ -25,7 +25,7 @@ namespace HooliganManager.UIKit.Wp15
     }
 
     /// <summary>
-    /// WP15 popups on one overlay canvas (sorting 500, survives scene loads). Only one popup at a time: opening a new one closes
+    /// WP15 popups on one overlay canvas (sorting 30500, survives scene loads). Only one popup at a time: opening a new one closes
     /// the old. The currency bar stays visible above the dim (WP15 rule). Entry: dim 150 ms, panel pop 0.8 → 1.04 → 1; exit 160 ms.
     /// </summary>
     public static partial class Wp15Popups
@@ -39,7 +39,7 @@ namespace HooliganManager.UIKit.Wp15
         static RectTransform Host()
         {
             if (host) return host;
-            host = Wp15Ui.CanvasRoot("WP15 Popups", null, 500, out hostCanvas);
+            host = Wp15Ui.CanvasRoot("WP15 Popups", null, 30500, out hostCanvas);   // 23 Dec: above the legacy HUD and world-label canvases (12000-30000), below transitions (31000+)
             if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(hostCanvas.gameObject);
             return host;
         }
@@ -58,7 +58,7 @@ namespace HooliganManager.UIKit.Wp15
             var inner = Wp15Ui.Rect("Safe", root); Wp15Ui.Fill(inner); inner.gameObject.AddComponent<SafeAreaFitter>();
             if (currencyBar) { var bar = Wp15CurrencyBar.Create(inner, Wp15Anchor.TopRight, 48, 28); }
             var panel = Wp15Ui.Panel("Panel", inner, Wp15Anchor.Center, 0, topOffset, w, h);
-            Wp15Motion.Pop(panel.rectTransform, .03f, .8f, .28f);
+            Wp15Motion.Open(panel.rectTransform, Wp15Ui.Group(panel.rectTransform), .03f, .8f);   // 23 Dec juice: pop + fade
             return panel;
         }
 
@@ -91,6 +91,8 @@ namespace HooliganManager.UIKit.Wp15
             var hero = Wp15Ui.Image("Hero", panel.transform, Wp15Anchor.Top, 0, -150, 200, 220, Wp15Atlas.Get(s.heroSprite), Color.white);
             Wp15Motion.Pop(hero.rectTransform, .12f, .3f, .42f);
             Wp15Motion.Shake(panel.rectTransform, 10f, .2f, .36f);
+            Wp15Motion.Burst(hero.rectTransform, T.reward, 18, .38f);
+            Wp15Motion.ScreenShake(panel.transform, 8f, .2f, .38f);
             Wp15Ui.Ribbon(panel.transform, s.ribbon, s.accent, Wp15Anchor.Top, 0, 84, 760, 84, 52);
             var head = Wp15Ui.Text(panel.transform, s.headline, Wp15Anchor.Top, 0, 190, 1000, 80, s.items == null || s.items.Length == 0 ? 96 : 64, s.headlineColor.a > 0 ? s.headlineColor : T.text, true, TextAlignmentOptions.Center);
             if (!string.IsNullOrEmpty(s.subline)) Wp15Ui.Text(panel.transform, s.subline, Wp15Anchor.Top, 0, 276, 1000, 44, 30, T.textMuted, false, TextAlignmentOptions.Center);
@@ -112,7 +114,8 @@ namespace HooliganManager.UIKit.Wp15
                     var it = s.items[i];
                     if (it.plate.a > 0) Wp15Ui.Image("Plate", card.transform, Wp15Anchor.Top, 0, 22, 110, 110, Wp15Atlas.Get("circle"), it.plate);
                     Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Top, 0, it.plate.a > 0 ? 40 : 22, it.plate.a > 0 ? 74 : 110, it.plate.a > 0 ? 74 : 110, Wp15Atlas.Get(it.sprite), Color.white);
-                    Wp15Ui.Text(card.transform, it.amount, Wp15Anchor.Bottom, 0, 22, 220, 56, 44, T.text, true, TextAlignmentOptions.Center);
+                    var amountText = Wp15Ui.Text(card.transform, it.amount, Wp15Anchor.Bottom, 0, 22, 220, 56, 44, T.text, true, TextAlignmentOptions.Center);
+                    Wp15Motion.TryCountUp(amountText, it.amount, .42f + i * .12f);
                     pops[i] = card.rectTransform;
                 }
                 Wp15Motion.StaggerPop(pops, .3f, .12f, .4f);

@@ -61,7 +61,8 @@ public sealed class CityNewsFeed:MonoBehaviour
     void Awake()
     {
         if(Instance&&Instance!=this){Destroy(gameObject);return;}Instance=this;
-        expanded=PlayerPrefs.GetInt(ExpandedPreferenceKey,1)!=0;scrollLatest=expanded;Build();BindCampaign();
+        expanded=!HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled&&PlayerPrefs.GetInt(ExpandedPreferenceKey,1)!=0;   // 23 Dec simple HUD: starts collapsed, the newest lines show as toasts
+        scrollLatest=expanded;Build();BindCampaign();
     }
     void OnDestroy(){Flush();if(Instance==this)Instance=null;}
     void OnDisable(){Flush();}
@@ -90,6 +91,7 @@ public sealed class CityNewsFeed:MonoBehaviour
             {latest.repeats=Mathf.Min(999,latest.repeats+1);latest.utcTicks=now;MarkChanged();return true;}
         }
         history.Add(new CityNewsRecord{message=message,channel=channel,critical=critical,uniqueKey=uniqueKey,utcTicks=now,clockSeconds=(int)Time.timeSinceLevelLoad,place=PoliceCityMode.Active?"POLICE":CityGameplay.HomeMode?"HOME":"AWAY"});
+        if(HooliganManager.UIKit.Wp15.Wp15FeedToasts.City)HooliganManager.UIKit.Wp15.Wp15FeedToasts.City.Push(Compact(message),critical);
         while(history.Count>MaximumEntries)history.RemoveAt(0);
         MarkChanged();return true;
     }
@@ -168,6 +170,7 @@ public sealed class CityNewsFeed:MonoBehaviour
         layout.padding=new RectOffset(3,3,0,2);layout.spacing=4;
         layout.childControlHeight=true;
         scroll.movementType=ScrollRect.MovementType.Clamped;
+        if(HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled)HooliganManager.UIKit.Wp15.Wp15FeedToasts.City=HooliganManager.UIKit.Wp15.Wp15FeedToasts.Attach(panel,HeaderHeight,Width,()=>!expanded,()=>SetVisible(true));
         body.AddComponent<UiWorldTapBlocker>();header.gameObject.AddComponent<UiWorldTapBlocker>();
     }
     void Render()
