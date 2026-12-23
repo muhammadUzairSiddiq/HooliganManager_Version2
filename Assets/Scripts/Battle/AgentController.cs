@@ -630,6 +630,8 @@ public class AgentController : MonoBehaviour
         float hpBefore = CurrentHp;
         CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * Mathf.Clamp(FightPace, 0.2f, 1f) * GameplayTuning.FightScale);
         DamageTaken?.Invoke(this, hpBefore - CurrentHp, attacker);   // diagnostics hook (playtests: damage by attacker kind); no listener in normal play
+        float lostHp = hpBefore - CurrentHp, maxHp = Mathf.Max(1f, Data != null ? Data.MaxHp : 100f); bool heavyBlow = lostHp >= maxHp * .18f;
+        FightFeel.Hit(transform.position, lostHp, lostHp / maxHp, heavyBlow || (_hitsTaken + 1) % 4 == 0, true, GetHashCode());   // screen-space flash, sparks, tick, red vignette, hit-stop on a heavy blow
         SyncHpToData();
         RefreshHealthBar();
         if (CurrentHp <= 0) GameManager.Save();
@@ -643,7 +645,7 @@ public class AgentController : MonoBehaviour
         _hitsTaken++;
         if (amount > 0) _attackTimer = Mathf.Min(_attackTimer, -GameplayTuning.Current.staggerSeconds);   // stagger: negative timer delays the next swing
         // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.
-        bool interrupted = _anim != null && (_hitsTaken % 4 == 0 ? _anim.PlayKnockdown() : _anim.PlayHit(AgentAnimController.ZoneFrom(attacker), HitFromSide(attacker)));
+        bool interrupted = _anim != null && ((_hitsTaken % 4 == 0 || heavyBlow) ? _anim.PlayKnockdown() : _anim.PlayHit(AgentAnimController.ZoneFrom(attacker), HitFromSide(attacker)));
         if (interrupted) _impactPending = false;
         if (attacker) Recoil(attacker.transform.position);
         if (!_injuryReported && CurrentHp <= Data.MaxHp * .3f) { _injuryReported = true; InjuryNotifications.Report(Data); }

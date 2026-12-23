@@ -818,7 +818,10 @@ public class EnemyController : MonoBehaviour
         if (!IsAlive || !gameObject.activeInHierarchy) return;
         if(attacker is AgentController)RivalSettlement.Break(firmName);
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
+        float hpBeforeHit = CurrentHp;
         CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * Mathf.Clamp(FightPace, 0.2f, 1f) * GameplayTuning.FightScale);
+        float lostHp = hpBeforeHit - CurrentHp; bool heavyBlow = lostHp >= Mathf.Max(1f, MaxHp) * .18f;
+        FightFeel.Hit(transform.position, lostHp, lostHp / Mathf.Max(1f, MaxHp), heavyBlow || (_hitsTaken + 1) % 4 == 0, false, GetHashCode());
         healthBar?.SetHealth(CurrentHp, MaxHp);
 
         if (amount > 0) LastHitter = attacker as AgentController;
@@ -827,7 +830,7 @@ public class EnemyController : MonoBehaviour
         _hitsTaken++;
         if (amount > 0) _attackTimer = Mathf.Min(_attackTimer, -GameplayTuning.Current.staggerSeconds);   // stagger: negative timer delays the next swing
         // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.
-        bool interrupted = _anim != null && (_hitsTaken % 4 == 0 ? _anim.PlayKnockdown() : _anim.PlayHit(AgentAnimController.ZoneFrom(attacker), HitFromSide(attacker)));
+        bool interrupted = _anim != null && ((_hitsTaken % 4 == 0 || heavyBlow) ? _anim.PlayKnockdown() : _anim.PlayHit(AgentAnimController.ZoneFrom(attacker), HitFromSide(attacker)));
         if (interrupted) _impactPending = false;
         if (attacker) Recoil(attacker.transform.position);
 

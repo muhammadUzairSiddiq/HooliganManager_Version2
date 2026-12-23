@@ -191,10 +191,10 @@ public sealed class AgentAnimController
     public void EndAction() { actionUntil = 0f; visualLockedUntil = Mathf.Min(visualLockedUntil, Time.time); }
 
     // ── WP13 Hooligan events (WP6b clip map 5.3 / 5.5): each clip fires only from its gameplay event, never by chance ──
-    bool fleeing, fleeMoved; float fleeSince;
+    bool fleeing, fleeMoved; float fleeSince, fleeFrom;
     /// <summary>The group broke and runs (raid repelled, ambush or push beaten): MX_Run_LookBack while the body moves;
     /// it clears itself once the body has run and stopped. A crew RETREAT order plays it too (see Tick).</summary>
-    public void Flee() { fleeing = true; fleeMoved = false; fleeSince = Time.time; }
+    public void Flee() { float wait = FightFeel.MoraleBreak(animator ? animator.transform.position : Vector3.zero); fleeing = true; fleeMoved = false; fleeSince = Time.time; fleeFrom = Time.time + wait; }   // morale break: the crew icon blinks first, then the run starts
     /// <summary>A one-shot for a gameplay event (Cheer, Celebrate, MX_Defeated); only an idle body that is not striking or reacting plays it.</summary>
     public bool PlayEvent(string state, float seconds) =>
         !terminal && Ready && Has(state) && worldSpeed < .35f && Time.time >= visualLockedUntil && PlayAction(state, seconds) > 0;
@@ -242,7 +242,7 @@ public sealed class AgentAnimController
             locomotion = moving ? (metres > 2.4f ? 2 : 1) : 0;
             // WP13 S14: a beaten group or a RETREAT order runs looking back (in-place loop, rate follows the real speed)
             if (fleeing) { if (moving) fleeMoved = true; else if (fleeMoved || Time.time - fleeSince > 6f) fleeing = false; }
-            bool flee = moving && (fleeing || crew && crew.CurrentState == AgentController.State.Retreating) && Has("MX_Run_LookBack");
+            bool flee = moving && ((fleeing && Time.time >= fleeFrom) || crew && crew.CurrentState == AgentController.State.Retreating) && Has("MX_Run_LookBack");
             if (flee) animator.speed = Mathf.Clamp(metres / 3.5f, .6f, 1.4f);
             CrossFade(flee ? "MX_Run_LookBack" : moving ? "Locomotion" : IdleState(isFighting), .18f);
             return;
