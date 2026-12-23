@@ -52,7 +52,9 @@ namespace HooliganManager
             Time.maximumDeltaTime = Mathf.Min(Time.maximumDeltaTime, 0.1f);       // a long background/hitch frame must not teleport the sim
             Time.maximumParticleDeltaTime = Mathf.Min(Time.maximumParticleDeltaTime, 0.1f);
             Application.lowMemory += OnLowMemory;
-            SceneManager.sceneLoaded += (s, m) => { ApplySleep(); CheckFrameRate(); CloseOnSceneChange(m); };
+            SceneManager.sceneLoaded += (s, m) => { ApplySleep(); CheckFrameRate(); CloseOnSceneChange(m); MarkScene(s.name); };
+            MarkScene("(boot) " + SceneManager.GetActiveScene().name);
+            ShaderWarmup.Begin(this);
             ApplySleep();
             if (Application.internetReachability == NetworkReachability.NotReachable) GoOffline();
         }
@@ -120,7 +122,7 @@ namespace HooliganManager
                 case BackAction.ClosePopup: UIKit.Wp15.Wp15Popups.Close(); break;
                 case BackAction.ShowPause: ShowPause(); break;
                 case BackAction.ShowQuit: ShowQuitConfirm(); break;
-                case BackAction.LoadMainMenu: SceneManager.LoadScene(Scenes.MainMenu); break;
+                case BackAction.LoadMainMenu: GameManager.LoadScene(Scenes.MainMenu); break;
             }
         }
 
@@ -152,6 +154,37 @@ namespace HooliganManager
             PollNetwork();
         }
 
+        // ── startup timeline + deferred init ─────────────────────────────────
+        public static readonly List<string> Timeline = new List<string>();
+        static readonly List<Action> afterMenu = new List<Action>();
+        static bool menuFrameSeen; static int menuFrame = -1; static float deferStart;
+        /// <summary>Runs `a` one frame after the first menu frame is drawn (any scene after Gdpr/Splash/Login), or after 30 s at the latest. Use for SDK init (MAX, ads, store).</summary>
+        public static void AfterMenuFrame(Action a)
+        {
+            if (a == null) return;
+            if (menuFrameSeen) { a(); return; }
+            afterMenu.Add(a); if (deferStart <= 0f) deferStart = Time.realtimeSinceStartup;
+        }
+        void MarkScene(string name)
+        {
+            string line = name + " " + (Time.realtimeSinceStartup * 1000f).ToString("F0") + " ms";
+            Timeline.Add(line);
+            if (!menuFrameSeen && name != "Gdpr" && name != "Splash" && name != "Login" && !name.StartsWith("(boot)")) menuFrame = Time.frameCount + 1;
+            try { System.IO.File.WriteAllText(System.IO.Path.Combine(Application.persistentDataPath, "startup-time.txt"), string.Join("\n", Timeline)); } catch { }
+            Debug.Log("[Startup] " + line);
+        }
+        void LateUpdate()
+        {
+            bool due = menuFrame > 0 && Time.frameCount >= menuFrame || deferStart > 0f && Time.realtimeSinceStartup - deferStart > 30f;
+            if (menuFrameSeen || !due) return;
+            menuFrameSeen = true;
+            Timeline.Add("deferred init start " + (Time.realtimeSinceStartup * 1000f).ToString("F0") + " ms");
+            foreach (var a in afterMenu) { try { a(); } catch (Exception e) { Debug.LogException(e); } }
+            afterMenu.Clear();
+            Timeline.Add("deferred init done " + (Time.realtimeSinceStartup * 1000f).ToString("F0") + " ms");
+            Debug.Log("[Startup] " + string.Join(" | ", Timeline));
+        }
+
         // ── low memory ──────────────────────────────────────────────────────
         void OnLowMemory()
         {
@@ -178,7 +211,7 @@ namespace HooliganManager
         {
             if (panel) return;
             savedScale = Time.timeScale > 0f ? Time.timeScale : 1f; savedValid = true; Time.timeScale = 0f;
-            panel = BuildPanel("PausePanel", "PAUSED", "Resume", Resume, "Main menu", () => { GameManager.Save(); Resume(); SceneManager.LoadScene(Scenes.MainMenu); });
+            panel = BuildPanel("PausePanel", "PAUSED", "Resume", Resume, "Main menu", () => { GameManager.Save(); Resume(); GameManager.LoadScene(Scenes.MainMenu); });
         }
         void Resume() { ClosePanel(); if (savedValid) { Time.timeScale = savedScale; savedValid = false; } }
         void ShowQuitConfirm() { if (!panel) panel = BuildPanel("QuitConfirm", "QUIT THE GAME?", "Stay", ClosePanel, "Quit", Application.Quit); }

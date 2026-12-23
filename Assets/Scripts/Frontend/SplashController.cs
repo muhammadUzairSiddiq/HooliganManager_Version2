@@ -28,7 +28,7 @@ namespace HooliganManager.Frontend
             Resources.Load<MonetizationConfig>(MonetizationConfig.ResourcePath);
             var reqs = new[] { Resources.LoadAsync<DailyRewardTable>(DailyRewardTable.ResourcePath), Resources.LoadAsync<IapCatalog>(IapCatalog.ResourcePath), Resources.LoadAsync<PlayFabConfig>("PlayFabConfig") };
             foreach (var r in reqs) while (!r.isDone) yield return null;
-            AdsService.Instance.Initialize();
+            HooliganManager.MobileLifecycle.AfterMenuFrame(() => AdsService.Instance.Initialize());   // 23 Dec: SDK init after the first menu frame, not on the splash
 
             while (Time.realtimeSinceStartup - start < minTotal) yield return null;
             yield return new WaitForSecondsRealtime(hold);

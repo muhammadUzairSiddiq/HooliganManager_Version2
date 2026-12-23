@@ -442,7 +442,7 @@ public static class NewCityHooligan
         Area = area; Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear(); arrivalLane = null;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
-        SceneManager.LoadScene("Gameplay");
+        GameManager.LoadScene("Gameplay");   // 23 Dec: through the loading transition (real progress bar)
     }
 
     /// <summary>WP13 T7: player-facing entry. Turns the mode on for a Gameplay scene that is ALREADY loaded (the normal
