@@ -73,12 +73,15 @@ namespace HooliganManager.NewCity.EditorTools
         static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; }
         static void Info(string s) => lines.Add("     " + s);
 
+        /// <summary>Diagnostic logs the game appends to on its own (DevLog hm-log*.txt, PerfFrameLog perf-frames.txt, MobileLifecycle startup-time.txt): not saves, so they never count as a changed save.</summary>
+        static bool IsDiagnosticLog(string f) { var n = Path.GetFileName(f); return n.StartsWith("hm-log") || n == "perf-frames.txt" || n == "startup-time.txt"; }
+
         static string HashDir(string dir)
         {
             if (!Directory.Exists(dir)) return "none";
             using (var md5 = MD5.Create())
             {
-                var parts = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".log") && !f.Contains("Unity")).OrderBy(f => f)
+                var parts = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".log") && !f.Contains("Unity") && !IsDiagnosticLog(f)).OrderBy(f => f)
                     .Select(f => { try { return f + ":" + BitConverter.ToString(md5.ComputeHash(File.ReadAllBytes(f))); } catch { return f + ":locked"; } });
                 return BitConverter.ToString(md5.ComputeHash(System.Text.Encoding.UTF8.GetBytes(string.Join("|", parts)))).Replace("-", "").Substring(0, 16);
             }

@@ -29,7 +29,7 @@ namespace HooliganManager.NewCity.EditorTools
             runner = new NewCityPlayRunner("HM.NewCityPoliceProgression", Run, error =>
             {
                 Application.logMessageReceived -= Log;
-                Time.timeScale = 1f; PoliceLessons.Force = null; PoliceSave.OverridePath = null;
+                Time.timeScale = 1f; PoliceLessons.Force = null; PoliceSave.OverridePath = null; SaveDataInLocal.EditorSaveOverride = null;
                 if (error != null) { lines.Add("ERROR " + error); fail++; }
                 lines.Insert(0, $"RESULT {pass} PASS / {fail} FAIL, console errors {errors.Count}");
                 if (errors.Count > 0) { lines.Add("console errors:"); lines.AddRange(errors.Select(e => "  " + e)); }
@@ -71,7 +71,7 @@ namespace HooliganManager.NewCity.EditorTools
         {
             Application.logMessageReceived += Log; lines.Clear(); errors.Clear(); pass = fail = 0;
             Directory.CreateDirectory(Folder);
-            PoliceSave.OverridePath = Path.GetFullPath(SavePath);
+            PoliceSave.OverridePath = Path.GetFullPath(SavePath); SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Folder + "progression-hooligan-save.json");   // PlayerProgression.CompleteLevel saves the game: keep it off the real save
             if (File.Exists(SavePath)) File.Delete(SavePath);
             PoliceSave.Save(PoliceCareer.NewCareer());
             PoliceLessons.Force = true; Time.timeScale = 3f;
