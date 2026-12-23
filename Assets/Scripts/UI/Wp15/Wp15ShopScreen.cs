@@ -20,7 +20,7 @@ namespace HooliganManager.UIKit.Wp15
 
     /// <summary>
     /// Data + actions behind the WP15 shop. ui-crowd-lane's ShopController/catalogue implements this (or wraps it);
-    /// until then <see cref="LegacyShopSource"/> binds the current services. The view never grants or spends anything itself.
+    /// <see cref="Wp15EconomyShopSource"/> (WP16) is the default binding. The view never grants or spends anything itself.
     /// </summary>
     public interface IWp15ShopSource
     {
@@ -48,7 +48,7 @@ namespace HooliganManager.UIKit.Wp15
     /// <summary>The WP15 shop: header, currency bar, four tabs, card grid. Open with Wp15ShopScreen.Open("gems").</summary>
     public sealed class Wp15ShopScreen : Wp15Screen
     {
-        public static IWp15ShopSource Source;     // set by integration; falls back to LegacyShopSource
+        public static IWp15ShopSource Source;     // set by integration; falls back to Wp15EconomyShopSource
         static Wp15ShopScreen instance;
 
         Wp15Button[] tabButtons; RectTransform content, page; Wp15ShopTab tab;
@@ -56,7 +56,7 @@ namespace HooliganManager.UIKit.Wp15
 
         public static Wp15ShopScreen Open(string currencyKey = null)
         {
-            if (Source == null) Source = new LegacyShopSource();
+            if (Source == null) Source = new Wp15EconomyShopSource();
             if (!instance)
             {
                 instance = Create<Wp15ShopScreen>("WP15 Shop", 400);
@@ -180,7 +180,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 var empty = Wp15Ui.Panel("Empty", page, Wp15Anchor.Center, 0, 0, 1000, 360);
                 Wp15Ui.Icon(empty.transform, t == Wp15ShopTab.Items ? "medkit" : "cart", Wp15Anchor.Top, 0, 50, 110, T.textMuted);
-                Wp15Ui.Text(empty.transform, t == Wp15ShopTab.Items ? "Strategic items arrive with the economy update" : "Nothing on sale right now", Wp15Anchor.Bottom, 0, 70, 900, 90, T.h3, T.text, true, TextAlignmentOptions.Center);
+                Wp15Ui.Text(empty.transform, t == Wp15ShopTab.Items ? "No outfits on sale right now" : "Nothing on sale right now", Wp15Anchor.Bottom, 0, 70, 900, 90, T.h3, T.text, true, TextAlignmentOptions.Center);
                 Wp15Motion.Pop(empty.rectTransform, 0f, .85f);
                 return;
             }
@@ -218,139 +218,4 @@ namespace HooliganManager.UIKit.Wp15
         }
     }
 
-    /// <summary>
-    /// Binds the WP15 shop to the services that exist today: IapService/IapCatalog (packs, No-Ads), DailyRewardService
-    /// (7-day login), EconomyService.GemOffers (currency exchange) and AdsService (rewarded ads).
-    /// PLACEHOLDER: the 5-per-day ad quota and ad reward amounts live here in PlayerPrefs until WP16 economy values land.
-    /// </summary>
-    public sealed class LegacyShopSource : IWp15ShopSource
-    {
-        public event Action Changed;
-        const string QuotaKey = "HM.Wp15.AdQuota", DayKey = "HM.Wp15.AdQuotaDay", LastKey = "HM.Wp15.AdLast";
-        public const int PerDay = 5; public const long Cooldown = 120;
-        static readonly (Currency c, int amount)[] AdTable = { (Currency.Gems, 5), (Currency.Cash, 1000), (Currency.Supplies, 25), (Currency.Intel, 10) };
-
-        readonly List<Wp15ShopCard> adCards = new List<Wp15ShopCard>(), loginCards = new List<Wp15ShopCard>(), scratch = new List<Wp15ShopCard>();
-
-        public LegacyShopSource()
-        {
-            EconomyService.Changed += (c, d, b, r) => Changed?.Invoke();
-            IapService.Delivered += p => Changed?.Invoke();
-        }
-
-        static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        static int Today => (int)(Now / 86400);
-        static int Used { get { if (PlayerPrefs.GetInt(DayKey, -1) != Today) return 0; return PlayerPrefs.GetInt(QuotaKey, 0); } }
-
-        public int AdsLeftToday => Mathf.Max(0, PerDay - Used);
-        public int AdsPerDay => PerDay;
-        public long AdCooldownSeconds { get { long last = long.TryParse(PlayerPrefs.GetString(LastKey, "0"), out var l) ? l : 0; return Math.Max(0, last + Cooldown - Now); } }
-        public string AdResetText => DailyRewardService.Format((Today + 1) * 86400L - Now);
-
-        public IReadOnlyList<Wp15ShopCard> AdRewards
-        {
-            get
-            {
-                adCards.Clear(); bool can = AdsLeftToday > 0 && AdCooldownSeconds == 0;
-                for (int i = 0; i < AdTable.Length; i++)
-                {
-                    var r = AdTable[i];
-                    adCards.Add(new Wp15ShopCard { id = "ad_" + i, title = "+" + r.amount.ToString("N0") + " " + r.c, sprite = Wp15RewardItem.Of(r.c, 0).sprite, price = "Watch", adButton = true, locked = !can, accent = Wp15Accent.Firm });
-                }
-                return adCards;
-            }
-        }
-
-        public int LoginDayIndex { get { DailyRewardService.Status(out _, out var d); return Mathf.Clamp(d, 0, 6); } }
-        public bool LoginReady => DailyRewardService.Status(out _, out _) == DailyStatus.Ready;
-        public string LoginWaitText
-        {
-            get
-            {
-                var s = DailyRewardService.Status(out var secs, out _);
-                return s == DailyStatus.Waiting ? "Next reward in " + DailyRewardService.Format(secs) : s == DailyStatus.ClockError ? "Check your device clock" : s == DailyStatus.NoSave ? "Start a career to claim" : "";
-            }
-        }
-
-        public IReadOnlyList<Wp15ShopCard> LoginDays
-        {
-            get
-            {
-                loginCards.Clear(); var days = DailyRewardTable.Load().days; int next = LoginDayIndex;
-                for (int i = 0; i < 7 && days != null && i < days.Length; i++)
-                    loginCards.Add(new Wp15ShopCard { id = "day" + i, sprite = Wp15RewardItem.Of(days[i].currency, 0).sprite, subtitle = days[i].amount.ToString("N0"), owned = i < next });
-                return loginCards;
-            }
-        }
-
-        public IReadOnlyList<Wp15ShopCard> Cards(Wp15ShopTab tab)
-        {
-            scratch.Clear();
-            if (tab == Wp15ShopTab.Items) return scratch;   // WP16: strategic items (recruit tokens, medkits, speed-ups, heat reducer)
-            var iap = IapService.Instance; var cat = IapCatalog.Load();
-            if (tab == Wp15ShopTab.Offers)
-            {
-                foreach (var p in cat.products)
-                    if (p != null && p.removeAds) scratch.Add(new Wp15ShopCard { id = p.id, title = p.title, subtitle = p.description, sprite = "icon_ad", price = iap ? iap.PriceOf(p) : p.fallbackPrice, owned = iap && iap.Owned(p), locked = iap && !iap.CanBuy(p) && !iap.Owned(p), accent = Wp15Accent.Reward, highlight = true, tag = "No ads" });
-                return scratch;
-            }
-            int best = -1, bestGems = 0;
-            foreach (var p in cat.products)
-            {
-                if (p == null || p.removeAds) continue;
-                if (p.gems > bestGems) { bestGems = p.gems; best = scratch.Count; }
-                scratch.Add(new Wp15ShopCard { id = p.id, title = p.gems > 0 ? p.gems.ToString("N0") + " Gems" : p.title, subtitle = p.cash > 0 ? "+" + p.cash.ToString("N0") + " Cash" : p.description, sprite = p.gems > 0 ? "cur_gems" : "cur_cash", price = iap ? iap.PriceOf(p) : p.fallbackPrice, locked = iap && !iap.CanBuy(p), accent = Wp15Accent.Firm });
-            }
-            if (best >= 0) { scratch[best].tag = "Best value"; scratch[best].highlight = true; }
-            var offers = EconomyService.GemOffers;
-            for (int i = 0; i < offers.Length; i++)
-            {
-                var o = offers[i];
-                scratch.Add(new Wp15ShopCard { id = "x" + i, title = o.label, subtitle = "+" + o.amount.ToString("N0") + " " + o.to, sprite = Wp15RewardItem.Of(o.to, 0).sprite, price = o.gems.ToString("N0"), priceCurrency = Currency.Gems, locked = !EconomyService.CanAfford(Currency.Gems, o.gems), accent = Wp15Accent.Steel });
-            }
-            return scratch;
-        }
-
-        public void WatchAd(string cardId)
-        {
-            if (AdsLeftToday <= 0 || AdCooldownSeconds > 0) return;
-            int idx = cardId != null && cardId.StartsWith("ad_") && int.TryParse(cardId.Substring(3), out var k) ? Mathf.Clamp(k, 0, AdTable.Length - 1) : 0;
-            var ads = AdsService.Instance;
-            if (!ads) return;
-            ads.ShowRewarded("shop_" + idx, ok =>
-            {
-                if (!ok) return;
-                int used = Used + 1;
-                PlayerPrefs.SetInt(DayKey, Today); PlayerPrefs.SetInt(QuotaKey, used); PlayerPrefs.SetString(LastKey, Now.ToString()); PlayerPrefs.Save();
-                var r = AdTable[idx];
-                EconomyService.Grant(r.c, r.amount, "shop_ad");
-                Wp15Popups.AdReward(r.c, r.amount, AdsLeftToday, PerDay, AdResetText, () => WatchAd(cardId), null);
-                Changed?.Invoke();
-            });
-        }
-
-        public void ClaimLogin()
-        {
-            if (!DailyRewardService.TryClaim(out var reward) || reward == null) return;
-            Wp15Popups.Reward(new Wp15RewardSpec { ribbon = "Daily reward", headline = reward.label, items = new[] { Wp15RewardItem.Of(reward.currency, reward.amount) }, primary = "Collect" });
-            Changed?.Invoke();
-        }
-
-        public void Buy(string cardId)
-        {
-            if (cardId != null && cardId.Length > 1 && cardId[0] == 'x' && int.TryParse(cardId.Substring(1), out var i) && i < EconomyService.GemOffers.Length)
-            {
-                var o = EconomyService.GemOffers[i];
-                Wp15Popups.Confirm("Exchange?", o.label, "+" + o.amount.ToString("N0") + " " + o.to, "cart", Currency.Gems, o.gems, "Exchange", () =>
-                {
-                    if (EconomyService.Exchange(o)) Wp15Popups.Reward(new Wp15RewardSpec { ribbon = "Exchanged", headline = o.label, items = new[] { Wp15RewardItem.Of(o.to, o.amount) } });
-                });
-                return;
-            }
-            var iap = IapService.Instance; if (iap) iap.Buy(cardId);   // IapService delivers and raises Delivered → Changed
-        }
-
-        public bool RestoreVisible => IapService.RestoreVisible;
-        public void Restore() { var iap = IapService.Instance; if (iap) iap.Restore(); }
-    }
 }

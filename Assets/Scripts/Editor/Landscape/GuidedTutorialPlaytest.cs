@@ -115,12 +115,12 @@ public static class GuidedTutorialPlaytest
             if(tutorial.CurrentGesture==TutorialGesture.DoubleTap){Tap(rect.center);return Tap(rect.center);}
             return Tap(rect.center);
         }
-        var view=UnityEngine.Object.FindAnyObjectByType<TutorialSpotlight>();var next=view?view.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name=="Continue"&&b.gameObject.activeInHierarchy):null;
+        var view=UnityEngine.Object.FindAnyObjectByType<HooliganManager.UIKit.Wp15.Wp15TutorialSpotlight>();var next=view?view.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name=="Continue"&&b.gameObject.activeInHierarchy):null;
         return next&&Tap(GuidedCityTutorial.ScreenRect((RectTransform)next.transform).center);
     }
     static bool Navigation(string name)
     {
-        var view=UnityEngine.Object.FindAnyObjectByType<TutorialSpotlight>();
+        var view=UnityEngine.Object.FindAnyObjectByType<HooliganManager.UIKit.Wp15.Wp15TutorialSpotlight>();
         var button=view?view.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name==name):null;
         return button&&button.IsInteractable()&&Tap(GuidedCityTutorial.ScreenRect((RectTransform)button.transform).center);
     }
@@ -162,7 +162,7 @@ public static class GuidedTutorialPlaytest
         foreach(string size in new[]{"2400x1080","1024x768","1280x720"})
         {
             LandscapeSceneBuilder.SetGameViewSize(size);yield return new WaitForSecondsRealtime(.3f);Canvas.ForceUpdateCanvases();
-            var view=UnityEngine.Object.FindAnyObjectByType<TutorialSpotlight>();var actual=guide.ActualTarget;
+            var view=UnityEngine.Object.FindAnyObjectByType<HooliganManager.UIKit.Wp15.Wp15TutorialSpotlight>();var actual=guide.ActualTarget;
             Check(actual&&TopHit(guide.AllowedScreenRect.center)?.GetComponentInParent<Button>()==actual,"Pointer reaches the actual gameplay Button at "+size);
             var veil=view.GetComponentsInChildren<TutorialVeil>().First(v=>v.name=="InputShield");
             Check(veil.Rectangular&&veil.material==UnityEngine.UI.Graphic.defaultGraphicMaterial&&veil.color.a>.5f&&veil.color.a<.7f,"Real UI uses a rectangular highlight with translucent black, no blur, at "+size);
@@ -243,7 +243,7 @@ public static class GuidedTutorialPlaytest
         Check(!GuidedCityTutorial.BlocksInput&&walked&&patrolWalked&&stadiumSeen,"Real Home walkthrough completes with movement, a running patrol loop and the stadium");
         Check(!HomeTerritorySystem.Built(data,1)&&!HomeTerritorySystem.Built(data,2)&&data.RecruitedAgents.Count==recruitedAtStart,"The short guide grants no free building or recruit");
         yield return null;
-        Check(!GuidedCityTutorial.CombatSuppressed&&Time.timeScale>0&&!UnityEngine.Object.FindAnyObjectByType<TutorialSpotlight>(),"Tutorial exit restores live combat, time and normal input");
+        Check(!GuidedCityTutorial.CombatSuppressed&&Time.timeScale>0&&!UnityEngine.Object.FindAnyObjectByType<HooliganManager.UIKit.Wp15.Wp15TutorialSpotlight>(),"Tutorial exit restores live combat, time and normal input");
         float previousHp=protectedCrew[0].CurrentHp;protectedCrew[0].TakeDamage(1);
         Check(protectedCrew[0].CurrentHp<previousHp,"Normal gameplay damage works again after the tutorial");
         BattlePauseMenuController.instance.Show();yield return null;yield return null;

@@ -1,0 +1,345 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Unity.AI.Navigation;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+
+namespace HooliganManager.NewCity
+{
+    /// <summary>
+    /// 23 Dec seamless city. Streams the area scenes (A1..A4, baked at their world offsets, see <see cref="CityWorldLayout"/>)
+    /// by camera position: an area loads additively, async, when the camera focus comes within <see cref="preloadRing"/> metres of
+    /// its ground, and unloads when the focus is more than <see cref="keepRing"/> away (and none of the player's crew is inside).
+    /// - one scene operation at a time, no loading screen, no fade; <c>Application.backgroundLoadingPriority = Low</c> makes Unity
+    ///   integrate the loaded scene in small slices over many frames instead of one hitch;
+    /// - the camera bounds become the union of the loaded areas, so dragging simply carries on into the next area;
+    /// - units are never owned by an area scene: the home (persistent) scene stays active, so crews, rivals and pedestrians walk
+    ///   across borders and survive an unload (units left inside an unloading area are rescued into the home scene when they stand
+    ///   inside another loaded area, otherwise they go with the area);
+    /// - NavMeshLinks are cut along every shared border once both sides are loaded, so units path across;
+    /// - the rooftop backdrop ring side facing a loaded neighbour is hidden (so no roofs stand on the neighbour's street).
+    /// Lives in NewCity_Persistent (AreaLoader teleports and the first load still go through AreaLoader; the streamer adopts them).
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class CityAreaStreamer : MonoBehaviour
+    {
+        [SerializeField] float preloadRing = 80f;
+        [SerializeField] float keepRing = 120f;
+        [SerializeField] float tickSeconds = .2f;
+        [SerializeField] float linkSpacing = 5f;
+        [Tooltip("Seconds the camera must be calm before Resources.UnloadUnusedAssets runs after an unload.")]
+        [SerializeField] float cleanupCalm = 1.5f;
+
+        public static CityAreaStreamer Instance { get; private set; }
+
+        public sealed class Loaded
+        {
+            public CityAreaId id; public CityArea area; public Scene scene; public Rect ground;
+            public Transform[] ringSides = new Transform[4];   // E, W, N, S (child "Backdrop ring E" ... under "Backdrop ring (visual only)")
+            public List<GameObject> links = new List<GameObject>();
+        }
+
+        readonly Dictionary<CityAreaId, Loaded> loaded = new Dictionary<CityAreaId, Loaded>();
+        readonly List<CityAreaId> ids = new List<CityAreaId>();
+        readonly List<Loaded> scratch = new List<Loaded>();
+        Scene home;
+        CityAreaId busyId; bool busy;
+        float nextTick, calmSince, lastCleanup;
+        bool cleanupDue;
+        CityAreaId focusId;
+        Vector3 lastFocus;
+        ThreadPriority savedPriority;
+
+        public CityAreaId FocusArea => focusId;
+        public int LoadedCount => loaded.Count;
+        public bool Busy => busy;
+        public event Action<CityArea> AreaStreamedIn;
+        public event Action<CityAreaId> AreaStreamedOut;
+        public event Action<CityArea> FocusAreaChanged;
+        public int Loads, Unloads;
+        public float LastActivateMs;
+
+        void Awake()
+        {
+            Instance = this; home = gameObject.scene; CityStreamView.Active = true;
+            if (!GetComponent<CityFarTick>()) gameObject.AddComponent<CityFarTick>();
+        }
+        void OnDestroy() { if (Instance == this) { Instance = null; CityStreamView.Active = false; } }
+
+        void Update()
+        {
+            var rig = CityCameraRig.Instance;
+            if (rig) CityStreamView.Focus = rig.Focus;
+            if (Time.unscaledTime < nextTick) return;
+            nextTick = Time.unscaledTime + tickSeconds;
+            var loader = AreaLoader.Instance;
+            if (loader && loader.IsLoading) return;   // a teleport load owns the scenes
+            if (!rig) return;
+
+            Sync();
+            if (loaded.Count == 0) return;
+            var focus = rig.Focus;
+            UpdateFocusArea(focus);
+
+            if (cleanupDue) CalmCleanup(focus);
+            if (busy) return;
+
+            // 1) load the nearest wanted area
+            CityAreaId want = CityAreaId.None; float best = float.MaxValue;
+            foreach (CityAreaId id in StreamedIds())
+            {
+                if (loaded.ContainsKey(id)) continue;
+                var g = CityWorldLayout.Ground(id);
+                if (!CityWorldLayout.Contains(CityWorldLayout.Grow(g, preloadRing), focus)) continue;
+                float d = Vector2.Distance(g.center, new Vector2(focus.x, focus.z));
+                if (d < best) { best = d; want = id; }
+            }
+            if (want != CityAreaId.None) { StartCoroutine(LoadRoutine(want)); return; }
+
+            // 2) unload one far area (never the one the crew stands in)
+            foreach (var kv in loaded)
+            {
+                var l = kv.Value;
+                if (CityWorldLayout.Contains(CityWorldLayout.Grow(l.ground, keepRing), focus)) continue;
+                if (CrewInside(l)) continue;
+                if (loaded.Count <= 1) break;
+                StartCoroutine(UnloadRoutine(l));
+                return;
+            }
+        }
+
+        IEnumerable<CityAreaId> StreamedIds()
+        {
+            if (ids.Count == 0)
+                foreach (var e in CityAreaCatalog.All) if (CityWorldLayout.Streamed(e.Id)) ids.Add(e.Id);
+            return ids;
+        }
+
+        // ------------------------------------------------------------------ registry (derived from the loaded scenes)
+
+        void Sync()
+        {
+            bool changed = false;
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var s = SceneManager.GetSceneAt(i);
+                if (!s.isLoaded || !CityAreaCatalog.TryParse(s.name, out var id) || !CityAreaCatalog.IsAreaScene(s.name)) continue;
+                if (loaded.TryGetValue(id, out var have) && have.scene == s) continue;
+                var area = FindArea(s); if (!area) continue;
+                var l = new Loaded { id = id, area = area, scene = s, ground = area.GroundRect };
+                CacheRing(l); loaded[id] = l; changed = true;
+                if (!home.IsValid()) home = gameObject.scene;
+                if (SceneManager.GetActiveScene() != home && home.isLoaded) KeepHomeActive();
+                AreaStreamedIn?.Invoke(area);
+            }
+            scratch.Clear(); foreach (var kv in loaded) if (!kv.Value.scene.isLoaded || !kv.Value.area) scratch.Add(kv.Value);
+            foreach (var l in scratch) { loaded.Remove(l.id); DestroyLinks(l); AreaStreamedOut?.Invoke(l.id); changed = true; }
+            if (changed) OnSetChanged();
+        }
+
+        static CityArea FindArea(Scene s)
+        {
+            foreach (var root in s.GetRootGameObjects()) { var a = root.GetComponentInChildren<CityArea>(true); if (a) return a; }
+            return null;
+        }
+
+        static void CacheRing(Loaded l)
+        {
+            var host = l.area.transform.Find("Backdrop ring (visual only)");
+            if (!host) return;
+            string[] names = { "Backdrop ring E", "Backdrop ring W", "Backdrop ring N", "Backdrop ring S" };
+            for (int i = 0; i < 4; i++) l.ringSides[i] = host.Find(names[i]);
+        }
+
+        /// <summary>RenderSettings (skybox, ambient) follow the active scene; keep one stable scene active so crossing a border never pops the light.</summary>
+        void KeepHomeActive()
+        {
+            SceneManager.SetActiveScene(home);
+            var lighting = CityLightingManager.Instance;
+            if (lighting) { if (lighting.Current) lighting.Apply(lighting.Current); else lighting.Apply(CityLightingManager.Preferred); }
+        }
+
+        void OnSetChanged()
+        {
+            RebuildBounds();
+            HideFacingRings();
+            RebuildLinks();
+        }
+
+        // ------------------------------------------------------------------ load / unload
+
+        IEnumerator LoadRoutine(CityAreaId id)
+        {
+            busy = true; busyId = id;
+            var entry = CityAreaCatalog.Get(id);
+            savedPriority = Application.backgroundLoadingPriority;
+            Application.backgroundLoadingPriority = ThreadPriority.Low;   // integrate the scene in ~2 ms slices, not one hitch
+            AsyncOperation op = null;
+            if (UnityEngine.SceneManagement.SceneUtility.GetBuildIndexByScenePath(entry.ScenePath) >= 0)
+                op = SceneManager.LoadSceneAsync(entry.ScenePath, LoadSceneMode.Additive);
+#if UNITY_EDITOR
+            else if (System.IO.File.Exists(entry.ScenePath))
+                op = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(entry.ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
+#endif
+            if (op == null) { Debug.LogWarning("[CityAreaStreamer] cannot stream " + entry.ScenePath + " (not in Build Settings?)"); }
+            else
+            {
+                float t0 = Time.realtimeSinceStartup;
+                while (!op.isDone) yield return null;
+                LastActivateMs = (Time.realtimeSinceStartup - t0) * 1000f;
+                yield return null;   // CityPoints register in OnEnable, NavMeshSurface adds its data
+                Loads++;
+                Sync();
+            }
+            Application.backgroundLoadingPriority = savedPriority;
+            busy = false; busyId = CityAreaId.None;
+        }
+
+        IEnumerator UnloadRoutine(Loaded l)
+        {
+            busy = true; busyId = l.id;
+            RescueUnits(l);
+            DestroyLinks(l);
+            var id = l.id;
+            loaded.Remove(id);
+            OnSetChanged();   // bounds and rings first, so nothing refers to the dying scene
+            var op = SceneManager.UnloadSceneAsync(l.scene);
+            while (op != null && !op.isDone) yield return null;
+            Unloads++;
+            AreaStreamedOut?.Invoke(id);
+            cleanupDue = true; calmSince = Time.unscaledTime;
+            busy = false; busyId = CityAreaId.None;
+        }
+
+        /// <summary>Units standing inside another loaded area leave the dying scene; the rest are destroyed with it.</summary>
+        void RescueUnits(Loaded l)
+        {
+            Rescue(FindObjectsByType<AgentController>(FindObjectsSortMode.None), l);
+            Rescue(FindObjectsByType<EnemyController>(FindObjectsSortMode.None), l);
+            Rescue(FindObjectsByType<PedestrianController>(FindObjectsSortMode.None), l);
+        }
+
+        void Rescue<T>(T[] units, Loaded dying) where T : Component
+        {
+            foreach (var u in units)
+            {
+                if (!u || u.gameObject.scene != dying.scene) continue;
+                var p = u.transform.position; bool inside = false;
+                foreach (var kv in loaded) if (kv.Value != dying && CityWorldLayout.Contains(kv.Value.ground, p)) { inside = true; break; }
+                if (!inside) continue;
+                var go = u.gameObject;
+                if (go.transform.parent) go.transform.SetParent(null, true);
+                SceneManager.MoveGameObjectToScene(go, home);
+            }
+        }
+
+        bool CrewInside(Loaded l)
+        {
+            var g = CityWorldLayout.Grow(l.ground, 8f);
+            foreach (var a in FindObjectsByType<AgentController>(FindObjectsSortMode.None))
+                if (a && a.isActiveAndEnabled && (CityWorldLayout.Contains(g, a.transform.position) || a.gameObject.scene == l.scene)) return true;
+            return false;
+        }
+
+        void CalmCleanup(Vector3 focus)
+        {
+            // Resources.UnloadUnusedAssets can stall a frame: run it only when the camera has been still for a moment
+            if ((focus - lastFocus).sqrMagnitude > .05f) { lastFocus = focus; calmSince = Time.unscaledTime; return; }
+            if (busy || Time.unscaledTime - calmSince < cleanupCalm || Time.unscaledTime - lastCleanup < 20f) return;
+            cleanupDue = false; lastCleanup = Time.unscaledTime;
+            Resources.UnloadUnusedAssets();
+        }
+
+        // ------------------------------------------------------------------ camera, focus area
+
+        void RebuildBounds()
+        {
+            var rig = CityCameraRig.Instance; if (!rig || loaded.Count == 0) return;
+            bool first = true; Rect cam = default, view = default;
+            foreach (var kv in loaded)
+            {
+                var a = kv.Value.area; if (!a) continue;
+                if (first) { cam = a.CameraRect; view = a.ViewRect; first = false; }
+                else { cam = Union(cam, a.CameraRect); view = Union(view, a.ViewRect); }
+            }
+            if (first) return;
+            rig.SetBounds(cam); rig.SetViewBounds(view);
+        }
+
+        static Rect Union(Rect a, Rect b)
+        {
+            float x0 = Mathf.Min(a.xMin, b.xMin), y0 = Mathf.Min(a.yMin, b.yMin), x1 = Mathf.Max(a.xMax, b.xMax), y1 = Mathf.Max(a.yMax, b.yMax);
+            return new Rect(x0, y0, x1 - x0, y1 - y0);
+        }
+
+        void UpdateFocusArea(Vector3 focus)
+        {
+            CityAreaId inside = CityAreaId.None;
+            foreach (var kv in loaded) if (CityWorldLayout.Contains(kv.Value.ground, focus)) { inside = kv.Key; break; }
+            if (inside == CityAreaId.None || inside == focusId) return;
+            focusId = inside;
+            var area = loaded[inside].area;
+            CityArea.SetCurrent(area);
+            var loader = AreaLoader.Instance; if (loader) loader.StreamSetCurrent(area);
+            FocusAreaChanged?.Invoke(area);
+        }
+
+        // ------------------------------------------------------------------ borders: rings and NavMesh links
+
+        void HideFacingRings()
+        {
+            foreach (var kv in loaded) foreach (var t in kv.Value.ringSides) if (t) t.gameObject.SetActive(true);
+            foreach (var a in loaded.Values)
+                foreach (var b in loaded.Values)
+                {
+                    if (a == b || !CityWorldLayout.Touch(a.ground, b.ground, out _, out _, out var n)) continue;
+                    int side = n.x > .5f ? 0 : n.x < -.5f ? 1 : n.y > .5f ? 2 : 3;   // E W N S of a, facing b
+                    if (a.ringSides[side]) a.ringSides[side].gameObject.SetActive(false);
+                }
+        }
+
+        void RebuildLinks()
+        {
+            foreach (var l in loaded.Values) DestroyLinks(l);
+            foreach (var a in loaded.Values)
+                foreach (var b in loaded.Values)
+                {
+                    if (a.id >= b.id || !CityWorldLayout.Touch(a.ground, b.ground, out var from, out var to, out var n)) continue;
+                    CutLinks(a, b, from, to, n);
+                }
+        }
+
+        void CutLinks(Loaded a, Loaded b, Vector2 from, Vector2 to, Vector2 nAtoB)
+        {
+            float len = Vector2.Distance(from, to); int count = Mathf.Max(1, Mathf.FloorToInt(len / linkSpacing));
+            var n3 = new Vector3(nAtoB.x, 0, nAtoB.y);
+            for (int i = 0; i < count; i++)
+            {
+                var p2 = Vector2.Lerp(from, to, (i + .5f) / count); var p = new Vector3(p2.x, 0, p2.y);
+                // pavement/road both count; reach back 2.5 m into each side to find the eroded NavMesh edge
+                if (!NavMesh.SamplePosition(p - n3 * 1.2f, out var ha, 2.2f, NavMesh.AllAreas)) continue;
+                if (!NavMesh.SamplePosition(p + n3 * 1.2f, out var hb, 2.2f, NavMesh.AllAreas)) continue;
+                var go = new GameObject("Seam link " + a.id + "-" + b.id);
+                go.transform.SetParent(transform, false); go.transform.position = (ha.position + hb.position) * .5f;
+                var link = go.AddComponent<NavMeshLink>();
+                link.startPoint = go.transform.InverseTransformPoint(ha.position);
+                link.endPoint = go.transform.InverseTransformPoint(hb.position);
+                link.width = linkSpacing * .9f; link.bidirectional = true; link.area = 0; link.agentTypeID = 0; link.autoUpdate = false;
+                link.UpdateLink();
+                a.links.Add(go); b.links.Add(go);
+            }
+        }
+
+        void DestroyLinks(Loaded l)
+        {
+            foreach (var go in l.links) if (go) Destroy(go);
+            l.links.Clear();
+        }
+
+        /// <summary>Hand the streamer the area AreaLoader just loaded (teleport/first load): other areas are already unloaded by it.</summary>
+        public void Adopt() { Sync(); }
+
+    }
+}

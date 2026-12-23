@@ -28,7 +28,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
     }
     readonly List<Lesson> lessons=new List<Lesson>();
     readonly HashSet<string> revealed=new HashSet<string>();
-    TutorialSpotlight view;
+    HooliganManager.UIKit.Wp15.Wp15TutorialSpotlight view;   // 23 Dec: WP15 view (was TutorialSpotlight)
     Lesson current;
     bool active,police,waiting,pausedByUs,matchdayStartGuide;
     float resumeScale=1,waitStarted;
@@ -77,6 +77,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
         if(!EditorExerciseTutorial&&!string.IsNullOrEmpty(SaveDataInLocal.EditorSaveOverride))return false;
 #endif
         if(!BattleManager.instance||!BattleManager.instance.BattleActive||!AgentSelectionManager.instance||!CityGameplay.Instance)return false;
+        if(!PoliceCityMode.Active&&HooliganManager.UIKit.Wp15.Wp15HooliganFtue.Takeover(GameManager.Data))return false;   // 23 Dec: the WP15 FTUE owns the Hooligan tutorial while it runs
         if(PoliceCityMode.Active)return PoliceCityMode.Instance&&PoliceCityMode.Instance.Ready&&PoliceCityMode.Career?.PoliceTutorialRequired==true;
         var d=GameManager.Data;
         bool introduction=d?.MobileTutorialRequired==true;
@@ -127,7 +128,7 @@ public sealed class GuidedCityTutorial : MonoBehaviour
         matchdayStartGuide=!police&&StadiumMatchdayActivity.Instance&&!StadiumMatchdayActivity.Instance.AutomaticMatchdaysEnabled&&
             GameManager.Data.MobileTutorialVersion>=1&&GameManager.Data.MatchdayTutorialPending;
         lessons.Clear();if(police)BuildPolice();else if(matchdayStartGuide)BuildMatchdayStart();else BuildFirm();
-        revealed.Clear();view=TutorialSpotlight.Create();view.Accepted=AcceptTarget;view.Skipped=SkipPart;
+        revealed.Clear();view=HooliganManager.UIKit.Wp15.Wp15TutorialSpotlight.Create();view.Accepted=AcceptTarget;view.Skipped=SkipPart;
         view.Previous=PreviousLesson;view.Next=NextLesson;view.Panned=PanLesson;view.Zoomed=ZoomLesson;
         int saved=police?PoliceCityMode.Career.PoliceTutorialStep:matchdayStartGuide?0:GameManager.Data.MobileTutorialStep;
         if((police?PoliceCityMode.Career.PoliceTutorialVersion:GameManager.Data.MobileTutorialVersion)<(police?PoliceVersion:Version))saved=0;

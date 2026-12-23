@@ -164,22 +164,17 @@ public class AgentController : MonoBehaviour
 
     private void setup(CharacterPortraitRegistry visualRegistry = null)
     {
-        var roles = RoleCharacterModels.Current;
-        var registry = visualRegistry ? visualRegistry : gameObject.scene.name == "Gameplay" && roles && roles.gangs ?
-            roles.gangs : BattleManager.instance.portraitRegistry;
-
-        // Pick a random model prefab from the portrait registry.
-        // Falls back to no visual model if the registry is not configured.
-        if (registry == null || registry.entries == null || registry.entries.Count == 0)
+        // 23 Dec (Group B): the old role-model registries are retired. The new city spawns WP6b only (CrewMember below), so an
+        // empty registry is fine there; the old city is no longer shipped, an empty registry elsewhere just spawns no model.
+        var registry = visualRegistry ? visualRegistry : BattleManager.instance.portraitRegistry;
+        bool hasRegistry = registry != null && registry.entries != null && registry.entries.Count > 0;
+        if (!hasRegistry && !NewCityHooligan.Active)
         {
             Debug.LogWarning("[AgentController] portraitRegistry is empty — no character model will be spawned.");
             return;
         }
-
-        int index = Mathf.Clamp(Data != null ? Data.PortraitIndex : Random.Range(0, registry.entries.Count), 0, registry.entries.Count - 1);
-        if (roles && (registry == roles.gangs || registry == roles.police) && Data != null)
-            index = CityCharacterBudget.PickIdentity(registry, Data.AgentName);
-        var entry = registry.entries[index];
+        int index = hasRegistry ? Mathf.Clamp(Data != null ? Data.PortraitIndex : Random.Range(0, registry.entries.Count), 0, registry.entries.Count - 1) : 0;
+        var entry = hasRegistry ? registry.entries[index] : new CharacterPortraitRegistry.Entry();
         GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
         // WP9b: in the new city every crew member is a WP6 home fan in the team kit, with its own AC_Fan controller
         bool wp6 = false;
@@ -633,7 +628,7 @@ public class AgentController : MonoBehaviour
         float guard = Data != null ? Mathf.Clamp(Data.Intelligence, 0, 8) * 0.03f : 0f;
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
         float hpBefore = CurrentHp;
-        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * Mathf.Clamp(FightPace, 0.2f, 1f));
+        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * Mathf.Clamp(FightPace, 0.2f, 1f) * GameplayTuning.FightScale);
         DamageTaken?.Invoke(this, hpBefore - CurrentHp, attacker);   // diagnostics hook (playtests: damage by attacker kind); no listener in normal play
         SyncHpToData();
         RefreshHealthBar();
@@ -646,6 +641,7 @@ public class AgentController : MonoBehaviour
         }
 
         _hitsTaken++;
+        if (amount > 0) _attackTimer = Mathf.Min(_attackTimer, -GameplayTuning.Current.staggerSeconds);   // stagger: negative timer delays the next swing
         // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.
         bool interrupted = _anim != null && (_hitsTaken % 4 == 0 ? _anim.PlayKnockdown() : _anim.PlayHit(AgentAnimController.ZoneFrom(attacker), HitFromSide(attacker)));
         if (interrupted) _impactPending = false;

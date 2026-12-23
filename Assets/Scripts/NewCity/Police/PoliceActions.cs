@@ -144,7 +144,7 @@ namespace HooliganManager.NewCity.Police
             var wrists = p.Body.Anim && p.Body.Anim.isHuman ? p.Body.Anim.GetBoneTransform(HumanBodyBones.RightHand) : null;
             Step("Cuff"); a.HandTo(wrists, 1f); p.Log("4 cuff");
             var progress = op.ProgressRing(p.transform);
-            float t0 = Time.time, cuffTime = Mathf.Max(2f, op.CuffSeconds);
+            float t0 = Time.time, cuffTime = Mathf.Max(2f, op.CuffSeconds) / Mathf.Max(.4f, team.Effort);   // 23 Dec: a tired team cuffs slower
             while (Time.time - t0 < cuffTime && p)
             {
                 if (progress) progress.SetTension(Mathf.Clamp01((Time.time - t0) / cuffTime));
@@ -510,6 +510,56 @@ namespace HooliganManager.NewCity.Police
         /// <summary>Where the van is, or where it is driving to.</summary>
         public Vector3 Destination => Driving ? driveTarget : transform.position;
         Vector3 driveTarget;
+
+        // ---- 23 Dec BLOCK: parked across a street, carving the NavMesh
+        public bool BlockActive { get; private set; }
+        NavMeshObstacle obstacle; Vector3 blockAxis; float blockHalf;
+
+        public void SetBlock(bool on)
+        {
+            BlockActive = on;
+            if (on)
+            {
+                if (!obstacle)
+                {   // size from the renderers with the van turned to identity (world AABB == local box)
+                    var keep = transform.rotation; transform.rotation = Quaternion.identity;
+                    Bounds b = default; bool first = true;
+                    foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) { if (first) { b = r.bounds; first = false; } else b.Encapsulate(r.bounds); }
+                    if (first) b = new Bounds(transform.position + Vector3.up, new Vector3(2.4f, 2.2f, 5.8f));
+                    obstacle = gameObject.AddComponent<NavMeshObstacle>();
+                    obstacle.shape = NavMeshObstacleShape.Box; obstacle.carving = true; obstacle.carveOnlyStationary = true;
+                    obstacle.center = b.center - transform.position; obstacle.size = b.size;
+                    transform.rotation = keep;
+                }
+                obstacle.enabled = true;
+                bool longZ = obstacle.size.z >= obstacle.size.x;
+                blockAxis = longZ ? transform.forward : transform.right; blockAxis.y = 0; blockAxis.Normalize();
+                blockHalf = (longZ ? obstacle.size.z : obstacle.size.x) * .5f + 1.5f;   // 1.5 m beyond each end: nobody squeezes round the corner
+                if (!PoliceOperation.BlockVans.Contains(this)) PoliceOperation.BlockVans.Add(this);
+            }
+            else
+            {
+                if (obstacle) obstacle.enabled = false;
+                PoliceOperation.BlockVans.Remove(this);
+            }
+        }
+
+        void OnDestroy() { PoliceOperation.BlockVans.Remove(this); }
+
+        /// <summary>True if the segment a-b crosses this blocking van's long axis (XZ).</summary>
+        public bool Blocks(Vector3 a, Vector3 b)
+        {
+            if (!BlockActive || Gone) return false;
+            var c = transform.position; var p = c - blockAxis * blockHalf; var q = c + blockAxis * blockHalf;
+            return Cross2(a, b, p, q);
+        }
+
+        static bool Cross2(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            float d1 = Side(c, d, a), d2 = Side(c, d, b), d3 = Side(a, b, c), d4 = Side(a, b, d);
+            return d1 * d2 < 0f && d3 * d4 < 0f;
+        }
+        static float Side(Vector3 a, Vector3 b, Vector3 p) => (b.x - a.x) * (p.z - a.z) - (b.z - a.z) * (p.x - a.x);
 
         public void Load(CrowdPerson p) { if (!Cage.Contains(p)) Cage.Add(p); }
 

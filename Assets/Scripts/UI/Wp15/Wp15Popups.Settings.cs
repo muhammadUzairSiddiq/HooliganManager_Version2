@@ -39,9 +39,11 @@ namespace HooliganManager.UIKit.Wp15
             var langBtn = Wp15Ui.Button(lang, (SettingsService.Language ?? "en").ToUpperInvariant(), "globe", Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Right, 0, 0, 740);
             langBtn.Clicked += () => Wp15Router.Request("language");
             var links = Wp15Ui.Rect("Links", body); Wp15Ui.Size(links, 990, 72); Wp15Ui.Row(links, 16, TextAnchor.MiddleLeft);
-            if (IapService.RestoreVisible) Wp15Ui.Button(links, "Restore purchases", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Left, 0, 0, 320).Clicked += () => IapService.Instance.Restore();
-            Wp15Ui.Button(links, "Privacy", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Left, 0, 0, 320).Clicked += () => Wp15Router.Request("privacy");
-            Wp15Ui.Button(links, "Support", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Left, 0, 0, 320).Clicked += () => Wp15Router.Request("support");
+            if (IapService.RestoreVisible) Wp15Ui.Button(links, "Restore purchases", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Left, 0, 0, 290).Clicked += () => IapService.Instance.Restore();
+            Wp15Ui.Button(links, "Privacy", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Left, 0, 0, 190).Clicked += () => Wp15Router.Request("privacy");
+            Wp15Ui.Button(links, "Support", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Left, 0, 0, 190).Clicked += () => Wp15Router.Request("support");
+            // 23 Dec FTUE: replay the tutorial of the mode you are in (Police in the Police city, else Hooligan).
+            Wp15Ui.Button(links, "Replay tutorial", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Left, 0, 0, 272).Clicked += () => { Close(); if (HooliganManager.NewCity.Police.PoliceOperation.Instance) Wp15PoliceFtue.Replay(); else if (PoliceCityMode.Active) GuidedCityTutorial.Replay(true); else Wp15HooliganFtue.Replay(); };
         }
 
         static void SliderRow(Transform parent, string label, float value, Action<float> set)

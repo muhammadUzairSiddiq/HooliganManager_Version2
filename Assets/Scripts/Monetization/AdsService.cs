@@ -106,7 +106,8 @@ public sealed class AdsService : MonoBehaviour
         if (Time.realtimeSinceStartup - lastInterstitialAt < config.minSecondsBetweenInterstitials) { why = "cooldown"; return false; }
         return true;
     }
-    public bool BannerAllowed => MonetizationConfig.Load().bannerEnabled && !RemoveAds && Sessions > MonetizationConfig.Load().noAdsFirstSessions;
+    /// <summary>Client rule (9 Dec): no banner advertisements anywhere. Permanently false; the old bannerEnabled switch is ignored.</summary>
+    public bool BannerAllowed => false;
 
     // ── Rewarded ────────────────────────────────────────────────────────
     public bool RewardedReady
@@ -134,7 +135,8 @@ public sealed class AdsService : MonoBehaviour
             FinishRewarded(false); return;
         }
 #endif
-        StartCoroutine(SimulateAd(() => FinishRewarded(true)));
+        if (!Application.isEditor) { SetStatus("Ads are not available on this build (no MAX SDK or keys)."); FinishRewarded(false); return; }   // a device build never fakes a reward
+        StartCoroutine(SimulateAd(() => FinishRewarded(true), placement));
     }
 
     void FinishRewarded(bool earned)
@@ -201,10 +203,13 @@ public sealed class AdsService : MonoBehaviour
 #endif
     }
 
-    IEnumerator SimulateAd(Action done)
+    IEnumerator SimulateAd(Action done, string placement = "ad")
     {
+        float seconds = Mathf.Max(0f, MonetizationConfig.Load().simulatedAdSeconds);
         SetStatus("SIMULATED AD...");
-        yield return new WaitForSecondsRealtime(Mathf.Max(0f, MonetizationConfig.Load().simulatedAdSeconds));
+        if (Application.isPlaying) SimulatedAdOverlay.Show(placement, seconds);
+        yield return new WaitForSecondsRealtime(seconds);
+        SimulatedAdOverlay.Hide();
         SetStatus("Simulated ad finished.");
         done?.Invoke();
     }

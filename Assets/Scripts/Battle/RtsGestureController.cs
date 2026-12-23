@@ -16,6 +16,7 @@ public sealed class RtsGestureController : MonoBehaviour
     public static bool BlocksCamera => Instance && (Instance.Mode==InputMode.BoxSelect||Instance.Mode==InputMode.GuardArea||Instance.Mode==InputMode.Menu||Instance.Mode==InputMode.PatrolReady||Instance.releaseFrame==Time.frameCount);
     AgentSelectionManager selection;
     Camera view;
+    RtsBoxOverlay boxOverlay;
     Vector2 start, current;
     Vector3 routeA, routeB;
     float began;
@@ -30,7 +31,7 @@ public sealed class RtsGestureController : MonoBehaviour
     void Awake() { Instance = this; selection = GetComponent<AgentSelectionManager>(); view = Camera.main; }
     void OnDisable() { Cancel(); down = false; }
     void OnDestroy() { if (anchor) Destroy(anchor.gameObject); if (Instance == this) Instance = null; }
-    public void BeginBoxSelection() { Cancel(); Mode = InputMode.BoxSelect; Hint("DRAG · draw a square over crew to select"); }
+    public void BeginBoxSelection() { Cancel(); Mode = InputMode.BoxSelect; if (!boxOverlay) boxOverlay = gameObject.AddComponent<RtsBoxOverlay>(); boxOverlay.enabled = true; Hint("DRAG · draw a square over crew to select"); }
     public void BeginGuard() { Cancel(); if (!HasCrew()) return; Mode = InputMode.GuardArea; Hint("GUARD · drag an area or tap a position"); }
     public void BeginPatrol() { Cancel(); if (!HasCrew()) return; Mode = InputMode.PatrolA; Hint("PATROL · tap point A"); }
     bool HasCrew() { if (selection.SelectedAgents.Count > 0) return true; Hint("Select crew first"); return false; }
@@ -212,14 +213,14 @@ public sealed class RtsGestureController : MonoBehaviour
         if (!preview) preview = RtsDutyBoundary.MakeLine("Guard preview");
         RtsDutyBoundary.SetCorners(preview, bounds);
     }
-    void OnGUI()
+    // 23 Dec perf: IMGUI is only alive while a box selection is drawn. A MonoBehaviour that defines OnGUI is called twice per frame
+    // for the whole session (editor IMGUIContainer 2.4 ms, GC on every event), so the drawing moved to RtsBoxOverlay below.
+    internal bool TryBoxRect(out Rect r)
     {
-        if (!down || suppressed || Mode != InputMode.BoxSelect) return;
-        var r = Rect.MinMaxRect(Mathf.Min(start.x,current.x), Screen.height-Mathf.Max(start.y,current.y), Mathf.Max(start.x,current.x), Screen.height-Mathf.Min(start.y,current.y));
-        var old = GUI.color; GUI.color = new Color(.2f,1f,.45f,.14f); GUI.DrawTexture(r, Texture2D.whiteTexture);
-        GUI.color = Color.green;
-        GUI.DrawTexture(new Rect(r.x,r.y,r.width,2),Texture2D.whiteTexture); GUI.DrawTexture(new Rect(r.x,r.yMax-2,r.width,2),Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(r.x,r.y,2,r.height),Texture2D.whiteTexture); GUI.DrawTexture(new Rect(r.xMax-2,r.y,2,r.height),Texture2D.whiteTexture); GUI.color = old;
+        r = default;
+        if (!down || suppressed || Mode != InputMode.BoxSelect) return false;
+        r = Rect.MinMaxRect(Mathf.Min(start.x, current.x), Screen.height - Mathf.Max(start.y, current.y), Mathf.Max(start.x, current.x), Screen.height - Mathf.Min(start.y, current.y));
+        return true;
     }
     static void Hint(string message)
     {
@@ -254,5 +255,21 @@ public sealed class RtsDutyBoundary : MonoBehaviour
         if (members == null) return;
         members.RemoveAll(a => !a || !a.IsAlive || a.CurrentOrder != AgentController.StandingOrder.Guard || a.GuardRegion != area);
         if (members.Count == 0) Destroy(gameObject);
+    }
+}
+
+/// <summary>Draws the box-select rectangle. Disabled except while a box selection is active (no OnGUI cost the rest of the time).</summary>
+public sealed class RtsBoxOverlay : MonoBehaviour
+{
+    RtsGestureController owner;
+    void Awake() { owner = GetComponent<RtsGestureController>(); }
+    void Update() { if (!owner || owner.Mode != RtsGestureController.InputMode.BoxSelect) enabled = false; }
+    void OnGUI()
+    {
+        if (!owner || !owner.TryBoxRect(out var r)) return;
+        var old = GUI.color; GUI.color = new Color(.2f, 1f, .45f, .14f); GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = Color.green;
+        GUI.DrawTexture(new Rect(r.x, r.y, r.width, 2), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(r.x, r.yMax - 2, r.width, 2), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(r.x, r.y, 2, r.height), Texture2D.whiteTexture); GUI.DrawTexture(new Rect(r.xMax - 2, r.y, 2, r.height), Texture2D.whiteTexture); GUI.color = old;
     }
 }

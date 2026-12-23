@@ -1,18 +1,14 @@
 using System;
 using UnityEngine;
-#if PLAYFAB_SDK
-using PlayFab;
-using PlayFab.ClientModels;
-#endif
 
 namespace HooliganManager.Frontend
 {
     public enum AuthState { SignedOut, Working, Guest, Account, Offline }
 
     /// <summary>
-    /// Front-end login. Device/guest login (custom id), optional email sign-in. Without the PlayFab SDK
-    /// (scripting define PLAYFAB_SDK off) or without a title id in PlayFabConfig it runs OFFLINE as a guest, so the
-    /// game flow never blocks. Game saves stay local and are not touched by login.
+    /// Front-end login over PlayFab REST (PlayFabRest, no SDK package needed). Device/guest login (custom id), optional email sign-in.
+    /// Without a title id in MonetizationConfig, with no network or on timeout it runs OFFLINE as a guest, so the game flow never blocks.
+    /// After a successful login the campaign cloud copy is checked (CloudSaveService.PullOnLogin) and auto-sync starts.
     /// </summary>
     public static class PlayFabAuthService
     {
@@ -49,64 +45,67 @@ namespace HooliganManager.Frontend
             Changed?.Invoke(state);
         }
 
+        static int Timeout => Mathf.RoundToInt(PlayFabConfig.Load() != null ? PlayFabConfig.Load().timeoutSeconds : 8f);
+
+        static bool Parse(string body, out PlayFabRest.LoginData data)
+        {
+            data = null;
+            try { data = JsonUtility.FromJson<PlayFabRest.LoginResponse>(body)?.data; } catch (ArgumentException) { }
+            return data != null && !string.IsNullOrEmpty(data.SessionTicket);
+        }
+
+        static void Established(AuthState state, PlayFabRest.LoginData data, Action<bool, string> done, string info)
+        {
+            PlayFabRest.SessionTicket = data.SessionTicket;
+            Set(state, "", data.PlayFabId);
+            CloudSaveService.StartAutoSync();
+            CloudSaveService.PullOnLogin(() => done?.Invoke(true, info));
+        }
+
         /// <summary>Guest login. done(true) also for the offline fallback, so callers simply continue.</summary>
         public static void LoginGuest(Action<bool, string> done = null)
         {
-            var config = PlayFabConfig.Load();
-#if PLAYFAB_SDK
-            if (config != null && config.Configured)
+            string title = PlayFabConfig.EffectiveTitleId;
+            if (title.Length == 0) { GoOffline("PlayFab not configured"); done?.Invoke(true, "offline"); return; }
+            if (State == AuthState.Working) return;
+            Set(AuthState.Working);
+            string body = "{\"TitleId\":\"" + PlayFabRest.Esc(title) + "\",\"CustomId\":\"" + GuestId + "\",\"CreateAccount\":true}";
+            PlayFabRest.Post(title, "LoginWithCustomID", body, Timeout, (ok, resp) =>
             {
-                Set(AuthState.Working);
-                PlayFabSettings.staticSettings.TitleId = config.titleId.Trim();
-                PlayFabClientAPI.LoginWithCustomID(new LoginWithCustomIDRequest { CustomId = GuestId, CreateAccount = true },
-                    r => { Set(AuthState.Guest, "", r.PlayFabId); done?.Invoke(true, "guest"); },
-                    e => { Set(AuthState.Offline, e.ErrorMessage); done?.Invoke(true, "offline: " + e.ErrorMessage); });
-                return;
-            }
-#endif
-            GoOffline(config == null || !config.Configured ? "PlayFab not configured" : "PlayFab SDK not installed");
-            done?.Invoke(true, "offline");
+                if (ok && Parse(resp, out var data)) Established(AuthState.Guest, data, done, "guest");
+                else { GoOffline(ok ? "Unexpected login reply" : resp); done?.Invoke(true, "offline: " + Message); }
+            });
         }
 
         /// <summary>Optional email sign-in. done(false, reason) leaves the player on the Login screen to retry or go guest.</summary>
         public static void LoginEmail(string email, string password, Action<bool, string> done)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password)) { done?.Invoke(false, "Enter email and password."); return; }
-            var config = PlayFabConfig.Load();
-#if PLAYFAB_SDK
-            if (config != null && config.Configured)
+            string title = PlayFabConfig.EffectiveTitleId;
+            if (title.Length == 0) { done?.Invoke(false, "Online sign-in is not available yet. Continue as guest."); return; }
+            Set(AuthState.Working);
+            string body = "{\"TitleId\":\"" + PlayFabRest.Esc(title) + "\",\"Email\":\"" + PlayFabRest.Esc(email.Trim()) + "\",\"Password\":\"" + PlayFabRest.Esc(password) + "\"}";
+            PlayFabRest.Post(title, "LoginWithEmailAddress", body, Timeout, (ok, resp) =>
             {
-                Set(AuthState.Working);
-                PlayFabSettings.staticSettings.TitleId = config.titleId.Trim();
-                PlayFabClientAPI.LoginWithEmailAddress(new LoginWithEmailAddressRequest { Email = email.Trim(), Password = password },
-                    r => { Set(AuthState.Account, "", r.PlayFabId); done?.Invoke(true, "account"); },
-                    e => { Set(AuthState.SignedOut, e.ErrorMessage); done?.Invoke(false, e.ErrorMessage); });
-                return;
-            }
-#endif
-            done?.Invoke(false, "Online sign-in is not available yet. Continue as guest.");
+                if (ok && Parse(resp, out var data)) Established(AuthState.Account, data, done, "account");
+                else { Set(AuthState.SignedOut, ok ? "Unexpected login reply" : resp); done?.Invoke(false, Message); }
+            });
         }
 
-        /// <summary>Attach email + password to the current guest account (later, from settings).</summary>
+        /// <summary>Attach email + password to the current guest account (later, from settings): the cloud save then survives a reinstall.</summary>
         public static void LinkEmail(string email, string username, string password, Action<bool, string> done)
         {
-#if PLAYFAB_SDK
-            if (State == AuthState.Guest)
+            string title = PlayFabConfig.EffectiveTitleId;
+            if (State != AuthState.Guest || title.Length == 0 || !PlayFabRest.HasSession) { done?.Invoke(false, "Sign in online first."); return; }
+            string body = "{\"Username\":\"" + PlayFabRest.Esc(username.Trim()) + "\",\"Email\":\"" + PlayFabRest.Esc(email.Trim()) + "\",\"Password\":\"" + PlayFabRest.Esc(password) + "\"}";
+            PlayFabRest.Post(title, "AddUsernamePassword", body, Timeout, (ok, resp) =>
             {
-                PlayFabClientAPI.AddUsernamePassword(new AddUsernamePasswordRequest { Email = email.Trim(), Username = username.Trim(), Password = password },
-                    r => { Set(AuthState.Account, "", PlayFabId); done?.Invoke(true, "linked"); },
-                    e => done?.Invoke(false, e.ErrorMessage));
-                return;
-            }
-#endif
-            done?.Invoke(false, "Sign in online first.");
+                if (ok) { Set(AuthState.Account, "", PlayFabId); done?.Invoke(true, "linked"); } else done?.Invoke(false, resp);
+            });
         }
 
-        public static void GoOffline(string why = "")
-        {
-            Set(AuthState.Offline, why, "");
-        }
+        public static void GoOffline(string why = "") { PlayFabRest.SessionTicket = ""; Set(AuthState.Offline, why, ""); }
 
-        public static void SignOut() { PlayFabId = ""; Set(AuthState.SignedOut); }
+        public static void SignOut() { PlayFabId = ""; PlayFabRest.SessionTicket = ""; Set(AuthState.SignedOut); }
     }
 }

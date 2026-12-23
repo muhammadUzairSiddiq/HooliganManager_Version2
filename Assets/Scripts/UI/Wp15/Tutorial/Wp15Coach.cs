@@ -33,7 +33,7 @@ namespace HooliganManager.UIKit.Wp15
         public bool HasTarget => TargetScreenRect.width > 0;
 
         TutorialVeil veil; RectTransform hand, hand2, ring, card, tick; Image ringImg;
-        TextMeshProUGUI progress, title, body;
+        TextMeshProUGUI progress, title, body; Image speaker;
         RectTransform trackedUi; Transform trackedWorld; Transform worldAnchor; Vector3 worldOffset; Vector2 worldSize; Rect fixedScreen; bool hasFixed;
         Wp15VeilMode veilMode = Wp15VeilMode.Block; bool rectangular, passThrough = true, veilBuilt; float veilAlpha = .62f;
         Rect lastHole; bool cardTop = true, dockLocked; bool showHand = true;
@@ -63,6 +63,7 @@ namespace HooliganManager.UIKit.Wp15
             title = Wp15Ui.Text(card, "", Wp15Anchor.TopLeft, 34, 18, CardWidth - 360, 56, T.h2, T.text, true);
             tick = Wp15Ui.Image("Tick", card, Wp15Anchor.TopLeft, 30, 22, 50, 50, Wp15Atlas.Icon("check"), T.firm).rectTransform;
             body = Wp15Ui.Text(card, "", Wp15Anchor.TopLeft, 34, 84, CardWidth - 68, 130, T.bodySize, T.text);
+            speaker = Wp15Ui.Image("Speaker", card, Wp15Anchor.Left, -224, 0, 210, 250, null, Color.white); speaker.preserveAspect = true; speaker.gameObject.SetActive(false);   // FTUE: leader / commander bust beside the card
             body.alignment = TextAlignmentOptions.TopLeft;
             SkipAllButton = Wp15Ui.Button(card, "Skip tutorial", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.BottomLeft, 30, 26, 250);
             SkipStepButton = Wp15Ui.Button(card, "Skip step", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Bottom, 0, 26, 230);
@@ -119,6 +120,9 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         public void HideCard() => card.gameObject.SetActive(false);
+        /// <summary>FTUE: the typed body line and the speaker bust beside the card.</summary>
+        public TextMeshProUGUI BodyText => body;
+        public void SetSpeaker(Sprite portrait) { speaker.sprite = portrait; speaker.gameObject.SetActive(portrait); }
         public void SetPrimaryEnabled(bool on) => Primary.Interactable = on;
         public void SetSecondaryEnabled(bool on) => Secondary.Interactable = on;
 

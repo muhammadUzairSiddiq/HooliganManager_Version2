@@ -12,6 +12,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Profiling;
 using UnityEngine.Rendering;
 
 namespace HooliganManager.NewCity.EditorTools
@@ -32,7 +33,7 @@ namespace HooliganManager.NewCity.EditorTools
         const int Lod0TriLimit = 8000;
 
         public static bool Handles(string c) => c.StartsWith("perf-materials") || c.StartsWith("perf-lod") || c.StartsWith("perf-static:") || c.StartsWith("perf-textures")
-            || c.StartsWith("perf-render:") || c == "crowd-atlas-rebake";
+            || c.StartsWith("perf-render:") || c.StartsWith("perf-gc") || c == "crowd-atlas-rebake";
 
         public static void Run(string command)
         {
@@ -49,6 +50,7 @@ namespace HooliganManager.NewCity.EditorTools
                 try { File.AppendAllText(Out + "crowd-rebake.txt", DateTime.Now.ToString("s") + " atlas " + NewCityCrowdPoses.Rebake() + "\n"); }
                 finally { NewCityCrowdPoses.ForceRebake = false; }
             }
+            else if (p[0] == "perf-gc") GcBegin(p.Length > 1 ? p[1] : "A1");
             else if (p[0] == "perf-render") RenderBegin(p.Length > 1 ? p[1] : "run", p.Length > 2 ? p[2] : "A1,A2");
         }
 
@@ -250,43 +252,62 @@ namespace HooliganManager.NewCity.EditorTools
 
         sealed class Rec
         {
-            public ProfilerRecorder draw, batches, setPass, tris, shadow, verts, gc, main;
+            public ProfilerRecorder draw, batches, setPass, tris, shadow, verts, gc, playerLoop, present;
             public Rec()
             {
                 draw = Start("Draw Calls Count"); batches = Start("Batches Count"); setPass = Start("SetPass Calls Count"); tris = Start("Triangles Count");
                 shadow = Start("Shadow Casters Count"); verts = Start("Vertices Count");
                 gc = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
-                main = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread");
+                // 23 Dec: "Main Thread" includes the vsync wait (it read a flat 16.5 ms); PlayerLoop is the CPU work, the present wait is reported apart
+                playerLoop = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "PlayerLoop");
+                present = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Gfx.WaitForPresentOnGfxThread");
             }
             static ProfilerRecorder Start(string name) => ProfilerRecorder.StartNew(ProfilerCategory.Render, name);
-            public void Dispose() { draw.Dispose(); batches.Dispose(); setPass.Dispose(); tris.Dispose(); shadow.Dispose(); verts.Dispose(); gc.Dispose(); main.Dispose(); }
+            public void Dispose() { draw.Dispose(); batches.Dispose(); setPass.Dispose(); tris.Dispose(); shadow.Dispose(); verts.Dispose(); gc.Dispose(); playerLoop.Dispose(); present.Dispose(); }
         }
 
-        /// <summary>Averages over <paramref name="frames"/> rendered frames after a short settle. Counters that this Unity build does not expose print n/a.</summary>
+        // UnityStats (the Game view statistics: what the project's own budget checks use). Read by reflection so a missing property in a Unity version prints n/a, never a compile error.
+        static readonly Dictionary<string, PropertyInfo> StatProps = new[] { "drawCalls", "batches", "triangles", "vertices", "shadowCasters", "setPassCalls" }
+            .ToDictionary(n => n, n => typeof(UnityStats).GetProperty(n, BindingFlags.Public | BindingFlags.Static));
+        static double Stat(string name) { var p = StatProps[name]; if (p == null) return double.NaN; try { return Convert.ToDouble(p.GetValue(null)); } catch { return double.NaN; } }
+
+        /// <summary>Averages over <paramref name="frames"/> rendered frames after a settle. Two independent sources per row: UnityStats (Game view) and the ProfilerRecorder Render counters;
+        /// a row is flagged SUSPECT when they disagree by more than 3x or the draw count is implausibly low (the 22 Dec run read 17 draw calls with the recorders alone).</summary>
         static IEnumerator Sample(string name, int frames = 90)
         {
             for (int i = 0; i < 20; i++) yield return null;   // settle: culler slices (4 frames), LODs, animators
             var rec = new Rec();
-            var draw = new List<double>(); var bat = new List<double>(); var sp = new List<double>(); var tr = new List<double>(); var sh = new List<double>(); var ve = new List<double>();
-            var gc = new List<double>(); var main = new List<double>(); var dt = new List<double>();
-            int last = Time.frameCount;
-            while (dt.Count < frames)
+            var l = new Dictionary<string, List<double>>();
+            List<double> L(string k) { if (!l.TryGetValue(k, out var v)) l[k] = v = new List<double>(frames); return v; }
+            var timings = new FrameTiming[1];
+            int last = Time.frameCount, n = 0;
+            while (n < frames)
             {
                 yield return null;
-                if (Time.frameCount == last) continue; last = Time.frameCount;
-                dt.Add(Time.unscaledDeltaTime * 1000.0);
-                void Add(List<double> l, ProfilerRecorder r) { if (r.Valid && r.Count > 0) l.Add(r.LastValue); }
-                Add(draw, rec.draw); Add(bat, rec.batches); Add(sp, rec.setPass); Add(tr, rec.tris); Add(sh, rec.shadow); Add(ve, rec.verts); Add(gc, rec.gc); Add(main, rec.main);
+                if (Time.frameCount == last) continue; last = Time.frameCount; n++;
+                L("dt").Add(Time.unscaledDeltaTime * 1000.0);
+                void Add(string k, ProfilerRecorder r) { if (r.Valid && r.Count > 0) L(k).Add(r.LastValue); }
+                Add("rdraw", rec.draw); Add("rbat", rec.batches); Add("rsp", rec.setPass); Add("rtri", rec.tris); Add("rsh", rec.shadow); Add("rver", rec.verts); Add("gc", rec.gc); Add("pl", rec.playerLoop); Add("pr", rec.present);
+                foreach (var k in StatProps.Keys) { double v = Stat(k); if (!double.IsNaN(v)) L("u" + k).Add(v); }
+                if (FrameTimingManager.IsFeatureEnabled())
+                {
+                    FrameTimingManager.CaptureFrameTimings();
+                    if (FrameTimingManager.GetLatestTimings(1, timings) > 0) { if (timings[0].cpuFrameTime > 0) L("ftcpu").Add(timings[0].cpuFrameTime); if (timings[0].gpuFrameTime > 0) L("ftgpu").Add(timings[0].gpuFrameTime); }
+                }
             }
             rec.Dispose();
-            string Avg(List<double> l, double div = 1, string f = "0") => l.Count == 0 ? "n/a" : (l.Average() / div).ToString(f);
-            var sorted = dt.OrderBy(x => x).ToList();
+            string Avg(string k, double div = 1, string f = "0") => l.TryGetValue(k, out var v) && v.Count > 0 ? (v.Average() / div).ToString(f) : "n/a";
+            double A(string k) => l.TryGetValue(k, out var v) && v.Count > 0 ? v.Average() : double.NaN;
+            var dt = l["dt"].OrderBy(x => x).ToList();
+            double ud = A("udrawCalls"), rd = A("rdraw");
+            bool suspect = (!double.IsNaN(ud) && !double.IsNaN(rd) && (ud > rd * 3 || rd > ud * 3)) || (!double.IsNaN(ud) ? ud : rd) < 40;
             var culler = NewCityRenderCuller.Instance; var crowd = UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsSortMode.None).FirstOrDefault(c => c.isActiveAndEnabled);
             var tiers = CityQualityTiers.Instance;
-            rows.Add($"{name,-46} | draw {Avg(draw),5} batches {Avg(bat),5} setpass {Avg(sp),4} tris {Avg(tr, 1000),6}k verts {Avg(ve, 1000),6}k shadowCasters {Avg(sh),5} | " +
-                     $"frame ms avg {sorted.Average():0.0} p95 {sorted[(int)(sorted.Count * .95f)]:0.0} (main thread {Avg(main, 1e6, "0.0")}) GC {Avg(gc, 1024, "0.0")} KB/frame | " +
+            rows.Add($"{name,-46} | GAMEVIEW draw {Avg("udrawCalls"),5} batches {Avg("ubatches"),5} setpass {Avg("usetPassCalls"),4} tris {Avg("utriangles", 1000),6}k verts {Avg("uvertices", 1000),6}k shadowCasters {Avg("ushadowCasters"),5} | " +
+                     $"RECORDERS draw {Avg("rdraw"),5} batches {Avg("rbat"),5} setpass {Avg("rsp"),4} tris {Avg("rtri", 1000),6}k shadowCasters {Avg("rsh"),5} | " +
+                     $"frame ms avg {dt.Average():0.0} p95 {dt[(int)(dt.Count * .95f)]:0.0}; CPU PlayerLoop {Avg("pl", 1e6, "0.0")} ms, present wait {Avg("pr", 1e6, "0.0")} ms, FrameTiming cpu {Avg("ftcpu", 1, "0.0")} gpu {Avg("ftgpu", 1, "0.0")} | GC {Avg("gc", 1024, "0.0")} KB/frame | " +
                      $"culler {(culler ? culler.Culled + "/" + culler.Tracked : "-")} reach {(culler ? culler.Reach.ToString("0") : "-")} m, smallShadowsOff {(culler ? culler.ShadowsOff : 0)}, shadowDist {(tiers ? tiers.ShadowDistanceNow.ToString("0") : "-")} m, " +
-                     $"crowd mesh/impostor {(crowd ? crowd.LastMesh + "/" + crowd.LastImpostor : "-")}");
+                     $"crowd mesh/impostor {(crowd ? crowd.LastMesh + "/" + crowd.LastImpostor : "-")}" + (suspect ? "  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)" : ""));
         }
 
         static IEnumerator Measure()
@@ -298,6 +319,8 @@ namespace HooliganManager.NewCity.EditorTools
             rows.Add($"culler default: Enabled={NewCityRenderCuller.Enabled}, SmallPropShadowsOff={NewCityRenderCuller.SmallPropShadowsOff}, shadow follows zoom={CityQualityTiers.ShadowFollowsZoom} x{CityQualityTiers.ShadowZoomFactor}");
             yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);
             var loader = AreaLoader.Instance; var rig = CityCameraRig.Instance; var lighting = CityLightingManager.Instance;
+            int vsyncWas = QualitySettings.vSyncCount, fpsWas = Application.targetFrameRate; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;   // 23 Dec: frame ms was a flat vsync 16.7
+            rows.Add("vsync off, targetFrameRate -1 during the run (restored at the end)");
             bool cullerWas = NewCityRenderCuller.Enabled, smallWas = NewCityRenderCuller.SmallPropShadowsOff, followWas = CityQualityTiers.ShadowFollowsZoom;
             foreach (var tag in areas)
             {
@@ -327,9 +350,74 @@ namespace HooliganManager.NewCity.EditorTools
                     CityCrowd.MeshDistanceScale = 1f;
                 }
             }
+            QualitySettings.vSyncCount = vsyncWas; Application.targetFrameRate = fpsWas;
             NewCityRenderCuller.Enabled = cullerWas; NewCityRenderCuller.SmallPropShadowsOff = smallWas; CityQualityTiers.ShadowFollowsZoom = followWas; CityCrowd.MeshDistanceScale = 1f;
             rows.Add("");
             rows.Add("done");
+        }
+
+        // ------------------------------------------------------------------ GC attribution (Play mode)
+
+        const string GcKey = "HM.NewCityPerfGc.Run";
+        static NewCityPlayRunner gcRunner;
+        static readonly List<string> gcRows = new List<string>();
+
+        [InitializeOnLoadMethod]
+        static void InitGc() { gcRunner = new NewCityPlayRunner(GcKey, GcMeasure, error => { if (error != null) gcRows.Add("ERROR " + error); File.WriteAllLines(Out + "perf-gc.txt", gcRows); }) { TimeoutSeconds = 1500 }; }
+
+        static void GcBegin(string area)
+        {
+            SessionState.SetString(GcKey + ".area", area);
+            File.WriteAllText(Out + "perf-gc.txt", "RUNNING " + DateTime.Now.ToString("s"));
+            gcRunner.Begin();
+        }
+
+        static IEnumerator GcWindow(Action<double> result, int frames = 45)
+        {
+            for (int i = 0; i < 12; i++) yield return null;
+            var r = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            var v = new List<double>(); int last = Time.frameCount;
+            while (v.Count < frames) { yield return null; if (Time.frameCount == last) continue; last = Time.frameCount; if (r.Valid && r.Count > 0) v.Add(r.LastValue); }
+            r.Dispose();
+            result(v.Count == 0 ? double.NaN : v.Average() / 1024.0);
+        }
+
+        /// <summary>Which script types allocate per frame? Switches every instance of one MonoBehaviour type off at a time (0.75 s), measures GC KB/frame, and ranks the saving against the baseline. Editor allocations stay in the baseline; the ranking is what matters. Types in UnityEngine.*, Unity.*, TMPro and the audio/camera rig are skipped.</summary>
+        static IEnumerator GcMeasure()
+        {
+            gcRows.Clear();
+            var tag = SessionState.GetString(GcKey + ".area", "A1");
+            gcRows.Add($"GC ATTRIBUTION {tag} {DateTime.Now:s} (editor Play mode; KB/frame by switching one script type off at a time)");
+            yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);
+            if (AreaTable.TryGetValue(tag, out var a))
+            {
+                var loader = AreaLoader.Instance; loader.Load(a.id);
+                yield return NewCityPlayRunner.Until(() => !loader.IsLoading && loader.CurrentId == a.id, 90f);
+                var rig = CityCameraRig.Instance; rig.SetDistance(rig.DefaultDistance, true); rig.FocusOn(a.focus, true); rig.ApplyPose();
+                yield return 1f;
+            }
+            double baseline = double.NaN, baseline2 = double.NaN;
+            yield return GcWindow(x => baseline = x);
+            gcRows.Add($"baseline {baseline:0.0} KB/frame");
+            var all = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(m => m && m.enabled).ToList();
+            var skipNs = new[] { "UnityEngine", "Unity.", "TMPro", "UnityEditor" };
+            var skipNames = new[] { "AudioListener", "GameFeedback", "MusicDirector", "CityCameraRig", "AreaLoader", "GameManager" };
+            var groups = all.GroupBy(m => m.GetType()).Where(g => !skipNs.Any(s => (g.Key.Namespace ?? "").StartsWith(s)) && !skipNames.Contains(g.Key.Name)).ToList();
+            var results = new List<(string type, int count, double saved)>();
+            foreach (var g in groups)
+            {
+                var list = g.ToList();
+                foreach (var m in list) if (m) m.enabled = false;
+                double v = double.NaN;
+                yield return GcWindow(x => v = x, 30);
+                foreach (var m in list) if (m) m.enabled = true;
+                results.Add((g.Key.FullName, list.Count, baseline - v));
+            }
+            yield return GcWindow(x => baseline2 = x);
+            gcRows.Add($"baseline after the sweep {baseline2:0.0} KB/frame (drift shows the noise floor; savings under ~0.3 KB are noise)");
+            gcRows.Add("type | instances | KB/frame saved when switched off");
+            foreach (var r in results.OrderByDescending(x => x.saved).Take(40)) gcRows.Add($"  {r.saved,7:0.00}  x{r.count,-4} {r.type}");
+            gcRows.Add("done");
         }
     }
 }

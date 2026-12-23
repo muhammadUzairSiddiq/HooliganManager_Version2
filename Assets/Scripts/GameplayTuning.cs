@@ -29,6 +29,23 @@ public sealed class GameplayTuning : ScriptableObject
     [Range(.3f, 1f)] public float fightSpacing = .62f;
     [Tooltip("How fast crowded fighters sidestep apart (m/s).")]
     [Range(.5f, 5f)] public float fightSpacingSpeed = 3f;
+    [Header("Fight pace (23 Dec: fights last ~2-3x longer with visible back-and-forth; tune in the test round)")]
+    [Tooltip("Multiplies every hit's damage, crew and rivals. 0.4 = about 2.5x longer fights.")]
+    [Range(.15f, 1f)] public float fightDamageScale = .4f;
+    [Tooltip("Same, but while a Police scenario is active (keeps Police balance separate from the Hooligan pacing).")]
+    [Range(.15f, 2f)] public float policeFightDamageScale = 1f;
+    /// <summary>Damage scale for the current mode.</summary>
+    public static float FightScale => (HooliganManager.NewCity.Police.PoliceMode.Active || PoliceCityMode.Active) ? Current.policeFightDamageScale : Current.fightDamageScale;
+    [Tooltip("After a non-lethal hit the victim cannot start a new swing for this long (stagger), then recovers.")]
+    [Range(0f, 1.5f)] public float staggerSeconds = .55f;
+    [Tooltip("Rival reinforcements arrive in waves of this many, with the pause below between waves.")]
+    [Range(1, 12)] public int reinforceWaveSize = 3;
+    [Range(0f, 30f)] public float reinforceWaveGapSeconds = 6f;
+    [Header("Popups")]
+    [Tooltip("A second modal with the same heading inside this window goes to the news feed instead.")]
+    [Range(0f, 60f)] public float popupMergeSeconds = 20f;
+    [Tooltip("While one modal is open, further non-critical modals go to the news feed (one modal per event chain).")]
+    public bool oneModalPerChain = true;
     [Header("Camera")]
     [Range(18, 100)] public float explorationHeight = 32;
     [Range(18, 80)] public float combatHeight = 24;

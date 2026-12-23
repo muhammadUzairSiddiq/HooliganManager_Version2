@@ -16,9 +16,12 @@ namespace HooliganManager.NewCity.Police
     public sealed class PoliceTrain : MonoBehaviour
     {
         public const float TrackZ = 31.55f;
+        /// <summary>World shift of the area (XZ): zero before stream-layout:apply, the CityWorldLayout offset after. All coordinates in this file are area-local design values.</summary>
+        Vector3 off;
+        Vector3 W(float x, float y, float z) => new Vector3(x + off.x, y, z + off.z);
         public float CycleSeconds = 90f, ClosedSeconds = 25f;
         public bool Closed { get; private set; }
-        void OnDestroy() => CityTraffic.StopZones.Remove(new Bounds(new Vector3(70f, 0, 34.5f), new Vector3(14f, 10f, 16f)));
+        void OnDestroy() => CityTraffic.StopZones.Remove(new Bounds(W(70f, 0, 34.5f), new Vector3(14f, 10f, 16f)));
         public bool Stopped { get; private set; }
         public int Passes { get; private set; }
         public int Closures { get; private set; }
@@ -38,12 +41,13 @@ namespace HooliganManager.NewCity.Police
             go.transform.SetParent(root, false);
             var t = go.AddComponent<PoliceTrain>();
             t.op = op;
+            t.off = area ? new Vector3(area.GroundRect.center.x, 0, area.GroundRect.center.y) : Vector3.zero;   // baked groundRect is centred on the area; streamed areas are shifted
             var model = NewCityHooligan.KitModel("PoliceExtra/Train_Regional_2Car");
             if (model)
             {
                 var m = Instantiate(model, go.transform, false);
                 m.name = "Train_Regional_2Car";
-                m.transform.SetPositionAndRotation(new Vector3(240, 0, TrackZ), Quaternion.identity);
+                m.transform.SetPositionAndRotation(t.W(240, 0, TrackZ), Quaternion.identity);
                 foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);
                 m.SetActive(false);
                 t.train = m.transform;
@@ -54,7 +58,7 @@ namespace HooliganManager.NewCity.Police
             {
                 var b = new GameObject("Crossing closed " + z).AddComponent<NavMeshObstacle>();
                 b.transform.SetParent(go.transform, false);
-                b.transform.position = new Vector3(70, 0, z);
+                b.transform.position = t.W(70, 0, z);
                 b.shape = NavMeshObstacleShape.Box; b.size = new Vector3(12.5f, 2f, .6f); b.center = Vector3.up;
                 b.carving = true; b.carveOnlyStationary = false; b.enabled = false;
                 t.blocks.Add(b);
@@ -63,7 +67,7 @@ namespace HooliganManager.NewCity.Police
             if (ring)
             {
                 ring.name = "Crossing timer ring";
-                ring.transform.position = new Vector3(70, .06f, 34.5f);
+                ring.transform.position = t.W(70, .06f, 34.5f);
                 t.timer = ring.GetComponent<WorldUITension>();
                 t.timer.radius = 7f; t.timer.alarmAt = .8f; t.timer.Rebuild();
             }
@@ -87,9 +91,9 @@ namespace HooliganManager.NewCity.Police
         {
             if (close == Closed) yield break;
             Closed = close;
-            var deck = new Bounds(new Vector3(70f, 0, 34.5f), new Vector3(14f, 10f, 16f));   // traffic waits at the barriers
+            var deck = new Bounds(W(70f, 0, 34.5f), new Vector3(14f, 10f, 16f));   // traffic waits at the barriers
             if (close) { if (!CityTraffic.StopZones.Contains(deck)) CityTraffic.StopZones.Add(deck); } else CityTraffic.StopZones.Remove(deck);
-            if (close) { closedAt = Time.time; Closures++; op?.Feed("Level crossing closing", "icon_block", new Vector3(70, 0, 34.5f)); op?.Note("crossing closed"); }
+            if (close) { closedAt = Time.time; Closures++; op?.Feed("Level crossing closing", "icon_block", W(70, 0, 34.5f)); op?.Note("crossing closed"); }
             else op?.Note("crossing open");
             foreach (var b in blocks) if (b) b.enabled = close;
             float t = 0;
@@ -106,14 +110,14 @@ namespace HooliganManager.NewCity.Police
         {
             if (!train) yield break;
             train.gameObject.SetActive(true);
-            train.position = new Vector3(fromX, 0, TrackZ);
+            train.position = W(fromX, 0, TrackZ);
             float v = speed;
-            while (Mathf.Abs(train.position.x - toX) > .05f)
+            while (Mathf.Abs(train.position.x - (toX + off.x)) > .05f)
             {
-                float remain = Mathf.Abs(toX - train.position.x);
+                float remain = Mathf.Abs(toX + off.x - train.position.x);
                 if (brake) v = Mathf.Max(1.2f, Mathf.Min(speed, Mathf.Sqrt(2f * 1.1f * remain)));
-                train.position = Vector3.MoveTowards(train.position, new Vector3(toX, 0, TrackZ), v * Time.deltaTime);
-                if (Closed && !busyArrival && Mathf.Abs(train.position.x - 70f) > 40f && Time.time - closedAt > ClosedSeconds) yield return Crossing(false);
+                train.position = Vector3.MoveTowards(train.position, W(toX, 0, TrackZ), v * Time.deltaTime);
+                if (Closed && !busyArrival && Mathf.Abs(train.position.x - off.x - 70f) > 40f && Time.time - closedAt > ClosedSeconds) yield return Crossing(false);
                 yield return null;
             }
         }
@@ -129,11 +133,11 @@ namespace HooliganManager.NewCity.Police
             busy = true; busyArrival = true;
             yield return Crossing(true);
             StartCoroutine(Run(220f, stopX, 15f, true));
-            while (train && train.position.x > 70f - 26f) yield return null;   // tail clear of the crossing (unit 47.6 m)
+            while (train && train.position.x - off.x > 70f - 26f) yield return null;   // tail clear of the crossing (unit 47.6 m)
             busyArrival = false;
             yield return new WaitForSeconds(1f);
             yield return Crossing(false);
-            while (train && Mathf.Abs(train.position.x - stopX) > .1f) yield return null;
+            while (train && Mathf.Abs(train.position.x - off.x - stopX) > .1f) yield return null;
             Stopped = true; op?.Note("train stopped at platform 1");
             yield return new WaitForSeconds(1.5f);
             onStopped?.Invoke();

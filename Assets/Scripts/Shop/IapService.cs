@@ -12,9 +12,9 @@ public sealed class IapProduct
     [Tooltip("Internal key, also the Unity IAP product id.")] public string id = "gems_small";
     public string title = "HANDFUL OF GEMS";
     public string description = "";
-    [Tooltip("PLACEHOLDER store ids. The developer supplies the real ones later.")]
-    public string androidId = "com.placeholder.hooligan.gems_small";
-    public string iosId = "com.placeholder.hooligan.gems_small";
+    [Tooltip("Leave empty: real store ids live in MonetizationConfig only (never commit them).")]
+    public string androidId = "";
+    public string iosId = "";
     public bool consumable = true;
     [Min(0)] public int gems;
     [Min(0)] public int cash;
@@ -52,7 +52,7 @@ public sealed class IapCatalog : ScriptableObject
         {
             id = id, title = title, description = desc, fallbackPrice = price, kind = kind, gems = gems, cash = cash, supplies = supplies, intel = intel,
             consumable = consumable, oneTime = oneTime, limited = limited, removeAds = removeAds, cosmetics = cosmetics,
-            androidId = "com.REPLACE_ME.hooligan." + id, iosId = "com.REPLACE_ME.hooligan." + id,
+            androidId = "", iosId = "",
         };
 
     public static List<IapProduct> Defaults() => new List<IapProduct>
@@ -137,7 +137,7 @@ public sealed class IapService : MonoBehaviour
     public string Status { get => status; private set { status = value; StatusChanged?.Invoke(value); } }
     public bool Ready => ready;
     static bool Ios => Application.platform == RuntimePlatform.IPhonePlayer;
-    public static bool RestoreVisible => Ios;
+    public static bool RestoreVisible => Ios || Application.isEditor;   // iOS requires a Restore button; the editor shows it to test the flow
     public static bool UseSimulator => Application.isEditor || !Application.isMobilePlatform;
 
     void Awake()
@@ -153,6 +153,7 @@ public sealed class IapService : MonoBehaviour
     {
         if (UseSimulator) { Status = "SIMULATED STORE - no payment is taken."; return; }
         if (ready || connecting) return;
+        if (!Catalog.products.Any(p => !MonetizationConfig.IsPlaceholder(p.StoreId(Ios)))) { Status = "Store product IDs are not set yet (MonetizationConfig)."; return; }
         connecting = true; Status = "Connecting to the store...";
         try
         {
@@ -169,7 +170,7 @@ public sealed class IapService : MonoBehaviour
                 store.OnPurchasesFetched += OnPurchasesFetched;
             }
             await store.Connect();
-            store.FetchProducts(Catalog.products.Select(p =>
+            store.FetchProducts(Catalog.products.Where(p => !MonetizationConfig.IsPlaceholder(p.StoreId(Ios))).Select(p =>
                 new ProductDefinition(p.id, p.StoreId(Ios), p.consumable ? ProductType.Consumable : ProductType.NonConsumable)).ToList());
         }
         catch (Exception e) { connecting = ready = false; Status = "Store connection failed: " + e.Message; }
@@ -199,13 +200,30 @@ public sealed class IapService : MonoBehaviour
     /// <summary>iOS: ask the store for owned non-consumables again; ownership is re-delivered idempotently.</summary>
     public void Restore()
     {
-        if (!Ios || !ready || store == null) return;
+        if (UseSimulator)
+        {   // editor: re-apply what this save already owns (non-consumables only); consumables are never re-granted
+            var d = GameManager.Data; int n = 0;
+            if (d != null) foreach (var p in Catalog.products) if (p != null && !p.consumable && OwnedOneTime(p)) { if (p.removeAds) { d.RemoveAdsEntitlement = true; AdsService.Instance.SetRemoveAds(true); } n++; }
+            Status = "SIMULATED RESTORE: " + n + " owned item(s) checked, nothing re-granted.";
+            Restored?.Invoke(n); return;
+        }
+        if (!Ios || !ready || store == null) { Status = Ios ? "Store not ready. Try again in a moment." : "Restore is an iOS feature."; Restored?.Invoke(0); return; }
         Status = "Restoring purchases...";
         store.RestoreTransactions((ok, message) =>
         {
             Status = ok ? "Restore requested." : "Restore unavailable: " + message;
             if (ok) store.FetchPurchases();
+            Restored?.Invoke(ok ? 1 : 0);
         });
+    }
+    public static event Action<int> Restored;
+
+    /// <summary>Receipts kept in the save (one marker per delivered transaction). Used by the shop's purchase history and by support.</summary>
+    public IReadOnlyList<string> Receipts()
+    {
+        var list = GameManager.Data?.FulfilledPurchaseTransactions; var res = new List<string>();
+        if (list != null) foreach (var t in list) if (t != null && t.StartsWith("shop:", StringComparison.Ordinal)) res.Add(t);
+        return res;
     }
 
     void OnPending(PendingOrder order)

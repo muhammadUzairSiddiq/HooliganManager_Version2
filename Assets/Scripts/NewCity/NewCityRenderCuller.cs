@@ -40,7 +40,7 @@ namespace HooliganManager.NewCity
         readonly List<float> radii = new List<float>(4096);
         readonly List<UnityEngine.Rendering.ShadowCastingMode> shadowModes = new List<UnityEngine.Rendering.ShadowCastingMode>(4096);
         static readonly Vector3[] Corners = { new Vector3(0, 1), new Vector3(1, 1), new Vector3(0, 0), new Vector3(1, 0) };   // 22 Dec: was a new Vector3[4] every frame
-        readonly HashSet<int> scenes = new HashSet<int>();
+        readonly HashSet<int> scenes = new HashSet<int>(), nowScenes = new HashSet<int>();
         int slice; float nextScan; bool anyArea;
 
         public int Tracked => renderers.Count;
@@ -63,7 +63,7 @@ namespace HooliganManager.NewCity
         {
             if (Time.unscaledTime < nextScan) return;
             nextScan = Time.unscaledTime + 1.5f;
-            var now = new HashSet<int>();
+            var now = nowScenes; now.Clear();   // 23 Dec: reused (a new HashSet every 1.5 s)
             for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (IsArea(s)) now.Add(s.GetHashCode()); }
             anyArea = now.Count > 0;
             if (now.SetEquals(scenes)) { PruneDestroyed(); return; }

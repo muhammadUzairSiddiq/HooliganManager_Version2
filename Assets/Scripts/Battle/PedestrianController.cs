@@ -35,17 +35,17 @@ public class PedestrianController : MonoBehaviour
 
     public void Initialize(MeshRenderer[] pavementMeshes, CharacterPortraitRegistry registry = null)
     {
-        if(RoleCharacterModels.Current)registry=RoleCharacterModels.Current.civilians;
         _pavementMeshes = pavementMeshes;
         _isWaiting = false; // Start walking immediately instead of idling
         _waitTimer = 0f;
         _hasActivityZone=false;_conversationPaused=false;
 
         // --- Spawn the visual mesh ---
-        if (registry != null && registry.entries != null && registry.entries.Count > 0)
+        bool hasRegistry = registry != null && registry.entries != null && registry.entries.Count > 0;   // 23 Dec: new city = WP6b only, no old registry needed
+        if (hasRegistry || NewCityHooligan.Active)
         {
-            int index = CityCharacterBudget.Pick(registry);
-            var entry = registry.entries[index];
+            int index = hasRegistry ? CityCharacterBudget.Pick(registry) : 0;
+            var entry = hasRegistry ? registry.entries[index] : new CharacterPortraitRegistry.Entry();
             GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
             bool wp6 = false;   // WP9b: WP6 people in the new city
             if (NewCityHooligan.Active) { characterPrefab = NewCityHooligan.Pedestrian(gameObject); wp6 = true; }   // WP13 T1: Neutral, fans, stewards (WP6b only)

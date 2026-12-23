@@ -27,6 +27,14 @@ namespace HooliganManager.NewCity
         public string LastError { get; private set; }
         public int LoadsCompleted { get; private set; }
 
+        /// <summary>23 Dec seamless city: the camera crossed into another streamed area (no load happened).</summary>
+        public event Action<CityArea> AreaChanged;
+        internal void StreamSetCurrent(CityArea area)
+        {
+            if (!area || area == CurrentArea) return;
+            CurrentArea = area; CurrentId = area.Id; AreaChanged?.Invoke(area);
+        }
+
         /// <summary>Fade-out begins for this area.</summary>
         public event Action<CityAreaId> AreaLoading;
         /// <summary>The previous area scene finished unloading.</summary>
@@ -127,6 +135,7 @@ namespace HooliganManager.NewCity
             }
             LoadsCompleted++;
             AreaReady?.Invoke(area);
+            var streamer = CityAreaStreamer.Instance; if (streamer) streamer.Adopt();   // 23 Dec: the streamer takes over from here
 
             if (fader) yield return fader.Fade(0, fadeSeconds);
             if (cameraRig) cameraRig.InputEnabled = true;

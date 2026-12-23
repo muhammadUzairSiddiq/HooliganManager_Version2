@@ -72,12 +72,14 @@ namespace HooliganManager.NewCity
             c.t.SetPositionAndRotation(l.a + dir * c.s, Quaternion.LookRotation(-dir, Vector3.up));   // kit vehicles: headlights at -Z
         }
 
+        CityArea ownArea;
         void Update()
         {
             float dt = Time.deltaTime; if (dt <= 0f) return;
+            if (CityStreamView.Active) { if (!ownArea) ownArea = GetComponentInParent<CityArea>(); if (!CityStreamView.InView(ownArea, 100f)) return; }   // 23 Dec: a far area's cars sleep
             if (Time.time >= nextScan)
             {
-                nextScan = Time.time + .4f; walkers.Clear();
+                nextScan = Time.time + .8f; walkers.Clear();   // 23 Dec: 0.8 s (was 0.4): FindObjectsByType allocates
                 foreach (var a in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None)) if (a.isActiveAndEnabled) walkers.Add(a.transform.position);
             }
             int stopped = 0;

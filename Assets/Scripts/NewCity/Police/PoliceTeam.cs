@@ -220,6 +220,11 @@ namespace HooliganManager.NewCity.Police
         public float Stamina = 100f;
         public float HealthPercent => Strength + InjuredThisOp <= 0 ? 100f : 100f * Strength / (Strength + InjuredThisOp);
         public PoliceTeam TargetTeam;
+        public PoliceVanUnit BlockVan;
+        /// <summary>23 Dec: stamina effect. 1 above 40 % stamina, falling to 0.55 at 0 %: scales walk/run/sprint speed, line strength and arrest speed.</summary>
+        public float Effort => Stamina >= 40f ? 1f : Mathf.Lerp(.55f, 1f, Mathf.Max(0f, Stamina) / 40f);
+        readonly Dictionary<PoliceBody, Vector3> baseSpeeds = new Dictionary<PoliceBody, Vector3>();
+        bool tiredWarned;
         public string TaskName
         {
             get
@@ -252,7 +257,7 @@ namespace HooliganManager.NewCity.Police
             {
                 float full = Unit == UnitType.Riot ? .95f : Unit == UnitType.Mounted ? .85f : Unit == UnitType.Dog ? .8f : .55f;
                 if (Unit == UnitType.Riot && Line && Line.BarriersPlanted == 0) full -= .15f;
-                return full * Mathf.Clamp01((float)Available / Mathf.Max(1, Strength));
+                return full * Effort * Mathf.Clamp01((float)Available / Mathf.Max(1, Strength));
             }
         }
         public Vector3 Centre
@@ -291,6 +296,7 @@ namespace HooliganManager.NewCity.Police
 
         public void Order(TeamTask task, Vector3 point, CrowdGroup group = null, CrowdPerson person = null)
         {
+            if (BlockVan && task != TeamTask.Guard) { BlockVan.SetBlock(false); BlockVan = null; }   // 23 Dec: any other order lifts the van block
             if (Line && (task != TeamTask.Separate || Vector3.Distance(Line.Centre, point) > 6f)) { Line.Lift(); Line = null; foreach (var o in Officers) if (o) { o.SetBool("Shield", false); o.SetBool("Pushing", false); } }
             if (TargetGroup && TargetGroup.Escort == this && task != TeamTask.Escort) TargetGroup.Escort = null;
             Task = task; TargetPoint = point; TargetGroup = group; TargetPerson = person; Post = point;
@@ -376,6 +382,16 @@ namespace HooliganManager.NewCity.Police
             AutoReact();
             bool heavy = Task == TeamTask.Intervene || Task == TeamTask.Disperse || Task == TeamTask.Retreat || Task == TeamTask.Support || OnLine || Busy.Count > 0;
             Stamina = Mathf.Clamp(Stamina + (heavy ? -.6f : .45f), 0f, 100f);   // per .3 s tick: about -2 %/s heavy, +1.5 %/s light
+            float eff = Effort;
+            foreach (var o in Officers)
+            {
+                if (!o) continue;
+                if (!baseSpeeds.TryGetValue(o, out var bs)) baseSpeeds[o] = bs = new Vector3(o.WalkSpeed, o.RunSpeed, o.SprintSpeed);
+                o.WalkSpeed = bs.x * eff; o.RunSpeed = bs.y * eff; o.SprintSpeed = bs.z * eff;   // 23 Dec: low stamina = slower
+            }
+            var opx = PoliceOperation.Instance;
+            if (Stamina < 25f && !tiredWarned) { tiredWarned = true; if (opx) opx.Feed($"{CallSign} is exhausted: slower, weaker. Rest them (STANDBY / GUARD).", "icon_alert", Centre); }
+            else if (Stamina > 55f) tiredWarned = false;
         }
 
         void Formation(Vector3 at, bool run)
@@ -557,7 +573,7 @@ namespace HooliganManager.NewCity.Police
                 foreach (var g in PoliceOperation.Groups) foreach (var m in g.Members)
                     {
                         if (!m || !m.Free || op.Claimed(m) || (m.Position - c).sqrMagnitude > r * r) continue;
-                        if (m.Mood == PersonMood.Violent && Available >= 2 && Unit != UnitType.Mounted && !(g.LiveCount > 3 * Available && g.Anger > .8f))
+                        if (m.Mood == PersonMood.Violent && Available >= 2 && Effort > .6f && Unit != UnitType.Mounted && !(g.LiveCount > 3 * Available && g.Anger > .8f))
                         { ReactNote(op, "arresting"); op.StartCoroutine(PoliceActions.Arrest(op, this, m, false)); return; }
                         if (m.Mood == PersonMood.Rowdy && Available >= 1 && Unit == UnitType.Foot && Task != TeamTask.Separate)
                         { ReactNote(op, "talking him down"); op.StartCoroutine(PoliceActions.Talk(op, this, m)); return; }

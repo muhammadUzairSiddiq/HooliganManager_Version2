@@ -33,7 +33,7 @@ public sealed class FirstSessionGuide:MonoBehaviour
         return true;
     }
     public static void Ensure(ModernCityHud owner,RectTransform root)
-    {var guide=owner.GetComponent<FirstSessionGuide>();if(!guide)guide=owner.gameObject.AddComponent<FirstSessionGuide>();guide.hud=owner;guide.frame=root;GuidedCityTutorial.Ensure();}
+    {var guide=owner.GetComponent<FirstSessionGuide>();if(!guide)guide=owner.gameObject.AddComponent<FirstSessionGuide>();guide.hud=owner;guide.frame=root;GuidedCityTutorial.Ensure();HooliganManager.UIKit.Wp15.Wp15FirstSessionCoach.Attach(owner,root);}
     void Awake(){Instance=this;}
     void OnDestroy(){if(Instance==this)Instance=null;if(streetMarker)Destroy(streetMarker);if(streetMaterial)Destroy(streetMaterial);}
     void Update()
@@ -44,7 +44,7 @@ public sealed class FirstSessionGuide:MonoBehaviour
         if(TryLesson(GameManager.Data,out var lesson))
         {
             string path=lesson.target=="CrewAccess"?"SelectionCoach/CrewAccess":lesson.target;
-            var target=frame.Find(path);if(target&&target.GetComponent<Graphic>())desired=target.GetComponent<Outline>()??target.gameObject.AddComponent<Outline>();
+            var target=frame.Find(path);if(target&&target.GetComponent<Graphic>()&&!HooliganManager.UIKit.Wp15.Wp15FirstSessionCoach.Active)desired=target.GetComponent<Outline>()??target.gameObject.AddComponent<Outline>();
             if(previousStep>0&&previousStep<5&&lesson.step>previousStep)GameFeedback.Emit(GameFeedbackEvent.TaskComplete,AgentSelectionManager.LastPicked?AgentSelectionManager.LastPicked.transform.position:(Vector3?)null);
             previousStep=lesson.step;UpdateStreet(lesson.step==2);
         }
@@ -86,7 +86,7 @@ public sealed class FirstSessionGuide:MonoBehaviour
             line.useWorldSpace=false;line.positionCount=4;line.loop=true;line.widthMultiplier=.22f;line.alignment=LineAlignment.View;
             line.SetPositions(new[]{new Vector3(-2,0,-2),new Vector3(-2,0,2),new Vector3(2,0,2),new Vector3(2,0,-2)});
             line.startColor=line.endColor=LandscapeUI.Green;
-            var label=ZoneLabelUtil.Create(streetMarker.transform,"TAP THIS STREET",3f,2.8f);label.GetComponent<ZoneLabelBillboard>().CommandPriority=true;
+            // 23 Dec: no 3D world text (mobile rule). The WP15 coach draws a screen-space ring + hand on this street instead.
         }
         streetMarker.transform.position=streetPoint+Vector3.up*.25f;
         streetMarker.transform.localScale=Vector3.one*(GameFeedback.ReducedMotion?1:1+Mathf.Sin(Time.unscaledTime*3)*.05f);

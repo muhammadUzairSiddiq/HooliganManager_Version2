@@ -3,14 +3,14 @@ using UnityEngine;
 namespace HooliganManager.Frontend
 {
     /// <summary>
-    /// PlayFab title settings. Create it once with Assets > Create > Hooligan > PlayFab Config and place it at
-    /// Assets/Resources/PlayFabConfig.asset (the front-end builder does this with an EMPTY title id).
+    /// PlayFab login behaviour. The TITLE ID itself lives in MonetizationConfig.playFabTitleId (the single place for every external ID);
+    /// the optional Titleid field here is only a legacy override and stays empty in the repo.
     /// An empty title id means "not configured": the game runs offline as a guest and carries on.
     /// </summary>
     [CreateAssetMenu(menuName = "Hooligan/PlayFab Config", fileName = "PlayFabConfig")]
     public sealed class PlayFabConfig : ScriptableObject
     {
-        [Tooltip("PlayFab Title ID (Game Manager > Settings). Leave empty until the IDs are given.")]
+        [Tooltip("Legacy override. Leave EMPTY: set MonetizationConfig.playFabTitleId instead.")]
         public string titleId = "";
         [Tooltip("Login as a device guest as soon as the Login scene opens.")]
         public bool autoGuestLogin = true;
@@ -19,7 +19,17 @@ namespace HooliganManager.Frontend
         [Tooltip("Seconds before an unanswered login falls back to offline guest play.")]
         public float timeoutSeconds = 8f;
 
-        public bool Configured => !string.IsNullOrWhiteSpace(titleId);
+        /// <summary>The title id in use: MonetizationConfig first, then the legacy field. Empty when not configured.</summary>
+        public static string EffectiveTitleId
+        {
+            get
+            {
+                string id = MonetizationConfig.Load().playFabTitleId;
+                if (MonetizationConfig.IsPlaceholder(id)) id = Load() != null ? Load().titleId : "";
+                return MonetizationConfig.IsPlaceholder(id) ? "" : id.Trim();
+            }
+        }
+        public bool Configured => EffectiveTitleId.Length > 0;
 
         static PlayFabConfig cached;
         public static PlayFabConfig Load() => cached ? cached : cached = Resources.Load<PlayFabConfig>("PlayFabConfig");

@@ -7,21 +7,22 @@ using UnityEngine;
 public sealed class IapProductIds
 {
     [Tooltip("Internal product key. Must match IapCatalog / the shop (gems_small, remove_ads, ...).")] public string key;
-    public string androidId = "REPLACE_ME_ANDROID_PRODUCT_ID";
-    public string iosId = "REPLACE_ME_IOS_PRODUCT_ID";
+    public string androidId = "";
+    public string iosId = "";
     [Tooltip("True for the Remove Ads style non-consumable. The shop catalog decides what the product grants.")] public bool nonConsumable;
 }
 
 [Serializable]
 public sealed class AdUnitIds
 {
-    public string banner = "REPLACE_ME_BANNER_AD_UNIT";
-    public string interstitial = "REPLACE_ME_INTERSTITIAL_AD_UNIT";
-    public string rewarded = "REPLACE_ME_REWARDED_AD_UNIT";
+    public string banner = "";
+    public string interstitial = "";
+    public string rewarded = "";
 }
 
 /// <summary>
-/// The single place for every store and ad ID. Replace the REPLACE_ME_... strings once the developer supplies the real IDs.
+/// The single place for every external ID: PlayFab title, the 16 store product IDs, the MAX SDK key and the ad units.
+/// All are EMPTY in the repo (never commit real IDs). Empty = the editor simulates ads and purchases, a device build disables the feature.
 /// Lives at Assets/Resources/Monetization/MonetizationConfig.asset. IapService reads product IDs from here;
 /// AdsService reads the AppLovin MAX key, ad unit IDs and the frequency caps.
 /// </summary>
@@ -30,11 +31,15 @@ public sealed class MonetizationConfig : ScriptableObject
 {
     public const string ResourcePath = "Monetization/MonetizationConfig";
 
+    [Header("PlayFab (login + cloud save). Empty = offline guest play")]
+    [Tooltip("PlayFab Title ID from the PlayFab Game Manager. Leave EMPTY in the repo; the developer fills it locally / in the build config.")]
+    public string playFabTitleId = "";
+
     [Header("IAP product IDs (match the shop catalogue)")]
     public List<IapProductIds> iapProducts = DefaultProducts();
 
     [Header("AppLovin MAX")]
-    public string maxSdkKey = "REPLACE_ME_APPLOVIN_MAX_SDK_KEY";
+    public string maxSdkKey = "";
     public AdUnitIds android = new AdUnitIds();
     public AdUnitIds ios = new AdUnitIds();
     public bool bannerEnabled = false;
@@ -49,7 +54,7 @@ public sealed class MonetizationConfig : ScriptableObject
     [Min(0)] public int noAdsFirstSessions = 2;
 
     [Header("Editor / no-SDK simulated ads")]
-    [Min(0)] public float simulatedAdSeconds = 1.5f;
+    [Min(0)] public float simulatedAdSeconds = 3f;
 
     /// <summary>Product keys of the WP16 catalogue (IapCatalog defaults). The developer replaces every REPLACE_ME id with the store id.</summary>
     public static readonly string[] CatalogueKeys =
@@ -61,7 +66,7 @@ public sealed class MonetizationConfig : ScriptableObject
 
     public static List<IapProductIds> DefaultProducts() => CatalogueKeys.Select(k => new IapProductIds
     {
-        key = k, androidId = "REPLACE_ME_ANDROID_" + k, iosId = "REPLACE_ME_IOS_" + k, nonConsumable = NonConsumableKeys.Contains(k),
+        key = k, androidId = "", iosId = "", nonConsumable = NonConsumableKeys.Contains(k),
     }).ToList();
 
     public string StoreId(string key, bool isIos)

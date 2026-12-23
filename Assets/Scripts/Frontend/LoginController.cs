@@ -23,16 +23,17 @@ namespace HooliganManager.Frontend
         void Start()
         {
             var config = PlayFabConfig.Load();
-            bool email = config != null && config.allowEmail && config.Configured;
+            bool configured = PlayFabConfig.EffectiveTitleId.Length > 0;
+            bool email = config != null && config.allowEmail && configured;
             if (emailPanel) emailPanel.SetActive(email);
             if (emailButton) { emailButton.gameObject.SetActive(email); emailButton.onClick.AddListener(OnEmail); }
             if (guestButton) guestButton.onClick.AddListener(OnGuest);
             if (skipButton) skipButton.onClick.AddListener(() => { PlayFabAuthService.GoOffline("skipped"); Leave(); });
             PlayFabAuthService.Changed += OnChanged;
             Show(PlayFabAuthService.Caption);
-            if (config == null || !config.Configured) { Show("OFFLINE · GUEST (PlayFab not configured)"); OnGuest(); }
-            else if (config.autoGuestLogin) OnGuest();
-            StartCoroutine(Timeout(config != null ? config.timeoutSeconds : 4f));
+            if (!configured) { Show("OFFLINE · GUEST (PlayFab not configured)"); OnGuest(); }
+            else if (config == null || config.autoGuestLogin) OnGuest();
+            StartCoroutine(Timeout((config != null ? config.timeoutSeconds : 8f) + 6f));   // covers login + cloud-save check
         }
 
         void OnDestroy() => PlayFabAuthService.Changed -= OnChanged;

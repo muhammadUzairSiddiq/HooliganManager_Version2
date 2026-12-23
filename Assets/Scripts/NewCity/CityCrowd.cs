@@ -491,8 +491,10 @@ namespace HooliganManager.NewCity
             }
         }
 
+        CityArea ownArea;
         void Update()
         {
+            if (CityStreamView.Active) { if (!ownArea) ownArea = GetComponentInParent<CityArea>(); if (!CityStreamView.InView(ownArea, 100f)) return; }   // 23 Dec: an area the camera cannot see neither moves nor draws its crowd
 if (farBlock == null) farBlock = new MaterialPropertyBlock();
             var cam = viewCamera ? viewCamera : Camera.main;
             if (walkers.Count > 0) { if (!walkersFitted) FitWalkersToNavMesh(); MoveWalkers(); }

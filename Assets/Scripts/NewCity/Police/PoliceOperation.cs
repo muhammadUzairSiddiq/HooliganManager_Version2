@@ -104,7 +104,7 @@ namespace HooliganManager.NewCity.Police
         {
             if (Instance == this) Instance = null;
             foreach (var g in Groups.ToList()) if (g) Destroy(g.gameObject);
-            Groups.Clear(); Lines.Clear();
+            Groups.Clear(); Lines.Clear(); BlockVans.Clear();
         }
 
         public void Begin()
@@ -314,7 +314,9 @@ namespace HooliganManager.NewCity.Police
         public bool Clashing(CrowdGroup g) => clashes.Any(c => c.Item1 == g || c.Item2 == g);
         public int ClashCount => clashes.Count;
 
-        public static bool LineBetween(Vector3 a, Vector3 b) => Lines.Any(l => l && l.Crosses(a, b));
+        /// <summary>23 Dec: vans parked across a street by BLOCK (they separate groups like a barrier line and carve the NavMesh).</summary>
+        public static readonly List<PoliceVanUnit> BlockVans = new List<PoliceVanUnit>();
+        public static bool LineBetween(Vector3 a, Vector3 b) => Lines.Any(l => l && l.Crosses(a, b)) || BlockVans.Any(v => v && v.Blocks(a, b));
         public static PoliceLine LineCrossing(Vector3 a, Vector3 b) => Lines.FirstOrDefault(l => l && (l.Formed || l.Team.OnLine || l.BarriersPlanted > 0) && l.Crosses(a, b));
 
         public float PolicePresence(Vector3 p, float r)
@@ -402,21 +404,33 @@ namespace HooliganManager.NewCity.Police
             Order(-15, "line breached");
             Injuries++; if (line.Team) line.Team.InjuredThisOp++;   // 20 Dec: a broken line costs an officer for the next operation (9.4)
             var hurt = line.Team ? line.Team.LineOfficers.FirstOrDefault(o => o) : null;   // WP6b O25b-d, O26
-            if (hurt) StartCoroutine(Hurt(hurt));
+            if (hurt) StartCoroutine(Hurt(hurt, line.Team));
             Feed($"LINE BREACHED: {line.Team.CallSign}", "icon_alert", line.Centre);
             Radio(line.Team.CallSign, "We can't hold them!");
             foreach (var o in Objectives.Where(x => x.Text.Contains("barrier line"))) o.Failed = true;
             OnBreach?.Invoke(line);
         }
         public event Action<PoliceLine> OnBreach;
-        static System.Collections.IEnumerator Hurt(PoliceBody o)
+        /// <summary>23 Dec: an officer hurt on a breached line falls, gets up, falls back to the team's van (or home), recovers there for 20 s as "busy" (the team works one short) and returns.</summary>
+        System.Collections.IEnumerator Hurt(PoliceBody o, PoliceTeam team)
         {
+            if (team) team.Busy.Add(o);
             o.Stop(); o.Frozen = true; o.Trigger("Fall");
             yield return new WaitForSeconds(4f);
             if (!o) yield break;
             o.Trigger("GetUp"); o.SetBool("Injured", true);
             yield return new WaitForSeconds(1.2f);
             if (o) o.Frozen = false;
+            if (!team) yield break;
+            var rest = team.Van ? team.Van.RearPoint : team.Home;
+            Feed($"{team.CallSign}: officer down, falling back to the van", "icon_alert", o ? o.transform.position : rest);
+            float give = Time.time + 25f;
+            while (o && Time.time < give && Vector3.Distance(o.transform.position, rest) > 1.6f) { o.Walk(rest); yield return null; }
+            if (o) o.Stop();
+            yield return new WaitForSeconds(20f);
+            if (!o) yield break;
+            o.SetBool("Injured", false); team.Release(o);
+            Feed($"{team.CallSign}: officer back on duty", "icon_check", o.transform.position);
         }
 
         public void EscortDelivered(PoliceTeam team, CrowdGroup g)
@@ -500,7 +514,7 @@ namespace HooliganManager.NewCity.Police
         {   // 20 Dec: the nearest van with cage room (a driving van counts at its destination). An idle one with no escort drives over to a far arrest;
             // if even the nearest van is more than 35 m away (or busy at the other end), another is called from the exit lane while the cap allows.
             PoliceVanUnit v = null; float bd = float.MaxValue;
-            foreach (var x in Vans) { if (!x || x.Gone || x.Riot || x.Count >= x.Capacity) continue; float dd = (x.Destination - p).magnitude; if (dd < bd) { bd = dd; v = x; } }
+            foreach (var x in Vans) { if (!x || x.Gone || x.Riot || x.BlockActive || x.Count >= x.Capacity) continue; float dd = (x.Destination - p).magnitude; if (dd < bd) { bd = dd; v = x; } }
             int inUse = Vans.Count(x => x && !x.Riot && !x.Gone);   // 22 Dec: vans that already drove out no longer count against the cap (escorts waited 110-120 s for a van that could never be called)
             bool canCall = Career == null || inUse < Career.vans + 2;
             if (v)
@@ -690,7 +704,7 @@ namespace HooliganManager.NewCity.Police
 
         public void Issue(PoliceTeam t, TeamTask task, Vector3 point, CrowdGroup group, CrowdPerson person)
         {
-            if (task == TeamTask.Block) task = TeamTask.Separate;   // 22 Dec: BLOCK (client ref 3) puts a barrier line on the street: the SEPARATE behaviour
+            if (task == TeamTask.Block) { if (BlockWithVan(t, point, group)) return; task = TeamTask.Separate; }   // 23 Dec: BLOCK parks a van across the street; with no van free it falls back to a barrier line
             var why = CannotDo(t, task);
             if (why != null) { Toast($"{t.CallSign.ToUpperInvariant()} {why}"); return; }
             if (!NavMesh.SamplePosition(point, out var hit, 8f, NavMesh.AllAreas)) { Toast($"{t.CallSign.ToUpperInvariant()} · NO PATH"); return; }
@@ -822,6 +836,35 @@ namespace HooliganManager.NewCity.Police
                 int h = goals.Count(g => g.home && g.minute <= Minute), a = goals.Count(g => !g.home && g.minute <= Minute);
                 return $"{HomeClub} {h}-{a} {AwayClub} · {half}" + (m >= 0 && m < 105 && !(m >= 45 && m < 60) ? $" {clock}:00" : "");
             }
+        }
+
+        /// <summary>23 Dec, BLOCK (client refs 3 and 4): a free van drives to the point and parks across the street (long axis across the approach of the nearest hostile group).
+        /// While parked it carves the NavMesh (fans route around it) and separates groups like a barrier line. The team guards it; any other order from the team lifts the block.</summary>
+        public bool BlockWithVan(PoliceTeam t, Vector3 point, CrowdGroup threat)
+        {
+            if (CannotDo(t, TeamTask.Guard) != null || !NavMesh.SamplePosition(point, out var hit, 8f, NavMesh.AllAreas)) return false;
+            PoliceVanUnit v = (t.Van && !t.Van.Gone && !t.Van.Driving && t.Van.Count == 0 && !t.Van.BlockActive) ? t.Van : null;
+            if (!v) v = Vans.Where(x => x && !x.Gone && !x.Driving && x.Count == 0 && x.Escorts == 0 && !x.BlockActive).OrderBy(x => (x.transform.position - hit.position).sqrMagnitude).FirstOrDefault();
+            if (!v) return false;
+            if (t.BlockVan) { t.BlockVan.SetBlock(false); t.BlockVan = null; }
+            var rival = threat ?? Groups.Where(g => g && g.LiveCount > 0 && !g.Dispersed && (g.Side != GroupSide.Home || g.Anger > .3f)).OrderBy(g => (g.Centre - hit.position).sqrMagnitude).FirstOrDefault();
+            var dir = rival ? rival.Centre - hit.position : hit.position - t.Centre; dir.y = 0;
+            if (dir.sqrMagnitude < .01f) dir = Vector3.forward;
+            Issue(t, TeamTask.Guard, hit.position + dir.normalized * -3f, null, null);   // the team holds just behind the van
+            t.BlockVan = v;
+            StartCoroutine(BlockRoutine(v, hit.position, dir.normalized, t));
+            Feed($"{t.CallSign}: {v.Name} going across the street", "icon_block", hit.position);
+            return true;
+        }
+
+        IEnumerator BlockRoutine(PoliceVanUnit v, Vector3 pos, Vector3 approach, PoliceTeam t)
+        {
+            v.SetBlock(false);
+            yield return v.DriveTo(pos, true);
+            if (!v || v.Gone || t.BlockVan != v) yield break;   // the team was re-ordered while the van drove
+            v.transform.rotation = Quaternion.LookRotation(Vector3.Cross(Vector3.up, approach).normalized);   // nose across the approach
+            v.Lights(true); v.SetBlock(true);
+            Note($"block {v.Name} at {pos.x:0},{pos.z:0}");
         }
 
         public void TapMarker(Marker m) { Ctx = Context.Marker; CtxMarker = m; CtxPerson = null; CtxGroup = null; Note("tap marker " + m.Text); Changed?.Invoke(); }

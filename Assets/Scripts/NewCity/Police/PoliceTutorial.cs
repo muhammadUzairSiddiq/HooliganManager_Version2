@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
+using HooliganManager.UIKit.Wp15;
 
 namespace HooliganManager.NewCity.Police
 {
@@ -29,6 +30,7 @@ namespace HooliganManager.NewCity.Police
 
         public static PoliceTutorial Attach(PoliceOperation op, Transform root)
         {
+            if (HooliganManager.UIKit.Wp15.Wp15PoliceFtue.TryStart(op, root)) return null;   // 23 Dec: WP15 FTUE (story intro, goal banner, 7 real steps, reward); Enabled=false brings this flow back
             var go = new GameObject("Police Tutorial"); go.transform.SetParent(root, false);
             var t = go.AddComponent<PoliceTutorial>(); t.op = op; t.Begin(); return t;
         }
@@ -42,7 +44,7 @@ namespace HooliganManager.NewCity.Police
         int index = -1; enum Mode { Reading, Doing, Result, Finished }
         Mode mode = Mode.Finished; float resultUntil; float savedScale = 1f; bool paused;
         CrowdPerson offender; Transform root;
-        Canvas canvas; RectTransform card, frame; Text titleText, bodyText, stepText; Button okButton, skipStepButton, skipAllButton, vanButton, endButton; Text okText;
+        Wp15PoliceTutorialView view;   // 23 Dec: WP15 hand-holding view (dim veil, ring + hand on the real button, coach card)
         string highlightName; float lastStepAt;
         bool orderedPatrol;
         public int StepIndex => index; public int StepCount => steps.Count; public string CurrentTitle => index >= 0 && index < steps.Count ? steps[index].Title : "";
@@ -135,7 +137,7 @@ namespace HooliganManager.NewCity.Police
             mode = Mode.Finished; SetPause(false);
             if (op && op.Career != null) { op.Career.tutorialDone = true; PoliceSave.Save(op.Career); }
             PlayerPrefs.DeleteKey(ReplayKey);
-            if (canvas) canvas.gameObject.SetActive(false);
+            if (view) view.Hide();
             Log += "complete\n";
         }
 
@@ -150,13 +152,12 @@ namespace HooliganManager.NewCity.Police
                 {
                     highlightName = HighlightFor(s);
                     // SEND VAN / END SHIFT are tutorial buttons (the game has no SEND VAN control on the HUD yet)
-                    if (vanButton) vanButton.gameObject.SetActive(index == 5 && op.Vans.Any(v => v && !v.Gone && !v.Driving && v.Count > 0));
-                    if (endButton) endButton.gameObject.SetActive(index == 6 && !op.Finished);
+                    if (view) view.SetActionButtons(index == 5 && VanReady(), index == 6 && !op.Finished);
                 }
             }
             else if (mode == Mode.Result && Time.unscaledTime >= resultUntil) NextStep();
             else if (mode == Mode.Reading && index == 0 && op.Stage != PoliceOperation.Phase.Briefing) { }   // briefing already deployed: nothing to wait for
-            UpdateFrame();
+            if (view) view.SetTargetButton(mode == Mode.Doing ? highlightName : null);
         }
 
         string HighlightFor(Step s)
@@ -172,99 +173,34 @@ namespace HooliganManager.NewCity.Police
         {
             SetPause(false);
             if (Instance == this) Instance = null;
-            if (canvas) Destroy(canvas.gameObject);
+            if (view) Destroy(view.gameObject);
         }
 
         // ------------------------------------------------------------------ UI
 
         void BuildUi()
         {
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var cgo = new GameObject("Police Tutorial Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            cgo.transform.SetParent(transform, false);
-            canvas = cgo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 60;
-            var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = .5f;
-            var safe = new GameObject("SafeArea", typeof(RectTransform), typeof(HooliganManager.UIKit.SafeAreaFitter)); safe.transform.SetParent(cgo.transform, false);
-            var srt = (RectTransform)safe.transform; srt.anchorMin = Vector2.zero; srt.anchorMax = Vector2.one; srt.offsetMin = srt.offsetMax = Vector2.zero;
-
-            card = Box("Card", srt, new Vector2(.5f, 1), new Vector2(0, -150), new Vector2(820, 300), new Color(.04f, .06f, .08f, .92f));
-            stepText = Txt(card, font, 20, TextAnchor.UpperLeft, new Vector2(20, -12), new Vector2(780, 26)); stepText.color = new Color(1f, .68f, .1f);
-            titleText = Txt(card, font, 32, TextAnchor.UpperLeft, new Vector2(20, -40), new Vector2(780, 44)); titleText.fontStyle = FontStyle.Bold;
-            bodyText = Txt(card, font, 24, TextAnchor.UpperLeft, new Vector2(20, -90), new Vector2(780, 130));
-            (okButton, okText) = Btn(card, font, "GOT IT", new Vector2(.5f, 0), new Vector2(-230, 14), new Vector2(240, 64), OkTap);
-            (skipStepButton, _) = Btn(card, font, "SKIP STEP", new Vector2(.5f, 0), new Vector2(40, 14), new Vector2(200, 64), SkipStep);
-            (skipAllButton, _) = Btn(card, font, "SKIP ALL", new Vector2(.5f, 0), new Vector2(260, 14), new Vector2(180, 64), SkipAll);
-            (vanButton, _) = Btn(srt, font, "SEND VAN", new Vector2(1, .5f), new Vector2(-16, -150), new Vector2(220, 80), () => { foreach (var v in op.Vans.ToList()) if (v && v.Count > 0 && !v.Driving) op.SendVan(v); });
-            (endButton, _) = Btn(srt, font, "END SHIFT", new Vector2(1, .5f), new Vector2(-16, -150), new Vector2(220, 80), () => op.Finish(false));
-            vanButton.gameObject.SetActive(false); endButton.gameObject.SetActive(false);
-            frame = Box("Highlight", srt, new Vector2(0, 0), Vector2.zero, new Vector2(10, 10), new Color(0, 0, 0, 0));
-            var amber = new Color(1f, .68f, .1f, 1f);   // four bars (an Outline effect on a transparent image would not draw)
-            Bar(frame, new Vector2(0, 1), new Vector2(1, 1), new Vector2(.5f, 1), new Vector2(0, 6), amber); Bar(frame, new Vector2(0, 0), new Vector2(1, 0), new Vector2(.5f, 0), new Vector2(0, 6), amber);
-            Bar(frame, new Vector2(0, 0), new Vector2(0, 1), new Vector2(0, .5f), new Vector2(6, 0), amber); Bar(frame, new Vector2(1, 0), new Vector2(1, 1), new Vector2(1, .5f), new Vector2(6, 0), amber);
-            frame.GetComponent<Image>().raycastTarget = false; frame.gameObject.SetActive(false);
+            view = Wp15PoliceTutorialView.Create(transform, OkTap, SkipStep, SkipAll, SendVans, () => op.Finish(false));
         }
 
-        static void Bar(RectTransform parent, Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 size, Color c)
+        bool VanReady()
         {
-            var go = new GameObject("Bar", typeof(RectTransform), typeof(Image)); go.transform.SetParent(parent, false);
-            var rt = (RectTransform)go.transform; rt.anchorMin = aMin; rt.anchorMax = aMax; rt.pivot = pivot; rt.anchoredPosition = Vector2.zero; rt.sizeDelta = size;
-            var im = go.GetComponent<Image>(); im.color = c; im.raycastTarget = false;
+            var vans = op.Vans;   // plain loop: no LINQ/closure allocation every frame
+            for (int i = 0; i < vans.Count; i++) { var v = vans[i]; if (v && !v.Gone && !v.Driving && v.Count > 0) return true; }
+            return false;
         }
+
+        void SendVans() { foreach (var v in op.Vans.ToList()) if (v && v.Count > 0 && !v.Driving) op.SendVan(v); }
 
         void Refresh()
         {
-            if (!card) return;
+            if (!view) return;
             var s = steps[Mathf.Clamp(index, 0, steps.Count - 1)];
-            stepText.text = $"POLICE TUTORIAL · STEP {index + 1} OF {steps.Count}";
-            titleText.text = mode == Mode.Result ? "DONE: " + s.Title : s.Title;
-            bodyText.text = mode == Mode.Reading ? s.Read : mode == Mode.Result ? s.Result : s.Goal;
-            okButton.gameObject.SetActive(mode == Mode.Reading);
-            skipStepButton.gameObject.SetActive(mode != Mode.Result);
-            skipAllButton.gameObject.SetActive(mode == Mode.Reading);
-            var rt = card; rt.sizeDelta = new Vector2(820, mode == Mode.Reading ? 330 : mode == Mode.Doing ? 210 : 150);
-            ((RectTransform)bodyText.transform).sizeDelta = new Vector2(780, mode == Mode.Reading ? 160 : 70);
-            ((RectTransform)skipStepButton.transform).anchoredPosition = mode == Mode.Reading ? new Vector2(40, 14) : new Vector2(0, 14);
-            ((RectTransform)skipStepButton.transform).anchorMin = ((RectTransform)skipStepButton.transform).anchorMax = mode == Mode.Reading ? new Vector2(.5f, 0) : new Vector2(.5f, 0);
-        }
-
-        void UpdateFrame()
-        {
-            if (!frame) return;
-            Button target = null;
-            if (!string.IsNullOrEmpty(highlightName))
-                foreach (var b in FindObjectsByType<Button>()) if (b && b.name == highlightName && b.gameObject.activeInHierarchy && !b.transform.IsChildOf(canvas.transform)) { target = b; break; }
-            if (!target) { frame.gameObject.SetActive(false); return; }
-            var c = new Vector3[4]; ((RectTransform)target.transform).GetWorldCorners(c);
-            float k = 1f / canvas.scaleFactor; float pulse = 1f + .06f * Mathf.Sin(Time.unscaledTime * 6f);
-            var size = new Vector2(c[2].x - c[0].x, c[2].y - c[0].y) * k;
-            frame.gameObject.SetActive(true);
-            frame.anchorMin = frame.anchorMax = Vector2.zero; frame.pivot = Vector2.zero;
-            frame.sizeDelta = size * pulse; frame.anchoredPosition = new Vector2(c[0].x, c[0].y) * k - (size * (pulse - 1f)) * .5f;
-        }
-
-        static RectTransform Box(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(parent, false);
-            var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = anchor; rt.pivot = anchor; rt.anchoredPosition = pos; rt.sizeDelta = size;
-            go.GetComponent<Image>().color = color; return rt;
-        }
-
-        static Text Txt(RectTransform parent, Font font, int size, TextAnchor align, Vector2 pos, Vector2 box)
-        {
-            var go = new GameObject("Text", typeof(RectTransform), typeof(Text)); go.transform.SetParent(parent, false);
-            var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1); rt.anchoredPosition = pos; rt.sizeDelta = box;
-            var t = go.GetComponent<Text>(); t.font = font; t.fontSize = size; t.alignment = align; t.color = Color.white; t.supportRichText = true; t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; return t;
-        }
-
-        static (Button, Text) Btn(Transform parent, Font font, string label, Vector2 anchor, Vector2 pos, Vector2 size, UnityEngine.Events.UnityAction act)
-        {
-            var go = new GameObject("Tutorial " + label, typeof(RectTransform), typeof(Image), typeof(Button)); go.transform.SetParent(parent, false);
-            var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = anchor; rt.pivot = new Vector2(.5f, 0); rt.anchoredPosition = pos; rt.sizeDelta = size;
-            go.GetComponent<Image>().color = new Color(.16f, .2f, .24f, 1f); go.GetComponent<Button>().onClick.AddListener(act);
-            var t = Txt(rt, font, 26, TextAnchor.MiddleCenter, Vector2.zero, size); t.text = label; t.fontStyle = FontStyle.Bold;
-            var trt = (RectTransform)t.transform; trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = trt.offsetMax = Vector2.zero;
-            return (go.GetComponent<Button>(), t);
+            if (mode == Mode.Reading) view.ShowRead(index, steps.Count, s.Title, s.Read);
+            else if (mode == Mode.Doing) view.ShowDo(index, steps.Count, s.Title, s.Goal, index == 3 || index == 4);   // arrest + escort: watch, do not tap
+            else if (mode == Mode.Result) view.ShowResult(index, steps.Count, "Done: " + s.Title, s.Result);
+            // steps 3-5 follow the tutorial offender with a screen-space pin (call, arrest, escort)
+            view.SetWorldPin(index >= 2 && index <= 4 && offender && mode != Mode.Result ? offender.transform : null, index == 2 ? "arrest" : "escort");
         }
     }
 }

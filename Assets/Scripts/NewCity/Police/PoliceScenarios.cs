@@ -371,7 +371,7 @@ namespace HooliganManager.NewCity.Police
             Vector3 Bay(int i) => P(Ids.A3_PoliceBay(i), 68.2f + (i - 1) * 3.6f, 0) + V(0, -4.5f);
             var teams = SpawnForce(op, root, vans, r =>
                 r.letter == "A" ? (Bay(1), 0f) : r.letter == "B" ? (Bay(3), 0f) : r.letter == "C" ? (Bay(5), 0f) :
-                r.letter == "K9" ? (Bay(6) + V(2, 0), 0f) : r.unit == UnitType.Mounted ? (P(Ids.A3_Stable, 86, -5) + V(-5, -6), 270f) : ((Vector3, float)?)null);
+                r.letter == "K9" ? (Bay(6) + V(2, 0), 0f) : r.unit == UnitType.Rapid ? (Bay(2), 0f) : r.unit == UnitType.Traffic ? (Bay(4), 0f) : r.unit == UnitType.Mounted ? (P(Ids.A3_Stable, 86, -5) + V(-5, -6), 270f) : ((Vector3, float)?)null);
             var C = teams.FirstOrDefault(t => t.Letter == "C"); var A = teams.FirstOrDefault(t => t.Letter == "A");
 
             var march = PoliceMode.RoutePoints(Ids.A3_RouteProtest);
@@ -460,7 +460,7 @@ namespace HooliganManager.NewCity.Police
             op.ExitLane = P(Ids.A4_LaneWest, -115, -34);
             var teams = SpawnForce(op, root, vans, r =>
                 r.letter == "A" ? (V(20, -16), 0f) : r.letter == "B" ? (V(26, -16), 0f) : r.letter == "C" ? (V(34, -17), 0f) :
-                r.letter == "K9" ? (V(46, -16), 0f) : r.unit == UnitType.Mounted ? (V(12, -20), 0f) : ((Vector3, float)?)null);
+                r.letter == "K9" ? (V(46, -16), 0f) : r.unit == UnitType.Rapid ? (V(52, -16), 0f) : r.unit == UnitType.Traffic ? (V(14, -16), 0f) : r.unit == UnitType.Mounted ? (V(12, -20), 0f) : ((Vector3, float)?)null);
             var train = PoliceTrain.Create(area, root, op);
             var route = PoliceMode.RoutePoints(Ids.A4_RouteAway);
             var south = P(Ids.A4_LaneSouth, 67, -76);
@@ -532,7 +532,7 @@ namespace HooliganManager.NewCity.Police
             op.StartMinute = 12 * 60; op.EndMinute = 12 * 60 + 48; op.SecondsPerMinute = 2.2f;   // 20 Dec: 48 min so the last arrest reaches the van
             op.ExitLane = P(Ids.A1_LaneSouth, 70, -95);
             var teams = SpawnForce(op, root, vans, r =>
-                r.letter == "A" ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(-4, -3), 0f) : r.letter == "B" ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(4, -3), 0f) : ((Vector3, float)?)null);
+                r.letter == "A" ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(-4, -3), 0f) : r.letter == "B" ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(4, -3), 0f) : r.unit == UnitType.Rapid ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(0, -7), 0f) : r.unit == UnitType.Traffic ? (P(Ids.A1_PoliceBay, -20, 4.6f) + V(-8, -7), 0f) : ((Vector3, float)?)null);
             if (op.Vans.Count == 0) { var v = PoliceVanUnit.Spawn("Van 1", false, V(-30, 4.6f), 90, root); op.Vans.Add(v); }
             var o1 = op.AddObjective("Answer every call");
             int answered = 0, calls = 0;

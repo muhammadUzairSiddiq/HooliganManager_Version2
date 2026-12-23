@@ -74,9 +74,11 @@ namespace HooliganManager.NewCity
             UnityEngine.AI.NavMesh.SetAreaCost(3, 3f);
             // 22 Dec (developer: no 3D world text): shop-sign lettering is TextMesh; the boards stay, the letters go
             foreach (var t in GetComponentsInChildren<TextMesh>(true)) if (t.TryGetComponent<MeshRenderer>(out var mr)) mr.enabled = false;
-            Current = this; Enabled?.Invoke(this);
+            if (!CityStreamView.Active || !Current) { Current = this; Enabled?.Invoke(this); }   // streaming: the streamer decides which loaded area is current
         }
         void OnDisable() { if (Current == this) Current = null; }
+        /// <summary>23 Dec seamless city: several areas can be enabled at once; the streamer marks the one under the camera.</summary>
+        internal static void SetCurrent(CityArea a) { if (a && a != Current) { Current = a; Enabled?.Invoke(a); } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Current = null; Enabled = null; }

@@ -45,6 +45,26 @@ public static class SaveDataInLocal
         lastWrittenJson = json;
     }
     static string lastWrittenJson;
+    /// <summary>The firm campaign save as stored (for the cloud copy). Empty when none.</summary>
+    public static string RawJson()
+    {
+#if UNITY_EDITOR
+        if (!string.IsNullOrEmpty(EditorSaveOverride)) return File.Exists(EditorSaveOverride) ? File.ReadAllText(EditorSaveOverride).TrimEnd() : "";
+#endif
+        return PlayerPrefs.GetString(SaveKey, "");
+    }
+    /// <summary>Install a campaign save from the cloud. Refused unless it decodes as a valid campaign; the previous save is kept as backup.</summary>
+    public static bool RestoreRaw(string json)
+    {
+        if (Decode(json) == null) return false;
+#if UNITY_EDITOR
+        if (!string.IsNullOrEmpty(EditorSaveOverride)) { File.WriteAllText(EditorSaveOverride, json); return true; }
+#endif
+        var previous = PlayerPrefs.GetString(SaveKey, "");
+        if (!string.IsNullOrEmpty(previous)) PlayerPrefs.SetString(BackupKey, previous);
+        PlayerPrefs.SetString(SaveKey, json); PlayerPrefs.Save(); lastWrittenJson = json;
+        return true;
+    }
     public static PlayerData DataLoad()
     {
 #if UNITY_EDITOR

@@ -892,7 +892,7 @@ public class BattleManager : MonoBehaviour
                 : pos - Vector3.right * 3f;
 
             CharacterPortraitRegistry playerVisuals = GameManager.IsPolicePlayer
-                ? (RoleCharacterModels.Current ? RoleCharacterModels.Current.police : PoliceManager.instance?.policeRegistry?.officerTypes)
+                ? PoliceManager.instance?.policeRegistry?.officerTypes
                 : null;
             ac?.Initialise(data, retreat, playerVisuals);
 
@@ -1037,6 +1037,7 @@ public class BattleManager : MonoBehaviour
     IEnumerator ReinforceRivalsOverFrames()
     {
         _reinforcingRivals = true;
+        int waveCount = 0;
         var plan = RivalGrowthSystem.BuildSpawnPlan(GameManager.Data);
         int onMap = 0;
         foreach (var e in _enemyAgents)
@@ -1075,7 +1076,9 @@ public class BattleManager : MonoBehaviour
                 }
                 need--;
                 onMap++;
-                yield return null;
+                if (++waveCount % Mathf.Max(1, GameplayTuning.Current.reinforceWaveSize) == 0 && GameplayTuning.Current.reinforceWaveGapSeconds > 0f)
+                    yield return new WaitForSeconds(GameplayTuning.Current.reinforceWaveGapSeconds);   // next wave
+                else yield return null;
             }
         }
 
@@ -1180,8 +1183,7 @@ public class BattleManager : MonoBehaviour
         ec.detectionRadius = firm == "POLICE" ? 16f : 8f;
         ec.firmName = firm;
         ec.primaryColor = color;
-        var roleModels=RoleCharacterModels.Current;
-        ec.Initialise(hp, dmg, 2.1f, 1f,roleModels?(role==MatchdayUnitRole.Police?roleModels.police:roleModels.civilians):null);
+        ec.Initialise(hp, dmg, 2.1f, 1f, null);   // 23 Dec: old role models retired; WP6b bodies come from the new-city layer
         var spawnedNav=ec.GetComponent<NavMeshAgent>();
         if(spawnedNav&&!spawnedNav.Warp(pos)){CityActivityStreaming.ReleaseBody();RivalBodyPool.Release(go);return null;}
         if(spawnedNav)spawnedNav.avoidancePriority=50;

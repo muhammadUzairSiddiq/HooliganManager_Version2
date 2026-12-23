@@ -103,7 +103,7 @@ public sealed class GamePurchasesService:MonoBehaviour
     }
     public void ShowShop()
     {
-        if(StoreMovedToShopScene){HooliganManager.UIKit.UiScreenTransition.Load("Shop");return;}
+        if(StoreMovedToShopScene){HooliganManager.UIKit.Wp15.Wp15Router.Request("shop");return;}   // WP15/WP16 shop overlay (works in menu and in the city)
         EnsureWallet();Initialize();
         var options=new List<GamePopup.Option>();
         if(config!=null&&config.products!=null)

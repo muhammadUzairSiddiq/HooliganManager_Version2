@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e96648bfdede674e9fd416c5bfd03e0, type: 3}
+  m_Name: Wp15Theme
+  m_EditorClassIdentifier: Assembly-CSharp::HooliganManager.UIKit.Wp15.Wp15Theme
+  ink0: {r: 0.02745098, g: 0.047058824, b: 0.07058824, a: 1}
+  ink1: {r: 0.050980393, g: 0.08235294, b: 0.1254902, a: 1}
+  panel: {r: 0.09411765, g: 0.14509805, b: 0.21176471, a: 1}
+  steel: {r: 0.17254902, g: 0.24313726, b: 0.32941177, a: 1}
+  steelLine: {r: 0.13333334, g: 0.20392157, b: 0.2901961, a: 1}
+  steelHi: {r: 0.20392157, g: 0.3137255, b: 0.43137255, a: 1}
+  track: {r: 0.039215688, g: 0.0627451, b: 0.09411765, a: 1}
+  text: {r: 0.93333334, g: 0.9490196, b: 0.9647059, a: 1}
+  textMuted: {r: 0.6627451, g: 0.7176471, b: 0.7764706, a: 1}
+  textOnLight: {r: 0.015686275, g: 0.08627451, b: 0.047058824, a: 1}
+  textOnGold: {r: 0.16470589, g: 0.101960786, b: 0, a: 1}
+  firm: {r: 0.18431373, g: 0.8235294, b: 0.47843137, a: 1}
+  firmDark: {r: 0.09019608, g: 0.57254905, b: 0.30980393, a: 1}
+  rival: {r: 1, g: 0.3019608, b: 0.34117648, a: 1}
+  rivalDark: {r: 0.7019608, g: 0.13333334, b: 0.17254902, a: 1}
+  police: {r: 0.23921569, g: 0.54509807, b: 1, a: 1}
+  policeDark: {r: 0.12156863, g: 0.34117648, b: 0.7607843, a: 1}
+  reward: {r: 1, g: 0.7607843, b: 0.23921569, a: 1}
+  rewardDark: {r: 0.7882353, g: 0.5411765, b: 0.07058824, a: 1}
+  steelButton: {r: 0.18039216, g: 0.2627451, b: 0.3764706, a: 1}
+  steelButtonDark: {r: 0.101960786, g: 0.15294118, b: 0.21960784, a: 1}
+  cmdMove: {r: 0.11372549, g: 0.7058824, b: 0.38431373, a: 1}
+  cmdAttack: {r: 0.8509804, g: 0.22745098, b: 0.2627451, a: 1}
+  cmdGuard: {r: 0.7882353, g: 0.5411765, b: 0.07058824, a: 1}
+  cmdPatrol: {r: 0.18431373, g: 0.43529412, b: 0.84705883, a: 1}
+  cmdRegroup: {r: 0.5411765, g: 0.30980393, b: 0.8784314, a: 1}
+  cmdRetreat: {r: 0.2901961, g: 0.3647059, b: 0.45490196, a: 1}
+  cmdSpecial: {r: 1, g: 0.5411765, b: 0.12156863, a: 1}
+  dim: {r: 0.015686275, g: 0.03137255, b: 0.047058824, a: 0.74}
+  display: {fileID: 0}
+  body: {fileID: 0}
+  d1: 96
+  h1: 64
+  h2: 46
+  h3: 36
+  bodySize: 30
+  label: 26
+  number: 36
+  buttonHeight: 96
+  buttonSmall: 72
+  buttonLarge: 124
+  iconButton: 88
+  chipHeight: 72
+  commandTile: 144
+  panelHeader: 62
+  keyArtFirm: {fileID: 2800000, guid: 4ae1a7ef08e8eb74a84c7de2964af613, type: 3}
+  keyArtPolice: {fileID: 2800000, guid: bcff2cdaffba43a47bed4616c80e7f93, type: 3}

@@ -32,6 +32,7 @@ public class GamePopup : MonoBehaviour
         instance.Hide();
     }
     Action hideCallback;
+    string lastHeading;float lastShownAt=-999f;
     Coroutine autoHide;
     public void Show(string heading,string message,params Option[] options)=>Show(heading,message,null,options);
     public void ShowTimed(string heading,string message,float seconds=1.6f)
@@ -39,6 +40,13 @@ public class GamePopup : MonoBehaviour
         if(CityGameplay.Instance){CityGameplay.Instance.PostEvent(heading+" · "+message);return;}
         Show(heading,message,new Option("OK",PanelColor,null));
         autoHide=StartCoroutine(AutoHide(seconds));
+    }
+    IEnumerator ShowWhenClosed(string heading,string message,Option[] options)
+    {
+        float until=Time.unscaledTime+60f;
+        while(IsOpen&&Time.unscaledTime<until)yield return new WaitForSecondsRealtime(.4f);
+        yield return null;
+        Show(heading,message,options);
     }
     IEnumerator AutoHide(float seconds)
     {
@@ -57,6 +65,24 @@ public class GamePopup : MonoBehaviour
             if(options!=null&&options.Length==1)options[0].Action?.Invoke();
             return;
         }
+        // 23 Dec: one modal per event chain, repeats within the merge window go to the feed (GameplayTuning).
+        if(CityGameplay.Instance&&onCancel==null&&!CriticalGameplayModal(heading))
+        {
+            var tune=GameplayTuning.Current;
+            bool repeat=heading==lastHeading&&Time.unscaledTime-lastShownAt<tune.popupMergeSeconds&&(options==null||options.Length==0);
+            if(repeat)
+            {
+                CityGameplay.Instance.PostEvent(heading+" · "+message.Replace('\n',' '));
+                return;
+            }
+            // a real decision is never dropped: it waits until the open modal is closed
+            if(tune.oneModalPerChain&&IsOpen&&options!=null&&options.Length>1&&isActiveAndEnabled)
+            {
+                StartCoroutine(ShowWhenClosed(heading,message,options));
+                return;
+            }
+        }
+        lastHeading=heading;lastShownAt=Time.unscaledTime;
         if(!root) Build();
         CityUiSheets.Open(this,Hide);
         if(autoHide!=null){StopCoroutine(autoHide);autoHide=null;}

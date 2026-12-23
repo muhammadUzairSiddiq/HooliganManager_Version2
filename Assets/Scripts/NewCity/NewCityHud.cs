@@ -82,6 +82,8 @@ namespace HooliganManager.NewCity
             rt.anchoredPosition = new Vector2(-16, 262); rt.sizeDelta = new Vector2(560, 44);
             var layout = panel.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = 6; layout.childForceExpandWidth = true; layout.childForceExpandHeight = true;
+            // 23 Dec seamless city: with the streamer there are no area buttons, the camera carries the player from area to area
+            if (!CityAreaStreamer.Instance)
             foreach (var id in new[] { CityAreaId.A1_MarketStreet, CityAreaId.A2_StadiumQuarter, CityAreaId.A3_CivicSquare, CityAreaId.A4_RailwayStationYard })
             {
                 var area = id;

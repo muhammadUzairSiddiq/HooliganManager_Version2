@@ -301,18 +301,18 @@ public class EnemyController : MonoBehaviour
     private void setup(CharacterPortraitRegistry characterPortraitRegistry = null)
     {
         var registry = characterPortraitRegistry ?? BattleManager.instance.portraitRegistry;
-        if(firmName=="POLICE"&&RoleCharacterModels.Current)registry=RoleCharacterModels.Current.police;
 
         // Pick a random model prefab from the portrait registry.
         // Falls back to no visual model if the registry is not configured.
-        if (registry == null || registry.entries == null || registry.entries.Count == 0)
+        bool hasRegistry = registry != null && registry.entries != null && registry.entries.Count > 0;   // 23 Dec: new city = WP6b only, no old registry needed
+        if (!hasRegistry && !NewCityHooligan.Active)
         {
             Debug.LogWarning("[EnemyController] portraitRegistry is empty — no character model will be spawned.");
             return;
         }
 
-        int index = CityCharacterBudget.Pick(registry);
-        var entry = registry.entries[index];
+        int index = hasRegistry ? CityCharacterBudget.Pick(registry) : 0;
+        var entry = hasRegistry ? registry.entries[index] : new CharacterPortraitRegistry.Entry();
         GameObject characterPrefab = entry.optimizedModelPrefab ? entry.optimizedModelPrefab : entry.modelPrefab;
         // WP9b: WP6 characters in the new city (police patrol, home fans for our own supporters, rival fans otherwise)
         bool wp6 = false;
@@ -786,6 +786,15 @@ public class EnemyController : MonoBehaviour
     int _pendingEnemyLife;
     bool _impactPending;
     float impactAt;
+    /// <summary>1 normally; <see cref="AwayTurfFactor"/> for a turf holder (not an AMBUSH / PUSH group) while an away matchday is running.</summary>
+    public static float AwayTurfFactor = .5f;
+    float AwayTurfScale()
+    {
+        if (AwayMatchdayDirector.Instance == null) return 1f;
+        var g = MatchdayGroupName ?? firmName ?? "";
+        return g.Contains("AMBUSH") || g.Contains("PUSH") ? 1f : AwayTurfFactor;
+    }
+
     public void AnimEvent_DealDamage()
     {
         if (PoliceIntervention.BlocksCombat(this, _pendingPlayer ? (MonoBehaviour)_pendingPlayer : _pendingEnemy)) { _impactPending = false; return; }
@@ -796,7 +805,7 @@ public class EnemyController : MonoBehaviour
         if(_pendingEnemy&&(!_pendingEnemy.gameObject.activeInHierarchy||_pendingEnemy.LifeRevision!=_pendingEnemyLife))return;
         var target = _pendingPlayer ? _pendingPlayer.transform : _pendingEnemy ? _pendingEnemy.transform : null;
         if (!target || Vector3.Distance(transform.position, target.position) > GameplayTuning.MeleeRange(AttackRange) + .35f) return;
-        float damage = Mathf.Max(1, Strength + HooliganManager.NewCity.Police.SimRandom.Range(-1f, 1f));
+        float damage = Mathf.Max(1, Strength + HooliganManager.NewCity.Police.SimRandom.Range(-1f, 1f)) * AwayTurfScale();   // 23 Dec: local turf holders hit an away crew at half strength (the trip is meant to be lost to the AMBUSH and PUSHES, not to the first street corner)
         if (_pendingPlayer && _pendingPlayer.IsAlive) _pendingPlayer.TakeDamage(damage, this);
         else if (_pendingEnemy && _pendingEnemy.IsAlive) _pendingEnemy.TakeDamage(damage, this);
         GameAudio.Play("impact");
@@ -809,13 +818,14 @@ public class EnemyController : MonoBehaviour
         if (!IsAlive || !gameObject.activeInHierarchy) return;
         if(attacker is AgentController)RivalSettlement.Break(firmName);
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
-        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * Mathf.Clamp(FightPace, 0.2f, 1f));
+        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * Mathf.Clamp(FightPace, 0.2f, 1f) * GameplayTuning.FightScale);
         healthBar?.SetHealth(CurrentHp, MaxHp);
 
         if (amount > 0) LastHitter = attacker as AgentController;
         if (CurrentHp <= 0) { Die(); return; }
 
         _hitsTaken++;
+        if (amount > 0) _attackTimer = Mathf.Min(_attackTimer, -GameplayTuning.Current.staggerSeconds);   // stagger: negative timer delays the next swing
         // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.
         bool interrupted = _anim != null && (_hitsTaken % 4 == 0 ? _anim.PlayKnockdown() : _anim.PlayHit(AgentAnimController.ZoneFrom(attacker), HitFromSide(attacker)));
         if (interrupted) _impactPending = false;

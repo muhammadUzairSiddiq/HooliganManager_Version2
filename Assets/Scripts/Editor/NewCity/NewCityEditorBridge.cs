@@ -137,7 +137,7 @@ namespace HooliganManager.NewCity.EditorTools
                     if (command.EndsWith(":on")) d.Add("APPLOVIN_MAX");
                     PlayerSettings.SetScriptingDefineSymbols(t, string.Join(";", d));
                 }
-                else if (command == "wp15-theme") EditorApplication.ExecuteMenuItem("Hooligan/WP15/Create Theme Asset");
+                else if (command == "wp15-theme") { EditorApplication.ExecuteMenuItem("Hooligan/WP15/Create Theme Asset"); foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources/Wp15/Portraits" })) { var p = AssetDatabase.GUIDToAssetPath(g); var ti = AssetImporter.GetAtPath(p) as TextureImporter; if (ti && ti.textureType != TextureImporterType.Sprite) { ti.textureType = TextureImporterType.Sprite; ti.SaveAndReimport(); } } }
                 else if (command == "max-define")   // 22 Dec WP14: AppLovin MAX on for Android + iOS
                 {
                     foreach (var t in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS })
@@ -147,6 +147,7 @@ namespace HooliganManager.NewCity.EditorTools
                     }
                     AssetDatabase.SaveAssets();
                 }
+                else if (NewCityStreamingLayout.Handles(command)) NewCityStreamingLayout.Run(command);   // 23 Dec perf-lane
                 else if (command == "refresh") AssetDatabase.Refresh();
                 else if (command == "crowd-rebake") File.AppendAllText("Artifacts/NewCity/crowd-rebake.txt", DateTime.Now.ToString("s") + " " + NewCityCrowdPoses.Rebake() + "\n");   // 20 Dec: Mixamo crowd clips
                 else if (command == "frontend-build") { HooliganManager.UIKit.EditorTools.UiKitGenerator.Generate(); HooliganManager.Frontend.EditorTools.FrontendSceneBuilder.BuildAll(); ShopSceneBuilder.Build(); HooliganManager.Frontend.EditorTools.ConsentSceneBuilder.BuildAll(); HooliganManager.Frontend.EditorTools.SettingsPopupBuilder.Build(); }   // WP14 (kit first: the theme is read by the screens): Login + MainMenu wiring + Shop scene + build order
