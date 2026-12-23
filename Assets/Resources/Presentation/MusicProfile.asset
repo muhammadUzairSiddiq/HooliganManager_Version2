@@ -28,10 +28,10 @@ MonoBehaviour:
     underlayGain: 0.35
     underlayPitch: 1
   - state: 2
-    clip: {fileID: 8300000, guid: 087e34fe8b5cd8f4c8fbf613c95e94c3, type: 3}
+    clip: {fileID: 8300000, guid: 5ea1cf6aa0bd4d85906d9e90a258323a, type: 3}
     gain: 1
-    pitch: 1
-    underlay: {fileID: 8300000, guid: 5ea1cf6aa0bd4d85906d9e90a258323a, type: 3}
+    pitch: 0.96
+    underlay: {fileID: 0}
     underlayGain: 0.35
     underlayPitch: 1
   - state: 3
