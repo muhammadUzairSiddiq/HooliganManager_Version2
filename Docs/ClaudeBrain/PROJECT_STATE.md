@@ -12,6 +12,16 @@ Run several lanes in parallel when usage allows (Sonnet, medium effort; only uni
 State at 22 Dec ~23:30: compile 0 errors on 6000.7; committed b3afc1fb/2cebb2d6 (Police, economy, perf, crowd, music,
 AppLovin MAX, nav walls 0, no world text, old chars 0, P0 main menu fixed). WP15 UI part 1+2 code is IN the repo but its
 scenes/prefabs are not built and it is uncommitted (~820 changed files).
+23 Dec 10:00 developer additions (deadline: tonight when he is back from office, then he delivers to the client):
+- Seamless city: A1-A4 interconnected; panning/dragging streams the next area in and unloads the ones behind; no area
+  buttons, no loading between areas (perf-lane).
+- Optimization is the biggest problem: stable 60 fps on a mid-range Android phone (perf-lane).
+- Tutorials fully redesigned, more professional, for Hooligan AND Police, with story intro, goal banner, real actions,
+  reward, skip/replay; mockups in the WP15 artifact (ui-design-lane).
+- Shop/IAP/rewarded ads/Login fully functional per client section 10, editor simulation without IDs, IDs only in
+  `MonetizationConfig` placeholders (ui-crowd-lane).
+- police-lane is the repo integrator for code handovers; unity-lane only does editor/scene work and commits.
+- Auto-resume runs every hour at :05; Remote Control is on for the manager; Claude app + Unity start at Windows sign-in.
 Steps (each step: the named lane, then commit):
 1. unity-lane: build the WP15 UI in the scenes (Login, MainMenu with current BG, Mode Select, Shop with Daily free,
    popups, Loading A, Settings, Hooligan HUD, Police HUD, result modal), wire `mode:home/away/police`, commit all.
@@ -90,6 +100,7 @@ Steps (each step: the named lane, then commit):
 - The mesh simplifier package is embedded in `Packages/com.whinarn.unitymeshsimplifier` (v3.1.1, MIT), so no Git is
   needed to open the project.
 - Old-PC-only items still missing here: portable Blender, `D:\Tools\Mixamo_Downloads`, the 4 gitignored >100 MB meshes.
+- Night run 23 Dec 09:05: dispatched unity-lane: step 1; ui-design-lane: step 2; police-lane: step 3; perf-lane: step 4 (code only, no file deletion). ui-crowd-lane idle, no step. Steps 5-6 not started. Needs the developer: PlayFab ID, store product IDs, AppLovin keys, OK to delete the Group B character files (~82 MB).
 
 ## Project
 - Unity mobile RTS, landscape (6000.7.1f1 since 22 Dec). Repo branch `m3-new-city`; GitHub origin is `muhammadUzairSiddiq/HooliganManager_Version2`.
