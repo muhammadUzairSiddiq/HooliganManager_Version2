@@ -2342,22 +2342,22 @@ MonoBehaviour:
   variants:
   - name: Police_Horse_Mounted / Horse_Idle
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: -9157538745500045178}
+    - {fileID: -1986607501093223688}
+    - {fileID: 7019627877236461701}
+    - {fileID: -6578723895074654189}
+    - {fileID: -5130984935536980643}
+    - {fileID: -601187651096323350}
+    - {fileID: -1394577541279588327}
+    - {fileID: -6174754652873414473}
+    - {fileID: 6932275154451940500}
+    - {fileID: -5900615018554435663}
+    - {fileID: -7873406871409910044}
+    - {fileID: -7839321578130476021}
+    - {fileID: -9173637683644880265}
+    - {fileID: -6970138835202330876}
+    - {fileID: -1025946870664371580}
+    - {fileID: 5355326140419188204}
     duration: 6.2083335
   atlas: {fileID: 2800000, guid: b86530de7e3075247ac79a619ded551f, type: 3}
 --- !u!43 &5355326140419188204

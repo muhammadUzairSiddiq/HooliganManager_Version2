@@ -11650,155 +11650,155 @@ MonoBehaviour:
   variants:
   - name: WP6b_Remy_Rival / MX_Taunt
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: -7888976754936243064}
+    - {fileID: -5071985212117461383}
+    - {fileID: -2609273042331242866}
+    - {fileID: 2086494550291620869}
+    - {fileID: -2477965297015459180}
+    - {fileID: -7580953158325059461}
+    - {fileID: -295356195385258143}
+    - {fileID: -5294892566251563802}
+    - {fileID: -1470752326291169874}
+    - {fileID: 1085408892048592187}
+    - {fileID: -412771546130205760}
+    - {fileID: -2350938698019496910}
+    - {fileID: -132925558778829501}
+    - {fileID: 8757768326373402833}
+    - {fileID: -4393471924005032613}
+    - {fileID: -5147693368643160507}
     duration: 1.6333334
   - name: WP6b_Brian_Rival / MX_Cheer
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 5691177629696982470}
+    - {fileID: 5833452786493493082}
+    - {fileID: -6364417906496332921}
+    - {fileID: 5441452512705959048}
+    - {fileID: 4310961118286594889}
+    - {fileID: -1401151353305813771}
+    - {fileID: 2216338168707981054}
+    - {fileID: -3323507995323357250}
+    - {fileID: 8617568417602843623}
+    - {fileID: 7665375974841289068}
+    - {fileID: 3750466674135624870}
+    - {fileID: -4475636436252108539}
+    - {fileID: 539826859608834906}
+    - {fileID: 1950321269001491425}
+    - {fileID: -8381054215014613544}
+    - {fileID: -6711926158993333455}
     duration: 2.9
   - name: WP6b_Josh_Rival / MX_Taunt_Gesture
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 3140966857764748406}
+    - {fileID: 3883513031742195084}
+    - {fileID: -7440130345839598951}
+    - {fileID: 8303003450988195893}
+    - {fileID: 3205143223979891463}
+    - {fileID: 8181965461309319425}
+    - {fileID: 3759762253554666644}
+    - {fileID: -1886103579721573341}
+    - {fileID: -7872856382204339445}
+    - {fileID: 8176034949330963855}
+    - {fileID: 654378678726060470}
+    - {fileID: 1586668346555872492}
+    - {fileID: 6683811799338840879}
+    - {fileID: 3373507457568250254}
+    - {fileID: 6028886381324508191}
+    - {fileID: 1302940229502406692}
     duration: 1.9666668
   - name: WP6b_Megan_Rival / MX_Clap
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 838216079951699777}
+    - {fileID: 6346502990305306839}
+    - {fileID: -2185373867383072853}
+    - {fileID: -173619605386144519}
+    - {fileID: 740885121858068662}
+    - {fileID: -6781361947729129326}
+    - {fileID: -8477299670056576947}
+    - {fileID: 1482316244348101590}
+    - {fileID: 1727919585986848690}
+    - {fileID: 1350150660515756639}
+    - {fileID: 2036251810236531379}
+    - {fileID: -4768796408233554107}
+    - {fileID: -6868361543371246212}
+    - {fileID: 7522206104976249984}
+    - {fileID: -2909031554335110662}
+    - {fileID: -7954047041132420826}
     duration: 1.1666667
   - name: WP6b_Remy_Rival / MX_Cheer
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 2188257217528229978}
+    - {fileID: -4997206522508528745}
+    - {fileID: 7911085544694884305}
+    - {fileID: 7661513490129644631}
+    - {fileID: -1580612179461622118}
+    - {fileID: 3446926000768075508}
+    - {fileID: -7889334764465721433}
+    - {fileID: 4796850251338186366}
+    - {fileID: -1255323219851533038}
+    - {fileID: -4571432893927397186}
+    - {fileID: 1468218849510792420}
+    - {fileID: 3638262676365146612}
+    - {fileID: -4748654964139072839}
+    - {fileID: -8450547850787389867}
+    - {fileID: 2374677162167214873}
+    - {fileID: -8051008265763796520}
     duration: 2.9
   - name: WP6b_Brian_Rival / MX_Taunt
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 3747217506682765138}
+    - {fileID: 3903277537146213920}
+    - {fileID: 2540452900802623425}
+    - {fileID: -7459725956584019004}
+    - {fileID: -4518602572397598991}
+    - {fileID: -4456486699532662694}
+    - {fileID: -7076537125415997695}
+    - {fileID: -2425299418199254761}
+    - {fileID: -1026938964079086586}
+    - {fileID: -1285807878769530804}
+    - {fileID: 8039742851784968576}
+    - {fileID: -7222610124562232459}
+    - {fileID: -3952418012573254133}
+    - {fileID: -1159252501952742188}
+    - {fileID: -1169957092757816237}
+    - {fileID: 5681066649118657758}
     duration: 1.6333334
   - name: WP6b_Remy_Rival / MX_Run
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 3595379040868770087}
+    - {fileID: -932377188294048328}
+    - {fileID: -4283827100825937680}
+    - {fileID: -7865700597631221852}
+    - {fileID: 2985011406688411858}
+    - {fileID: -2505256344968644596}
+    - {fileID: -1413561574930044150}
+    - {fileID: -208017779251653783}
+    - {fileID: 8314579520664156488}
+    - {fileID: -4392069229912549586}
+    - {fileID: 5373996046478449318}
+    - {fileID: 2548727632904905019}
+    - {fileID: -128930739691254809}
+    - {fileID: 9081113910300351618}
+    - {fileID: -4491960823447191747}
+    - {fileID: 5210005339490252003}
     duration: 1
   - name: WP6b_Josh_Rival / MX_Run
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 6182439782808582751}
+    - {fileID: 3677596275041868345}
+    - {fileID: -9216539401632116647}
+    - {fileID: -6799560945549733791}
+    - {fileID: -5712205425082777262}
+    - {fileID: 4205443742296091650}
+    - {fileID: 7458573458899296746}
+    - {fileID: 1508389997664506041}
+    - {fileID: -520805706644265754}
+    - {fileID: -966940109799074787}
+    - {fileID: -7990207284105300810}
+    - {fileID: -6875898375455150076}
+    - {fileID: 3278364637427908944}
+    - {fileID: 6753542929786402652}
+    - {fileID: 7684133182300840390}
+    - {fileID: 2950936824970904789}
     duration: 1
   atlas: {fileID: 2800000, guid: f7322f3312c56874f9474ed298a6d2b6, type: 3}
 --- !u!43 &539826859608834906

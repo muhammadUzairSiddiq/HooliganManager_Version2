@@ -4848,60 +4848,60 @@ MonoBehaviour:
   variants:
   - name: WP6b_Brian_Steward / Idle
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 6419528200283931859}
+    - {fileID: -6464401711451951478}
+    - {fileID: 9146666466374645269}
+    - {fileID: 6931011216557987600}
+    - {fileID: 8883600358513444557}
+    - {fileID: -3906741354532776965}
+    - {fileID: 4163721703447700940}
+    - {fileID: -3333349819703419}
+    - {fileID: -2713835667747725231}
+    - {fileID: -6755031127793617646}
+    - {fileID: 1130696499074192597}
+    - {fileID: 838775483605257980}
+    - {fileID: -2737706936949778730}
+    - {fileID: -1726769249131353237}
+    - {fileID: -5212936185306571700}
+    - {fileID: -2591109860685752187}
     duration: 2.5000002
   - name: WP6b_Brian_Steward / MX_Look_Around
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: -673643489462172199}
+    - {fileID: 6043504800201369886}
+    - {fileID: 8706901148813127386}
+    - {fileID: 6690449345433934283}
+    - {fileID: -5439411043879326776}
+    - {fileID: -8964995500792988452}
+    - {fileID: -8079961624405047297}
+    - {fileID: -7571902476058632284}
+    - {fileID: -7543316381541100292}
+    - {fileID: -1733127177151702156}
+    - {fileID: 2614237595933706955}
+    - {fileID: 3951915278795021688}
+    - {fileID: -1061051969045673802}
+    - {fileID: 339921240134992732}
+    - {fileID: -2565740647309870583}
+    - {fileID: 3400472686661636371}
     duration: 6.3333335
   - name: WP6b_Brian_Steward / MX_Talk
     poses:
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
-    - {fileID: 0}
+    - {fileID: 4911039866762232802}
+    - {fileID: 3976063828075304368}
+    - {fileID: 8522537016448815811}
+    - {fileID: -3532916962905982653}
+    - {fileID: -1336132837380870916}
+    - {fileID: -8719629365476401056}
+    - {fileID: -1437438270060704074}
+    - {fileID: 1394169993672368991}
+    - {fileID: -7508444508244846112}
+    - {fileID: -1268604957664805888}
+    - {fileID: -3950094636802278058}
+    - {fileID: -7915106281536253850}
+    - {fileID: 2024100554929099678}
+    - {fileID: 7844567992910659062}
+    - {fileID: 6481389264549584929}
+    - {fileID: -1850698270902249121}
     duration: 3.9333336
   atlas: {fileID: 2800000, guid: 5b5203c3d57d8ec48be395a46aeb9d74, type: 3}
 --- !u!43 &339921240134992732

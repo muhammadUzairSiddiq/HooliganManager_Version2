@@ -39,7 +39,7 @@ namespace HooliganManager.NewCity.EditorTools
                     }
                 }
                 sb.AppendLine($"{path}: {lib.variants.Length} variants, {meshes.Count} sub-meshes, null before {nullBefore}, relinked {linked}, still missing {missing}, atlas {(lib.atlas ? lib.atlas.name : "NONE")}");
-                if (apply && linked > 0) EditorUtility.SetDirty(lib);
+                if (apply) { EditorUtility.SetDirty(lib); AssetDatabase.ForceReserializeAssets(new[] { path }); }
             }
             if (apply) AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Artifacts/NewCity");
