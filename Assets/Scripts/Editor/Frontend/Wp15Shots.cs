@@ -32,6 +32,10 @@ namespace HooliganManager.Frontend.EditorTools
             {
                 ("04_main_menu", () => Wp15Screen.Create<Wp15MainMenuScreen>("S MainMenu", 10).Show()),
                 ("05_mode_select", () => Wp15Screen.Create<Wp15ModeSelectScreen>("S ModeSelect", 10).Show()),
+                ("04b_main_menu_career_H3_P2", () => { CareerLevels(log, 3, 2); Wp15Screen.Create<Wp15MainMenuScreen>("S MainMenu", 10).Show(); }),   // 24 Dec: career strips mid-career
+                ("05b_mode_select_career_H3_P2", () => { CareerLevels(log, 3, 2); Wp15Screen.Create<Wp15ModeSelectScreen>("S ModeSelect", 10).Show(); }),
+                ("15_level_complete_hooligan_L3", () => Wp15LevelBanner.Show(PlayerProgression.Mode.Hooligan, 3)),
+                ("15b_level_complete_police_L2", () => Wp15LevelBanner.Show(PlayerProgression.Mode.Police, 2)),
                 ("03_login", () => Wp15Screen.Create<Wp15LoginScreen>("S Login", 10).Show()),
                 ("01_loading_home", () => Wp15LoadingScreen.Open(false, "A1", "Market Street")),
                 ("01b_loading_police", () => Wp15LoadingScreen.Open(true, "A3", "Civic Square")),
@@ -55,7 +59,24 @@ namespace HooliganManager.Frontend.EditorTools
                 try { build(); Canvas.ForceUpdateCanvases(); foreach (var sz in Sizes) { Size = sz; Render(name, log); } Size = Sizes[0]; }
                 catch (Exception e) { log.Add($"FAIL {name}: {e.GetType().Name}: {e.Message.Split('\n')[0]}"); }
             }
+            CareerRestore();
             File.WriteAllLines(Dir + "_edit_mode_shots.txt", log);
+        }
+
+        // 24 Dec career shots: a mid-career state (no events, no save), restored after the run
+        static bool careerSet, keepUnlockAll; static int keepH, keepP;
+        static void CareerLevels(List<string> log, int hooligan, int police)
+        {
+            if (GameManager.Data == null) { log.Add("NOTE career shots: no PlayerData in edit mode, strips show MAX"); return; }
+            if (!careerSet) { careerSet = true; keepUnlockAll = PlayerProgression.UnlockAll; keepH = PlayerProgression.Level(PlayerProgression.Mode.Hooligan); keepP = PlayerProgression.Level(PlayerProgression.Mode.Police); }
+            PlayerProgression.UnlockAll = false;
+            PlayerProgression.SetLevel(PlayerProgression.Mode.Hooligan, hooligan); PlayerProgression.SetLevel(PlayerProgression.Mode.Police, police);
+        }
+        static void CareerRestore()
+        {
+            if (!careerSet) return; careerSet = false;
+            PlayerProgression.SetLevel(PlayerProgression.Mode.Hooligan, keepH); PlayerProgression.SetLevel(PlayerProgression.Mode.Police, keepP);
+            PlayerProgression.UnlockAll = keepUnlockAll;
         }
 
         static void Render(string name, List<string> log)

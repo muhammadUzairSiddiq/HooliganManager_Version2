@@ -58,6 +58,10 @@ namespace HooliganManager.UIKit.Wp15
             heat = Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 496, 134, 180, 16, 0, T.rival);
             rank = Wp15Ui.Text(card.transform, "", Wp15Anchor.TopRight, 22, 18, 160, 40, 28, T.reward, true, TextAlignmentOptions.MidlineRight);
             var cardBtn = card.gameObject.AddComponent<Button>(); cardBtn.transition = Selectable.Transition.None; cardBtn.onClick.AddListener(() => Go("club"));
+            // 24 Dec: career per mode (level, progress through the levels, next unlock), under the firm card and right of the nav
+            var hc = Wp15CareerStrip.Create(Safe, PlayerProgression.Mode.Hooligan, Wp15Anchor.TopLeft, 300, 248, 720, 76, "Hooligan career");
+            var pc = Wp15CareerStrip.Create(Safe, PlayerProgression.Mode.Police, Wp15Anchor.TopLeft, 300, 336, 720, 76, "Police career");
+            Enter((RectTransform)hc.transform, Wp15Enter.SlideRight, .06f); Enter((RectTransform)pc.transform, Wp15Enter.SlideRight, .1f);
             Enter(card, Wp15Enter.SlideRight, 0f);
 
             var bar = Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 160, 28);
@@ -151,6 +155,7 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Ui.Image("Crest", card.transform, Wp15Anchor.Top, 0, 70, 240, 266, Wp15Atlas.Crest(crest), Color.white);
             Wp15Ui.Text(card.transform, name, Wp15Anchor.Top, 0, 380, 540, 70, T.h1, T.text, true, TextAlignmentOptions.Center);
             Wp15Ui.Text(card.transform, line, Wp15Anchor.Top, 0, 456, 540, 44, 28, T.textMuted, false, TextAlignmentOptions.Center);
+            Wp15CareerStrip.Create(card.transform, crest == "police" ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan, Wp15Anchor.Top, 0, 520, 540, 76);   // 24 Dec: career level + next unlock per mode
             var b = Wp15Ui.Button(card.transform, "Select", "play", accent, Wp15ButtonSize.Medium, Wp15Anchor.Bottom, 0, 40, 480); b.Primary();
             b.Clicked += Route(action);
             var hit = card.gameObject.AddComponent<Button>(); hit.transition = Selectable.Transition.None;

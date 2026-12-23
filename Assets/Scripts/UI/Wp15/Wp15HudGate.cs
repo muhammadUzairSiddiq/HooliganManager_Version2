@@ -122,9 +122,11 @@ namespace HooliganManager.UIKit.Wp15
         // ---------------- one message at a time: coach > objective > toast
 
         /// <summary>True while a coach card (FTUE or an unlock line) is on screen: toasts and objective text wait.</summary>
-        public static bool CoachBusy => Wp15Ftue.Running || Wp15UnlockCoach.Showing;
+        public static bool CoachBusy => Wp15Ftue.Running || Wp15UnlockCoach.Showing || Wp15LevelBanner.Showing;
         /// <summary>True while the objective text is expanded (the rail's tap-to-read): toasts wait.</summary>
         public static bool ObjectiveBusy;
+        /// <summary>The command tile revealed last (Wp15RtsHud.FilterCommands): the unlock coach line points at it.</summary>
+        public static UnityEngine.UI.Button LastRevealed; public static float LastRevealedAt;
         public static bool ToastAllowed => !CoachBusy && !ObjectiveBusy;
     }
 
@@ -170,11 +172,13 @@ namespace HooliganManager.UIKit.Wp15
 
         void Update()
         {
-            if (until > 0f && Time.unscaledTime >= until) { until = 0f; if (coach) coach.HideCard(); }
-            if (until > 0f || queue.Count == 0 || Wp15Ftue.Running) return;   // coach first: never two cards
+            if (until > 0f && Time.unscaledTime >= until) { until = 0f; if (coach) { coach.HideCard(); coach.ClearTarget(); coach.SetHand(false); } }
+            if (until > 0f || queue.Count == 0 || Wp15Ftue.Running || Wp15LevelBanner.Showing) return;   // coach first, then the level banner: never two messages
             if (!coach) { coach = Wp15Coach.Create("WP15 Unlock coach card", 29990, transform); coach.SkipStepPressed = () => until = Time.unscaledTime; }
             coach.Show(); coach.Veil(Wp15VeilMode.None); coach.SetHand(false); coach.ClearTarget();
             coach.Card(Wp15Coach.CardKind.Compact, null, queue.Dequeue(), null, null, false, false);
+            var tile = Wp15HudGate.LastRevealed;   // 24 Dec: the line points at the tile that just came in
+            if (tile && tile.gameObject.activeInHierarchy && Time.unscaledTime - Wp15HudGate.LastRevealedAt < 12f) { coach.Target((RectTransform)tile.transform); coach.SetHand(true); Wp15Motion.Punch((RectTransform)tile.transform, 1.12f); Wp15HudGate.LastRevealed = null; }
             until = Time.unscaledTime + 3.5f;
         }
     }
