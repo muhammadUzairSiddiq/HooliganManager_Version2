@@ -142,6 +142,7 @@ namespace HooliganManager.UIKit
             heading.color = bad ? (theme ? theme.red : LandscapeUI.Red) : (theme ? theme.amber : LandscapeUI.Gold);
 
             for (int i = buttons.childCount - 1; i >= 0; i--) Destroy(buttons.GetChild(i).gameObject);
+            bool wp15 = HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled; var made = new System.Collections.Generic.List<Button>();   // 23 Dec: WP15 presents the card
             onDismiss = dismiss;
             if (choices == null || choices.Length == 0) choices = new[] { new Choice("CONTINUE", UiKitTheme.ButtonRole.Primary, null) };
             for (int i = 0; i < Mathf.Min(choices.Length, 3); i++)
@@ -151,12 +152,16 @@ namespace HooliganManager.UIKit
                 var le = button.gameObject.GetComponent<LayoutElement>() ?? button.gameObject.AddComponent<LayoutElement>();
                 le.minHeight = ButtonH; le.preferredHeight = ButtonH; le.minWidth = 180f;
                 UiKitSkin.Button(button, choice.Role);
-                if (!string.IsNullOrEmpty(choice.TutorialId)) TutorialAnchor.Tag(button, choice.TutorialId);
+                if (!wp15 && !string.IsNullOrEmpty(choice.TutorialId)) TutorialAnchor.Tag(button, choice.TutorialId);   // with WP15 the id sits on the WP15 button
+                made.Add(button);
                 var act = choice.Action;
                 button.onClick.AddListener(() => { AgentSelectionManager.ConsumeUiPointer(); Hide(false); act?.Invoke(); });
             }
             GameAudio.Play("popup");
             root.SetActive(true);
+            var group = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+            group.alpha = wp15 ? 0f : 1f; group.blocksRaycasts = !wp15; group.interactable = !wp15;   // stays open for IsOpen / FindButton / QA, drawn by WP15
+            if (wp15) HooliganManager.UIKit.Wp15.Wp15HudBridge.PresentResult(heading.text, body.text, bad, choices, i => { if (i >= 0 && i < made.Count && made[i]) made[i].onClick.Invoke(); });
             LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
         }
 
@@ -164,6 +169,7 @@ namespace HooliganManager.UIKit
         {
             bool wasOpen = root && root.activeSelf;
             if (root) root.SetActive(false);
+            if (wasOpen) HooliganManager.UIKit.Wp15.Wp15HudBridge.CloseResult();
             var callback = onDismiss; onDismiss = null;
             if (wasOpen && dismissed) callback?.Invoke();
         }

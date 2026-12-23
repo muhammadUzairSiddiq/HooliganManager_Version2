@@ -136,6 +136,7 @@ namespace HooliganManager.NewCity.Police
                 b.t.fontSize = 22;
                 taskButtons.Add((b.b, b.t, task));
             }
+            HooliganManager.UIKit.Wp15.Wp15HudBridge.AttachPolice(this, tasks);   // 23 Dec: WP15 task tiles (same names, TaskTap)
 
             // bottom: context bar (person / group / marker)
             contextBar = new GameObject("Context bar", typeof(RectTransform), typeof(Image)); contextBar.transform.SetParent(root, false);
@@ -288,6 +289,7 @@ namespace HooliganManager.NewCity.Police
             }
 
             bool showTasks = op.Selected && op.Ctx == PoliceOperation.Context.None && !op.Finished;
+            if (HooliganManager.UIKit.Wp15.Wp15HudBridge.PoliceTaskBar(op, showTasks)) showTasks = false;   // WP15 bar shown instead
             if (taskBar.activeSelf != showTasks) taskBar.SetActive(showTasks);
             if (showTasks)
                 foreach (var (b, t, task) in taskButtons)
@@ -335,6 +337,7 @@ namespace HooliganManager.NewCity.Police
                 Set(reportText, op.Failed
                     ? $"<size=40><b>OPERATION FAILED</b></size>\nPublic Order reached 0.\nRetry from the checkpoint.\n<size=20><color=#C8D0D8>(Lose rule pending client sign-off)</color></size>\n\nArrests {op.Arrests} · Force {op.ForceCount}\n<size=19><color=#C8D0D8>{string.Join("\n", op.Debrief)}</color></size>"
                     : $"<size=34><b>{op.Title}</b></size>\n<size=80><b>{op.Grade}</b></size>\nPublic Order {op.PublicOrder:0} · Arrests {op.Arrests} · Booked {op.Booked}\nForce used {op.ForceCount} · Fights stopped {op.FightsStopped}\n{string.Join("\n", op.Objectives.Select(o => (o.Done ? "<color=#5CFF52>DONE</color> " : "<color=#FF4A3A>MISSED</color> ") + o.Text))}\n<size=19><color=#C8D0D8>{string.Join("\n", op.Debrief)}</color></size>");
+                if (HooliganManager.UIKit.Wp15.Wp15HudBridge.PoliceReport(this, op)) reportPanel.SetActive(false);   // 23 Dec: Wp15Result instead of the report card (ReportText still filled)
             }
         }
         bool reportShown;

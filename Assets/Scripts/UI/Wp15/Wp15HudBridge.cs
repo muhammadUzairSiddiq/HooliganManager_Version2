@@ -1,0 +1,193 @@
+using System;
+using System.Collections.Generic;
+using HooliganManager.NewCity.Police;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace HooliganManager.UIKit.Wp15
+{
+    /// <summary>
+    /// 23 Dec: puts the WP15 RTS HUD and result modal into the live modes.
+    /// Hooligan (ModernCityHud, also in the new city): the 6-command dock becomes WP15 command tiles that press the
+    /// old buttons (same orders, same "rts.cmd0..5" tutorial ids). Police (PoliceHud): the 11-task bar becomes WP15
+    /// tiles named "Button &lt;TASK&gt;" that call PoliceHud.TaskTap; the report card becomes Wp15Result.
+    /// ResultModal (Matchday / Away scorecards) presents through Wp15Result with the same choices and tutorial ids.
+    /// The old screen UI (top panel, objectives rail, event feed, roster, minimap, sheets) stays: developer rule 19 Dec.
+    /// Enabled = false restores every old piece.
+    /// </summary>
+    public static class Wp15HudBridge
+    {
+        public static bool Enabled = true;
+
+        static Wp15RtsHud hooligan, police;
+        static TeamTask[] policeTasks;
+        static bool resultOpen;
+
+        /// <summary>Lifetime link: the WP15 HUD canvas (a root canvas, so its scaler works) dies with the old HUD.</summary>
+        sealed class Link : MonoBehaviour
+        {
+            public GameObject target;
+            void OnDestroy() { if (target) Destroy(target); }
+        }
+
+        static Wp15RtsHud Make(Wp15HudMode mode, Component owner)
+        {
+            var hud = Wp15RtsHud.Create(mode);
+            hud.ShowPanels(false, false, false, false, false, false);
+            owner.gameObject.AddComponent<Link>().target = hud.gameObject;
+            return hud;
+        }
+
+        // ---------------- Hooligan ----------------
+
+        /// <summary>Called by ModernCityHud after it built its command dock ("ReferenceCommands", buttons "Command0..5").</summary>
+        public static void AttachHooligan(Component owner, RectTransform commandDock)
+        {
+            if (!Enabled || !commandDock) return;
+            string[] icons = { "move", "attack", "guard", "patrol", "retreat", "special" };
+            var old = new Button[icons.Length]; var list = new Wp15Command[icons.Length];
+            for (int i = 0; i < icons.Length; i++)
+            {
+                var t = commandDock.Find("Command" + i); old[i] = t ? t.GetComponent<Button>() : null;
+                var caption = t ? t.GetComponentInChildren<TMPro.TextMeshProUGUI>(true) : null;
+                string label = caption && !string.IsNullOrEmpty(caption.text) ? caption.text : icons[i];
+                if (old[i]) { var a = old[i].GetComponent<TutorialAnchor>(); if (a) UnityEngine.Object.Destroy(a); }   // the id moves to the WP15 tile
+                list[i] = new Wp15Command(icons[i], Title(label), "Command" + i, "rts.cmd" + i);
+            }
+            if (hooligan) UnityEngine.Object.Destroy(hooligan.gameObject);
+            hooligan = Make(Wp15HudMode.Hooligan, owner);
+            hooligan.SetCommands(list);
+            hooligan.CommandPressed += (i, _) => { if (i >= 0 && i < old.Length && old[i]) old[i].onClick.Invoke(); };
+            // keep the order feedback line (it sits inside the dock), hide the old tiles
+            var feedback = commandDock.Find("OrderFeedback");
+            if (feedback && commandDock.parent) feedback.SetParent(commandDock.parent, true);
+            commandDock.gameObject.SetActive(false);
+        }
+
+        static string Title(string s) { s = (s ?? "").Trim(); return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1).ToLowerInvariant(); }
+
+        // ---------------- Police ----------------
+
+        /// <summary>Called by PoliceHud after it built its task bar (same task order as the old bar).</summary>
+        public static void AttachPolice(PoliceHud owner, TeamTask[] tasks)
+        {
+            if (!Enabled || !owner || tasks == null) return;
+            policeTasks = tasks;
+            var list = new Wp15Command[tasks.Length];
+            for (int i = 0; i < tasks.Length; i++)
+            {
+                string up = tasks[i].ToString().ToUpperInvariant();
+                list[i] = new Wp15Command(Icon(tasks[i]), Title(up), "Button " + up);   // same name as the old bar: tutorials find "Button PATROL"
+            }
+            if (police) UnityEngine.Object.Destroy(police.gameObject);
+            police = Make(Wp15HudMode.Police, owner);
+            police.SetCommands(list, 6, 128f);
+            police.ShowCommands(false);
+            police.CommandPressed += (i, _) => { if (owner && i >= 0 && i < policeTasks.Length) owner.TaskTap(policeTasks[i]); };
+        }
+
+        static string Icon(TeamTask t)
+        {
+            switch (t)
+            {
+                case TeamTask.Move: return "move";
+                case TeamTask.Patrol: return "patrol";
+                case TeamTask.Intervene: return "backup";
+                case TeamTask.Separate: return "contain";
+                case TeamTask.Arrest: return "arrest";
+                case TeamTask.Retreat: return "retreat";
+                case TeamTask.Guard: return "guard";
+                case TeamTask.Disperse: return "disperse";
+                case TeamTask.Escort: return "escort";
+                case TeamTask.Support: return "regroup";
+                default: return "special";
+            }
+        }
+
+        /// <summary>
+        /// Called from PoliceHud's refresh with its own "show the task bar" answer. Returns true when the WP15 bar
+        /// handled it (PoliceHud then keeps its old bar hidden). Mirrors armed / allowed / PUSH like the old bar.
+        /// </summary>
+        public static bool PoliceTaskBar(PoliceOperation op, bool show)
+        {
+            if (!Enabled || !police || policeTasks == null || !op) return false;
+            if (police.CommandsShown != show) police.ShowCommands(show);
+            if (!show || !op.Selected) return true;
+            for (int i = 0; i < policeTasks.Length && i < police.CommandCount; i++)
+            {
+                var task = policeTasks[i];
+                bool armed = op.PendingTask == task;
+                police.SetCommandArmed(i, armed);
+                var b = police.Command(i); bool can = op.CannotDo(op.Selected, task) == null;
+                if (b && b.Interactable != can) b.Interactable = can;
+                police.SetCommandLabel(i, armed ? "Tap target" : task == TeamTask.Separate && op.Selected.OnLine ? "Push" : Title(task.ToString()));
+            }
+            return true;
+        }
+
+        /// <summary>Called once when the shift ends. Shows Wp15Result instead of the old report card (returns true).</summary>
+        public static bool PoliceReport(PoliceHud hud, PoliceOperation op)
+        {
+            if (!Enabled || !hud || !op) return false;
+            if (police) police.ShowCommands(false);
+            int nt = hud.NextTarget();
+            string next = nt == 0 ? "Next shift" : nt == op.MissionNo ? (op.Failed ? "Retry mission" : "Replay") : "Next mission";
+            Wp15Result.Show(new Wp15ResultSpec
+            {
+                victory = !op.Failed, mode = Wp15HudMode.Police,
+                title = op.Failed ? "Operation failed" : "Shift complete",
+                subtitle = op.Failed ? "Public order reached 0" : op.Title + " \u00B7 grade " + op.Grade,
+                stats = new[]
+                {
+                    ("Public order", op.PublicOrder.ToString("0")),
+                    ("Arrests", op.Arrests.ToString()),
+                    ("Booked \u00B7 bailed", op.Booked + " \u00B7 " + op.Bailed),
+                    ("Force used", op.ForceCount.ToString()),
+                },
+                choices = new[]
+                {
+                    new Wp15ResultChoice("Retry", Wp15Accent.Steel, () => PoliceMode.Retry(), "police.report.retry", "regroup"),
+                    new Wp15ResultChoice("Station", Wp15Accent.Steel, () => { if (op && op.Career != null) PoliceStationPanel.Show(op.Career, hud.transform); }, "police.report.station"),
+                    new Wp15ResultChoice("Continue", Wp15Accent.Steel, null, "police.report.continue"),
+                    new Wp15ResultChoice(next, Wp15Accent.Police, hud.NextTap, "police.report.next", "play"),
+                },
+            });
+            return true;
+        }
+
+        // ---------------- ResultModal (Matchday / Away scorecards) ----------------
+
+        /// <summary>
+        /// ResultModal hands its card here: first line = title, rest = body, same choices with the same tutorial ids.
+        /// <paramref name="pick"/> presses the matching (invisible) ResultModal button, so its close + action logic and QA lookups stay.
+        /// </summary>
+        public static bool PresentResult(string heading, string body, bool bad, IList<ResultModal.Choice> choices, Action<int> pick)
+        {
+            if (!Enabled) return false;
+            int n = choices != null ? Mathf.Min(choices.Count, 3) : 0;
+            var list = new Wp15ResultChoice[Mathf.Max(1, n)];
+            if (n == 0) list[0] = new Wp15ResultChoice("Continue", Wp15Accent.Firm, () => pick?.Invoke(0));
+            for (int i = 0; i < n; i++)
+            {
+                int k = i; var c = choices[i];
+                var accent = c.Role == UiKitTheme.ButtonRole.Primary ? (bad ? Wp15Accent.Steel : Wp15Accent.Firm) : Wp15Accent.Steel;
+                list[i] = new Wp15ResultChoice(Title(c.Label), accent, () => pick?.Invoke(k), c.TutorialId);
+            }
+            resultOpen = true;
+            Wp15Result.Show(new Wp15ResultSpec
+            {
+                victory = !bad, mode = PoliceOperation.Instance ? Wp15HudMode.Police : Wp15HudMode.Hooligan,
+                title = Title(heading), body = body, choices = list,
+                onClosedByChoice = () => resultOpen = false,
+            });
+            return true;
+        }
+
+        /// <summary>ResultModal closed some other way (scene change, QA button): close the WP15 card too.</summary>
+        public static void CloseResult()
+        {
+            if (!resultOpen) return; resultOpen = false;
+            if (Wp15Popups.IsOpen) Wp15Popups.Close();
+        }
+    }
+}

@@ -509,6 +509,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
                 order(actions[index]);
             });
         }
+        HooliganManager.UIKit.Wp15.Wp15HudBridge.AttachHooligan(this, commandDock);   // 23 Dec: WP15 command tiles replace this dock (same orders, same rts.cmd ids)
     }
 
     static void AnchorToBottom(RectTransform rect, Vector2 anchor, Vector2 position)

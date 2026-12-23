@@ -193,11 +193,12 @@ namespace HooliganManager.UIKit.Wp15
         public static void Style(TextMeshProUGUI t, float size, Color color, bool display, TextAlignmentOptions align = TextAlignmentOptions.MidlineLeft)
         {
             var font = display ? T.display : T.body; if (!font) font = T.display ? T.display : T.body;
+            if (!font) font = display ? Wp15Fonts.Display : Wp15Fonts.Body;   // 23 Dec: Barlow TTFs from Assets/Fonts/Barlow/Resources when the theme has no TMP asset
             if (font) t.font = font;
             t.fontSize = size; t.color = color; t.alignment = align; t.raycastTarget = false;
             t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Ellipsis;
             t.enableAutoSizing = true; t.fontSizeMax = size; t.fontSizeMin = Mathf.Max(T.label * .85f, size * .6f);
-            if (display) { t.fontStyle = FontStyles.Bold | FontStyles.UpperCase; t.characterSpacing = T.display ? 2f : -1f; }
+            if (display) { t.fontStyle = FontStyles.Bold | FontStyles.UpperCase; t.characterSpacing = T.display || Wp15Fonts.Display ? 2f : -1f; }
             else t.fontStyle = FontStyles.Normal;
         }
 

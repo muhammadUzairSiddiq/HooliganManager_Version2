@@ -140,6 +140,51 @@ namespace HooliganManager.UIKit.Wp15
             }
         }
 
+        // ---------------- live-mode wiring (23 Dec, Wp15HudBridge) ----------------
+
+        /// <summary>
+        /// Replaces the command bar with the live mode's own commands (rows of <paramref name="perRow"/>).
+        /// Each tile's GameObject gets <c>name</c> (so tutorials find "Button PATROL") and its uGUI Button gets
+        /// <c>tutorialId</c> as a TutorialAnchor (so "rts.cmd0".. keep working). Pressing raises CommandPressed.
+        /// </summary>
+        public void SetCommands(Wp15Command[] list, int perRow = 6, float tile = 144f)
+        {
+            if (commands != null) foreach (var c in commands) if (c) Destroy(c.gameObject);
+            var old = (RectTransform)Safe.Find("Commands"); if (old) { old.name = "Commands (old)"; Destroy(old.gameObject); }
+            int cols = Mathf.Clamp(Mathf.Min(perRow, list.Length), 1, 12), rowsN = Mathf.CeilToInt(list.Length / (float)cols);
+            float step = tile + 16f, rowH = tile + 12f;
+            var barRt = Wp15Ui.Rect("Commands", Safe, Wp15Anchor.Bottom, 0, 32, cols * step, rowsN * rowH);
+            commands = new Wp15Button[list.Length];
+            for (int i = 0; i < list.Length; i++)
+            {
+                int k = i; var c = list[i];
+                int row = i / cols, col = i % cols, inRow = Mathf.Min(cols, list.Length - row * cols);
+                var b = Wp15Ui.CommandTile(barRt, c.icon, c.label ?? Label(c.icon), CommandColor(c.icon), tile);
+                if (!string.IsNullOrEmpty(c.name)) b.name = c.name;
+                var rt = (RectTransform)b.transform;
+                float x = (cols - inRow) * step * .5f + col * step + 8f;
+                Wp15Ui.Place(rt, Wp15Anchor.TopLeft, x, row * rowH, tile, tile);
+                if (!string.IsNullOrEmpty(c.tutorialId) && b.button) TutorialAnchor.Tag(b.button, c.tutorialId);
+                b.Clicked += () => { SelectCommand(k); CommandPressed?.Invoke(k, list[k].icon); };
+                commands[i] = b;
+            }
+            Wp15Motion.StaggerIn(Rects(commands), new Vector2(0, -180), .05f, .03f);
+        }
+
+        /// <summary>Which WP15 panels show. Live modes keep their own objectives / feed / minimap / roster (developer rule 19 Dec).</summary>
+        public void ShowPanels(bool objectives, bool topBar, bool feed, bool selection, bool minimap, bool pause)
+        {
+            Toggle("Objectives", objectives); Toggle("TopBar", topBar); Toggle("Feed", feed); Toggle("Minimap", minimap); Toggle("IconBtn_Pause", pause);
+            if (!selection) Toggle("Selection", false);
+        }
+        public void ShowCommands(bool on) => Toggle("Commands", on);
+        public bool CommandsShown { get { var c = Safe.Find("Commands"); return c && c.gameObject.activeSelf; } }
+        public int CommandCount => commands != null ? commands.Length : 0;
+        public Wp15Button Command(int index) => commands != null && index >= 0 && index < commands.Length ? commands[index] : null;
+        public void SetCommandLabel(int index, string text) { var b = Command(index); if (b) b.SetLabel(text); }
+        public void SetCommandArmed(int index, bool on) { var b = Command(index); if (b) b.Select(on); }
+        void Toggle(string child, bool on) { var t = Safe.Find(child); if (t && t.gameObject.activeSelf != on) t.gameObject.SetActive(on); }
+
         // ---------------- state in ----------------
 
         public void SelectCommand(int index)
@@ -262,8 +307,25 @@ namespace HooliganManager.UIKit.Wp15
         }
     }
 
+    /// <summary>One live command tile: atlas icon id, label, GameObject name and tutorial id (both optional).</summary>
+    public struct Wp15Command
+    {
+        public string icon, label, name, tutorialId;
+        public Wp15Command(string icon, string label, string name = null, string tutorialId = null) { this.icon = icon; this.label = label; this.name = name; this.tutorialId = tutorialId; }
+    }
+
+    /// <summary>A result button with its own action and tutorial id (ResultModal choices, police report).</summary>
+    public struct Wp15ResultChoice
+    {
+        public string label, icon, tutorialId; public Wp15Accent accent; public Action action;
+        public Wp15ResultChoice(string label, Wp15Accent accent, Action action, string tutorialId = null, string icon = null) { this.label = label; this.accent = accent; this.action = action; this.tutorialId = tutorialId; this.icon = icon; }
+    }
+
     public sealed class Wp15ResultSpec
     {
+        public string body;                       // free text under the subtitle (used when there are no stats rows)
+        public Wp15ResultChoice[] choices;        // when set: these buttons replace Replay / Double / Continue
+        public Action onClosedByChoice;           // runs after any choice closes the popup
         public bool victory; public string title, subtitle; public Wp15HudMode mode;
         public (string label, string value)[] stats;
         public Wp15RewardItem[] rewards;
@@ -291,6 +353,7 @@ namespace HooliganManager.UIKit.Wp15
                 Wp15Ui.Text(row, s.stats[i].value, Wp15Anchor.Right, 0, 0, 320, 52, 34, T.text, true, TextAlignmentOptions.MidlineRight);
             }
             Wp15Motion.StaggerIn(rows, new Vector2(80, 0), .25f);
+            if (n == 0 && !string.IsNullOrEmpty(s.body)) { var bt = Wp15Ui.Text(panel.transform, s.body, Wp15Anchor.TopLeft, 330, 160, 900, 270, 30, T.text, false, TextAlignmentOptions.TopLeft); bt.enableAutoSizing = true; bt.fontSizeMin = 20; }
             if (s.rewards != null && s.rewards.Length > 0)
             {
                 var rw = Wp15Ui.Rect("Rewards", panel.transform, Wp15Anchor.Top, 0, 450, 1160, 150); Wp15Ui.Row(rw, 24, TextAnchor.MiddleCenter);
@@ -305,6 +368,18 @@ namespace HooliganManager.UIKit.Wp15
                 Wp15Motion.StaggerPop(pops, .5f, .1f, .4f);
             }
             var buttons = Wp15Ui.Rect("Buttons", panel.transform, Wp15Anchor.Bottom, 0, 44, 1200, 96); Wp15Ui.Row(buttons, 24, TextAnchor.MiddleCenter);
+            if (s.choices != null && s.choices.Length > 0)
+            {
+                int count = Mathf.Min(s.choices.Length, 4); float w = count >= 4 ? 270 : 340;
+                for (int i = 0; i < count; i++)
+                {
+                    var c = s.choices[i];
+                    var b = Wp15Ui.Button(buttons, c.label, c.icon, c.accent, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, w);
+                    if (!string.IsNullOrEmpty(c.tutorialId) && b.button) TutorialAnchor.Tag(b.button, c.tutorialId);
+                    var act = c.action; b.Clicked += () => { Wp15Popups.Close(); s.onClosedByChoice?.Invoke(); act?.Invoke(); };
+                }
+                return;
+            }
             if (s.onReplay != null) Wp15Ui.Button(buttons, "Replay", "regroup", Wp15Accent.Steel, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 340).Clicked += () => { Wp15Popups.Close(); s.onReplay(); };
             if (s.onDouble != null) { var d = Wp15Ui.Button(buttons, "Double rewards", "ad", Wp15Accent.Reward, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 420); d.Clicked += () => { Wp15Popups.Close(); s.onDouble(); }; d.gameObject.AddComponent<Wp15Breathe>(); }
             Wp15Ui.Button(buttons, "Continue", "play", accent == Wp15Accent.Rival ? Wp15Accent.Steel : accent, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 380).Clicked += () => { Wp15Popups.Close(); s.onContinue?.Invoke(); };
