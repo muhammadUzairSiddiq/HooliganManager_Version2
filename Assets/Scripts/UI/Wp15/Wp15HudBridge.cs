@@ -20,6 +20,15 @@ namespace HooliganManager.UIKit.Wp15
         public static bool Enabled = true;
 
         static Wp15RtsHud hooligan, police;
+        static string[] hoolFeatures, policeFeatures; static bool gateHooked;
+
+        /// <summary>Shows only the unlocked command tiles in both modes; re-run on every unlock (Wp15HudGate.Refresh).</summary>
+        static void FilterGated()
+        {
+            if (!gateHooked) { gateHooked = true; Wp15HudGate.Refresh += FilterGated; }
+            if (hooligan && hoolFeatures != null) hooligan.FilterCommands(i => i >= hoolFeatures.Length || Wp15HudGate.On(hoolFeatures[i]));
+            if (police && policeFeatures != null) police.FilterCommands(i => i >= policeFeatures.Length || Wp15HudGate.On(policeFeatures[i]));
+        }
         static TeamTask[] policeTasks;
         static bool resultOpen;
 
@@ -57,6 +66,8 @@ namespace HooliganManager.UIKit.Wp15
             if (hooligan) UnityEngine.Object.Destroy(hooligan.gameObject);
             hooligan = Make(Wp15HudMode.Hooligan, owner);
             hooligan.SetCommands(list);
+            hoolFeatures = new string[list.Length]; for (int i = 0; i < list.Length; i++) hoolFeatures[i] = Wp15HudGate.Command(list[i].label ?? icons[i]);
+            FilterGated();   // 23 Dec progression: locked tiles are hidden, the row closes up
             hooligan.CommandPressed += (i, _) => { if (i >= 0 && i < old.Length && old[i]) old[i].onClick.Invoke(); };
             hooligan.CommandPressed += (i, icon) => { Wp15OrderPings.LastCommand = icon; Wp15OrderPings.LastCommandAt = Time.unscaledTime; };   // the map ping shows this command
             // keep the order feedback line (it sits inside the dock), hide the old tiles
@@ -97,6 +108,8 @@ namespace HooliganManager.UIKit.Wp15
             if (police) UnityEngine.Object.Destroy(police.gameObject);
             police = Make(Wp15HudMode.Police, owner);
             police.SetCommands(list, 6, 128f);
+            policeFeatures = new string[tasks.Length]; for (int i = 0; i < tasks.Length; i++) policeFeatures[i] = Wp15HudGate.Command(tasks[i].ToString());
+            FilterGated();
             police.ShowCommands(false);
             police.CommandPressed += (i, _) => { if (owner && i >= 0 && i < policeTasks.Length) owner.TaskTap(policeTasks[i]); };
         }

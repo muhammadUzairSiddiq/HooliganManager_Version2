@@ -111,6 +111,12 @@ namespace HooliganManager.NewCity.Police
             // Transport card (top right): resources + FOLLOW
             var transport = LandscapeUI.Panel("Transport", frame, 1312, 84, 274, 150, true).rectTransform; ReferenceHudSkin.Card(transport.GetComponent<Image>());
             var follow = LandscapeUI.Button("Follow", transport, "FOLLOW", 10, 8, 254, 40); follow.onClick.AddListener(() => op.ToggleFollow());
+            {   // 23 Dec progression: level 1 = objective rail, team portraits, MOVE and SAVE & MENU only
+                HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(transport.gameObject, HooliganManager.UIKit.Wp15.Wp15HudGate.Stats);
+                HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(follow.gameObject, HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
+                HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "Dispatch", HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
+                HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "Coach", HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
+            }
             followLabel = follow.GetComponentInChildren<TextMeshProUGUI>();
             transportText = LandscapeUI.Text("Resources", transport, "", 12, 54, 250, 88, 16, LandscapeUI.White); transportText.richText = true; ReferenceHudSkin.Type(transportText);
             if (HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled)
@@ -193,7 +199,7 @@ namespace HooliganManager.NewCity.Police
 
         void BuildNewsFeed()
         {
-            var card = LandscapeUI.Panel("NewsFeed", frame, ReferenceHudSkin.RailX, ReferenceHudSkin.NewsTop, NewsWidth, NewsHeight, true);
+            var card = LandscapeUI.Panel("NewsFeed", frame, ReferenceHudSkin.RailX, ReferenceHudSkin.NewsTop, NewsWidth, NewsHeight, true); HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(card.gameObject, HooliganManager.UIKit.Wp15.Wp15HudGate.Feed);   // 23 Dec progression
             newsPanel = card.rectTransform; ReferenceHudSkin.RailFrame(card); ReferenceHudSkin.Header(newsPanel, NewsHeader);
             var header = LandscapeUI.Button("NewsToggle", newsPanel, "EVENT FEED", 4, 1, NewsWidth - 8, NewsHeader - 2);
             ((Image)header.targetGraphic).color = Color.clear;
@@ -257,7 +263,7 @@ namespace HooliganManager.NewCity.Police
 
         void BuildMinimap()
         {
-            var border = LandscapeUI.Panel("Minimap", frame, 1600 - 18 - 334, 900 - 18 - 224, 334, 224, true);
+            var border = LandscapeUI.Panel("Minimap", frame, 1600 - 18 - 334, 900 - 18 - 224, 334, 224, true); HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(border.gameObject, HooliganManager.UIKit.Wp15.Wp15HudGate.Minimap);   // 23 Dec progression
             border.color = new Color(.025f, .08f, .10f, .98f);
             mapFrame = LandscapeUI.Rect("Frame", border.transform, 2, 2, 330, 220);
             mapFrame.gameObject.AddComponent<RectMask2D>();

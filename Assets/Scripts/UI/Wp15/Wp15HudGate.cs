@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HooliganManager.UIKit.Wp15
+{
+    /// <summary>
+    /// 23 Dec developer: "a new player sees too much at once". The gameplay HUD starts nearly empty and grows by level.
+    /// This is ONLY the HUD side: which piece belongs to which feature, how a locked piece hides (CanvasGroup: hidden, not
+    /// disabled, so the owner's own SetActive logic is untouched), the unlock moment (fly-in + pulse + one coach line, no popup)
+    /// and the one-message rule (coach &gt; objective &gt; toast).
+    /// The levels themselves live in PlayerProgression (ui-crowd-lane): wire it with <see cref="Connect"/> once it lands.
+    /// Until then <see cref="IsUnlocked"/> is null and everything shows (no behaviour change).
+    /// </summary>
+    public static class Wp15HudGate
+    {
+        // feature ids (the level table lives in PlayerProgression)
+        public const string Move = "cmd.move", Minimap = "minimap", Stats = "stats", Feed = "feed", Full = "hud.full";
+        public static string Command(string name) => "cmd." + (name ?? "").Trim().ToLowerInvariant();
+
+        /// <summary>Set from PlayerProgression.IsUnlocked. Null = no progression yet = everything unlocked.</summary>
+        public static Func<string, bool> IsUnlocked;
+        /// <summary>Playtests / captures of the full HUD.</summary>
+        public static bool UnlockAll;
+        /// <summary>Raised when a feature unlocks (from PlayerProgression.OnUnlocked via <see cref="NotifyUnlocked"/>).</summary>
+        public static event Action<string> Unlocked;
+
+        public static bool On(string feature) => UnlockAll || IsUnlocked == null || string.IsNullOrEmpty(feature) || IsUnlocked(feature);
+
+        /// <summary>One call when PlayerProgression lands: Wp15HudGate.Connect(PlayerProgression.IsUnlocked, h => PlayerProgression.OnUnlocked += h).</summary>
+        public static void Connect(Func<string, bool> isUnlocked, Action<Action<string>> subscribe)
+        {
+            IsUnlocked = isUnlocked;
+            subscribe?.Invoke(NotifyUnlocked);
+            Refresh?.Invoke();
+        }
+
+        internal static event Action Refresh;
+
+        public static void NotifyUnlocked(string feature)
+        {
+            Unlocked?.Invoke(feature);
+            Refresh?.Invoke();
+            if (!quiet && Lines.TryGetValue(feature ?? "", out var line)) Wp15UnlockCoach.Say(line, feature);
+        }
+        static bool quiet;
+
+        /// <summary>One line per unlock, shown in the coach card (no popup).</summary>
+        public static readonly Dictionary<string, string> Lines = new Dictionary<string, string>
+        {
+            { Minimap, "New: MINIMAP. See the whole area." },
+            { Stats, "New: CASH and CREW. Watch your money." },
+            { Feed, "New: EVENT FEED. News from the streets." },
+            { Full, "New: full HUD. Morale, heat and matchday." },
+            { "cmd.attack", "New: ATTACK. Hit their lads first." },
+            { "cmd.guard", "New: GUARD. Hold a corner." },
+            { "cmd.patrol", "New: PATROL. Walk the beat." },
+            { "cmd.retreat", "New: RETREAT. Pull back to live." },
+            { "cmd.special", "New: SPECIAL. Your firm's trick." },
+            { "cmd.stop", "New: STOP. Hold everyone still." },
+            { "cmd.intervene", "New: INTERVENE. Step in fast." },
+            { "cmd.separate", "New: SEPARATE. Keep the groups apart." },
+            { "cmd.arrest", "New: ARREST. Take one in." },
+            { "cmd.escort", "New: ESCORT. Walk them out." },
+            { "cmd.disperse", "New: DISPERSE. Clear the street." },
+            { "cmd.block", "New: BLOCK. Close the road." },
+        };
+
+        /// <summary>Hides <paramref name="go"/> until <paramref name="feature"/> is unlocked. Safe to call twice; null-safe.</summary>
+        public static void Gate(GameObject go, string feature)
+        {
+            if (!go || string.IsNullOrEmpty(feature)) return;
+            var g = go.GetComponent<Wp15Gated>(); if (!g) g = go.AddComponent<Wp15Gated>();
+            g.Feature = feature; g.Apply(false);
+        }
+
+        public static void Gate(Transform root, string path, string feature) { var t = root ? root.Find(path) : null; if (t) Gate(t.gameObject, feature); }
+
+        // ---------------- one message at a time: coach > objective > toast
+
+        /// <summary>True while a coach card (FTUE or an unlock line) is on screen: toasts and objective text wait.</summary>
+        public static bool CoachBusy => Wp15Ftue.Running || Wp15UnlockCoach.Showing;
+        /// <summary>True while the objective text is expanded (the rail's tap-to-read): toasts wait.</summary>
+        public static bool ObjectiveBusy;
+        public static bool ToastAllowed => !CoachBusy && !ObjectiveBusy;
+    }
+
+    /// <summary>A HUD piece that belongs to a feature. Locked: alpha 0, no taps. Unlock: flies in and pulses once.</summary>
+    public sealed class Wp15Gated : MonoBehaviour
+    {
+        public string Feature;
+        CanvasGroup group; bool shown = true, applied;
+
+        void OnEnable() { Wp15HudGate.Refresh += OnRefresh; Apply(false); }
+        void OnDisable() { Wp15HudGate.Refresh -= OnRefresh; }
+        void OnRefresh() => Apply(true);
+
+        public void Apply(bool animate)
+        {
+            if (!group) group = Wp15Ui.Group(this);
+            bool on = Wp15HudGate.On(Feature);
+            if (applied && on == shown) return;
+            bool appearing = applied && on && !shown;
+            applied = true; shown = on;
+            group.alpha = on ? 1f : 0f; group.blocksRaycasts = on; group.interactable = on;
+            if (appearing && animate && transform is RectTransform rt)
+            {
+                Wp15Motion.SlideIn(rt, new Vector2(0, -60), 0f, .28f);
+                Wp15Motion.Punch(rt, 1.08f);
+            }
+        }
+    }
+
+    /// <summary>The unlock line: the same coach card, top-centre, one line, ~3.5 s, no veil, no popup. Waits while the FTUE coaches.</summary>
+    public sealed class Wp15UnlockCoach : MonoBehaviour
+    {
+        static Wp15UnlockCoach instance;
+        public static bool Showing => instance && instance.until > Time.unscaledTime;
+        Wp15Coach coach; float until; readonly Queue<string> queue = new Queue<string>();
+
+        public static void Say(string line, string feature = null)
+        {
+            if (string.IsNullOrEmpty(line)) return;
+            if (!instance) { var go = new GameObject("WP15 Unlock coach"); DontDestroyOnLoad(go); instance = go.AddComponent<Wp15UnlockCoach>(); }
+            instance.queue.Enqueue(line);
+        }
+
+        void Update()
+        {
+            if (until > 0f && Time.unscaledTime >= until) { until = 0f; if (coach) coach.HideCard(); }
+            if (until > 0f || queue.Count == 0 || Wp15Ftue.Running) return;   // coach first: never two cards
+            if (!coach) { coach = Wp15Coach.Create("WP15 Unlock coach card", 29990, transform); coach.SkipStepPressed = () => until = Time.unscaledTime; }
+            coach.Show(); coach.Veil(Wp15VeilMode.None); coach.SetHand(false); coach.ClearTarget();
+            coach.Card(Wp15Coach.CardKind.Compact, null, queue.Dequeue(), null, null, false, false);
+            until = Time.unscaledTime + 3.5f;
+        }
+    }
+}

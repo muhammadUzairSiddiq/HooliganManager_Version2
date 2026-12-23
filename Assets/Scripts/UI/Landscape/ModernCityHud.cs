@@ -514,6 +514,12 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         }
         HooliganManager.UIKit.Wp15.Wp15HudBridge.AttachHooligan(this, commandDock);   // 23 Dec: WP15 command tiles replace this dock (same orders, same rts.cmd ids)
         HooliganManager.UIKit.Wp15.Wp15HudSkin.Attach(frame);   // 23 Dec HUD pass 2: Barlow + WP15 metal on the old top bar, squad, feed, minimap, rail
+        {   // 23 Dec progression: level 1 shows only objective, crew, MOVE and the menu; the rest appears as it unlocks
+            foreach (var n in new[] { "Cash", "Crew" }) HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "CityTop/StatusFields/" + n, HooliganManager.UIKit.Wp15.Wp15HudGate.Stats);
+            foreach (var n in new[] { "Reputation", "Morale", "PoliceHeat", "Matchday" }) HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "CityTop/StatusFields/" + n, HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
+            HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "LiveMatchday", HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
+            HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "Journey/Next", HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
+        }
     }
 
     static void AnchorToBottom(RectTransform rect, Vector2 anchor, Vector2 position)

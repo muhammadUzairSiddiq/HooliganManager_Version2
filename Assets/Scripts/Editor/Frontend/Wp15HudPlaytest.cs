@@ -145,6 +145,7 @@ namespace HooliganManager.Frontend.EditorTools
 
         static IEnumerator Run()
         {
+            HooliganManager.UIKit.Wp15.Wp15HudGate.UnlockAll = true;   // 23 Dec progression: playtests see the full HUD
             lines.Clear(); errors.Clear();
             lines.Add(Police ? "\n== POLICE (A3 Civic Square) ==" : "\n== HOOLIGAN (new city A1, ModernCityHud) ==");
             Application.logMessageReceived += Log;

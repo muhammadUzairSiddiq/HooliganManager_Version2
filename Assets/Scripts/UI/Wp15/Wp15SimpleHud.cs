@@ -218,6 +218,7 @@ namespace HooliganManager.UIKit.Wp15
         void Apply(bool collapse)
         {
             collapsed = collapse;
+            Wp15HudGate.ObjectiveBusy = !collapse;   // the expanded goal text holds the toasts back
             rail.sizeDelta = new Vector2(collapse ? CollapsedWidth : fullSize.x, fullSize.y);
             for (int i = 0; i < hide.Count; i++) if (hide[i] && hide[i].name != "GoalIcons") Show(hide[i], !collapse, i);
             for (int i = 0; i < count.Length; i++) count[i].enabled = collapse;
@@ -261,6 +262,7 @@ namespace HooliganManager.UIKit.Wp15
         void Update()
         {
             if (!collapsed && expandedUntil > 0f && Time.unscaledTime > expandedUntil) { expandedUntil = 0f; Apply(true); }
+            if (!collapsed && Wp15HudGate.CoachBusy) { expandedUntil = 0f; Apply(true); }   // coach first: the goal folds back to icons
             // the current goal breathes (no allocation)
             for (int i = 0; i < dot.Length; i++)
                 if (state[i] == Wp15GoalState.Current && !Wp15Motion.Reduced) { float s = 1f + .08f * Mathf.Sin(Time.unscaledTime * 4f); dot[i].rectTransform.localScale = new Vector3(s, s, 1f); }
@@ -313,7 +315,7 @@ namespace HooliganManager.UIKit.Wp15
 
         void Update()
         {
-            bool on = allowed == null || allowed();
+            bool on = (allowed == null || allowed()) && Wp15HudGate.ToastAllowed;   // one message at a time: coach > objective > toast
             float now = Time.unscaledTime;
             for (int i = 0; i < 2; i++)
             {

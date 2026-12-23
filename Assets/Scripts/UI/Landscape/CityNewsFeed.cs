@@ -150,7 +150,7 @@ public sealed class CityNewsFeed:MonoBehaviour
         var safe=LandscapeUI.Rect("SafeArea",canvas.transform,0,0,1600,900);LandscapeUI.Stretch(safe);
         var frame=LandscapeUI.Rect("Landscape",safe,0,0,1600,900);var viewport=safe.gameObject.AddComponent<LandscapeViewport>();viewport.frame=frame;viewport.Fit();
         var card = LandscapeUI.Panel("NewsFeed",frame,ReferenceHudSkin.RailX,ReferenceHudSkin.NewsTop,Width,ExpandedHeight,true);
-        panel = card.rectTransform;
+        panel = card.rectTransform; HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(panel.gameObject, HooliganManager.UIKit.Wp15.Wp15HudGate.Feed);   // 23 Dec progression: event feed from its level
         ReferenceHudSkin.RailFrame(card);
         ReferenceHudSkin.Header(panel, HeaderHeight);
         header=LandscapeUI.Button("NewsToggle",panel,"EVENT FEED",4,1,Width-8,HeaderHeight-2);

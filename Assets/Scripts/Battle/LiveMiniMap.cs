@@ -337,7 +337,7 @@ public class LiveMiniMap : MonoBehaviour
         var viewport = safeGo.AddComponent<LandscapeViewport>();
         viewport.frame = uiFrame;
         viewport.Fit();
-        Transform uiRoot = uiFrame;
+        Transform uiRoot = uiFrame; HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(uiFrame.gameObject, HooliganManager.UIKit.Wp15.Wp15HudGate.Minimap);   // 23 Dec progression: minimap from its level
         BuildLayers(uiRoot);
 
         // Gameplay: leave bottom-right margin; stack CAMERA / RECENTRE under the map.
