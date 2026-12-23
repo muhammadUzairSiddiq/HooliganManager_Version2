@@ -133,7 +133,11 @@ public static class PoliceCampaignStore
         d.TutorialAppVersion=GameCacheBootstrap.InstalledVersion;
         // Older automated police checks run on their own fixture save and exercise the legacy call loop.
         // Only the Chapter 1 playtest fixture (name contains "police-ch1") or a real career starts the story.
+#if UNITY_EDITOR
         bool story=StoryForNewCareers&&(string.IsNullOrEmpty(SaveDataInLocal.EditorSaveOverride)||SaveDataInLocal.EditorSaveOverride.Contains("police-ch1"));
+#else
+        bool story=StoryForNewCareers;   // EditorSaveOverride only exists in the editor; device builds always start the story
+#endif
         if(story)
         {
             // The chapter cast: the sergeant (coach, strongest), the rookie and a steady constable.
