@@ -297,7 +297,7 @@ public class LiveMiniMap : MonoBehaviour
         _miniCam.cullingMask = ~(1 << 5);
         if (gameObject.scene.name == "Gameplay")
             _miniCam.cullingMask &= ~LayerMask.GetMask("Agent");
-        _miniCam.enabled = false;
+        _miniCam.enabled = false; HooliganManager.UIKit.Wp15.Wp15MinimapLook.Register(_miniCam);   // 23 Dec: lighter streets on the map
         var cameraData=camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
         cameraData.renderShadows=false;cameraData.renderPostProcessing=false;
         cameraData.antialiasing=UnityEngine.Rendering.Universal.AntialiasingMode.None;
@@ -405,7 +405,7 @@ public class LiveMiniMap : MonoBehaviour
         _raw = rawGo.GetComponent<RawImage>();
         _raw.texture = _rt;
         _raw.color = Color.white;
-        _raw.raycastTarget = false;
+        _raw.raycastTarget = false; HooliganManager.UIKit.Wp15.Wp15MinimapLook.Lift(_raw.rectTransform);   // 23 Dec: a little lighter
         var footprint = new GameObject("TacticalWorldOverlay", typeof(RectTransform), typeof(TacticalMapOverlay));
         footprint.transform.SetParent(frameGo.transform, false);
         Stretch(footprint.GetComponent<RectTransform>());
@@ -434,7 +434,7 @@ public class LiveMiniMap : MonoBehaviour
 
         var iconsGo = new GameObject("Icons", typeof(RectTransform));
         iconsGo.transform.SetParent(frameGo.transform, false);
-        _iconLayer = iconsGo.GetComponent<RectTransform>();
+        _iconLayer = iconsGo.GetComponent<RectTransform>(); HooliganManager.UIKit.Wp15.Wp15MinimapLook.Outline(_iconLayer);   // 1 px dark outline on dots
         _labelLayer = LandscapeUI.Rect("Marker labels", _iconLayer, 0, 0, 0, 0);
         Stretch(_labelLayer);
         if(gameObject.scene.name=="Gameplay")

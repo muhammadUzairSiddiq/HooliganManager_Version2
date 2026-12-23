@@ -266,7 +266,7 @@ namespace HooliganManager.NewCity.Police
             var tap = feed.gameObject.AddComponent<Button>(); tap.transition = Selectable.Transition.None; tap.onClick.AddListener(MapTap);
             var wash = LandscapeUI.Rect("TacticalWash", mapFrame, 0, 0, 330, 220).gameObject.AddComponent<Image>();
             wash.color = new Color(.01f, .02f, .03f, .08f); wash.raycastTarget = false;
-            iconLayer = LandscapeUI.Rect("Icons", mapFrame, 0, 0, 330, 220);
+            iconLayer = LandscapeUI.Rect("Icons", mapFrame, 0, 0, 330, 220); HooliganManager.UIKit.Wp15.Wp15MinimapLook.Outline(iconLayer);   // 23 Dec: 1 px dark outline on dots
             var heading = LandscapeUI.Text("MapHeading", mapFrame, "MINIMAP                         N", 8, 5, 294, 23, 14, LandscapeUI.White, true); heading.raycastTarget = false;
             LandscapeUI.Button("MapZoomIn", mapFrame, "+", 290, 36, 32, 32).onClick.AddListener(() => zoom = Mathf.Clamp(zoom * .8f, .35f, 1f));
             LandscapeUI.Button("MapZoomOut", mapFrame, "-", 290, 74, 32, 32).onClick.AddListener(() => zoom = Mathf.Clamp(zoom * 1.25f, .35f, 1f));
@@ -290,10 +290,10 @@ namespace HooliganManager.NewCity.Police
             cam.transform.SetPositionAndRotation(new Vector3(c.x, 200f, c.y), Quaternion.Euler(90f, 0, 0));
             cam.nearClipPlane = 1f; cam.farClipPlane = 400f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.05f, .08f, .09f);
             cam.cullingMask = ~(1 << 5);   // no UI layer
-            cam.targetTexture = mapRt; cam.enabled = false;
+            cam.targetTexture = mapRt; cam.enabled = false; HooliganManager.UIKit.Wp15.Wp15MinimapLook.Register(cam);   // 23 Dec: lighter streets
             cam.Render();
             cam.targetTexture = null; Destroy(go);
-            feed.texture = mapRt;
+            feed.texture = mapRt; HooliganManager.UIKit.Wp15.Wp15MinimapLook.Lift(feed.rectTransform);   // 23 Dec: a little lighter
         }
 
         Vector2 MapPoint(Vector3 world)
