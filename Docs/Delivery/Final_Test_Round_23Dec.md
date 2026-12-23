@@ -1,0 +1,106 @@
+# Final test round, 23 December (run list for unity-lane)
+
+One round at the end, in this order. Everything here is **editor or Windows-build evidence only**; no result counts as a phone result. Commands go through the bridge (`.utmp/newcity-command.txt`); the result of each is in `Artifacts/NewCity/editor-status.txt` and the check's own report in `Artifacts/NewCity/` (or the file named below). Isolated saves only. If a step fails, note it and continue unless the step says STOP.
+
+PASS wording below: "N/0" means N checks passed, 0 failed. Numbers marked (ref) are the last recorded result in `Docs/Recovery/Implementation_Status.md`; later fixes should be at least as good.
+
+Owners: **police-lane**, **perf-lane**, **ui-juice-lane**, **ui-crowd-lane** (progression, result modal, crowd events), **ui-design-lane**, **android-lane** (mobile tooling, settings, build), **unity-lane** (runs everything and owns the Hooligan flow checks).
+
+## 0. Pre-flight (no editor)
+| Step | PASS | Owner |
+|---|---|---|
+| `powershell -File Docs/ClaudeBrain/tools/player-compile.ps1` and `-Head` | 0 errors in android/ios x dev/release | android-lane |
+| Editor refresh (`refresh`), then read the console | 0 `error CS`; no red errors on load | unity-lane |
+| Close every other lane's uncommitted work first (commit or stash by owner) | working tree matches what is being tested | manager |
+
+## 1. Applies and bakes (these change assets; commit the results after)
+| Order | Command | PASS | Owner |
+|---|---|---|---|
+| 1.1 | `stream-split`, then `stream-split:apply`, `stream-layout:apply`, `streamer-setup` | each reports OK; A1-A4 side by side; no overlapping area bounds | perf-lane |
+| 1.2 | `crowd-atlas-rebake`, then `crowd-relink:apply` (always after the rebake) | log "OK"; WP6b libraries have no null poses (Home 772 variants) | perf-lane |
+| 1.3 | `shader-warmup:build` | `shader-warmup.txt` shows a non-zero variant count; asset `Assets/Resources/ShaderWarmup.shadervariants` exists | android-lane |
+| 1.4 | `mobile-import:audit`, read the report, then `mobile-import:apply` | audit lists counts and the NOTES list; apply finishes without errors; commit importer `.meta` changes. Check the "Read/Write was ON" notes before building | android-lane |
+| 1.5 | `size-audit`, then `size-audit:apply` | `size-audit.txt` has estimated size, top 20 assets, unreferenced Resources list (report only) | android-lane |
+| 1.6 | `perf-materials`, `perf-lod`, `perf-static:A1..A4`, `perf-textures` in audit mode first; `:apply` only if the report asks for it | no new missing-material or LOD errors | perf-lane |
+| 1.7 | `wp6b-portraits`, `music-profile` if the art/audio lanes changed them | OK | unity-lane |
+| 1.8 | Re-run `refresh`; console clean after all the re-imports | 0 errors | unity-lane |
+
+## 2. Start the shader recording (needed for the final warm-up collection)
+`shader-warmup:record` clears the editor's variant tracker. Do not stop or restart the editor between this step and step 4.3, and keep the Game view visible while Play runs.
+
+## 3. Hooligan mode (editor Play, isolated save)
+| Order | Command | PASS (ref) | Owner |
+|---|---|---|---|
+| 3.1 | `frontend-entry` (Splash > GDPR > Login > Main menu > Hooligan/Police New + Continue) | 63/0, world UI 0, old characters 0 | unity-lane |
+| 3.2 | `wp9-home` | 66/0, no console errors | unity-lane |
+| 3.3 | `wp9-matchday` | 45/0; fans, chants and police phases visible | unity-lane |
+| 3.4 | `wp9-away` | 45/0 | unity-lane |
+| 3.5 | `wp9-fight` (A1 home crew attacks a rival corner) | all checks pass: captures, damage, routing; hit-stop/flash do not break the flow | unity-lane |
+| 3.6 | `wp13-matchday`, `wp13-away`, `wp13-away-strong`, `wp13-rts`, `wp13-stream` | each 0 fails; `wp13-away-strong` 18/0 (EXTRACT reached) | unity-lane |
+| 3.7 | `ftue-hooligan` (first-session guide) | 0 fails; every step completes by pressing the real control | ui-crowd-lane |
+| 3.8 | `economy-wp16` | 35/0 (ref) | unity-lane |
+
+## 4. Police mode
+| Order | Command | PASS (ref) | Owner |
+|---|---|---|---|
+| 4.1 | `wp10-a1` | 34/0 (ref) | police-lane |
+| 4.2 | `wp10-a2` | 40/1 or better; P23 horse moves, P12 screenplay, police line present | police-lane |
+| 4.3 | `wp10-a3` | 41/0 (ref) | police-lane |
+| 4.4 | `wp10-a4` | arrest chain happens (not 0 of 0), no `PoliceRenderBudget` null-mesh errors | police-lane |
+| 4.5 | `wp10-stream` (Police streaming A1>A2>A1>A3>A1>A4>A1) | 19/0; worst frame while loading < 100 ms editor; NavMesh under camera at each stop | perf-lane |
+| 4.6 | `ftue-police` (7-step Police tutorial) | 19/0 (ref) | police-lane |
+| 4.7 | After 3 and 4 are done: `shader-warmup:save` | `shader-warmup-record.txt` says "merged N new variants" (not FAIL); commit the asset and its `.meta` | android-lane |
+
+## 5. Progression and economy
+| Order | Command | PASS | Owner |
+|---|---|---|---|
+| 5.1 | `progression-police` (and the Hooligan progression check once ui-crowd-lane adds one) | levels unlock one feature at a time; old campaigns start fully unlocked; `OnUnlocked` fires | ui-crowd-lane |
+| 5.2 | Settings > Controls > "Replay basics" in both modes (tap twice) | level of the current mode becomes 1; the lessons start again; nothing else is lost | android-lane |
+| 5.3 | `shop-wp16` (shop, ads, IAP, login simulation) | all checks pass; TEST AD / TEST PURCHASE only, delivered once; offline login continues | ui-juice-lane |
+
+## 6. UI captures (look at every image, not only the pass count)
+| Order | Command | PASS | Owner |
+|---|---|---|---|
+| 6.1 | `responsive-check` | 28/0 (legacy front-end) | ui-design-lane |
+| 6.2 | `responsive-wp15` and `hud-wp15` at 2400x1080 and 2048x1536 | no overlap, no cut-off, nothing under the notch area | ui-design-lane |
+| 6.3 | `wp15-shots`: main menu, mode select, login, loading (Home/Police), shop tabs, results, HUD Hooligan/Police, **Settings: 08 Audio, 08b Graphics, 08c Controls, 08d Account, 08e Privacy, 08f About**, each at both sizes | no FAIL line in `_edit_mode_shots.txt`; Settings rows are at least 48 dp tall (120 canvas units), text readable, inside the safe area, nothing clipped | ui-juice-lane / android-lane |
+| 6.4 | `gp-shots:` (gameplay HUD shots) and `captures-a1..a4` if the art lane wants new area art | images exist and show the area; HUD not overlapped | ui-design-lane |
+| 6.5 | `nav-walls` and `world-scan` after the stream layout | 0 NavMesh triangles / walkers inside buildings; no 3D world UI or old characters | unity-lane |
+
+## 7. Mobile behaviour checks (editor, then the device pass)
+| Order | Command | PASS | Owner |
+|---|---|---|---|
+| 7.1 | `back-check` in edit mode | first line PASS (12 decision cases); every build scene classified | android-lane |
+| 7.2 | Play a NewCity match and run `back-check` again; also in legacy `Gameplay` | PASS; back opens the pause panel, a second back resumes; popup closes first; MainMenu back opens quit confirm | android-lane |
+| 7.3 | Press Settings in the pause panel, change a value, close | panel returns; quality tier / fps / battery saver apply immediately; values survive Play restart | android-lane |
+| 7.4 | `touch-audit` in Play with the HUD visible (Hooligan and Police) | list of buttons under 48 dp is empty, or each entry is accepted by ui-design-lane | android-lane |
+| 7.5 | `startup-time`: Play from Splash until the main menu, then run it | verdict PASS or informational; deferred SDK init starts after the first menu frame | android-lane |
+| 7.6 | Console during a scene change | "[ShaderWarmup] N variants warmed" appears; loading screen waits at most 3 s on warm-up | android-lane |
+| 7.7 | `max-define` / `max-test:on` / `max-test:off` (MAX branch) | compiles both ways | unity-lane |
+
+## 8. Performance (editor and Windows build numbers, no phone claims)
+perf-lane's own list is in `Docs/Recovery/New_City/WP17_Perf_Final_Round.md`; run it as written:
+| Order | Command | PASS | Owner |
+|---|---|---|---|
+| 8.1 | `perf-render:r11:A1,A2`, `perf-render:matchday` | BUDGET PASS; the result must show a rendered Game view (a 15-draw-call / 12-triangle result is invalid, rerun with the Game view visible) | perf-lane |
+| 8.2 | `perf-cpu:A1`, `perf-gc:A1` | GC below 5 KB/frame is the goal (last 11 KB); top markers listed | perf-lane |
+| 8.3 | CityCrowd time-sliced bake and CityTraffic time-sliced spawn | no single-frame spike on area enable; fans and cars appear within about 1 s | perf-lane |
+| 8.4 | `perf-build-win`, then three runs `HooliganPerf.exe -screen-width 2400 -screen-height 1080 -screen-fullscreen 0 -perfAutoplay A2Matchday -tier Low\|Mid\|High -seconds 60` | `perf-autoplay-<Tier>.txt` average at most 16 ms (this is a Windows number, not a phone number) | perf-lane |
+| 8.5 | In that build: Low has soft shadows off and 1 cascade (MobileQualityTier log line plus one screenshot) | confirmed | perf-lane |
+
+## 9. Builds and delivery
+| Order | Command | PASS | Owner |
+|---|---|---|---|
+| 9.1 | `build-audit`, read it, then `build-audit:apply`, then `build-audit` again | no FAIL lines; bundle id and keystore are WARN (developer sets them) | android-lane |
+| 9.2 | `player-compile.ps1 -Head` after the last commit | 0 errors | android-lane |
+| 9.3 | `build-android-dev` and `build-ios-xcode` | `Artifacts/Builds/build-android-dev.txt` says Succeeded; Xcode project folder exists (iOS install needs a Mac) | android-lane |
+| 9.4 | Update `Implementation_Status.md` with the real results of steps 0-9 (PASS and FAIL, editor only) and refresh `Client_Build_Notes_23Dec.md` | no device claim | unity-lane / manager |
+
+## 10. After this round (the developer, on a phone)
+Install the dev build and follow `Docs/Delivery/Phone_Test_Guide.md`. Until that is done, the build is **not validated on a device** and nothing may say so.
+
+## Known risks to watch during the round
+- `mobile-import:apply` turns Read/Write off on textures and meshes; any script that reads pixels or vertices at runtime will break (the audit NOTES list them).
+- Settings: privacy policy URL is an empty placeholder; consent toggles write through `ConsentService`.
+- `shader-warmup:record` uses internal `ShaderUtil` calls; if the report says FAIL, keep the authored collection from 1.3.
+- The wp9/wp10 playtests use isolated saves; do not commit `wp9-save.json`, `wp10-save.json` or `ProjectSettings/QualitySettings.asset`.
