@@ -17,7 +17,7 @@ namespace HooliganManager.UIKit.Wp15.EditorTools
         {
             if (!assetPath.StartsWith(Folder)) return;
             var ti = (TextureImporter)assetImporter;
-            bool atlas = assetPath.EndsWith("wp15_atlas.png");
+            bool atlas = assetPath.EndsWith("wp15_atlas.png") || assetPath.EndsWith("wp15_style.png");   // 24 Dec: style atlas, same rules
             ti.textureType = assetPath.StartsWith(Folder + "Portraits/") ? TextureImporterType.Sprite : TextureImporterType.Default;
             ti.npotScale = TextureImporterNPOTScale.None;
             ti.mipmapEnabled = false;

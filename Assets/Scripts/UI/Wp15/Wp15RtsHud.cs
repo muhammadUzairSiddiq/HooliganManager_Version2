@@ -132,10 +132,10 @@ namespace HooliganManager.UIKit.Wp15
             {
                 case "move": case "escort": return T.cmdMove;
                 case "attack": case "arrest": return T.cmdAttack;
-                case "guard": case "contain": return T.cmdGuard;
-                case "patrol": case "backup": return T.cmdPatrol;
-                case "regroup": case "disperse": return T.cmdRegroup;
-                case "retreat": return T.cmdRetreat;
+                case "guard": case "contain": case "separate": return T.cmdGuard;
+                case "patrol": case "backup": case "intervene": return T.cmdPatrol;
+                case "regroup": case "disperse": case "support": return T.cmdRegroup;
+                case "retreat": case "stop": return T.cmdRetreat;
                 default: return T.cmdSpecial;
             }
         }
@@ -151,6 +151,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (commands != null) foreach (var c in commands) if (c) Destroy(c.gameObject);
             var old = (RectTransform)Safe.Find("Commands"); if (old) { old.name = "Commands (old)"; Destroy(old.gameObject); }
+            lastPerRow = perRow; lastTile = tile;
             int cols = Mathf.Clamp(Mathf.Min(perRow, list.Length), 1, 12), rowsN = Mathf.CeilToInt(list.Length / (float)cols);
             float step = tile + 16f, rowH = tile + 12f;
             var barRt = Wp15Ui.Rect("Commands", Safe, Wp15Anchor.Bottom, 0, 32, cols * step, rowsN * rowH);
@@ -170,6 +171,30 @@ namespace HooliganManager.UIKit.Wp15
             }
             Wp15Motion.StaggerIn(Rects(commands), new Vector2(0, -180), .05f, .03f);
         }
+
+        /// <summary>23 Dec progression: only the tiles <paramref name="visible"/> allows stay, the rest are hidden (not greyed) and
+        /// the row closes up, centred like SetCommands. A tile that just came back flies in and pulses.</summary>
+        public void FilterCommands(Func<int, bool> visible)
+        {
+            if (commands == null || commands.Length == 0) return;
+            var barRt = (RectTransform)Safe.Find("Commands"); if (!barRt) return;
+            int n = 0; for (int i = 0; i < commands.Length; i++) if (commands[i] && visible(i)) n++;
+            int cols = Mathf.Clamp(Mathf.Min(lastPerRow, Mathf.Max(1, n)), 1, 12), rowsN = Mathf.Max(1, Mathf.CeilToInt(n / (float)cols));
+            float step = lastTile + 16f, rowH = lastTile + 12f;
+            barRt.sizeDelta = new Vector2(cols * step, rowsN * rowH);
+            int j = 0;
+            for (int i = 0; i < commands.Length; i++)
+            {
+                var b = commands[i]; if (!b) continue;
+                bool on = visible(i), was = b.gameObject.activeSelf;
+                if (!on) { if (was) b.gameObject.SetActive(false); continue; }
+                int row = j / cols, col = j % cols, inRow = Mathf.Min(cols, n - row * cols); j++;
+                var rt = (RectTransform)b.transform;
+                Wp15Ui.Place(rt, Wp15Anchor.TopLeft, (cols - inRow) * step * .5f + col * step + 8f, row * rowH, lastTile, lastTile);
+                if (!was) { b.gameObject.SetActive(true); Wp15Motion.SlideIn(rt, new Vector2(0, -160), 0f, .3f); Wp15Motion.Punch(rt, 1.12f); }
+            }
+        }
+        int lastPerRow = 6; float lastTile = 144f;
 
         /// <summary>Which WP15 panels show. Live modes keep their own objectives / feed / minimap / roster (developer rule 19 Dec).</summary>
         public void ShowPanels(bool objectives, bool topBar, bool feed, bool selection, bool minimap, bool pause)
@@ -348,6 +373,7 @@ namespace HooliganManager.UIKit.Wp15
                 Wp15Premium.Stars(panel.transform, Wp15Anchor.Top, 0, -150, st, 3, 84);
                 Wp15Premium.Confetti(panel.transform);
             }
+            if (s.victory) Wp15Fx.WinMoment(); else HooliganManager.Haptics.Heavy();   // 24 Dec flair: flash + slow-mo punch on a win
             if (s.victory) Wp15Motion.Shake(panel.rectTransform, 12f, .22f, .3f);
             else Wp15Motion.ScreenShake(panel.transform, 14f, .3f, .25f);   // 23 Dec juice: defeat thud
             var crest = Wp15Ui.Image("Crest", panel.transform, Wp15Anchor.TopLeft, 70, 90, 220, 244, Wp15Atlas.Crest(s.mode == Wp15HudMode.Police ? "police" : "firm"), s.victory ? Color.white : new Color(1, 1, 1, .5f));
@@ -374,6 +400,7 @@ namespace HooliganManager.UIKit.Wp15
                     Wp15Ui.Image("Icon", chip.transform, Wp15Anchor.Left, -6, 0, 100, 100, Wp15Atlas.Get(s.rewards[i].sprite), Color.white);
                     var amountText = Wp15Ui.Text(chip.transform, s.rewards[i].amount, Wp15Anchor.Left, 100, 0, 150, 96, 36, T.text, true);
                     if (Wp15Motion.TryCountUp(amountText, s.rewards[i].amount, .55f + i * .1f)) Wp15Motion.Burst(chip.rectTransform, T.reward, 10, 1.2f + i * .1f, 160f);
+                    Wp15Juice.FlyReward(chip.rectTransform, s.rewards[i].sprite, 1.35f + i * .15f);   // 24 Dec flair: icons fly into the currency pill
                     pops[i] = chip.rectTransform;
                 }
                 Wp15Motion.StaggerPop(pops, .5f, .1f, .4f);

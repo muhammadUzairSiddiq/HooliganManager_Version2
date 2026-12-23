@@ -18,7 +18,9 @@ namespace HooliganManager.Frontend.EditorTools
     public static class Wp15Shots
     {
         const string Dir = "Artifacts/NewCity/Captures/Client_23Dec/";
-        static readonly Vector2Int Size = new Vector2Int(2400, 1080);
+        static Vector2Int Size = new Vector2Int(2400, 1080);
+        /// <summary>24 Dec: every shot also at 2048x1536 (iPad 4:3) into Client_23Dec/2048x1536/.</summary>
+        static readonly Vector2Int[] Sizes = { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) };
 
         public static void Run()
         {
@@ -45,7 +47,7 @@ namespace HooliganManager.Frontend.EditorTools
             foreach (var (name, build) in list)
             {
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                try { build(); Canvas.ForceUpdateCanvases(); Render(name, log); }
+                try { build(); Canvas.ForceUpdateCanvases(); foreach (var sz in Sizes) { Size = sz; Render(name, log); } Size = Sizes[0]; }
                 catch (Exception e) { log.Add($"FAIL {name}: {e.GetType().Name}: {e.Message.Split('\n')[0]}"); }
             }
             File.WriteAllLines(Dir + "_edit_mode_shots.txt", log);
@@ -57,7 +59,7 @@ namespace HooliganManager.Frontend.EditorTools
             var rt = new RenderTexture(Size.x, Size.y, 24); cam.targetTexture = rt; cam.orthographic = true; cam.orthographicSize = Size.y / 2f;
             cam.nearClipPlane = .01f; cam.farClipPlane = 100f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.08f, .09f, .11f);
             camGo.transform.position = new Vector3(0, 0, -10);
-            float aspect = Size.x / (float)Size.y, ix = aspect > 1.9f ? Size.x * .027f : 0f, iy = Size.y * .04f;
+            float aspect = Size.x / (float)Size.y, ix = aspect > 1.9f ? Size.x * .027f : 0f, iy = aspect > 1.9f ? Size.y * .04f : Size.y * .02f;
             HooliganManager.UIKit.SafeAreaFitter.DebugScreen = Size; HooliganManager.UIKit.SafeAreaFitter.DebugSafe = new Rect(ix, iy, Size.x - 2 * ix, Size.y - iy);
             foreach (var canvas in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
@@ -77,10 +79,12 @@ namespace HooliganManager.Frontend.EditorTools
             Canvas.ForceUpdateCanvases(); cam.Render();
             var prev = RenderTexture.active; RenderTexture.active = rt;
             var tex = new Texture2D(Size.x, Size.y, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, Size.x, Size.y), 0, 0); tex.Apply();
-            RenderTexture.active = prev; File.WriteAllBytes(Dir + name + ".png", tex.EncodeToPNG());
+            RenderTexture.active = prev;
+            string dir = Size.x == 2400 ? Dir : Dir + Size.x + "x" + Size.y + "/"; Directory.CreateDirectory(dir);
+            File.WriteAllBytes(dir + name + ".png", tex.EncodeToPNG());
             HooliganManager.UIKit.SafeAreaFitter.DebugScreen = null; HooliganManager.UIKit.SafeAreaFitter.DebugSafe = null;
             UnityEngine.Object.DestroyImmediate(tex); rt.Release(); UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(camGo);
-            log.Add("OK " + name);
+            log.Add("OK " + name + " " + Size.x + "x" + Size.y);
         }
     }
 }

@@ -130,6 +130,7 @@ namespace HooliganManager.Frontend.EditorTools
 
         static IEnumerator Run()
         {
+            HooliganManager.UIKit.Wp15.Wp15HudGate.UnlockAll = true;   // 23 Dec progression: playtests see the full HUD
             lines.Clear(); errors.Clear(); unlocked.Clear(); pass = fail = 0;
             lines.Add($"WP15 FTUE PLAYTEST {Mode.ToUpperInvariant()} {DateTime.Now:yyyy-MM-dd HH:mm:ss}  (editor Play mode, real buttons and events, isolated saves, QA PlayerPrefs prefix; no device claim)");
             Application.logMessageReceived += Log;

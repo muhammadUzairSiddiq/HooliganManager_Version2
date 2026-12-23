@@ -44,6 +44,7 @@ namespace HooliganManager.UIKit.Wp15
         protected override void Build()
         {
             Wp15CoverImage.Create(Back, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath));
+            Wp15MenuLife.Attach(Back, false);   // 24 Dec flair: drift, floodlight beams, smoke + flares (under the fades)
             Wp15Ui.Fade(Back, true, 280, .75f); Wp15Ui.Fade(Back, false, 420, .85f);
 
             // Firm card
@@ -71,6 +72,7 @@ namespace HooliganManager.UIKit.Wp15
             NavTile(nav, "cart", "Shop", "shop", T.reward);
             NavTile(nav, "trophy", "Ranks", "rankings", T.steelHi);
             Enter(nav, Wp15Enter.SlideRight, .08f);
+            Wp15MenuLife.Character(Safe, "leader", Wp15Anchor.BottomRight, 700, 36, 430);   // 24 Dec flair: posed firm leader between the news strip and the matchday card
 
             // News strip
             var news = Wp15Ui.Panel("News", Safe, Wp15Anchor.BottomLeft, 300, 40, 900, 150, null, null, false);
@@ -127,6 +129,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             Wp15CoverImage.Create(Back, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath));
             var dim = Wp15Ui.Dim(Back, false); dim.color = new Color(T.dim.r, T.dim.g, T.dim.b, .82f);
+            Wp15MenuLife.Attach(Back, false, true);   // 24 Dec flair: life above the dim so it reads
             var back = Wp15Ui.IconButton(Safe, "back", "Back", Wp15Anchor.TopLeft, 48, 28); back.Clicked += Route(Wp15Router.Menu);
             var title = Wp15Ui.Text(Safe, "Choose your side", Wp15Anchor.TopLeft, 160, 28, 900, 88, T.h1, T.text, true);
             Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 48, 28);
@@ -144,6 +147,7 @@ namespace HooliganManager.UIKit.Wp15
             var card = Wp15Ui.Panel("Mode_" + crest, parent, Wp15Anchor.Center, 0, 0, 600, 760, null, null, true);
             var top = Wp15Ui.Image("Band", card.transform, Wp15Atlas.Get("fadeV"), new Color(T.Accent(accent).r, T.Accent(accent).g, T.Accent(accent).b, .35f));
             Wp15Ui.FillWidth(top.rectTransform, 2, 2, 2, 360);
+            Wp15MenuLife.Character(card.transform, crest == "police" ? "commander" : "leader", Wp15Anchor.Top, 150, 64, 300, crest == "rival");   // 24 Dec flair: posed character behind the crest
             Wp15Ui.Image("Crest", card.transform, Wp15Anchor.Top, 0, 70, 240, 266, Wp15Atlas.Crest(crest), Color.white);
             Wp15Ui.Text(card.transform, name, Wp15Anchor.Top, 0, 380, 540, 70, T.h1, T.text, true, TextAlignmentOptions.Center);
             Wp15Ui.Text(card.transform, line, Wp15Anchor.Top, 0, 456, 540, 44, 28, T.textMuted, false, TextAlignmentOptions.Center);

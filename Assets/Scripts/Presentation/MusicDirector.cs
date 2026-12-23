@@ -60,7 +60,8 @@ namespace HooliganManager.Audio
         readonly Dictionary<MusicState, List<MusicProfile.Track>> byState = new Dictionary<MusicState, List<MusicProfile.Track>>();
         readonly Dictionary<MusicState, int> cursor = new Dictionary<MusicState, int>();
         MusicProfile.Track playing;
-        AudioSource under; float underVol, sceneFade; string lastScene;
+        AudioSource under; float underVol, sceneFade, bedGain = 1; string lastScene;
+        bool crowdLive;   // a positional StadiumCrowdAudio already plays stadium_ambience: drop the matchday bed (same clip twice phases)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -160,6 +161,8 @@ namespace HooliganManager.Audio
             {
                 nextCheck = now + .4f;
                 var wanted = Resolve();
+                var crowd = wanted == MusicState.Matchday ? FindAnyObjectByType<StadiumCrowdAudio>() : null;
+                crowdLive = crowd && crowd.isActiveAndEnabled;
                 bool changed = wanted != State || !active.clip;
                 string scene = SceneManager.GetActiveScene().name;
                 if (changed && scene != lastScene) sceneFade = 0;   // new scene, new music: gentle fade-in
@@ -188,12 +191,14 @@ namespace HooliganManager.Audio
             float user = GameFeedback.MusicMuted ? 0f : GameFeedback.MusicVolume;   // master volume is applied by AudioListener.volume (GameFeedback)
             float baseGain = user * profile.baseGain * current;
             CurrentGain = baseGain;
+            bool dropBed = crowdLive && State == MusicState.Matchday && playing != null && playing.underlay;
+            bedGain = Mathf.MoveTowards(bedGain, dropBed ? 0f : 1f, Time.unscaledDeltaTime / Mathf.Max(.1f, profile.crossfadeSeconds));
             for (int i = 0; i < src.Length; i++)
             {
                 var s = src[i]; if (!s.clip) continue;
                 if (s == stingerSource) { if (s.isPlaying) { s.volume = (GameFeedback.MusicMuted && GameFeedback.SfxMuted ? 0f : Mathf.Max(GameFeedback.MusicVolume, .3f)) * profile.stingerGain; continue; } stingerSource = null; s.clip = null; continue; }
                 bool isActive = s == active;
-                float trackGain = isActive && playing != null ? playing.gain : 1f;
+                float trackGain = isActive && playing != null ? playing.gain * bedGain : 1f;
                 float curve = Mathf.SmoothStep(0, 1, fade);
                 s.volume = baseGain * trackGain * (isActive ? curve * Mathf.SmoothStep(0, 1, sceneFade) : 1f - curve);
                 if (!isActive && fade >= 1 && s.isPlaying) { s.Stop(); s.clip = null; }

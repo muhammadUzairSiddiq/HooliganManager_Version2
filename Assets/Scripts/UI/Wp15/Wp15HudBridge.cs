@@ -107,14 +107,15 @@ namespace HooliganManager.UIKit.Wp15
             {
                 case TeamTask.Move: return "move";
                 case TeamTask.Patrol: return "patrol";
-                case TeamTask.Intervene: return "backup";
-                case TeamTask.Separate: return "contain";
+                case TeamTask.Intervene: return "intervene";
+                case TeamTask.Separate: return "separate";
                 case TeamTask.Arrest: return "arrest";
                 case TeamTask.Retreat: return "retreat";
                 case TeamTask.Guard: return "guard";
                 case TeamTask.Disperse: return "disperse";
                 case TeamTask.Escort: return "escort";
-                case TeamTask.Support: return "regroup";
+                case TeamTask.Support: return "support";
+                case TeamTask.Block: return "block";
                 default: return "special";
             }
         }

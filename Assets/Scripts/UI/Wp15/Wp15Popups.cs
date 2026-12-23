@@ -54,11 +54,12 @@ namespace HooliganManager.UIKit.Wp15
             var root = Wp15Ui.Rect(name, hostCanvas.transform); Wp15Ui.Fill(root);
             current = root.gameObject;
             var dim = Wp15Ui.Dim(root);
+            root.gameObject.AddComponent<Wp15PopupDuck>();   // 24 Dec: music ducks under popups
             Wp15Motion.FadeTo(Wp15Ui.Group(dim), 0f, 1f, .15f);
             var inner = Wp15Ui.Rect("Safe", root); Wp15Ui.Fill(inner); inner.gameObject.AddComponent<SafeAreaFitter>();
             if (currencyBar) { var bar = Wp15CurrencyBar.Create(inner, Wp15Anchor.TopRight, 48, 28); }
             var panel = Wp15Ui.Panel("Panel", inner, Wp15Anchor.Center, 0, topOffset, w, h);
-            Wp15Motion.Open(panel.rectTransform, Wp15Ui.Group(panel.rectTransform), .03f, .8f);   // 23 Dec juice: pop + fade
+            Wp15Motion.Open(panel.rectTransform, Wp15Ui.Group(panel.rectTransform), .03f, .9f);   // 24 Dec flair: 0.9 → 1 ease-out-back + fade
             return panel;
         }
 
@@ -116,6 +117,7 @@ namespace HooliganManager.UIKit.Wp15
                     Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Top, 0, it.plate.a > 0 ? 40 : 22, it.plate.a > 0 ? 74 : 110, it.plate.a > 0 ? 74 : 110, Wp15Atlas.Get(it.sprite), Color.white);
                     var amountText = Wp15Ui.Text(card.transform, it.amount, Wp15Anchor.Bottom, 0, 22, 220, 56, 44, T.text, true, TextAlignmentOptions.Center);
                     Wp15Motion.TryCountUp(amountText, it.amount, .42f + i * .12f);
+                    Wp15Juice.FlyReward(card.rectTransform, it.sprite, 1.05f + i * .15f);   // 24 Dec flair: icons fly into the currency pill
                     pops[i] = card.rectTransform;
                 }
                 Wp15Motion.StaggerPop(pops, .3f, .12f, .4f);

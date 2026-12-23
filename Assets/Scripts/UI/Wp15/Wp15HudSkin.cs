@@ -68,6 +68,7 @@ namespace HooliganManager.UIKit.Wp15
             t.fontSharedMaterial = display && t.fontSize >= 24 && Wp15Fonts.DisplayFx ? Wp15Fonts.DisplayFx : t.font.material;
             t.fontStyle &= ~FontStyles.Bold;   // Barlow Condensed Bold is already heavy: no faux bold
             if (display) t.characterSpacing = Mathf.Max(t.characterSpacing, 2f);
+            if (display && t.fontSize >= 24) Wp15Style.Title(t, HooliganManager.NewCity.Police.PoliceMode.Active);   // 24 Dec flair: Title preset on the old HUD labels too
         }
 
         static void Skin(Text t)

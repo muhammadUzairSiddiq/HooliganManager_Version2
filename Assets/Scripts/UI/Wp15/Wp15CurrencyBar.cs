@@ -50,23 +50,35 @@ namespace HooliganManager.UIKit.Wp15
                 if (showAdd)
                 {
                     var add = Wp15Ui.IconButton(chip.transform, "plus", "Add_" + Keys[i], Wp15Anchor.Right, 9, 0, 54, Wp15Accent.Firm);
-                    add.body.sprite = Wp15Atlas.Get("pill"); add.body.type = Image.Type.Sliced; add.body.color = th.firm;   // 23 Dec premium: bevelled glossy "+"
-                    add.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -4);
-                    add.icon.color = th.textOnLight;
+                    if (!Wp15Style.Enabled)   // 24 Dec flair: the style layer already makes it a chunky green 3D button
+                    {
+                        add.body.sprite = Wp15Atlas.Get("pill"); add.body.type = Image.Type.Sliced; add.body.color = th.firm;   // 23 Dec premium: bevelled glossy "+"
+                        add.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -4);
+                        add.icon.color = th.textOnLight;
+                    }
                     string action = "shop:" + Keys[i];
                     add.Clicked += () => Wp15Router.Request(action);
                 }
             }
         }
 
-        void OnEnable() { EconomyService.Changed += OnChanged; Snap(); }
-        void OnDisable() => EconomyService.Changed -= OnChanged;
+        static Wp15CurrencyBar active;
+        /// <summary>24 Dec flair: the pill of <paramref name="c"/> on the newest visible bar (Wp15Juice.FlyToPill target). Null when none.</summary>
+        public static RectTransform ChipFor(Currency c)
+        {
+            int i = System.Array.IndexOf(Order, c);
+            return active && active.isActiveAndEnabled && i >= 0 ? active.chips[i] : null;
+        }
+
+        void OnEnable() { EconomyService.Changed += OnChanged; Snap(); active = this; }
+        void OnDisable() { EconomyService.Changed -= OnChanged; if (active == this) active = null; }
 
         void OnChanged(Currency c, int delta, int balance, string reason)
         {
             int i = System.Array.IndexOf(Order, c); if (i < 0) return;
             target[i] = balance; countStart[i] = Time.unscaledTime;
             Wp15Motion.Punch(chips[i], 1.15f);
+            if (delta > 0) { Wp15Motion.Burst(chips[i], Wp15Theme.Current.reward, 10, .05f, 140f); Wp15Sfx.CoinCascade(); HooliganManager.Haptics.Light(); }   // 24 Dec flair: purchase / reward burst
         }
 
         void Snap()

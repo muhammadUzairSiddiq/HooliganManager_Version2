@@ -94,12 +94,43 @@ namespace HooliganManager.UIKit.Wp15
         public static RectTransform Stars(Transform parent, Wp15Anchor a, float x, float y, int filled, int total = 3, float size = 92f)
         {
             var row = Wp15Ui.Rect("Stars", parent, a, x, y, total * size + (total - 1) * 14, size + 20);
+            if (Wp15Style.Enabled) return SlamStars(row, filled, total, size);
             var sp = Wp15Atlas.Get("starFill");
             for (int i = 0; i < total; i++)
             {
                 bool on = i < filled; float s = i == total / 2 && total % 2 == 1 ? size * 1.18f : size;
                 var img = Wp15Ui.Image("Star" + i, row, Wp15Anchor.Left, i * (size + 14) + (size - s) * .5f, 0, s, s, sp, on ? T.reward : new Color(.3f, .35f, .42f, 1));
                 if (on) { img.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -4); Wp15Motion.Pop(img.rectTransform, .25f + i * .18f); }
+            }
+            return row;
+        }
+
+        /// <summary>
+        /// 24 Dec flair: big outlined stars slam in one by one (2.3x → 1 with ease-out-back, a small UI shake and a spark burst per star),
+        /// rotating gold light rays behind the row. Empty slots are dark stars. Edit mode / reduced motion = final state.
+        /// </summary>
+        static RectTransform SlamStars(RectTransform row, int filled, int total, float size)
+        {
+            float big = size * 1.25f;
+            var rays = Wp15Ui.Image("Rays", row, Wp15Anchor.Center, 0, 0, big * 5.2f, big * 5.2f, Wp15StyleAtlas.Get("rays2"), new Color(T.reward.r, T.reward.g, T.reward.b, filled > 0 ? .32f : 0f));
+            rays.gameObject.AddComponent<Wp15Spin>().degreesPerSecond = 14f;
+            var panel = row.parent as RectTransform;
+            if (panel && panel.parent) { rays.transform.SetParent(panel.parent, true); rays.transform.SetSiblingIndex(panel.GetSiblingIndex()); }   // behind the panel: rays only show around it
+            for (int i = 0; i < total; i++)
+            {
+                bool on = i < filled; float s = i == total / 2 && total % 2 == 1 ? big * 1.2f : big;
+                float cx = (i - (total - 1) * .5f) * (size + 14);
+                float lift = i == total / 2 && total % 2 == 1 ? 12f : 0f;
+                var slot = Wp15Ui.Image("Slot" + i, row, Wp15Anchor.Center, cx, -lift, s, s, Wp15StyleAtlas.Get("starEmpty"), Color.white);
+                if (!on) continue;
+                var star = Wp15Ui.Image("Star" + i, row, Wp15Anchor.Center, cx, -lift, s, s, Wp15StyleAtlas.Get("starBig"), Color.white);
+                float d = .35f + i * .32f;
+                if (!Application.isPlaying || Wp15Motion.Reduced) continue;
+                var g = Wp15Ui.Group(star); Wp15Motion.FadeTo(g, 0f, 1f, .06f, d);
+                star.rectTransform.localScale = Vector3.one * 2.3f;
+                Wp15Motion.ScaleTo(star.rectTransform, 1f, .3f, d, Wp15Motion.Ease.OutBack);
+                Wp15Motion.Burst(star.rectTransform, T.reward, 10, d + .22f, 170f);
+                if (panel) Wp15Motion.Shake(panel, 7f + i * 3f, .16f, d + .2f);
             }
             return row;
         }

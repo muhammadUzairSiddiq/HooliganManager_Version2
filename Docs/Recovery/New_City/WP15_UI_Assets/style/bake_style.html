@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!--
+  WP15 style atlas bake (24 Dec flair pass). Draws Resources/Wp15/wp15_style.png (1024x1024):
+  2-tone FILLED icons (thick dark outline, drop shadow, gloss highlight), badge + 3D button pieces, rings, big stars.
+  Run: chrome --headless=new --dump-dom file:///.../bake_style.html  > out.html ; the PNG is the base64 in <pre id=png>,
+  the Wp15StyleAtlas table rows are in <pre id=table>. bake_style.ps1 does both and writes the files.
+-->
+<html><body style="margin:0;background:transparent">
+<canvas id="c" width="1024" height="1024"></canvas>
+<pre id="png"></pre><pre id="table"></pre>
+<script>
+const C = document.getElementById('c'), X = C.getContext('2d');
+const OUT = '#0B1119';
+const rows = [];
+function entry(name, x, y, w, h, b) { b = b || [0,0,0,0]; rows.push(`new E("${name}", ${x}, ${1024 - y - h}, ${w}, ${h}, ${b[0]}, ${b[1]}, ${b[2]}, ${b[3]}),`); }
+
+// ---------- icon shapes (48 unit grid) ----------
+function star(cx, cy, R, r, n = 5, rot = -Math.PI / 2) {
+  let d = ''; for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(2) + ' ' + (cy + Math.sin(a) * rr).toFixed(2); } return d + 'Z';
+}
+function gear(cx, cy, R, r, n) {
+  let d = ''; for (let i = 0; i < n * 4; i++) { const a = i * Math.PI * 2 / (n * 4) - Math.PI / 2, rr = (i % 4 < 2) ? R : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(2) + ' ' + (cy + Math.sin(a) * rr).toFixed(2); } return d + 'Z';
+}
+const P = (d, f = 1) => ({ t: 'p', d, f });
+const L = (d, w, f = 1) => ({ t: 'l', d, w, f });
+const O = (x, y, r, f = 1) => ({ t: 'p', d: `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, f });
+const R = (x, y, r, w, f = 1) => ({ t: 'l', d: `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, w, f });
+const person = (x, s, f) => [O(x, 14 * s + (1 - s) * 18, 7 * s, f), P(`M${x - 12 * s} 43C${x - 12 * s} ${30 + (1 - s) * 6} ${x - 7 * s} ${24 + (1 - s) * 8} ${x} ${24 + (1 - s) * 8}C${x + 7 * s} ${24 + (1 - s) * 8} ${x + 12 * s} ${30 + (1 - s) * 6} ${x + 12 * s} 43Z`, f)];
+
+// tones: 1 = white→pale steel, 2 = steel, 0 = outline ink; or [top, bottom] custom
+const TONE = { 1: ['#FFFFFF', '#D3DEEA'], 2: ['#AFC3D8', '#7189A4'], 0: [OUT, OUT] };
+const GOLD = ['#FFE58A', '#F0A81E'], GOLD2 = ['#FFF4C8', '#FFD45E'], GREEN = ['#7DF0A6', '#1FA556'], GREEN2 = ['#C8FFDB', '#59D98A'],
+      BLUE = ['#8CC6FF', '#2E6FDB'], PAPER = ['#FFFFFF', '#DCE5EE'], CRATE = ['#FFC46B', '#C8741A'], CRATE2 = ['#FFE2A8', '#E59A3A'],
+      GEM = ['#B7FBFF', '#22A9E0'], GEM2 = ['#E9FEFF', '#71DDF5'], GEM3 = ['#4FC2F0', '#1270B8'], RED = ['#FF8A8F', '#D7303B'];
+
+const ICONS = {
+  move: [L('M12 24H36M24 12V36', 6), P('M24 3L33 13H15Z'), P('M24 45L15 35H33Z'), P('M3 24L13 15V33Z'), P('M45 24L35 33V15Z'), O(24, 24, 6, 2)],
+  attack: [L('M11 39L35 9', 7, 1), L('M37 39L13 9', 7, 2), O(9, 41, 4.5, 2), O(39, 41, 4.5, 1), P('M30 6L37 4L39 11L34 13Z', 1), P('M18 6L11 4L9 11L14 13Z', 2)],
+  guard: [P('M24 3L41 9V22C41 33 33.5 41 24 45C14.5 41 7 33 7 22V9Z'), P('M24 8L36 12.5V22C36 30.5 30.5 37 24 40Z', 2)],
+  patrol: [L('M9 21A15 15 0 0 1 33 11', 5.5), P('M29 4L42 10L32 19Z'), L('M39 27A15 15 0 0 1 15 37', 5.5, 2), P('M19 44L6 38L16 29Z', 2)],
+  regroup: [O(24, 24, 8), P('M4 6L17 13L11 19Z', 2), P('M44 6L37 19L31 13Z', 2), P('M24 46L17 35H31Z', 2)],
+  retreat: [P('M3 20L19 6V14H30C39 14 45 20 45 29V41H36V29C36 25 34 23 30 23H19V34Z')],
+  special: [P('M28 2L9 27H22L18 46L39 19H26Z')],
+  stop: [P('M16.5 4H31.5L44 16.5V31.5L31.5 44H16.5L4 31.5V16.5Z'), P('M12 20H36V28H12Z', 2)],
+  arrest: [R(14, 31, 8, 5.5), R(34, 31, 8, 5.5, 2), L('M21 31H27', 4, 2), L('M14 23V12H34V23', 4.5, 2)],
+  contain: [P('M20.5 4H27.5V44H20.5Z', 2), P('M3 24L14 13V19H18V29H14V35Z'), P('M45 24L34 35V29H30V19H34V13Z')],
+  disperse: [O(24, 24, 6, 2), P('M4 4H17L13 9L19 15L15 19L9 13L4 17Z'), P('M44 4V17L39 13L33 19L29 15L35 9L31 4Z'), P('M4 44V31L9 35L15 29L19 33L13 39L17 44Z'), P('M44 44H31L35 39L29 33L33 29L39 35L44 31Z')],
+  escort: [...person(18, 1, 1), P('M30 16H37V10L46 21L37 32V26H30Z', 2)],
+  backup: [L('M24 3V8M7 10L11 14M41 10L37 14', 4, 2), P('M11 34C11 21 16.5 14 24 14C31.5 14 37 21 37 34Z'), P('M7 34H41V43H7Z', 2), P('M18 30C18 24 20 20 24 19', 0)],
+  support: [...person(31, .85, 2), ...person(18, 1, 1)],
+  block: [P('M3 12H45V26H3Z'), P('M9 12L16 12L10 26H3Z', 2), P('M23 12H30L24 26H17Z', 2), P('M37 12H44L38 26H31Z', 2), P('M8 26H13V43H8Z', 2), P('M35 26H40V43H35Z', 2)],
+  heat: [P('M24 3C30 13 39 18 39 30C39 39 32.5 45 24 45C15.5 45 9 39 9 30C9 22 15 18 18 11C20 17 22 19 24 19C24 13 22 9 24 3Z', RED), P('M24 25C28.5 29.5 31.5 32.5 31.5 36.5C31.5 40.5 28.5 43 24 43C19.5 43 16.5 40.5 16.5 36.5C16.5 32.5 20 29.5 24 25Z', GOLD)],
+  rep: [P(star(24, 25, 21, 9.5), GOLD), P(star(24, 25, 9, 4), GOLD2)],
+  crew: [...person(32, .85, 2), ...person(17, 1, 1)],
+  clock: [O(24, 24, 20), L('M24 12V24L32 30', 4.5, 2)],
+  flag: [L('M10 5V45', 4.5, 2), P('M12 6H40L33 16L40 26H12Z')],
+  trophy: [L('M14 10H7V14C7 20 11 23 16 23M34 10H41V14C41 20 37 23 32 23', 4, 2), P('M13 5H35V16C35 24 30 29 24 29C18 29 13 24 13 16Z', GOLD), P('M21 29H27V36H21Z', 2), P('M13 36H35V44H13Z', 2)],
+  cart: [L('M3 8H10L16 31', 4.5, 2), P('M13 13H44L39 31H17Z'), O(19, 39, 4.5, 2), O(36, 39, 4.5, 2)],
+  gear: [P(gear(24, 24, 21, 15.5, 8)), O(24, 24, 6.5, 2)],
+  menu: [L('M8 12H40M8 24H40M8 36H40', 6)],
+  close: [L('M11 11L37 37M37 11L11 37', 8)],
+  back: [P('M3 24L20 7V16H45V32H20V41Z')],
+  plus: [L('M24 7V41M7 24H41', 9)],
+  check: [L('M7 25L19 37L41 12', 8.5)],
+  play: [P('M13 5L43 24L13 43Z')],
+  ad: [P('M4 9H44V37H4Z', 2), P('M18 15L32 23L18 31Z'), P('M16 40H32V44H16Z', 2)],
+  sound: [P('M5 17H14L27 6V42L14 31H5Z'), L('M33 16C37 20 37 28 33 32M38 10C45 17 45 31 38 38', 4, 2)],
+  bell: [P('M24 4C33 4 37.5 11 37.5 19V29L43 36H5L10.5 29V19C10.5 11 15 4 24 4Z', GOLD), O(24, 41, 4.5, 2)],
+  vibrate: [P('M15 5H33V43H15Z'), P('M19 10H29V34H19Z', 2), L('M9 14L5 19L9 24L5 29M39 14L43 19L39 24L43 29', 3.5, 2)],
+  globe: [O(24, 24, 20, BLUE), L('M5 24H43M24 5C15 13 15 35 24 43M24 5C33 13 33 35 24 43', 3.5, 1)],
+  user: [...person(24, 1.15, 1)],
+  link: [{ t: 'e', x: 17, y: 31, rx: 12, ry: 7, r: -45, w: 5.5, f: 1 }, { t: 'e', x: 31, y: 17, rx: 12, ry: 7, r: -45, w: 5.5, f: 2 }],
+  lock: [L('M15 22V15C15 5 33 5 33 15V22', 5.5, 2), P('M9 21H39V44H9Z', GOLD), O(24, 31, 3.5, 0), P('M22.5 31H25.5V38H22.5Z', 0)],
+  medkit: [L('M17 13V7H31V13', 4.5, 2), P('M5 13H43V43H5Z'), P('M20 18H28V24H34V32H28V38H20V32H14V24H20Z', RED)],
+  speed: [P('M4 7L22 24L4 41V30L10 24L4 18Z'), P('M22 7L40 24L22 41V30L28 24L22 18Z', 2)],
+  token: [O(24, 24, 20, GOLD), R(24, 24, 13, 3, GOLD2), P(star(24, 24.5, 8, 3.5), GOLD2)],
+  van: [P('M3 12H31V37H3Z'), P('M31 18H39L45 27V37H31Z', 2), P('M34 21H38L41 27H34Z', 0), O(12, 38, 5, 0), O(36, 38, 5, 0), O(12, 38, 2, 2), O(36, 38, 2, 2), P('M3 21H31V25H3Z', BLUE)],
+  cell: [P('M5 5H43V43H5Z', 2), L('M14 6V42M24 6V42M34 6V42', 4.5, 1), L('M5 17H43', 4, 1)],
+  intervene: [L('M24 3V8M7 10L11 14M41 10L37 14', 4, 2), P('M11 34C11 21 16.5 14 24 14C31.5 14 37 21 37 34Z', BLUE), P('M7 34H41V43H7Z', 2), P('M18 30C18 24 20 20 24 19', 1)],
+  separate: [P('M20.5 4H27.5V44H20.5Z', 2), P('M3 24L14 13V19H18V29H14V35Z'), P('M45 24L34 35V29H30V19H34V13Z')],
+  // currencies, full colour
+  cash: [P('M4 15H40V37H4Z', ['#3BB86A', '#167A40']), P('M8 10H44V32H8Z', GREEN), O(26, 21, 7, GREEN2), L('M26 16.5V25.5', 2.6, 0), L('M28.5 18H24.5C22 18 22 21 24.5 21H27.5C30 21 30 24 27.5 24H23.5', 2.4, 0), O(13, 21, 2, 0), O(39, 21, 2, 0)],
+  supplies: [P('M4 16H44V44H4Z', CRATE), P('M2 10H46V18H2Z', CRATE2), L('M8 22L40 40M40 22L8 40', 3.5, ['#9A5410', '#7A400A']), P('M4 29H44V33H4Z', ['#B86613', '#934F0C'])],
+  intel: [P('M3 10H19L23 15H45V42H3Z', ['#3D7FD8', '#1E4FA8']), P('M8 7H38V34H8Z', PAPER), L('M13 14H33M13 20H33M13 26H26', 3, 2), P('M3 21H45V42H3Z', BLUE), O(24, 32, 4.5, PAPER)],
+  gems: [P('M14 6H34L45 18L24 44L3 18Z', GEM), P('M14 6H34L29 18H19Z', GEM2), P('M3 18H19L24 44Z', GEM3), P('M29 18H45L24 44Z', GEM2)],
+};
+
+function grad(f, y0, y1) { const t = Array.isArray(f) ? f : TONE[f]; const g = X.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, t[0]); g.addColorStop(1, t[1]); return g; }
+function pathOf(e) {
+  if (e.t === 'e') { const p = new Path2D(); p.ellipse(e.x, e.y, e.rx, e.ry, e.r * Math.PI / 180, 0, Math.PI * 2); return p; }
+  return new Path2D(e.d);
+}
+function drawIcon(list, ox, oy, size) {
+  const s = size / 48, OUTW = 2.6;
+  X.save(); X.translate(ox, oy); X.scale(s, s); X.lineJoin = 'round'; X.lineCap = 'round';
+  // drop shadow
+  X.save(); X.translate(0, 2.4); X.globalAlpha = .55;
+  for (const e of list) { const p = pathOf(e); X.strokeStyle = X.fillStyle = OUT; if (e.t === 'p') { X.lineWidth = OUTW * 2; X.fill(p); X.stroke(p); } else { X.lineWidth = e.w + OUTW * 2; X.stroke(p); } }
+  X.restore();
+  // outline
+  for (const e of list) { const p = pathOf(e); X.strokeStyle = X.fillStyle = OUT; if (e.t === 'p') { X.lineWidth = OUTW * 2; X.fill(p); X.stroke(p); } else { X.lineWidth = e.w + OUTW * 2; X.stroke(p); } }
+  // fills
+  for (const e of list) {
+    const p = pathOf(e), g = grad(e.f, 4, 44);
+    if (e.t === 'p') { X.fillStyle = g; X.fill(p); } else { X.strokeStyle = g; X.lineWidth = e.w; X.stroke(p); }
+  }
+  // gloss: soft white band on the upper part of filled shapes
+  for (const e of list) {
+    if (e.t !== 'p' || e.f === 0) continue;
+    X.save(); X.clip(pathOf(e));
+    const hg = X.createLinearGradient(0, 0, 0, 26); hg.addColorStop(0, 'rgba(255,255,255,.75)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+    X.fillStyle = hg; X.beginPath(); X.ellipse(18, 4, 26, 15, -0.25, 0, Math.PI * 2); X.fill();
+    X.restore();
+  }
+  X.restore();
+}
+
+// ---------- rounded rect helpers (pixel space) ----------
+function rr(x, y, w, h, r) { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; }
+function vgrad(y0, y1, stops) { const g = X.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
+
+// layout: icons in 112 px cells, 9 per row, rows from the top
+const names = Object.keys(ICONS);
+names.forEach((n, i) => {
+  const cx = (i % 9) * 112, cy = Math.floor(i / 9) * 112;
+  drawIcon(ICONS[n], cx + 8, cy + 6, 96);
+  const id = ['cash', 'supplies', 'intel', 'gems'].includes(n) ? 'cur_' + n : 'icon_' + n;
+  entry(id, cx, cy, 112, 112);
+});
+
+// ---------- button pieces (greyscale, tinted by family colour) ----------
+let Y = 680;
+// body: 3 px dark outline + 2 px light inner rim + vertical gradient light → dark (tint gives light top → saturated bottom)
+{ const x = 0, y = Y, w = 128, h = 112;
+  X.fillStyle = OUT; X.fill(rr(x + 1, y + 1, w - 2, h - 2, 26));
+  X.fillStyle = vgrad(y + 4, y + h - 4, [[0, '#FFFFFF'], [.5, '#E6E6E6'], [1, '#A2A2A2']]); X.fill(rr(x + 4, y + 4, w - 8, h - 8, 23));
+  X.strokeStyle = 'rgba(255,255,255,.85)'; X.lineWidth = 2; X.stroke(rr(x + 6, y + 6, w - 12, h - 12, 21));
+  X.strokeStyle = 'rgba(0,0,0,.18)'; X.lineWidth = 3; X.stroke(rr(x + 8, y + h - 20, w - 16, 10, 5));
+  entry('btnBody', x, y, w, h, [30, 30, 30, 30]); }
+// gloss: white top 40 %, fades out, inside the rim (untinted overlay)
+{ const x = 136, y = Y, w = 128, h = 112;
+  X.save(); X.clip(rr(x + 7, y + 7, w - 14, h - 14, 20));
+  X.fillStyle = vgrad(y + 7, y + 7 + h * .42, [[0, 'rgba(255,255,255,.62)'], [.85, 'rgba(255,255,255,.18)'], [1, 'rgba(255,255,255,0)']]);
+  X.fill(rr(x + 7, y + 7, w - 14, h * .42, [20, 20, 30, 30])); X.restore();
+  entry('btnGloss', x, y, w, h, [30, 30, 30, 50]); }
+// base plate: the dark block the body sits on (tinted by the family's dark colour)
+{ const x = 272, y = Y, w = 128, h = 112;
+  X.fillStyle = OUT; X.fill(rr(x + 1, y + 1, w - 2, h - 2, 26));
+  X.fillStyle = vgrad(y + 4, y + h - 4, [[0, '#9A9A9A'], [1, '#5A5A5A']]); X.fill(rr(x + 4, y + 4, w - 8, h - 8, 23));
+  X.fillStyle = 'rgba(0,0,0,.35)'; X.fill(rr(x + 4, y + h - 16, w - 8, 12, [0, 0, 23, 23]));
+  entry('btnBase', x, y, w, h, [30, 30, 30, 30]); }
+// badge: rounded square, outline, inner shadow at the top, rim light at the bottom (tinted)
+{ const x = 408, y = Y, w = 128, h = 128;
+  X.fillStyle = OUT; X.fill(rr(x + 2, y + 2, w - 4, h - 4, 30));
+  X.fillStyle = vgrad(y + 6, y + h - 6, [[0, '#E9E9E9'], [1, '#8E8E8E']]); X.fill(rr(x + 6, y + 6, w - 12, h - 12, 26));
+  X.save(); X.clip(rr(x + 6, y + 6, w - 12, h - 12, 26));
+  X.strokeStyle = 'rgba(0,0,0,.45)'; X.lineWidth = 10; X.filter = 'blur(4px)'; X.stroke(rr(x + 4, y + 8, w - 8, h - 8, 28)); X.filter = 'none';
+  X.restore();
+  X.strokeStyle = 'rgba(255,255,255,.55)'; X.lineWidth = 2; X.stroke(rr(x + 8, y + 8, w - 16, h - 16, 24));
+  entry('badge2', x, y, w, h, [36, 36, 36, 36]); }
+// badge gloss
+{ const x = 544, y = Y, w = 128, h = 128;
+  X.save(); X.clip(rr(x + 9, y + 9, w - 18, h - 18, 23));
+  X.fillStyle = vgrad(y + 9, y + 60, [[0, 'rgba(255,255,255,.55)'], [1, 'rgba(255,255,255,0)']]);
+  X.beginPath(); X.ellipse(x + 64, y + 18, 70, 40, 0, 0, Math.PI * 2); X.fill(); X.restore();
+  entry('badgeGloss', x, y, w, h, [36, 36, 36, 36]); }
+// ripple: soft thin ring (tap ripple, selection pulse)
+{ const cx = 680 + 64, cy = Y + 64;
+  X.strokeStyle = '#FFFFFF'; X.lineWidth = 7; X.beginPath(); X.arc(cx, cy, 56, 0, Math.PI * 2); X.stroke();
+  X.globalAlpha = .35; X.lineWidth = 16; X.filter = 'blur(3px)'; X.beginPath(); X.arc(cx, cy, 52, 0, Math.PI * 2); X.stroke(); X.filter = 'none'; X.globalAlpha = 1;
+  entry('ripple', 680, Y, 128, 128); }
+// burst ring: thick ring with bright inner edge (order confirm on the map)
+{ const cx = 816 + 64, cy = Y + 64;
+  const g = X.createRadialGradient(cx, cy, 30, cx, cy, 62); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.55, 'rgba(255,255,255,.95)'); g.addColorStop(.75, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  X.fillStyle = g; X.beginPath(); X.arc(cx, cy, 62, 0, Math.PI * 2); X.fill();
+  entry('burstRing', 816, Y, 128, 128); }
+// segmented selection ring
+{ const cx = 64, cy = 820 + 64;
+  X.strokeStyle = '#FFFFFF'; X.lineWidth = 9; X.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { X.beginPath(); X.arc(cx, cy, 52, i * Math.PI / 2 + .25, i * Math.PI / 2 + Math.PI / 2 - .25); X.stroke(); }
+  entry('selRing', 0, 820, 128, 128); }
+// big stars: filled gold with outline + gloss, and the empty slot
+{ drawIcon([P(star(24, 25.5, 22, 10.5), GOLD), P(star(24, 25.5, 11, 5), GOLD2)], 136 + 4, 820 + 4, 120); entry('starBig', 136, 820, 128, 128);
+  drawIcon([P(star(24, 25.5, 22, 10.5), ['#4A5A70', '#2A3546'])], 272 + 4, 820 + 4, 120); entry('starEmpty', 272, 820, 128, 128); }
+// light rays (12 soft beams) for the result
+{ const cx = 408 + 96, cy = 820 + 96;
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; const g = X.createRadialGradient(cx, cy, 8, cx, cy, 96); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = g;
+    X.beginPath(); X.moveTo(cx, cy); X.arc(cx, cy, 96, a - .11, a + .11); X.closePath(); X.fill(); }
+  entry('rays2', 408, 820, 192, 192); }
+// diagonal wipe edge (soft-edged white band, used by the team-colour screen wipe)
+{ X.fillStyle = vgrad(0, 0, [[0, '#fff'], [1, '#fff']]); X.fillRect(616, 820, 64, 192); entry('wipe', 616, 820, 64, 192); }
+
+document.getElementById('png').textContent = C.toDataURL('image/png').split(',')[1];
+document.getElementById('table').textContent = rows.join('\n');
+</script></body></html>

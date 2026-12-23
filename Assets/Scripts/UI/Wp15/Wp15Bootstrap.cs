@@ -18,7 +18,7 @@ namespace HooliganManager.UIKit.Wp15
             if (Skip) return;
             if (!wired) { wired = true; Wp15Router.Requested += OnRoute; SceneManager.sceneLoaded += (s, m) => OnScene(s.name); }
             OnScene(SceneManager.GetActiveScene().name);
-            var go = new GameObject("WP15 Bootstrap"); Object.DontDestroyOnLoad(go); go.AddComponent<Runner>();
+            var go = new GameObject("WP15 Bootstrap"); Object.DontDestroyOnLoad(go); go.AddComponent<Runner>(); Wp15Sfx.Ensure();   // 24 Dec SFX: voice pool + fight-event sounds
         }
 
         /// <summary>Hooks the area loader to the WP15 loading screen (Variant A).</summary>
@@ -36,7 +36,11 @@ namespace HooliganManager.UIKit.Wp15
                 string code = id.ToString().Split('_')[0]; string area = id.ToString().Contains("_") ? id.ToString().Substring(code.Length + 1) : id.ToString();
                 screen = Wp15LoadingScreen.Open(HooliganManager.NewCity.Police.PoliceMode.Active, code, area); t0 = Time.unscaledTime;
             }
-            void OnShown(HooliganManager.NewCity.CityArea a) { if (screen) { screen.SetProgress(1f); Wp15LoadingScreen.CloseIfOpen(); screen = null; } }
+            void OnShown(HooliganManager.NewCity.CityArea a)
+            {
+                bool first = screen; if (screen) { screen.SetProgress(1f); Wp15LoadingScreen.CloseIfOpen(); screen = null; }
+                if (first && bannerPending) { bannerPending = false; bool p = HooliganManager.NewCity.Police.PoliceMode.Active; Wp15Fx.Banner(p ? "Shift start" : "Matchday " + Mathf.Max(1, GameManager.Data != null ? GameManager.Data.MatchDay : 1), p); }   // 24 Dec flair: banner slam at scene start
+            }
         }
 
         static void HideLegacyCanvases()
@@ -45,8 +49,11 @@ namespace HooliganManager.UIKit.Wp15
                 if (c.isRootCanvas && !c.GetComponentInParent<Wp15Screen>(true)) c.enabled = false;
         }
 
+        static bool bannerPending;   // 24 Dec flair: one scene-start banner per scene load
+
         static void OnScene(string scene)
         {
+            bannerPending = true;
             if (scene == GameManager.SCENE_MAIN_MENU || scene == "MainMenu")
             {
                 HideLegacyCanvases();

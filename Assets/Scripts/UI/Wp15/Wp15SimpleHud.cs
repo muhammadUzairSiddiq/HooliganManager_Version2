@@ -350,7 +350,7 @@ namespace HooliganManager.UIKit.Wp15
             r.iconImg[i].sprite = Wp15Atlas.Icon(icon) ?? Wp15Atlas.Icon("move"); r.iconImg[i].color = Color.white;
             r.ringImg[i].color = color;
             r.root[i].gameObject.SetActive(true);
-            if (sound && Time.unscaledTime - r.lastSound > .12f) { r.lastSound = Time.unscaledTime; GameAudio.Play("move"); }
+            if (sound && Time.unscaledTime - r.lastSound > .12f) { r.lastSound = Time.unscaledTime; Wp15Sfx.Order(icon); }   // 24 Dec SFX: per-command order sound
             if (!follow) Wp15Juice.MapBurst(at, color);   // 24 Dec flair: order-confirm burst ring at a map target (Police team orders)
         }
 

@@ -113,8 +113,8 @@ namespace HooliganManager.UIKit.Wp15
         public static void Press(RectTransform rt, bool down)
         {
             if (!rt) return;
-            if (down) Start(Kind.Scale, Ease.OutCubic, rt, null, 0f, PressTime, rt.localScale, new Vector3(.94f, .92f, 1f), 0f);
-            else Start(Kind.Scale, Ease.OutBack, rt, null, 0f, .22f, rt.localScale, Vector3.one, 2.2f);
+            if (down) Start(Kind.Scale, Ease.OutCubic, rt, null, 0f, PressTime, rt.localScale, new Vector3(.96f, .96f, 1f), 0f);   // 24 Dec flair: 0.96
+            else Start(Kind.Scale, Ease.OutBack, rt, null, 0f, .26f, rt.localScale, Vector3.one, 2.6f);
         }
 
         /// <summary>Entry stagger: each item slides in by <paramref name="offset"/> and fades, <paramref name="step"/> seconds apart.</summary>

@@ -148,6 +148,7 @@ namespace HooliganManager.UIKit.Wp15
             var shadow = Image("Shadow", root, Wp15Atlas.Get("shadow"), new Color(0, 0, 0, .55f)); Fill(shadow.rectTransform, -26, -34, -26, -18);
             var img = root.gameObject.AddComponent<Image>(); img.sprite = Wp15Atlas.Get("panel"); img.type = UnityEngine.UI.Image.Type.Sliced; img.color = Color.white; img.raycastTarget = raycast;
             var hatch = Image("Hatch", root, Wp15Atlas.Get("hatch"), Color.white); hatch.type = UnityEngine.UI.Image.Type.Tiled; Fill(hatch.rectTransform, 2, 2, 2, 2);
+            if (w >= 120 && h >= 80) Wp15Style.PanelDepth(root, w, h, HooliganManager.NewCity.Police.PoliceMode.Active);   // 24 Dec flair: top light, bottom shade, team stripe
             if (w >= 260 && h >= 140) Wp15Premium.Brackets(root, new Color(T.steelHi.r, T.steelHi.g, T.steelHi.b, .55f));   // 23 Dec premium: metal corner brackets
             if (title != null) Header(root, title, tick ?? T.firm, w);
             return img;
@@ -205,6 +206,7 @@ namespace HooliganManager.UIKit.Wp15
                 t.fontStyle = barlow ? FontStyles.UpperCase : FontStyles.Bold | FontStyles.UpperCase;
                 t.characterSpacing = T.display || barlow ? (size >= 40 ? 4f : 3f) : -1f;
                 if (barlow && size >= 24 && Wp15Fonts.DisplayFx) t.fontSharedMaterial = Wp15Fonts.DisplayFx;
+                if (barlow && size >= 24) Wp15Style.Title(t);   // 24 Dec flair: Title preset (0.25 outline, soft shadow, white → pale gold)
             }
             else t.fontStyle = FontStyles.Normal;
         }
