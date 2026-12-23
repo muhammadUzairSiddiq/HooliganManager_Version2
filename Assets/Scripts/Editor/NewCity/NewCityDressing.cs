@@ -948,6 +948,7 @@ namespace HooliganManager.NewCity.EditorTools
             float height = 0, radius = 0;
             foreach (var v in source.variants) foreach (var m in v.poses)
             {
+                if (!m) { Debug.LogWarning("[Dresser] null pose mesh in crowd library " + source.name); continue; }
                 height = Mathf.Max(height, m.bounds.max.y);
                 radius = Mathf.Max(radius, Mathf.Abs(m.bounds.min.x), Mathf.Abs(m.bounds.max.x), Mathf.Abs(m.bounds.min.z), Mathf.Abs(m.bounds.max.z));
             }

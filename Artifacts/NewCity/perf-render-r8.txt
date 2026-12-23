@@ -1,0 +1,127 @@
+PERF RENDER 'r8' 2026-12-23T13:20:29 (editor Play mode; the main camera is rendered explicitly into a 2400x1080 RenderTexture, the Game view is not needed; counters are ProfilerRecorder Render category; NOT device numbers)
+culler default: Enabled=True, SmallPropShadowsOff=True, shadow follows zoom=True x1.5
+vsync off, targetFrameRate -1 during the run (restored at the end)
+
+A1 default 54m culler ON                       | GAMEVIEW draw   100 batches   n/a setpass   26 tris    153k verts    288k shadowCasters    11 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   26 tris    153k shadowCasters    11 | CPU main thread 18.5 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.7 p95 20.7; CPU PlayerLoop 16.6 ms, present wait 0.0 ms, FrameTiming cpu 18.6 gpu 18.5 | GC 13.0 KB/frame | culler 109/498 reach 105 m, smallShadowsOff 247, shadowDist 81 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 179 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 37 renderers, 317k tris, 37 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    1 |    7    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   30  295k
+A1 default 54m culler OFF                      | GAMEVIEW draw   100 batches   n/a setpass   26 tris    153k verts    288k shadowCasters    11 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   26 tris    153k shadowCasters    11 | CPU main thread 18.8 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.8 p95 20.0; CPU PlayerLoop 17.0 ms, present wait 0.0 ms, FrameTiming cpu 18.6 gpu 18.4 | GC 13.0 KB/frame | culler 0/498 reach 105 m, smallShadowsOff 247, shadowDist 81 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 168 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 37 renderers, 317k tris, 37 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    7    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   30  295k
+A1 default 54m + small-prop shadows ON (old)   | GAMEVIEW draw   100 batches   n/a setpass   26 tris    153k verts    288k shadowCasters    11 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   26 tris    153k shadowCasters    11 | CPU main thread 18.5 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.4 p95 19.3; CPU PlayerLoop 16.8 ms, present wait 0.0 ms, FrameTiming cpu 18.3 gpu 18.2 | GC 13.0 KB/frame | culler 109/498 reach 105 m, smallShadowsOff 0, shadowDist 81 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 179 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 37 renderers, 317k tris, 37 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    1 |    7    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   30  295k
+A1 default 54m + shadow distance fixed (old)   | GAMEVIEW draw   108 batches   n/a setpass   26 tris    179k verts    336k shadowCasters    19 | RECORDERS(explicit 2400x1080 render) draw   108 batches     0 setpass   26 tris    179k shadowCasters    19 | CPU main thread 18.6 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.5 p95 19.6; CPU PlayerLoop 16.8 ms, present wait 0.0 ms, FrameTiming cpu 18.4 gpu 18.3 | GC 13.0 KB/frame | culler 109/498 reach 105 m, smallShadowsOff 247, shadowDist 170 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 179 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 36 renderers, 317k tris, 36 meshes, 20 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    1 |    6    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   30  295k
+A1 default 54m + crowd impostors only          | GAMEVIEW draw   100 batches   n/a setpass   26 tris    153k verts    288k shadowCasters    11 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   26 tris    153k shadowCasters    11 | CPU main thread 18.5 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.4 p95 19.5; CPU PlayerLoop 16.8 ms, present wait 0.0 ms, FrameTiming cpu 18.3 gpu 18.2 | GC 13.1 KB/frame | culler 109/498 reach 105 m, smallShadowsOff 247, shadowDist 81 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 179 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 37 renderers, 317k tris, 37 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    1 |    7    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   30  295k
+A1 max 60m culler ON                           | GAMEVIEW draw    96 batches   n/a setpass   26 tris    160k verts    301k shadowCasters    13 | RECORDERS(explicit 2400x1080 render) draw    96 batches     0 setpass   26 tris    160k shadowCasters    13 | CPU main thread 18.7 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.7 p95 19.8; CPU PlayerLoop 17.0 ms, present wait 0.0 ms, FrameTiming cpu 18.5 gpu 18.5 | GC 13.0 KB/frame | culler 0/498 reach 128 m, smallShadowsOff 247, shadowDist 90 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 209 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 39 renderers, 321k tris, 38 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    8    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   31  298k
+A1 max 60m culler OFF                          | GAMEVIEW draw    96 batches   n/a setpass   26 tris    160k verts    301k shadowCasters    13 | RECORDERS(explicit 2400x1080 render) draw    96 batches     0 setpass   26 tris    160k shadowCasters    13 | CPU main thread 18.7 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.7 p95 19.5; CPU PlayerLoop 17.1 ms, present wait 0.0 ms, FrameTiming cpu 18.5 gpu 18.5 | GC 13.0 KB/frame | culler 0/498 reach 128 m, smallShadowsOff 247, shadowDist 90 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 196 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 40 renderers, 321k tris, 39 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    9    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   31  298k
+A1 max 60m + small-prop shadows ON (old)       | GAMEVIEW draw    96 batches   n/a setpass   26 tris    160k verts    301k shadowCasters    13 | RECORDERS(explicit 2400x1080 render) draw    96 batches     0 setpass   26 tris    160k shadowCasters    13 | CPU main thread 18.9 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.8 p95 19.9; CPU PlayerLoop 17.2 ms, present wait 0.0 ms, FrameTiming cpu 18.7 gpu 18.5 | GC 13.0 KB/frame | culler 0/498 reach 128 m, smallShadowsOff 0, shadowDist 90 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 209 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 39 renderers, 321k tris, 39 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    8    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   31  298k
+A1 max 60m + shadow distance fixed (old)       | GAMEVIEW draw   100 batches   n/a setpass   26 tris    174k verts    327k shadowCasters    17 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   26 tris    174k shadowCasters    17 | CPU main thread 18.9 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.8 p95 19.8; CPU PlayerLoop 17.2 ms, present wait 0.0 ms, FrameTiming cpu 18.7 gpu 18.6 | GC 13.0 KB/frame | culler 0/498 reach 128 m, smallShadowsOff 247, shadowDist 170 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 209 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 40 renderers, 321k tris, 40 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    9    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   31  298k
+A1 max 60m + crowd impostors only              | GAMEVIEW draw    96 batches   n/a setpass   26 tris    160k verts    301k shadowCasters    13 | RECORDERS(explicit 2400x1080 render) draw    96 batches     0 setpass   26 tris    160k shadowCasters    13 | CPU main thread 18.7 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 18.7 p95 19.5; CPU PlayerLoop 17.1 ms, present wait 0.0 ms, FrameTiming cpu 18.5 gpu 18.5 | GC 13.1 KB/frame | culler 0/498 reach 128 m, smallShadowsOff 247, shadowDist 90 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 209 focus (-10, 0, 4) bounds (x:-98.00, y:-78.00, width:196.00, height:156.00)
+      visible total 38 renderers, 321k tris, 38 meshes, 21 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    7    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |   31  298k
+
+A2 default 54m culler ON                       | GAMEVIEW draw    92 batches   n/a setpass   27 tris    105k verts    192k shadowCasters    10 | RECORDERS(explicit 2400x1080 render) draw    92 batches     0 setpass   27 tris    105k shadowCasters    10 | CPU main thread 17.4 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.3 p95 18.2; CPU PlayerLoop 15.6 ms, present wait 0.0 ms, FrameTiming cpu 17.2 gpu 17.1 | GC 13.0 KB/frame | culler 137/181 reach 105 m, smallShadowsOff 95, shadowDist 81 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (152, 32, 0) fwd (0.56, -0.60, 0.56) far 179 focus (182, 0, 30) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 41 renderers, 366k tris, 41 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    5 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   36  347k
+A2 default 54m culler OFF                      | GAMEVIEW draw    92 batches   n/a setpass   27 tris    105k verts    192k shadowCasters    10 | RECORDERS(explicit 2400x1080 render) draw    92 batches     0 setpass   27 tris    105k shadowCasters    10 | CPU main thread 17.2 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.2 p95 18.8; CPU PlayerLoop 15.3 ms, present wait 0.0 ms, FrameTiming cpu 17.0 gpu 16.9 | GC 13.0 KB/frame | culler 0/181 reach 105 m, smallShadowsOff 95, shadowDist 81 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (152, 32, 0) fwd (0.56, -0.60, 0.56) far 168 focus (182, 0, 30) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 41 renderers, 366k tris, 41 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    0 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   36  347k
+A2 default 54m + small-prop shadows ON (old)   | GAMEVIEW draw    92 batches   n/a setpass   27 tris    105k verts    192k shadowCasters    10 | RECORDERS(explicit 2400x1080 render) draw    92 batches     0 setpass   27 tris    105k shadowCasters    10 | CPU main thread 17.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.3 p95 18.3; CPU PlayerLoop 15.6 ms, present wait 0.0 ms, FrameTiming cpu 17.1 gpu 17.1 | GC 13.0 KB/frame | culler 137/181 reach 105 m, smallShadowsOff 0, shadowDist 81 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (152, 32, 0) fwd (0.56, -0.60, 0.56) far 179 focus (182, 0, 30) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 41 renderers, 366k tris, 41 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    5 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   36  347k
+A2 default 54m + shadow distance fixed (old)   | GAMEVIEW draw    96 batches   n/a setpass   27 tris    117k verts    216k shadowCasters    14 | RECORDERS(explicit 2400x1080 render) draw    96 batches     0 setpass   27 tris    117k shadowCasters    14 | CPU main thread 17.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.3 p95 17.9; CPU PlayerLoop 15.6 ms, present wait 0.0 ms, FrameTiming cpu 17.1 gpu 17.0 | GC 13.0 KB/frame | culler 137/181 reach 105 m, smallShadowsOff 95, shadowDist 170 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (152, 32, 0) fwd (0.56, -0.60, 0.56) far 179 focus (182, 0, 30) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 41 renderers, 366k tris, 41 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    5 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   36  347k
+A2 default 54m + crowd impostors only          | GAMEVIEW draw    92 batches   n/a setpass   27 tris    105k verts    192k shadowCasters    10 | RECORDERS(explicit 2400x1080 render) draw    92 batches     0 setpass   27 tris    105k shadowCasters    10 | CPU main thread 17.2 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.2 p95 18.0; CPU PlayerLoop 15.6 ms, present wait 0.0 ms, FrameTiming cpu 17.1 gpu 16.9 | GC 13.0 KB/frame | culler 137/181 reach 105 m, smallShadowsOff 95, shadowDist 81 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (152, 32, 0) fwd (0.56, -0.60, 0.56) far 179 focus (182, 0, 30) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 41 renderers, 366k tris, 41 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    5 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   36  347k
+A2 max 60m culler ON                           | GAMEVIEW draw   100 batches   n/a setpass   27 tris    111k verts    205k shadowCasters    10 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   27 tris    111k shadowCasters    10 | CPU main thread 17.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.2 p95 17.8; CPU PlayerLoop 15.7 ms, present wait 0.0 ms, FrameTiming cpu 17.1 gpu 17.0 | GC 13.0 KB/frame | culler 69/181 reach 128 m, smallShadowsOff 95, shadowDist 90 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (147, 34, -10) fwd (0.58, -0.57, 0.58) far 209 focus (182, 0, 24) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 46 renderers, 423k tris, 46 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    3 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   41  401k
+A2 max 60m culler OFF                          | GAMEVIEW draw   100 batches   n/a setpass   27 tris    111k verts    205k shadowCasters    10 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   27 tris    111k shadowCasters    10 | CPU main thread 17.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.3 p95 17.9; CPU PlayerLoop 15.7 ms, present wait 0.0 ms, FrameTiming cpu 17.1 gpu 17.0 | GC 13.0 KB/frame | culler 0/181 reach 128 m, smallShadowsOff 95, shadowDist 90 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (147, 34, -10) fwd (0.58, -0.57, 0.58) far 196 focus (182, 0, 24) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 46 renderers, 423k tris, 46 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    0 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   41  401k
+A2 max 60m + small-prop shadows ON (old)       | GAMEVIEW draw   100 batches   n/a setpass   27 tris    111k verts    205k shadowCasters    10 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   27 tris    111k shadowCasters    10 | CPU main thread 17.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.2 p95 18.0; CPU PlayerLoop 15.7 ms, present wait 0.0 ms, FrameTiming cpu 17.1 gpu 16.9 | GC 13.0 KB/frame | culler 69/181 reach 128 m, smallShadowsOff 0, shadowDist 90 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (147, 34, -10) fwd (0.58, -0.57, 0.58) far 209 focus (182, 0, 24) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 46 renderers, 423k tris, 46 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    3 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   41  401k
+A2 max 60m + shadow distance fixed (old)       | GAMEVIEW draw   104 batches   n/a setpass   27 tris    123k verts    227k shadowCasters    14 | RECORDERS(explicit 2400x1080 render) draw   104 batches     0 setpass   27 tris    123k shadowCasters    14 | CPU main thread 17.4 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.3 p95 18.0; CPU PlayerLoop 15.7 ms, present wait 0.0 ms, FrameTiming cpu 17.2 gpu 17.0 | GC 13.0 KB/frame | culler 69/181 reach 128 m, smallShadowsOff 95, shadowDist 170 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (147, 34, -10) fwd (0.58, -0.57, 0.58) far 209 focus (182, 0, 24) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 46 renderers, 423k tris, 46 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    3 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   41  401k
+A2 max 60m + crowd impostors only              | GAMEVIEW draw   100 batches   n/a setpass   27 tris    111k verts    205k shadowCasters    10 | RECORDERS(explicit 2400x1080 render) draw   100 batches     0 setpass   27 tris    111k shadowCasters    10 | CPU main thread 17.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 17.2 p95 17.9; CPU PlayerLoop 15.6 ms, present wait 0.0 ms, FrameTiming cpu 17.1 gpu 17.0 | GC 13.0 KB/frame | culler 69/181 reach 128 m, smallShadowsOff 95, shadowDist 90 m, crowd mesh/impostor -
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (147, 34, -10) fwd (0.58, -0.57, 0.58) far 209 focus (182, 0, 24) bounds (x:142.00, y:-98.00, width:216.00, height:196.00)
+      visible total 46 renderers, 423k tris, 46 meshes, 14 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A2_StadiumQuarter : Dressing                          174   98   65    3 |    5    5k
+        NewCity_A2_StadiumQuarter : Combined static (64 m cells)       64    0    0    0 |   41  401k
+
+done (every sample rendered > 10k triangles)
