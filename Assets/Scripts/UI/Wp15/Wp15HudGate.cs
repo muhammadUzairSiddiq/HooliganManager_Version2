@@ -167,27 +167,50 @@ namespace HooliganManager.UIKit.Wp15
     /// <summary>The unlock line: the same coach card, top-centre, one line, ~3.5 s, no veil, no popup. Waits while the FTUE coaches.</summary>
     public sealed class Wp15UnlockCoach : MonoBehaviour
     {
+        struct Msg { public string head, body; public Sprite face; public float at; }
         static Wp15UnlockCoach instance;
         public static bool Showing => instance && instance.until > Time.unscaledTime;
-        Wp15Coach coach; float until; readonly Queue<string> queue = new Queue<string>();
+        Wp15Coach coach; float until; string lastSpoken; readonly Queue<Msg> queue = new Queue<Msg>();
+        static readonly Dictionary<string, Sprite> faces = new Dictionary<string, Sprite>();
+
+        static void Ensure() { if (!instance) { var go = new GameObject("WP15 Unlock coach"); DontDestroyOnLoad(go); instance = go.AddComponent<Wp15UnlockCoach>(); } }
 
         public static void Say(string line, string feature = null)
         {
             if (string.IsNullOrEmpty(line)) return;
-            if (!instance) { var go = new GameObject("WP15 Unlock coach"); DontDestroyOnLoad(go); instance = go.AddComponent<Wp15UnlockCoach>(); }
-            instance.queue.Enqueue(line);
+            Ensure(); instance.queue.Enqueue(new Msg { head = line, at = Time.unscaledTime });
+        }
+
+        /// <summary>24 Dec: a radio / story line with the speaker's portrait (Police op.RadioPortrait, Hooligan StoryLines.portrait),
+        /// in the coach card's one slot. Same rule: after the FTUE coach and the level banner, never two messages; stale lines are dropped.</summary>
+        public static void Speak(string who, string line, string portrait)
+        {
+            if (string.IsNullOrEmpty(line)) return;
+            Ensure();
+            if (line == instance.lastSpoken) return; instance.lastSpoken = line;   // the HUD re-sends the same line every refresh
+            Sprite face = null;
+            if (!string.IsNullOrEmpty(portrait) && !faces.TryGetValue(portrait, out face)) { face = Resources.Load<Sprite>(Wp15StoryIntro.PortraitFolder + portrait); faces[portrait] = face; }
+            while (instance.queue.Count >= 3) instance.queue.Dequeue();   // a busy radio never piles up
+            instance.queue.Enqueue(new Msg { head = string.IsNullOrEmpty(who) ? "RADIO" : who.ToUpperInvariant(), body = line, face = face, at = Time.unscaledTime });
         }
 
         void Update()
         {
             if (until > 0f && Time.unscaledTime >= until) { until = 0f; if (coach) { coach.HideCard(); coach.ClearTarget(); coach.SetHand(false); } }
             if (until > 0f || queue.Count == 0 || Wp15Ftue.Running || Wp15LevelBanner.Showing) return;   // coach first, then the level banner: never two messages
+            var m = queue.Dequeue();
+            if (m.body != null && Time.unscaledTime - m.at > 6f) return;   // a radio line that waited behind the coach is old news
             if (!coach) { coach = Wp15Coach.Create("WP15 Unlock coach card", 29990, transform); coach.SkipStepPressed = () => until = Time.unscaledTime; }
             coach.Show(); coach.Veil(Wp15VeilMode.None); coach.SetHand(false); coach.ClearTarget();
-            coach.Card(Wp15Coach.CardKind.Compact, null, queue.Dequeue(), null, null, false, false);
-            var tile = Wp15HudGate.LastRevealed;   // 24 Dec: the line points at the tile that just came in
-            if (tile && tile.gameObject.activeInHierarchy && Time.unscaledTime - Wp15HudGate.LastRevealedAt < 12f) { coach.Target((RectTransform)tile.transform); coach.SetHand(true); Wp15Motion.Punch((RectTransform)tile.transform, 1.12f); Wp15HudGate.LastRevealed = null; }
-            until = Time.unscaledTime + 3.5f;
+            coach.SetSpeaker(m.face);
+            if (m.body != null) coach.Card(Wp15Coach.CardKind.Do, null, m.head, m.body, null, false, false);
+            else
+            {
+                coach.Card(Wp15Coach.CardKind.Compact, null, m.head, null, null, false, false);
+                var tile = Wp15HudGate.LastRevealed;   // the unlock line points at the tile that just came in
+                if (tile && tile.gameObject.activeInHierarchy && Time.unscaledTime - Wp15HudGate.LastRevealedAt < 12f) { coach.Target((RectTransform)tile.transform); coach.SetHand(true); Wp15Motion.Punch((RectTransform)tile.transform, 1.12f); Wp15HudGate.LastRevealed = null; }
+            }
+            until = Time.unscaledTime + (m.body != null ? 4f : 3.5f);
         }
     }
 }

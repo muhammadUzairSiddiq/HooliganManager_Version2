@@ -85,7 +85,7 @@ namespace HooliganManager.UIKit.Wp15
                 var data = GameManager.Data;
                 if (data != null) { data.MobileTutorialRequired = false; data.MatchdayTutorialPending = false; data.LearnedSelection = true; data.LearnedMoveOrders = Mathf.Max(2, data.LearnedMoveOrders); GameManager.Save(); }
                 Wp15Ftue.ResetProgress("hooligan"); PlayerPrefs.SetInt("HM_WP15_FTUE_hooligan_done", 1);   // the old 7-step FTUE is replaced by the levels
-                Wp15Toast.Show(StoryLines.Intro(PlayerProgression.Mode.Hooligan, 8));   // level 8: the full game, one line
+                { var sl = StoryLines.Get(PlayerProgression.Mode.Hooligan, 8); Wp15UnlockCoach.Speak(sl.speaker, sl.intro, sl.portrait); }   // level 8: the full game, one line with the speaker portrait (24 Dec)
             }
         }
 

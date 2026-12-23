@@ -422,6 +422,7 @@ namespace HooliganManager.NewCity.Police
             }
             RefreshNews();
             bool radio = Time.time < op.RadioUntil;
+            if (radio) HooliganManager.UIKit.Wp15.Wp15UnlockCoach.Speak(op.RadioWho, op.RadioLine, op.RadioPortrait);   // 24 Dec: the line + speaker portrait in the coach slot (deduped, one message at a time)
             var next = op.Markers.FirstOrDefault(x => x != null && !x.Done && x.Send != null);
             Set(coachText, radio ? $"<b>{op.RadioWho.ToUpperInvariant()}:</b> {op.RadioLine}" : next != null ? $"NEXT: {next.Text}" : op.ObjectiveArrowText ?? "");
             Set(coachLabel, next != null ? "SEND" : "SHOW ME");
