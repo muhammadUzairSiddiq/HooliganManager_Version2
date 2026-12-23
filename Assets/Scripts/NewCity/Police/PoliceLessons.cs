@@ -113,7 +113,7 @@ namespace HooliganManager.NewCity.Police
         /// <summary>Builds the lesson of <paramref name="mission"/> (Mission.Lesson 1-7). L7 is the full Town Hall protest.</summary>
         static void Lesson(PoliceOperation op, CityArea area, Transform root, List<PoliceVanUnit> vans, PoliceCampaign.Mission mission)
         {
-            int level = mission.Lesson;
+            int level = mission.Lesson; curLevel = level;
             op.Allowed = PoliceLessons.Allowed(level);
             if (level == 7)
             {
@@ -143,8 +143,11 @@ namespace HooliganManager.NewCity.Police
             }
         }
 
+        static int curLevel;   // the lesson being built (its story lines come from StoryLines, the one global table)
         static IEnumerator Say(PoliceOperation op, float after, string who, string line)
         {
+            var sl = curLevel > 0 ? StoryLines.Get(PlayerProgression.Mode.Police, curLevel) : default;   // 24 Dec: the intro is the table's; the how-to instruction is the toast hint
+            if (!string.IsNullOrEmpty(sl.intro)) { who = string.IsNullOrEmpty(sl.speaker) ? who : sl.speaker; line = sl.intro; }
             yield return new WaitForSeconds(after); if (op && !op.Finished) op.Radio(who, line);
         }
 
@@ -152,7 +155,9 @@ namespace HooliganManager.NewCity.Police
         /// Soft-lock guards: after 20 s without an order the hint is said again (radio + toast); if <paramref name="lost"/> turns true (target gone) the lesson ends as a retry.</summary>
         static IEnumerator Watch(PoliceOperation op, PoliceOperation.Objective obj, Func<bool> done, string endWho, string endLine, string story, string hint = null, Func<bool> lost = null)
         {
-            float lastOrder = Time.time, lastHint = Time.time;
+            float lastOrder = Time.time - 14f, lastHint = Time.time - 14f;   // the how-to hint shows after 6 s without an order, then every 20 s
+            var sl = StoryLines.Get(PlayerProgression.Mode.Police, Mathf.Clamp(op.MissionNo - PoliceLessons.First + 1, 1, 8));
+            if (!string.IsNullOrEmpty(sl.outro)) { endWho = string.IsNullOrEmpty(sl.speaker) ? endWho : sl.speaker; endLine = sl.outro; }
             Action<PoliceTeam, TeamTask> onOrder = (t, k) => lastOrder = Time.time;
             op.OnOrder += onOrder;
             while (op && !op.Finished && !done())
