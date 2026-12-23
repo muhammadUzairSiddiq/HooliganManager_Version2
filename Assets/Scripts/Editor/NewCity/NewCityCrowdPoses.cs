@@ -109,8 +109,8 @@ namespace HooliganManager.NewCity.EditorTools
                 }
                 lib.atlas = atlas.Finish(variants, Folder + Prefix + names[k] + "_Atlas.png");
                 foreach (var v in variants) foreach (var m in v.poses) AssetDatabase.AddObjectToAsset(m, lib);
-                EditorUtility.SetDirty(lib); AssetDatabase.SaveAssets();
-                lib.variants = variants.ToArray();
+                lib.variants = variants.ToArray();   // 23 Dec: assign BEFORE saving (was after, so the poses were saved as {fileID: 0})
+                EditorUtility.SetDirty(lib); AssetDatabase.SaveAssets(); AssetDatabase.ForceReserializeAssets(new[] { path });
                 result[k] = lib.variants.Length > 0 ? lib : null;
             }
             return result;

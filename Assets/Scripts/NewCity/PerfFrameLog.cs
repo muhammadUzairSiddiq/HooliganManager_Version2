@@ -43,7 +43,7 @@ namespace HooliganManager.NewCity
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.F9) || (Input.touchCount >= 4 && Input.GetTouch(3).phase == TouchPhase.Began)) show = !show;
+            if (TogglePressed()) show = !show;
             ms[n++] = Time.unscaledDeltaTime * 1000f;
             if (FrameTimingManager.IsFeatureEnabled())
             {
@@ -62,6 +62,17 @@ namespace HooliganManager.NewCity
             try { File.AppendAllText(path, line + "\n"); } catch { }
             Debug.Log("[PerfFrameLog] " + line);
             n = 0; windowStart = Time.unscaledTime; cpuSum = gpuSum = 0; timingN = 0;
+        }
+
+        // The project uses the Input System package only (legacy UnityEngine.Input throws): F9 or a 4-finger touch toggles the readout.
+        static bool TogglePressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current; if (kb != null && kb.f9Key.wasPressedThisFrame) return true;
+            var ts = UnityEngine.InputSystem.Touchscreen.current;
+            if (ts != null) { int down = 0; foreach (var t in ts.touches) if (t.press.isPressed) down++; if (down >= 4 && ts.touches[3].press.wasPressedThisFrame) return true; }
+#endif
+            return false;
         }
 
         void OnGUI()
