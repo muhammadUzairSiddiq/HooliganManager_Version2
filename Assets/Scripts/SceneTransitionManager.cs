@@ -161,6 +161,7 @@ public class SceneTransitionManager : MonoBehaviour
             }
         }
 
+        if (!HooliganManager.ShaderWarmup.Done && HooliganManager.ShaderWarmup.Running) { if (_wp15) _wp15.SetStatus("Preparing effects"); yield return HooliganManager.ShaderWarmup.WaitUntilDone(3f); }   // 23 Dec: first fight/FX without shader hitches
         SetProgress(1f);
         if (_wp15) { HooliganManager.UIKit.Wp15.Wp15LoadingScreen.CloseIfOpen(); _wp15 = null; }
         yield return Fade(0f);            // reveal the new scene

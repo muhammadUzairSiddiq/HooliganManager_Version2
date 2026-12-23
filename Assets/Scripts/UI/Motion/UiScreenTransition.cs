@@ -85,6 +85,7 @@ namespace HooliganManager.UIKit
                 loading.SetProgress(shown * .95f);
                 yield return null;
             }
+            if (showLoading && !HooliganManager.ShaderWarmup.Done && HooliganManager.ShaderWarmup.Running) yield return HooliganManager.ShaderWarmup.WaitUntilDone(3f);
             loading.SetProgress(1f);
             op.allowSceneActivation = true;
             while (!op.isDone) yield return null;
