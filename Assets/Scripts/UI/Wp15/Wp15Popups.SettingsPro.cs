@@ -148,7 +148,7 @@ namespace HooliganManager.UIKit.Wp15
             bool police = HooliganManager.NewCity.Police.PoliceOperation.Instance || PoliceCityMode.Active;
             // Practice run of the first lesson: nothing is re-locked and no level changes. Hooligan = ui-crowd-lane levels, Police = its tutorial replay.
             Close();
-            if (police) Wp15PoliceFtue.Replay(); else Wp15HooliganLevels.Replay(1);
+            if (police) HooliganManager.NewCity.Police.PoliceLessons.ReplayAsPractice(); else Wp15HooliganLevels.Replay(1);
             Wp15Toast.Show(police ? "Police basics started" : "Hooligan basics started");
         }
 
