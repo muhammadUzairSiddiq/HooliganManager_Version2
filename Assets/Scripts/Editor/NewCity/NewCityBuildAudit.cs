@@ -17,12 +17,13 @@ namespace HooliganManager.NewCity.EditorTools
     {
         const string Report = "Artifacts/NewCity/build-audit.txt";
 
-        public static bool Handles(string c) => c == "build-audit" || c == "build-audit:apply" || c == "build-android-dev" || c == "build-ios-xcode";
+        public static bool Handles(string c) => c == "build-audit" || c == "build-audit:apply" || c == "build-android-dev" || c == "build-ios-xcode" || c == "build:windows-dev";
 
         public static void Run(string command)
         {
             if (command == "build-audit") Audit(false);
             else if (command == "build-audit:apply") Audit(true);
+            else if (command == "build:windows-dev") BuildWindows();
             else Build(command == "build-android-dev");
         }
 
@@ -58,6 +59,20 @@ namespace HooliganManager.NewCity.EditorTools
             if (iosV >= 15) Row("OK", "iOS minimum >= 15", PlayerSettings.iOS.targetOSVersionString);
             else if (apply) { PlayerSettings.iOS.targetOSVersionString = "15.0"; Row("FIXED", "iOS minimum", "set 15.0"); }
             else Row("FAIL", "iOS minimum >= 15", PlayerSettings.iOS.targetOSVersionString);
+            // iOS graphics API: Metal only
+            var iosApis = PlayerSettings.GetGraphicsAPIs(BuildTarget.iOS);
+            bool metal = !PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.iOS) && iosApis.Length == 1 && iosApis[0] == UnityEngine.Rendering.GraphicsDeviceType.Metal;
+            if (metal) Row("OK", "iOS graphics = Metal only", "");
+            else if (apply) { PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.iOS, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.iOS, new[] { UnityEngine.Rendering.GraphicsDeviceType.Metal }); Row("FIXED", "iOS graphics API", "Metal only"); }
+            else Row("FAIL", "iOS graphics = Metal only", string.Join(",", iosApis) + (PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.iOS) ? " (defaults)" : ""));
+            // Android output format: the dev command builds an APK, the release/Play build must be an AAB
+            Row(EditorUserBuildSettings.buildAppBundle ? "OK" : "WARN", "Android AAB for store build", EditorUserBuildSettings.buildAppBundle ? "Build App Bundle is on (dev command still makes an APK)" : "Build App Bundle is off: tick it for the Play upload (APK is only for adb)");
+            // usage strings: needed only when the code touches the API (an unused string is harmless but a missing one crashes on iOS)
+            bool camUsed = CodeUses("WebCamTexture", "Application.RequestUserAuthorization(UserAuthorization.WebCam");
+            bool micUsed = CodeUses("Microphone.Start", "Microphone.devices");
+            bool attUsed = CodeUses("ATTrackingStatusManager", "RequestTrackingAuthorization");
+            Row(camUsed || micUsed ? "WARN" : "OK", "Camera/microphone usage strings", (camUsed ? "camera API used; " : "camera API not used; ") + (micUsed ? "microphone API used; " : "microphone API not used; ") + "set the iOS usage descriptions only if one is used");
+            Row("OK", "ATT usage string", attUsed ? "ATT API is called in Assets/Scripts: add NSUserTrackingUsageDescription before store upload" : "no ATT call in Assets/Scripts; AppLovin MAX adds its own consent flow, confirm with the client before a store build");
             // orientation
             bool land = PlayerSettings.defaultInterfaceOrientation == UIOrientation.AutoRotation
                 && !PlayerSettings.allowedAutorotateToPortrait && !PlayerSettings.allowedAutorotateToPortraitUpsideDown
@@ -128,6 +143,38 @@ namespace HooliganManager.NewCity.EditorTools
             if (apply) AssetDatabase.SaveAssets();
             Directory.CreateDirectory(Path.GetDirectoryName(Report));
             File.WriteAllText(Report, head + sb);
+        }
+
+        static bool CodeUses(params string[] needles)
+        {
+            try { foreach (var file in Directory.GetFiles("Assets/Scripts", "*.cs", SearchOption.AllDirectories)) { if (file.Contains("\\Editor\\") || file.Contains("/Editor/")) continue; string t = File.ReadAllText(file); foreach (var n in needles) if (t.Contains(n)) return true; } }
+            catch { }
+            return false;
+        }
+
+        // Windows dev build for the perf round: development build, profiler NOT autoconnected, same enabled scenes, output outside Assets.
+        static void BuildWindows()
+        {
+            if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop play mode before building.");
+            const string log = "Artifacts/Builds/build-windows-dev.txt";
+            const string path = "Artifacts/Builds/Windows/HooliganDev.exe";
+            Directory.CreateDirectory("Artifacts/Builds/Windows");
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64)) { File.WriteAllText(log, "FAILED " + DateTime.Now.ToString("s") + " Windows build module is not installed"); return; }
+            File.WriteAllText(log, "BUILDING " + DateTime.Now.ToString("s"));
+            try
+            {
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                    locationPathName = path, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone,
+                    options = BuildOptions.Development   // no AutoRunPlayer, no ConnectWithProfiler / WaitForPlayerConnection
+                });
+                var sum = report.summary;
+                File.WriteAllText(log, sum.result + " " + DateTime.Now.ToString("s") + "  errors=" + sum.totalErrors + " warnings=" + sum.totalWarnings
+                    + "  size=" + (sum.totalSize / 1048576) + "MB  time=" + (int)sum.totalTime.TotalSeconds + "s  output=" + sum.outputPath
+                    + "\nRun: " + path + "  (3-finger tap or F10 opens the dev overlay; hm-log.txt is under %USERPROFILE%/AppData/LocalLow)");
+            }
+            catch (Exception e) { File.WriteAllText(log, "FAILED " + e.Message); }
         }
 
         static void Build(bool android)
