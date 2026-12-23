@@ -150,17 +150,28 @@ namespace HooliganManager.UIKit.Wp15
                 Goal = "Recruit", Instruction = "HOME \u203A RECRUIT ONE",
                 Line = "We need numbers. Take the lads home, open HOME and recruit one. No headquarters yet? Build it first.",
                 Result = "New face in the firm. Two or more lads and Matchday opens.", Unlock = "recruitment",
-                Enter = () => recruits0 = GameManager.Data.RecruitedAgents.Count,
+                Enter = () =>
+                {
+                    var d = GameManager.Data; recruits0 = d.RecruitedAgents.Count;
+                    // 23 Dec: a new firm cannot afford HQ + one recruit, so the rows were disabled and the step hung (ftue-hooligan STUCK at Recruit).
+                    // The tutorial stakes the difference once.
+                    int need = (HomeTerritorySystem.Built(d, 0) ? 0 : HomeTerritorySystem.Cost(d, 0)) + HomeTerritorySystem.RecruitCost(d);
+                    if (d.Money < need) EconomyService.Grant(Currency.Cash, need - d.Money, "ftue_recruit");
+                },
                 // ModernCityHud.cs:67 "firm.home", :273 "firm.build0" (HQ row), :277 "firm.recruit" (RECRUIT ONE row).
                 // HomeTerritorySystem.RecruitOne (482) needs: HQ built, the price in cash, a selected member within 32 m of Home.
                 Button = () =>
                 {
                     var data = GameManager.Data;
-                    if (!HomeTerritorySystem.Built(data, 0)) return Wp15Ftue.FindButton("firm.build0") ?? Wp15Ftue.FindButton("firm.home");
+                    if (!HomeTerritorySystem.Built(data, 0))
+                    {   // while the lads build HQ the BUILD row is disabled: point at nothing and wait (a new order would pull a worker off the site)
+                        if (HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.IsBuilding) return null;
+                        return Wp15Ftue.FindButton("firm.build0") ?? Wp15Ftue.FindButton("firm.home");
+                    }
                     if (!CrewAtHome()) return null;   // world target: walk a selected member home first
                     return Wp15Ftue.FindButton("firm.recruit") ?? Wp15Ftue.FindButton("firm.home");
                 },
-                WorldTarget = () => CityGameplay.Instance && BattleManager.instance ? CityGameplay.Instance.Home : (Vector3?)null, WorldSize = 260f,
+                WorldTarget = () => HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.IsBuilding ? (Vector3?)null : CityGameplay.Instance && BattleManager.instance ? CityGameplay.Instance.Home : (Vector3?)null, WorldSize = 260f,
                 Done = () => GameManager.Data.RecruitedAgents.Count > recruits0,
             });
             cfg.Steps.Add(new Wp15FtueStep

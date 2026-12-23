@@ -159,6 +159,13 @@ namespace HooliganManager.Frontend.EditorTools
                 var how = new List<string>(); int attempt = 0;
                 while (f && !f.Ended && f.StepIndex == i && !f.Celebrating && EditorApplication.timeSinceStartup - t0 < limit)
                 {
+                    // 23 Dec: while officers are busy with an arrest or escort the real tap already worked; acting again only produced
+                    // "NOT interactable" presses and FALLBACK taps (steps 5/6). Wait instead, without spending attempts.
+                    if (Police && (step.Goal == "Arrest" || step.Goal == "Van") && PoliceMode.Op && ((PoliceMode.Op.Teams.Any(t => t && t.Busy.Count > 0) && !PoliceMode.Op.Vans.Any(v => v && v.Count > 0 && !v.Driving)) || PoliceMode.Op.Vans.Any(v => v && v.Driving)))
+                    {
+                        if (how.Count == 0 || how[how.Count - 1] != "wait (officers busy / van driving)") how.Add("wait (officers busy / van driving)");
+                        yield return 1.25f; continue;
+                    }
                     string did = Act(f, step, i, attempt++, ref lastWorld);
                     if (!string.IsNullOrEmpty(did) && (how.Count == 0 || how[how.Count - 1] != did)) how.Add(did);
                     yield return 1.25f;

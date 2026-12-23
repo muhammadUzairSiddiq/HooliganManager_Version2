@@ -68,6 +68,7 @@ namespace HooliganManager.NewCity.Police
             canvas = cgo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 30;   // under PoliceHud's cards (40)
             LandscapeUI.ConfigureLandscapeScaler(cgo.GetComponent<CanvasScaler>());
             var safe = LandscapeUI.Rect("Safe", cgo.transform, 0, 0, 1600, 900); LandscapeUI.Stretch(safe);
+            HooliganManager.UIKit.Wp15.Wp15HudSkin.Attach(cgo.transform);   // 23 Dec HUD pass 2: same WP15 skin as the Hooligan HUD (rows added later are skinned within a second)
             frame = LandscapeUI.Rect("Frame", safe, 0, 0, 1600, 900);
             var viewport = safe.gameObject.AddComponent<LandscapeViewport>(); viewport.frame = frame; viewport.Fit();
 

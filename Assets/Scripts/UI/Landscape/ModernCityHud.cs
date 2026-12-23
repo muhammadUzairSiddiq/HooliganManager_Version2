@@ -512,6 +512,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             });
         }
         HooliganManager.UIKit.Wp15.Wp15HudBridge.AttachHooligan(this, commandDock);   // 23 Dec: WP15 command tiles replace this dock (same orders, same rts.cmd ids)
+        HooliganManager.UIKit.Wp15.Wp15HudSkin.Attach(frame);   // 23 Dec HUD pass 2: Barlow + WP15 metal on the old top bar, squad, feed, minimap, rail
     }
 
     static void AnchorToBottom(RectTransform rect, Vector2 anchor, Vector2 position)
@@ -706,6 +707,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         readonly RawImage profile;
         readonly TextMeshProUGUI initial, name, hp, energy;
         readonly HooliganManager.UIKit.Wp15.Wp15Rings rings;
+        float barW = MeterWidth - 10, barH = 4; Image state; int shownState = -1;   // 23 Dec HUD pass 2: state icon (idle/moving/fighting/retreating)
         AgentController actor;
 
         public CrewTile(RectTransform parent, int index)
@@ -737,12 +739,20 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             health = Meter("Health", 33, new Color(.36f,.88f,.23f));
             stamina = Meter("Stamina", 54, new Color(.95f,.75f,.21f));
             if (HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled)
-            {   // 23 Dec simple HUD: HP / STA rings round the portrait instead of two text lines and two meters
-                foreach (var g in new Graphic[] { portrait, profile, initial }) { var r = g.rectTransform; r.sizeDelta = new Vector2(44, 44); r.anchoredPosition += new Vector2(10, -6); }
-                rings = HooliganManager.UIKit.Wp15.Wp15Rings.Around(portrait.rectTransform, 58);
+            {   // 23 Dec HUD pass 2: name, two mini bars (HP green, STA amber) and a state icon; no text lines
                 hp.gameObject.SetActive(false); energy.gameObject.SetActive(false);
-                health.transform.parent.gameObject.SetActive(false); stamina.transform.parent.gameObject.SetActive(false);
-                name.rectTransform.anchoredPosition += new Vector2(0, -18);
+                barW = MeterWidth - 52; barH = 7;
+                int k = 0;
+                foreach (var fill in new[] { health, stamina })
+                {
+                    var track = (RectTransform)fill.transform.parent;
+                    track.sizeDelta = new Vector2(barW, barH); track.anchoredPosition = new Vector2(track.anchoredPosition.x, -(30 + k++ * 13));
+                    track.GetComponent<Image>().color = new Color(0, 0, 0, .55f);
+                    fill.rectTransform.sizeDelta = new Vector2(barW, barH);
+                }
+                state = LandscapeUI.Image("StateIcon", Rect, SquadWidth - 32 - 42, 14, 34, 34, HooliganManager.UIKit.Wp15.Wp15Atlas.Icon("guard"), Color.white, false);
+                state.preserveAspect = true;
+                name.rectTransform.anchoredPosition += new Vector2(0, 4);
             }
         }
 
@@ -771,8 +781,15 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             float staminaRatio = Mathf.Clamp01(member.Data.Stamina / Mathf.Max(1, member.Data.MaxStamina));
             hp.SetText("Health   {0:0}/{1:0}", member.CurrentHp, member.Data.MaxHp);
             energy.SetText("Stamina   {0:0}%", 100 * staminaRatio);
-            health.rectTransform.sizeDelta = new Vector2((MeterWidth - 10) * Mathf.Clamp01(member.CurrentHp / Mathf.Max(1, member.Data.MaxHp)), 4);
-            stamina.rectTransform.sizeDelta = new Vector2((MeterWidth - 10) * staminaRatio, 4);
+            health.rectTransform.sizeDelta = new Vector2(barW * Mathf.Clamp01(member.CurrentHp / Mathf.Max(1, member.Data.MaxHp)), barH);
+            stamina.rectTransform.sizeDelta = new Vector2(barW * staminaRatio, barH);
+            if (state && (int)member.CurrentState != shownState)
+            {
+                shownState = (int)member.CurrentState;
+                var s = member.CurrentState;
+                state.sprite = HooliganManager.UIKit.Wp15.Wp15Atlas.Icon(s == AgentController.State.MovingToPoint ? "move" : s == AgentController.State.AutoAttacking ? "attack" : s == AgentController.State.Retreating ? "retreat" : s == AgentController.State.Dead ? "medkit" : "guard");
+                state.color = s == AgentController.State.AutoAttacking ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.Bad : s == AgentController.State.MovingToPoint ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.Good : s == AgentController.State.Retreating ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.Warn : HooliganManager.UIKit.Wp15.Wp15SimpleHud.Dim;
+            }
             if (rings) rings.Set(member.CurrentHp / Mathf.Max(1f, member.Data.MaxHp), staminaRatio);
         }
     }

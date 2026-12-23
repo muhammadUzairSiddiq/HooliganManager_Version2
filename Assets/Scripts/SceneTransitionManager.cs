@@ -109,6 +109,7 @@ public class SceneTransitionManager : MonoBehaviour
 
     /// <summary>Called by BattleManager once the map is loaded and the battle is ready.</summary>
     public void NotifyBattleReady() => _battleReady = true;
+    HooliganManager.UIKit.Wp15.Wp15LoadingScreen _wp15;
 
     // ── Transition flow ──────────────────────────────────────────────────
     private IEnumerator TransitionRoutine(string sceneName, bool isBattle)
@@ -119,6 +120,7 @@ public class SceneTransitionManager : MonoBehaviour
         if (_titleLabel != null) _titleLabel.text = _pendingTitle ?? "LOADING";
         if (_subtitleLabel != null) _subtitleLabel.text = _pendingSubtitle ?? "";
         SwapLoadingArt(true);
+        if (HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled) _wp15 = HooliganManager.UIKit.Wp15.Wp15LoadingScreen.OpenTransition(HooliganManager.NewCity.Police.PoliceMode.Active, _pendingTitle);   // 23 Dec HUD pass 2: WP15 loading (key art, tips) above the old overlay
 
         yield return Fade(1f);            // fade to loading overlay
         SetProgress(0f);
@@ -160,6 +162,7 @@ public class SceneTransitionManager : MonoBehaviour
         }
 
         SetProgress(1f);
+        if (_wp15) { HooliganManager.UIKit.Wp15.Wp15LoadingScreen.CloseIfOpen(); _wp15 = null; }
         yield return Fade(0f);            // reveal the new scene
         HideOverlay();
         _transitioning = false;
@@ -196,6 +199,7 @@ public class SceneTransitionManager : MonoBehaviour
     private void SetProgress(float value01)
     {
         if (_barFill != null) _barFill.fillAmount = Mathf.Clamp01(value01);
+        if (_wp15) _wp15.SetProgress(value01);
         if (_percentLabel != null) _percentLabel.text = Mathf.RoundToInt(Mathf.Clamp01(value01) * 100f) + "%";
     }
 
@@ -231,6 +235,7 @@ public class SceneTransitionManager : MonoBehaviour
         _backgroundBlackout = black;
         LoadLoadingArt();
         SwapLoadingArt(true);
+        if (HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled) _wp15 = HooliganManager.UIKit.Wp15.Wp15LoadingScreen.OpenTransition(HooliganManager.NewCity.Police.PoliceMode.Active, _pendingTitle);   // 23 Dec HUD pass 2: WP15 loading (key art, tips) above the old overlay
         var shade=NewImage("Readability",canvasGo.transform);
         Stretch(shade.rectTransform);shade.color=new Color(.02f,.04f,.07f,.3f);
 

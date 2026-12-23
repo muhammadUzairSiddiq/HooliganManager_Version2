@@ -48,6 +48,15 @@ namespace HooliganManager.UIKit.Wp15
             return instance;
         }
 
+        /// <summary>23 Dec HUD pass 2: scene transitions (SceneTransitionManager) show this screen too, above the old overlay (32000).</summary>
+        public static Wp15LoadingScreen OpenTransition(bool policeMode, string title)
+        {
+            var s = Open(policeMode, "", title);
+            var c = s.canvas ? s.canvas : s.GetComponentInParent<Canvas>();
+            if (c) c.sortingOrder = 32010;
+            return s;
+        }
+
         public static void CloseIfOpen() { if (instance) instance.Hide(); }
 
         protected override void Build()

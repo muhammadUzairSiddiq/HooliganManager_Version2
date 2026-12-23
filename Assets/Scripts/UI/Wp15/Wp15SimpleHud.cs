@@ -316,7 +316,7 @@ namespace HooliganManager.UIKit.Wp15
             for (int i = 0; i < 2; i++)
             {
                 float age = now - born[i];
-                float a = !on || age > Hold + Fade ? 0f : age < Hold ? 1f : 1f - (age - Hold) / Fade;
+                float a = i == 0 ? (!on || born[0] < 0f ? 0f : age < Hold ? 1f : .86f) : 0f;   // 23 Dec HUD pass 2: collapsed feed = the latest line always shown (fresh lines bright), tap expands the log
                 if (Mathf.Abs(group[i].alpha - a) > .01f || (a == 0f && group[i].alpha != 0f)) { group[i].alpha = a; group[i].blocksRaycasts = a > .2f; }
             }
         }
