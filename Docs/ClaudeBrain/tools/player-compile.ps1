@@ -59,11 +59,15 @@ $sets = @(
 if ($Only) { $sets = $sets | Where-Object { $_.Name -eq $Only } }
 
 $total = 0
+try {
 foreach ($set in $sets) {
     $rsp = Join-Path $tmp ($set.Name + ".rsp")
     $lines = @($base) + ($set.Defs | ForEach-Object { "-define:$_" }) + @("-out:`"" + (Join-Path $tmp ($set.Name + ".dll")).Replace("\", "/") + "`"") + ($sources | ForEach-Object { "`"$_`"" })
     Set-Content -Path $rsp -Value $lines -Encoding UTF8
-    $out = & $dotnet $csc.FullName "@$rsp" -nologo 2>&1 | Out-String
+    $of = Join-Path $tmp ($set.Name + ".out.txt")
+    $p = Start-Process -FilePath $dotnet -ArgumentList @("`"" + $csc.FullName + "`"", "@`"$rsp`"", "-nologo") -NoNewWindow -PassThru -RedirectStandardOutput $of
+    if (-not $p.WaitForExit(240000)) { Stop-Process -Id $p.Id -Force; Write-Host "TIMEOUT: csc killed after 240 s ($($set.Name))"; $total += 1; continue }
+    $out = Get-Content $of -Raw
     $errs = $out -split "`r?`n" | Where-Object { $_ -match ": error CS" } | Sort-Object -Unique
     Write-Host ("== " + $set.Name + ": " + @($errs).Count + " error(s)")
     $byFile = $errs | Group-Object { ($_ -split "\(")[0].Replace("\", "/") }
@@ -73,6 +77,9 @@ foreach ($set in $sets) {
         $g.Group | Select-Object -First 4 | ForEach-Object { Write-Host ("      " + ($_ -replace '^[^:]*:\s*', '')) }
     }
     $total += @($errs).Count
+}
+} finally {
+    if ($Head -and $exp) { Set-Location $env:TEMP; if (Test-Path "$exp\Library") { cmd /c rmdir "$exp\Library" | Out-Null }; if (Test-Path $exp) { cmd /c rmdir /s /q "$exp" | Out-Null }; Remove-Item $zip -Force -ErrorAction SilentlyContinue }
 }
 if ($total -gt 0) { Write-Host "PLAYER COMPILE FAILED: $total error(s). Device builds would break."; exit 1 }
 Write-Host "PLAYER COMPILE OK: 0 errors in android/ios x dev/release."
