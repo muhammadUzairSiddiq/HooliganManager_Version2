@@ -69,6 +69,7 @@ namespace HooliganManager.Audio
         readonly Dictionary<MusicState, int> cursor = new Dictionary<MusicState, int>();
         MusicProfile.Track playing;
         AudioSource under; float underVol, sceneFade, bedGain = 1; string lastScene;
+        StadiumCrowdAudio crowdRef; float outScale = 1f;   // crowd lookup cached (was a scene search every 0.4 s); outScale keeps the outgoing track from popping to full volume when a new track interrupts a crossfade
         bool crowdLive;   // a positional StadiumCrowdAudio already plays stadium_ambience: drop the matchday bed (same clip twice phases)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -181,6 +182,7 @@ namespace HooliganManager.Audio
             if (track == null || !track.clip) return;
             activeIndex = 1 - activeIndex; active = src[activeIndex];
             if (active == stingerSource) stingerSource = null;
+            outScale = fade >= 1f ? 1f : Mathf.SmoothStep(0f, 1f, fade);   // the track that was fading in leaves from where it was
             active.Stop(); active.clip = track.clip; active.time = 0; active.pitch = Mathf.Max(.5f, track.pitch);
             active.loop = false;   // 24 Dec: never a hard loop cut; Update crossfades into the same (or next) track before the end
             active.volume = 0; active.Play(); playing = track; fade = 0;
@@ -194,7 +196,8 @@ namespace HooliganManager.Audio
             {
                 nextCheck = now + .4f;
                 var wanted = Resolve();
-                var crowd = wanted == MusicState.Matchday ? FindAnyObjectByType<StadiumCrowdAudio>() : null;
+                if (wanted != MusicState.Matchday) crowdRef = null; else if (!crowdRef) crowdRef = FindAnyObjectByType<StadiumCrowdAudio>();
+                var crowd = crowdRef;
                 crowdLive = crowd && crowd.isActiveAndEnabled;
                 bool changed = wanted != State || !active.clip;
                 string scene = SceneManager.GetActiveScene().name;
@@ -208,6 +211,8 @@ namespace HooliganManager.Audio
             {
                 playing = null; StartTrack(Pick(State));
             }
+            // the playing track died (audio focus lost / interruption): start the next one instead of staying silent
+            else if (active.clip && !active.loop && !active.isPlaying && fade >= 1 && Application.isFocused && active != stingerSource) { playing = null; StartTrack(Pick(State)); }
             fade = Mathf.Clamp01(fade + Time.unscaledDeltaTime / Mathf.Max(.1f, profile.crossfadeSeconds));
             sceneFade = Mathf.Clamp01(sceneFade + Time.unscaledDeltaTime / Mathf.Max(.05f, profile.sceneFadeIn));
             // ducking: fast down, slow release
@@ -236,7 +241,7 @@ namespace HooliganManager.Audio
                 bool isActive = s == active;
                 float trackGain = isActive && playing != null ? playing.gain * bedGain : 1f;
                 float curve = Mathf.SmoothStep(0, 1, fade);
-                s.volume = baseGain * trackGain * (isActive ? curve * Mathf.SmoothStep(0, 1, sceneFade) : 1f - curve);
+                s.volume = baseGain * trackGain * (isActive ? curve * Mathf.SmoothStep(0, 1, sceneFade) : (1f - curve) * outScale);
                 if (!isActive && fade >= 1 && s.isPlaying) { s.Stop(); s.clip = null; }
             }
             // underlay: a second layer under the current track (fades out, swaps clip, fades back in)

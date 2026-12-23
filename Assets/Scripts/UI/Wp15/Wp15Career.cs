@@ -160,8 +160,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (closing) return; closing = true;
             if (open == this) open = null;   // the unlock coach line may start now
-            Destroy(gameObject, .2f);
-            if (group) { group.blocksRaycasts = false; }
+            if (group) { group.blocksRaycasts = false; }   // destroyed in Update on unscaled time: Destroy(obj, delay) would wait forever under timeScale 0
             fadeFrom = Time.unscaledTime;
         }
         float fadeFrom = -1f;
@@ -169,7 +168,11 @@ namespace HooliganManager.UIKit.Wp15
         void Update()
         {
             if (!closing && Time.unscaledTime >= closeAt) Close();
-            if (fadeFrom >= 0f && group) group.alpha = Mathf.Clamp01(1f - (Time.unscaledTime - fadeFrom) / .2f);
+            if (fadeFrom >= 0f)
+            {
+                if (group) group.alpha = Mathf.Clamp01(1f - (Time.unscaledTime - fadeFrom) / .2f);
+                if (Time.unscaledTime - fadeFrom >= .2f) Destroy(gameObject);
+            }
         }
 
         void OnDestroy() { if (open == this) open = null; }
