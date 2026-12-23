@@ -23,3 +23,4 @@
 - [Session manager (22 Dec)](hooligan-session-manager-22dec.md) — this session manages all other sessions; old PC lanes are gone, start new ones as needed
 - [Mobile quality rules (20 Dec)](hooligan-mobile-quality-rules.md) — no 3D world text, only Mixamo chars, optimize w/o quality loss, purposeful Mixamo anims; restart at Docs/ClaudeBrain/GLOBAL_HANDOFF.md
 - [Editor + Windows builds, mobile target (23 Dec)](hooligan-editor-only-dev-tests-mobile.md) — test in editor/Windows dev builds; always iOS+Android in mind; developer tests phones himself
+- [Simple start + progression (23 Dec)](hooligan-simple-start-progression.md) — basic tasks first, features unlock level by level in both modes; HUD grows with level
