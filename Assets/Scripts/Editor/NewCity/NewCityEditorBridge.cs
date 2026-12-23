@@ -130,7 +130,9 @@ namespace HooliganManager.NewCity.EditorTools
                     EditorSceneManager.CloseScene(scene, true);
                 }
                 else if (NewCityMobilePerf.Handles(command)) NewCityMobilePerf.Run(command);   // 22 Dec perf-lane
+                else if (NewCityMobileImport.Handles(command)) NewCityMobileImport.Run(command);   // 23 Dec mobile import audit/apply
                 else if (command == "economy-wp16") HooliganManager.Frontend.EditorTools.EconomyChecks.Begin();   // 22 Dec WP16
+                else if (command == "shop-wp16") HooliganManager.Frontend.EditorTools.ShopChecks.Begin();   // 23 Dec WP16 shop/ads/IAP/login playtest
                 else if (command == "music-profile") File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
                 else if (command.StartsWith("max-test:"))   // compile check of the MAX branch in the editor: max-test:on / max-test:off (Standalone only)
                 {
@@ -158,8 +160,14 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (NewCityStreamingLayout.Handles(command)) NewCityStreamingLayout.Run(command);   // 23 Dec perf-lane
                 else if (NewCityCrowdRelink.Handles(command)) NewCityCrowdRelink.Run(command);   // 23 Dec perf-lane: re-link lost crowd pose meshes
                 else if (NewCityStreamSplit.Handles(command)) NewCityStreamSplit.Run(command);   // 23 Dec perf-lane: core + companion scenes per area
+                else if (command.StartsWith("gp-shots:")) HooliganManager.Frontend.EditorTools.Wp15GameplayShots.Begin(command.Substring(9));
+                else if (command == "wp15-shots") HooliganManager.Frontend.EditorTools.Wp15Shots.Run();
+                else if (command == "ftue-hooligan") HooliganManager.Frontend.EditorTools.Wp15FtuePlaytest.Begin("hooligan");
+                else if (command == "ftue-police") HooliganManager.Frontend.EditorTools.Wp15FtuePlaytest.Begin("police");
+                else if (command == "hud-wp15") HooliganManager.Frontend.EditorTools.Wp15HudPlaytest.Begin();
                 else if (command == "refresh") AssetDatabase.Refresh();
                 else if (command == "crowd-rebake") File.AppendAllText("Artifacts/NewCity/crowd-rebake.txt", DateTime.Now.ToString("s") + " " + NewCityCrowdPoses.Rebake() + "\n");   // 20 Dec: Mixamo crowd clips
+                else if (command == "responsive-wp15") HooliganManager.Frontend.EditorTools.ResponsiveCheckWp15.Run();
                 else if (command == "frontend-build") { HooliganManager.UIKit.EditorTools.UiKitGenerator.Generate(); HooliganManager.Frontend.EditorTools.FrontendSceneBuilder.BuildAll(); ShopSceneBuilder.Build(); HooliganManager.Frontend.EditorTools.ConsentSceneBuilder.BuildAll(); HooliganManager.Frontend.EditorTools.SettingsPopupBuilder.Build(); }   // WP14 (kit first: the theme is read by the screens): Login + MainMenu wiring + Shop scene + build order
                 else if (command == "frontend-flow") HooliganManager.Frontend.EditorTools.FrontendFlowCheck.Begin();
                 else if (command == "responsive-check") HooliganManager.Frontend.EditorTools.ResponsiveCheck.Run();   // WP14 responsive pass, edit mode, 4 resolutions
