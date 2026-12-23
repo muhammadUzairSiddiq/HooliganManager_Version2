@@ -53,6 +53,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity
     guid: 47c5311b7f79c3742a326ba21b70d421
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A1_MarketStreet_Visual.unity
+    guid: d2e248854308aa34da85cae364464c2f
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter_Visual.unity
+    guid: b3e2347852e623b4c90d39534c93526f
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A3_CivicSquare_Visual.unity
+    guid: c54688d5b4b883e4ea3f3b7227bf2b78
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard_Visual.unity
+    guid: 77640e5c8dfeb2e4698640af63c07fc8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  m_UseUCBPForAssetBundles: 0
