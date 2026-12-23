@@ -34,6 +34,9 @@ namespace HooliganManager.NewCity
         void Awake()
         {
             Instance = this;
+            // 23 Dec: notch / rounded corners in landscape: the content root (full-stretch child of the HUD canvas) fits Screen.safeArea
+            if (root && !root.GetComponentInParent<HooliganManager.UIKit.SafeAreaFitter>()) root.gameObject.AddComponent<HooliganManager.UIKit.SafeAreaFitter>();
+            if (root) HooliganManager.UIKit.Wp15.Wp15HudSkin.Attach(root);   // Barlow on the area label and dev strip, like the gameplay HUD
             if (devPanel && root) BuildDevPanel();
         }
 

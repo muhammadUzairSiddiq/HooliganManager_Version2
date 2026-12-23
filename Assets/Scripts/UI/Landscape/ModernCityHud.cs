@@ -34,6 +34,7 @@ public sealed class ModernCityHud : MonoBehaviour
     public void Initialize(RectTransform root,CityMissionHUD previous)
     {
         Instance=this;frame=root;legacy=previous;InspectWorld=true;
+        if(!root.GetComponentInParent<LandscapeViewport>()&&!root.GetComponentInParent<HooliganManager.UIKit.SafeAreaFitter>())root.gameObject.AddComponent<HooliganManager.UIKit.SafeAreaFitter>();   // 23 Dec: Gameplay frames sit under LandscapeViewport (safe area); any other host gets the fitter
         foreach(var name in new[]{"CurrentObjective","Manage","LeftHudToggle","StatusStrip","CommandRail","ManagementDrawer"})
             if(root.Find(name))root.Find(name).gameObject.SetActive(false);
         var hud=root.Find("BattleHUD");
