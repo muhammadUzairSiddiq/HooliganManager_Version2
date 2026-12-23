@@ -21,9 +21,9 @@ public static class PlayerProgression
             Patrol = "h.patrol", Retreat = "h.retreat", Matchday = "h.matchday", AwayDay = "h.awayday",
             // full game (after the last level): background systems the new player must not meet early
             ShopOffers = "h.shopoffers", Heat = "h.heat", Morale = "h.morale", Events = "h.events", RivalRaids = "h.rivalraids", Popups = "h.popups";
-        // Police (placeholder table, police-lane owns the real order)
-        public const string PoliceSelect = "p.select", PoliceMove = "p.move", PoliceArrest = "p.arrest", PoliceBlock = "p.block",
-            PoliceTeams = "p.teams", PoliceOps = "p.ops", PoliceFull = "p.full";
+        // Police: the new-player ladder (PoliceLessons): L1 move, L2 intervene, L3 arrest, L4 separate, L5 patrol/guard/block, L6 disperse/support, L7 escort, then the full campaign
+        public const string PoliceSelect = "p.select", PoliceMove = "p.move", PoliceIntervene = "p.intervene", PoliceArrest = "p.arrest", PoliceSeparate = "p.separate",
+            PolicePatrol = "p.patrol", PoliceDisperse = "p.disperse", PoliceEscort = "p.escort", PoliceFull = "p.full";
     }
 
     /// <summary>The level table: feature, mode, level at which it is unlocked. 0 = never locked. Edit ONLY here.</summary>
@@ -40,15 +40,17 @@ public static class PlayerProgression
         (F.Events, Mode.Hooligan, 8), (F.RivalRaids, Mode.Hooligan, 8), (F.Popups, Mode.Hooligan, 8),
 
         (F.PoliceSelect, Mode.Police, 1), (F.PoliceMove, Mode.Police, 1),
-        (F.PoliceArrest, Mode.Police, 2),
-        (F.PoliceBlock, Mode.Police, 3),
-        (F.PoliceTeams, Mode.Police, 4),
-        (F.PoliceOps, Mode.Police, 5),
-        (F.PoliceFull, Mode.Police, 6),
+        (F.PoliceIntervene, Mode.Police, 2),
+        (F.PoliceArrest, Mode.Police, 3),
+        (F.PoliceSeparate, Mode.Police, 4),
+        (F.PolicePatrol, Mode.Police, 5),
+        (F.PoliceDisperse, Mode.Police, 6),
+        (F.PoliceEscort, Mode.Police, 7),
+        (F.PoliceFull, Mode.Police, 8),
     };
 
-    /// <summary>Number of levels per mode. Hooligan: 7 (L7 = away day, then the full game). Police: 5.</summary>
-    public static int LevelCount(Mode mode) => mode == Mode.Hooligan ? 7 : 5;
+    /// <summary>Number of levels per mode. Hooligan: 7 (L7 = away day, then the full game). Police: 7 lessons (PoliceLessons), then the full campaign.</summary>
+    public static int LevelCount(Mode mode) => mode == Mode.Hooligan ? 7 : 7;   // Police: the 7 lessons
 
     /// <summary>Raised when a feature opens (after <see cref="CompleteLevel"/>), with the feature id.</summary>
     public static event Action<string> OnUnlocked;
@@ -79,7 +81,7 @@ public static class PlayerProgression
     static PlayerData Data => GameManager.Data;
 
     /// <summary>Migration: a campaign with real progress starts fully unlocked; a brand-new one starts on level 1.</summary>
-    static void Ensure(PlayerData d)
+    public static void Ensure(PlayerData d)
     {
         if (d == null || d.ProgVersion >= 1) return;
         d.ProgVersion = 1;

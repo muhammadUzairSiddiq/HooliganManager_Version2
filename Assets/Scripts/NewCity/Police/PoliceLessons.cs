@@ -54,7 +54,13 @@ namespace HooliganManager.NewCity.Police
             Enabled && c != null && c.lesson < 7 && c.mission <= 1 && !c.tutorialDone && !c.missionGrades.Any(g => !string.IsNullOrEmpty(g));
 
         public static int Completed(PoliceCareer c) => c == null ? 0 : c.lesson;
-        public static void Complete(PoliceCareer c, int level) { if (c != null && level > c.lesson) c.lesson = Mathf.Clamp(level, 0, 7); }
+        public static void Complete(PoliceCareer c, int level)
+        {
+            if (c == null || level <= c.lesson) return;
+            c.lesson = Mathf.Clamp(level, 0, 7);
+            try { while (PlayerProgression.Level(PlayerProgression.Mode.Police) <= c.lesson && PlayerProgression.CompleteLevel(PlayerProgression.Mode.Police)) { } }   // mirror into the shared progression (unlock events for the UI)
+            catch (Exception e) { Debug.LogException(e); }
+        }
         /// <summary>Playtests / dev: skip the ladder.</summary>
         public static void UnlockAll(PoliceCareer c) { if (c != null) c.lesson = 7; }
 
@@ -63,15 +69,28 @@ namespace HooliganManager.NewCity.Police
         public static PoliceCampaign.Mission ByNo(int no) => All.FirstOrDefault(m => m.No == no);
 
         /// <summary>The orders a level has taught so far (null = all).</summary>
+        static string Feature(TeamTask t)
+        {
+            switch (t)
+            {
+                case TeamTask.Move: return PlayerProgression.F.PoliceMove;
+                case TeamTask.Intervene: return PlayerProgression.F.PoliceIntervene;
+                case TeamTask.Arrest: return PlayerProgression.F.PoliceArrest;
+                case TeamTask.Separate: case TeamTask.Retreat: return PlayerProgression.F.PoliceSeparate;
+                case TeamTask.Patrol: case TeamTask.Guard: case TeamTask.Block: return PlayerProgression.F.PolicePatrol;
+                case TeamTask.Disperse: case TeamTask.Support: return PlayerProgression.F.PoliceDisperse;
+                case TeamTask.Escort: return PlayerProgression.F.PoliceEscort;
+            }
+            return PlayerProgression.F.PoliceMove;
+        }
+
+        /// <summary>The orders level <paramref name="level"/> has taught so far, from the shared level table in PlayerProgression (null = all).</summary>
         public static HashSet<TeamTask> Allowed(int level)
         {
-            var s = new HashSet<TeamTask> { TeamTask.Move };
-            if (level >= 2) s.Add(TeamTask.Intervene);
-            if (level >= 3) s.Add(TeamTask.Arrest);
-            if (level >= 4) { s.Add(TeamTask.Separate); s.Add(TeamTask.Retreat); }
-            if (level >= 5) { s.Add(TeamTask.Patrol); s.Add(TeamTask.Guard); s.Add(TeamTask.Block); }
-            if (level >= 6) { s.Add(TeamTask.Disperse); s.Add(TeamTask.Support); }
-            return level >= 7 ? null : s;
+            if (level >= 7) return null;
+            var s = new HashSet<TeamTask>();
+            foreach (TeamTask t in Enum.GetValues(typeof(TeamTask))) if (PlayerProgression.UnlockLevel(Feature(t)) <= level) s.Add(t);
+            return s;
         }
     }
 
