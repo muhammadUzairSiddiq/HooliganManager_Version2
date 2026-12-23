@@ -41,7 +41,7 @@ namespace HooliganManager.Frontend
         public static string Status { get; private set; } = "Cloud save idle.";
         public static bool CloudNewer => Firm.newer || Police.newer;
         public static bool IsNewer(Kind k) => Of(k).newer;
-        static float lastPushAt = -999f; static bool pushing;
+        static float lastPushAt = -999f, lastPullTryAt = -999f; static bool pushing, pullDone, pulling;
         public static event Action<string> StatusChanged;
         /// <summary>A newer cloud copy of this save exists and the local one was kept: the UI asks Use cloud / Keep local.</summary>
         public static event Action<Kind> NewerFound;
@@ -52,14 +52,16 @@ namespace HooliganManager.Frontend
         // ── pull (after login) ──
         public static void PullOnLogin(Action done)
         {
-            if (!Usable) { done?.Invoke(); return; }
+            if (!Usable || pulling) { done?.Invoke(); return; }
+            pulling = true; pullDone = false; lastPullTryAt = Time.realtimeSinceStartup;
             Say("Checking cloud save...");
             PlayFabRest.Post(PlayFabConfig.EffectiveTitleId, "GetUserData", "{\"Keys\":[\"hm_save\",\"hm_stamp\",\"hm_police\",\"hm_police_stamp\"]}", 8, (ok, body) =>
             {
                 try
                 {
-                    if (!ok) { Say("Cloud save unavailable (" + body + "). Playing with the local save."); return; }
+                    if (!ok) { Say("Cloud save unavailable (" + body + "). Playing with the local save; will retry."); return; }   // pullDone stays false: no upload until the cloud was read
                     var map = JsonUtility.FromJson<PlayFabRest.UserDataResponse>(body)?.data?.Data;
+                    pullDone = true;                                  // the cloud state is known now, uploads may start
                     if (map == null) { Say("No cloud save yet."); return; }
                     string said = null;
                     said = Pull(Firm, map.hm_save, map.hm_stamp) ?? said;
@@ -68,7 +70,7 @@ namespace HooliganManager.Frontend
                     if (Firm.newer) NewerFound?.Invoke(Kind.Firm);
                     if (Police.newer) NewerFound?.Invoke(Kind.Police);
                 }
-                finally { done?.Invoke(); }
+                finally { pulling = false; done?.Invoke(); }
             });
         }
 
@@ -105,7 +107,7 @@ namespace HooliganManager.Frontend
         // ── push ──
         public static void Push(bool force, Action<bool> done = null)
         {
-            if (!Usable || pushing) { done?.Invoke(false); return; }
+            if (!Usable || pushing || !pullDone) { done?.Invoke(false); return; }   // never upload before the cloud copy was read: it could overwrite a newer one
             if (!force && Time.realtimeSinceStartup - lastPushAt < 90f) { done?.Invoke(false); return; }
             string stamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var sb = new System.Text.StringBuilder("{\"Data\":{");
@@ -138,7 +140,17 @@ namespace HooliganManager.Frontend
         // ── automatic uploads ──
         sealed class Sync : MonoBehaviour
         {
-            IEnumerator Start() { var wait = new WaitForSecondsRealtime(30f); while (true) { yield return wait; Push(false); } }
+            IEnumerator Start()
+            {
+                var wait = new WaitForSecondsRealtime(30f);
+                while (true)
+                {
+                    yield return wait;
+                    PlayFabAuthService.TryResume();                                                   // offline at login: sync later, silently
+                    if (Usable && !pullDone && Time.realtimeSinceStartup - lastPullTryAt > 60f) PullOnLogin(null);   // the first cloud read failed: read again
+                    Push(false);
+                }
+            }
             void OnApplicationPause(bool paused) { if (paused) Push(true); }
             void OnApplicationQuit() { Push(true); }
         }

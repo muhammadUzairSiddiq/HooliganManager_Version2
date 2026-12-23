@@ -128,6 +128,7 @@ public sealed class AdsService : MonoBehaviour
         if (!initialised) Initialize();
         if (rewardedBusy || onDone == null) { onDone?.Invoke(false); return; }
         rewardedBusy = true; pendingRewarded = onDone; rewardEarned = false;
+        StartCoroutine(RewardWatchdog(rewardEpoch));
 #if APPLOVIN_MAX
         if (UsingRealSdk && realActive)
         {
@@ -139,14 +140,26 @@ public sealed class AdsService : MonoBehaviour
         StartCoroutine(SimulateAd(() => FinishRewarded(true), placement));
     }
 
+    /// <summary>Ends the one open rewarded attempt exactly once. A late or repeated SDK callback (hidden after the watchdog, a second
+    /// display-failed) finds no open attempt and is ignored, so the reward can never be paid twice or pay a newer attempt.</summary>
     void FinishRewarded(bool earned)
     {
-        rewardedBusy = false;
+        if (!rewardedBusy) return;
+        rewardedBusy = false; rewardEpoch++;
         var cb = pendingRewarded; pendingRewarded = null;
-        cb?.Invoke(earned);
+        try { cb?.Invoke(earned); }
+        catch (Exception e) { Debug.LogWarning("[Ads] reward callback failed: " + e.Message); }
 #if APPLOVIN_MAX
         if (realActive) MaxSdk.LoadRewardedAd(Units.rewarded);
 #endif
+    }
+
+    int rewardEpoch;
+    /// <summary>If the SDK never reports back (killed ad activity, lost callback) the attempt closes after 3 minutes with no reward and the button works again.</summary>
+    IEnumerator RewardWatchdog(int epoch)
+    {
+        yield return new WaitForSecondsRealtime(180f);
+        if (rewardedBusy && rewardEpoch == epoch) { SetStatus("Ad did not respond. Try again later."); FinishRewarded(false); }
     }
 
     // ── WP16 rewarded offers ────────────────────────────────────────────

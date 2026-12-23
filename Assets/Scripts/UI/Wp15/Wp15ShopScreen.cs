@@ -227,7 +227,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 btn = Wp15Ui.Button(card.transform, c.price, c.adButton ? "ad" : null, c.accent, Wp15ButtonSize.Small, Wp15Anchor.Bottom, 0, 22, 360); btn.Primary();
                 if (c.priceCurrency.HasValue && btn.icon) { btn.icon.sprite = Wp15Atlas.Currency(c.priceCurrency.Value); btn.icon.color = Color.white; btn.icon.gameObject.SetActive(true); }
-                btn.Interactable = !c.locked;
+                btn.Interactable = !c.locked || c.adButton;   // 23 Dec: a locked ad card stays tappable and answers with a toast instead of a dead button
                 string id = c.id; bool ad = c.adButton;
                 btn.Clicked += () => { if (ad) Source.WatchAd(id); else Source.Buy(id); };
             }

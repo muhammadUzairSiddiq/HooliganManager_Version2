@@ -210,6 +210,56 @@ namespace HooliganManager.Frontend.EditorTools
             Check(mpb.isEmpty, "default kit restores the authored look");
             UnityEngine.Object.Destroy(go);
 
+            // ── ad fail paths ──
+            clock += 24 * 3600 + 5; ShopService.OnShopOpened();
+            int adUsed0 = AdOfferService.View("ad_cash").usedToday; cash0 = d.Money;
+            AdOfferService.Show = (p, onReward, onClosed) => false;                     // SDK not ready / no network: nothing starts
+            Check(!AdOfferService.Request("ad_cash") && d.Money == cash0 && AdOfferService.View("ad_cash").usedToday == adUsed0, "ad not ready / no network: nothing starts, nothing granted, no counter");
+            Check(Wp15EconomyShopSource.AdUnavailableText(AdOfferService.View("ad_cash")) == "Ad not available, try later", "unavailable ad answers 'Ad not available, try later'");
+            Wp15Toast.Show("Ad not available, try later");
+            yield return 0.3f;
+            Check(GameObject.Find("Toast") != null, "toast builds (no dead button)");
+            AdOfferService.Show = (p, onReward, onClosed) => throw new InvalidOperationException("sdk exploded");
+            Check(!AdOfferService.Request("ad_cash") && AdOfferService.View("ad_cash").status != AdOfferStatus.Showing, "SDK exception: refused cleanly, the next attempt is not blocked");
+            AdOfferService.Show = (p, onReward, onClosed) => { onReward?.Invoke(); onReward?.Invoke(); onReward?.Invoke(); onClosed?.Invoke(true); return true; };
+            Check(AdOfferService.Request("ad_cash") && d.Money == cash0 + AdOfferService.View("ad_cash").amount && AdOfferService.View("ad_cash").usedToday == adUsed0 + 1, "SDK repeating the reward callback 3 times grants exactly once");
+            clock += 3000; cash0 = d.Money = EconomyService.MaxBalance - 5;
+            Check(AdOfferService.Request("ad_cash") && d.Money == cash0 && AdOfferService.View("ad_cash").usedToday == adUsed0 + 1, "full wallet: reward refused whole, counter not used");
+            d.Money = 5000;
+            AdOfferService.Show = (p, onReward, onClosed) => { onClosed?.Invoke(false); return true; };
+            clock += 3000; cash0 = d.Money;
+            AdOfferService.Request("ad_cash");
+            Check(d.Money == cash0 && AdOfferService.View("ad_cash").usedToday == adUsed0 + 1, "closed early: no reward, no counter");
+            AdOfferService.Show = AdOfferDefault();
+
+            // ── IAP fail paths ──
+            var cash = cat.Find("cash_pack");
+            Check(!iap.Buy("no_such_product") && !iap.Deliver(null, "X") && !iap.Deliver(cash, ""), "unknown product / null product / empty transaction refused");
+            string failedText = null; Action<string> fh = t => failedText = t; IapService.PurchaseFailed += fh;
+            int mm = d.Money; iap.NotifyPurchaseFailed("Purchase failed or cancelled. Nothing was charged or granted."); IapService.PurchaseFailed -= fh;
+            Check(failedText != null && d.Money == mm, "cancel/fail notifies the shop (toast), grants nothing");
+            if (cash != null)
+            {
+                d.Money = EconomyService.MaxBalance - 10; int rc0 = iap.Receipts().Count;
+                Check(!iap.Deliver(cash, "PEND1") && iap.Receipts().Count == rc0, "pending order with a full wallet: not delivered, no receipt (stays pending in the store)");
+                d.Money = 5000; int delivered = 0; Action<IapProduct> dh = _ => delivered++; IapService.Delivered += dh;
+                bool a = iap.Deliver(cash, "PEND1"), b2 = iap.Deliver(cash, "PEND1"); IapService.Delivered -= dh;
+                Check(a && b2 && d.Money == 5000 + cash.cash && delivered == 1 && iap.Receipts().Count == rc0 + 1, "pending order retried later: delivered once, receipt saved once, repeat is a no-op", "cash +" + (d.Money - 5000));
+            }
+            var cosm = cat.Find("cos_outfit_ultras");
+            if (cosm != null && iap.OwnedOneTime(cosm))
+            {
+                int delivered2 = 0; Action<IapProduct> dh2 = _ => delivered2++; IapService.Delivered += dh2; int mm2 = d.Money, gg2 = d.PremiumGems;
+                iap.Deliver(cosm, "RESTORE-TX"); IapService.Delivered -= dh2;
+                Check(delivered2 == 0 && d.Money == mm2 && d.PremiumGems == gg2, "restored (already owned) outfit: no popup event, no currency");
+            }
+
+            // ── login / cloud fail paths ──
+            PlayFabAuthService.TryResume();
+            Check(PlayFabAuthService.State == AuthState.Offline, "offline resume without a title id stays offline and silent");
+            bool pushDone = true; CloudSaveService.Push(true, ok => pushDone = ok);
+            Check(!pushDone, "no upload before the cloud copy has been read");
+
             // ── Police cloud save + popup ──
             var career = PoliceCampaignStore.Create(); PoliceCampaignStore.SaveCareer(career);
             string pj = PoliceCampaignStore.RawJson();

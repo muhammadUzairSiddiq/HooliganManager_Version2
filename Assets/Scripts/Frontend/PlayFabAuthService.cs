@@ -56,6 +56,7 @@ namespace HooliganManager.Frontend
 
         static void Established(AuthState state, PlayFabRest.LoginData data, Action<bool, string> done, string info)
         {
+            resumeBlocked = state == AuthState.Account;
             PlayFabRest.SessionTicket = data.SessionTicket;
             Set(state, "", data.PlayFabId);
             CloudSaveService.StartAutoSync();
@@ -104,8 +105,18 @@ namespace HooliganManager.Frontend
             });
         }
 
-        public static void GoOffline(string why = "") { PlayFabRest.SessionTicket = ""; Set(AuthState.Offline, why, ""); }
+        public static void GoOffline(string why = "") { PlayFabRest.SessionTicket = ""; Set(AuthState.Offline, why, ""); CloudSaveService.StartAutoSync(); }
 
-        public static void SignOut() { PlayFabId = ""; PlayFabRest.SessionTicket = ""; Set(AuthState.SignedOut); }
+        static bool resumeBlocked; static float lastResumeAt = -999f;
+        /// <summary>Offline since login failed, timed out or was skipped: quietly try the guest login again (at most every 2 minutes) so the saves sync later. Never after an email account or an explicit sign-out.</summary>
+        public static void TryResume()
+        {
+            if (State != AuthState.Offline || resumeBlocked || PlayFabConfig.EffectiveTitleId.Length == 0) return;
+            if (Time.realtimeSinceStartup - lastResumeAt < 120f) return;
+            lastResumeAt = Time.realtimeSinceStartup;
+            LoginGuest(null);
+        }
+
+        public static void SignOut() { resumeBlocked = true; PlayFabId = ""; PlayFabRest.SessionTicket = ""; Set(AuthState.SignedOut); }
     }
 }

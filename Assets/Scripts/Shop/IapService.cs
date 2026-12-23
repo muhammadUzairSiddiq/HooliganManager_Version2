@@ -129,6 +129,19 @@ public sealed class IapService : MonoBehaviour
     }
     public static event Action<string> StatusChanged;
     public static event Action<IapProduct> Delivered;
+    /// <summary>The store reported a cancelled or failed purchase (text for a toast). Nothing was charged or granted.</summary>
+    public static event Action<string> PurchaseFailed;
+    public void NotifyPurchaseFailed(string text) { Status = text; PurchaseFailed?.Invoke(text); }
+    bool waitingToRetry; float nextRetryAt;
+    /// <summary>A paid order whose delivery had to wait (Police mode, full wallet, no save yet) is fetched again and delivered once it can be.</summary>
+    void Update()
+    {
+        if (!waitingToRetry || !ready || store == null || Time.realtimeSinceStartup < nextRetryAt) return;
+        nextRetryAt = Time.realtimeSinceStartup + 60f;
+        if (PoliceCityMode.Active || GameManager.Data == null) return;
+        waitingToRetry = false;
+        try { store.FetchPurchases(); } catch (Exception e) { Status = "Store retry failed: " + e.Message; waitingToRetry = true; }
+    }
 
     IapCatalog catalog;
     StoreController store;
@@ -162,8 +175,8 @@ public sealed class IapService : MonoBehaviour
             {
                 bound = true;
                 store.OnPurchasePending += OnPending;
-                store.OnPurchaseFailed += o => Status = "Purchase failed or cancelled. Nothing was charged or granted.";
-                store.OnPurchaseDeferred += o => Status = "Purchase is awaiting approval.";
+                store.OnPurchaseFailed += o => NotifyPurchaseFailed("Purchase failed or cancelled. Nothing was charged or granted.");
+                store.OnPurchaseDeferred += o => { Status = "Purchase is awaiting approval. It is delivered once the store confirms it."; waitingToRetry = true; };
                 store.OnStoreDisconnected += f => { ready = connecting = false; Status = "Store unavailable."; };
                 store.OnProductsFetchFailed += f => { ready = connecting = false; Status = "Products unavailable. Check the store product ids."; };
                 store.OnProductsFetched += p => { connecting = false; ready = true; Status = "Store connected."; store.FetchPurchases(); };
@@ -233,6 +246,7 @@ public sealed class IapService : MonoBehaviour
         var p = Catalog.Find(items[0].Product.definition.id);
         if (p == null) return; // not a shop product: leave it for another consumer
         if (Deliver(p, order.Info.TransactionID)) store.ConfirmPurchase(order);
+        else waitingToRetry = true;                 // stays pending in the store; Update() retries when delivery is possible
     }
 
     void OnPurchasesFetched(Orders orders)
@@ -256,6 +270,7 @@ public sealed class IapService : MonoBehaviour
         // Police never receives a firm's (delayed) purchase: the order stays pending in the store and is retried in a firm campaign.
         if (PoliceCityMode.Active) { Status = "Purchase delivery waits until you are back in your firm."; return false; }
         var shop = EconomyService.Shop;                       // also runs the additive WP16 migration
+        if (shop == null) { Status = "Delivery waits for a loaded save."; return false; }
         d.FulfilledPurchaseTransactions ??= new List<string>();
         string token = "shop:" + p.id + ":" + transactionId;
         if (d.FulfilledPurchaseTransactions.Contains(token)) return true;
@@ -271,14 +286,15 @@ public sealed class IapService : MonoBehaviour
             if (p.supplies > 0) EconomyService.Grant(Currency.Supplies, p.supplies, "iap:" + p.id, false);
             if (p.intel > 0) EconomyService.Grant(Currency.Intel, p.intel, "iap:" + p.id, false);
         }
-        if (p.cosmetics != null) foreach (var c in p.cosmetics) if (!string.IsNullOrEmpty(c) && !shop.ownedCosmetics.Contains(c)) shop.ownedCosmetics.Add(c);
-        if (p.removeAds) { d.RemoveAdsEntitlement = true; AdsService.Instance.SetRemoveAds(true); }
+        bool anythingNew = grantCurrency;
+        if (p.cosmetics != null) foreach (var c in p.cosmetics) if (!string.IsNullOrEmpty(c) && !shop.ownedCosmetics.Contains(c)) { shop.ownedCosmetics.Add(c); anythingNew = true; }
+        if (p.removeAds) { if (!d.RemoveAdsEntitlement) anythingNew = true; d.RemoveAdsEntitlement = true; AdsService.Instance.SetRemoveAds(true); }
         if (p.limited) shop.limitedBought = true;
         d.FulfilledPurchaseTransactions.Add(token);
         GameManager.Save(); // grant and receipt marker share one save
         EconomyService.NotifyExternalChange("iap:" + p.id);
         Status = p.title + " delivered.";
-        Delivered?.Invoke(p);
+        if (anythingNew) Delivered?.Invoke(p);   // a restored, already-owned item re-applies silently
         return true;
     }
 

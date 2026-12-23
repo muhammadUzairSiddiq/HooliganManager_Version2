@@ -22,6 +22,7 @@ namespace HooliganManager.UIKit.Wp15
             IapService.Delivered += OnDelivered;
             IapService.Restored += OnRestored;
             AdOfferService.Finished += OnAdFinished;
+            IapService.PurchaseFailed += t => Wp15Toast.Show(t);
         }
 
         // ── Daily: rewarded ads ─────────────────────────────────────────
@@ -165,17 +166,32 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         // ── Actions ─────────────────────────────────────────────────────
+        /// <summary>Toast text for a refused WATCH tap: store/SDK problems read "Ad not available, try later"; cooldowns and caps say when.</summary>
+        public static string AdUnavailableText(AdOfferView v)
+        {
+            switch (v.status)
+            {
+                case AdOfferStatus.OfferCooldown: case AdOfferStatus.GlobalCooldown: return "Next ad in " + DailyRewardService.Format(v.waitSeconds);
+                case AdOfferStatus.OfferCapReached: case AdOfferStatus.WindowCapReached: return "No more ads today. Come back tomorrow.";
+                case AdOfferStatus.NotNeeded: return "Not needed right now.";
+                case AdOfferStatus.NoSave: return "Start your firm first.";
+                case AdOfferStatus.PoliceActive: return "Firm offers are not available in Police mode.";
+                case AdOfferStatus.ClockError: return "Check your device clock.";
+                default: return "Ad not available, try later";
+            }
+        }
+
         public void WatchAd(string cardId)
         {
             var v = AdOfferService.View(cardId);
             if (!AdOfferService.Request(cardId))
-                Wp15Popups.Confirm("Ad not available", v.label ?? "Rewarded ad", v.Reason, "ad", Currency.Cash, 0, "OK", null);
+                Wp15Toast.Show(AdUnavailableText(v));
             // the reward popup is shown from OnAdFinished, only when the SDK (or the labelled simulation) completed the ad
         }
 
         void OnAdFinished(AdOfferView v, bool rewarded)
         {
-            if (!rewarded) { Changed?.Invoke(); return; }                // cancelled / failed: nothing was granted, no cap used
+            if (!rewarded) { Wp15Toast.Show("Ad not completed. No reward given."); Changed?.Invoke(); return; }   // cancelled / failed / refused grant: nothing was granted, no cap used
             var after = AdOfferService.View(v.id);
             if (IsMedic(v.id))
             {
