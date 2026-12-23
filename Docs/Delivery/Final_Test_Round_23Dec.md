@@ -55,6 +55,8 @@ Owners: **police-lane**, **perf-lane**, **ui-juice-lane**, **ui-crowd-lane** (pr
 | Order | Command | PASS | Owner |
 |---|---|---|---|
 | 5.1 | `progression-police` (and the Hooligan progression check once ui-crowd-lane adds one) | levels unlock one feature at a time; old campaigns start fully unlocked; `OnUnlocked` fires | ui-crowd-lane |
+| 5.1b | `progression-police` L1-L7 (police-lane, written 23 Dec, NOT yet run): fresh isolated save, lessons forced on; each level reaches its goal with only its taught orders open | **expect 0 FAIL**; about 50 PASS (3 per level for start/ended/saved plus the per-level checks: L1 one team + no briefing + only MOVE open, L4 point between groups reachable and SEPARATE accepted, L5 rowdy lads appear only after the patrol, L6 at the stadium, L7 nothing locked and ladder over); the exact number is whatever the report prints, never reported before it runs | police-lane |
+| 5.1c | Police list for the same round, none run yet: `wp10-a1` (P2b: no unit above the street, highest y printed), `wp10-a2`, `wp10-a4`, `wp9-fight` (damage dealt, rout, 0 errors), `wp9-matchday` (fans visible in captures 32-35, INFO crowd lines), `ftue-police` (step 4 SEPARATE: fix = Issue now widens the NavMesh search 8 m -> 30 m and reports PUSH to OnOrder; if still stuck, send the logged group positions) | per row in section 4 | police-lane |
 | 5.2 | Settings > Controls > "Replay basics" in both modes (tap twice) | level of the current mode becomes 1; the lessons start again; nothing else is lost | android-lane |
 | 5.3 | `shop-wp16` (shop, ads, IAP, login simulation) | all checks pass; TEST AD / TEST PURCHASE only, delivered once; offline login continues | ui-juice-lane |
 

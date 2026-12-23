@@ -110,6 +110,55 @@ namespace HooliganManager.NewCity.EditorTools
             Check(Op.Booked >= 1 || Op.Arrests >= 1, $"L3 arrests {Op.Arrests}, booked {Op.Booked} (the van came by itself)");
             var next = PoliceLessons.Next(PoliceSave.Load());
             Check(next != null && next.Lesson == 4, "the ladder moves on to level 4 (" + next?.Title + ")");
+
+            // ---- L4: two teams SEPARATE two small groups (tap between them)
+            PoliceMode.Hud.NextTap();
+            yield return Level(4);
+            Check(Op.Teams.Count == 2, $"L4 two teams ({string.Join(", ", Op.Teams.Select(t => t.Letter))})");
+            Check(Op.CannotDo(Op.Teams[0], TeamTask.Separate) == null && Op.CannotDo(Op.Teams[0], TeamTask.Patrol) != null, "L4 SEPARATE opened, PATROL still locked");
+            var la = PoliceOperation.Groups.FirstOrDefault(g => g && g.Title == "LOCAL LADS"); var lb = PoliceOperation.Groups.FirstOrDefault(g => g && g.Title == "RIVERSIDE LADS");
+            Check(la && lb && la.Hostile(lb), "L4 two hostile small groups");
+            if (la && lb)
+            {
+                var mid = (la.Centre + lb.Centre) * .5f;
+                Check(UnityEngine.AI.NavMesh.SamplePosition(mid, out _, 8f, UnityEngine.AI.NavMesh.AllAreas) || UnityEngine.AI.NavMesh.SamplePosition(mid, out _, 30f, UnityEngine.AI.NavMesh.AllAreas), "L4 the point between the groups is reachable on the NavMesh");
+                int seps = 0; Op.OnOrder += (t, task) => { if (task == TeamTask.Separate) seps++; };
+                foreach (var t in Op.Teams) Op.Issue(t, TeamTask.Separate, mid + (t == Op.Teams[0] ? Vector3.left : Vector3.right) * 2f, null, null);
+                yield return 1f;
+                Check(seps >= 1, $"L4 a SEPARATE order was accepted ({seps})");
+            }
+            yield return Finish(4, "holding the line");
+
+            // ---- L5: PATROL then GUARD
+            PoliceMode.Hud.NextTap();
+            yield return Level(5);
+            Check(Op.Teams.Count == 3 && Op.CannotDo(Op.Teams[0], TeamTask.Guard) == null && Op.CannotDo(Op.Teams[0], TeamTask.Disperse) != null, "L5 three teams, PATROL/GUARD open, DISPERSE locked");
+            var foot = Op.Teams.First(t => t.Unit == UnitType.Foot);
+            Op.Issue(foot, TeamTask.Patrol, foot.Centre + new Vector3(30f, 0, 0), null, null);
+            yield return NewCityPlayRunner.Until(() => Op.Finished || PoliceOperation.Groups.Any(g => g && g.Title == "ROWDY LADS"), 90);
+            var rowdy = PoliceOperation.Groups.FirstOrDefault(g => g && g.Title == "ROWDY LADS");
+            Check(rowdy != null, "L5 after the patrol the rowdy lads gather (no earlier incident)");
+            var guard = Op.Teams.First(t => t != foot && t.Unit == UnitType.Foot);
+            if (rowdy) Op.Issue(guard, TeamTask.Guard, rowdy.Centre, rowdy, null);
+            yield return Finish(5, "patrol and guard");
+
+            // ---- L6: DISPERSE + SUPPORT (A2 matchday)
+            PoliceMode.Hud.NextTap();
+            yield return Level(6);
+            Check(Op.Area == CityAreaId.A2_StadiumQuarter, "L6 plays at the stadium (" + Op.Area + ")");
+            Check(Op.CannotDo(Op.Teams[0], TeamTask.Disperse) == null && Op.CannotDo(Op.Teams[0], TeamTask.Escort) != null, "L6 DISPERSE/SUPPORT open, ESCORT still locked");
+            var fans = PoliceOperation.Groups.FirstOrDefault(g => g && g.Title == "RESTLESS FANS");
+            Check(fans, "L6 a restless group by the fan zone");
+            if (fans) { Op.Issue(Op.Teams[0], TeamTask.Disperse, fans.Centre, fans, null); Op.Issue(Op.Teams[1], TeamTask.Support, Op.Teams[0].Centre, null, null); }
+            yield return Finish(6, "disperse and support");
+
+            // ---- L7: everything open (the Town Hall protest itself is the existing A3 scenario)
+            PoliceMode.Hud.NextTap();
+            yield return Level(7);
+            Check(Op.Teams.Count >= 4 && Op.Teams.All(t => Op.CannotDo(t, TeamTask.Escort) == null || t.Unit == UnitType.Riot) && !Op.TaskLocked(TeamTask.Escort), $"L7 every team on the street, nothing locked ({Op.Teams.Count} teams)");
+            Op.Finish(false);
+            yield return 1f;
+            Check(PoliceSave.Load().lesson == 7 && PoliceLessons.Next(PoliceSave.Load()) == null, "L7 done: the ladder is over, the full campaign is open");
         }
     }
 }

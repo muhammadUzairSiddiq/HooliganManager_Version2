@@ -722,8 +722,9 @@ namespace HooliganManager.NewCity.Police
             if (task == TeamTask.Block) { if (BlockWithVan(t, point, group)) return; task = TeamTask.Separate; }   // 23 Dec: BLOCK parks a van across the street; with no van free it falls back to a barrier line
             var why = CannotDo(t, task);
             if (why != null) { Toast($"{t.CallSign.ToUpperInvariant()} {why}"); return; }
-            if (!NavMesh.SamplePosition(point, out var hit, 8f, NavMesh.AllAreas)) { Toast($"{t.CallSign.ToUpperInvariant()} · NO PATH"); return; }
-            if (task == TeamTask.Separate && t.Line && t.Line.Formed && Vector3.Distance(t.Line.Centre, hit.position) < 6f) { t.Line.Push(); Toast($"{t.CallSign.ToUpperInvariant()} · PUSH"); return; }
+            // 23 Dec: a tap between two groups can land off the baked mesh (buildings grew 0.1 m with the 0.6 agent radius): widen the search before refusing, so SEPARATE / INTERVENE never die silently
+            if (!NavMesh.SamplePosition(point, out var hit, 8f, NavMesh.AllAreas) && !NavMesh.SamplePosition(point, out hit, 30f, NavMesh.AllAreas)) { Toast($"{t.CallSign.ToUpperInvariant()} · NO PATH"); return; }
+            if (task == TeamTask.Separate && t.Line && t.Line.Formed && Vector3.Distance(t.Line.Centre, hit.position) < 6f) { t.Line.Push(); Toast($"{t.CallSign.ToUpperInvariant()} · PUSH"); OnOrder?.Invoke(t, task); return; }
             t.Order(task, hit.position, group, person);
             ShowOrder(t, hit.position);
             Toast($"{t.CallSign.ToUpperInvariant()} · {t.Available} GOING");
