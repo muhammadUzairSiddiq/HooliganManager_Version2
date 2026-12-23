@@ -1,0 +1,23 @@
+GC ATTRIBUTION A1 2026-12-23T11:30:21 (editor Play mode; KB/frame by switching one script type off at a time)
+baseline 11.0 KB/frame
+baseline after the sweep 10.9 KB/frame (drift shows the noise floor; savings under ~0.3 KB are noise)
+type | instances | KB/frame saved when switched off
+     0.22  x1    HooliganManager.NewCity.CityAreaStreamer
+     0.19  x1    BodySeparation
+     0.19  x1    ModalPresentation
+     0.18  x1    HooliganManager.NewCity.CityQualityTiers
+     0.18  x1    HooliganManager.NewCity.CityPresetSwitch
+     0.18  x1    HooliganManager.NewCity.NewCityRenderCuller
+     0.17  x1    HooliganManager.NewCity.CityArea
+     0.17  x1    HooliganManager.NewCity.NewCityBootstrap
+     0.16  x1    HooliganManager.NewCity.CityLightingManager
+     0.16  x1    HooliganManager.NewCity.ScreenFader
+     0.02  x1    HooliganManager.NewCity.CityTraffic
+    -0.02  x23   HooliganManager.NewCity.CityPoint
+    -0.04  x1    SceneTransitionManager
+    -0.04  x1    HooliganManager.UIKit.Wp15.Wp15Bootstrap+Runner
+    -0.04  x1    HooliganManager.UIKit.Wp15.Wp15Motion
+    -0.05  x1    Purchasing.Utilities.MonoBehaviourUtil
+    -0.06  x1    HooliganManager.NewCity.CityFarTick
+    -0.08  x1    HooliganManager.NewCity.NewCityHud
+done

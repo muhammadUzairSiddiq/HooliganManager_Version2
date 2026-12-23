@@ -1,3 +1,18 @@
+# Test round 23 Dec 2026 (unity-lane, editor Play mode, isolated saves, NO device claim)
+Commits: `63b4a51d` (fixes), `5e55134e`, `5bed5f41`, `7e22f028`, `5025d302`, `346995a3`.
+| Area | Result |
+|---|---|
+| frontend-entry (Splash>GDPR>Login>MainMenu>Hooligan/Police New+Continue) | PASS 63/0, world UI 0, old characters 0 |
+| nav-walls A1-A4 (edit mode, before the A2-A4 move was re-baked: re-run after streaming apply) | 0 inside buildings; walker lines fitted at runtime 0 inside |
+| wp9-home / wp9-matchday / wp9-away | PASS 66/0, 45/0, 45/0, 0 console errors |
+| wp13-away-strong (EXTRACT) | PASS 18/0: 9/9 ordered, walk back, hold. Cause was `SetCinematicIdle` lock (+ activity lock); fixed in `AwayExtractionSystem` |
+| Police A1 | 33/1: P6 pair-offset state mismatch (Arrest_Takedown vs Idle_FoldArms) |
+| Police A2 | 33/4: P23 horse never moving, P12 screenplay 8/10, P6 left-hand IK 0 samples, P8 no police line |
+| Police A3 (before the CanvasGroup fix) | 37/1: P8 police line barriers 6, bashes 0 |
+| perf-render A1/A2 | UNUSABLE: GAMEVIEW and RECORDERS both report 15 draw calls / 12 tris, so the Game view did not render; frame 3.4-4.2 ms is not a render time |
+| perf-gc A1 | baseline 11.0 KB/frame; no single script above 0.22 KB, the GC is spread out (goal < 5) |
+Fixed this round: `Wp15Ui.Group` and `ResultModal` used `GetComponent<T>() ?? AddComponent` (editor fake-null) -> NRE that broke the WP15 HUD and result card; `CityCrowd.OnEnable` and `TrafficManager.DisposeArrays` null guards; world scan allows route lines.
+NOT run: Police A4, both tutorials / FTUE checks, HUD at 2400x1080 and 2048x1536, shop / ads / IAP simulation, streaming drag A1-A4 (stream-layout applied, A2-A4 never played), economy-wp16, nav-walls after the A2-A4 move, Barlow fonts (fallback font).
 # Unity 6000.7 integration round - 22 December 2026 (unity-lane)
 
 **Committed:** `85b0a1b7` (packages, `UnityStats.batches` compat), `5f50d65f` (P0 GameFeedback), `b3afc1fb` (integration: Police, economy, perf, crowd, music, AppLovin MAX, walls, world UI, EXTRACT).

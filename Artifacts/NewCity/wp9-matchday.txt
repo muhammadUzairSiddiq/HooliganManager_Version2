@@ -1,4 +1,4 @@
-WP9 MATCHDAY PASS  (43 passed, 0 failed, 0 console errors, 0 known)  2026-12-19 23:10:16
+WP9 MATCHDAY PASS  (45 passed, 0 failed, 0 console errors, 0 known)  2026-12-23 11:25:00
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -29,18 +29,18 @@ PASS Crew WP9 Member 4 on NavMesh at the entry (5 m)
 PASS Rival spawn at A2.Lane.NorthAway
 PASS No Home base plots outside A1
 PASS Police road route ready on the area roads
-PASS 5 WP12 task pins
-INFO A1 renderers 238, enabled+active 139, layers Default:238, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled inactiveGO Ours x49; rendererOff Traffic Car_Estate_Silver x36; rendererOff Traffic Bus_SingleDeck x14, urp renderer UniversalRenderer
-INFO camera Main Camera at (-158.40, 48.85, -62.75) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.560, 0.600, 0.740, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
+PASS 20 Dec: no floating 3D task pins or world labels drawn (0 pins)
+INFO A1 renderers 238, enabled+active 124, layers Default:238, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,Universal Render Pipeline/Lit,HooliganCity/Lit, disabled rendererOff Sign RIVERSIDE STADIUM x1; rendererOff Sign MAIN GATE x1; rendererOff Sign EAST GATE x1; rendererOff Sign NORTH GATE x1; rendererOff Sign RFC x10; rendererOff Sign THE FIRM PUB x1; inactiveGO Ours x49; rendererOff Traffic Car_Estate_Silver x36; rendererOff Traffic Bus_SingleDeck x14, urp renderer UniversalRenderer
+INFO camera Main Camera at (101.27, 34.71, -50.38) fov 42 rot (42.00, 38.00, 0.00); fog False RGBA(0.560, 0.600, 0.740, 1.000); ambient RGBA(0.610, 0.690, 0.790, 1.000)
 INFO capture WP9_matchday_flow1_overview
 INFO capture WP9b_matchday_reference_default
 INFO capture WP9_matchday_flow2_order
 INFO capture WP9b_nav_matchday_around_block
-PASS Crew moved to STADIUM APPROACH (146 m -> 69 m)
+PASS Crew moved to STADIUM APPROACH (146 m -> 65 m)
 INFO capture WP9_matchday_flow3_arrived
-PASS WP13 T1 matchday: 42 skinned people + 5 crowd pose sets, 0 non-WP6b
+PASS WP13 T1 matchday: 30 skinned people + 5 crowd pose sets, 0 non-WP6b
 PASS WP13 T1 matchday: crew bodies by name 4/4, leader WP9 Member 1 M_WP6b_Josh_Home
-PASS WP13 T1 matchday: kits by role: 0 police, 10 fans/rivals, 0 pedestrians (0 stewards)
+PASS WP13 T1 matchday: kits by role: 0 police, 6 fans/rivals, 0 pedestrians (0 stewards)
 PASS WP13 T3 AC_Fan: Hooligan-mode states with their clips, no bool exit; Police bool states kept
 PASS 3 turf dressing sets in matchday (3)
 PASS Corners use new-city names (FAN ZONE, STADIUM APPROACH, EAST GATE)
@@ -49,7 +49,9 @@ PASS Taking FAN ZONE swaps the dressing
 INFO capture WP9b_turf_matchday_ours
 INFO capture WP9b_turf_matchday_rival
 PASS One turf set per corner (TurfSet_FanZone, TurfSet_StadiumApproach, TurfSet_EastGate)
-PASS WP12 crowd disc + tension label on rival crews (3 held corners)
+PASS WP12 crowd disc + tension label on rival crews (2 held corners)
 INFO turf pieces: TurfSet_FanZone kerb 0 tags 6, TurfSet_StadiumApproach kerb 0 tags 2, TurfSet_EastGate kerb 0 tags 6
-PASS No agent entered a building, wall or blocker (1856 agent samples, 2331 solids)
+PASS No 3D world-space UI (0 found, see world-scan.txt)
+PASS No old character source (0 found, see world-scan.txt)
+PASS No agent entered a building, wall or blocker (1811 agent samples, 2331 solids)
 -- console errors --
