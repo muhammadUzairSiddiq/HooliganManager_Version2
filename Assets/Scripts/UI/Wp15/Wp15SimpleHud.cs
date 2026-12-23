@@ -25,6 +25,35 @@ namespace HooliganManager.UIKit.Wp15
             return rt;
         }
 
+        /// <summary>True while a WP15 popup (result card, reward, settings...) is up: world pins and name tags hide under it.</summary>
+        public static bool ModalOpen => Wp15Popups.IsOpen;
+
+        /// <summary>Icon for a city location pin (no text on the map, client rule): HQ flag, recovery medkit, training speed...</summary>
+        public static string LocationIcon(string location)
+        {
+            var n = (location ?? "").ToUpperInvariant();
+            if (n.Contains("HEADQUARTER") || n == "HQ") return "flag";
+            if (n.Contains("RECOVER")) return "medkit";
+            if (n.Contains("TRAIN")) return "speed";
+            if (n.Contains("RECRUIT")) return "user";
+            if (n.Contains("PUB")) return "token";
+            if (n.Contains("STADIUM")) return "trophy";
+            if (n.Contains("SUPPLY")) return "cart";
+            return "globe";
+        }
+
+        /// <summary>Round 72 px icon pin (dark disc, accent ring, icon) replacing a text plate. Keeps the GameObject name for tutorial lookups.</summary>
+        public static Button IconPin(Transform parent, string name, string location, Color accent)
+        {
+            var rt = Rect(name, parent, 0, 0, 72, 72);
+            var disc = rt.gameObject.AddComponent<Image>(); disc.sprite = Wp15Atlas.Get("circle"); disc.color = Ink; disc.raycastTarget = true;
+            rt.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -3);
+            Img("Ring", rt, 0, 0, 72, 72, Wp15Atlas.Get("ring"), accent);
+            Img("Icon", rt, 16, 16, 40, 40, Wp15Atlas.Icon(LocationIcon(location)), Color.white);
+            var b = rt.gameObject.AddComponent<Button>(); b.targetGraphic = disc; b.transition = Selectable.Transition.ColorTint;
+            return b;
+        }
+
         internal static Image Img(string name, Transform parent, float x, float y, float w, float h, Sprite sprite, Color color)
         {
             var img = Rect(name, parent, x, y, w, h).gameObject.AddComponent<Image>();

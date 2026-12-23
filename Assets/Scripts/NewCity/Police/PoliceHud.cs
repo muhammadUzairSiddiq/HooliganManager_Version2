@@ -162,6 +162,8 @@ namespace HooliganManager.NewCity.Police
             // toast + report
             toastPanel = PanelAt("Toast", new Vector2(.5f, 0), new Vector2(0, 190), new Vector2(620, 52)).gameObject;
             toastText = Label((RectTransform)toastPanel.transform, "", 24, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(600, 52));
+            // 23 Dec: the toast sits over the command tiles; it is a message, so taps go through it (ftue-police: ARREST / SEPARATE taps were blocked by Toast)
+            foreach (var g in toastPanel.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
             var rep = PanelAt("Report card", new Vector2(.5f, .5f), Vector2.zero, new Vector2(900, 720));   // 20 Dec: room for the debrief
             reportPanel = rep.gameObject;
             reportText = Label(rep, "", 24, TextAnchor.UpperCenter, new Vector2(0, -16), new Vector2(860, 580));

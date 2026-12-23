@@ -138,7 +138,12 @@ namespace HooliganManager.UIKit.Wp15
                 if (today) { var ring = Wp15Ui.Image("Ring", card.transform, Wp15Atlas.Get("frame"), Source.LoginReady ? T.reward : T.steelHi); Wp15Ui.Fill(ring.rectTransform, -4, -4, -4, -4); }
                 Wp15Ui.Text(card.transform, "Day " + (i + 1), Wp15Anchor.Top, 0, 14, 200, 40, 26, today ? T.reward : T.textMuted, true, TextAlignmentOptions.Center);
                 Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Center, 0, 0, i == 6 ? 120 : 96, i == 6 ? 120 : 96, Wp15Atlas.Get(d.sprite), d.owned ? new Color(1, 1, 1, .35f) : Color.white);
-                Wp15Ui.Text(card.transform, d.subtitle, Wp15Anchor.Bottom, 0, 14, 200, 46, 32, T.text, true, TextAlignmentOptions.Center);
+                // 23 Dec: a combined reward ("+3 +£500") wrapped and showed "+3 +£": main amount big, the extra on a small second line
+                string main = d.subtitle ?? "", extra = null; int cut = main.IndexOf(" +", 1, System.StringComparison.Ordinal);
+                if (cut > 0) { extra = main.Substring(cut + 1).Trim(); main = main.Substring(0, cut).Trim(); }
+                var mainText = Wp15Ui.Text(card.transform, main, Wp15Anchor.Bottom, 0, extra != null ? 40 : 14, 200, 46, 32, T.text, true, TextAlignmentOptions.Center);
+                mainText.textWrappingMode = TextWrappingModes.NoWrap;
+                if (extra != null) { var ex = Wp15Ui.Text(card.transform, extra, Wp15Anchor.Bottom, 0, 12, 200, 30, 22, T.reward, true, TextAlignmentOptions.Center); ex.textWrappingMode = TextWrappingModes.NoWrap; }
                 if (d.owned) Wp15Ui.Icon(card.transform, "check", Wp15Anchor.TopRight, 10, 10, 44, T.firm);
                 if (today && Source.LoginReady)
                 {
@@ -197,10 +202,21 @@ namespace HooliganManager.UIKit.Wp15
         {
             var card = Wp15Ui.Panel("Card_" + c.id, parent, Wp15Anchor.TopLeft, x, y, 440, 300, null, null, false);
             if (c.highlight) { var glow = Wp15Ui.Image("Glow", card.transform, Wp15Atlas.Get("glow"), new Color(T.reward.r, T.reward.g, T.reward.b, .35f)); Wp15Ui.Fill(glow.rectTransform, -30, -30, -30, -30); glow.transform.SetAsFirstSibling(); }
-            if (!c.locked) Wp15Premium.Plate(card.transform, Wp15Anchor.Top, 0, 6, 210, c.highlight ? T.reward : T.Accent(c.accent));   // 23 Dec premium: radial plate by type
-            var icon = Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Top, 0, 46, 130, 130, Wp15Atlas.Get(c.sprite), c.locked ? new Color(1, 1, 1, .4f) : Color.white);
-            Wp15Ui.Text(card.transform, c.title, Wp15Anchor.Top, 0, 184, 400, 44, 32, T.text, true, TextAlignmentOptions.Center);
-            if (!string.IsNullOrEmpty(c.subtitle)) Wp15Ui.Text(card.transform, c.subtitle, Wp15Anchor.Top, 0, 226, 400, 36, 24, T.textMuted, false, TextAlignmentOptions.Center);
+            // 23 Dec: stack from the button up (button, gap, subtitle, title); the icon fills what is left above. Ad-row cards are
+            // shorter than grid cards, and the old top-anchored labels slid under the WATCH button.
+            bool sub = !string.IsNullOrEmpty(c.subtitle);
+            float btnTop = 22 + T.buttonSmall + 12, titleY = btnTop + (sub ? 34 : 0), iconBottom = titleY + 50;
+            if (sub) Wp15Ui.Text(card.transform, c.subtitle, Wp15Anchor.Bottom, 0, btnTop, 400, 32, 24, T.textMuted, false, TextAlignmentOptions.Center);
+            Wp15Ui.Text(card.transform, c.title, Wp15Anchor.Bottom, 0, titleY, 400, 44, 32, T.text, true, TextAlignmentOptions.Center);
+            var iconBox = Wp15Ui.Rect("IconBox", card.transform); Wp15Ui.Fill(iconBox, 20, iconBottom, 20, 18);
+            if (!c.locked)
+            {   // radial plate by type, centred on the icon
+                var plate = Wp15Ui.Image("Plate", iconBox, Wp15Atlas.Get("plateRadial"), (c.highlight ? T.reward : T.Accent(c.accent)) * new Color(1, 1, 1, .55f));
+                Wp15Ui.Fill(plate.rectTransform, -40, -40, -40, -40); plate.preserveAspect = true;
+            }
+            var icon = Wp15Ui.Image("Icon", iconBox, Wp15Atlas.Get(c.sprite), c.locked ? new Color(1, 1, 1, .4f) : Color.white);
+            Wp15Ui.Fill(icon.rectTransform); icon.preserveAspect = true;
+            { var ir = icon.rectTransform; ir.anchorMin = new Vector2(.5f, 0); ir.anchorMax = new Vector2(.5f, 1); ir.pivot = new Vector2(.5f, .5f); ir.sizeDelta = new Vector2(130, 0); ir.anchoredPosition = Vector2.zero; }
             if (!string.IsNullOrEmpty(c.tag)) Wp15Premium.Ribbon(card.transform, c.tag, c.tag.IndexOf("sale", System.StringComparison.OrdinalIgnoreCase) >= 0 ? T.rival : T.reward, Wp15Anchor.TopLeft, -14, -14, 220, 48, 24);   // 23 Dec premium: SALE / BEST VALUE ribbon
             Wp15Button btn;
             if (c.owned)

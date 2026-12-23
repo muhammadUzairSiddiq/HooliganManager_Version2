@@ -121,21 +121,29 @@ namespace HooliganManager.UIKit.Wp15
                 // Real move order: AgentController.OrderRevision rises on every accepted order (LearnedMoveOrders stops at 2, so it is not used).
                 Done = () => { for (int i = 0; i < moved.Length; i++) if (moved[i] && moved[i].OrderRevision != revisions[i]) return true; return false; },
             });
+            float turfSince = 0f, turfRetry = 0f;
+            System.Action resolveTurf = () =>
+            {   // 23 Dec: resolved again while the step waits; at step entry the street corners may not exist yet (ftue-hooligan STUCK, no target)
+                var lead = Lead(); var from = lead ? lead.transform.position : Vector3.zero;
+                var dir = StreetTurfDirector.Instance;   // new city: street corners (StreetTurfDirector.cs:20)
+                corner = dir ? dir.Corners.Where(c => c != null && !c.ours).OrderBy(c => c.lads.Count(l => l)).ThenBy(c => (c.point - from).sqrMagnitude).FirstOrDefault() : null;
+                turf = corner == null ? Object.FindObjectsByType<TerritoryControlPoint>(FindObjectsInactive.Exclude).Where(t => t && !t.IsCaptured).OrderBy(t => (t.transform.position - from).sqrMagnitude).FirstOrDefault() : null;
+            };
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Capture turf", Instruction = "Tap the flag \u00B7 hold the corner",
                 Line = "That corner is turf. Send the lads, clear it and hold it. Then it's ours.",
                 Result = "Turf taken. Every corner pays cash and builds the firm's name.", Unlock = "turf_map",
-                Enter = () =>
+                Enter = () => { zones0 = GameManager.Data.CityCapturedZones?.Count ?? 0; turfSince = Time.unscaledTime; turfRetry = 0f; resolveTurf(); },
+                WorldTarget = () =>
                 {
-                    zones0 = GameManager.Data.CityCapturedZones?.Count ?? 0;
-                    var lead = Lead(); var from = lead ? lead.transform.position : Vector3.zero;
-                    var dir = StreetTurfDirector.Instance;   // new city: street corners (StreetTurfDirector.cs:20)
-                    corner = dir ? dir.Corners.Where(c => c != null && !c.ours).OrderBy(c => c.lads.Count(l => l)).ThenBy(c => (c.point - from).sqrMagnitude).FirstOrDefault() : null;
-                    turf = corner == null ? Object.FindObjectsByType<TerritoryControlPoint>(FindObjectsInactive.Exclude).Where(t => t && !t.IsCaptured).OrderBy(t => (t.transform.position - from).sqrMagnitude).FirstOrDefault() : null;
+                    if (corner == null && !turf && Time.unscaledTime >= turfRetry) { turfRetry = Time.unscaledTime + 1f; resolveTurf(); }
+                    return corner != null ? corner.point + Vector3.up * 2f : turf ? turf.transform.position + Vector3.up * 2f : (Vector3?)null;
                 },
-                WorldTarget = () => corner != null ? corner.point + Vector3.up * 2f : turf ? turf.transform.position + Vector3.up * 2f : (Vector3?)null, WorldSize = 240f,
-                Done = () => (GameManager.Data.CityCapturedZones?.Count ?? 0) > zones0 || (corner != null && corner.ours) || (turf && turf.IsCaptured),
+                WorldSize = 240f,
+                // no turf in this area at all after 12 s: the step closes instead of hanging the tutorial
+                Done = () => (GameManager.Data.CityCapturedZones?.Count ?? 0) > zones0 || (corner != null && corner.ours) || (turf && turf.IsCaptured)
+                    || (corner == null && !turf && Time.unscaledTime - turfSince > 12f),
             });
             cfg.Steps.Add(new Wp15FtueStep
             {

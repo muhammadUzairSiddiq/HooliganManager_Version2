@@ -537,9 +537,12 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         statusBar.Refresh(data);
         RefreshObjectives(data, currentObjective);
         RefreshCrew();
-        commandDock.gameObject.SetActive((!GuidedCityTutorial.BlocksInput || GuidedCityTutorial.AllowsFeature("orders")) &&
+        bool ordersVisible = (!GuidedCityTutorial.BlocksInput || GuidedCityTutorial.AllowsFeature("orders")) &&
             !ModernCityHud.Instance.SheetOpen && !ModernCityHud.Instance.OrdersOpen &&
-            !GamePopup.AnyOpen && !GameFeedback.SettingsOpen);
+            !GamePopup.AnyOpen && !GameFeedback.SettingsOpen;
+        // 23 Dec: with WP15 on, the old dock stays off (it was re-enabled here every refresh = two command bars); the WP15 tiles follow the same rule
+        if (HooliganManager.UIKit.Wp15.Wp15HudBridge.HooliganCommandsVisible(ordersVisible)) { if (commandDock.gameObject.activeSelf) commandDock.gameObject.SetActive(false); }
+        else commandDock.gameObject.SetActive(ordersVisible);
         SetOrderInstruction(feedback);
     }
 

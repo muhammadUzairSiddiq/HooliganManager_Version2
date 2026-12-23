@@ -164,7 +164,7 @@ public sealed class RecoveryWardPin : MonoBehaviour
         {
             _frame = WorldButtonLayer.Frame();
             if (!_frame) return;
-            var button = LandscapeUI.Button("RecoveryWardPin", _frame, "RECOVERY WARD", 0, 0, 230, 48);
+            var button = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.IconPin(_frame, "RecoveryWardPin", "RECOVERY WARD", LandscapeUI.Gold) : LandscapeUI.Button("RecoveryWardPin", _frame, "RECOVERY WARD", 0, 0, 230, 48);   // 23 Dec: icon pin, no text plate (client rule)
             button.onClick.AddListener(() =>
             {
                 var board = SquadBoard.Instance ?? FindFirstObjectByType<CityGameplay>()?.gameObject.AddComponent<SquadBoard>();
@@ -172,18 +172,19 @@ public sealed class RecoveryWardPin : MonoBehaviour
                 CameraPanTouchOnly.Instance?.FocusOn(Point);
             });
             _pin = button.transform as RectTransform;
-            CityMissionHUD.Style(_pin);
+            if (!HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled) CityMissionHUD.Style(_pin);
             var label = button.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
             if (label) { label.color = Color.white; label.fontSize = 18f; }
         }
         Vector3 projected = cam.WorldToScreenPoint(transform.position + Vector3.up * 4f);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(_frame, projected, null, out var local);
         float x = local.x - _frame.rect.xMin, y = _frame.rect.yMax - local.y;
-        var pinRect = new Rect(x - 115f, y - 24f, 230f, 48f);
+        float pw = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled ? 72f : 230f, ph = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled ? 72f : 48f;
+        var pinRect = new Rect(x - pw * .5f, y - ph * .5f, pw, ph);
         bool visible = projected.z > 0.1f && x > 250f && x < _frame.rect.width - 190f && y > 100f && y < _frame.rect.height - 80f
-            && !WorldButtonLayer.ChoiceCovers(pinRect);
+            && !WorldButtonLayer.ChoiceCovers(pinRect) && !HooliganManager.UIKit.Wp15.Wp15SimpleHud.ModalOpen;
         _pin.gameObject.SetActive(visible);
-        if (visible) LandscapeUI.Place(_pin, x - 115f, y - 24f, 230f, 48f);
+        if (visible) LandscapeUI.Place(_pin, pinRect.x, pinRect.y, pw, ph);
     }
 
     void OnDestroy() { if (_pin) Destroy(_pin.gameObject); }

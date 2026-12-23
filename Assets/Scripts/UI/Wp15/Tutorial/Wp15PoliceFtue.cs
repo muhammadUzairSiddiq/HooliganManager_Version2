@@ -25,6 +25,20 @@ namespace HooliganManager.UIKit.Wp15
 
         static Vector3? Walkable(Vector3 p) => NavMesh.SamplePosition(p, out var hit, 5f, NavMesh.AllAreas) ? hit.position : (Vector3?)null;
 
+        /// <summary>A walkable street point 10-26 m from the team (8 directions per ring). The old single offset fell inside a building
+        /// in some areas, so the Patrol step had no target and hung (ftue-police STUCK, 23 Dec).</summary>
+        static Vector3? PatrolPoint(Vector3 c)
+        {
+            var first = Walkable(c + new Vector3(-16, 0, 12)); if (first.HasValue && (first.Value - c).sqrMagnitude > 64f) return first;
+            for (float r = 12f; r <= 26f; r += 7f)
+                for (int k = 0; k < 8; k++)
+                {
+                    float a = k * Mathf.PI * .25f; var p = Walkable(c + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r));
+                    if (p.HasValue && (p.Value - c).sqrMagnitude > 64f) return p;
+                }
+            return null;
+        }
+
         /// <summary>Starts the FTUE on this operation. Returns false when switched off (the caller then runs the old tutorial).</summary>
         public static bool TryStart(PoliceOperation op, Transform root)
         {
@@ -34,7 +48,7 @@ namespace HooliganManager.UIKit.Wp15
             var orders = new List<TeamTask>();
             op.OnOrder += (t, task) => orders.Add(task);
             PoliceTeam teamA = null; CrowdGroup home = null, away = null; CrowdPerson offender = null;
-            int arrests0 = 0, booked0 = 0;
+            int arrests0 = 0, booked0 = 0; Vector3? patrolAt = null;   // cached once per arming (WorldTarget runs 4x per second)
             System.Func<PoliceTeam> A = () => teamA ? teamA : (teamA = op.Teams.FirstOrDefault(t => t));
             System.Func<Vector3?> between = () => home && away && home.Members.Count > 0 && away.Members.Count > 0 ? (home.Centre + away.Centre) * .5f : (Vector3?)null;
 
@@ -79,7 +93,7 @@ namespace HooliganManager.UIKit.Wp15
                 Enter = () => orders.Clear(),
                 // PoliceHud.cs:135 task bar: "Button " + TeamTask.ToString().ToUpper(). OnOrder is raised in PoliceOperation.Issue (:717).
                 Button = () => !op.Selected ? Wp15Ftue.FindButton("TeamA") : op.PendingTask == TeamTask.Patrol ? null : Wp15Ftue.FindButton("PATROL"),
-                WorldTarget = () => op.PendingTask == TeamTask.Patrol && A() ? Walkable(A().Centre + new Vector3(-16, 0, 12)) : null, WorldSize = 200f,
+                WorldTarget = () => { if (op.PendingTask != TeamTask.Patrol || !A()) { patrolAt = null; return null; } if (!patrolAt.HasValue) patrolAt = PatrolPoint(A().Centre); return patrolAt; }, WorldSize = 200f,
                 CameraFocus = () => A() ? A().Centre : (Vector3?)null,
                 Done = () => orders.Contains(TeamTask.Patrol),
             });
@@ -130,7 +144,8 @@ namespace HooliganManager.UIKit.Wp15
                 Enter = () => booked0 = op.Booked + op.Bailed,
                 PrimaryLabel = "Send van",
                 Primary = () => { foreach (var v in op.Vans.ToList()) if (v && v.Count > 0 && !v.Driving) op.SendVan(v); },
-                WorldTarget = () => offender ? offender.Position + Vector3.up : (Vector3?)null, WorldSize = 170f,
+                // 23 Dec: spotlight the van he is walked to (the offender himself needs no tap here), then SEND VAN on the card
+                WorldTarget = () => { var van = op.Vans.FirstOrDefault(v => v && !v.Driving); return van ? van.transform.position + Vector3.up * 2f : offender ? offender.Position + Vector3.up : (Vector3?)null; }, WorldSize = 200f,
                 Done = () => op.Booked + op.Bailed > booked0 || (offender && offender.Current >= CrowdPerson.State.Booked),   // Book() bails instead when cells are full
             });
             cfg.Steps.Add(new Wp15FtueStep

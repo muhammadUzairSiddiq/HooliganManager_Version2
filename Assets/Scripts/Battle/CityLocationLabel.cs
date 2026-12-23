@@ -5,7 +5,7 @@ public sealed class CityLocationLabel : MonoBehaviour
 {
     Transform label;
     RectTransform pin, frame;
-    TextMeshProUGUI pinLabel;
+    TextMeshProUGUI pinLabel; bool simple;
     public int LocationIndex;
 
     void Start()
@@ -21,11 +21,13 @@ public sealed class CityLocationLabel : MonoBehaviour
         {
             frame = WorldButtonLayer.Frame();
             if (!frame) return;
-            var button = LandscapeUI.Button("LocationPin" + LocationIndex, frame, name, 0, 0, 210, 48);
+            simple = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled;   // 23 Dec: icon pin instead of a text plate (no world text, client rule)
+            var button = simple ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.IconPin(frame, "LocationPin" + LocationIndex, name, LandscapeUI.Gold)
+                                : LandscapeUI.Button("LocationPin" + LocationIndex, frame, name, 0, 0, 210, 48);
             button.onClick.AddListener(() => CityGameplay.Instance?.OpenLocation(LocationIndex));
             pin = button.transform as RectTransform;
-            CityMissionHUD.Style(pin);
-            pinLabel = button.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
+            if (!simple) CityMissionHUD.Style(pin);
+            if (!simple) pinLabel = button.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
             if (pinLabel)
             {
                 pinLabel.color = Color.white;
@@ -39,12 +41,13 @@ public sealed class CityLocationLabel : MonoBehaviour
         Vector3 projected = cam.WorldToScreenPoint(transform.position + Vector3.up * 4);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(frame, projected, null, out var local);
         float x = local.x - frame.rect.xMin, y = frame.rect.yMax - local.y;
-        var pinRect = new Rect(x - 105f, y - 24f, 210f, 48f);
+        float pw = simple ? 72f : 210f, ph = simple ? 72f : 48f;
+        var pinRect = new Rect(x - pw * .5f, y - ph * .5f, pw, ph);
         bool visible = (!ModernCityHud.Instance||ModernCityHud.InspectWorld)&&projected.z > 0.1f && x > 250f && x < frame.rect.width - 190f && y > 120f && y < frame.rect.height - 70f
-            && !AgentSelectionManager.BlocksWorldTap() && !WorldButtonLayer.ChoiceCovers(pinRect) && !WorldButtonLayer.CoversCrew(pinRect);
+            && !AgentSelectionManager.BlocksWorldTap() && !HooliganManager.UIKit.Wp15.Wp15SimpleHud.ModalOpen && !WorldButtonLayer.ChoiceCovers(pinRect) && !WorldButtonLayer.CoversCrew(pinRect);
         pin.gameObject.SetActive(visible);
         if (pinLabel) pinLabel.color = Color.white;
-        if (visible) LandscapeUI.Place(pin, x - 105, y - 24, 210, 48);
+        if (visible) LandscapeUI.Place(pin, pinRect.x, pinRect.y, pw, ph);
     }
 
     void OnDestroy() { if (pin) Destroy(pin.gameObject); }

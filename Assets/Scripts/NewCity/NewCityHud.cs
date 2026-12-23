@@ -18,6 +18,7 @@ namespace HooliganManager.NewCity
         [SerializeField] Text areaLabel;
         [SerializeField] RectTransform root;
         [SerializeField] bool devPanel = true;
+        GameObject devStrip;
 
         public static NewCityHud Instance { get; private set; }
         /// <summary>The HUD canvas content root other HUD code parents itself to.</summary>
@@ -56,6 +57,8 @@ namespace HooliganManager.NewCity
         void LateUpdate()
         {   // the Police top bar already carries the place name and clock: hide this title there so the two never overlap
             if (areaLabel) { bool want = !Police.PoliceMode.Active; if (areaLabel.gameObject.activeSelf != want) areaLabel.gameObject.SetActive(want); }
+            // 23 Dec: the dev strip (DAY/DUSK, HIGH, POLICE) sat on the Police minimap top; the Police HUD owns that corner
+            if (devStrip) { bool want = !Police.PoliceMode.Active; if (devStrip.activeSelf != want) devStrip.SetActive(want); }
         }
 
         void OnLoading(CityAreaId id)
@@ -75,6 +78,7 @@ namespace HooliganManager.NewCity
         void BuildDevPanel()
         {
             var panel = new GameObject("Dev Panel", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            devStrip = panel;
             var rt = (RectTransform)panel.transform;
             rt.SetParent(root, false);
             // bottom-right, above the Police minimap: the top-right row sat under the Police top bar (DISPATCH / SAVE & MENU)

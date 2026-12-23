@@ -98,7 +98,7 @@ namespace HooliganManager.UIKit.Wp15
                 {
                     var d = days[i];
                     loginCards.Add(new Wp15ShopCard { id = "day" + i, sprite = Wp15RewardItem.Of(d.currency, 0).sprite, owned = i < next,
-                        subtitle = d.currency == Currency.Cash ? d.amount.ToString("N0") : "+" + d.amount + (d.bonusAmount > 0 ? " +£" : "") });
+                        subtitle = d.currency == Currency.Cash ? d.amount.ToString("N0") : "+" + d.amount + (d.bonusAmount > 0 ? " +£" + d.bonusAmount.ToString("N0") : "") });   // 23 Dec: the bonus amount was missing ("+3 +£")
                 }
                 return loginCards;
             }

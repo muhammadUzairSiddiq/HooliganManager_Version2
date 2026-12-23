@@ -240,21 +240,22 @@ public sealed class RecruitmentPin : MonoBehaviour
         {
             _frame = WorldButtonLayer.Frame();
             if (!_frame) return;
-            var button = LandscapeUI.Button("RecruitmentPin", _frame, "RECRUITMENT", 0, 0, 210, 48);
+            var button = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.IconPin(_frame, "RecruitmentPin", "RECRUITMENT", LandscapeUI.Gold) : LandscapeUI.Button("RecruitmentPin", _frame, "RECRUITMENT", 0, 0, 210, 48);   // 23 Dec: icon pin, no text plate (client rule)
             button.onClick.AddListener(() => RecruitPackagePanel.Instance.Show(Point, "RECRUITMENT"));
             _pin = button.transform as RectTransform;
-            CityMissionHUD.Style(_pin);
+            if (!HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled) CityMissionHUD.Style(_pin);
             var label = button.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
             if (label) { label.color = Color.white; label.fontSize = 20f; }
         }
         Vector3 projected = cam.WorldToScreenPoint(transform.position + Vector3.up * 4f);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(_frame, projected, null, out var local);
         float x = local.x - _frame.rect.xMin, y = _frame.rect.yMax - local.y;
-        var pinRect = new Rect(x - 105f, y - 24f, 210f, 48f);
+        float pw = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled ? 72f : 210f, ph = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled ? 72f : 48f;
+        var pinRect = new Rect(x - pw * .5f, y - ph * .5f, pw, ph);
         bool visible = (!ModernCityHud.Instance||ModernCityHud.InspectWorld)&&projected.z > 0.1f && x > 250f && x < _frame.rect.width - 190f && y > 120f && y < _frame.rect.height - 70f
-            && !WorldButtonLayer.ChoiceCovers(pinRect);
+            && !WorldButtonLayer.ChoiceCovers(pinRect) && !HooliganManager.UIKit.Wp15.Wp15SimpleHud.ModalOpen;
         _pin.gameObject.SetActive(visible);
-        if (visible) LandscapeUI.Place(_pin, x - 105f, y - 24f, 210f, 48f);
+        if (visible) LandscapeUI.Place(_pin, pinRect.x, pinRect.y, pw, ph);
     }
 
     void OnDestroy() { if (_pin) Destroy(_pin.gameObject); }

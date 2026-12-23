@@ -62,8 +62,22 @@ namespace HooliganManager.UIKit.Wp15
             // keep the order feedback line (it sits inside the dock), hide the old tiles
             var feedback = commandDock.Find("OrderFeedback");
             if (feedback && commandDock.parent) feedback.SetParent(commandDock.parent, true);
+            if (feedback && Wp15SimpleHud.Enabled)
+            {   // 23 Dec client rule: no confirmation bar. The map ping + unit pulse (Wp15OrderPings) show the order; the bar sat on the tiles and ate taps.
+                var cg = feedback.GetComponent<CanvasGroup>(); if (!cg) cg = feedback.gameObject.AddComponent<CanvasGroup>();
+                cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false; feedback.gameObject.SetActive(false);   // out of the dock now, so nothing re-enables it
+            }
             commandDock.gameObject.SetActive(false);
         }
+
+        /// <summary>ModernCityHud calls this every refresh instead of re-enabling its old dock: true = the WP15 tiles own the commands.</summary>
+        public static bool HooliganCommandsVisible(bool want)
+        {
+            if (!Enabled || !hooligan) return false;
+            if (lastHooliganCommands != (want ? 1 : 0)) { lastHooliganCommands = want ? 1 : 0; hooligan.ShowCommands(want); }
+            return true;
+        }
+        static int lastHooliganCommands = -1;
 
         static string Title(string s) { s = (s ?? "").Trim(); return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1).ToLowerInvariant(); }
 

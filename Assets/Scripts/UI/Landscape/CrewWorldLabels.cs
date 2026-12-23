@@ -20,6 +20,7 @@ public sealed class CrewWorldLabels:MonoBehaviour
     {
         if(Time.unscaledTime<nextRefresh)return;nextRefresh=Time.unscaledTime+.1f;
         HideLabels();var battle=BattleManager.instance;var cam=Camera.main;
+        if(HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled)return;   // 23 Dec simple HUD: selection rings + order pings replace the name/destination tags (no text over the 3D view)
         if(!battle||!cam||AgentSelectionManager.BlocksWorldTap())return;
         if(!frame)frame=WorldButtonLayer.Frame();if(!frame)return;
         if(Time.unscaledTime>=nextCleanup){nextCleanup=Time.unscaledTime+1;Prune(battle.PlayerAgents);}
