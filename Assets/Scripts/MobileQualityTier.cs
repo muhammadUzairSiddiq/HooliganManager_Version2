@@ -52,11 +52,12 @@ namespace HooliganManager
             float scale, shadow, lod; int msaa;
             switch (t)
             {
-                case Tier.Low:  scale = 0.65f; shadow = 18f; lod = 0.7f; msaa = 1; break;
+                case Tier.Low:  scale = 0.65f; shadow = 18f; lod = 0.6f; msaa = 1; break;
                 case Tier.High: scale = 0.9f;  shadow = 50f; lod = 1.2f; msaa = 4; break;
-                default:        scale = 0.8f;  shadow = 35f; lod = 1.0f; msaa = 2; break;
+                default:        scale = 0.8f;  shadow = 35f; lod = 0.85f; msaa = 2; break;
             }
             NewCity.CityCrowd.TierDensity = t == Tier.Low ? 0.5f : t == Tier.Mid ? 0.75f : 1f;   // 23 Dec: fewer people on weak devices
+            NewCity.CityCrowd.MeshDistanceScale = t == Tier.Low ? 0.6f : t == Tier.Mid ? 0.8f : 1f;   // 23 Dec: full 3D crowd only close up on weak devices, impostors beyond
             QualitySettings.lodBias = lod;
             QualitySettings.shadowDistance = shadow;
             var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
