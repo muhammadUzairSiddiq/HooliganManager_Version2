@@ -63,7 +63,7 @@ namespace HooliganManager.Frontend.EditorTools
             Time.timeScale = 1f;
             GuidedCityTutorial.EditorExerciseTutorial = false;
             Wp15Ftue.QaPrefix = null;
-            PlayerProgression.UnlockAll = true;
+            PlayerProgression.EditorRealGates = false; PlayerProgression.UnlockAll = true;
             SaveDataInLocal.EditorSaveOverride = null;
             if (error != null) { failed++; body.Add("FAIL runner error: " + error); }
             if (errors.Count > 0) { body.Add("console errors:"); body.AddRange(errors.Select(e => "  " + e)); }
@@ -85,7 +85,8 @@ namespace HooliganManager.Frontend.EditorTools
             Application.logMessageReceived += Log;
             Wp15Ftue.QaPrefix = Qa;
             for (int i = 1; i <= 7; i++) { Wp15Ftue.ResetProgress("hlevel" + i); Wp15Ftue.MarkIntroSeen("hlevel" + i); }   // the story card is not a step; checked by hand in the captures
-            PlayerProgression.UnlockAll = false;                          // the play runner turns it on by default: this test needs the real gates
+            PlayerProgression.EditorRealGates = true;                     // isolated saves otherwise run with everything unlocked
+            PlayerProgression.UnlockAll = false;
             GuidedCityTutorial.EditorExerciseTutorial = true;             // isolated saves normally skip the tutorial hook
 
             // migration: an old campaign starts fully unlocked, a new one on level 1

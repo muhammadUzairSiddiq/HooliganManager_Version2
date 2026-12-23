@@ -60,14 +60,20 @@ public static class PlayerProgression
     public static event Action<Mode, int> OnLevelCompleted;
 
     static bool unlockAllRuntime;
-    const string SessionKey = "HM.Prog.UnlockAll";
+    const string SessionKey = "HM.Prog.UnlockAll", RealGatesKey = "HM.Prog.RealGates";
+#if UNITY_EDITOR
+    /// <summary>Editor only: true = the gates are real even on an isolated save (progression-hooligan playtest).</summary>
+    public static bool EditorRealGates { set { UnityEditor.SessionState.SetBool(RealGatesKey, value); } }
+#endif
     /// <summary>Playtest override: everything unlocked. Editor: on by default for play runners (they set the SessionState key); the progression playtest turns it off.</summary>
     public static bool UnlockAll
     {
         get
         {
 #if UNITY_EDITOR
-            if (UnityEditor.SessionState.GetBool(SessionKey, false)) return true;
+            if (UnityEditor.SessionState.GetBool(RealGatesKey, false)) return unlockAllRuntime;   // the progression playtest wants the real gates
+            // every other editor playtest runs on an isolated save (EditorSaveOverride) or through the play runner: full command set, old behaviour
+            if (UnityEditor.SessionState.GetBool(SessionKey, false) || !string.IsNullOrEmpty(SaveDataInLocal.EditorSaveOverride)) return true;
 #endif
             return unlockAllRuntime;
         }
