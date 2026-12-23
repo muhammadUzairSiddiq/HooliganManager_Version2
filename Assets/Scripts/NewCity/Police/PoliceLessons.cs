@@ -146,12 +146,22 @@ namespace HooliganManager.NewCity.Police
             yield return new WaitForSeconds(after); if (op && !op.Finished) op.Radio(who, line);
         }
 
-        /// <summary>Waits for <paramref name="done"/>, says the closing story line, gives the player a moment, then ends the shift as a success.</summary>
-        static IEnumerator Watch(PoliceOperation op, PoliceOperation.Objective obj, Func<bool> done, string endWho, string endLine, string story)
+        /// <summary>Waits for <paramref name="done"/>, says the closing line, then ends the shift as a success (the ONLY place a lesson is passed: a clock that runs out counts as a retry).
+        /// Soft-lock guards: after 20 s without an order the hint is said again (radio + toast); if <paramref name="lost"/> turns true (target gone) the lesson ends as a retry.</summary>
+        static IEnumerator Watch(PoliceOperation op, PoliceOperation.Objective obj, Func<bool> done, string endWho, string endLine, string story, string hint = null, Func<bool> lost = null)
         {
-            while (op && !op.Finished && !done()) yield return new WaitForSeconds(.4f);
+            float lastOrder = Time.time, lastHint = Time.time;
+            Action<PoliceTeam, TeamTask> onOrder = (t, k) => lastOrder = Time.time;
+            op.OnOrder += onOrder;
+            while (op && !op.Finished && !done())
+            {
+                if (lost != null && lost()) { op.OnOrder -= onOrder; op.Radio("Control", "We lost him. Reset and try that one again."); yield return new WaitForSeconds(3f); if (op && !op.Finished) op.Finish(true); yield break; }
+                if (hint != null && Time.time - Mathf.Max(lastOrder, lastHint) > 20f) { lastHint = Time.time; op.Radio("Control", hint); op.Toast(hint); }
+                yield return new WaitForSeconds(.4f);
+            }
+            if (op) op.OnOrder -= onOrder;
             if (!op || op.Finished) yield break;
-            obj.Done = true; op.Radio(endWho, endLine); op.Feed("LESSON COMPLETE", "icon_check");
+            op.LessonPassed = true; obj.Done = true; op.Radio(endWho, endLine); op.Feed("LESSON COMPLETE", "icon_check");
             op.DebriefExtra += d => d.Add("STORY  " + story);
             yield return new WaitForSeconds(4f);
             if (op && !op.Finished) op.Finish(false);
@@ -165,7 +175,7 @@ namespace HooliganManager.NewCity.Police
             op.ObjectiveArrow("MR PATEL · THE SHOP", () => g ? g.Centre : at);
             op.Urgent("MOVE TO MR PATEL", () => g ? g.Centre : at, () => !obj.Done, 5);
             op.StartCoroutine(Watch(op, obj, () => op.Teams.Any(t => t && t.Available > 0 && Vector3.Distance(t.Centre, g ? g.Centre : at) < 7f),
-                "Mr Patel", "Morning, officer! Good to see you on the street. That's the whole job: be where you're needed.", "Walked the beat to Mr Patel's shop on the first day."));
+                "Mr Patel", "Morning, officer! Good to see you on the street. That's the whole job: be where you're needed.", "Walked the beat to Mr Patel's shop on the first day.", "Tap Alpha, tap MOVE, then tap the ground by Mr Patel."));
         }
 
         static void Lesson2(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
@@ -176,7 +186,7 @@ namespace HooliganManager.NewCity.Police
             op.ObjectiveArrow("ARGUMENT · THE CROWN", () => g ? g.Centre : at);
             op.AddMarker(g.Members[0].transform, "icon_people", "ARGUMENT", default, t => op.Issue(t, TeamTask.Intervene, at, g, null));
             op.StartCoroutine(Watch(op, obj, () => op.Calms >= 1 || !g || g.Anger < .2f,
-                "Control", "Calm again, and nobody in cuffs. That is good policing.", "Talked two locals out of a row."));
+                "Control", "Calm again, and nobody in cuffs. That is good policing.", "Talked two locals out of a row.", "Tap Alpha, tap INTERVENE, then tap the two people arguing."));
         }
 
         static void Lesson3(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
@@ -189,7 +199,7 @@ namespace HooliganManager.NewCity.Police
             op.ObjectiveArrow("RUNNER · PATEL'S", () => p ? p.Position : g.Centre);
             float arrested = -1f;
             op.StartCoroutine(Watch(op, obj, () => { if (op.Arrests >= 1 && arrested < 0) arrested = Time.time; return op.Booked >= 1 || (arrested > 0 && Time.time - arrested > 40f); },
-                "Control", "In the van and booked. A proper first arrest, constable.", "Arrested a shoplifter and saw him booked."));
+                "Control", "In the van and booked. A proper first arrest, constable.", "Arrested a shoplifter and saw him booked.", "Tap Alpha, tap ARREST, then tap the runner. The van will come.", () => !p || Vector3.Distance(p.Position, g.Centre) > 120f));
         }
 
         static void Lesson4(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
@@ -202,7 +212,7 @@ namespace HooliganManager.NewCity.Police
             op.StartCoroutine(Heat(op, a, b));
             float held = -1f;
             op.StartCoroutine(Watch(op, obj, () => { bool line = PoliceOperation.Lines.Any(l => l && l.Formed); if (line && held < 0) held = Time.time; if (!line) held = -1f; return held > 0 && Time.time - held > 8f; },
-                "Control", "Line held and nobody hurt. That's crowd control.", "Held a line between two groups at the Market Cross."));
+                "Control", "Line held and nobody hurt. That's crowd control.", "Held a line between two groups at the Market Cross.", "Tap SEPARATE, then tap the ground between the two groups.", () => !a && !b));
         }
 
         /// <summary>The two groups get angrier until a line stands between them, so the lesson has a reason to be done.</summary>
@@ -226,7 +236,7 @@ namespace HooliganManager.NewCity.Police
                 foreach (var t in op.Teams) if (t) { if (t.Task == TeamTask.Patrol) patrol += .4f; if (t.Task == TeamTask.Guard) guard += .4f; }
                 if (patrol > 8f && !lads) { lads = true; SpawnGroup(op, root, "ROWDY LADS", GroupSide.Home, 3, crown, .45f, null, .15f); op.Radio("Control", "Lads are gathering at the Crown. GUARD it, or BLOCK the road with the riot van."); }
                 return patrol > 8f && (guard > 8f || PoliceOperation.BlockVans.Count > 0);
-            }, "Control", "Visible and steady. That keeps a street quiet.", "Patrolled Market Street and held the Crown."));
+            }, "Control", "Visible and steady. That keeps a street quiet.", "Patrolled Market Street and held the Crown.", "Tap a team, tap PATROL, tap the street. Then GUARD the Crown."));
         }
 
         static void Lesson6(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
@@ -235,12 +245,15 @@ namespace HooliganManager.NewCity.Police
             var g = SpawnGroup(op, root, "RESTLESS FANS", GroupSide.Home, 6, fz, .5f, null, .18f);
             op.StartCoroutine(Say(op, 1.5f, "Control", "Matchday. A restless group by the fan zone: tap a team, tap DISPERSE, tap them. Then put another team on SUPPORT."));
             op.ObjectiveArrow("FAN ZONE", () => g ? g.Centre : fz);
-            float support = 0f;
+            float support = 0f, dispersedAt = -1f;
             op.StartCoroutine(Watch(op, obj, () =>
             {
                 foreach (var t in op.Teams) if (t && t.Task == TeamTask.Support) support += .4f;
-                return (!g || g.Dispersed || g.LiveCount == 0) && support > 5f;
-            }, "Control", "Moved on, and your teams covered each other. You are ready for the big one.", "Dispersed a group at the stadium and supported a team."));
+                bool gone = !g || g.Dispersed || g.LiveCount == 0;
+                if (gone && dispersedAt < 0) dispersedAt = Time.time;
+                // SUPPORT only works while another team needs help, so it cannot be a hard requirement: 25 s after the group moved on the lesson ends anyway
+                return gone && (support > 5f || Time.time - dispersedAt > 25f);
+            }, "Control", "Moved on, and your teams covered each other. You are ready for the big one.", "Dispersed a group at the stadium and supported a team.", "Tap a team, tap DISPERSE, tap the group. Then SUPPORT with another team."));
         }
     }
 }

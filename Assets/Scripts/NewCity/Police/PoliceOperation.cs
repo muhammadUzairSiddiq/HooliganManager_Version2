@@ -36,7 +36,7 @@ namespace HooliganManager.NewCity.Police
         float endReachedAt;
         public int MissionNo; public float Difficulty = 1f;
         /// <summary>23 Dec lessons: no briefing card and no DEPLOY (the clock runs from the start); Allowed = the orders taught so far (null = all).</summary>
-        public bool SkipBriefing; public HashSet<TeamTask> Allowed;
+        public bool SkipBriefing, LessonPassed; public HashSet<TeamTask> Allowed;
         public bool TaskLocked(TeamTask t) => Allowed != null && !Allowed.Contains(t);
         /// <summary>22 Dec: lets scenarios (city shift, matchday) add scorecard lines to the debrief before the career is saved.</summary>
         public event System.Action<System.Collections.Generic.List<string>> DebriefExtra;
@@ -619,6 +619,7 @@ namespace HooliganManager.NewCity.Police
         public void Finish(bool failed)
         {
             if (Finished) return;
+            if (MissionNo >= PoliceLessons.First && MissionNo < PoliceLessons.First + 6 && !LessonPassed) failed = true;   // 24 Dec: a lesson is passed only by doing it; the clock or a lost target means retry
             Finished = true; Failed = failed;
             foreach (var o in Objectives) if (!o.Done && !o.Failed && o.Main && !failed) o.Done = EvaluateAtEnd?.Invoke(o) ?? true;
             int missed = Objectives.Count(o => o.Main && (o.Failed || !o.Done));
