@@ -38,9 +38,10 @@ namespace HooliganManager.NewCity
         void OnEnable() => Active = this;
         void OnDisable() { if (Active == this) Active = null; }
 
-        void Start()
+        System.Collections.IEnumerator Start()   // 23 Dec: cars are spawned and merged over several frames (4 ms budget per frame), not in one spike
         {
-            if (lanes.Count == 0 || models.Length == 0) { enabled = false; return; }
+            if (lanes.Count == 0 || models.Length == 0) { enabled = false; yield break; }
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             bool medium = CityQualityTiers.Instance && CityQualityTiers.Instance.Current == CityQualityTier.Medium;
             int n = medium ? carsMedium : carsHigh;
             var random = new System.Random(gameObject.scene.name.GetHashCode());
@@ -62,9 +63,9 @@ namespace HooliganManager.NewCity
                 var r = go.GetComponentsInChildren<Renderer>();
                 float length = 4.5f;
                 if (r.Length > 0) { var b = r[0].bounds; foreach (var x in r) b.Encapsulate(x.bounds); length = Mathf.Max(b.size.x, b.size.z); }
-                cars.Add(new Car { t = go.transform, lane = lane, s = s, v = speed, length = length });
+                var car = new Car { t = go.transform, lane = lane, s = s, v = speed, length = length }; cars.Add(car); Pose(car);
+                if (sw.Elapsed.TotalMilliseconds > 4.0) { yield return null; sw.Restart(); }
             }
-            foreach (var c in cars) Pose(c);
         }
 
         void Pose(Car c)
