@@ -57,6 +57,7 @@ namespace HooliganManager.NewCity
                 var go = Instantiate(model, transform);
                 go.name = "Traffic " + model.name;
                 foreach (var col in go.GetComponentsInChildren<Collider>()) Destroy(col);
+                VehicleSizing.Apply(go);   // 23 Dec: realistic car length before the mesh merge and the length measure below
                 if (Application.isPlaying) NewCityMeshMerge.Merge(go.transform, model.name);   // 20 Dec: one mesh per car (draw calls)
                 var r = go.GetComponentsInChildren<Renderer>();
                 float length = 4.5f;

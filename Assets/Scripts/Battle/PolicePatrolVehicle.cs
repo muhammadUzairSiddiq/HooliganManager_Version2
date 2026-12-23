@@ -116,7 +116,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
         var host=new GameObject(index==0?"PLAYER POLICE PATROL VAN":"PLAYER POLICE PATROL CAR "+(index+1));host.transform.position=road.position;
         var vehicle=host.AddComponent<PolicePatrolVehicle>();vehicle.Index=index;
         var modelBounds=CreatePatrolModel(prefab,host.transform);
-        vehicle.Doors=PoliceCarDoors.Ensure(host);
+        vehicle.Doors=PoliceCarDoors.Ensure(host);host.AddComponent<HooliganManager.NewCity.VehicleGrounding>();
         var hit=host.AddComponent<BoxCollider>();hit.isTrigger=true;
         // Tap box and walk-around obstacle match the real (scaled) car, so officers go round it, never through it.
         var local=modelBounds.size.sqrMagnitude>.1f?new Vector3(Mathf.Min(modelBounds.size.x,modelBounds.size.z),modelBounds.size.y,Mathf.Max(modelBounds.size.x,modelBounds.size.z)):new Vector3(2.7f,2.5f,5.5f);
