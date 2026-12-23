@@ -39,7 +39,8 @@ public class AgentSelectionManager : MonoBehaviour
 
     [Header("Tap vs Drag")]
     [Tooltip("Max finger travel (px) still counted as a tap. Beyond this it's a camera drag and is ignored.")]
-    [SerializeField] private float dragThresholdPixels = 18f;
+    [SerializeField] private float dragThresholdDp = 10f;   // tap vs drag slop in dp (density independent)
+    float DragSlop => Mathf.Max(8f, TouchDp.Px(dragThresholdDp));
 
     // A gesture that ever had 2+ fingers (pinch/zoom) or dragged far is not a tap.
     private bool _multiTouchThisGesture;
@@ -124,12 +125,12 @@ public class AgentSelectionManager : MonoBehaviour
                 if(overUi) ConsumeUiPointer();
             }
             if(mouse.leftButton.isPressed)
-                _mouseDragged |= Vector2.Distance(position,_mouseDown)>dragThresholdPixels;
-            if(mouse.leftButton.wasReleasedThisFrame && _mouseTap && !_mouseDragged && Vector2.Distance(position,_mouseDown)<=dragThresholdPixels)
+                _mouseDragged |= Vector2.Distance(position,_mouseDown)>DragSlop;
+            if(mouse.leftButton.wasReleasedThisFrame && _mouseTap && !_mouseDragged && Vector2.Distance(position,_mouseDown)<=DragSlop)
                 QueueTap(position);
         }
         foreach(var touch in Touch.activeTouches)
-            if(Vector2.Distance(touch.screenPosition,touch.startScreenPosition)>dragThresholdPixels)_touchDragged=true;
+            if(Vector2.Distance(touch.screenPosition,touch.startScreenPosition)>DragSlop)_touchDragged=true;
     }
 
     private void OnFingerDown(Finger finger)
@@ -149,7 +150,7 @@ public class AgentSelectionManager : MonoBehaviour
     {
         if (RtsGestureController.Instance) return;
         var t = finger.currentTouch;
-        float dpiThreshold = Mathf.Max(dragThresholdPixels, Screen.height * 0.02f);
+        float dpiThreshold = DragSlop;
         bool wasTap = t.phase != UnityEngine.InputSystem.TouchPhase.Canceled && !_multiTouchThisGesture && !_touchDragged && !_touchStartedOnUI &&
                       Vector2.Distance(t.screenPosition, t.startScreenPosition) <= dpiThreshold;
 

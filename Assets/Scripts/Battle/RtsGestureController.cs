@@ -26,7 +26,7 @@ public sealed class RtsGestureController : MonoBehaviour
     LineRenderer preview;
     GameObject routePreview;
     const float HoldSeconds = .5f;
-    float Tolerance => Mathf.Max(18f, Screen.height * .018f);
+    float Tolerance => Mathf.Max(8f, TouchDp.Px(TouchDp.TapSlopDp));
 
     void Awake() { Instance = this; selection = GetComponent<AgentSelectionManager>(); view = Camera.main; }
     void OnDisable() { Cancel(); down = false; }

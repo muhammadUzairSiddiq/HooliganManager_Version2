@@ -242,6 +242,7 @@ public class CameraPanTouchOnly : MonoBehaviour
 
         if(!RtsGestureController.BlocksCamera||Touch.activeTouches.Count>1)HandleTouch();
         HandleEditorInput();
+        StepInertia();
         if(IsFollowingMember)MoveFocus(CrewTrackingSystem.WorldPosition(_followedMember));
         else if (_followSelection && TryGetSelectionCentroid(out var followed)) MoveFocus(followed);
         // Keep the preferred camera low, then lift only while a building blocks
@@ -294,7 +295,7 @@ public class CameraPanTouchOnly : MonoBehaviour
             }
             else if (t.phase == TouchPhase.Moved)
             {
-                if (Vector2.Distance(t.screenPosition, _gestureStartPos) > tapMaxMovePixels)
+                if (Vector2.Distance(t.screenPosition, _gestureStartPos) > TouchDp.Px(TouchDp.TapSlopDp))
                     _movedThisGesture = true;
 
                 if (_movedThisGesture)
@@ -302,12 +303,14 @@ public class CameraPanTouchOnly : MonoBehaviour
                     Vector2 curr = t.screenPosition;
                     Vector2 prev = t.screenPosition - t.delta;
                     DragPan(prev, curr);
+                    TrackInertia();
                 }
             }
             else if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
             {
                 // World taps belong to selection/orders. Only squad UI or the
                 // explicit center button should recenter the RTS camera.
+                if (!_movedThisGesture || t.phase == TouchPhase.Canceled || Time.unscaledTime - _lastMoveTime > 0.08f) _inertia = Vector3.zero;
                 _fingerDownCount = 0;
                 _uiGesture = false;
             }
@@ -319,11 +322,17 @@ public class CameraPanTouchOnly : MonoBehaviour
             var t1 = touches[0];
             var t2 = touches[1];
             if(IsPointerOverUI(t1.screenPosition)||IsPointerOverUI(t2.screenPosition)){_uiGesture=true;return;}
-            float prevDist = Vector2.Distance(t1.screenPosition - t1.delta, t2.screenPosition - t2.delta);
+            _inertia = Vector3.zero;
+            Vector2 p1 = t1.screenPosition - t1.delta, p2 = t2.screenPosition - t2.delta;
+            float prevDist = Vector2.Distance(p1, p2);
             float currDist = Vector2.Distance(t1.screenPosition, t2.screenPosition);
-            float deltaDist = currDist - prevDist;
+            // Pinch in dp (2.6 px/dp = the density this speed was tuned on), so phone and tablet feel the same.
+            float deltaDist = (currDist - prevDist) / TouchDp.PixelsPerDp * 2.6f;
             if (Mathf.Abs(deltaDist) > 0.01f)
                 Zoom(deltaDist * pinchZoomSpeed);
+            // Two-finger pan: the midpoint drags the world (clamped like one-finger pan).
+            Vector2 midPrev = (p1 + p2) * 0.5f, midCurr = (t1.screenPosition + t2.screenPosition) * 0.5f;
+            if ((midCurr - midPrev).sqrMagnitude > 0.25f) DragPan(midPrev, midCurr);
         }
     }
 
@@ -331,7 +340,7 @@ public class CameraPanTouchOnly : MonoBehaviour
     {
         float now = Time.unscaledTime;
         if (now - _lastTapTime <= doubleTapWindow &&
-            Vector2.Distance(pos, _lastTapPos) <= tapMaxMovePixels * 2.5f)
+            Vector2.Distance(pos, _lastTapPos) <= TouchDp.Px(TouchDp.TapSlopDp) * 2.5f)
         {
             _lastTapTime = -10f;
             // Google Maps style: glide to player.
@@ -386,7 +395,7 @@ public class CameraPanTouchOnly : MonoBehaviour
             }
             if (_mouseGesture && mouse.leftButton.isPressed)
             {
-                _mouseDragged |= Vector2.Distance(position, _mouseStart) > 18f;
+                _mouseDragged |= Vector2.Distance(position, _mouseStart) > TouchDp.Px(TouchDp.TapSlopDp);
                 if (_mouseDragged) DragPan(position - mouse.delta.ReadValue(), position);
             }
             if (mouse.leftButton.wasReleasedThisFrame)
@@ -419,7 +428,26 @@ public class CameraPanTouchOnly : MonoBehaviour
         Vector3 delta = (worldPrev - worldCurr) * dragPanSpeed;
         if (invertDrag) delta = -delta;
         delta.y = 0f;
+        _lastDragDelta = delta;
         PanBy(delta);
+    }
+
+    // One-finger drag inertia: the release velocity glides out and decays. A new touch stops it at once.
+    private Vector3 _lastDragDelta, _inertia; private float _lastMoveTime;
+    private const float InertiaDecay = 4.5f, InertiaMaxSpeed = 120f, InertiaMinSpeed = 0.6f;
+    private void TrackInertia()
+    {
+        float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-4f);
+        var v = Vector3.ClampMagnitude(_lastDragDelta / dt, InertiaMaxSpeed);
+        _inertia = Vector3.Lerp(_inertia, v, 0.5f); _lastMoveTime = Time.unscaledTime;
+        _lastDragDelta = Vector3.zero;
+    }
+    private void StepInertia()
+    {
+        if (Touch.activeTouches.Count > 0 || _inertia.sqrMagnitude < InertiaMinSpeed * InertiaMinSpeed) { if (Touch.activeTouches.Count > 0) _inertia = Vector3.zero; return; }
+        float dt = Time.unscaledDeltaTime;
+        PanBy(_inertia * dt);
+        _inertia *= Mathf.Exp(-InertiaDecay * dt);
     }
 
     private void PanBy(Vector3 worldDelta)
