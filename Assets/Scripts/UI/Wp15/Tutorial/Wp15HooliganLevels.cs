@@ -300,19 +300,5 @@ namespace HooliganManager.UIKit.Wp15
             Start(level, GameManager.Data);
         }
 
-        // ── HUD gate: Wp15HudGate asks with its own ids, PlayerProgression answers with the level table ──
-        static readonly Dictionary<string, string> gateIds = new Dictionary<string, string>
-        {
-            { "cmd.move", PlayerProgression.F.Move }, { "cmd.stop", PlayerProgression.F.Move }, { "cmd.attack", PlayerProgression.F.Attack }, { "cmd.guard", PlayerProgression.F.Guard },
-            { "cmd.patrol", PlayerProgression.F.Patrol }, { "cmd.retreat", PlayerProgression.F.Retreat }, { "cmd.special", PlayerProgression.F.Popups },
-            { "minimap", PlayerProgression.F.Minimap }, { "stats", PlayerProgression.F.Stats }, { "feed", PlayerProgression.F.Feed }, { "hud.full", PlayerProgression.F.HudFull },
-        };
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
-        static void ConnectHudGate()
-        {
-            Wp15HudGate.Connect(
-                id => !gateIds.TryGetValue(id ?? "", out var mine) || PoliceCityMode.Active && id.StartsWith("cmd.") || PlayerProgression.IsUnlocked(mine),
-                notify => PlayerProgression.OnUnlocked += f => { foreach (var kv in gateIds) if (kv.Value == f && kv.Key != "cmd.stop") notify(kv.Key); });
-        }
     }
 }
