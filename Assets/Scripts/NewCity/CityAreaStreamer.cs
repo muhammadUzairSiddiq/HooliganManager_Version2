@@ -95,19 +95,29 @@ namespace HooliganManager.NewCity
             if (Instance == this) { Instance = null; CityStreamView.Active = false; }
         }
 
+        /// <summary>24 Dec: Hooligan Home has no CityCameraRig (it uses the old pan camera), so the streamer takes the ground point under the screen centre of the main camera.</summary>
+        static Vector3? HomeCameraFocus()
+        {
+            var cam = Camera.main; if (!cam) return null;
+            var ray = cam.ViewportPointToRay(new Vector3(.5f, .5f, 0f));
+            if (Mathf.Abs(ray.direction.y) < .01f) return null;
+            float t = -ray.origin.y / ray.direction.y; if (t < 0f) return null;
+            var p = ray.origin + ray.direction * t; p.y = 0f; return p;
+        }
+
         void Update()
         {
             var rig = CityCameraRig.Instance;
-            if (rig) CityStreamView.Focus = rig.Focus;
+            var focusNow = rig ? rig.Focus : HomeCameraFocus(); if (rig || focusNow.HasValue) CityStreamView.Focus = rig ? rig.Focus : focusNow.Value;
             if (Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + tickSeconds;
             var loader = AreaLoader.Instance;
             if (loader && loader.IsLoading) return;   // a teleport load owns the scenes
-            if (!rig) return;
+            if (!rig && !focusNow.HasValue) return;
 
             Sync();
             if (loaded.Count == 0) return;
-            var focus = rig.Focus;
+            var focus = rig ? rig.Focus : focusNow.Value;
             UpdateFocusArea(focus);
 
             if (cleanupDue) CalmCleanup(focus);
