@@ -61,7 +61,9 @@ namespace HooliganManager.NewCity
         public static bool InView(CityArea area, float margin = 90f)
         {
             if (!Active || !area) return true;
-            return CityWorldLayout.Contains(CityWorldLayout.Grow(area.GroundRect, margin), Focus);
+            // 23 Dec: the baked groundRect is world space only after stream-layout:apply; accept either it or the catalogue world rect so a not-yet-baked or local rect never puts the area to sleep
+            if (CityWorldLayout.Contains(CityWorldLayout.Grow(area.GroundRect, margin), Focus)) return true;
+            return CityWorldLayout.Streamed(area.Id) && CityWorldLayout.Contains(CityWorldLayout.Grow(CityWorldLayout.Ground(area.Id), margin), Focus);
         }
 
         /// <summary>Distance from the camera focus to a point on the ground plane.</summary>
