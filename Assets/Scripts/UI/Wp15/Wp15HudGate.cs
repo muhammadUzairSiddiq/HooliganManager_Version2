@@ -110,14 +110,15 @@ namespace HooliganManager.UIKit.Wp15
         };
 
         /// <summary>Hides <paramref name="go"/> until <paramref name="feature"/> is unlocked. Safe to call twice; null-safe.</summary>
-        public static void Gate(GameObject go, string feature)
+        /// <param name="hideWhileCoach">24 Dec layout audit: pieces that sit in the coach card's slot (Police radio strip, Hooligan matchday bar) also step aside while a coach message shows.</param>
+        public static void Gate(GameObject go, string feature, bool hideWhileCoach = false)
         {
             if (!go || string.IsNullOrEmpty(feature)) return;
             var g = go.GetComponent<Wp15Gated>(); if (!g) g = go.AddComponent<Wp15Gated>();
-            g.Feature = feature; g.Apply(false);
+            g.Feature = feature; g.HideWhileCoach |= hideWhileCoach; g.Apply(false);
         }
 
-        public static void Gate(Transform root, string path, string feature) { var t = root ? root.Find(path) : null; if (t) Gate(t.gameObject, feature); }
+        public static void Gate(Transform root, string path, string feature, bool hideWhileCoach = false) { var t = root ? root.Find(path) : null; if (t) Gate(t.gameObject, feature, hideWhileCoach); }
 
         // ---------------- one message at a time: coach > objective > toast
 
@@ -133,8 +134,15 @@ namespace HooliganManager.UIKit.Wp15
     /// <summary>A HUD piece that belongs to a feature. Locked: alpha 0, no taps. Unlock: flies in and pulses once.</summary>
     public sealed class Wp15Gated : MonoBehaviour
     {
-        public string Feature;
-        CanvasGroup group; bool shown = true, applied;
+        public string Feature; public bool HideWhileCoach;
+        CanvasGroup group; bool shown = true, applied, coachAway;
+
+        void Update()
+        {
+            if (!HideWhileCoach) return;
+            bool busy = Wp15HudGate.CoachBusy; if (busy == coachAway) return;
+            coachAway = busy; Apply(false);
+        }
 
         void OnEnable() { Wp15HudGate.Refresh += OnRefresh; Apply(false); }
         void OnDisable() { Wp15HudGate.Refresh -= OnRefresh; }
@@ -143,7 +151,7 @@ namespace HooliganManager.UIKit.Wp15
         public void Apply(bool animate)
         {
             if (!group) group = Wp15Ui.Group(this);
-            bool on = Wp15HudGate.On(Feature);
+            bool unlocked = Wp15HudGate.On(Feature), on = unlocked && !coachAway;
             if (applied && on == shown) return;
             bool appearing = applied && on && !shown;
             applied = true; shown = on;

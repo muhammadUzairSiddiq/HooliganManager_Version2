@@ -154,7 +154,7 @@ namespace HooliganManager.Frontend.EditorTools
                 if (!f || f.Ended) { Check(false, $"FTUE ended before step {i + 1}"); yield break; }
                 if (f.StepIndex > i) { Check(false, $"step {i + 1} was skipped by the FTUE (now at {f.StepIndex + 1})"); continue; }
                 var step = f.CurrentStep;
-                if (i == 0 || i == 2 || i == 4) { foreach (var sz in new[] { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) }) { Wp15HudPlaytest.SetGameView(sz); yield return 1.4f; Directory.CreateDirectory("Artifacts/NewCity/Captures/Client_23Dec/tutorial"); ScreenCapture.CaptureScreenshot("Artifacts/NewCity/Captures/Client_23Dec/tutorial/" + (Police ? "police" : "hooligan") + "_step" + (i + 1) + "_" + sz.x + "x" + sz.y + ".png"); yield return 0.6f; } }
+                if (i == 0 || i == 2 || i == 4) { foreach (var sz in new[] { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536), new Vector2Int(1920, 1080) }) { Wp15HudPlaytest.SetGameView(sz); yield return 1.4f; Directory.CreateDirectory("Artifacts/NewCity/Captures/Client_23Dec/tutorial"); ScreenCapture.CaptureScreenshot("Artifacts/NewCity/Captures/Client_23Dec/tutorial/" + (Police ? "police" : "hooligan") + "_step" + (i + 1) + "_" + sz.x + "x" + sz.y + ".png"); yield return 0.6f; } }
                 float limit = Police ? 150f : i == 2 || i == 3 ? 360f : 150f;   // capture and recruit include walking and HQ construction
                 double t0 = EditorApplication.timeSinceStartup, lastWorld = -100;
                 var how = new List<string>(); int attempt = 0;

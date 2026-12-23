@@ -115,7 +115,7 @@ namespace HooliganManager.NewCity.Police
                 HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(transport.gameObject, HooliganManager.UIKit.Wp15.Wp15HudGate.Stats);
                 HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(follow.gameObject, HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
                 HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "Dispatch", HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
-                HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "Coach", HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
+                HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "Coach", HooliganManager.UIKit.Wp15.Wp15HudGate.Full, true);   // radio strip steps aside for the coach card (same slot)
             }
             followLabel = follow.GetComponentInChildren<TextMeshProUGUI>();
             transportText = LandscapeUI.Text("Resources", transport, "", 12, 54, 250, 88, 16, LandscapeUI.White); transportText.richText = true; ReferenceHudSkin.Type(transportText);

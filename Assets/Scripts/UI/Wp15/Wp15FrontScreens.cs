@@ -90,8 +90,23 @@ namespace HooliganManager.UIKit.Wp15
             matchday = Wp15Ui.Text(next.transform, "", Wp15Anchor.TopLeft, 46, 76, 540, 50, T.h3, T.text, true);
             opponent = Wp15Ui.Text(next.transform, "", Wp15Anchor.TopLeft, 46, 126, 540, 40, 26, T.textMuted);
             play = Wp15Ui.Button(Safe, "Play", "play", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.BottomRight, 48, 48, 620);
-            play.Primary(); play.Clicked += Route(Wp15Router.Play); play.gameObject.AddComponent<Wp15Breathe>().amount = .025f;
+            bool newPlayer = NewPlayer();
+            play.Primary(); play.Clicked += Route(newPlayer ? "mode:home" : Wp15Router.Play); play.gameObject.AddComponent<Wp15Breathe>().amount = .025f;
+            if (newPlayer)
+            {   // 24 Dec first launch: START goes straight into Hooligan level 1 (no mode select, no popups); Police is one tap away
+                play.SetLabel("START"); play.GetComponent<Wp15Breathe>().amount = .06f;
+                var police = Wp15Ui.Button(Safe, "Play Police instead", "van", Wp15Accent.Police, Wp15ButtonSize.Medium, Wp15Anchor.BottomRight, 48, 196, 620);
+                police.Clicked += Route("mode:police"); Enter(police, Wp15Enter.Pop, .36f);
+                next.gameObject.SetActive(false);   // the matchday card waits until the first career exists
+            }
             Enter(next, Wp15Enter.SlideLeft, .2f); Enter(play, Wp15Enter.Pop, .3f);
+        }
+
+        /// <summary>24 Dec: brand-new player = no Hooligan and no Police save yet. Returning players keep the normal menu.</summary>
+        static bool NewPlayer()
+        {
+            var mm = UnityEngine.Object.FindFirstObjectByType<MainMenuController>();
+            return mm && !mm.Wp15SaveExists(false) && !mm.Wp15SaveExists(true);
         }
 
         void NavTile(Transform parent, string icon, string label, string action, Color c)

@@ -16,7 +16,7 @@ namespace HooliganManager.UIKit.Wp15
     /// </summary>
     public sealed class Wp15Coach : MonoBehaviour
     {
-        public const float CardWidth = 960, CardTopFallback = 104, CardBottomInset = 214, CardRead = 330, CardDo = 190, CardCompact = 104, CardResult = 170;
+        public const float CardWidth = 960, CardTopFallback = 104, CardBottomInset = 214, ArrowBottomBand = 300, CardRead = 330, CardDo = 190, CardCompact = 104, CardResult = 170;
 
         public Action PrimaryPressed, SecondaryPressed, SkipStepPressed, SkipAllPressed;
         public TutorialGesture Gesture = TutorialGesture.Tap;
@@ -204,12 +204,20 @@ namespace HooliganManager.UIKit.Wp15
 
         /// <summary>HUD top bar the card sits under (set by ModernCityHud / PoliceScreenHud). Unity-null when gone.</summary>
         public static RectTransform TopBar;
+        float topSlotY = CardTopFallback;
+        static Rect Grow(Rect r, float m) => new Rect(r.x - m, r.y - m, r.width + 2f * m, r.height + 2f * m);
+        /// <summary>Screen rect the card has (or would have) in its one standard slot: top-centre under the HUD top bar.</summary>
+        Rect TopSlotScreenRect()
+        {
+            var r = CardScreenRect(); if (!dockBottom) return r;
+            Safe.GetWorldCorners(corners); float top = corners[1].y - topSlotY * Mathf.Max(.01f, Canvas.scaleFactor);
+            return new Rect(r.x, top - r.height, r.width, r.height);
+        }
 
         /// <summary>Always the same spot: top-centre, 16 px under the HUD top bar (or the fallback inset when there is none).</summary>
         float dockedY = -1f, nextDock;
         void Dock(bool force = true)
         {
-            if (dockBottom) { if (force || dockedY != -2f) { dockedY = -2f; Wp15Ui.Place(card, Wp15Anchor.Bottom, 0, CardBottomInset, CardWidth, card.sizeDelta.y); } return; }   // above the command tiles
             float y = CardTopFallback;
             if (TopBar && TopBar.gameObject.activeInHierarchy)
             {
@@ -219,6 +227,8 @@ namespace HooliganManager.UIKit.Wp15
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(Safe, bottom, null, out var local))
                     y = Mathf.Max(24f, Safe.rect.yMax - local.y + 16f);
             }
+            topSlotY = y;   // remembered while docked at the bottom: the UI-target rule tests the top slot, not the current spot
+            if (dockBottom) { if (force || dockedY != -2f) { dockedY = -2f; Wp15Ui.Place(card, Wp15Anchor.Bottom, 0, CardBottomInset, CardWidth, card.sizeDelta.y); } return; }   // above the command tiles
             if (force || Mathf.Abs(y - dockedY) > 2f) { dockedY = y; Wp15Ui.Place(card, Wp15Anchor.Top, 0, y, CardWidth, card.sizeDelta.y); }
         }
 
@@ -275,11 +285,17 @@ namespace HooliganManager.UIKit.Wp15
                     bool onScreen = p.z > 0f && p.x > m && p.x < Screen.width - m && p.y > m && p.y < Screen.height - m;
                     if (onScreen) { float s = worldSize.x * Canvas.scaleFactor; sr = new Rect(p.x - s * .5f, p.y - s * .5f, s, s); }
                     else
-                    {   // off screen: no ring / hand in empty space; an arrow on the screen edge points at it
-                        var c = new Vector2(Screen.width * .5f, Screen.height * .5f);
+                    {   // off screen: no ring / hand in empty space; an arrow points at it from the edge of the FREE zone:
+                        // inside the safe area (notch), under the coach card, above the command bar + minimap band (24 Dec layout audit)
+                        float s = Mathf.Max(.01f, Canvas.scaleFactor); var sa = Screen.safeArea;
+                        float left = sa.xMin + 110f * s, right = sa.xMax - 110f * s, bottom = sa.yMin + ArrowBottomBand * s, top = sa.yMax - 110f * s;
+                        if (card.gameObject.activeSelf) { var cr = CardScreenRect(); if (dockBottom) bottom = Mathf.Max(bottom, cr.yMax + 70f * s); else top = Mathf.Min(top, cr.yMin - 70f * s); }
+                        if (top - bottom < 120f * s) { float mid = (top + bottom) * .5f; top = mid + 60f * s; bottom = mid - 60f * s; }
+                        var c = new Vector2((left + right) * .5f, (top + bottom) * .5f);
                         var d = new Vector2(p.x, p.y) - c; if (p.z < 0f) d = -d; if (d.sqrMagnitude < 1f) d = Vector2.up;
-                        float k = Mathf.Min((Screen.width * .5f - 110f) / Mathf.Max(1f, Mathf.Abs(d.x)), (Screen.height * .5f - 110f) / Mathf.Max(1f, Mathf.Abs(d.y)));
-                        arrowAt = d * k / Mathf.Max(.01f, Canvas.scaleFactor); arrowAngle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 180f;   // the "back" icon points left
+                        float k = Mathf.Min((right - left) * .5f / Mathf.Max(1f, Mathf.Abs(d.x)), (top - bottom) * .5f / Mathf.Max(1f, Mathf.Abs(d.y)));
+                        var at = c + d * k;
+                        arrowAt = (at - new Vector2(Screen.width * .5f, Screen.height * .5f)) / s; arrowAngle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 180f;   // the "back" icon points left
                         arrow = true;
                     }
                 }
@@ -292,6 +308,12 @@ namespace HooliganManager.UIKit.Wp15
             TargetUnderCard = under;
             if (!under) underSince = -1f; else if (underSince < 0f) underSince = Time.unscaledTime;
             else if (!dockBottom && Time.unscaledTime - underSince > 1.5f) { dockBottom = true; Dock(); }
+            if (visible && ui && card.gameObject.activeSelf)
+            {   // 24 Dec layout audit: a UI target is never under the card. Top slot by default; a target in the top half that the
+                // top slot would cover moves the card to the bottom slot at once (and back), no waiting
+                bool wantBottom = sr.center.y > Screen.height * .5f && TopSlotScreenRect().Overlaps(Grow(sr, 16f));
+                if (wantBottom != dockBottom) { dockBottom = wantBottom; Dock(); }
+            }
             if (arrow != edgeArrow.gameObject.activeSelf) edgeArrow.gameObject.SetActive(arrow);
             if (arrow)
             {

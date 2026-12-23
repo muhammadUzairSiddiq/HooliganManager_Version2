@@ -517,7 +517,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         {   // 23 Dec progression: level 1 shows only objective, crew, MOVE and the menu; the rest appears as it unlocks
             foreach (var n in new[] { "Cash", "Crew" }) HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "CityTop/StatusFields/" + n, HooliganManager.UIKit.Wp15.Wp15HudGate.Stats);
             foreach (var n in new[] { "Reputation", "Morale", "PoliceHeat", "Matchday" }) HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "CityTop/StatusFields/" + n, HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
-            HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "LiveMatchday", HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
+            HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "LiveMatchday", HooliganManager.UIKit.Wp15.Wp15HudGate.Full, true);   // also steps aside for the coach card (same slot)
             HooliganManager.UIKit.Wp15.Wp15HudGate.Gate(frame, "Journey/Next", HooliganManager.UIKit.Wp15.Wp15HudGate.Full);
         }
     }

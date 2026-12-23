@@ -20,7 +20,7 @@ namespace HooliganManager.Frontend.EditorTools
         const string Dir = "Artifacts/NewCity/Captures/Client_23Dec/";
         static Vector2Int Size = new Vector2Int(2400, 1080);
         /// <summary>24 Dec: every shot also at 2048x1536 (iPad 4:3) into Client_23Dec/2048x1536/.</summary>
-        static readonly Vector2Int[] Sizes = { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) };
+        static readonly Vector2Int[] Sizes = { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536), new Vector2Int(1920, 1080) };   // 24 Dec: + 1920x1080 (layout audit)
 
         public static void Run()
         {
