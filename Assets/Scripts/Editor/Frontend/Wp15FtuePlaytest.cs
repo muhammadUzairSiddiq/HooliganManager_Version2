@@ -153,7 +153,7 @@ namespace HooliganManager.Frontend.EditorTools
                 if (!f || f.Ended) { Check(false, $"FTUE ended before step {i + 1}"); yield break; }
                 if (f.StepIndex > i) { Check(false, $"step {i + 1} was skipped by the FTUE (now at {f.StepIndex + 1})"); continue; }
                 var step = f.CurrentStep;
-                if (i == 0) { Wp15HudPlaytest.SetGameView(new Vector2Int(2400, 1080)); yield return 1.5f; Directory.CreateDirectory("Artifacts/NewCity/Captures/Client_23Dec"); ScreenCapture.CaptureScreenshot("Artifacts/NewCity/Captures/Client_23Dec/" + (Police ? "13_police_tutorial_step1.png" : "10_hooligan_tutorial_step1.png")); yield return 0.5f; }
+                if (Police ? i == 1 : i == 0) { Wp15HudPlaytest.SetGameView(new Vector2Int(2400, 1080)); yield return 1.5f; Directory.CreateDirectory("Artifacts/NewCity/Captures/Client_23Dec"); ScreenCapture.CaptureScreenshot("Artifacts/NewCity/Captures/Client_23Dec/" + (Police ? "13_police_tutorial_step1.png" : "10_hooligan_tutorial_step1.png")); yield return 0.5f; }
                 float limit = Police ? 150f : i == 2 || i == 3 ? 360f : 150f;   // capture and recruit include walking and HQ construction
                 double t0 = EditorApplication.timeSinceStartup, lastWorld = -100;
                 var how = new List<string>(); int attempt = 0;

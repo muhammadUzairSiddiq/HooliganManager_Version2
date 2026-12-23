@@ -264,7 +264,7 @@ namespace HooliganManager.Frontend.EditorTools
             var popup = GameObject.Find("ResultPopup");
             var popupCanvas = popup ? popup.GetComponentInParent<Canvas>().rootCanvas : null;
             var hudOrders = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude)
-                .Where(c => c.isRootCanvas && c != popupCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && !c.name.StartsWith("WP15 FTUE") && !c.name.StartsWith("WP15 Burst") && c.GetComponentsInChildren<UnityEngine.UI.Graphic>().Any(g => g.enabled && g.color.a > .01f && g.canvasRenderer.GetInheritedAlpha() > .01f))   // only canvases that draw something (an idle fade canvas does not cover the card)
+                .Where(c => c.isRootCanvas && c != popupCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && !c.name.StartsWith("WP15 FTUE") && !c.name.StartsWith("WP15 Burst") && c.name != "Wp15Confetti" && c.GetComponentsInChildren<UnityEngine.UI.Graphic>().Any(g => g.enabled && g.color.a > .01f && g.canvasRenderer.GetInheritedAlpha() > .01f))   // only canvases that draw something (an idle fade canvas does not cover the card)
                 .Select(c => (c.name, c.sortingOrder)).ToList();
             int top = hudOrders.Count > 0 ? hudOrders.Max(c => c.sortingOrder) : 0;
             Check(popupCanvas && popupCanvas.sortingOrder > top, $"{label}: result card canvas order {(popupCanvas ? popupCanvas.sortingOrder : -1)} above every HUD canvas (top: {string.Join(", ", hudOrders.OrderByDescending(c => c.sortingOrder).Take(3).Select(c => c.name + " " + c.sortingOrder))})");

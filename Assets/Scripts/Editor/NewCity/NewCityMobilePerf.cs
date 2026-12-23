@@ -273,7 +273,7 @@ namespace HooliganManager.NewCity.EditorTools
 
         /// <summary>Averages over <paramref name="frames"/> rendered frames after a settle. Two independent sources per row: UnityStats (Game view) and the ProfilerRecorder Render counters;
         /// a row is flagged SUSPECT when they disagree by more than 3x or the draw count is implausibly low (the 22 Dec run read 17 draw calls with the recorders alone).</summary>
-        static int EmptyFrames;
+        static int EmptyFrames; static double LastDraw, LastMainMs, LastFrameMs;
         static IEnumerator Sample(string name, int frames = 120)
         {
             for (int i = 0; i < 20; i++) yield return null;   // settle: culler slices (4 frames), LODs, animators
@@ -317,7 +317,7 @@ namespace HooliganManager.NewCity.EditorTools
             string Avg(string k, double div = 1, string f = "0") => l.TryGetValue(k, out var v) && v.Count > 0 ? (v.Average() / div).ToString(f) : "n/a";
             double A(string k) => l.TryGetValue(k, out var v) && v.Count > 0 ? v.Average() : double.NaN;
             var dt = l["dt"].OrderBy(x => x).ToList();
-            double ud = A("udrawCalls"), rd = A("rdraw");
+            double ud = A("udrawCalls"), rd = A("rdraw"); LastDraw = rd; LastMainMs = A("mt") / 1e6; LastFrameMs = l["dt"].Average();
             bool suspect = (!double.IsNaN(ud) && !double.IsNaN(rd) && (ud > rd * 3 || rd > ud * 3)) || rd < 40;
             double triNow = A("rtri"); if (double.IsNaN(triNow) || triNow < 10000) { EmptyFrames++; rows.Add($"FAIL EMPTY FRAME: {name}: {(double.IsNaN(triNow) ? 0 : triNow):0} triangles (< 10000). Camera {(cam ? cam.name : "none")} enabled={(cam && cam.enabled)} mask={(cam ? cam.cullingMask : 0)} target={(cam && cam.targetTexture ? cam.targetTexture.name : "none")} pos={(cam ? cam.transform.position.ToString("0") : "-")}; areas loaded {AreaLoader.LoadedAreaSceneCount()}"); }
             var culler = NewCityRenderCuller.Instance; var crowd = UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsSortMode.None).FirstOrDefault(c => c.isActiveAndEnabled);
@@ -373,6 +373,7 @@ namespace HooliganManager.NewCity.EditorTools
             rows.Clear();
             var label = SessionState.GetString(RunKey + ".label", "run");
             var areas = SessionState.GetString(RunKey + ".areas", "A1,A2").Split(',');
+            bool md = label.StartsWith("matchday"); if (md) areas = new[] { "A2" };
             rows.Add($"PERF RENDER '{label}' {DateTime.Now:s} (editor Play mode; the main camera is rendered explicitly into a 2400x1080 RenderTexture, the Game view is not needed; counters are ProfilerRecorder Render category; NOT device numbers)");
             rows.Add($"culler default: Enabled={NewCityRenderCuller.Enabled}, SmallPropShadowsOff={NewCityRenderCuller.SmallPropShadowsOff}, shadow follows zoom={CityQualityTiers.ShadowFollowsZoom} x{CityQualityTiers.ShadowZoomFactor}");
             yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && !AreaLoader.Instance.IsLoading && AreaLoader.Instance.LoadsCompleted > 0, 30f);
@@ -388,6 +389,35 @@ namespace HooliganManager.NewCity.EditorTools
                 yield return .6f;
                 lighting.Apply(CityLightingPresetId.MatchdayDusk);
                 rows.Add("");
+                if (md)
+                {
+                    // 23 Dec worst case: the matchday director exists (NewCityMatchdayLife adds ~110 pooled fans), every kit on the street (BuildUp/Pressure density)
+                    var ar = loader.CurrentArea; var ctr = ar ? ar.GroundRect.center : Vector2.zero;
+                    StadiumMatchdayActivity.Ensure(new Vector3(ctr.x, 0, ctr.y));
+                    yield return NewCityPlayRunner.Until(() => UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsSortMode.None).Any(c => c.groups.Any(g => g.name.StartsWith("Matchday"))), 25f);
+                    yield return 2f;
+                    var life = UnityEngine.Object.FindFirstObjectByType<NewCityMatchdayLife>(); if (life) life.enabled = false;
+                    var dens = CityCrowd.KitDensity; for (int i = 0; i < dens.Length; i++) dens[i] = 1f;
+                    CityCrowd.WalkSpeedScale = 1.15f;
+                    yield return 2.5f;
+                    var crowds = UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsSortMode.None).Where(c => c.isActiveAndEnabled).ToList();
+                    int fans = crowds.Sum(c => c.groups.Where(g => g.name.StartsWith("Matchday")).Sum(g => g.count)), total = crowds.Sum(c => c.groups.Sum(g => g.count));
+                    rows.Add($"MATCHDAY WORST CASE: director on, KitDensity all 1, {fans} matchday fans of {total} crowd people, {crowds.Count} crowd component(s). Budget: draw calls < 250 and CPU main thread < 16 ms (editor, 2400x1080).");
+                    foreach (var zoom in new[] { "default", "max" })
+                    {
+                        rig.SetDistance(zoom == "default" ? rig.DefaultDistance : rig.MaxZoom, true); rig.FocusOn(WorldFocus(a.id, a.focus), true); rig.ApplyPose(); NewCityHooligan.RefreshDisplayScale();
+                        yield return .6f;
+                        string zz = $"{tag} MATCHDAY {zoom} {rig.Distance:0}m";
+                        yield return Sample(zz);
+                        bool ok = LastDraw < 250 && LastMainMs < 16;
+                        rows.Add($"      BUDGET {(ok ? "PASS" : "FAIL")}: draw calls {LastDraw:0} (< 250), CPU main thread {LastMainMs:0.0} ms (< 16), frame {LastFrameMs:0.0} ms");
+                        CityCrowd.MeshDistanceScale = 0f; yield return .3f; yield return Sample(zz + " + crowd impostors only");
+                        rows.Add($"      with impostors only: draw calls {LastDraw:0}, CPU main thread {LastMainMs:0.0} ms");
+                        CityCrowd.MeshDistanceScale = 1f;
+                    }
+                    if (life) life.enabled = true;
+                    continue;
+                }
                 foreach (var zoom in new[] { "default", "max" })
                 {
                     rig.SetDistance(zoom == "default" ? rig.DefaultDistance : rig.MaxZoom, true); rig.FocusOn(WorldFocus(a.id, a.focus), true); rig.ApplyPose(); NewCityHooligan.RefreshDisplayScale();
