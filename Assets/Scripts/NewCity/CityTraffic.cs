@@ -20,6 +20,8 @@ namespace HooliganManager.NewCity
         public List<Lane> lanes = new List<Lane>();
         public GameObject[] models = new GameObject[0];
         public int carsHigh = 5, carsMedium = 3;   // 19 Dec budget: ~7 draw calls per car
+        /// <summary>23 Dec: tier share of the cars (MobileRenderBudget): Low 0.6, Mid 0.8.</summary>
+        public static float CarScale = 1f;
         public float speed = 8.5f;
 
         /// <summary>Areas cars must not enter (world bounds; y ignored). Owners add and remove their own entries.</summary>
@@ -43,7 +45,7 @@ namespace HooliganManager.NewCity
             if (lanes.Count == 0 || models.Length == 0) { enabled = false; yield break; }
             var sw = System.Diagnostics.Stopwatch.StartNew();
             bool medium = CityQualityTiers.Instance && CityQualityTiers.Instance.Current == CityQualityTier.Medium;
-            int n = medium ? carsMedium : carsHigh;
+            int n = Mathf.Max(1, Mathf.RoundToInt((medium ? carsMedium : carsHigh) * CarScale));
             var random = new System.Random(gameObject.scene.name.GetHashCode());
             for (int i = 0; i < n; i++)
             {

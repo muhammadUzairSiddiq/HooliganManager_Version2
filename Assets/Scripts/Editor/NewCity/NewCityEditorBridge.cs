@@ -49,6 +49,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "wp9-matchday") NewCityHooliganPlaytest.Begin(false, CityAreaId.A2_StadiumQuarter);
                 else if (command == "wp9-away") NewCityHooliganPlaytest.Begin(false, CityAreaId.A4_RailwayStationYard);
                 else if (command == "wp9-fight") NewCityHooliganPlaytest.BeginWp13("fight");   // 23 Dec: A1 Home crew attacks a rival corner, 3 captures, damage + rout asserted
+                else if (command == "progression-police") NewCityPoliceProgressionPlaytest.Begin();   // 23 Dec: fresh isolated Police save, lessons 1-3
                 else if (command.StartsWith("wp13-")) NewCityHooliganPlaytest.BeginWp13(command.Substring(5));   // WP13 T5/T6/T8: matchday, away, rts
                 else if (command == "prefab-library") NewCityPrefabLibrary.Rebuild();   // WP13 T12: Resources/NewCityPrefabLibrary.asset
                 else if (command == "old-char-scan") NewCityOldCharacterScan.Run();   // 19 Dec: no old character in the new city (report Artifacts/NewCity/old-character-scan.txt)
@@ -169,6 +170,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (NewCityCrowdRelink.Handles(command)) NewCityCrowdRelink.Run(command);   // 23 Dec perf-lane: re-link lost crowd pose meshes
                 else if (NewCityStreamSplit.Handles(command)) NewCityStreamSplit.Run(command);   // 23 Dec perf-lane: core + companion scenes per area
                 else if (NewCityPerfBuild.Handles(command)) NewCityPerfBuild.Run(command);   // 23 Dec perf-lane: Windows dev build for perf-frames.txt
+                else if (NewCityLightProbes.Handles(command)) NewCityLightProbes.Run(command);   // 23 Dec perf-lane: per-area light probe grid
                 else if (command.StartsWith("gp-shots:")) HooliganManager.Frontend.EditorTools.Wp15GameplayShots.Begin(command.Substring(9));
                 else if (command == "wp15-shots") HooliganManager.Frontend.EditorTools.Wp15Shots.Run();
                 else if (command == "ftue-hooligan") HooliganManager.Frontend.EditorTools.Wp15FtuePlaytest.Begin("hooligan");

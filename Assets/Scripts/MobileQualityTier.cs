@@ -36,7 +36,7 @@ namespace HooliganManager
             return Tier.Mid;
         }
 
-        static void SetUrpField(object asset, string field, object value)
+        internal static void SetUrpField(object asset, string field, object value)
         {
             try
             {
@@ -69,6 +69,7 @@ namespace HooliganManager
                 SetUrpField(urp, "m_SoftShadowsSupported", t != Tier.Low);   // 23 Dec: soft shadows off on Low (property is read-only in this URP)
                 SetUrpField(urp, "m_ShadowCascadeCount", t == Tier.Low ? 1 : t == Tier.Mid ? 2 : 3);
                 DynamicResolution.Begin(urp, t, scale);
+                MobileRenderBudget.Apply(t, urp);
             }
             else QualitySettings.antiAliasing = msaa == 1 ? 0 : msaa;
             Application.targetFrameRate = t == Tier.Low ? 30 : 60;          // 23 Dec: Low is capped at 30 fps (fill-bound, saves battery and heat)
