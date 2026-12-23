@@ -34,7 +34,7 @@ namespace HooliganManager.NewCity.Police
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            if (NavMesh.SamplePosition(at, out var hit, 6f, NavMesh.AllAreas)) at = hit.position;
+            at = PoliceMode.StreetSnap(at, 6f);
             root.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             var body = root.AddComponent<PoliceBody>();
             var agent = root.AddComponent<NavMeshAgent>();

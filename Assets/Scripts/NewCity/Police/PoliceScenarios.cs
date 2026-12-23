@@ -269,7 +269,7 @@ namespace HooliganManager.NewCity.Police
             Transform barrier = null; bool barrierUp = false;
             op.At("14:48", "barrier dragged over", () =>
             {
-                var model = NewCityHooligan.KitModel("Props/Barrier_Crowd_Police");
+                var model = PoliceMode.BarrierModel();
                 var at = Snap(split + D(0, 7));
                 if (model)
                 {
@@ -362,7 +362,7 @@ namespace HooliganManager.NewCity.Police
             }
         }
 
-        static Vector3 Snap(Vector3 p) => NavMesh.SamplePosition(p, out var hit, 10f, NavMesh.AllAreas) ? hit.position : p;
+        static Vector3 Snap(Vector3 p) => PoliceMode.StreetSnap(p, 10f);
 
         // ------------------------------------------------------------------ A3 Civic Square: Muster + "Town Hall Protest" (7.1, 7.6)
 

@@ -23,7 +23,7 @@ namespace HooliganManager.NewCity
         }
 
         // Kit order: Home, Rival, Police, Steward, Mounted. Targets per phase (share of the people on the street).
-        static readonly float[] Preparation = { .30f, 0f, .35f, .5f, .5f };
+        static readonly float[] Preparation = { .85f, .15f, .60f, .8f, .8f };
         static readonly float[] Arrival = { .70f, 0f, .50f, .7f, .6f };
         static readonly float[] BuildUp = { 1f, 0f, .65f, .85f, .8f };      // pubs and pavements full
         static readonly float[] Pressure = { 1f, 1f, .90f, 1f, 1f };         // rival groups walk in from the station, police up
@@ -40,6 +40,9 @@ namespace HooliganManager.NewCity
         // rebuilt once (enabled off/on), never per frame.
         readonly System.Collections.Generic.HashSet<CityCrowd> boosted = new System.Collections.Generic.HashSet<CityCrowd>();
         float nextScan;
+        readonly System.Collections.Generic.HashSet<CityCrowd> baked = new System.Collections.Generic.HashSet<CityCrowd>();
+        readonly System.Collections.Generic.Dictionary<CityCrowd, int> tries = new System.Collections.Generic.Dictionary<CityCrowd, int>();
+        static string Lib(CityCrowd c, int i) { var l = c.kitLibraries != null && i < c.kitLibraries.Length ? c.kitLibraries[i] : null; return l ? (l.variants != null ? l.variants.Length.ToString() : "0") : (c.poseLibrary ? "pose" : "none"); }
 
         void Boost()
         {
@@ -47,8 +50,12 @@ namespace HooliganManager.NewCity
             foreach (var crowd in FindObjectsByType<CityCrowd>(FindObjectsSortMode.None))
             {
                 var area = crowd.GetComponentInParent<CityArea>();
-                if (!area || area.Id != CityAreaId.A2_StadiumQuarter || !boosted.Add(crowd)) continue;
+                if (!area || area.Id != CityAreaId.A2_StadiumQuarter) continue;
+                bool fresh = boosted.Add(crowd);
+                if (!fresh && (baked.Contains(crowd) || !tries.TryGetValue(crowd, out var tn) || tn >= 5)) continue;
+                tries[crowd] = fresh ? 1 : tries[crowd] + 1;
                 int seed = 9100;
+                if (fresh) {
                 Area(crowd, CityPointIds.A2_FanZone, CityCrowd.Kit.Home, 7f, 26, ref seed);
                 Area(crowd, CityPointIds.A2_PubFirm, CityCrowd.Kit.Home, 5f, 20, ref seed);
                 Area(crowd, CityPointIds.A2_GateMain, CityCrowd.Kit.Home, 7f, 24, ref seed);
@@ -58,20 +65,28 @@ namespace HooliganManager.NewCity
                 Area(crowd, CityPointIds.A2_LaneNorthAway, CityCrowd.Kit.Rival, 4f, 12, ref seed);
                 Line(crowd, CityPointIds.A2_LaneNorthAway, CityPointIds.A2_GateMain, CityCrowd.Kit.Rival, 14, ref seed);
                 Line(crowd, CityPointIds.A2_LaneWestHome, CityPointIds.A2_FanZone, CityCrowd.Kit.Home, 16, ref seed);
+                // the plaza and the crew's route to the stadium (client: matchday must feel full where the action is); flanking groups, visual only, no colliders
+                Area(crowd, CityPointIds.A2_GuardApproach, CityCrowd.Kit.Home, 5f, 18, ref seed, false, new Vector3(-10f, 0, 0));
+                Area(crowd, CityPointIds.A2_GuardApproach, CityCrowd.Kit.Home, 5f, 18, ref seed, false, new Vector3(10f, 0, 0));
+                Area(crowd, CityPointIds.A2_Stadium, CityCrowd.Kit.Home, 7f, 24, ref seed, false, new Vector3(0, 0, -9f));   // the flag and chant group
+                Line(crowd, CityPointIds.A2_GuardApproach, CityPointIds.A2_GateMain, CityCrowd.Kit.Home, 12, ref seed);
                 Area(crowd, CityPointIds.A2_GateMain, CityCrowd.Kit.Police, 3f, 6, ref seed, true);
                 Area(crowd, CityPointIds.A2_GateNorth, CityCrowd.Kit.Police, 3f, 4, ref seed, true);
-                int before = crowd.Population;
+                }
+                int before = crowd.Population; bool wasOn = crowd.enabled, active = crowd.gameObject.activeInHierarchy;
+                if (!wasOn || !active) { Debug.Log($"[MatchdayLife] crowd not running (enabled {wasOn}, active {active}, groups {crowd.groups.Count}); will retry"); continue; }
                 crowd.enabled = false; crowd.enabled = true;   // OnEnable bakes the groups (once)
-                Debug.Log($"[MatchdayLife] phase {(StadiumMatchdayActivity.Instance != null ? StadiumMatchdayActivity.Instance.CurrentPhase : "NO-DIRECTOR")}, spawned {crowd.Population - before} fans in {crowd.groups.Count} groups (population {before} -> {crowd.Population})");
+                Debug.Log($"[MatchdayLife] phase {(StadiumMatchdayActivity.Instance != null ? StadiumMatchdayActivity.Instance.CurrentPhase : "NO-DIRECTOR")}, spawned {crowd.Population - before} fans in {crowd.groups.Count} groups (population {before} -> {crowd.Population}; libs home {Lib(crowd, 0)} rival {Lib(crowd, 1)} police {Lib(crowd, 2)}; try {tries[crowd]})");
+                if (crowd.Population > 0) baked.Add(crowd);
             }
         }
 
         static readonly int[] HomeActions = { 0, 1, 5, 7 }, RivalActions = { 2, 3, 6 }, WalkActions = { 9 }, HoldActions = { 0 };
 
-        static void Area(CityCrowd crowd, string id, CityCrowd.Kit kit, float half, int count, ref int seed, bool still = false)
+        static void Area(CityCrowd crowd, string id, CityCrowd.Kit kit, float half, int count, ref int seed, bool still = false, Vector3 shift = default)
         {
             if (!CityPointRegistry.TryGet(id, out var p)) return;
-            var c = p.Position;
+            var c = p.Position + shift;
             crowd.groups.Add(new CityCrowd.Group
             {
                 name = "Matchday " + kit + " " + id, kit = kit, count = count, still = still, seed = seed++,

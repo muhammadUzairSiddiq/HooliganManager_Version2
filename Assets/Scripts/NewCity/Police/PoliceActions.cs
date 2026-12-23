@@ -253,7 +253,7 @@ namespace HooliganManager.NewCity.Police
             int n = team.BarrierCount;
             var carriers = new List<(PoliceBody o, int slot)>();
             int next = 0;
-            var model = NewCityHooligan.KitModel("Props/Barrier_Crowd_Police");
+            var model = PoliceMode.BarrierModel();
             while (line && !line.Breached && line.BarriersPlanted < n && team.Task == TeamTask.Separate && team.Line == line)
             {
                 // free carriers (officers not yet on the line job) fetch one barrier each

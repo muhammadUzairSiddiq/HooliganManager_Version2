@@ -464,6 +464,7 @@ public sealed class StreetTurfDirector : MonoBehaviour
             if (!lad || !lad.IsAlive || lad.LifeRevision != corner.lives[i]) continue;
             lad.StandDown();
             lad.TryBeginEscort(away, true);
+            lad.Anim?.Flee();   // 23 Dec: a beaten corner crew visibly runs (MX_Run_LookBack), like the raid and away routs
         }
         StartCoroutine(DespawnLater(corner, new List<EnemyController>(corner.lads), new List<int>(corner.lives)));
         corner.lads.Clear();

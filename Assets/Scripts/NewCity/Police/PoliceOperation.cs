@@ -872,6 +872,7 @@ namespace HooliganManager.NewCity.Police
             v.transform.rotation = Quaternion.LookRotation(Vector3.Cross(Vector3.up, approach).normalized);   // nose across the approach
             v.Lights(true); v.SetBlock(true);
             Note($"block {v.Name} at {pos.x:0},{pos.z:0}");
+            Feed($"{t.CallSign}: {v.Name} across the street, lights on", "icon_block", pos);   // 23 Dec: the block is confirmed in the feed
         }
 
         public void TapMarker(Marker m) { Ctx = Context.Marker; CtxMarker = m; CtxPerson = null; CtxGroup = null; Note("tap marker " + m.Text); Changed?.Invoke(); }

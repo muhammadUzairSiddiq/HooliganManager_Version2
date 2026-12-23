@@ -32,7 +32,7 @@ namespace HooliganManager.NewCity.Police
         /// <summary>A line across the street at `centre`, facing `threat`; ends found on the NavMesh edges (max 13 m a side).</summary>
         public static PoliceLine Create(PoliceTeam team, Vector3 centre, Vector3 threat, Transform parent)
         {
-            if (NavMesh.SamplePosition(centre, out var hit, 6f, NavMesh.AllAreas)) centre = hit.position;
+            centre = PoliceMode.StreetSnap(centre, 6f);
             var front = threat - centre; front.y = 0;
             if (front.sqrMagnitude < .01f) front = Vector3.forward;
             front.Normalize();
@@ -315,7 +315,7 @@ namespace HooliganManager.NewCity.Police
                     if (Unit == UnitType.Riot) PoliceOperation.Instance?.StartCoroutine(PoliceActions.BuildLine(this, Line));
                     break;
                 case TeamTask.Escort:
-                    if (group) { group.Escort = this; group.Hold = false; }
+                    if (group) { group.Escort = this; group.Hold = false; PoliceOperation.Instance?.Feed($"{CallSign}: escorting {group.Title}", "icon_patrol", group.Centre); }   // 23 Dec: feedback on the order
                     break;
                 case TeamTask.Retreat:
                     Post = Van ? Van.RearPoint : Home;
@@ -325,6 +325,7 @@ namespace HooliganManager.NewCity.Police
                     break;
                 case TeamTask.Support:
                     TargetTeam = PoliceOperation.Instance ? PoliceOperation.Instance.SupportTarget(this) : null;
+                    if (TargetTeam) PoliceOperation.Instance.Feed($"{CallSign}: supporting {TargetTeam.CallSign}", "icon_patrol", TargetTeam.Centre);   // 23 Dec: feedback on the order
                     break;
             }
             foreach (var o in Officers) if (o && !Busy.Contains(o)) o.Trigger("Point");
@@ -542,6 +543,7 @@ namespace HooliganManager.NewCity.Police
             if (Vector3.Distance(c, g.Centre) > 10f) { Formation(g.Centre + (c - g.Centre).normalized * 7f, true); Note = "MOVING IN"; return; }
             var away = g.Centre + (g.Centre - c).normalized * 70f;
             if (UnityEngine.AI.NavMesh.SamplePosition(away, out var h, 40f, UnityEngine.AI.NavMesh.AllAreas)) away = h.position;
+            foreach (var o in Officers) if (o && !Busy.Contains(o)) o.Trigger("Point");   // 23 Dec: the officers wave them on as the group moves
             g.Disperse(away);
             if (op) { if (g.Anger > .5f) op.Force("dispersal of " + g.Title); op.Feed($"{CallSign}: {g.Title} moved on", "icon_check", g.Centre); }
             Note = ""; Task = TeamTask.Standby; Post = c;

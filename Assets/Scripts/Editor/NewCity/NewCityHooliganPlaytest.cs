@@ -249,7 +249,7 @@ public static partial class NewCityHooliganPlaytest
                 var cam = Camera.main;
                 if (cam)
                 {
-                    var rt = new RenderTexture(1672, 941, 24); var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev;
+                    var rt = new RenderTexture(1672, 941, 24); var prev = cam.targetTexture; cam.targetTexture = rt; CrowdsNow(); cam.Render(); cam.targetTexture = prev;
                     RenderTexture.active = rt; var tex = new Texture2D(1672, 941, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1672, 941), 0, 0); tex.Apply(); RenderTexture.active = null;
                     File.WriteAllBytes(OldCity ? "Artifacts/NewCity/Captures/WP9_oldcity.png" : $"Artifacts/NewCity/Captures/WP9_{Tag}.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex); rt.Release();
                     if (!OldCity) {
@@ -354,6 +354,11 @@ public static partial class NewCityHooliganPlaytest
                 float now = bm.PlayerAgents.Where(a => a && a.IsAlive).Average(a => Vector3.Distance(Flat(a.transform.position), Flat(flowTarget)));
                 Check(now < flowStart - 10f, $"Crew moved to {NewCityHooligan.HomeLocations[6].label} ({flowStart:0} m -> {now:0} m)");
                 Shot($"WP9_{Tag}_flow3_arrived", flowTarget, 50f);
+                if (HooliganManager.NewCity.CityCameraRig.Instance && HooliganManager.NewCity.CityPointRegistry.TryGet(HooliganManager.NewCity.CityPointIds.A2_GateMain, out var gpReal)) { HooliganManager.NewCity.CityCameraRig.Instance.FocusOn(gpReal.Position, true); HooliganManager.NewCity.CityCameraRig.Instance.ApplyPose(); }   // the real game camera at the A2 gate (not the crew-follow position)
+                ScreenCapture.CaptureScreenshot($"Artifacts/NewCity/Captures/WP9_35_{Tag}_gameview_real.png");   // 23 Dec: the real Game view, no custom Render
+                rows.Add($"INFO streamer focus {HooliganManager.NewCity.CityStreamView.Focus:0}, crew at {Centroid(Crew()):0}")  ;
+                rows.Add("INFO real game-view shot WP9_35_" + Tag + "_gameview_real.png at the crew, camera " + (Camera.main ? Camera.main.transform.position.ToString("0") : "none"));
+                if (HooliganManager.NewCity.CityPointRegistry.TryGet(HooliganManager.NewCity.CityPointIds.A2_GateMain, out var gp)) { Shot("WP9_33_fanzone_gate", gp.Position, 38f); Shot("WP9_34_matchday_wide", gp.Position, 95f); }
                 readyAt = EditorApplication.timeSinceStartup + 1; stage = 3;
             }
             else if (stage == 3 && EditorApplication.timeSinceStartup > readyAt)
@@ -394,6 +399,9 @@ public static partial class NewCityHooliganPlaytest
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
 
     /// <summary>2400x1080 render from the game camera angle (pitch 40, yaw 38) looking at focus from dist m.</summary>
+    static void CrowdsNow() { foreach (var c in UnityEngine.Object.FindObjectsByType<HooliganManager.NewCity.CityCrowd>(FindObjectsSortMode.None)) { var s = c.DrawNow(); if (crowdReports++ < 12) rows.Add("INFO crowd " + s); } }
+    static int crowdReports;
+
     static void Shot(string name, Vector3 focus, float dist)
     {
         var cam = Camera.main; if (!cam) return;
@@ -401,7 +409,7 @@ public static partial class NewCityHooliganPlaytest
         var rot = Quaternion.Euler(NewCityHooligan.CameraPitch, 38f, 0f);   // the game camera: pitch 40 (WP9b reframe), yaw 38
         cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * dist, rot);
         NewCityHooligan.RefreshDisplayScale();
-        var rt = new RenderTexture(2400, 1080, 24) { antiAliasing = 4 }; var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev;
+        var rt = new RenderTexture(2400, 1080, 24) { antiAliasing = 4 }; var prev = cam.targetTexture; cam.targetTexture = rt; HooliganManager.NewCity.CityStreamView.Focus = focus; CrowdsNow(); cam.Render(); cam.targetTexture = prev;
         RenderTexture.active = rt; var tex = new Texture2D(2400, 1080, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 2400, 1080), 0, 0); tex.Apply(); RenderTexture.active = null;
         File.WriteAllBytes($"Artifacts/NewCity/Captures/{name}.png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex); rt.Release();
         cam.transform.SetPositionAndRotation(keepPos, keepRot);

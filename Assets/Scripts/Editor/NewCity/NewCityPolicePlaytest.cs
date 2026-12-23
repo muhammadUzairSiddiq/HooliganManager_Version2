@@ -62,6 +62,14 @@ namespace HooliganManager.NewCity.EditorTools
         // state names read from the controller asset: an Animator on a hidden body (suspect loaded in the van) answers HasState false
         static HashSet<string> StateNames(RuntimeAnimatorController rac) { var ac = rac as UnityEditor.Animations.AnimatorController; return ac ? new HashSet<string>(ac.layers.SelectMany(l => l.stateMachine.states).Select(s => s.state.name)) : new HashSet<string>(); }
         static readonly string[] PoliceArrestStates = { "Arrest_Grab", "Arrest_Takedown", "Arrest_Cuff", "Arrest_Stand", "Arrest_Escort", "Arrest_Van" };
+        /// <summary>23 Dec (developer saw officers and a van on roofs): no officer, dog or van may stand more than 1.5 m above the street.</summary>
+        static void RoofCheck(string when)
+        {
+            float max = -99f; string who = "";
+            foreach (var t in Op.Teams) if (t) foreach (var o in t.Officers.Concat(t.Dogs)) if (o && o.transform.position.y > max) { max = o.transform.position.y; who = t.CallSign; }
+            foreach (var v in Op.Vans) if (v && !v.Gone && v.transform.position.y > max) { max = v.transform.position.y; who = v.Name; }
+            Check(max <= HooliganManager.NewCity.Police.PoliceMode.StreetY + HooliganManager.NewCity.Police.PoliceMode.MaxAboveStreet, $"P2b no unit above the street {when} (highest y {max:0.0} m, {who})");
+        }
         static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; }
         static void Info(string s) => lines.Add("     " + s);
 
@@ -160,10 +168,10 @@ namespace HooliganManager.NewCity.EditorTools
             if (Hud) Hud.ForCapture(rig.Camera, true);   // 20 Dec: HUD in the camera before the wait, so TAA history has it (no ghosted text)
             yield return .15f; Look(focus, distance);   // 19 Dec: let a game-view frame render so the stats below are this view's (they were the previous frame's)
             string stats = $"{UnityStats.triangles / 1000}k tris, {UnityStatsCompat.Batches} batches, {UnityStats.drawCalls} draw calls"; lastShotDc = UnityStats.drawCalls; maxShotDc = Mathf.Max(maxShotDc, lastShotDc);
-            var path = $"{Folder}Captures/WP10_{Tag.ToUpperInvariant()}_{name}_1672x941.png";
+            var path = $"{Folder}Captures/WP10_{Tag.ToUpperInvariant()}_{name}_2400x1080.png";
             var urpCam = rig.Camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             if (urpCam) urpCam.resetHistory = true;   // 20 Dec: the capture is a different size from the game view; stale TAA history smeared the HUD text
-            NewCityPlayRunner.Capture(rig.Camera, path, 1672, 941);
+            NewCityPlayRunner.Capture(rig.Camera, path, 2400, 1080);   // 23 Dec: 2400x1080 = the game-view aspect the HUD is laid out for (at 1672x941 the HUD was cut off left and right)
             if (Hud) Hud.ForCapture(rig.Camera, false);
             Info($"shot {path} at {Op?.Clock}: {stats} (game view, HUD on)");
         }
@@ -296,12 +304,14 @@ namespace HooliganManager.NewCity.EditorTools
             var dogs = teams.SelectMany(t => t.Dogs).ToList();
             if (expected.Contains("K9")) Check(dogs.Count == 2 && dogs.All(d => d && d.Dog), $"P2 two police dogs from Police_Dog.fbx animate with the Playables mixer ({dogs.Count(d => d && d.Dog)}/2)");
             Check(teams.All(t => t.Officers.All(o => o && o.Agent.isOnNavMesh)), "P2 all officers on the NavMesh");
+            RoofCheck("at deployment");
             Check(Op.Vans.Count > 0, $"P2 vans live: {string.Join(", ", Op.Vans.Select(v => v.Name + (v.Adopted ? " (adopted from the dressing)" : " (driven in)") + $" at {v.transform.position.x:0},{v.transform.position.z:0}"))}");
             Check(PoliceOperation.Groups.Count > 0 || target == CityAreaId.A4_RailwayStationYard || target == CityAreaId.A1_MarketStreet, $"P4 crowd groups at start: {string.Join(", ", PoliceOperation.Groups.Select(g => g.Title + " " + g.LiveCount))}");
             yield return Shot("start_force", teams[0].Centre, 46f);
             yield return Shot("start_default", teams[0].Centre, CityCameraRig.Design.Default);
             NewCityPerf.Begin("police-" + target); while (NewCityPerf.Running) yield return null;   // 19 Dec lag report: 300-frame CPU sample at the default view
             var budget = Op.GetComponent<PoliceRenderBudget>(); var batcher = Op.GetComponent<WorldUIBatcher>();
+            RoofCheck("after the first minutes");
             Check(lastShotDc <= 250, $"P19 Police view at the default zoom under 250 draw calls: {lastShotDc} (live meshes shadowed {budget?.Shadowed}, blob shadows {budget?.Blobs}, baked-pose crowd {budget?.Proxies}, world UI {batcher?.Pieces} pieces in {batcher?.Draws} draws; live because: {budget?.Reasons})");
             yield return Breakdown();
 

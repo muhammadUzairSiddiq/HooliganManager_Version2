@@ -13,6 +13,29 @@ namespace HooliganManager.NewCity.Police
     public static class PoliceMode
     {
         public static bool Active { get; private set; }
+        /// <summary>23 Dec: the nearest NavMesh point on the street. A point more than 1.5 m above the street (a roof, a deck) is never accepted: the search is retried from street level, and failing that the point drops to the street.</summary>
+        public const float StreetY = 0f, MaxAboveStreet = 1.5f;
+        static GameObject standingBarrier;
+        /// <summary>23 Dec: the barrier to carry, plant or topple. A standing barrier of the street dressing is cloned when there is one, so a moved barrier has exactly the same materials and LODs as the standing ones (the bare kit model rendered as flat red blocks); the kit model is the fallback.</summary>
+        public static GameObject BarrierModel()
+        {
+            if (!standingBarrier)
+                foreach (var area in Object.FindObjectsByType<CityArea>(FindObjectsSortMode.None))
+                {
+                    var props = area.transform.Find("Dressing/Props"); if (!props) continue;
+                    for (int i = 0; i < props.childCount && !standingBarrier; i++) if (props.GetChild(i).name.StartsWith("Barrier_Crowd_Police")) standingBarrier = props.GetChild(i).gameObject;
+                }
+            return standingBarrier ? standingBarrier : NewCityHooligan.KitModel("Props/Barrier_Crowd_Police");
+        }
+        public static Vector3 StreetSnap(Vector3 p, float radius)
+        {
+            bool found = UnityEngine.AI.NavMesh.SamplePosition(p, out var h, radius, UnityEngine.AI.NavMesh.AllAreas); var first = h.position;
+            if (found && h.position.y <= StreetY + MaxAboveStreet) return h.position;
+            var low = new Vector3(p.x, StreetY, p.z);
+            for (float r = 1.5f; r <= radius + 6f; r += 1.5f)
+                if (UnityEngine.AI.NavMesh.SamplePosition(low, out h, r, UnityEngine.AI.NavMesh.AllAreas) && h.position.y <= StreetY + MaxAboveStreet) return h.position;
+            return found ? first : p;   // no street-level NavMesh near it (a genuinely raised area): keep the old behaviour, never invent a point
+        }
         public static CityAreaId Area { get; private set; } = CityAreaId.A3_CivicSquare;
         public static PoliceOperation Op { get; private set; }
         public static PoliceHud Hud { get; private set; }
@@ -30,7 +53,7 @@ namespace HooliganManager.NewCity.Police
             NewCityBootstrap.RequestedStartArea = area;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
-            SceneManager.LoadScene("NewCity_Persistent");
+            GameManager.LoadScene("NewCity_Persistent");   // 23 Dec: through the loading transition + shader warmup (falls back to a plain load without a SceneTransitionManager), as NewCityHooligan.Begin
         }
 
         static void OnSceneLoaded(Scene s, LoadSceneMode mode)

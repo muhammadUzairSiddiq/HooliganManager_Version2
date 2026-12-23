@@ -157,6 +157,7 @@ namespace HooliganManager.NewCity
         void OnEnable()
         {
             if (!active.Contains(this)) active.Add(this);
+            revealStart = Time.unscaledTime;   // 23 Dec: people appear progressively over 0.8 s instead of popping in with the area
             var fallback = poseLibrary;   // 19 Dec: never the old Resources FloreswaCrowd poses in the new city; a kit with no WP6b library draws nobody
             var shader = Shader.Find("Hooligan/Supplied Instanced Supporter");
             if (!shader || !SystemInfo.supportsInstancing) { Debug.LogWarning($"[CityCrowd] {name} disabled: shader {(shader ? "ok" : "MISSING")}, instancing {SystemInfo.supportsInstancing}"); enabled = false; return; }
@@ -185,9 +186,27 @@ namespace HooliganManager.NewCity
             if (!first) { Debug.LogWarning($"[CityCrowd] {name} disabled: no pose library with poses (kitLibraries {kitLibraries?.Length ?? 0}, poseLibrary {(poseLibrary ? poseLibrary.name : "none")})"); enabled = false; return; }
             VerticesPerPerson = first.variants[0].poses[0].vertexCount;
             TrianglesPerPerson = (int)(first.variants[0].poses[0].GetIndexCount(0) / 3);
-            var map = new Dictionary<(int, int, int), Bucket>();
             Population = 0;
-            foreach (var g in groups)
+            bakeRoutine = StartCoroutine(Bake());   // 23 Dec: time-sliced (4 ms per frame), nearest groups first, so an area enabling never costs one big frame
+        }
+
+        Coroutine bakeRoutine;
+        const double BakeBudgetMs = 4.0;
+
+        /// <summary>Groups ordered by distance of their centre to the camera focus (the streamer focus, else the main camera).</summary>
+        List<Group> GroupsNearestFirst()
+        {
+            Vector3 f = CityStreamView.Active ? CityStreamView.Focus : (Camera.main ? Camera.main.transform.position : Vector3.zero);
+            var list = new List<Group>(groups);
+            list.Sort((p, q) => ((p.a + p.b) * .5f - f).sqrMagnitude.CompareTo(((q.a + q.b) * .5f - f).sqrMagnitude));
+            return list;
+        }
+
+        System.Collections.IEnumerator Bake()
+        {
+            var map = new Dictionary<(int, int, int), Bucket>();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            foreach (var g in GroupsNearestFirst())
             {
                 var library = libraries[(int)g.kit];
                 if (!library || library.variants == null || library.variants.Length == 0) continue;
@@ -213,6 +232,7 @@ namespace HooliganManager.NewCity
                         walkers.Add(w);
                         wb.list.Add(WalkerMatrix(w));
                         Population++;
+                        if (sw.Elapsed.TotalMilliseconds > BakeBudgetMs) { yield return null; sw.Restart(); }
                     }
                     continue;
                 }
@@ -228,6 +248,7 @@ namespace HooliganManager.NewCity
                     }
                     bucket.list.Add(Matrix4x4.TRS(pos, rot, Vector3.one * Scale));
                     Population++;
+                    if (sw.Elapsed.TotalMilliseconds > BakeBudgetMs) { yield return null; sw.Restart(); }
                 }
             }
         }
@@ -453,6 +474,7 @@ namespace HooliganManager.NewCity
 
         void OnDisable()
         {
+            if (bakeRoutine != null) { StopCoroutine(bakeRoutine); bakeRoutine = null; }
             active.Remove(this); overrides.Clear();
             walkers.Clear();
             buckets.Clear();
@@ -497,7 +519,32 @@ namespace HooliganManager.NewCity
             }
         }
 
-        CityArea ownArea;
+        /// <summary>23 Dec: editor captures move the camera and call Camera.Render() outside the player loop, so the draws queued by the last Update never reach that render; this re-splits for the camera where it is now and queues the draws again.</summary>
+        int drawnInstances;
+        string FirstBucketInfo()
+        {
+            foreach (var b in buckets)
+            {
+                if (b.list.Count == 0) continue;
+                var m = b.variant != null && b.variant.poses != null && b.variant.poses.Length > 0 ? b.variant.poses[0] : null;
+                Vector3 p0 = b.list[0].GetColumn(3);
+                return $"first bucket kit {b.kit}: {b.list.Count} instances, first at {p0.ToString("0")} (area offset {(ownArea ? ownArea.transform.position.ToString("0") : "?")}), mesh {(m ? m.name + " " + m.vertexCount + "v" : "NULL")}, material {(b.mat ? b.mat.name : "NULL")}, shader {(b.mat && b.mat.shader ? b.mat.shader.name + " supported " + b.mat.shader.isSupported + " instancing " + b.mat.enableInstancing : "NULL")}, scale {Scale:0.00}";
+            }
+            return "no buckets";
+        }
+        public string DrawNow()
+        {
+            if (!isActiveAndEnabled) return $"{name}: not running";
+            drawnInstances = 0; bool streamSkip = false;
+            if (CityStreamView.Active) { if (!ownArea) ownArea = GetComponentInParent<CityArea>(); streamSkip = !CityStreamView.InView(ownArea, 100f); }
+            Update();
+            var cam = viewCamera ? viewCamera : Camera.main;
+            return $"{name} [{(ownArea ? ownArea.Id.ToString() : "no area")}]: pop {Population}, streamSkip {streamSkip}, cam {(cam ? cam.name + " " + cam.transform.position.ToString("0") : "none")}, in frustum {candidates.Count}, mesh {LastMesh}, impostor {LastImpostor}, instances queued {drawnInstances}, impostor mats {impostorMats.Count(m => m)}, layer {gameObject.layer}, {FirstBucketInfo()}";
+        }
+
+        CityArea ownArea; float revealStart;
+        /// <summary>0..1 over the first 0.8 s after the crowd is enabled (area handover): scales the share of people drawn.</summary>
+        float Reveal => Mathf.Clamp01((Time.unscaledTime - revealStart) / .8f);
         void Update()
         {
             if (CityStreamView.Active) { if (!ownArea) ownArea = GetComponentInParent<CityArea>(); if (!CityStreamView.InView(ownArea, 100f)) return; }   // 23 Dec: an area the camera cannot see neither moves nor draws its crowd
@@ -515,7 +562,7 @@ if (farBlock == null) farBlock = new MaterialPropertyBlock();
                     var c = candidates[i]; var b = buckets[c.bucket];
                     bool far = !(i < mesh || !b.impostor);
                     if (far) farCount++; else meshCount++;
-                    if (KitDensity[b.kit] * TierDensity < .999f && ((c.person * 2654435761u + (uint)c.bucket * 40503u) >> 8 & 255u) > KitDensity[b.kit] * TierDensity * 255f) continue;   // thinned for the matchday phase
+                    float dens = KitDensity[b.kit] * TierDensity * Reveal; if (dens < .999f && ((c.person * 2654435761u + (uint)c.bucket * 40503u) >> 8 & 255u) > dens * 255f) continue;   // thinned for the matchday phase
                     if (overrides.Count > 0 && TryOverride(b, c.person, far)) continue;   // crowd action in play for this person
                     (far ? b.far : b.near).Add(b.list[c.person]);   // kits without an impostor (mounted) stay meshes
                 }
@@ -556,6 +603,7 @@ if (farBlock == null) farBlock = new MaterialPropertyBlock();
                     int n = Mathf.Min(batch.Length, list.Count - start);
                     list.CopyTo(start, batch, 0, n); farCells[k].CopyTo(start, cellBatch, 0, n);
                     farBlock.SetVectorArray(CellId, cellBatch);
+                    drawnInstances += n;
                     Graphics.DrawMeshInstanced(quad, 0, impostorMats[k], batch, n, farBlock, ShadowCastingMode.Off, false, gameObject.layer, null, LightProbeUsage.Off);
                 }
             }
@@ -567,6 +615,7 @@ if (farBlock == null) farBlock = new MaterialPropertyBlock();
             {
                 int n = Mathf.Min(batch.Length, list.Count - start);
                 list.CopyTo(start, batch, 0, n);
+                drawnInstances += n;
                 Graphics.DrawMeshInstanced(mesh, 0, mat, batch, n, block, ShadowCastingMode.Off, false, gameObject.layer, null, LightProbeUsage.Off);
             }
         }
