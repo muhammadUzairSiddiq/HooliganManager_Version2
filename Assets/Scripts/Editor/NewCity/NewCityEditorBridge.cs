@@ -137,6 +137,7 @@ namespace HooliganManager.NewCity.EditorTools
                     if (command.EndsWith(":on")) d.Add("APPLOVIN_MAX");
                     PlayerSettings.SetScriptingDefineSymbols(t, string.Join(";", d));
                 }
+                else if (command == "wp15-theme") EditorApplication.ExecuteMenuItem("Hooligan/WP15/Create Theme Asset");
                 else if (command == "max-define")   // 22 Dec WP14: AppLovin MAX on for Android + iOS
                 {
                     foreach (var t in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS })

@@ -151,6 +151,13 @@ public class MainMenuController : MonoBehaviour
         }
         HooliganManager.NewCity.Police.PoliceMode.Begin(HooliganManager.NewCity.CityAreaId.A1_MarketStreet);
     }
+    // WP15 front-end entry points (Wp15Bootstrap)
+    public bool Wp15SaveExists(bool police) => SaveExists(police ? Mode.Police : Mode.Hooligan);
+    public void Wp15Launch(bool police, bool fresh)
+    {
+        if (police) { LaunchNewCityPolice(fresh); return; }
+        if (fresh) StartNewGameNow(); else { NewCityHooliganEntry.Request(); GameManager.instance?.ContinueIntoGameplay(); }
+    }
     bool SaveExists(Mode mode) => mode == Mode.Police ? PoliceSaveExists : GameManager.HasSaveData();
 
     void PickMode(Mode mode)
