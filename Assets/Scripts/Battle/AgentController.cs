@@ -645,6 +645,7 @@ public class AgentController : MonoBehaviour
         _hitsTaken++;
         if (amount > 0) _attackTimer = Mathf.Min(_attackTimer, -GameplayTuning.Current.staggerSeconds);   // stagger: negative timer delays the next swing
         // The reaction lands on the attacker's contact frame; a swing it interrupts deals no damage.
+        if (_anim != null && (_hitsTaken % 4 == 0 || heavyBlow)) FightFeel.Knockdown(transform.position, true);
         bool interrupted = _anim != null && ((_hitsTaken % 4 == 0 || heavyBlow) ? _anim.PlayKnockdown() : _anim.PlayHit(AgentAnimController.ZoneFrom(attacker), HitFromSide(attacker)));
         if (interrupted) _impactPending = false;
         if (attacker) Recoil(attacker.transform.position);

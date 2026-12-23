@@ -23,13 +23,31 @@ public sealed class FightFeel : MonoBehaviour
         return instance;
     }
 
+    // ── events for SFX / other feedback (ui-juice-lane subscribes) ────────
+    /// <summary>A blow landed. (world point, fraction of victim max hp, heavy, onCrew = our side was hit)</summary>
+    public static event System.Action<Vector3, float, bool, bool> OnHit;
+    /// <summary>A unit was knocked down. (world point, onCrew)</summary>
+    public static event System.Action<Vector3, bool> OnKnockdown;
+    /// <summary>A group broke and runs. (world point) Once per group burst.</summary>
+    public static event System.Action<Vector3> OnRout;
+    static void Raise<T1, T2, T3, T4>(System.Action<T1, T2, T3, T4> a, T1 p1, T2 p2, T3 p3, T4 p4) { try { a?.Invoke(p1, p2, p3, p4); } catch (System.Exception e) { Debug.LogException(e); } }
+
+    /// <summary>The unit goes down (knockdown anim). Fires OnKnockdown, medium haptic when it is our crew.</summary>
+    public static void Knockdown(Vector3 worldPoint, bool onCrew)
+    {
+        try { OnKnockdown?.Invoke(worldPoint, onCrew); } catch (System.Exception e) { Debug.LogException(e); }
+        if (onCrew) HooliganManager.Haptics.Medium();
+    }
+
     // ── public entry points ────────────────────────────────────────────────
     /// <summary>A blow landed: <paramref name="lost"/> hp taken, <paramref name="fraction"/> of the victim's max hp, onCrew = our side was hit.</summary>
     public static void Hit(Vector3 worldPoint, float lost, float fraction, bool heavy, bool onCrew, int unitId)
     {
         if (lost <= 0f) return;
         var f = Ensure(); if (!f) return;
-        f.OnHit(worldPoint, lost, fraction, heavy, onCrew, unitId);
+        Raise(OnHit, worldPoint, fraction, heavy, onCrew);
+        if (onCrew && !heavy) HooliganManager.Haptics.Light(); else if (onCrew) HooliganManager.Haptics.Medium();
+        f.DoHit(worldPoint, lost, fraction, heavy, onCrew, unitId);
     }
 
     /// <summary>The group broke: its crew icon blinks above <paramref name="anchor"/>. Returns the seconds the run animation waits.</summary>
@@ -38,6 +56,7 @@ public sealed class FightFeel : MonoBehaviour
         var f = Ensure(); if (!f) return 0f;
         if (Time.time - f.lastMoraleAt < 1.2f) return MoraleFlashSeconds;     // one icon per group burst, every member still waits
         f.lastMoraleAt = Time.time; f.OnMorale(worldPoint);
+        try { OnRout?.Invoke(worldPoint); } catch (System.Exception e) { Debug.LogException(e); }
         return MoraleFlashSeconds;
     }
     public const float MoraleFlashSeconds = .55f;
@@ -127,7 +146,7 @@ public sealed class FightFeel : MonoBehaviour
         f.rt.gameObject.SetActive(true);
     }
 
-    void OnHit(Vector3 world, float lost, float fraction, bool heavy, bool onCrew, int unitId)
+    void DoHit(Vector3 world, float lost, float fraction, bool heavy, bool onCrew, int unitId)
     {
         if (ToLocal(world + Vector3.up * 1.1f, out var p))
         {
