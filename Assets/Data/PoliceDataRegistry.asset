@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb9b047cdcb4c43d4b5ef5f7577eb10e, type: 3}
   m_Name: PoliceDataRegistry
   m_EditorClassIdentifier: Assembly-CSharp::PoliceDataRegistry
-  officerTypes: {fileID: 11400000, guid: f713f8de50b364ec9b21271394674ffb, type: 2}
-  baseSquadSize: 2
-  extraOfficersPerTier: 1
-  baseStrengthValue: 1
-  strengthPerHeatTier: 1
+  officerTypes: {fileID: 0}
+  baseSquadSize: 10
+  extraOfficersPerTier: 2
+  baseStrengthValue: 28
+  strengthPerHeatTier: 4
   hpMultiplier: 1
-  crestSprite: {fileID: -2012104100, guid: d51e6d73b3a2348d08b12561a1d7773e, type: 3}
+  crestSprite: {fileID: 0}

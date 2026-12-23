@@ -486,7 +486,7 @@ namespace HooliganManager.NewCity.Police
                     away = SpawnGroup(op, root, "AWAY FANS", GroupSide.Away, 12, Snap(P(Ids.A4_Arrival, 0, 25)), .35f, null, .3f);
                     foreach (var m in away.Members) if (m) m.Body.SetBoolOnce("Chanting", true);
                     away.SetRoute(route.Skip(1).Take(2));
-                    away.OnArrived = g => { if (g.Route.Count > 0 && g.Route.Last().z < -60) g.Hold = true; };
+                    away.OnArrived = g => { if (g.Route.Count > 0 && g.Route.Last().z - areaShift.z < -60) g.Hold = true; }; // area-local z (A4 is shifted by -180)
                     op.EscortDestination[away] = south;
                     op.Urgent("AWAY FANS · FORECOURT", () => away.Centre, () => away && !away.Escort && !away.Arrived, 2);
                     op.Feed("Away fans off the train", "icon_people", away.Centre);

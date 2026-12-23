@@ -17,6 +17,14 @@ namespace HooliganManager.NewCity.Police
     public sealed class PoliceHud : MonoBehaviour
     {
         PoliceOperation op;
+        float orderAt = -10f, seenToastUntil = -1f, quietToastUntil = -2f;
+        void OrderPing(PoliceTeam team, TeamTask task)
+        {
+            if (!this || !team) return;
+            orderAt = Time.time;
+            HooliganManager.UIKit.Wp15.Wp15WorldPing.Ping(null, team.Centre, HooliganManager.UIKit.Wp15.Wp15HudBridge.Icon(task), HooliganManager.UIKit.Wp15.Wp15Theme.Current.police);
+        }
+        void OnDestroy() { if (op) op.OnOrder -= OrderPing; }
         Canvas canvas;
         RectTransform root;
         Font font;
@@ -137,6 +145,7 @@ namespace HooliganManager.NewCity.Police
                 taskButtons.Add((b.b, b.t, task));
             }
             HooliganManager.UIKit.Wp15.Wp15HudBridge.AttachPolice(this, tasks);   // 23 Dec: WP15 task tiles (same names, TaskTap)
+            op.OnOrder += OrderPing;   // 23 Dec simple HUD: order feedback on the map (icon over the team, pulse ring, tick) instead of a confirmation toast
 
             // bottom: context bar (person / group / marker)
             contextBar = new GameObject("Context bar", typeof(RectTransform), typeof(Image)); contextBar.transform.SetParent(root, false);
@@ -327,7 +336,8 @@ namespace HooliganManager.NewCity.Police
                 }
             }
 
-            bool toast = Time.time < op.ToastUntil;
+            if (op.ToastUntil != seenToastUntil) { seenToastUntil = op.ToastUntil; if (HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled && Time.time - orderAt < .3f) quietToastUntil = op.ToastUntil; }   // the toast an accepted order raises is replaced by the ping; refusals still show
+            bool toast = Time.time < op.ToastUntil && op.ToastUntil != quietToastUntil;
             if (toastPanel.activeSelf != toast) toastPanel.SetActive(toast);
             if (toast) Set(toastText, op.ToastText);
 

@@ -236,6 +236,24 @@ public static class PoliceCampaignStore
         if(projected!=null)career.officers=projected;
         PoliceCityMode.Instance?.CaptureState();SaveCareer(career);
     }
+    /// <summary>Raw JSON of the saved Police career, "" when none (cloud sync).</summary>
+    public static string RawJson()
+    {
+        if(EditorPath!=null)return File.Exists(EditorPath)?File.ReadAllText(EditorPath):"";
+        return PlayerPrefs.GetString(Key,"");
+    }
+    /// <summary>Replaces the Police career with a cloud copy after checking that it parses as a v1 career; the previous one is kept as a backup.</summary>
+    public static bool RestoreRaw(string json)
+    {
+        if(string.IsNullOrEmpty(json))return false;
+        PoliceCampaignData career=null;
+        try{career=JsonUtility.FromJson<PoliceCampaignData>(json);}catch(ArgumentException){return false;}
+        if(career==null||career.version!=1||career.officers==null)return false;
+        string old=RawJson();
+        if(EditorPath!=null){Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(EditorPath)));if(old.Length>0)File.WriteAllText(EditorPath+".bak",old);File.WriteAllText(EditorPath,json);return true;}
+        if(old.Length>0)PlayerPrefs.SetString(Key+".bak",old);
+        PlayerPrefs.SetString(Key,json);PlayerPrefs.Save();return true;
+    }
     public static void SaveCareer(PoliceCampaignData career)
     {
         if(career==null)return;Ensure(career);string json=JsonUtility.ToJson(career);

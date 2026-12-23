@@ -193,8 +193,8 @@ namespace HooliganManager.NewCity.Police
                             van.Escorts--; var other = op.VanFor(p.Position); if (other && !other.Gone) { van = other; } van.Escorts++;
                         }
                     }
-                    // failsafe: 30 s in and the van is parked but still far from the prisoner (blocked road, off-mesh stop): it drives to him once
-                    if (!summoned && Time.time - tWalk > 30f && !van.Driving && Vector3.Distance(van.transform.position, p.Position) > 12f)
+                    // 23 Dec: 6 s in (was 30 s: FAN ZONE 4 took 63 s) and the van is parked but still far from the prisoner (blocked road, off-mesh stop): it drives to him once
+                    if (!summoned && Time.time - tWalk > 6f && !van.Driving && Vector3.Distance(van.transform.position, p.Position) > 12f)
                     {
                         summoned = true;
                         var near = p.Position + (van.transform.position - p.Position).normalized * 6f;

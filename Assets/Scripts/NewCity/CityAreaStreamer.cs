@@ -62,6 +62,7 @@ namespace HooliganManager.NewCity
         public event Action<CityArea> FocusAreaChanged;
         public int Loads, Unloads;
         public float LastActivateMs, LastWorstFrameMs;
+        CityAreaId unloadingId = CityAreaId.None;
         string streamingScene, streamingVisual; readonly List<Behaviour> deferred = new List<Behaviour>(); readonly List<Renderer> parkedRenderers = new List<Renderer>();
 
         /// <summary>Runs after Awake/OnEnable of the new scene and BEFORE any Start(): park the components with the heaviest Start work, the loader re-enables them one per frame.</summary>
@@ -87,7 +88,12 @@ namespace HooliganManager.NewCity
             Instance = this; home = gameObject.scene; CityStreamView.Active = true;
             if (!GetComponent<CityFarTick>()) gameObject.AddComponent<CityFarTick>();
         }
-        void OnDestroy() { if (Instance == this) { Instance = null; CityStreamView.Active = false; } }
+        void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnStreamSceneLoaded;   // a load coroutine dies with this object: never leave the callback behind
+            if (busy) Application.backgroundLoadingPriority = savedPriority;
+            if (Instance == this) { Instance = null; CityStreamView.Active = false; }
+        }
 
         void Update()
         {
@@ -147,6 +153,7 @@ namespace HooliganManager.NewCity
             {
                 var s = SceneManager.GetSceneAt(i);
                 if (!s.isLoaded || !CityAreaCatalog.TryParse(s.name, out var id) || !CityAreaCatalog.IsAreaScene(s.name)) continue;
+                if (unloadingId == id) continue;   // being unloaded: do not re-register it as a fresh area
                 if (loaded.TryGetValue(id, out var have) && have.scene == s)
                 {
                     if (!have.visual.IsValid()) { var v = SceneManager.GetSceneByName(CityAreaCatalog.Get(id).VisualScene); if (v.IsValid() && v.isLoaded) { have.visual = v; CacheRing(have); changed = true; } }
@@ -259,7 +266,7 @@ namespace HooliganManager.NewCity
 
         IEnumerator UnloadRoutine(Loaded l)
         {
-            busy = true; busyId = l.id;
+            busy = true; busyId = l.id; unloadingId = l.id;
             RescueUnits(l);
             DestroyLinks(l);
             var id = l.id;
@@ -268,7 +275,7 @@ namespace HooliganManager.NewCity
             if (l.visual.IsValid() && l.visual.isLoaded) { var vop = SceneManager.UnloadSceneAsync(l.visual); while (vop != null && !vop.isDone) yield return null; }
             var op = SceneManager.UnloadSceneAsync(l.scene);
             while (op != null && !op.isDone) yield return null;
-            Unloads++;
+            Unloads++; unloadingId = CityAreaId.None;
             AreaStreamedOut?.Invoke(id);
             cleanupDue = true; calmSince = Time.unscaledTime;
             busy = false; busyId = CityAreaId.None;

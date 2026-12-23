@@ -87,6 +87,10 @@ namespace HooliganManager.NewCity
 
         /// <summary>22 Dec perf tuning (runtime only, never serialised): scales meshDistance (0 = impostors only, for A/B), caps mesh people (-1 = field value).</summary>
         public static float MeshDistanceScale = 1f;
+        /// <summary>23 Dec matchday life: share of each kit (index = Kit) that is on the street right now (1 = all). Driven by NewCityMatchdayLife; people are thinned by a fixed per-person hash, so nobody flickers.</summary>
+        public static readonly float[] KitDensity = { 1f, 1f, 1f, 1f, 1f };
+        /// <summary>Walkers go faster when the crowd is on the move (towards the stadium, away from it).</summary>
+        public static float WalkSpeedScale = 1f;
         public static int MeshPeopleCap = -1;
         /// <summary>People drawn as meshes / as impostors in the last Update (perf report).</summary>
         public int LastMesh { get; private set; }
@@ -438,7 +442,7 @@ namespace HooliganManager.NewCity
             foreach (var w in walkers)
             {
                 if (w.hidden) continue;
-                w.t += w.sign * w.speed * dt;
+                w.t += w.sign * w.speed * WalkSpeedScale * dt;
                 if (w.t > w.length) { w.t = w.length; w.sign = -1f; w.lateral = -w.lateral; }
                 else if (w.t < 0f) { w.t = 0f; w.sign = 1f; w.lateral = -w.lateral; }
                 buckets[w.bucket].list[w.person] = WalkerMatrix(w);
@@ -509,6 +513,7 @@ if (farBlock == null) farBlock = new MaterialPropertyBlock();
                     var c = candidates[i]; var b = buckets[c.bucket];
                     bool far = !(i < mesh || !b.impostor);
                     if (far) farCount++; else meshCount++;
+                    if (KitDensity[b.kit] < .999f && ((c.person * 2654435761u + (uint)c.bucket * 40503u) >> 8 & 255u) > KitDensity[b.kit] * 255f) continue;   // thinned for the matchday phase
                     if (overrides.Count > 0 && TryOverride(b, c.person, far)) continue;   // crowd action in play for this person
                     (far ? b.far : b.near).Add(b.list[c.person]);   // kits without an impostor (mounted) stay meshes
                 }

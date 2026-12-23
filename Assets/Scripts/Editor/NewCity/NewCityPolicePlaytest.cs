@@ -554,6 +554,7 @@ namespace HooliganManager.NewCity.EditorTools
                     if (m >= 13 * 60 + 47 && Group("AWAY FANS") && once("escort away")) TapGroup(Group("AWAY FANS"), TeamTask.Escort);
                     if (m >= 13 * 60 + 51 && once("A talk core")) { var c = Group("AWAY CORE")?.Members.FirstOrDefault(p => p && p.Free && p.Mood != PersonMood.Calm); if (c) TapPerson(c, "TALK"); }
                     if (m >= 14 * 60 + 1 && once("M crossing")) Task("M", TeamTask.Separate, Loc(70, 24));
+                    if (m >= 14 * 60 + 6 && once("arrest runner")) SendMarker("RUNNER");   // 23 Dec: the screenplay beat "runner to the taxi rank" is an arrest the commander is expected to make
                     break;
                 default:
                     if (m >= 12 * 60 + 3 && once("runner")) SendMarker("RUNNER");

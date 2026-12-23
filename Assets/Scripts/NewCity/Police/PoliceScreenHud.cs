@@ -27,6 +27,10 @@ namespace HooliganManager.NewCity.Police
         readonly TextMeshProUGUI[] taskTitles = new TextMeshProUGUI[4], taskProgress = new TextMeshProUGUI[4];
         readonly List<(Button b, TextMeshProUGUI t, PoliceTeam team)> rows = new List<(Button, TextMeshProUGUI, PoliceTeam)>();
         readonly Dictionary<PoliceTeam, (RectTransform hp, RectTransform sta)> bars = new Dictionary<PoliceTeam, (RectTransform, RectTransform)>();
+        // 23 Dec simple HUD: icon chips, goal icons, feed toasts, HP / STA rings
+        HooliganManager.UIKit.Wp15.Wp15StatChip chipBudget, chipCells, chipVans; int shownBudget = int.MinValue;
+        HooliganManager.UIKit.Wp15.Wp15CompactRail compactRail; HooliganManager.UIKit.Wp15.Wp15FeedToasts toasts; int fedLines = -1;
+        readonly Dictionary<PoliceTeam, HooliganManager.UIKit.Wp15.Wp15Rings> rings = new Dictionary<PoliceTeam, HooliganManager.UIKit.Wp15.Wp15Rings>();
 
         static RectTransform SquadBar(Transform parent, float y, Color c)
         {
@@ -88,6 +92,7 @@ namespace HooliganManager.NewCity.Police
                 taskProgress[i] = LandscapeUI.Text("TaskProgress" + i, slot, "", ReferenceHudSkin.RailWidth - 70, 0, 52, 38, 18, LandscapeUI.White, true, TextAlignmentOptions.Right); ReferenceHudSkin.Type(taskProgress[i]);
             }
             LandscapeUI.Button("ShowMe", rail, "SHOW ME", 8, 202, ReferenceHudSkin.RailWidth - 16, 33).onClick.AddListener(ShowMe);
+            compactRail = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled ? HooliganManager.UIKit.Wp15.Wp15CompactRail.Attach(rail, taskTitles.Length, 44, 40, (RectTransform)rail.Find("ShowMe"), ticks) : null;
 
             // EVENT FEED: the old city news feed panel (CityNewsFeed: same rail, header, rows, icon, timestamp), fed by the
             // operation feed (beats, arrests, bookings, escalation)
@@ -107,6 +112,13 @@ namespace HooliganManager.NewCity.Police
             var follow = LandscapeUI.Button("Follow", transport, "FOLLOW", 10, 8, 254, 40); follow.onClick.AddListener(() => op.ToggleFollow());
             followLabel = follow.GetComponentInChildren<TextMeshProUGUI>();
             transportText = LandscapeUI.Text("Resources", transport, "", 12, 54, 250, 88, 16, LandscapeUI.White); transportText.richText = true; ReferenceHudSkin.Type(transportText);
+            if (HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled)
+            {   // budget, cells (bar) and free vans as icon + number
+                transportText.gameObject.SetActive(false);
+                chipBudget = HooliganManager.UIKit.Wp15.Wp15StatChip.Create(transport, "Budget", HooliganManager.UIKit.Wp15.Wp15Atlas.Currency(Currency.Cash), 12, 56, 250, 40, Color.white, false);
+                chipCells = HooliganManager.UIKit.Wp15.Wp15StatChip.Create(transport, "Cells", HooliganManager.UIKit.Wp15.Wp15Atlas.Icon("cell"), 12, 100, 124, 42, HooliganManager.UIKit.Wp15.Wp15Theme.Current.police, true);
+                chipVans = HooliganManager.UIKit.Wp15.Wp15StatChip.Create(transport, "Vans", HooliganManager.UIKit.Wp15.Wp15Atlas.Icon("van"), 142, 100, 120, 42, HooliganManager.UIKit.Wp15.Wp15Theme.Current.police, false);
+            }
 
             // Selected officers (bottom left): one row per team
             var squad = LandscapeUI.Panel("Officers", frame, ReferenceHudSkin.RailX, ReferenceHudSkin.SquadTop, ReferenceHudSkin.SquadWidth, 900 - 12 - ReferenceHudSkin.SquadTop, true).rectTransform;
@@ -121,7 +133,14 @@ namespace HooliganManager.NewCity.Police
                 button.onClick.AddListener(() => { if (op.Selected == team) op.Deselect(); else op.SelectTeam(team); });
                 var label = button.GetComponentInChildren<TextMeshProUGUI>(); label.fontSizeMax = 18; label.fontSizeMin = 13; label.richText = true; label.alignment = TextAlignmentOptions.Left;
                 rows.Add((button, label, team)); label.alignment = TextAlignmentOptions.TopLeft;
-                bars[team] = (SquadBar(button.transform, 4, new Color(.36f, 1f, .32f)), SquadBar(button.transform, 10, new Color(1f, .68f, .1f)));   // 22 Dec (client ref 1/3): health and stamina bars on the squad card
+                if (HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled)
+                {   // compact portrait: team letter in a disc, HP ring outside, STA ring inside
+                    var face = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Img("Face", button.transform, 9, 7, 36, 36, HooliganManager.UIKit.Wp15.Wp15Atlas.Get("circle"), HooliganManager.UIKit.Wp15.Wp15Theme.Current.police);
+                    HooliganManager.UIKit.Wp15.Wp15SimpleHud.Label("Letter", face.transform, 0, 0, 36, 36, 22, Color.white, true, TextAlignmentOptions.Center).text = team.Letter;
+                    rings[team] = HooliganManager.UIKit.Wp15.Wp15Rings.Around(face.rectTransform, 46);
+                    label.rectTransform.offsetMin = new Vector2(62, label.rectTransform.offsetMin.y);
+                }
+                else                 bars[team] = (SquadBar(button.transform, 4, new Color(.36f, 1f, .32f)), SquadBar(button.transform, 10, new Color(1f, .68f, .1f)));   // 22 Dec (client ref 1/3): health and stamina bars on the squad card
             }
             // SELECT ALL: orders go to one team at a time in WP10, so it steps through the teams on duty
             LandscapeUI.Button("SelectAll", squad, "SELECT ALL", 8, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38).onClick.AddListener(NextTeam);
@@ -187,11 +206,19 @@ namespace HooliganManager.NewCity.Police
             var layout = newsScroll.content.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(3, 3, 0, 2); layout.spacing = 4; layout.childControlHeight = true;
             newsScroll.movementType = ScrollRect.MovementType.Clamped;
+            if (HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled) { newsOpen = false; toasts = HooliganManager.UIKit.Wp15.Wp15FeedToasts.Police = HooliganManager.UIKit.Wp15.Wp15FeedToasts.Attach(newsPanel, NewsHeader, NewsWidth, () => !newsOpen, () => { newsOpen = true; newsShown = -1; }); }
         }
 
         void RefreshNews()
         {
             int count = Mathf.Min(op.FeedLines.Count, CityNewsFeed.MaximumEntries);
+            if (toasts)
+            {   // new lines since the last refresh (FeedHistory grows; FeedLines keeps the last 12)
+                int total = op.FeedHistory.Count; if (fedLines < 0 || total < fedLines) fedLines = total;
+                int fresh = Mathf.Min(total - fedLines, Mathf.Min(2, op.FeedLines.Count));
+                for (int k = op.FeedLines.Count - fresh; k < op.FeedLines.Count; k++) { var fl = op.FeedLines[k]; string ic = fl.Icon ?? ""; toasts.Push(CityNewsFeed.Compact(fl.Text), ic.Contains("alert") || ic.Contains("fight")); }
+                fedLines = total;
+            }
             if (count == newsShown) return;
             newsUnread += Mathf.Max(0, count - Mathf.Max(0, newsShown)); if (newsOpen) newsUnread = 0;
             newsShown = count;
@@ -375,13 +402,16 @@ namespace HooliganManager.NewCity.Police
             string esc = op.Escalation > 0 ? $" · <color=#{(op.Escalation >= 2 ? "FF4A3A" : "FFAE1A")}>{PoliceOperation.EscalationNames[op.Escalation]}</color>" : "";
             Set(caption, $"POLICE · {op.Title} · {op.Clock} · <color=#{poColour}>PUBLIC ORDER {po:0}</color>{esc}");
             Set(shiftTitle, op.MatchCard != null ? $"{op.Stage.ToString().ToUpperInvariant()} · {op.MatchCard}" : $"{op.Stage.ToString().ToUpperInvariant()} · {op.Card}");
+            PoliceOperation.Objective firstOpen = null;   // the goal being worked on: breathing icon
+            for (int k = 0; k < op.Objectives.Count && firstOpen == null; k++) { var x = op.Objectives[k]; if (x != null && x.Main && !x.Done && !x.Failed) firstOpen = x; }
             for (int i = 0; i < taskTitles.Length; i++)
             {
                 var o = i < op.Objectives.Count ? op.Objectives[i] : null;
                 if (ticks[i].gameObject.activeSelf != (o != null)) ticks[i].gameObject.SetActive(o != null);
                 ticks[i].SetComplete(o != null && o.Done && !o.Failed);
-                Set(taskTitles[i], o == null ? "" : (o.Failed ? "<color=#FF4A3A>" + o.Text + "</color>" : o.Text) + (o.Main ? "" : " <color=#9BADB5>(bonus)</color>"));
-                Set(taskProgress[i], o == null ? "" : o.Failed ? "FAIL" : o.Done ? "DONE" : "");
+                Set(taskTitles[i], o == null ? "" : (o.Failed && !compactRail ? "<color=#FF4A3A>" + o.Text + "</color>" : o.Text) + (o.Main ? "" : " <color=#9BADB5>(bonus)</color>"));
+                Set(taskProgress[i], o == null || compactRail ? "" : o.Failed ? "FAIL" : o.Done ? "DONE" : "");
+                if (compactRail) compactRail.SetRow(i, o == null ? HooliganManager.UIKit.Wp15.Wp15GoalState.None : o.Failed ? HooliganManager.UIKit.Wp15.Wp15GoalState.Failed : o.Done ? HooliganManager.UIKit.Wp15.Wp15GoalState.Done : o == firstOpen ? HooliganManager.UIKit.Wp15.Wp15GoalState.Current : HooliganManager.UIKit.Wp15.Wp15GoalState.Pending);
             }
             RefreshNews();
             bool radio = Time.time < op.RadioUntil;
@@ -390,14 +420,24 @@ namespace HooliganManager.NewCity.Police
             Set(coachLabel, next != null ? "SEND" : "SHOW ME");
             var c = op.Career;
             int vansFree = op.Vans.Count(v => v && !v.Gone && !v.Riot && v.Count < v.Capacity);
-            Set(transportText, c != null ? $"£{c.budget:N0} budget\nCELLS {c.cellsUsed}/{c.cells} · VANS {vansFree}\n{c.rank}" : "");
+            if (chipBudget)
+            {
+                if (c != null)
+                {
+                    if (c.budget != shownBudget) { shownBudget = c.budget; chipBudget.SetText("\u00A3" + HooliganManager.UIKit.Wp15.Wp15SimpleHud.Short(c.budget)); chipBudget.Tint(c.budget < 0 ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.Bad : Color.white); }
+                    chipCells.Set(c.cellsUsed, c.cells, c.cells > 0 ? c.cellsUsed / (float)c.cells : 0f);
+                    chipVans.Set(vansFree);
+                }
+            }
+            else             Set(transportText, c != null ? $"£{c.budget:N0} budget\nCELLS {c.cellsUsed}/{c.cells} · VANS {vansFree}\n{c.rank}" : "");
             Set(followLabel, op.Following ? "FOLLOWING" : "FOLLOW");
             Set(squadTitle, op.Selected ? $"SELECTED OFFICERS ({op.Selected.Available})" : "SELECTED OFFICERS (0)");
             foreach (var (b, t, team) in rows)
             {
                 if (!team) continue;
                 string note = team.Note.Length > 0 ? " · " + team.Note : "";
-                Set(t, $"{team.TeamTitle} · {team.UnitName}\n<size=80%>{team.Available}/{team.Strength} on duty · HP {team.HealthPercent:0}% · STA {team.Stamina:0}%{note}</size>");
+                if (rings.TryGetValue(team, out var ring)) { ring.Set(team.HealthPercent / 100f, team.Stamina / 100f); Set(t, $"{team.TeamTitle}\n<size=80%>{team.Available}/{team.Strength}{note}</size>"); }
+                else                 Set(t, $"{team.TeamTitle} · {team.UnitName}\n<size=80%>{team.Available}/{team.Strength} on duty · HP {team.HealthPercent:0}% · STA {team.Stamina:0}%{note}</size>");
                 if (bars.TryGetValue(team, out var br)) { br.hp.anchorMax = new Vector2(Mathf.Clamp01(team.HealthPercent / 100f), 1); br.sta.anchorMax = new Vector2(Mathf.Clamp01(team.Stamina / 100f), 1); }
                 t.color = team.Selected ? new Color(.35f, .8f, 1f) : team.Available == 0 ? LandscapeUI.Muted : LandscapeUI.White;
             }
