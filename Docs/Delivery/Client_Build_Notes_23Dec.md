@@ -62,7 +62,7 @@ A first-session guide for Hooligan mode and a separate Police tutorial (7 steps)
 - **PlayFab title id.**
 - **Store product ids** for all 16 products, for **Google Play and the App Store**, and the products created in both consoles (all consumable except "remove ads" and the three cosmetic items). Final prices.
 - **Ad mediation (AppLovin MAX):** SDK key and the rewarded ad unit id for Android and for iOS.
-- **Privacy and consent (GDPR / UMP) texts**, and the privacy policy link.
+- **Privacy and consent (GDPR / UMP) texts**, and the **privacy policy link** (the Settings > Privacy button is a placeholder until `Wp15Popups.PrivacyPolicyUrl` is set).
 - Your sign-off on the Police and Hooligan flow once you have played the build.
 
 ## Mobile, performance and robustness work (code added today)

@@ -136,6 +136,20 @@ namespace HooliganManager.UIKit.Wp15
             SliderPro(p, "Camera pan speed", UserSettings.PanSensitivity, v => UserSettings.PanSensitivity = v, "%", 0.5f, 2f);
             TogglePro(p, "Invert pinch zoom", "Pinch out zooms out", UserSettings.InvertPinch, on => UserSettings.InvertPinch = on);
             TogglePro(p, "Haptics", "Vibration on taps and hits", Haptics.Enabled, on => { Haptics.Enabled = on; if (on) Haptics.Medium(); });
+            ButtonPro(p, "Replay basics", "Restart the guided lessons for this mode; progress is kept", "Replay basics", ReplayBasics);
+        }
+
+        static float replayArmedAt = -10f;
+        /// <summary>Two taps within 4 s (the lessons lock features again until finished): sets the level of the current mode back to 1 through PlayerProgression.</summary>
+        static void ReplayBasics()
+        {
+            if (Time.unscaledTime - replayArmedAt > 4f) { replayArmedAt = Time.unscaledTime; Wp15Toast.Show("Tap again to restart the basics"); return; }
+            replayArmedAt = -10f;
+            bool police = HooliganManager.NewCity.Police.PoliceOperation.Instance || PoliceCityMode.Active;
+            PlayerProgression.SetLevel(police ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan, 1);
+            GameManager.Save();
+            Close();
+            Wp15Toast.Show(police ? "Police basics restarted" : "Hooligan basics restarted");
         }
 
         static void AccountPage(Transform p)
