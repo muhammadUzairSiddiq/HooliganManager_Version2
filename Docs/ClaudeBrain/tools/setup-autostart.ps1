@@ -11,6 +11,16 @@ $lnk.Arguments = "shell:AppsFolder\$($app.AppID)"
 $lnk.Save()
 Write-Host "Claude autostart: $($app.AppID)"
 
+# Unity needs a signed-in Unity Hub for its licence; without it the editor hangs on "Opening project...".
+$hubApp = Get-StartApps | Where-Object { $_.Name -eq 'Unity Hub' } | Select-Object -First 1
+if ($null -ne $hubApp) {
+    $h = $shell.CreateShortcut((Join-Path $startup 'Unity Hub.lnk'))
+    $h.TargetPath = "$env:WINDIR\explorer.exe"
+    $h.Arguments = "shell:AppsFolder\$($hubApp.AppID)"
+    $h.Save()
+    Write-Host "Unity Hub autostart: $($hubApp.AppID)"
+}
+
 $unity = 'C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe'
 $project = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 if (Test-Path $unity) {
