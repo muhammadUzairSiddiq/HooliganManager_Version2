@@ -113,7 +113,12 @@ public static class PlayerProgression
     {
         if (UnlockAll || string.IsNullOrEmpty(feature)) return true;
         for (int i = 0; i < Table.Length; i++)
-            if (Table[i].feature == feature) return Level(Table[i].mode) >= Table[i].level;
+            if (Table[i].feature == feature)
+            {
+                // 24 Dec: the Police ladder is the lessons (PoliceLessons); with lessons off (isolated tests, old careers) every Police order is open
+                if (Table[i].mode == Mode.Police && !HooliganManager.NewCity.Police.PoliceLessons.Enabled) return true;
+                return Level(Table[i].mode) >= Table[i].level;
+            }
         return true;
     }
 
