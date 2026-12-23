@@ -82,6 +82,8 @@ namespace HooliganManager.UIKit.Wp15
         public static bool HasBadge(string badgeId) => PlayerPrefs.GetInt(Prefix + "badge_" + badgeId, 0) == 1;
         public static bool IsUnlocked(string feature) => PlayerPrefs.GetInt(Prefix + "unlock_" + feature, 0) == 1;
         public static void ResetProgress(string id) { PlayerPrefs.DeleteKey(Prefix + id + "_step"); PlayerPrefs.DeleteKey(Prefix + id + "_done"); PlayerPrefs.DeleteKey(Prefix + id + "_intro"); PlayerPrefs.Save(); }
+        /// <summary>Forgets the saved step and done flag but keeps "intro seen" (a level restarted after a scene change must not replay its story card).</summary>
+        public static void ResetStep(string id) { PlayerPrefs.DeleteKey(Prefix + id + "_step"); PlayerPrefs.DeleteKey(Prefix + id + "_done"); PlayerPrefs.Save(); }
         static void Unlock(string feature)
         {
             if (string.IsNullOrEmpty(feature) || IsUnlocked(feature)) return;

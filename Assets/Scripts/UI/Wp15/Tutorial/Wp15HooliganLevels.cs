@@ -92,7 +92,7 @@ namespace HooliganManager.UIKit.Wp15
         static void Start(int level, PlayerData d)
         {
             Hook(); orders.Clear();
-            Wp15Ftue.ResetProgress(IdOf(level));
+            Wp15Ftue.ResetStep(IdOf(level));   // keeps "intro seen": a restart after a scene change does not replay the story card
             var sel = AgentSelectionManager.instance;
             Wp15Ftue.Config cfg;
             switch (level)
