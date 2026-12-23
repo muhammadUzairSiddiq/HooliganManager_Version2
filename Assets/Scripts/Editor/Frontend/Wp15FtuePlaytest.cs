@@ -154,7 +154,7 @@ namespace HooliganManager.Frontend.EditorTools
                 if (!f || f.Ended) { Check(false, $"FTUE ended before step {i + 1}"); yield break; }
                 if (f.StepIndex > i) { Check(false, $"step {i + 1} was skipped by the FTUE (now at {f.StepIndex + 1})"); continue; }
                 var step = f.CurrentStep;
-                if (Police ? i == 1 : i == 0) { Wp15HudPlaytest.SetGameView(new Vector2Int(2400, 1080)); yield return 1.5f; Directory.CreateDirectory("Artifacts/NewCity/Captures/Client_23Dec"); ScreenCapture.CaptureScreenshot("Artifacts/NewCity/Captures/Client_23Dec/" + (Police ? "13_police_tutorial_step1.png" : "10_hooligan_tutorial_step1.png")); yield return 0.5f; }
+                if (i == 0 || i == 2 || i == 4) { foreach (var sz in new[] { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536) }) { Wp15HudPlaytest.SetGameView(sz); yield return 1.4f; Directory.CreateDirectory("Artifacts/NewCity/Captures/Client_23Dec/tutorial"); ScreenCapture.CaptureScreenshot("Artifacts/NewCity/Captures/Client_23Dec/tutorial/" + (Police ? "police" : "hooligan") + "_step" + (i + 1) + "_" + sz.x + "x" + sz.y + ".png"); yield return 0.6f; } }
                 float limit = Police ? 150f : i == 2 || i == 3 ? 360f : 150f;   // capture and recruit include walking and HQ construction
                 double t0 = EditorApplication.timeSinceStartup, lastWorld = -100;
                 var how = new List<string>(); int attempt = 0;
@@ -167,6 +167,7 @@ namespace HooliganManager.Frontend.EditorTools
                         if (how.Count == 0 || how[how.Count - 1] != "wait (officers busy / van driving)") how.Add("wait (officers busy / van driving)");
                         yield return 1.25f; continue;
                     }
+                    if (attempt == 1) Info("DIAG step " + (i + 1) + " " + step.Goal + ": " + CoachDiag() + (Police && step.Goal == "Separate" ? "; groups " + string.Join(" | ", PoliceOperation.Groups.Where(g => g).Select(g => g.name + " " + g.transform.position.ToString("0.0"))) + "; world target " + step.WorldTarget?.Invoke() : ""));
                     string did = Act(f, step, i, attempt++, ref lastWorld);
                     if (!string.IsNullOrEmpty(did) && (how.Count == 0 || how[how.Count - 1] != did)) how.Add(did);
                     yield return 1.25f;
@@ -189,6 +190,7 @@ namespace HooliganManager.Frontend.EditorTools
             yield return NewCityPlayRunner.Until(() => !f || f.Ended, 15);
             Check(Wp15Ftue.IsDone(id), $"FTUE '{id}' saved as done (QA prefix)");
             yield return NewCityPlayRunner.Until(() => Wp15Popups.IsOpen, 6);
+            Info("DIAG finish: Wp15Popups.IsOpen " + Wp15Popups.IsOpen + ", IsDone " + Wp15Ftue.IsDone(id));
             Check(Wp15Popups.IsOpen, "finish: WP15 reward / badge popup shown");
             Info("unlocked: " + string.Join(", ", unlocked));
             yield return 1.5f;
@@ -258,13 +260,21 @@ namespace HooliganManager.Frontend.EditorTools
             yield return 1f;
         }
 
+        static string CoachDiag()
+        {
+            var c = UnityEngine.Object.FindFirstObjectByType<Wp15Coach>();
+            if (!c) return "no coach";
+            var v = c.GetComponentsInChildren<UnityEngine.UI.Graphic>(true).FirstOrDefault(g => g.name == "Veil");
+            return $"coach HasTarget {c.HasTarget} TargetScreenRect {c.TargetScreenRect}; veil {(v ? "activeSelf " + v.gameObject.activeSelf + " alpha " + v.color.a.ToString("0.00") : "none")}";
+        }
+
         static string PoliceWorldTap(Vector3 point, int attempt)
         {
             var hud = PoliceMode.Hud; var op = PoliceMode.Op; var cam = Camera.main;
             if (!hud || !op || !cam) return "no police HUD";
             var sp = cam.WorldToScreenPoint(point);
             bool onScreen = sp.z > 0 && sp.x >= 0 && sp.y >= 0 && sp.x <= Screen.width && sp.y <= Screen.height;
-            if (onScreen && attempt < 6) { hud.Tap(sp); return $"tap screen {sp.x:0},{sp.y:0} (PoliceHud.Tap)"; }
+            if (onScreen && attempt < 6) { hud.Tap(sp); return $"tap screen {sp.x:0},{sp.y:0} (PoliceHud.Tap -> {hud.LastPick})"; }
             // fallback after 3 world taps without the step completing (or the point is off screen): the same calls the tap resolves to
             var person = UnityEngine.Object.FindObjectsByType<CrowdPerson>(FindObjectsInactive.Exclude)
                 .Where(p => p && p.Arrestable).OrderBy(p => (p.Position - point).sqrMagnitude).FirstOrDefault();
