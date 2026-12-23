@@ -136,20 +136,20 @@ namespace HooliganManager.UIKit.Wp15
             SliderPro(p, "Camera pan speed", UserSettings.PanSensitivity, v => UserSettings.PanSensitivity = v, "%", 0.5f, 2f);
             TogglePro(p, "Invert pinch zoom", "Pinch out zooms out", UserSettings.InvertPinch, on => UserSettings.InvertPinch = on);
             TogglePro(p, "Haptics", "Vibration on taps and hits", Haptics.Enabled, on => { Haptics.Enabled = on; if (on) Haptics.Medium(); });
-            ButtonPro(p, "Replay basics", "Restart the guided lessons for this mode; progress is kept", "Replay basics", ReplayBasics);
+            ButtonPro(p, "Replay basics", "Practise the first lesson again; progress is kept", "Replay basics", ReplayBasics);
         }
 
         static float replayArmedAt = -10f;
-        /// <summary>Two taps within 4 s (the lessons lock features again until finished): sets the level of the current mode back to 1 through PlayerProgression.</summary>
+        /// <summary>Two taps within 4 s. Starts the first lesson of the current mode as practice (no features are re-locked, no level changes).</summary>
         static void ReplayBasics()
         {
             if (Time.unscaledTime - replayArmedAt > 4f) { replayArmedAt = Time.unscaledTime; Wp15Toast.Show("Tap again to restart the basics"); return; }
             replayArmedAt = -10f;
             bool police = HooliganManager.NewCity.Police.PoliceOperation.Instance || PoliceCityMode.Active;
-            PlayerProgression.SetLevel(police ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan, 1);
-            GameManager.Save();
+            // Practice run of the first lesson: nothing is re-locked and no level changes. Hooligan = ui-crowd-lane levels, Police = its tutorial replay.
             Close();
-            Wp15Toast.Show(police ? "Police basics restarted" : "Hooligan basics restarted");
+            if (police) Wp15PoliceFtue.Replay(); else Wp15HooliganLevels.Replay(1);
+            Wp15Toast.Show(police ? "Police basics started" : "Hooligan basics started");
         }
 
         static void AccountPage(Transform p)
