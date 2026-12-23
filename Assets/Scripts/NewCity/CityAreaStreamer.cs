@@ -237,7 +237,7 @@ namespace HooliganManager.NewCity
                 LastActivateMs = (Time.realtimeSinceStartup - t0) * 1000f;
                 yield return null;   // CityPoints register in OnEnable, NavMeshSurface adds its data
                 Loads++;
-                Sync();
+                var swSync = System.Diagnostics.Stopwatch.StartNew(); Sync(); float syncMs = (float)swSync.Elapsed.TotalMilliseconds;   // 24 Dec: measured so the final round shows whether Sync (link cutting, ring, lighting) is part of a hitch
                 // 23 Dec: the heavy Start() work (crowd mesh build, traffic mesh merge) was deferred in OnStreamSceneLoaded; start one component per frame so no frame carries more than one
                 float worstStagger = 0f;
                 while (deferred.Count > 0)
@@ -246,7 +246,7 @@ namespace HooliganManager.NewCity
                     yield return null; worstStagger = Mathf.Max(worstStagger, Time.unscaledDeltaTime);
                 }
                 LastWorstFrameMs = Mathf.Max(worst, worstStagger) * 1000f;
-                Debug.Log($"[CityAreaStreamer] {id}: integrate {LastActivateMs:0} ms, worst frame while loading {worst * 1000f:0} ms, worst frame while starting components {worstStagger * 1000f:0} ms");
+                Debug.Log($"[CityAreaStreamer] {id}: integrate {LastActivateMs:0} ms, Sync {syncMs:0.0} ms, worst frame while loading {worst * 1000f:0} ms, worst frame while starting components {worstStagger * 1000f:0} ms");
                 // 23 Dec: companion scene (combined meshes, dressing visuals, ring), only after the core is running: loaded with its renderers parked, then
                 // switched on a few per frame so the mesh upload is spread over many frames
                 streamingVisual = entry.VisualScene; parkedRenderers.Clear();
