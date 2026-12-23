@@ -41,7 +41,17 @@ namespace HooliganManager.UIKit.Wp15
 
         const int Dots = 10;
         bool police; string[] tips; int tipIndex; float nextTip, shown, target, clock;
-        RawImage art; Image grade; Wp15Meter bar; RectTransform barTrack, shineRt, headRt, spinner; Image[] dots; Image headImg;
+        Image grade;
+
+        // ---- 24 Dec rotating backgrounds: a pool per mode (Resources/LoadingArt/manifest.txt lists the beauty shots from
+        // `loading-art:capture`; the mode's painted key art is always in it; empty manifest = the 2 key arts). Random start, never
+        // the one shown last time (PlayerPrefs), a new random one every 2.5 s with a 0.8 s crossfade, each slide keeps its own
+        // slow Ken Burns zoom. Mobile-cheap: only the current + next texture are loaded (next via LoadAsync), the old one is unloaded.
+        const float SlideSeconds = 2.5f, FadeSeconds = .8f, ZoomPerSecond = .012f;
+        readonly RawImage[] slide = new RawImage[2]; readonly Texture[] slideTex = new Texture[2]; readonly bool[] slideOwned = new bool[2];
+        readonly float[] slideBorn = new float[2]; readonly Vector2[] slidePan = new Vector2[2]; readonly string[] slidePath = new string[2];
+        int front; float nextSwap, fadeT = -1f; string[] pool = new string[0]; int poolAt = -1, nextAt = -1;
+        ResourceRequest nextLoad; Wp15Meter bar; RectTransform barTrack, shineRt, headRt, spinner; Image[] dots; Image headImg;
         TextMeshProUGUI percent, tip, status, areaCode, areaName; Image codeTag; CanvasGroup tipGroup;
 
         public static Wp15LoadingScreen Open(bool policeMode, string code, string area)
@@ -69,8 +79,12 @@ namespace HooliganManager.UIKit.Wp15
 
         protected override void Build()
         {
-            var cover = Wp15CoverImage.Create(Back, null, "KeyArt"); art = cover.image;
-            grade = Wp15Ui.Image("Grade", Back, null, new Color(0, 0, 0, 0)); Wp15Ui.Fill(grade.rectTransform);   // Police blue grade
+            for (int i = 0; i < 2; i++)
+            {
+                var rt = Wp15Ui.Rect("KeyArt" + i, Back); Wp15Ui.Fill(rt);
+                slide[i] = rt.gameObject.AddComponent<RawImage>(); slide[i].raycastTarget = false; slide[i].color = new Color(1, 1, 1, 0);
+            }
+            grade =Wp15Ui.Image("Grade", Back, null, new Color(0, 0, 0, 0)); Wp15Ui.Fill(grade.rectTransform);   // Police blue grade
             Wp15Ui.Fade(Back, true, 300, .55f); Wp15Ui.Fade(Back, false, 640, .97f);
 
             // area: code tag + big title, bottom-left
@@ -119,10 +133,7 @@ namespace HooliganManager.UIKit.Wp15
         void Configure(bool policeMode)
         {
             police = policeMode; tips = police ? PoliceTips : HooliganTips; tipIndex = Random.Range(0, tips.Length);
-            var tex = Resources.Load<Texture2D>(police ? PoliceArt : HooliganArt);
-            art.texture = tex ? tex : T.KeyArt(police); art.color = art.texture ? Color.white : T.ink1;
-            art.GetComponent<Wp15CoverImage>().Fit();
-            grade.color = police ? new Color(.05f, .16f, .48f, .32f) : new Color(.25f, .12f, 0f, .12f);
+            StartSlides();
             var team = Wp15Style.TeamFace(police);
             bar.SetColor(team);
             if (codeTag) codeTag.color = police ? T.police : T.firm;
@@ -162,6 +173,7 @@ namespace HooliganManager.UIKit.Wp15
             }
             clock += dt;
             Pose(clock);
+            TickSlides(Time.unscaledTime);
             if (tips != null && Time.unscaledTime >= nextTip)
             {
                 nextTip = Time.unscaledTime + 5f; tipIndex = (tipIndex + 1) % tips.Length;
@@ -169,6 +181,129 @@ namespace HooliganManager.UIKit.Wp15
                 Wp15Motion.FadeTo(tipGroup, 0f, 1f, .3f);
             }
         }
+
+        // ------------------------------------------------------------------ rotating backgrounds
+
+        /// <summary>Resource paths for this mode: manifest lines "Hooligan/A1_HighStreet" + the mode's key art; never empty.</summary>
+        public static string[] Pool(bool policeMode)
+        {
+            var list = new System.Collections.Generic.List<string>();
+            var manifest = Resources.Load<TextAsset>("LoadingArt/manifest");
+            if (manifest)
+            {
+                string prefix = policeMode ? "Police/" : "Hooligan/";
+                foreach (var raw in manifest.text.Split('\n'))
+                {
+                    var line = raw.Trim();
+                    if (line.StartsWith(prefix)) list.Add("LoadingArt/" + line);
+                }
+                if (Application.isPlaying) Resources.UnloadAsset(manifest);
+            }
+            list.Add(policeMode ? PoliceArt : HooliganArt);
+            if (list.Count < 2) list.Add(policeMode ? HooliganArt : PoliceArt);   // fallback: both painted key arts
+            return list.ToArray();
+        }
+
+        static string LastKey(bool p) => p ? "HM.LoadingArt.LastPolice" : "HM.LoadingArt.LastHooligan";
+
+        int PickOther(int avoid)
+        {
+            if (pool.Length <= 1) return 0;
+            int i = Random.Range(0, pool.Length - 1);
+            return i >= avoid && avoid >= 0 ? i + 1 : i;
+        }
+
+        void StartSlides()
+        {
+            ReleaseSlides();
+            pool = Pool(police);
+            int last = System.Array.IndexOf(pool, PlayerPrefs.GetString(LastKey(police), ""));
+            poolAt = PickOther(last);
+            PlayerPrefs.SetString(LastKey(police), pool[poolAt]);
+            front = 0; fadeT = -1f;
+            SetSlide(0, pool[poolAt], Resources.Load<Texture2D>(pool[poolAt]), 1f);
+            slide[1].color = new Color(1, 1, 1, 0);
+            slide[0].transform.SetSiblingIndex(0); slide[1].transform.SetSiblingIndex(1);
+            nextSwap = Time.unscaledTime + SlideSeconds;
+            QueueNext();
+        }
+
+        void SetSlide(int i, string path, Texture tex, float alpha)
+        {
+            if (slideTex[i] && slideOwned[i] && slideTex[i] != slideTex[1 - i]) Unload(slideTex[i]);   // free the old one
+            slideOwned[i] = tex;
+            if (!tex) tex = T.KeyArt(police);
+            slideTex[i] = tex; slidePath[i] = path; slide[i].texture = tex;
+            slide[i].color = tex ? new Color(1, 1, 1, alpha) : new Color(T.ink1.r, T.ink1.g, T.ink1.b, alpha);
+            slideBorn[i] = Time.unscaledTime;
+            slidePan[i] = Random.insideUnitCircle.normalized;
+            PoseSlide(i, Time.unscaledTime);
+        }
+
+        void QueueNext()
+        {
+            nextLoad = null; nextAt = -1;
+            if (pool.Length < 2) return;
+            nextAt = PickOther(poolAt);
+            nextLoad = Resources.LoadAsync<Texture2D>(pool[nextAt]);   // streams in while the current slide shows
+        }
+
+        void TickSlides(float now)
+        {
+            if (fadeT < 0f && nextAt >= 0 && now >= nextSwap && nextLoad != null && nextLoad.isDone)
+            {
+                int back = 1 - front;
+                SetSlide(back, pool[nextAt], nextLoad.asset as Texture2D, 0f);
+                slide[back].transform.SetSiblingIndex(slide[front].transform.GetSiblingIndex() + 1);   // the new one fades in on top
+                poolAt = nextAt; fadeT = 0f;
+            }
+            if (fadeT >= 0f)
+            {
+                fadeT += Time.unscaledDeltaTime / FadeSeconds;
+                int back = 1 - front; var c = slide[back].color; c.a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fadeT)); slide[back].color = c;
+                if (fadeT >= 1f)
+                {
+                    fadeT = -1f;
+                    if (slideTex[front] && slideOwned[front] && slideTex[front] != slideTex[back]) Unload(slideTex[front]);
+                    slideTex[front] = null; slideOwned[front] = false; slide[front].texture = null; slide[front].color = new Color(1, 1, 1, 0);
+                    front = back; nextSwap = now + SlideSeconds - FadeSeconds; QueueNext();
+                }
+            }
+            PoseSlide(0, now); PoseSlide(1, now);
+            // the painted key art gets the team grade; the captured shots are graded already
+            bool keyArt = slidePath[front] == HooliganArt || slidePath[front] == PoliceArt;
+            var g = police ? new Color(.05f, .16f, .48f, keyArt ? .32f : .1f) : new Color(.25f, .12f, 0f, keyArt ? .12f : .04f);
+            grade.color = Color.Lerp(grade.color, g, Mathf.Min(1f, Time.unscaledDeltaTime * 3f));
+        }
+
+        /// <summary>Cover-fit plus a slow, never-ending Ken Burns zoom and drift per slide (writes only the uvRect).</summary>
+        void PoseSlide(int i, float now)
+        {
+            var img = slide[i]; var tex = img ? img.texture : null; if (!tex) return;
+            var size = ((RectTransform)img.transform).rect.size; if (size.x <= 0f || size.y <= 0f) size = new Vector2(2400f, 1080f);
+            float texAspect = (float)tex.width / tex.height, rectAspect = size.x / size.y;
+            float w = rectAspect > texAspect ? 1f : rectAspect / texAspect, h = rectAspect > texAspect ? texAspect / rectAspect : 1f;
+            float age = Wp15Motion.Reduced ? 0f : now - slideBorn[i];
+            float zoom = 1f / (1.02f + Mathf.Min(age * ZoomPerSecond, .1f));
+            float zw = w * zoom, zh = h * zoom;
+            var pan = slidePan[i] * Mathf.Min(age * .004f, .03f);
+            float x = Mathf.Clamp((1f - zw) * .5f + pan.x, 0f, 1f - zw), y = Mathf.Clamp((1f - zh) * .5f + pan.y, 0f, 1f - zh);
+            img.uvRect = new Rect(x, y, zw, zh);
+        }
+
+        void ReleaseSlides()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                if (slideTex[i] && slideOwned[i] && slideTex[i] != slideTex[1 - i]) Unload(slideTex[i]);
+                slideTex[i] = null; slideOwned[i] = false; if (slide[i]) slide[i].texture = null;
+            }
+            nextLoad = null; nextAt = -1; fadeT = -1f;
+        }
+
+        static void Unload(Texture t) { if (t && Application.isPlaying) Resources.UnloadAsset(t); }   // edit-mode shots keep assets loaded
+
+        void OnDisable() { ReleaseSlides(); }   // closed: no loading art stays in memory
 
         void Pose(float t)
         {
