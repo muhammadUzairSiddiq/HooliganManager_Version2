@@ -283,17 +283,19 @@ namespace HooliganManager.UIKit.Wp15
 
         public static Wp15FeedToasts Attach(RectTransform feedPanel, float headerHeight, float width, Func<bool> allowed, Action openLog)
         {
-            var root = Wp15SimpleHud.Rect("FeedToasts", feedPanel, 0, headerHeight + 6, width, 100);
+            // 23 Dec: the collapsed feed line sits IN the header row (below it, it covered the squad panel title under the feed)
+            float hh = Mathf.Max(36f, headerHeight);
+            var root = Wp15SimpleHud.Rect("FeedToasts", feedPanel, 0, 0, width, hh);
             var t = root.gameObject.AddComponent<Wp15FeedToasts>();
             t.allowed = allowed; t.open = openLog;
             for (int i = 0; i < 2; i++)
             {
-                var bg = Wp15SimpleHud.Img("Toast" + i, root, 0, i * 48, width, 42, Wp15Atlas.Get("pill"), Wp15SimpleHud.Ink);
+                var bg = Wp15SimpleHud.Img("Toast" + i, root, 0, i * (hh + 6), width, hh, Wp15Atlas.Get("pill"), Wp15SimpleHud.Ink);
                 bg.type = Image.Type.Sliced; bg.raycastTarget = true;
                 var b = bg.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(() => t.open?.Invoke());
                 t.slot[i] = bg.rectTransform; t.group[i] = bg.gameObject.AddComponent<CanvasGroup>(); t.group[i].alpha = 0f; t.group[i].blocksRaycasts = false;
-                t.icon[i] = Wp15SimpleHud.Img("Icon", bg.transform, 10, 9, 24, 24, Wp15Atlas.Icon("bell"), Color.white);
-                t.text[i] = Wp15SimpleHud.Label("Text", bg.transform, 42, 0, width - 52, 42, 18, Color.white, false);
+                t.icon[i] = Wp15SimpleHud.Img("Icon", bg.transform, 10, (hh - 24f) * .5f, 24, 24, Wp15Atlas.Icon("bell"), Color.white);
+                t.text[i] = Wp15SimpleHud.Label("Text", bg.transform, 42, 0, width - 52, hh, 18, Color.white, false);
                 t.text[i].overflowMode = TextOverflowModes.Ellipsis;
             }
             return t;
@@ -349,6 +351,7 @@ namespace HooliganManager.UIKit.Wp15
             r.ringImg[i].color = color;
             r.root[i].gameObject.SetActive(true);
             if (sound && Time.unscaledTime - r.lastSound > .12f) { r.lastSound = Time.unscaledTime; GameAudio.Play("move"); }
+            if (!follow) Wp15Juice.MapBurst(at, color);   // 24 Dec flair: order-confirm burst ring at a map target (Police team orders)
         }
 
         static void Ensure()
@@ -403,6 +406,7 @@ namespace HooliganManager.UIKit.Wp15
         public static void Tick(IReadOnlyList<AgentController> crew)
         {
             if (!Wp15SimpleHud.Enabled || crew == null) return;
+            Wp15CrewDamage.Tick(crew);   // 24 Dec flair: red vignette pulse when the crew takes damage
             string icon = Time.unscaledTime - LastCommandAt < 3f ? LastCommand : "move";
             int pinged = 0;
             for (int i = 0; i < crew.Count; i++)
@@ -411,7 +415,7 @@ namespace HooliganManager.UIKit.Wp15
                 int rev = a.OrderRevision;
                 if (seen.TryGetValue(a, out int old))
                 {
-                    if (old != rev && a.IsAlive) { Wp15WorldPing.Ping(a.transform, a.transform.position, icon, Wp15Theme.Current.firm, pinged == 0); pinged++; }
+                    if (old != rev && a.IsAlive) { if (pinged == 0) Wp15Juice.MapBurst(a.CommandDestination, Wp15Theme.Current.firm); Wp15WorldPing.Ping(a.transform, a.transform.position, icon, Wp15Theme.Current.firm, pinged == 0); pinged++; }
                     if (old != rev) seen[a] = rev;
                 }
                 else seen.Add(a, rev);
