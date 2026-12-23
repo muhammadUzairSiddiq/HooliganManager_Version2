@@ -329,7 +329,7 @@ public class CameraPanTouchOnly : MonoBehaviour
             // Pinch in dp (2.6 px/dp = the density this speed was tuned on), so phone and tablet feel the same.
             float deltaDist = (currDist - prevDist) / TouchDp.PixelsPerDp * 2.6f;
             if (Mathf.Abs(deltaDist) > 0.01f)
-                Zoom(deltaDist * pinchZoomSpeed);
+                Zoom(deltaDist * pinchZoomSpeed * (HooliganManager.UserSettings.InvertPinch ? -1f : 1f));
             // Two-finger pan: the midpoint drags the world (clamped like one-finger pan).
             Vector2 midPrev = (p1 + p2) * 0.5f, midCurr = (t1.screenPosition + t2.screenPosition) * 0.5f;
             if ((midCurr - midPrev).sqrMagnitude > 0.25f) DragPan(midPrev, midCurr);
@@ -425,7 +425,7 @@ public class CameraPanTouchOnly : MonoBehaviour
         if (!GroundPointUnderScreen(prevScreen, out Vector3 worldPrev)) return;
         if (!GroundPointUnderScreen(currScreen, out Vector3 worldCurr)) return;
 
-        Vector3 delta = (worldPrev - worldCurr) * dragPanSpeed;
+        Vector3 delta = (worldPrev - worldCurr) * dragPanSpeed * HooliganManager.UserSettings.PanSensitivity;
         if (invertDrag) delta = -delta;
         delta.y = 0f;
         _lastDragDelta = delta;

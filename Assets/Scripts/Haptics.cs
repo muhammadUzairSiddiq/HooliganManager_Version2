@@ -12,14 +12,13 @@ namespace HooliganManager
     /// </summary>
     public static class Haptics
     {
-        const string Key = "HM.Haptics";
-        static int enabledCache = -1;
         static float last = -10f;
 
+        /// <summary>Same switch as the Settings screen vibration option (SettingsService.Vibration), so there is one source of truth.</summary>
         public static bool Enabled
         {
-            get { if (enabledCache < 0) enabledCache = PlayerPrefs.GetInt(Key, 1); return enabledCache == 1; }
-            set { enabledCache = value ? 1 : 0; PlayerPrefs.SetInt(Key, enabledCache); }
+            get => UIKit.SettingsService.Vibration;
+            set => UIKit.SettingsService.Vibration = value;
         }
 
         public static void Light() => Play(0);

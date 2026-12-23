@@ -52,7 +52,8 @@ namespace HooliganManager
             Time.maximumDeltaTime = Mathf.Min(Time.maximumDeltaTime, 0.1f);       // a long background/hitch frame must not teleport the sim
             Time.maximumParticleDeltaTime = Mathf.Min(Time.maximumParticleDeltaTime, 0.1f);
             Application.lowMemory += OnLowMemory;
-            SceneManager.sceneLoaded += (s, m) => { ApplySleep(); CheckFrameRate(); CloseOnSceneChange(m); MarkScene(s.name); };
+            SceneManager.sceneLoaded += (s, m) => { ApplySleep(); CheckFrameRate(); CloseOnSceneChange(m); MarkScene(s.name); StartCoroutine(ApplyUserSettingsLater()); };
+            StartCoroutine(ApplyUserSettingsLater());
             MarkScene("(boot) " + SceneManager.GetActiveScene().name);
             ShaderWarmup.Begin(this);
             ApplySleep();
@@ -74,6 +75,9 @@ namespace HooliganManager
         }
         void CloseOnSceneChange(LoadSceneMode mode) { if (mode == LoadSceneMode.Single && panel) { Destroy(panel); panel = null; } }
 
+        // Saved graphics/battery/fps choices win over tier defaults and over scenes that set their own frame rate in Start.
+        System.Collections.IEnumerator ApplyUserSettingsLater() { yield return null; yield return null; UserSettings.Reapply(); }
+
         void ApplySleep() { Screen.sleepTimeout = InMatch ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting; }
 
         void CheckFrameRate()
@@ -90,6 +94,7 @@ namespace HooliganManager
             var kb = Keyboard.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame) OnBack();
             if (Time.unscaledTime >= nextNetCheck) { nextNetCheck = Time.unscaledTime + 5f; PollNetwork(); }
+            if (panel && !panel.activeSelf && !UIKit.Wp15.Wp15Popups.IsOpen) panel.SetActive(true);   // back from Settings opened by the pause panel
         }
 
         public enum BackAction { None, CloseQuitPanel, ResumePanel, ClosePopup, Handler, ShowPause, ShowQuit, LoadMainMenu }
@@ -113,9 +118,9 @@ namespace HooliganManager
         {
             string scene = SceneManager.GetActiveScene().name;
             // handlers run only when no panel/popup is up; the first that returns true consumed the press
-            if (!panel && !UIKit.Wp15.Wp15Popups.IsOpen)
+            if (!(panel && panel.activeSelf) && !UIKit.Wp15.Wp15Popups.IsOpen)
                 for (int i = backHandlers.Count - 1; i >= 0; i--) { bool used; try { used = backHandlers[i](); } catch (Exception e) { Debug.LogException(e); used = false; } if (used) return; }
-            switch (ResolveBack(scene, InMatch, panel, panel && panel.name == "QuitConfirm", UIKit.Wp15.Wp15Popups.IsOpen, false, GameFeedback.SettingsOpen, FindFirstObjectByType<LandscapeFrontEnd>()))
+            switch (ResolveBack(scene, InMatch, panel && panel.activeSelf, panel && panel.name == "QuitConfirm", UIKit.Wp15.Wp15Popups.IsOpen, false, GameFeedback.SettingsOpen, FindFirstObjectByType<LandscapeFrontEnd>()))
             {
                 case BackAction.CloseQuitPanel: ClosePanel(); break;
                 case BackAction.ResumePanel: Resume(); break;
@@ -212,6 +217,7 @@ namespace HooliganManager
             if (panel) return;
             savedScale = Time.timeScale > 0f ? Time.timeScale : 1f; savedValid = true; Time.timeScale = 0f;
             panel = BuildPanel("PausePanel", "PAUSED", "Resume", Resume, "Main menu", () => { GameManager.Save(); Resume(); GameManager.LoadScene(Scenes.MainMenu); });
+            MakeButton(panel.transform, "Settings", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), new Vector2(0, -290), () => { panel.SetActive(false); UIKit.Wp15.Wp15Popups.SettingsOpener?.Invoke(); });
         }
         void Resume() { ClosePanel(); if (savedValid) { Time.timeScale = savedScale; savedValid = false; } }
         void ShowQuitConfirm() { if (!panel) panel = BuildPanel("QuitConfirm", "QUIT THE GAME?", "Stay", ClosePanel, "Quit", Application.Quit); }
