@@ -35,6 +35,9 @@ namespace HooliganManager.NewCity.Police
         /// <summary>22 Dec: campaign mission number 1-8 (0 = endless shift) and the difficulty factor of that mission (1 = authored).</summary>
         float endReachedAt;
         public int MissionNo; public float Difficulty = 1f;
+        /// <summary>23 Dec lessons: no briefing card and no DEPLOY (the clock runs from the start); Allowed = the orders taught so far (null = all).</summary>
+        public bool SkipBriefing; public HashSet<TeamTask> Allowed;
+        public bool TaskLocked(TeamTask t) => Allowed != null && !Allowed.Contains(t);
         /// <summary>22 Dec: lets scenarios (city shift, matchday) add scorecard lines to the debrief before the career is saved.</summary>
         public event System.Action<System.Collections.Generic.List<string>> DebriefExtra;
         public string Card = "";
@@ -122,6 +125,7 @@ namespace HooliganManager.NewCity.Police
             Stage = Phase.Briefing;
             BuildBriefing();
             Note("briefing");
+            if (SkipBriefing) { Stage = Phase.Live; started = Time.time; Minute = StartMinute; Note("live (lesson, no briefing)"); }   // 23 Dec: lessons start on the street
         }
 
         // ------------------------------------------------------------------ 20 Dec: briefing, deployment, escalation
@@ -655,10 +659,13 @@ namespace HooliganManager.NewCity.Police
                 int hurt = Career.teams.Sum(t => t.injured);
                 Debrief.Add(hurt > 0 ? $"INJURED  {hurt} officer(s) miss the next operation: {string.Join(", ", Career.teams.Where(t => t.injured > 0).Select(t => t.letter + " -" + t.injured))}" : "INJURED  none");
                 Debrief.Add($"CUSTODY  booked {Booked}, bailed {Bailed}, in vans to custody {inTransit}, cells {Career.cellsUsed}/{Career.cells}");
-                if (!failed && Grade != "D" && MissionNo > 0 && Career.mission == MissionNo) { Career.mission++; Debrief.Add($"NEXT  mission {Career.mission} unlocked"); }
+                bool lessonOp = MissionNo >= PoliceLessons.First;
+                if (lessonOp && !failed) { PoliceLessons.Complete(Career, MissionNo - PoliceLessons.First + 1); Debrief.Add(Career.lesson >= 7 ? "NEXT  the full campaign is unlocked" : $"NEXT  lesson {Career.lesson + 1} of 7"); }
+                else if (!failed && Grade != "D" && MissionNo > 0 && MissionNo < PoliceLessons.First && Career.mission == MissionNo) { Career.mission++; Debrief.Add($"NEXT  mission {Career.mission} unlocked"); }
                 else Debrief.Add(failed ? $"NEXT  retry {Title} from the checkpoint" : $"NEXT  mission {Career.mission}");
                 try { DebriefExtra?.Invoke(Debrief); } catch (Exception e) { Debug.LogException(e); }
-                if (MissionNo > 0) { while (Career.missionGrades.Count < MissionNo) Career.missionGrades.Add(""); if (!failed && string.CompareOrdinal(Grade, Career.missionGrades[MissionNo - 1] == "" ? "Z" : Career.missionGrades[MissionNo - 1]) < 0) Career.missionGrades[MissionNo - 1] = Grade; }
+                if (lessonOp) { }
+                else if (MissionNo > 0) { while (Career.missionGrades.Count < MissionNo) Career.missionGrades.Add(""); if (!failed && string.CompareOrdinal(Grade, Career.missionGrades[MissionNo - 1] == "" ? "Z" : Career.missionGrades[MissionNo - 1]) < 0) Career.missionGrades[MissionNo - 1] = Grade; }
                 else if (!failed) Career.shiftsDone++;
                 Note("debrief " + string.Join(" | ", Debrief));
                 PoliceSave.Save(Career);
@@ -704,6 +711,7 @@ namespace HooliganManager.NewCity.Police
         public string CannotDo(PoliceTeam t, TeamTask task)
         {
             if (t.Available == 0) return "BUSY";
+            if (TaskLocked(task)) return "NOT YET: A LATER LESSON";
             if (task == TeamTask.Escort && t.Unit == UnitType.Riot) return "RIOT CANNOT ESCORT (TOO SLOW)";
             if (task == TeamTask.Patrol && t.Unit == UnitType.Riot) return "RIOT DOES NOT PATROL";
             return null;

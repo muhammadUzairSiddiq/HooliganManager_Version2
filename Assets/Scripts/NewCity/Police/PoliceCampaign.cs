@@ -19,6 +19,8 @@ namespace HooliganManager.NewCity.Police
         {
             public int No; public string Title, Brief; public CityAreaId Area; public Kind Kind; public float Difficulty = 1f; public Twist Twist;
             public int ShiftMinutes = 90, CallGoal = 5, ArrestGoal = 2;
+            /// <summary>1-7 for the new-player lessons (No 101-107), else 0.</summary>
+            public int Lesson;
         }
 
         public static readonly Mission[] All =
@@ -49,6 +51,7 @@ namespace HooliganManager.NewCity.Police
         {
             EndlessRequested = false;
             var career = PoliceSave.Load();
+            var lesson = PoliceLessons.Next(career); if (lesson != null) return Current = lesson;   // 23 Dec: a new career starts on the lesson ladder
             var next = Get(career.mission);
             if (next != null && next.Area == area) return Current = next;
             if (next == null && career.mission > All.Length) { EndlessRequested = true; return Current = null; }   // campaign finished: endless shifts
@@ -58,7 +61,9 @@ namespace HooliganManager.NewCity.Police
         /// <summary>Play a specific mission (replay allowed for any mission up to the career's next one).</summary>
         public static bool Select(int no)
         {
-            var career = PoliceSave.Load(); var m = Get(no);
+            var career = PoliceSave.Load();
+            if (no >= PoliceLessons.First) { var lm = PoliceLessons.ByNo(no); if (lm == null || lm.Lesson - 1 > career.lesson) return false; EndlessRequested = false; Current = lm; return true; }
+            var m = Get(no);
             if (m == null || no > career.mission) return false;
             EndlessRequested = false; Current = m; return true;
         }

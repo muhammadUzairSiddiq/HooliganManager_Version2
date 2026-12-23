@@ -64,7 +64,7 @@ namespace HooliganManager.NewCity.Police
         }
 
         /// <summary>Inside NewCity_Persistent: start Police mode on `area` (loads it if it is not the current area).</summary>
-        public static void Run(CityAreaId area) { PoliceCampaign.Pick(area); RunPicked(area); }
+        public static void Run(CityAreaId area) { var m = PoliceCampaign.Pick(area); RunPicked(m != null && m.Lesson > 0 ? m.Area : area); }
 
         /// <summary>22 Dec: play a campaign mission (replay of any unlocked one) or an endless shift (no = 0).</summary>
         public static bool RunMission(int no)
@@ -118,6 +118,7 @@ namespace HooliganManager.NewCity.Police
             if (!Active || !area) return;
             Area = area.Id;
             if (!PoliceCampaign.EndlessRequested && (PoliceCampaign.Current == null || PoliceCampaign.Current.Area != area.Id)) PoliceCampaign.Pick(area.Id);   // 22 Dec: menu entry (Begin) and area changes pick the mission of this area
+            if (PoliceCampaign.Current != null && PoliceCampaign.Current.Lesson > 0 && PoliceCampaign.Current.Area != area.Id && AreaLoader.Instance) { AreaLoader.Instance.Load(PoliceCampaign.Current.Area); return; }   // 23 Dec: the lesson plays in its own area
             Build(area);
         }
 

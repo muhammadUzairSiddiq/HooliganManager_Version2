@@ -74,6 +74,8 @@ namespace HooliganManager.NewCity.Police
         public int shiftsDone, bestShiftScore;
         public int upCells, upGarage, upTraining;
         public bool tutorialDone;
+        /// <summary>23 Dec: levels of the new-player ladder finished (0-7, see PoliceLessons).</summary>
+        public int lesson;
         public List<TeamRecord> teams = new List<TeamRecord>();
         public List<FirmRecord> firms = new List<FirmRecord>();
         public List<OperationRecord> history = new List<OperationRecord>();
