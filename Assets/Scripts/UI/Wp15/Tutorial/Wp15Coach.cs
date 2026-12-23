@@ -16,7 +16,7 @@ namespace HooliganManager.UIKit.Wp15
     /// </summary>
     public sealed class Wp15Coach : MonoBehaviour
     {
-        public const float CardWidth = 940, CardRead = 330, CardDo = 190, CardCompact = 104, CardResult = 170;
+        public const float CardWidth = 960, CardTopFallback = 104, CardRead = 330, CardDo = 190, CardCompact = 104, CardResult = 170;
 
         public Action PrimaryPressed, SecondaryPressed, SkipStepPressed, SkipAllPressed;
         public TutorialGesture Gesture = TutorialGesture.Tap;
@@ -33,10 +33,10 @@ namespace HooliganManager.UIKit.Wp15
         public bool HasTarget => TargetScreenRect.width > 0;
 
         TutorialVeil veil; RectTransform hand, hand2, ring, card, tick; Image ringImg;
-        TextMeshProUGUI progress, title, body; Image speaker;
+        TextMeshProUGUI progress, title, body; Image speaker; RectTransform rectRing, edgeArrow; CanvasGroup rectRingGroup; Image pill, portraitRing; RectTransform foot; readonly Image[] dots = new Image[12]; int stepTotal;
         RectTransform trackedUi; Transform trackedWorld; Transform worldAnchor; Vector3 worldOffset; Vector2 worldSize; Rect fixedScreen; bool hasFixed;
         Wp15VeilMode veilMode = Wp15VeilMode.Block; bool rectangular, passThrough = true, veilBuilt; float veilAlpha = .62f;
-        Rect lastHole; bool cardTop = true, dockLocked; bool showHand = true;
+        Rect lastHole; bool showHand = true;
         static readonly Vector3[] corners = new Vector3[4];
 
         public static Wp15Coach Create(string name = "WP15 Coach", int sortingOrder = 30000, Transform parent = null)
@@ -56,25 +56,83 @@ namespace HooliganManager.UIKit.Wp15
             ring = Wp15Ui.Rect("Ring", Root); ring.anchorMin = ring.anchorMax = ring.pivot = new Vector2(.5f, .5f);
             ringImg = ring.gameObject.AddComponent<Image>(); ringImg.sprite = Wp15Atlas.Get("ring"); ringImg.color = T.reward; ringImg.raycastTarget = false;
             hand = MakeHand("Hand"); hand2 = MakeHand("Hand2");
+            // 23 Dec: a HUD button gets a rectangular ring = button rect + 16 px; a street point off screen gets an edge arrow instead
+            rectRing = Wp15Ui.Rect("RectRing", Root); rectRing.anchorMin = rectRing.anchorMax = rectRing.pivot = new Vector2(.5f, .5f);
+            for (int e = 0; e < 4; e++)
+            {
+                var edge = Wp15Ui.Image("Edge" + e, rectRing, null, T.reward).rectTransform;
+                edge.anchorMin = e == 0 ? new Vector2(0, 1) : e == 1 ? Vector2.zero : e == 2 ? Vector2.zero : new Vector2(1, 0);
+                edge.anchorMax = e == 0 ? Vector2.one : e == 1 ? new Vector2(1, 0) : e == 2 ? new Vector2(0, 1) : Vector2.one;
+                edge.pivot = e == 0 ? new Vector2(.5f, 1) : e == 1 ? new Vector2(.5f, 0) : e == 2 ? new Vector2(0, .5f) : new Vector2(1, .5f);
+                edge.sizeDelta = e < 2 ? new Vector2(0, 6) : new Vector2(6, 0); edge.anchoredPosition = Vector2.zero;
+            }
+            rectRingGroup = rectRing.gameObject.AddComponent<CanvasGroup>(); rectRingGroup.blocksRaycasts = false; rectRingGroup.interactable = false;
+            rectRing.gameObject.SetActive(false);
+            edgeArrow = Wp15Ui.Image("EdgeArrow", Root, Wp15Atlas.Icon("back"), T.reward).rectTransform; edgeArrow.anchorMin = edgeArrow.anchorMax = edgeArrow.pivot = new Vector2(.5f, .5f);
+            edgeArrow.sizeDelta = new Vector2(84, 84); edgeArrow.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, .9f); edgeArrow.gameObject.SetActive(false);
 
-            card = Wp15Ui.Panel("CoachCard", Safe, Wp15Anchor.Top, 0, 150, CardWidth, CardRead, null, null, true).rectTransform;
-            var accent = Wp15Ui.Image("Accent", card, null, T.reward); Wp15Ui.FillWidth(accent.rectTransform, 18, 18, 0, 6);
-            progress = Wp15Ui.Text(card, "", Wp15Anchor.TopRight, 30, 22, 300, 36, 24, T.reward, true, TextAlignmentOptions.MidlineRight);
-            title = Wp15Ui.Text(card, "", Wp15Anchor.TopLeft, 34, 18, CardWidth - 360, 56, T.h2, T.text, true);
-            tick = Wp15Ui.Image("Tick", card, Wp15Anchor.TopLeft, 30, 22, 50, 50, Wp15Atlas.Icon("check"), T.firm).rectTransform;
-            body = Wp15Ui.Text(card, "", Wp15Anchor.TopLeft, 34, 84, CardWidth - 68, 130, T.bodySize, T.text);
-            speaker = Wp15Ui.Image("Speaker", card, Wp15Anchor.Left, -224, 0, 210, 250, null, Color.white); speaker.preserveAspect = true; speaker.gameObject.SetActive(false);   // FTUE: leader / commander bust beside the card
-            body.alignment = TextAlignmentOptions.TopLeft;
-            SkipAllButton = Wp15Ui.Button(card, "Skip tutorial", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.BottomLeft, 30, 26, 250);
-            SkipStepButton = Wp15Ui.Button(card, "Skip step", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Bottom, 0, 26, 230);
-            Secondary = Wp15Ui.Button(card, "Back", "back", Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.BottomLeft, 30, 26, 200);
-            Primary = Wp15Ui.Button(card, "Got it", "check", Wp15Accent.Firm, Wp15ButtonSize.Small, Wp15Anchor.BottomRight, 30, 26, 260);
+            // 23 Dec coach redo (developer: "koi button kahin, koi aur kahin"): ONE card, always top-centre 16 px under the HUD top bar,
+            // width 960, auto height. Row 1 portrait + STEP pill + title + dots, row 2 one instruction line, row 3 right-aligned footer.
+            // Layout groups only: nothing is placed by hand inside the card, so nothing can overlap.
+            card = Wp15Ui.Panel("CoachCard", Safe, Wp15Anchor.Top, 0, CardTopFallback, CardWidth, 200, null, null, true).rectTransform;
+            for (int i = 0; i < card.childCount; i++) card.GetChild(i).gameObject.AddComponent<LayoutElement>().ignoreLayout = true;   // shadow, hatch, brackets
+            var accent = Wp15Ui.Image("Accent", card, null, T.reward); Wp15Ui.FillWidth(accent.rectTransform, 18, 18, 0, 6); accent.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            v.padding = new RectOffset(24, 24, 24, 24); v.spacing = 16; v.childAlignment = TextAnchor.UpperLeft;
+            v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+            card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // row 1
+            var head = Wp15Ui.Rect("Head", card); Fixed(head, -1, 88);
+            var hl = head.gameObject.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 16; hl.childAlignment = TextAnchor.MiddleLeft;
+            hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = false; hl.childForceExpandHeight = false;
+            var face = Wp15Ui.Rect("Portrait", head); Fixed(face, 88, 88);
+            var disc = Wp15Ui.Image("Disc", face, Wp15Atlas.Get("circle"), T.ink0); Wp15Ui.Fill(disc.rectTransform);
+            disc.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            speaker = Wp15Ui.Image("Face", disc.transform, Wp15Atlas.Icon("user"), Color.white); Wp15Ui.Fill(speaker.rectTransform, 6, 6, 6, 6); speaker.preserveAspect = true;
+            portraitRing = Wp15Ui.Image("Ring", face, Wp15Atlas.Get("ring"), T.police); Wp15Ui.Fill(portraitRing.rectTransform);
+            tick = Wp15Ui.Image("Tick", head, Wp15Atlas.Icon("check"), T.firm).rectTransform; Fixed(tick, 56, 56); tick.GetComponent<Image>().preserveAspect = true;
+            pill = Wp15Ui.Image("StepPill", head, Wp15Atlas.Get("pill"), T.police); pill.type = Image.Type.Sliced; Fixed(pill.rectTransform, 168, 48);
+            progress = Wp15Ui.Text(pill.rectTransform, "", Wp15Anchor.Center, 0, 0, 168, 48, 26, Color.white, true, TextAlignmentOptions.Center); Wp15Ui.Fill(progress.rectTransform);
+            title = Wp15Ui.Text(head, "", Wp15Anchor.TopLeft, 0, 0, 400, 56, 40, T.text, true);
+            title.textWrappingMode = TextWrappingModes.NoWrap; title.overflowMode = TextOverflowModes.Ellipsis;
+            var tle = title.gameObject.AddComponent<LayoutElement>(); tle.flexibleWidth = 1; tle.minWidth = 120; tle.preferredHeight = 56;
+            var dotsRt = Wp15Ui.Rect("Dots", head); var dl = dotsRt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            dl.spacing = 8; dl.childAlignment = TextAnchor.MiddleRight; dl.childControlWidth = true; dl.childControlHeight = true; dl.childForceExpandWidth = false; dl.childForceExpandHeight = false;
+            for (int i = 0; i < dots.Length; i++)
+            {
+                dots[i] = Wp15Ui.Image("Dot" + i, dotsRt, Wp15Atlas.Get("pill"), T.steel); dots[i].type = Image.Type.Sliced;
+                Fixed(dots[i].rectTransform, 14, 12); dots[i].gameObject.SetActive(false);
+            }
+
+            // row 2: one instruction line (2 lines at most, never more)
+            body = Wp15Ui.Text(card, "", Wp15Anchor.TopLeft, 0, 0, CardWidth - 48, 44, 32, T.text, false);
+            body.alignment = TextAlignmentOptions.TopLeft; body.textWrappingMode = TextWrappingModes.Normal; body.maxVisibleLines = 2; body.overflowMode = TextOverflowModes.Ellipsis;
+            body.enableAutoSizing = false; body.fontSize = 32;
+
+            // row 3: footer, right-aligned, 24 px gaps
+            foot = Wp15Ui.Rect("Footer", card); Fixed(foot, -1, T.buttonSmall);
+            var fl = foot.gameObject.AddComponent<HorizontalLayoutGroup>(); fl.spacing = 24; fl.childAlignment = TextAnchor.MiddleRight;
+            fl.childControlWidth = false; fl.childControlHeight = false; fl.childForceExpandWidth = false; fl.childForceExpandHeight = false;
+            Secondary = Wp15Ui.Button(foot, "Back", "back", Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.TopLeft, 0, 0, 200);
+            SkipStepButton = Wp15Ui.Button(foot, "Skip step", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.TopLeft, 0, 0, 200);
+            if (SkipStepButton.body) SkipStepButton.body.color = new Color(1, 1, 1, 0);   // text button
+            SkipAllButton = Wp15Ui.Button(foot, "Skip tutorial", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.TopLeft, 0, 0, 260);
+            if (SkipAllButton.body) SkipAllButton.body.color = new Color(1, 1, 1, .28f);   // ghost button
+            Primary = Wp15Ui.Button(foot, "Got it", "check", Wp15Accent.Firm, Wp15ButtonSize.Small, Wp15Anchor.TopLeft, 0, 0, 260);
             Primary.Clicked += () => { Consume(); PrimaryPressed?.Invoke(); };
             Secondary.Clicked += () => { Consume(); SecondaryPressed?.Invoke(); };
             SkipStepButton.Clicked += () => { Consume(); SkipStepPressed?.Invoke(); };
             SkipAllButton.Clicked += () => { Consume(); SkipAllPressed?.Invoke(); };
             Secondary.gameObject.SetActive(false);
             ClearTarget();
+        }
+
+        static void Fixed(RectTransform rt, float w, float h)
+        {
+            var le = rt.gameObject.AddComponent<LayoutElement>();
+            if (w >= 0) { le.minWidth = le.preferredWidth = w; le.flexibleWidth = 0; }
+            if (h >= 0) { le.minHeight = le.preferredHeight = h; le.flexibleHeight = 0; }
         }
 
         static void Consume() => AgentSelectionManager.ConsumeUiPointer();   // the tap that hits the card must not also order the crew
@@ -91,52 +149,75 @@ namespace HooliganManager.UIKit.Wp15
 
         public enum CardKind { Read, Do, Compact, Result }
 
-        /// <summary>Fills the card. primary = null hides the main button. Entry: pop for Read/Result, slide for Do/Compact.</summary>
+        /// <summary>Fills the card. primary = null hides the main button. Same spot and same rows for every kind; Compact drops the
+        /// instruction row, Result shows a tick in place of the step pill. Entry: pop for Read/Result, slide for Do/Compact.</summary>
         public void Card(CardKind kind, string progressText, string heading, string text, string primary, bool skipStep, bool skipAll, string secondary = null)
         {
             var T = Wp15Theme.Current;
             card.gameObject.SetActive(true);
             bool compact = kind == CardKind.Compact, result = kind == CardKind.Result;
-            float h = kind == CardKind.Read ? CardRead : kind == CardKind.Do ? CardDo : compact ? CardCompact : CardResult;
-            card.sizeDelta = new Vector2(CardWidth, h); Dock();
-            UiText.Set(progress, progressText ?? "");
             UiText.Set(title, heading ?? ""); title.color = result ? T.firm : T.text;
-            Wp15Ui.Place(title.rectTransform, Wp15Anchor.TopLeft, result ? 96 : 34, compact ? 24 : 18, CardWidth - (result ? 420 : 360), 56);
-            tick.gameObject.SetActive(result); if (result) Wp15Motion.Pop(tick, .05f, .3f);
-            body.gameObject.SetActive(!compact);
-            UiText.Set(body, text ?? "");
-            Wp15Ui.Place(body.rectTransform, Wp15Anchor.TopLeft, 34, 84, CardWidth - 68, kind == CardKind.Read ? 130 : kind == CardKind.Do ? 70 : 60);
-            if (compact) { UiText.Set(title, (heading ?? "") + "  <size=70%><color=#A9B7C6>" + (text ?? "") + "</color></size>"); }
+            tick.gameObject.SetActive(result);
+            if (result) Wp15Motion.Pop(tick, .05f, .3f);
+            pill.gameObject.SetActive(!result && stepTotal > 0);
+            if (stepTotal <= 0 && !string.IsNullOrEmpty(progressText)) { pill.gameObject.SetActive(!result); UiText.Set(progress, progressText.ToUpperInvariant()); }
+            body.gameObject.SetActive(!compact && !string.IsNullOrEmpty(text));
+            UiText.Set(body, text ?? ""); body.maxVisibleLines = kind == CardKind.Read ? 4 : 2;   // Read cards (older tutorials) may need a short paragraph
             Primary.gameObject.SetActive(!string.IsNullOrEmpty(primary)); if (Primary.gameObject.activeSelf) Primary.SetLabel(primary);
-            if (compact) Wp15Ui.Place((RectTransform)Primary.transform, Wp15Anchor.Right, 20, 0, 260, 72);
-            else Wp15Ui.Place((RectTransform)Primary.transform, Wp15Anchor.BottomRight, 30, 26, 260, 72);
-            Secondary.gameObject.SetActive(!string.IsNullOrEmpty(secondary) && !compact); if (Secondary.gameObject.activeSelf) Secondary.SetLabel(secondary);
-            SkipAllButton.gameObject.SetActive(skipAll && !compact && !Secondary.gameObject.activeSelf);
+            Secondary.gameObject.SetActive(!string.IsNullOrEmpty(secondary)); if (Secondary.gameObject.activeSelf) Secondary.SetLabel(secondary);
+            SkipAllButton.gameObject.SetActive(skipAll && !Secondary.gameObject.activeSelf);
             SkipStepButton.gameObject.SetActive(skipStep);
-            if (compact) Wp15Ui.Place((RectTransform)SkipStepButton.transform, Wp15Anchor.Right, Primary.gameObject.activeSelf ? 300 : 20, 0, 200, 72);
-            else Wp15Ui.Place((RectTransform)SkipStepButton.transform, Wp15Anchor.Bottom, 0, 26, 230, 72);
+            foot.gameObject.SetActive(Primary.gameObject.activeSelf || Secondary.gameObject.activeSelf || SkipAllButton.gameObject.activeSelf || SkipStepButton.gameObject.activeSelf);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(card);
+            Dock();
             if (kind == CardKind.Read || result) Wp15Motion.Pop(card, 0f, .9f, .24f);
-            else Wp15Motion.SlideIn(card, new Vector2(0, cardTop ? 80 : -80), 0f, .2f);
+            else Wp15Motion.SlideIn(card, new Vector2(0, 80), 0f, .2f);
+        }
+
+        /// <summary>"STEP n/m" pill and one dot per step (done = accent, current = wide white, rest = steel).</summary>
+        public void SetStep(int step, int total, Wp15Accent accent)
+        {
+            var T = Wp15Theme.Current; var a = T.Accent(accent);
+            stepTotal = total;
+            pill.color = a; progress.color = T.OnAccent(accent); portraitRing.color = a;
+            UiText.Set(progress, "STEP " + step + "/" + total);
+            for (int i = 0; i < dots.Length; i++)
+            {
+                bool on = i < total; if (dots[i].gameObject.activeSelf != on) dots[i].gameObject.SetActive(on);
+                if (!on) continue;
+                dots[i].color = i < step - 1 ? a : i == step - 1 ? T.text : T.steel;
+                var le = dots[i].GetComponent<LayoutElement>(); le.minWidth = le.preferredWidth = i == step - 1 ? 32 : 14;
+            }
         }
 
         public void HideCard() => card.gameObject.SetActive(false);
-        /// <summary>FTUE: the typed body line and the speaker bust beside the card.</summary>
+        /// <summary>FTUE: the typed instruction line.</summary>
         public TextMeshProUGUI BodyText => body;
-        public void SetSpeaker(Sprite portrait) { speaker.sprite = portrait; speaker.gameObject.SetActive(portrait); }
+        /// <summary>2D commander / leader portrait in the card's round frame (the "user" icon when none).</summary>
+        public void SetSpeaker(Sprite portrait) { speaker.sprite = portrait ? portrait : Wp15Atlas.Icon("user"); }
         public void SetPrimaryEnabled(bool on) => Primary.Interactable = on;
         public void SetSecondaryEnabled(bool on) => Secondary.Interactable = on;
 
-        /// <summary>Card goes to the half of the screen away from the target; it stays put until <see cref="UnlockDock"/> (no jumping inside one step).</summary>
-        void Dock()
+        /// <summary>HUD top bar the card sits under (set by ModernCityHud / PoliceScreenHud). Unity-null when gone.</summary>
+        public static RectTransform TopBar;
+
+        /// <summary>Always the same spot: top-centre, 16 px under the HUD top bar (or the fallback inset when there is none).</summary>
+        float dockedY = -1f, nextDock;
+        void Dock(bool force = true)
         {
-            if (!dockLocked && HasTarget) { cardTop = TargetScreenRect.center.y < Screen.height * .5f; dockLocked = true; }
-            else if (!HasTarget && !dockLocked) cardTop = true;
-            float h = card.sizeDelta.y;
-            if (cardTop) Wp15Ui.Place(card, Wp15Anchor.Top, 0, 150, CardWidth, h);
-            else Wp15Ui.Place(card, Wp15Anchor.Bottom, 0, 220, CardWidth, h);   // above the HUD command bar (170 + gap)
+            float y = CardTopFallback;
+            if (TopBar && TopBar.gameObject.activeInHierarchy)
+            {
+                TopBar.GetWorldCorners(corners);
+                var cv = TopBar.GetComponentInParent<Canvas>(); var cam = cv && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
+                var bottom = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(Safe, bottom, null, out var local))
+                    y = Mathf.Max(24f, Safe.rect.yMax - local.y + 16f);
+            }
+            if (force || Mathf.Abs(y - dockedY) > 2f) { dockedY = y; Wp15Ui.Place(card, Wp15Anchor.Top, 0, y, CardWidth, card.sizeDelta.y); }
         }
 
-        public void UnlockDock() => dockLocked = false;
+        public void UnlockDock() { }
 
         // ------------------------------------------------------------ veil + target
 
@@ -161,18 +242,23 @@ namespace HooliganManager.UIKit.Wp15
         public void Show() { Canvas.gameObject.SetActive(true); }
         public void Hide() { Canvas.gameObject.SetActive(false); }
 
-        void LateUpdate() => Refresh();
+        void LateUpdate()
+        {
+            if (card && card.gameObject.activeSelf && Time.unscaledTime >= nextDock) { nextDock = Time.unscaledTime + .5f; Dock(false); }   // rotation / resize: follow the top bar
+            Refresh();
+        }
 
         void Refresh()
         {
             if (!veil) return;
-            Rect sr = default;
+            Rect sr = default; bool ui = false, arrow = false; Vector2 arrowAt = default; float arrowAngle = 0f;
             if (trackedUi && trackedUi.gameObject.activeInHierarchy)
             {
                 trackedUi.GetWorldCorners(corners);
                 var cv = trackedUi.GetComponentInParent<Canvas>(); var cam = cv && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
                 Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]), b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
                 sr = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+                ui = true;
             }
             else if (trackedWorld && trackedWorld.gameObject.activeInHierarchy)
             {
@@ -180,30 +266,49 @@ namespace HooliganManager.UIKit.Wp15
                 if (cam)
                 {
                     var p = cam.WorldToScreenPoint(trackedWorld.position + worldOffset);
-                    if (p.z > 0f) { float s = worldSize.x * Canvas.scaleFactor / 1.0f; sr = new Rect(p.x - s * .5f, p.y - s * .5f, s, s); }
+                    float m = 40f;
+                    bool onScreen = p.z > 0f && p.x > m && p.x < Screen.width - m && p.y > m && p.y < Screen.height - m;
+                    if (onScreen) { float s = worldSize.x * Canvas.scaleFactor; sr = new Rect(p.x - s * .5f, p.y - s * .5f, s, s); }
+                    else
+                    {   // off screen: no ring / hand in empty space; an arrow on the screen edge points at it
+                        var c = new Vector2(Screen.width * .5f, Screen.height * .5f);
+                        var d = new Vector2(p.x, p.y) - c; if (p.z < 0f) d = -d; if (d.sqrMagnitude < 1f) d = Vector2.up;
+                        float k = Mathf.Min((Screen.width * .5f - 110f) / Mathf.Max(1f, Mathf.Abs(d.x)), (Screen.height * .5f - 110f) / Mathf.Max(1f, Mathf.Abs(d.y)));
+                        arrowAt = d * k / Mathf.Max(.01f, Canvas.scaleFactor); arrowAngle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 180f;   // the "back" icon points left
+                        arrow = true;
+                    }
                 }
             }
             else if (hasFixed) sr = fixedScreen;
             TargetScreenRect = sr;
             bool visible = sr.width > 1f;
+            if (arrow != edgeArrow.gameObject.activeSelf) edgeArrow.gameObject.SetActive(arrow);
+            if (arrow)
+            {
+                float bobA = Wp15Motion.Reduced ? 0f : Mathf.Sin(Time.unscaledTime * 5f) * 8f;
+                edgeArrow.anchoredPosition = arrowAt - arrowAt.normalized * bobA; edgeArrow.localRotation = Quaternion.Euler(0, 0, arrowAngle);
+            }
 
-            // hole + pass-through
-            Rect hole = default;
+            // hole + pass-through: a HUD button gets its rect + 16 px, a street point a circle
+            Rect hole = default, local = default;
             if (visible)
             {
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, sr.min, null, out var lo);
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, sr.max, null, out var hi);
-                var local = Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
-                if (rectangular) hole = Rect.MinMaxRect(local.xMin - 10, local.yMin - 10, local.xMax + 10, local.yMax + 10);
+                local = Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
+                if (rectangular || ui) hole = Rect.MinMaxRect(local.xMin - 16, local.yMin - 16, local.xMax + 16, local.yMax + 16);
                 else { float r = Mathf.Max(70f, local.size.magnitude * .5f + 16f); hole = new Rect(local.center - Vector2.one * r, Vector2.one * r * 2f); }
             }
             if (Mathf.Abs(hole.x - lastHole.x) > 1.5f || Mathf.Abs(hole.y - lastHole.y) > 1.5f || Mathf.Abs(hole.width - lastHole.width) > 1.5f || Mathf.Abs(hole.height - lastHole.height) > 1.5f)
             { veil.Hole = hole; veil.SetVerticesDirty(); lastHole = hole; }
+            veil.Rectangular = rectangular || ui;
             veil.PassThroughScreenRect = visible && passThrough ? sr : default;
 
             // ring + hand
             bool handOn = visible && showHand;
-            ring.gameObject.SetActive(visible);
+            bool rectOn = visible && ui, circleOn = visible && !ui;
+            if (ring.gameObject.activeSelf != circleOn) ring.gameObject.SetActive(circleOn);
+            if (rectRing.gameObject.activeSelf != rectOn) rectRing.gameObject.SetActive(rectOn);
             if (handOn != hand.gameObject.activeSelf) hand.gameObject.SetActive(handOn);
             bool pinch = handOn && (Gesture == TutorialGesture.PinchIn || Gesture == TutorialGesture.PinchOut);
             if (pinch != hand2.gameObject.activeSelf) hand2.gameObject.SetActive(pinch);
@@ -211,12 +316,21 @@ namespace HooliganManager.UIKit.Wp15
             bool reduced = Wp15Motion.Reduced;
             float phase = reduced ? .5f : Mathf.Repeat(Time.unscaledTime * .85f, 1f);
             float bob = reduced ? 0f : Mathf.Sin(phase * Mathf.PI * 2f) * 10f;
-            var c = hole.center; float rr = rectangular ? Mathf.Max(hole.width, hole.height) * .5f : hole.width * .5f;
-            float pulse = reduced ? 1f : 1f + .12f * Mathf.Repeat(Gesture == TutorialGesture.DoubleTap ? phase * 2f : phase, 1f);
-            ring.anchoredPosition = c; ring.sizeDelta = Vector2.one * (rr * 2f + 24f) * pulse;
-            var col = ringImg.color; col.a = reduced ? .9f : 1f - .7f * Mathf.Repeat(phase, 1f); ringImg.color = col;
+            var center = hole.center;
+            if (rectOn)
+            {
+                rectRing.anchoredPosition = center; rectRing.sizeDelta = hole.size;
+                rectRingGroup.alpha = reduced ? 1f : .55f + .45f * Mathf.Abs(Mathf.Sin(phase * Mathf.PI * 2f));
+            }
+            else
+            {
+                float rr = rectangular ? Mathf.Max(hole.width, hole.height) * .5f : hole.width * .5f;
+                float pulse = reduced ? 1f : 1f + .12f * Mathf.Repeat(Gesture == TutorialGesture.DoubleTap ? phase * 2f : phase, 1f);
+                ring.anchoredPosition = center; ring.sizeDelta = Vector2.one * (rr * 2f + 24f) * pulse;
+                var col = ringImg.color; col.a = reduced ? .9f : 1f - .7f * Mathf.Repeat(phase, 1f); ringImg.color = col;
+            }
             if (!handOn) return;
-            Vector2 tip = c;
+            Vector2 tip = ui ? local.center : center;
             if (Gesture == TutorialGesture.Pan) tip.x += Mathf.Lerp(-90f, 90f, phase);
             if (pinch)
             {

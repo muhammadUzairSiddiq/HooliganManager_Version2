@@ -384,7 +384,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
     {
         profileAtlas = Resources.Load<Texture2D>("M2Presentation/CrewFaces");
         var top = (RectTransform)frame.Find("CityTop");
-        statusBar = new ReferenceStatusBar(top);
+        statusBar = new ReferenceStatusBar(top); HooliganManager.UIKit.Wp15.Wp15Coach.TopBar = top;   // the tutorial card sits 16 px under it
 
         var objective = (RectTransform)frame.Find("Journey");
         LandscapeUI.Place(objective, ReferenceHudSkin.RailX, ReferenceHudSkin.ObjectiveTop, PanelWidth, ReferenceHudSkin.ObjectiveHeight);

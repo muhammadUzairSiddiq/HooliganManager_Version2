@@ -30,7 +30,7 @@ namespace HooliganManager.NewCity.Police
         Font font;
         Text cardText, cardSubText, orderText, radioText, objectivesText, feedText, resourcesText, toastText, contextRead, reportText, followText;
         Image orderFill;
-        GameObject radioPanel, taskBar, contextBar, reportPanel, toastPanel, briefPanel;
+        GameObject radioPanel, taskBar, contextBar, reportPanel, toastPanel, briefPanel; HooliganManager.UIKit.Wp15.Wp15Button deployButton;
         Text briefText;
         (Button b, Text t) nextButton;
 
@@ -178,6 +178,13 @@ namespace HooliganManager.NewCity.Police
             briefPanel = brief.gameObject;
             briefText = Label(brief, "", 22, TextAnchor.UpperLeft, new Vector2(28, -22), new Vector2(844, 410), new Vector2(0, 1));
             Button(brief, "DEPLOY", new Vector2(.5f, 0), Vector2.zero + new Vector2(0, 22), new Vector2(320, 96), () => DeployTap(), new Vector2(.5f, 0));
+            if (HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled)
+            {   // 23 Dec coach redo: DEPLOY is a real WP15 primary button above the command tiles (the old one sat in a see-through card)
+                var oldDeploy = brief.Find("Button DEPLOY"); if (oldDeploy) oldDeploy.gameObject.SetActive(false);
+                deployButton = HooliganManager.UIKit.Wp15.Wp15Ui.Button(root, "DEPLOY", "play", HooliganManager.UIKit.Wp15.Wp15Accent.Police, HooliganManager.UIKit.Wp15.Wp15ButtonSize.Large, HooliganManager.UIKit.Wp15.Wp15Anchor.Bottom, 0, 200, 440).Primary();
+                deployButton.Clicked += DeployTap; deployButton.gameObject.SetActive(false);
+                HooliganManager.UIKit.Wp15.Wp15HudSkin.Attach(root);   // Barlow + metal on the briefing / report cards, toast and task bars
+            }
 
             // 19 Dec developer rule: the old city screen UI stays. The old top panel, objectives rail, EVENT FEED, crew panel
             // and minimap (PoliceScreenHud) replace this HUD's operation card, radio, objectives/feed, resources, FOLLOW and
@@ -189,7 +196,7 @@ namespace HooliganManager.NewCity.Police
         }
 
         /// <summary>DEPLOY on the briefing card (also the playtest's tap).</summary>
-        public void DeployTap() { op.Deploy(); if (briefPanel) briefPanel.SetActive(false); }
+        public void DeployTap() { op.Deploy(); if (briefPanel) briefPanel.SetActive(false); if (deployButton) deployButton.gameObject.SetActive(false); }
         public PoliceScreenHud ScreenHud { get; private set; }
         public bool BriefingShown => briefPanel && briefPanel.activeSelf;
         public string BriefingText => briefText ? briefText.text : "";
@@ -270,7 +277,11 @@ namespace HooliganManager.NewCity.Police
         void Refresh()
         {
             Set(cardText, $"<b>{op.Title}</b>  ·  {op.Clock}");
-            if (briefPanel && op.Stage == PoliceOperation.Phase.Briefing)
+            if (deployButton && deployButton.gameObject.activeSelf != (op.Stage == PoliceOperation.Phase.Briefing)) deployButton.gameObject.SetActive(op.Stage == PoliceOperation.Phase.Briefing);
+            // no briefing text block while the tutorial coaches: its card and the objectives rail carry the briefing
+            bool briefOn = op.Stage == PoliceOperation.Phase.Briefing && !(deployButton && HooliganManager.UIKit.Wp15.Wp15Ftue.Running);
+            if (briefPanel && !briefOn && briefPanel.activeSelf && op.Stage == PoliceOperation.Phase.Briefing) briefPanel.SetActive(false);
+            if (briefPanel && briefOn)
             {
                 if (!briefPanel.activeSelf) briefPanel.SetActive(true);
                 Set(briefText, $"<size=34><b>{op.Title}</b></size>   BRIEFING · {op.Clock}\n\n" + string.Join("\n", op.Briefing));

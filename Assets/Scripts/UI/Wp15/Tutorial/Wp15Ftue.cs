@@ -117,9 +117,9 @@ namespace HooliganManager.UIKit.Wp15
             PlayerPrefs.SetInt(Prefix + cfg.Id + "_step", index); PlayerPrefs.Save();
             step = cfg.Steps[index];
             try { step.Enter?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
-            banner.Set(index + 1, step.Goal, step.Instruction, cfg.Accent);
+            coach.SetStep(index + 1, cfg.Steps.Count, cfg.Accent); banner.Hide();   // 23 Dec coach redo: step pill + dots live in the one coach card
             coach.Gesture = step.Gesture;
-            coach.Card(Wp15Coach.CardKind.Do, cfg.Speaker, step.Goal, step.Line, step.PrimaryLabel, true, true);
+            coach.Card(Wp15Coach.CardKind.Do, cfg.Speaker, step.Goal, Instruction(step), step.PrimaryLabel, true, true);
             BindTyper();
             coach.Veil(Wp15VeilMode.Soft, .55f, false, true);
             coach.SetHand(true);
@@ -128,10 +128,17 @@ namespace HooliganManager.UIKit.Wp15
             Retarget();
         }
 
+        /// <summary>Row 2 of the card: ONE instruction line, at most 70 characters (the long story line stays out of the card).</summary>
+        static string Instruction(Wp15FtueStep s)
+        {
+            var t = !string.IsNullOrEmpty(s.Instruction) ? s.Instruction : s.Line ?? "";
+            return t.Length <= 70 ? t : t.Substring(0, 69).TrimEnd() + "\u2026";
+        }
+
         void BindTyper()
         {
             var body = coach.BodyText; if (!body) return;
-            typer = Wp15TypedText.On(body); typer.Play(step.Line);
+            typer = Wp15TypedText.On(body); typer.Play(Instruction(step));
         }
 
         void Update()

@@ -59,9 +59,9 @@ namespace HooliganManager.NewCity
 
         void LateUpdate()
         {   // the Police top bar already carries the place name and clock: hide this title there so the two never overlap
-            if (areaLabel) { bool want = !Police.PoliceMode.Active; if (areaLabel.gameObject.activeSelf != want) areaLabel.gameObject.SetActive(want); }
+            if (areaLabel) { bool want = !Police.PoliceMode.Active && !HooliganManager.UIKit.Wp15.Wp15Ftue.Running; if (areaLabel.gameObject.activeSelf != want) areaLabel.gameObject.SetActive(want); }
             // 23 Dec: the dev strip (DAY/DUSK, HIGH, POLICE) sat on the Police minimap top; the Police HUD owns that corner
-            if (devStrip) { bool want = !Police.PoliceMode.Active; if (devStrip.activeSelf != want) devStrip.SetActive(want); }
+            if (devStrip) { bool want = !Police.PoliceMode.Active && !HooliganManager.UIKit.Wp15.Wp15Ftue.Running; if (devStrip.activeSelf != want) devStrip.SetActive(want); }
         }
 
         void OnLoading(CityAreaId id)

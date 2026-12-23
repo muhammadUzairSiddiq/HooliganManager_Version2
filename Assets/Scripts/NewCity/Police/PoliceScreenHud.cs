@@ -73,7 +73,7 @@ namespace HooliganManager.NewCity.Police
             var viewport = safe.gameObject.AddComponent<LandscapeViewport>(); viewport.frame = frame; viewport.Fit();
 
             // Top panel
-            var top = LandscapeUI.Panel("Top", frame, 16, 14, 1568, 58, true); ReferenceHudSkin.Card(top);
+            var top = LandscapeUI.Panel("Top", frame, 16, 14, 1568, 58, true); ReferenceHudSkin.Card(top); HooliganManager.UIKit.Wp15.Wp15Coach.TopBar = top.rectTransform;   // the tutorial card sits 16 px under it
             caption = LandscapeUI.Text("Career", frame, "", 36, 22, 1040, 42, 22, LandscapeUI.White, true); ReferenceHudSkin.Type(caption);
             caption.richText = true; caption.enableAutoSizing = true; caption.fontSizeMin = 15; caption.fontSizeMax = 22;
             LandscapeUI.Button("Dispatch", frame, "DISPATCH", 1110, 20, 220, 46).onClick.AddListener(Send);   // WP10 has no dispatch sheet: DISPATCH sends to the next open call
