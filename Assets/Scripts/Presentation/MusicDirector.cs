@@ -14,7 +14,13 @@ namespace HooliganManager.Audio
     [CreateAssetMenu(menuName = "Hooligan/Music profile")]
     public sealed class MusicProfile : ScriptableObject
     {
-        [Serializable] public class Track { public MusicState state; public AudioClip clip; [Range(0, 1.5f)] public float gain = 1f; }
+        [Serializable] public class Track
+        {
+            public MusicState state; public AudioClip clip; [Range(0, 1.5f)] public float gain = 1f;
+            [Tooltip("Playback pitch: below 1 is slower and darker.")] [Range(.5f, 1.5f)] public float pitch = 1f;
+            [Tooltip("Optional second layer played under this track (e.g. music under the stadium bed).")] public AudioClip underlay;
+            [Range(0, 1.5f)] public float underlayGain = .35f; [Range(.5f, 1.5f)] public float underlayPitch = 1f;
+        }
         public List<Track> tracks = new List<Track>();
         [Tooltip("Played once over the Result state on a win / a loss; the music ducks under it.")]
         public AudioClip victoryStinger, defeatStinger;
@@ -23,6 +29,7 @@ namespace HooliganManager.Audio
         [Range(.2f, 6)] public float crossfadeSeconds = 2.5f;
         [Range(0, 1)] public float duckLevel = .4f, stingerDuckLevel = .2f;
         [Range(.05f, 3)] public float duckRelease = .8f;
+        [Tooltip("Fade-in when a scene starts new music.")] [Range(0, 6)] public float sceneFadeIn = 2f;
     }
 
     /// <summary>
@@ -53,6 +60,7 @@ namespace HooliganManager.Audio
         readonly Dictionary<MusicState, List<MusicProfile.Track>> byState = new Dictionary<MusicState, List<MusicProfile.Track>>();
         readonly Dictionary<MusicState, int> cursor = new Dictionary<MusicState, int>();
         MusicProfile.Track playing;
+        AudioSource under; float underVol, sceneFade; string lastScene;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -68,6 +76,7 @@ namespace HooliganManager.Audio
             profile = Resources.Load<MusicProfile>("Presentation/MusicProfile");
             for (int i = 0; i < src.Length; i++) src[i] = MakeSource("Music " + i, true);
             active = src[0];
+            under = MakeSource("Music underlay", true); under.loop = true;
             if (!profile) return;
             foreach (var t in profile.tracks)
             {
@@ -138,8 +147,8 @@ namespace HooliganManager.Audio
             if (track == null || !track.clip) return;
             activeIndex = 1 - activeIndex; active = src[activeIndex];
             if (active == stingerSource) stingerSource = null;
-            active.Stop(); active.clip = track.clip; active.time = 0;
-            active.loop = byState.TryGetValue(State, out var l) && l.Count <= 1;   // several tracks play through, then the next fades in
+            active.Stop(); active.clip = track.clip; active.time = 0; active.pitch = Mathf.Max(.5f, track.pitch);
+            active.loop = false;   // 24 Dec: never a hard loop cut; Update crossfades into the same (or next) track before the end
             active.volume = 0; active.Play(); playing = track; fade = 0;
         }
 
@@ -152,15 +161,19 @@ namespace HooliganManager.Audio
                 nextCheck = now + .4f;
                 var wanted = Resolve();
                 bool changed = wanted != State || !active.clip;
+                string scene = SceneManager.GetActiveScene().name;
+                if (changed && scene != lastScene) sceneFade = 0;   // new scene, new music: gentle fade-in
+                lastScene = scene;
                 State = wanted;
                 if (changed) StartTrack(Pick(State));
             }
             // several tracks: move on before the current one ends
-            if (active.clip && !active.loop && active.isPlaying && active.clip.length - active.time < profile.crossfadeSeconds && fade >= 1)
+            if (active.clip && !active.loop && active.isPlaying && (active.clip.length - active.time) / Mathf.Max(.5f, active.pitch) < profile.crossfadeSeconds && fade >= 1)
             {
                 playing = null; StartTrack(Pick(State));
             }
             fade = Mathf.Clamp01(fade + Time.unscaledDeltaTime / Mathf.Max(.1f, profile.crossfadeSeconds));
+            sceneFade = Mathf.Clamp01(sceneFade + Time.unscaledDeltaTime / Mathf.Max(.05f, profile.sceneFadeIn));
             // ducking: fast down, slow release
             float duckTarget = now < stingerUntil ? profile.stingerDuckLevel : now < duckUntil ? duckLevel : 1f;
             float rate = duckTarget < current ? 1f / .08f : 1f / Mathf.Max(.05f, profile.duckRelease);
@@ -169,7 +182,7 @@ namespace HooliganManager.Audio
 
             if (pendingStinger && fade >= 1)
             {   // the idle source of the pair plays the sting (no third AudioSource)
-                var idle = src[1 - activeIndex]; idle.Stop(); idle.clip = pendingStinger; idle.loop = false; idle.time = 0; idle.Play();
+                var idle = src[1 - activeIndex]; idle.Stop(); idle.clip = pendingStinger; idle.loop = false; idle.pitch = 1; idle.time = 0; idle.Play();
                 stingerSource = idle; stingerUntil = now + pendingStinger.length + .5f; pendingStinger = null;
             }
             float user = GameFeedback.MusicMuted ? 0f : GameFeedback.MusicVolume;   // master volume is applied by AudioListener.volume (GameFeedback)
@@ -182,9 +195,19 @@ namespace HooliganManager.Audio
                 bool isActive = s == active;
                 float trackGain = isActive && playing != null ? playing.gain : 1f;
                 float curve = Mathf.SmoothStep(0, 1, fade);
-                s.volume = baseGain * trackGain * (isActive ? curve : 1f - curve);
+                s.volume = baseGain * trackGain * (isActive ? curve * Mathf.SmoothStep(0, 1, sceneFade) : 1f - curve);
                 if (!isActive && fade >= 1 && s.isPlaying) { s.Stop(); s.clip = null; }
             }
+            // underlay: a second layer under the current track (fades out, swaps clip, fades back in)
+            var wantUnder = playing != null ? playing.underlay : null;
+            float underTarget = wantUnder && under.clip == wantUnder ? playing.underlayGain : 0f;
+            underVol = Mathf.MoveTowards(underVol, underTarget, Time.unscaledDeltaTime / Mathf.Max(.1f, profile.crossfadeSeconds));
+            if (under.clip != wantUnder && underVol <= .001f)
+            {
+                under.Stop(); under.clip = wantUnder;
+                if (wantUnder) { under.pitch = Mathf.Max(.5f, playing.underlayPitch); under.time = 0; under.Play(); }
+            }
+            under.volume = baseGain * underVol * Mathf.SmoothStep(0, 1, sceneFade);
         }
 
         void OnDestroy() { if (Instance == this) Instance = null; }
