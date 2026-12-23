@@ -25,6 +25,7 @@ namespace HooliganManager.UIKit.Wp15
         public bool NeedsScene = true;            // false = the step also works outside the scene that started the tutorial (trips, shop)
         public string PrimaryLabel;               // optional card button that performs the real action (Send van, End shift)
         public Action Primary;
+        public Action OnHint;                     // idle rescue (re-select the crew, top up cash...): runs with every repeated hint
     }
 
     /// <summary>
@@ -72,6 +73,8 @@ namespace HooliganManager.UIKit.Wp15
         public static void MarkIntroSeen(string id) => PlayerPrefs.SetInt(Prefix + id + "_intro", 1);
         Config cfg; Wp15Coach coach; Wp15GoalBanner banner; Wp15TypedText typer; bool refocused;
         int index = -1; Wp15FtueStep step; float doneHold = -1f; float searchAt; RectTransform found; bool ended;
+        public const float HintSeconds = 20f;     // idle hint, shared by every FTUE (Hooligan levels and Police lessons)
+        float hintAt;
 
         // ---------- progress (PlayerPrefs: never touches the game save) ----------
         public static int SavedStep(string id) => PlayerPrefs.GetInt(Prefix + id + "_step", 0);
@@ -114,6 +117,7 @@ namespace HooliganManager.UIKit.Wp15
             if (step != null) { try { step.Exit?.Invoke(); } catch (Exception e) { Debug.LogException(e); } }
             if (skipped && step != null) Unlock(step.Unlock);
             index++; doneHold = -1f; found = null; searchAt = 0f; refocused = false;
+            hintAt = Time.unscaledTime + HintSeconds;
             if (index >= cfg.Steps.Count) { Complete(); return; }
             PlayerPrefs.SetInt(Prefix + cfg.Id + "_step", index); PlayerPrefs.Save();
             step = cfg.Steps[index];
@@ -156,6 +160,15 @@ namespace HooliganManager.UIKit.Wp15
             bool done = false;
             try { done = step.Done != null && step.Done(); } catch (Exception e) { Debug.LogException(e); }
             if (done) Succeed();
+            else if (Time.unscaledTime >= hintAt) { hintAt = Time.unscaledTime + HintSeconds; Hint(); }
+        }
+
+        /// <summary>Gentle idle hint: the instruction line types again, the card pulses, the target is searched again and the hand shows. Repeats every 20 s until the step is done.</summary>
+        void Hint()
+        {
+            try { step.OnHint?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+            BindTyper(); coach.SetHand(true); Retarget();
+            if (coach.Safe) Wp15Motion.Punch(coach.Safe, 1.04f);
         }
 
         void Retarget()
