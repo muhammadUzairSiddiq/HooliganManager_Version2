@@ -190,7 +190,7 @@ public class LivePoliceSystem : MonoBehaviour
 
     void Update()
     {
-        if(GuidedCityTutorial.CombatSuppressed)return;
+        if(GuidedCityTutorial.CombatSuppressed||!PlayerProgression.IsUnlocked(PlayerProgression.F.Heat))return;   // progression: heat and the police arrival open with the full game
         SyncHeatFromCampaign();
 
         if (_state != PoliceState.Idle) return;

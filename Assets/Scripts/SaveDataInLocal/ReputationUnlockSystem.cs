@@ -112,6 +112,7 @@ public static class ReputationUnlockSystem
     /// </summary>
     public static int GetMoraleDeserterCount(int fanMorale)
     {
+        if (!PlayerProgression.IsUnlocked(PlayerProgression.F.Morale)) return 0;   // progression: no deserters early
         if (fanMorale < 15) return UnityEngine.Random.Range(2, 5);
         if (fanMorale < 30) return UnityEngine.Random.Range(0, 3);
         return 0;

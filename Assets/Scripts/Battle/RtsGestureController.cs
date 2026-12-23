@@ -32,8 +32,8 @@ public sealed class RtsGestureController : MonoBehaviour
     void OnDisable() { Cancel(); down = false; }
     void OnDestroy() { if (anchor) Destroy(anchor.gameObject); if (Instance == this) Instance = null; }
     public void BeginBoxSelection() { Cancel(); Mode = InputMode.BoxSelect; if (!boxOverlay) boxOverlay = gameObject.AddComponent<RtsBoxOverlay>(); boxOverlay.enabled = true; Hint("DRAG · draw a square over crew to select"); }
-    public void BeginGuard() { Cancel(); if (!HasCrew()) return; Mode = InputMode.GuardArea; Hint("GUARD · drag an area or tap a position"); }
-    public void BeginPatrol() { Cancel(); if (!HasCrew()) return; Mode = InputMode.PatrolA; Hint("PATROL · tap point A"); }
+    public void BeginGuard() { Cancel(); if (!HasCrew() || !AgentSelectionManager.CommandOpen(PlayerProgression.F.Guard)) return; Mode = InputMode.GuardArea; Hint("GUARD · drag an area or tap a position"); }
+    public void BeginPatrol() { Cancel(); if (!HasCrew() || !AgentSelectionManager.CommandOpen(PlayerProgression.F.Patrol)) return; Mode = InputMode.PatrolA; Hint("PATROL · tap point A"); }
     bool HasCrew() { if (selection.SelectedAgents.Count > 0) return true; Hint("Select crew first"); return false; }
     public void Cancel()
     {
@@ -146,15 +146,21 @@ public sealed class RtsGestureController : MonoBehaviour
     void OpenMenu(Vector3 point)
     {
         Anchor(point); Mode = InputMode.Menu;
-        WorldChoiceBar.Present(anchor, "CREW ORDERS", Cancel,
-            ("MOVE", LandscapeUI.Green, () => { Cancel(); selection.CommandSelectedMoveTo(point); }),
-            ("GUARD", LandscapeUI.Green, BeginGuard),
-            ("PATROL", LandscapeUI.Green, BeginPatrol),
-            ("MORE", LandscapeUI.PanelColor, () => WorldChoiceBar.Present(anchor, "TACTICS", Cancel,
-                ("ATTACK", LandscapeUI.Red, () => { Cancel(); selection.CommandSelectedAttack(); }),
-                ("RETREAT", LandscapeUI.PanelColor, () => { Cancel(); selection.CommandSelectedRetreat(); }),
-                ("SCOUT", LandscapeUI.PanelColor, () => { Cancel(); RtsOrderVisual.Scout(point,selection.SelectedAgents); }),
-                ("PAY", LandscapeUI.Gold, () => { Cancel(); RivalSettlement.Offer(anchor); }))));
+        // Progression (Hooligan): only the orders that are open show up. Police mode has its own table.
+        bool pol = PoliceCityMode.Active;
+        bool guard = pol || PlayerProgression.IsUnlocked(PlayerProgression.F.Guard), patrol = pol || PlayerProgression.IsUnlocked(PlayerProgression.F.Patrol);
+        bool attack = pol || PlayerProgression.IsUnlocked(PlayerProgression.F.Attack), retreat = pol || PlayerProgression.IsUnlocked(PlayerProgression.F.Retreat);
+        bool pay = pol || PlayerProgression.IsUnlocked(PlayerProgression.F.Events);
+        var more = new List<(string label, Color color, System.Action action)>();
+        if (attack) more.Add(("ATTACK", LandscapeUI.Red, () => { Cancel(); selection.CommandSelectedAttack(); }));
+        if (retreat) more.Add(("RETREAT", LandscapeUI.PanelColor, () => { Cancel(); selection.CommandSelectedRetreat(); }));
+        if (patrol) more.Add(("SCOUT", LandscapeUI.PanelColor, () => { Cancel(); RtsOrderVisual.Scout(point,selection.SelectedAgents); }));
+        if (pay) more.Add(("PAY", LandscapeUI.Gold, () => { Cancel(); RivalSettlement.Offer(anchor); }));
+        var items = new List<(string label, Color color, System.Action action)> { ("MOVE", LandscapeUI.Green, () => { Cancel(); selection.CommandSelectedMoveTo(point); }) };
+        if (guard) items.Add(("GUARD", LandscapeUI.Green, BeginGuard));
+        if (patrol) items.Add(("PATROL", LandscapeUI.Green, BeginPatrol));
+        if (more.Count > 0) items.Add(("MORE", LandscapeUI.PanelColor, () => WorldChoiceBar.Present(anchor, "TACTICS", Cancel, more.ToArray())));
+        WorldChoiceBar.Present(anchor, "CREW ORDERS", Cancel, items.ToArray());
     }
     public bool Ground(Vector2 p, out Vector3 point)
     {
@@ -197,6 +203,7 @@ public sealed class RtsGestureController : MonoBehaviour
         }
         if (members.Count == 0) { Hint("Guard area unreachable or crew busy"); return; }
         if (RecoveryProgression.RecordOrder(GameManager.Data,"GUARD")) GameManager.Save();
+        AgentSelectionManager.RaiseOrder("GUARD", area.center);
         RtsDutyBoundary.Create(area, members); Cancel(); Hint("GUARD · " + members.Count + " assigned");
     }
     public void StartPatrol()
@@ -206,6 +213,7 @@ public sealed class RtsGestureController : MonoBehaviour
         foreach (var member in selection.SelectedAgents) if (member && member.CommandPatrol(routeA, routeB)) {count++;accepted.Add(member);}
         if (count == 0) { Mode = InputMode.PatrolB; Hint("Route unreachable · choose another point B"); return; }
         if (RecoveryProgression.RecordOrder(GameManager.Data,"PATROL")) GameManager.Save();
+        AgentSelectionManager.RaiseOrder("PATROL", routeA);
         RtsOrderVisual.Patrol(routeA,routeB,accepted);Cancel(); Hint("PATROL · " + count + " assigned");
     }
     void DrawPreview(Bounds bounds)

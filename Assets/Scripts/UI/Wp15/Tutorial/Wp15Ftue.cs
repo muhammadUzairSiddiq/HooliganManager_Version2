@@ -48,6 +48,7 @@ namespace HooliganManager.UIKit.Wp15
             public Action GrantRewards;               // the real grant (EconomyService / police budget)
             public Action<bool> Finished;             // true = completed, false = skipped
             public Func<bool> Alive;                  // false = the scene that owns the steps is gone: stop quietly, keep the saved step
+            public bool Light;                        // one-objective progression level: no "Tutorial complete" modal, no skip-all unlocks (Wp15HooliganLevels)
         }
 
         public static Wp15Ftue Current { get; private set; }
@@ -217,6 +218,13 @@ namespace HooliganManager.UIKit.Wp15
         void Complete()
         {
             step = null; banner.Hide(); coach.Hide();
+            if (cfg.Light)
+            {
+                try { cfg.GrantRewards?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
+                PlayerPrefs.SetInt(Prefix + cfg.Id + "_done", 1); PlayerPrefs.DeleteKey(Prefix + cfg.Id + "_step"); PlayerPrefs.Save();
+                GameFeedback.Emit(GameFeedbackEvent.Reward);
+                End(true); return;
+            }
             Unlock(cfg.FinalUnlock);
             if (!string.IsNullOrEmpty(cfg.BadgeId)) PlayerPrefs.SetInt(Prefix + "badge_" + cfg.BadgeId, 1);
             try { cfg.GrantRewards?.Invoke(); } catch (Exception e) { Debug.LogException(e); }

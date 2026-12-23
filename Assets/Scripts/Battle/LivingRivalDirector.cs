@@ -49,7 +49,7 @@ public sealed class LivingRivalDirector:MonoBehaviour
     }
     void Update()
     {
-        if(GuidedCityTutorial.CombatSuppressed)return;
+        if(GuidedCityTutorial.CombatSuppressed||!PlayerProgression.IsUnlocked(PlayerProgression.F.RivalRaids))return;   // progression: rival raids/clashes open with the full game
         var battle=BattleManager.instance;if(!battle)return;
         if(CityBusinessSystem.Instance)TickStockRescue();
         TickRaids(Time.deltaTime);if(!AutomaticDecisionsEnabled)return;

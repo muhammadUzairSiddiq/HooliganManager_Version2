@@ -40,7 +40,7 @@ public sealed class MatchdayPoliceResponse : MonoBehaviour
 
     void Update()
     {
-        if (Time.deltaTime <= 0 || GuidedCityTutorial.CombatSuppressed)
+        if (Time.deltaTime <= 0 || GuidedCityTutorial.CombatSuppressed || !PlayerProgression.IsUnlocked(PlayerProgression.F.Heat))   // progression: no matchday police before the full game
         {
             if (siren && siren.isPlaying) { siren.Pause(); audioPaused = true; }
             return;

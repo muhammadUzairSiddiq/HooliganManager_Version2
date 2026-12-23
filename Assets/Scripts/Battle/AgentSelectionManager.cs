@@ -429,8 +429,20 @@ public class AgentSelectionManager : MonoBehaviour
 
     // ── Commands — forwarded to all selected agents ───────────────────────
 
+    /// <summary>Progression gate for Hooligan orders (Police mode has its own table). Tells the player when a command is still locked.</summary>
+    /// <summary>An order was accepted: "GUARD" / "PATROL" / "RETREAT" / "ATTACK" and the world point it was aimed at (progression levels and tutorials listen).</summary>
+    public static event System.Action<string, Vector3> OrderIssued;
+    public static void RaiseOrder(string kind, Vector3 point) { try { OrderIssued?.Invoke(kind, point); } catch (System.Exception e) { Debug.LogException(e); } }
+    public static bool CommandOpen(string feature)
+    {
+        if (PoliceCityMode.Active || PlayerProgression.IsUnlocked(feature)) return true;
+        NotifyCommand("LOCKED - OPENS AT LEVEL " + PlayerProgression.UnlockLevel(feature));
+        return false;
+    }
+
     public void CommandSelectedAttack()
     {
+        if (!CommandOpen(PlayerProgression.F.Attack)) return;
         ArmCommand(TargetCommand.Attack, "Attack · Tap a rival group.");
     }
 
@@ -443,6 +455,7 @@ public class AgentSelectionManager : MonoBehaviour
             PoliceCityMode.Instance.ArrestTarget(target);
             return;
         }
+        if (!CommandOpen(PlayerProgression.F.Attack)) { PendingCommand = TargetCommand.Move; return; }
         var crew = _selected.Where(a => a && a.IsAlive && !a.IsActivityLocked && a.gameObject.activeInHierarchy).ToList();
         if (crew.Count == 0) { NotifyCommand("NO AVAILABLE SELECTED CREW"); return; }
         if (!target || !target.IsAlive || target.IsHomeMatchdaySupporter) { NotifyCommand("CHOOSE A LIVING RIVAL OR HOSTILE OFFICER"); return; }
@@ -454,10 +467,17 @@ public class AgentSelectionManager : MonoBehaviour
         PendingCommand = TargetCommand.Move;
         CreateCommandMarker(target.transform.position, new Color(1f, .18f, .12f, .95f), "ATTACK");
         RtsOrderVisual.Attack(target,crew);
+        RaiseOrder("ATTACK", target.transform.position);
         NotifyCommand("ATTACK ORDER CONFIRMED - SELECTION RETAINED");
     }
 
     public void CommandSelectedRetreat()
+    {
+        if (!CommandOpen(PlayerProgression.F.Retreat)) return;
+        int n = _selected.Count; CommandSelectedRetreatOpen();
+        if (n > 0) RaiseOrder("RETREAT", _selected[0] ? _selected[0].transform.position : Vector3.zero);
+    }
+    void CommandSelectedRetreatOpen()
     {
         if (_selected.Count == 0) { NotifyCommand("SELECT A CREW MEMBER FIRST"); return; }
         CancelTargeting();
@@ -541,9 +561,9 @@ public class AgentSelectionManager : MonoBehaviour
         ArmCommand(TargetCommand.Move, "Move · Tap a street.");
     }
 
-    public void ArmGuardCommand() => ArmCommand(TargetCommand.Guard, "Guard · Tap a position to defend.");
-    public void ArmPatrolCommand() => ArmCommand(TargetCommand.Patrol, "PATROL READY - TAP THE OTHER END OF THE ROUTE; AUTO-DEFEND AND RESUME");
-    public void ArmScoutCommand()=>ArmCommand(TargetCommand.Scout,"SCOUT READY - tap a street to inspect; arrival earns local intel");
+    public void ArmGuardCommand() { if (CommandOpen(PlayerProgression.F.Guard)) ArmCommand(TargetCommand.Guard, "Guard · Tap a position to defend."); }
+    public void ArmPatrolCommand() { if (CommandOpen(PlayerProgression.F.Patrol)) ArmCommand(TargetCommand.Patrol, "PATROL READY - TAP THE OTHER END OF THE ROUTE; AUTO-DEFEND AND RESUME"); }
+    public void ArmScoutCommand(){ if (CommandOpen(PlayerProgression.F.Patrol)) ArmCommand(TargetCommand.Scout,"SCOUT READY - tap a street to inspect; arrival earns local intel"); }
     public void CommandSelectedStop()
     {
         RtsGestureController.Instance?.Cancel();CancelTargeting();LastAcceptedOrderCount=0;

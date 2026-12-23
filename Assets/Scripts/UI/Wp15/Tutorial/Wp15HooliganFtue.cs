@@ -26,6 +26,7 @@ namespace HooliganManager.UIKit.Wp15
         /// </summary>
         public static bool Takeover(PlayerData d)
         {
+            if (Wp15HooliganLevels.Takeover(d)) return true;   // 24 Dec: progression levels own the teaching for a brand-new campaign
             if (!Enabled || d == null) return false;
             if (Wp15Ftue.Running) return Wp15Ftue.Current.name.EndsWith(Id);
             if (Wp15Ftue.IsDone(Id) || !d.MobileTutorialRequired) return false;

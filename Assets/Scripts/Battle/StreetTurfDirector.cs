@@ -142,6 +142,7 @@ public sealed class StreetTurfDirector : MonoBehaviour
             var d = GameManager.Data;
             if (d == null || GuidedCityTutorial.BlocksInput || GuidedCityTutorial.CombatSuppressed) return false;
             // The street war opens once the firm has a base (Home) — the first chapter teaches HQ first.
+            if (!PlayerProgression.IsUnlocked(PlayerProgression.F.Patrol)) return false;   // progression: the street war opens at level 5
             return !CityGameplay.HomeMode || HomeTerritorySystem.Built(d, 0);
         }
     }

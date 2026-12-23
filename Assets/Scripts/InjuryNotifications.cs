@@ -7,7 +7,7 @@ public sealed class InjuryNotifications : MonoBehaviour
     readonly Queue<AgentData> pending = new Queue<AgentData>();
     public static void Report(AgentData agent)
     {
-        if (agent == null) return;
+        if (agent == null || !PlayerProgression.IsUnlocked(PlayerProgression.F.Popups)) return;   // progression: no injury popups early
         if (!instance) instance = new GameObject("Squad injury notifications").AddComponent<InjuryNotifications>();
         if (!instance.pending.Contains(agent)) instance.pending.Enqueue(agent);
     }

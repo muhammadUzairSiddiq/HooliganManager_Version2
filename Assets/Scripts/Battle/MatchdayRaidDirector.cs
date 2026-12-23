@@ -87,7 +87,7 @@ public sealed class MatchdayRaidDirector : MonoBehaviour
 
     void Update()
     {
-        if (!owner || Time.deltaTime <= 0 || GuidedCityTutorial.CombatSuppressed || !CityGameplay.HomeMode) return;
+        if (!owner || Time.deltaTime <= 0 || GuidedCityTutorial.CombatSuppressed || !CityGameplay.HomeMode || !PlayerProgression.IsUnlocked(PlayerProgression.F.RivalRaids)) return;   // progression
         var street = owner.StreetOperations;
         if (!street || !street.Automatic || !owner.HasStarted)
         {
