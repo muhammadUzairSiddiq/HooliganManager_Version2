@@ -32,6 +32,9 @@ namespace HooliganManager.NewCity
             public Entry(CityAreaId id, string code, string scene, string name, Vector2 size, string role)
             { Id = id; Code = code; Scene = scene; DisplayName = name; Size = size; Role = role; }
             public string ScenePath => SceneFolder + Scene + ".unity";
+            /// <summary>23 Dec: companion scene with the heavy visual-only content (combined meshes, backdrop ring, light pools), loaded after the core scene (stream-split).</summary>
+            public string VisualScene => Scene + "_Visual";
+            public string VisualPath => SceneFolder + VisualScene + ".unity";
         }
 
         static readonly Entry[] entries =
@@ -64,6 +67,25 @@ namespace HooliganManager.NewCity
                     string.Equals(e.Id.ToString(), codeOrName, StringComparison.OrdinalIgnoreCase))
                 { id = e.Id; return true; }
             return false;
+        }
+
+        /// <summary>True for a companion (visual) scene name, e.g. NewCity_A1_MarketStreet_Visual.</summary>
+        public static bool IsCompanion(string sceneName)
+        {
+            foreach (var e in entries) if (e.VisualScene == sceneName) return true;
+            return false;
+        }
+
+        /// <summary>Starts loading the companion scene of an area (additive) or returns null when the area is not split / not loadable.</summary>
+        public static UnityEngine.AsyncOperation LoadVisual(Entry e)
+        {
+            if (UnityEngine.SceneManagement.SceneUtility.GetBuildIndexByScenePath(e.VisualPath) >= 0)
+                return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(e.VisualPath, UnityEngine.SceneManagement.LoadSceneMode.Additive);
+#if UNITY_EDITOR
+            if (System.IO.File.Exists(e.VisualPath))
+                return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(e.VisualPath, new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Additive));
+#endif
+            return null;
         }
 
         /// <summary>True for any scene name that belongs to an area (used to prove one area at a time).</summary>

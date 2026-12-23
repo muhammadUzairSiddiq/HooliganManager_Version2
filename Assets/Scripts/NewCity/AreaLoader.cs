@@ -86,11 +86,11 @@ namespace HooliganManager.NewCity
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
             {
                 var s = SceneManager.GetSceneAt(i);
-                if (!s.isLoaded || !CityAreaCatalog.IsAreaScene(s.name)) continue;
+                if (!s.isLoaded || !(CityAreaCatalog.IsAreaScene(s.name) || CityAreaCatalog.IsCompanion(s.name))) continue;
                 CityAreaCatalog.TryParse(s.name, out var previousId);
                 var unload = SceneManager.UnloadSceneAsync(s);
                 while (unload != null && !unload.isDone) yield return null;
-                AreaUnloaded?.Invoke(previousId);
+                if (previousId != CityAreaId.None) AreaUnloaded?.Invoke(previousId);
             }
             CurrentArea = null; CurrentId = CityAreaId.None;
             yield return Resources.UnloadUnusedAssets();
@@ -105,6 +105,8 @@ namespace HooliganManager.NewCity
                 yield break;
             }
             while (!load.isDone) yield return null;
+            var visualLoad = CityAreaCatalog.LoadVisual(entry);   // 23 Dec: companion scene (combined meshes, ring); the screen is black here
+            while (visualLoad != null && !visualLoad.isDone) yield return null;
 
             var scene = SceneManager.GetSceneByName(entry.Scene);
             if (scene.IsValid()) SceneManager.SetActiveScene(scene);

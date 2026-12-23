@@ -622,6 +622,8 @@ public static class NewCityHooligan
             if (load == null) { LastError = "Area scene " + entry.ScenePath + " not loadable (not in Build Settings)"; yield break; }
             Stage = "loading area";
             while (!load.isDone) yield return null;
+            var visualLoad = CityAreaCatalog.LoadVisual(entry);   // 23 Dec: companion scene (combined meshes, ring) of a split area
+            while (visualLoad != null && !visualLoad.isDone) yield return null;
             Stage = "area loaded";
             yield return null;   // CityPoints register in OnEnable; NavMeshSurface adds its data
             var missing = HomeLocations.Where(l => !CityPointRegistry.Get(l.point)).Select(l => l.point).ToList();

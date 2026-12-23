@@ -33,6 +33,7 @@ namespace HooliganManager.NewCity.Police
         public CityAreaId Area;
         public string Title = "OPERATION";
         /// <summary>22 Dec: campaign mission number 1-8 (0 = endless shift) and the difficulty factor of that mission (1 = authored).</summary>
+        float endReachedAt;
         public int MissionNo; public float Difficulty = 1f;
         /// <summary>22 Dec: lets scenarios (city shift, matchday) add scorecard lines to the debrief before the career is saved.</summary>
         public event System.Action<System.Collections.Generic.List<string>> DebriefExtra;
@@ -236,7 +237,13 @@ namespace HooliganManager.NewCity.Police
             }
             if (Following && FollowTeam && CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(FollowTeam.Centre);
             NewCityHooligan.RefreshDisplayScale();
-            if (Minute >= EndMinute) Finish(false);
+            if (Minute >= EndMinute)
+            {   // 23 Dec: the clock never ends the shift while a prisoner is still being walked to the van (grace of 60 s, then it ends anyway)
+                if (endReachedAt <= 0f) endReachedAt = Time.time;
+                bool escorting = false;
+                foreach (var g in Groups) { foreach (var m in g.Members) if (m && m.Current == CrowdPerson.State.Escorted) { escorting = true; break; } if (escorting) break; }
+                if (!escorting || Time.time - endReachedAt > 60f) Finish(false);
+            }
         }
 
         readonly List<(string text, Func<Vector3> at, Func<bool> active, int priority)> urgent = new List<(string, Func<Vector3>, Func<bool>, int)>();

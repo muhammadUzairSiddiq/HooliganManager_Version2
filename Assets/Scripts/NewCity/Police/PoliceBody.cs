@@ -205,7 +205,7 @@ namespace HooliganManager.NewCity.Police
         /// normalized time (no crossfade), exactly as PairPlay does at the start of a step.</summary>
         void SyncPairState()
         {
-            if (!Anim || !Partner.Anim || Anim.IsInTransition(0) || Partner.Anim.IsInTransition(0)) { pairMissSince = 0; return; }
+            if (!Anim || !Partner.Anim || Anim.IsInTransition(0)) { pairMissSince = 0; return; }   // 23 Dec: a suspect stuck in a transition (Idle_Talk) must still be pulled into the officer's state
             var mine = Anim.GetCurrentAnimatorStateInfo(0); var theirs = Partner.Anim.GetCurrentAnimatorStateInfo(0);
             string his = null, my = null;
             foreach (var n in ArrestStates) { if (his == null && theirs.IsName(n)) his = n; if (my == null && mine.IsName(n)) my = n; }
@@ -215,6 +215,7 @@ namespace HooliganManager.NewCity.Police
                 if (Time.time - pairMissSince < .25f) return;
                 Partner.Anim.Play(my, 0, mine.normalizedTime); pairMissSince = 0; return;
             }
+            if (Partner.Anim.IsInTransition(0)) { pairMissSince = 0; return; }
             if (his == null || my == null || his == my) { pairMissSince = 0; return; }
             if (pairMissSince == 0) { pairMissSince = Time.time; return; }
             if (Time.time - pairMissSince < .25f) return;

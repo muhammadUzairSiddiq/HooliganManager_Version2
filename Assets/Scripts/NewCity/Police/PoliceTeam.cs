@@ -463,16 +463,19 @@ namespace HooliganManager.NewCity.Police
             return false;
         }
 
+        float lineStartAt, lineLastTick;
         void Separate()
         {
             if (!Line) return;
             if (Unit == UnitType.Riot && lineBuilding) { if (Line.BarriersPlanted >= BarrierCount || !Van) { lineBuilding = false; } else return; }
             var free = Officers.Where(o => o && !Busy.Contains(o)).ToList();
-            int n = free.Count; bool formed = n > 0;
+            int n = free.Count; bool formed = n > 0; int inPlace = 0;
+            if (lineStartAt <= 0f || Time.time - lineLastTick > 3f) lineStartAt = Time.time;   // a new Separate order restarts the timer
+            lineLastTick = Time.time;
             for (int i = 0; i < n; i++)
             {
                 var o = free[i]; var slot = Line.Slot(i, n);
-                if ((o.transform.position - slot).sqrMagnitude > .6f) { o.Run(slot); formed = false; }
+                if ((o.transform.position - slot).sqrMagnitude > 2.4f) { o.Run(slot); formed = false; }   // 23 Dec: 1.55 m tolerance (was .77 m: one officer jammed by the planted barriers or a neighbour kept a 26 m line from ever forming)
                 else
                 {
                     o.Stop(); o.Face(slot + Line.Front);
@@ -480,6 +483,8 @@ namespace HooliganManager.NewCity.Police
                     else if (Unit == UnitType.Foot) o.SetBoolOnce("Pushing", AnyPressing());
                 }
             }
+            foreach (var o in free) if (o && (o.transform.position - Line.Slot(free.IndexOf(o), n)).sqrMagnitude <= 2.4f) inPlace++;
+            if (!formed && n > 0 && inPlace >= Mathf.CeilToInt(n * .7f) && Time.time - lineStartAt > 20f) formed = true;   // most of the team is on the line after 20 s: it holds
             if (formed && !Line.Formed) { Line.Form(); PoliceOperation.Instance?.Feed(CallSign + ": line formed", "icon_block"); }
         }
         public int BarrierCount => Mathf.Clamp(Mathf.CeilToInt(Line ? Line.Length / 2.6f : 4), 2, 6);

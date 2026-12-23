@@ -25,8 +25,10 @@ namespace HooliganManager.NewCity
     [DisallowMultipleComponent]
     public sealed class CityAreaStreamer : MonoBehaviour
     {
-        [SerializeField] float preloadRing = 80f;
-        [SerializeField] float keepRing = 120f;
+        // 23 Dec: new field names on purpose (the old preloadRing/keepRing values were serialized into the scene): start loading 120 m before the area is in view, unload at 160 m
+        [SerializeField] float preloadMetres = 120f;
+        [SerializeField] int renderersPerFrame = 8;   // companion scene: renderers switched on per frame (spreads the mesh upload)
+        [SerializeField] float keepMetres = 160f;
         [SerializeField] float tickSeconds = .2f;
         [SerializeField] float linkSpacing = 5f;
         [Tooltip("Seconds the camera must be calm before Resources.UnloadUnusedAssets runs after an unload.")]
@@ -36,7 +38,7 @@ namespace HooliganManager.NewCity
 
         public sealed class Loaded
         {
-            public CityAreaId id; public CityArea area; public Scene scene; public Rect ground;
+            public CityAreaId id; public CityArea area; public Scene scene, visual; public Rect ground;
             public Transform[] ringSides = new Transform[4];   // E, W, N, S (child "Backdrop ring E" ... under "Backdrop ring (visual only)")
             public List<GameObject> links = new List<GameObject>();
         }
@@ -59,7 +61,26 @@ namespace HooliganManager.NewCity
         public event Action<CityAreaId> AreaStreamedOut;
         public event Action<CityArea> FocusAreaChanged;
         public int Loads, Unloads;
-        public float LastActivateMs;
+        public float LastActivateMs, LastWorstFrameMs;
+        string streamingScene, streamingVisual; readonly List<Behaviour> deferred = new List<Behaviour>(); readonly List<Renderer> parkedRenderers = new List<Renderer>();
+
+        /// <summary>Runs after Awake/OnEnable of the new scene and BEFORE any Start(): park the components with the heaviest Start work, the loader re-enables them one per frame.</summary>
+        void OnStreamSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!string.IsNullOrEmpty(streamingVisual) && scene.name == streamingVisual)
+            {
+                // companion: every renderer starts off, the loader switches them on a few per frame (the first draw uploads the combined meshes)
+                foreach (var root in scene.GetRootGameObjects())
+                    foreach (var r in root.GetComponentsInChildren<Renderer>(true)) if (r.enabled) { r.enabled = false; parkedRenderers.Add(r); }
+                return;
+            }
+            if (scene.name != streamingScene) return;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                foreach (var c in root.GetComponentsInChildren<CityCrowd>(true)) if (c.enabled) { c.enabled = false; deferred.Add(c); }
+                foreach (var t in root.GetComponentsInChildren<CityTraffic>(true)) if (t.enabled) { t.enabled = false; deferred.Add(t); }
+            }
+        }
 
         void Awake()
         {
@@ -92,7 +113,7 @@ namespace HooliganManager.NewCity
             {
                 if (loaded.ContainsKey(id)) continue;
                 var g = CityWorldLayout.Ground(id);
-                if (!CityWorldLayout.Contains(CityWorldLayout.Grow(g, preloadRing), focus)) continue;
+                if (!CityWorldLayout.Contains(CityWorldLayout.Grow(g, preloadMetres), focus)) continue;
                 float d = Vector2.Distance(g.center, new Vector2(focus.x, focus.z));
                 if (d < best) { best = d; want = id; }
             }
@@ -102,7 +123,7 @@ namespace HooliganManager.NewCity
             foreach (var kv in loaded)
             {
                 var l = kv.Value;
-                if (CityWorldLayout.Contains(CityWorldLayout.Grow(l.ground, keepRing), focus)) continue;
+                if (CityWorldLayout.Contains(CityWorldLayout.Grow(l.ground, keepMetres), focus)) continue;
                 if (CrewInside(l)) continue;
                 if (loaded.Count <= 1) break;
                 StartCoroutine(UnloadRoutine(l));
@@ -126,9 +147,13 @@ namespace HooliganManager.NewCity
             {
                 var s = SceneManager.GetSceneAt(i);
                 if (!s.isLoaded || !CityAreaCatalog.TryParse(s.name, out var id) || !CityAreaCatalog.IsAreaScene(s.name)) continue;
-                if (loaded.TryGetValue(id, out var have) && have.scene == s) continue;
+                if (loaded.TryGetValue(id, out var have) && have.scene == s)
+                {
+                    if (!have.visual.IsValid()) { var v = SceneManager.GetSceneByName(CityAreaCatalog.Get(id).VisualScene); if (v.IsValid() && v.isLoaded) { have.visual = v; CacheRing(have); changed = true; } }
+                    continue;
+                }
                 var area = FindArea(s); if (!area) continue;
-                var l = new Loaded { id = id, area = area, scene = s, ground = area.GroundRect };
+                var l = new Loaded { id = id, area = area, scene = s, ground = area.GroundRect, visual = SceneManager.GetSceneByName(CityAreaCatalog.Get(id).VisualScene) };
                 CacheRing(l); loaded[id] = l; changed = true;
                 if (!home.IsValid()) home = gameObject.scene;
                 if (SceneManager.GetActiveScene() != home && home.isLoaded) KeepHomeActive();
@@ -147,7 +172,9 @@ namespace HooliganManager.NewCity
 
         static void CacheRing(Loaded l)
         {
-            var host = l.area.transform.Find("Backdrop ring (visual only)");
+            Transform host = l.area.transform.Find("Backdrop ring (visual only)");
+            if (!host && l.visual.IsValid() && l.visual.isLoaded)
+                foreach (var root in l.visual.GetRootGameObjects()) { host = root.transform.Find("Backdrop ring (visual only)"); if (host) break; }
             if (!host) return;
             string[] names = { "Backdrop ring E", "Backdrop ring W", "Backdrop ring N", "Backdrop ring S" };
             for (int i = 0; i < 4; i++) l.ringSides[i] = host.Find(names[i]);
@@ -183,16 +210,49 @@ namespace HooliganManager.NewCity
             else if (System.IO.File.Exists(entry.ScenePath))
                 op = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(entry.ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
 #endif
+            streamingScene = entry.Scene; deferred.Clear(); SceneManager.sceneLoaded += OnStreamSceneLoaded;
             if (op == null) { Debug.LogWarning("[CityAreaStreamer] cannot stream " + entry.ScenePath + " (not in Build Settings?)"); }
             else
             {
                 float t0 = Time.realtimeSinceStartup;
-                while (!op.isDone) yield return null;
+                float worst = 0f;
+                while (!op.isDone) { yield return null; worst = Mathf.Max(worst, Time.unscaledDeltaTime); }
                 LastActivateMs = (Time.realtimeSinceStartup - t0) * 1000f;
                 yield return null;   // CityPoints register in OnEnable, NavMeshSurface adds its data
                 Loads++;
                 Sync();
+                // 23 Dec: the heavy Start() work (crowd mesh build, traffic mesh merge) was deferred in OnStreamSceneLoaded; start one component per frame so no frame carries more than one
+                float worstStagger = 0f;
+                while (deferred.Count > 0)
+                {
+                    var b = deferred[0]; deferred.RemoveAt(0); if (b) b.enabled = true;
+                    yield return null; worstStagger = Mathf.Max(worstStagger, Time.unscaledDeltaTime);
+                }
+                LastWorstFrameMs = Mathf.Max(worst, worstStagger) * 1000f;
+                Debug.Log($"[CityAreaStreamer] {id}: integrate {LastActivateMs:0} ms, worst frame while loading {worst * 1000f:0} ms, worst frame while starting components {worstStagger * 1000f:0} ms");
+                // 23 Dec: companion scene (combined meshes, dressing visuals, ring), only after the core is running: loaded with its renderers parked, then
+                // switched on a few per frame so the mesh upload is spread over many frames
+                streamingVisual = entry.VisualScene; parkedRenderers.Clear();
+                var vop = CityAreaCatalog.LoadVisual(entry);
+                if (vop != null)
+                {
+                    float vworst = 0f;
+                    while (!vop.isDone) { yield return null; vworst = Mathf.Max(vworst, Time.unscaledDeltaTime); }
+                    yield return null;
+                    Sync();
+                    int per = Mathf.Max(1, renderersPerFrame), frames = 0; float vstagger = 0f;
+                    while (parkedRenderers.Count > 0)
+                    {
+                        for (int k = 0; k < per && parkedRenderers.Count > 0; k++) { var r = parkedRenderers[parkedRenderers.Count - 1]; parkedRenderers.RemoveAt(parkedRenderers.Count - 1); if (r) r.enabled = true; }
+                        yield return null; frames++; vstagger = Mathf.Max(vstagger, Time.unscaledDeltaTime);
+                    }
+                    OnSetChanged();   // the ring sides now exist: hide the ones facing a neighbour
+                    LastWorstFrameMs = Mathf.Max(LastWorstFrameMs, vworst * 1000f, vstagger * 1000f);
+                    Debug.Log($"[CityAreaStreamer] {id} companion: worst frame while loading {vworst * 1000f:0} ms, worst frame while enabling renderers {vstagger * 1000f:0} ms over {frames} frames ({per} per frame)");
+                }
+                streamingVisual = null;
             }
+            SceneManager.sceneLoaded -= OnStreamSceneLoaded; deferred.Clear(); parkedRenderers.Clear(); streamingVisual = null;
             Application.backgroundLoadingPriority = savedPriority;
             busy = false; busyId = CityAreaId.None;
         }
@@ -205,6 +265,7 @@ namespace HooliganManager.NewCity
             var id = l.id;
             loaded.Remove(id);
             OnSetChanged();   // bounds and rings first, so nothing refers to the dying scene
+            if (l.visual.IsValid() && l.visual.isLoaded) { var vop = SceneManager.UnloadSceneAsync(l.visual); while (vop != null && !vop.isDone) yield return null; }
             var op = SceneManager.UnloadSceneAsync(l.scene);
             while (op != null && !op.isDone) yield return null;
             Unloads++;

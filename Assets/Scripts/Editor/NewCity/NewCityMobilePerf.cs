@@ -273,7 +273,8 @@ namespace HooliganManager.NewCity.EditorTools
 
         /// <summary>Averages over <paramref name="frames"/> rendered frames after a settle. Two independent sources per row: UnityStats (Game view) and the ProfilerRecorder Render counters;
         /// a row is flagged SUSPECT when they disagree by more than 3x or the draw count is implausibly low (the 22 Dec run read 17 draw calls with the recorders alone).</summary>
-        static IEnumerator Sample(string name, int frames = 90)
+        static int EmptyFrames;
+        static IEnumerator Sample(string name, int frames = 120)
         {
             for (int i = 0; i < 20; i++) yield return null;   // settle: culler slices (4 frames), LODs, animators
             var rec = new Rec();
@@ -282,14 +283,16 @@ namespace HooliganManager.NewCity.EditorTools
             var timings = new FrameTiming[1];
             // 23 Dec: independent of the Game view. The main camera is switched off and rendered explicitly into a 2400x1080 RenderTexture once per frame,
             // so the counters describe exactly those renders (the Game view stats read 15 draws / 12 tris when the view was hidden).
-            var cam = Camera.main; var rt = new RenderTexture(2400, 1080, 24, RenderTextureFormat.Default) { name = "perf-render RT" }; rt.Create();
-            bool camWas = cam && cam.enabled; var texWas = cam ? cam.targetTexture : null; if (cam) { cam.enabled = false; cam.targetTexture = rt; }
+            var rigCam = CityCameraRig.Instance ? CityCameraRig.Instance.GetComponentInChildren<Camera>(true) : null; var cam = rigCam ? rigCam : Camera.main; var rt = new RenderTexture(2400, 1080, 24, RenderTextureFormat.Default) { name = "perf-render RT" }; rt.Create();
+            bool camWas = cam && cam.enabled; var texWas = cam ? cam.targetTexture : null; if (cam) { cam.enabled = true; cam.targetTexture = rt; }   // 23 Dec r4: the camera keeps rendering through the normal player loop, into an RT, so a hidden Game view cannot starve it (manual Camera.Render gave an empty frame under URP)
             var sw = new System.Diagnostics.Stopwatch(); double renderCallMs = 0;
             var mainT = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Main Thread"); var renderT = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "Render Thread");
-            int last = Time.frameCount, n = 0, skip = 1;
+            var camCount = new Dictionary<string, int>(); void OnCam(UnityEngine.Rendering.ScriptableRenderContext _, Camera c) { if (!c) return; string k = c.name + (c.targetTexture ? "->" + c.targetTexture.name : "->screen"); camCount[k] = camCount.TryGetValue(k, out var q) ? q + 1 : 1; }
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += OnCam;
+            int last = Time.frameCount, n = 0, skip = 1, retargeted = 0;
             while (n < frames)
             {
-                if (cam) { sw.Restart(); cam.Render(); sw.Stop(); renderCallMs = sw.Elapsed.TotalMilliseconds; }
+                renderCallMs = 0; if (cam && cam.targetTexture != rt) { retargeted++; cam.targetTexture = rt; }
                 yield return null;
                 if (Time.frameCount == last) continue; last = Time.frameCount;
                 if (skip > 0) { skip--; continue; }   // the first frame after switching the camera off still holds the Game view's own render
@@ -307,6 +310,7 @@ namespace HooliganManager.NewCity.EditorTools
                     if (FrameTimingManager.GetLatestTimings(1, timings) > 0) { if (timings[0].cpuFrameTime > 0) L("ftcpu").Add(timings[0].cpuFrameTime); if (timings[0].gpuFrameTime > 0) L("ftgpu").Add(timings[0].gpuFrameTime); }
                 }
             }
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= OnCam;
             rec.Dispose(); mainT.Dispose(); renderT.Dispose();
             if (cam) { cam.targetTexture = texWas; cam.enabled = camWas; }
             rt.Release(); UnityEngine.Object.DestroyImmediate(rt);
@@ -315,6 +319,7 @@ namespace HooliganManager.NewCity.EditorTools
             var dt = l["dt"].OrderBy(x => x).ToList();
             double ud = A("udrawCalls"), rd = A("rdraw");
             bool suspect = (!double.IsNaN(ud) && !double.IsNaN(rd) && (ud > rd * 3 || rd > ud * 3)) || rd < 40;
+            double triNow = A("rtri"); if (double.IsNaN(triNow) || triNow < 10000) { EmptyFrames++; rows.Add($"FAIL EMPTY FRAME: {name}: {(double.IsNaN(triNow) ? 0 : triNow):0} triangles (< 10000). Camera {(cam ? cam.name : "none")} enabled={(cam && cam.enabled)} mask={(cam ? cam.cullingMask : 0)} target={(cam && cam.targetTexture ? cam.targetTexture.name : "none")} pos={(cam ? cam.transform.position.ToString("0") : "-")}; areas loaded {AreaLoader.LoadedAreaSceneCount()}"); }
             var culler = NewCityRenderCuller.Instance; var crowd = UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsSortMode.None).FirstOrDefault(c => c.isActiveAndEnabled);
             var tiers = CityQualityTiers.Instance;
             rows.Add($"{name,-46} | GAMEVIEW draw {Avg("udrawCalls"),5} batches {Avg("ubatches"),5} setpass {Avg("usetPassCalls"),4} tris {Avg("utriangles", 1000),6}k verts {Avg("uvertices", 1000),6}k shadowCasters {Avg("ushadowCasters"),5} | " +
@@ -322,10 +327,49 @@ namespace HooliganManager.NewCity.EditorTools
                      $"CPU main thread {Avg("mt", 1e6, "0.0")} ms, render thread {Avg("rt", 1e6, "0.0")} ms, Camera.Render call {Avg("rcall", 1, "0.0")} ms; frame ms avg {dt.Average():0.0} p95 {dt[(int)(dt.Count * .95f)]:0.0}; CPU PlayerLoop {Avg("pl", 1e6, "0.0")} ms, present wait {Avg("pr", 1e6, "0.0")} ms, FrameTiming cpu {Avg("ftcpu", 1, "0.0")} gpu {Avg("ftgpu", 1, "0.0")} | GC {Avg("gc", 1024, "0.0")} KB/frame | " +
                      $"culler {(culler ? culler.Culled + "/" + culler.Tracked : "-")} reach {(culler ? culler.Reach.ToString("0") : "-")} m, smallShadowsOff {(culler ? culler.ShadowsOff : 0)}, shadowDist {(tiers ? tiers.ShadowDistanceNow.ToString("0") : "-")} m, " +
                      $"crowd mesh/impostor {(crowd ? crowd.LastMesh + "/" + crowd.LastImpostor : "-")}" + (suspect ? "  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)" : ""));
+            rows.Add("      cameras the pipeline rendered in the window: " + (camCount.Count == 0 ? "NONE" : string.Join(", ", camCount.Select(kv => kv.Key + " x" + kv.Value))) + $"; target re-set {retargeted}x; pipeline {UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline?.name}; all cameras: " + string.Join(", ", Camera.allCameras.Select(c => c.name + (c.enabled ? "" : "(off)") + " d" + c.depth)));
+            rows.Add("      " + FrustumEstimate(cam));
         }
+
+        /// <summary>The focus table is area-local; areas baked at a world offset (CityWorldLayout) need it added.</summary>
+        /// <summary>Independent of every profiler counter: walks the renderers that the camera frustum contains (enabled, not force-off, shadows excluded) and adds up
+        /// triangles, renderers, distinct materials and distinct meshes. GPU-instanced crowds (Graphics.DrawMeshInstanced) are not renderers and are not counted. If the profiler counters
+        /// say 15 draws but this says 800 renderers, the counters are wrong; if both agree, the merged/instanced city really is that cheap.</summary>
+        static string FrustumEstimate(Camera cam)
+        {
+            if (!cam) return "FRUSTUM ESTIMATE: no camera";
+            var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            var rig = CityCameraRig.Instance;
+            var sb = new StringBuilder();
+            sb.Append($"FRUSTUM ESTIMATE cam pos {cam.transform.position:0} fwd {cam.transform.forward:0.00} far {cam.farClipPlane:0} focus {(rig ? rig.Focus.ToString("0") : "-")} bounds {(rig ? rig.Bounds.ToString() : "-")}");
+            // per group (scene : first child under the area root): total / inactive / disabled / forceOff / in frustum + triangles
+            var groups = new SortedDictionary<string, int[]>(); long tris = 0; var mats = new HashSet<Material>(); var meshes = new HashSet<Mesh>();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!r) continue;
+                var t = r.transform; while (t.parent && !t.parent.GetComponent<CityArea>() && t.parent.parent) t = t.parent;
+                string key = r.gameObject.scene.name + " : " + t.name; if (!groups.TryGetValue(key, out var g)) groups[key] = g = new int[6];
+                g[0]++;
+                if (!r.gameObject.activeInHierarchy) { g[1]++; continue; }
+                if (!r.enabled) { g[2]++; continue; }
+                if (r.forceRenderingOff) { g[3]++; continue; }
+                if (!GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue;
+                Mesh m = r is SkinnedMeshRenderer sk ? sk.sharedMesh : r.TryGetComponent<MeshFilter>(out var mf) ? mf.sharedMesh : null;
+                if (!m) continue;
+                long tc = 0; for (int s = 0; s < m.subMeshCount; s++) tc += m.GetIndexCount(s) / 3;
+                g[4]++; g[5] += (int)(tc / 1000); tris += tc; meshes.Add(m); foreach (var mt in r.sharedMaterials) if (mt) mats.Add(mt);
+            }
+            sb.Append($"\n      visible total {groups.Values.Sum(v => v[4])} renderers, {tris / 1000}k tris, {meshes.Count} meshes, {mats.Count} materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:");
+            foreach (var kv in groups.OrderByDescending(k => k.Value[0]).Take(24))
+                sb.Append($"\n        {kv.Key,-60} {kv.Value[0],4} {kv.Value[1],4} {kv.Value[2],4} {kv.Value[3],4} | {kv.Value[4],4} {kv.Value[5],4}k");
+            return sb.ToString();
+        }
+
+        static Vector3 WorldFocus(CityAreaId id, Vector3 local) { if (!CityWorldLayout.Streamed(id)) return local; var o = CityWorldLayout.Offset(id); return local + new Vector3(o.x, 0, o.y); }
 
         static IEnumerator Measure()
         {
+            EmptyFrames = 0;
             rows.Clear();
             var label = SessionState.GetString(RunKey + ".label", "run");
             var areas = SessionState.GetString(RunKey + ".areas", "A1,A2").Split(',');
@@ -346,7 +390,7 @@ namespace HooliganManager.NewCity.EditorTools
                 rows.Add("");
                 foreach (var zoom in new[] { "default", "max" })
                 {
-                    rig.SetDistance(zoom == "default" ? rig.DefaultDistance : rig.MaxZoom, true); rig.FocusOn(a.focus, true); rig.ApplyPose(); NewCityHooligan.RefreshDisplayScale();
+                    rig.SetDistance(zoom == "default" ? rig.DefaultDistance : rig.MaxZoom, true); rig.FocusOn(WorldFocus(a.id, a.focus), true); rig.ApplyPose(); NewCityHooligan.RefreshDisplayScale();
                     yield return .4f;
                     string z = $"{tag} {zoom} {rig.Distance:0}m";
                     foreach (var on in new[] { true, false })
@@ -367,7 +411,7 @@ namespace HooliganManager.NewCity.EditorTools
             QualitySettings.vSyncCount = vsyncWas; Application.targetFrameRate = fpsWas;
             NewCityRenderCuller.Enabled = cullerWas; NewCityRenderCuller.SmallPropShadowsOff = smallWas; CityQualityTiers.ShadowFollowsZoom = followWas; CityCrowd.MeshDistanceScale = 1f;
             rows.Add("");
-            rows.Add("done");
+            rows.Add(EmptyFrames > 0 ? $"FAILED: {EmptyFrames} sample(s) rendered an empty frame (see FAIL lines); the numbers above are not valid" : "done (every sample rendered > 10k triangles)");
         }
 
         // ------------------------------------------------------------------ GC attribution (Play mode)
@@ -407,7 +451,7 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 var loader = AreaLoader.Instance; loader.Load(a.id);
                 yield return NewCityPlayRunner.Until(() => !loader.IsLoading && loader.CurrentId == a.id, 90f);
-                var rig = CityCameraRig.Instance; rig.SetDistance(rig.DefaultDistance, true); rig.FocusOn(a.focus, true); rig.ApplyPose();
+                var rig = CityCameraRig.Instance; rig.SetDistance(rig.DefaultDistance, true); rig.FocusOn(WorldFocus(a.id, a.focus), true); rig.ApplyPose();
                 yield return 1f;
             }
             double baseline = double.NaN, baseline2 = double.NaN;

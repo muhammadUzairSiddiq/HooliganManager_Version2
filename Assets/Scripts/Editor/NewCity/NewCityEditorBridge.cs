@@ -156,6 +156,8 @@ namespace HooliganManager.NewCity.EditorTools
                     AssetDatabase.SaveAssets();
                 }
                 else if (NewCityStreamingLayout.Handles(command)) NewCityStreamingLayout.Run(command);   // 23 Dec perf-lane
+                else if (NewCityCrowdRelink.Handles(command)) NewCityCrowdRelink.Run(command);   // 23 Dec perf-lane: re-link lost crowd pose meshes
+                else if (NewCityStreamSplit.Handles(command)) NewCityStreamSplit.Run(command);   // 23 Dec perf-lane: core + companion scenes per area
                 else if (command == "refresh") AssetDatabase.Refresh();
                 else if (command == "crowd-rebake") File.AppendAllText("Artifacts/NewCity/crowd-rebake.txt", DateTime.Now.ToString("s") + " " + NewCityCrowdPoses.Rebake() + "\n");   // 20 Dec: Mixamo crowd clips
                 else if (command == "frontend-build") { HooliganManager.UIKit.EditorTools.UiKitGenerator.Generate(); HooliganManager.Frontend.EditorTools.FrontendSceneBuilder.BuildAll(); ShopSceneBuilder.Build(); HooliganManager.Frontend.EditorTools.ConsentSceneBuilder.BuildAll(); HooliganManager.Frontend.EditorTools.SettingsPopupBuilder.Build(); }   // WP14 (kit first: the theme is read by the screens): Login + MainMenu wiring + Shop scene + build order

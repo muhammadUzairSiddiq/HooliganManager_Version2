@@ -34,15 +34,15 @@ namespace HooliganManager.NewCity.Police
             // station bay, exit lane, force
             var bay = AreaPoint(area, CityPointType.PoliceBay, V(0, 0));
             var lanes = AreaPoints(area, CityPointType.SpawnLane).Where(p => (p - bay).sqrMagnitude > 20f * 20f).OrderBy(p => (p - bay).sqrMagnitude).ToList();
-            var lane = lanes.Count > 0 ? lanes[0] : bay + V(60, 0);
+            var lane = lanes.Count > 0 ? lanes[0] : bay + D(60, 0);
             op.ExitLane = lane;
             int slot = 0;
             SpawnForce(op, root, vans, r =>
             {
                 if (r.unit == UnitType.Riot) return null;   // riot units are for matchdays
-                var at = Snap(bay + V(-6 + 5 * slot++, -3)); return (at, 0f);
+                var at = Snap(bay + D(-6 + 5 * slot++, -3)); return (at, 0f);
             });
-            if (!op.Vans.Any(v => v && !v.Riot)) { var v = PoliceVanUnit.Spawn("Van 1", false, Snap(bay + V(-12, 3)), 90, root); op.Vans.Add(v); }
+            if (!op.Vans.Any(v => v && !v.Riot)) { var v = PoliceVanUnit.Spawn("Van 1", false, Snap(bay + D(-12, 3)), 90, root); op.Vans.Add(v); }
             if (m != null && m.Twist == PoliceCampaign.Twist.FullCells && career != null) career.cellsUsed = Mathf.Max(career.cellsUsed, career.cells - 2);
 
             // shift goals (section 2.4)
@@ -159,7 +159,7 @@ namespace HooliganManager.NewCity.Police
             if (!c.Walking && !g.Dispersed)
             {
                 c.Walking = true;
-                var away = Snap(g.Centre + (g.Centre - (op.Teams.FirstOrDefault(t => t) ? op.Teams.First(t => t).Centre : g.Centre + V(1, 0))).normalized * 60f);
+                var away = Snap(g.Centre + (g.Centre - (op.Teams.FirstOrDefault(t => t) ? op.Teams.First(t => t).Centre : g.Centre + D(1, 0))).normalized * 60f);
                 g.Disperse(away);
             }
             bool seen = g.Members.Any(m => m && m.isActiveAndEnabled && op.Teams.Any(t => t && (t.Centre - m.Position).sqrMagnitude < 30f * 30f));
@@ -178,7 +178,7 @@ namespace HooliganManager.NewCity.Police
             var far = spots.Where(s => (s.at - from).sqrMagnitude > 40f * 40f && (s.at - from).sqrMagnitude < 140f * 140f).OrderBy(s => SimRandom.Value).Take(4).ToList();
             foreach (var s in far)
                 if (NavMesh.CalculatePath(from, s.at, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete) return s.at;
-            return from + V(0, 0) + (spots.Count > 0 ? (spots[0].at - from) * .3f : V(20, 20));   // nothing valid: a short hop towards a call spot (still snapped by the caller)
+            return from + D(0, 0) + (spots.Count > 0 ? (spots[0].at - from) * .3f : V(20, 20));   // nothing valid: a short hop towards a call spot (still snapped by the caller)
         }
 
         static bool Handled(ShiftCall c)
@@ -223,7 +223,7 @@ namespace HooliganManager.NewCity.Police
         public static CrowdPerson TutorialOffender(PoliceOperation op, Transform root)
         {
             var team = op.Teams.FirstOrDefault(t => t) ; var from = team ? team.Centre : V(0, 0);
-            var at = Snap(from + V(0, 22));
+            var at = Snap(from + D(0, 22));
             var g = SpawnGroup(op, root, "TROUBLEMAKER", GroupSide.Home, 1, at, .85f, null, .1f);
             var p = g.Members[0]; p.ForcedMood = (int)PersonMood.Violent; p.Nickname = "troublemaker";
             op.Radio("Control", "Man causing trouble ahead of you, Alpha. Tap him.");
@@ -245,7 +245,7 @@ namespace HooliganManager.NewCity.Police
         {
             var list = InArea(area, CityPointType.Pub, CityPointType.Shop, CityPointType.Corner, CityPointType.Gate, CityPointType.Square, CityPointType.TaxiRank, CityPointType.BusStop)
                 .Where(p => (p.Position - bay).sqrMagnitude > 25f * 25f)
-                .Select(p => (Snap(p.Position + V(0, -3)), p.DisplayName)).ToList();
+                .Select(p => (Snap(p.Position + D(0, -3)), p.DisplayName)).ToList();
             return list;
         }
 

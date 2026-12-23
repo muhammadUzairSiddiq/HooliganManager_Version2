@@ -73,15 +73,29 @@ namespace HooliganManager.NewCity.EditorTools
                 }
                 sb.AppendLine("    moved roots, groundRect, crowd groups, traffic lanes");
             }
-            if (!ring) SplitRing(area, e, target, sb);
+            if (!ring && area.transform.Find("Backdrop ring (visual only)")) SplitRing(area.transform, e, target, sb);
             Rebake(area, e, sb);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+            VisualPass(e, target, sb);
         }
 
-        static void SplitRing(CityArea area, CityAreaCatalog.Entry e, Rect ground, StringBuilder sb)
+        /// <summary>stream-split companion scene: its root "A# Visual" follows the core (same delta), and the backdrop ring is split in there when it lives there.</summary>
+        static void VisualPass(CityAreaCatalog.Entry e, Rect target, StringBuilder sb)
         {
-            var host = area.transform.Find("Backdrop ring (visual only)");
+            if (!File.Exists(e.VisualPath)) return;
+            var vs = EditorSceneManager.OpenScene(e.VisualPath, OpenSceneMode.Single);
+            var root = vs.GetRootGameObjects().FirstOrDefault();
+            if (!root) { sb.AppendLine("    companion has no root"); return; }
+            var delta = new Vector3(target.center.x - root.transform.position.x, 0, target.center.y - root.transform.position.z);
+            if (delta.sqrMagnitude > .0001f) { root.transform.position += delta; sb.AppendLine("    companion moved " + delta); }
+            if (!root.transform.Find("Backdrop ring (visual only)/Backdrop ring E") && root.transform.Find("Backdrop ring (visual only)")) SplitRing(root.transform, e, target, sb);
+            EditorSceneManager.MarkSceneDirty(vs); EditorSceneManager.SaveScene(vs);
+        }
+
+        static void SplitRing(Transform parent, CityAreaCatalog.Entry e, Rect ground, StringBuilder sb)
+        {
+            var host = parent ? parent.Find("Backdrop ring (visual only)") : null;
             var whole = host ? host.Find("Backdrop ring") : null;
             var mf = whole ? whole.GetComponent<MeshFilter>() : null; var mr = whole ? whole.GetComponent<MeshRenderer>() : null;
             if (!mf || !mf.sharedMesh) { sb.AppendLine("    no backdrop ring mesh to split"); return; }
