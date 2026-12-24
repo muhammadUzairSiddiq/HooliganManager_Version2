@@ -1,0 +1,140 @@
+{
+ "Docks_CargoShip": {
+  "budget": [
+   2000,
+   700,
+   150
+  ],
+  "lods": [
+   143,
+   134,
+   91
+  ],
+  "size_m": [
+   58.0,
+   12.0,
+   15.5
+  ],
+  "within": true
+ },
+ "Docks_Floodlight": {
+  "budget": [
+   200,
+   80,
+   30
+  ],
+  "lods": [
+   36,
+   30,
+   22
+  ],
+  "size_m": [
+   2.4,
+   0.5,
+   18.4
+  ],
+  "within": true
+ },
+ "Docks_Forklift": {
+  "budget": [
+   500,
+   160
+  ],
+  "lods": [
+   160,
+   160
+  ],
+  "size_m": [
+   1.24,
+   3.6,
+   2.59
+  ],
+  "within": true
+ },
+ "Docks_Gatehouse": {
+  "budget": [
+   2000,
+   700,
+   150
+  ],
+  "lods": [
+   80,
+   80,
+   46
+  ],
+  "size_m": [
+   6.08,
+   3.45,
+   6.03
+  ],
+  "within": true
+ },
+ "Docks_MooringBollard": {
+  "budget": [
+   80,
+   40
+  ],
+  "lods": [
+   44,
+   26
+  ],
+  "size_m": [
+   0.64,
+   0.64,
+   0.6
+  ],
+  "within": true
+ },
+ "Docks_PalletStack": {
+  "budget": [
+   120,
+   60
+  ],
+  "lods": [
+   44,
+   44
+  ],
+  "size_m": [
+   2.6,
+   1.0,
+   1.5
+  ],
+  "within": true
+ },
+ "Docks_RailWagon": {
+  "budget": [
+   800,
+   250,
+   40
+  ],
+  "lods": [
+   280,
+   56,
+   22
+  ],
+  "size_m": [
+   12.6,
+   2.85,
+   3.9
+  ],
+  "within": true
+ },
+ "Docks_Tug": {
+  "budget": [
+   800,
+   300,
+   60
+  ],
+  "lods": [
+   85,
+   85,
+   37
+  ],
+  "size_m": [
+   11.6,
+   5.18,
+   6.4
+  ],
+  "within": true
+ }
+}

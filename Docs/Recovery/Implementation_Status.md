@@ -76,6 +76,29 @@ A6 gameplay layout + dressing pass (24 Dec, manager level-design rules + `NewCit
   - the model yaw of the new pieces;
   - `render_area_layout.py a6()` still shows the old layout (no renders wanted for now).
 
+A7 gameplay layout + dressing pass (24 Dec, same rules; editor and player compile 0 errors; no renders):
+- Borders: A2 on the north edge, A4 and A5 on the west edge. Both bands are now at most 2 floors:
+  - the 12 m pub and the 9.5 m transit shed left the north band; Quay Road there is shop and terrace rows;
+  - the west warehouse is replaced by low shops ("Bonded row W") at the arrival point.
+- One brick warehouse stays at x -104..-80, 26 m from the west border, with nothing important north-east of it. Container stacks are 2 high at most (5.2 m).
+- Per point:
+  - **Dockers' Rest:** moved from Quay Road (north band) to (-42.5,13.5), on the Stadium Road x Bonded Street corner, front south. Bonded Street now runs on to the quay. There are 2 ways in (Bonded Street from the west, the quay apron from the east), a police line on Bonded Street, and an open apron to the south-west.
+  - **Container yard (-94,-31):** the arena is opened (the z -46 container row is removed). The yard is fenced with chain-link and has 3 ways in: the Bonded Street gate, the Stadium Road gap and the Dock Gate Road gatehouse.
+  - **Police bays:** Quay Road (60,65.2) and Dock Gate Road (-20,-65.2), with the vans at the kerb.
+  - **"Quay walk" route:** goes round the new pub.
+  - Crane quay, arrival, extraction and lanes are unchanged.
+- New Blender pieces in `Models/EastDocks`, LOD0 tris:
+  - Gatehouse: 80
+  - CargoShip: 143 (moored under the cranes, visual only)
+  - Tug: 85 (2 placed)
+  - RailWagon: 280 (5 on the sidings)
+  - MooringBollard: 44 (quay edges)
+  - PalletStack: 44
+  - Floodlight: 36
+  - Forklift: 160
+  - A7 also reuses the NorthEnd chain-link, burnt-out car and graffiti decals.
+- Not checked: the visibility audit, the NavMesh and the model yaw, all in the editor.
+
 Not done (needs the editor, after the test round):
 - For each area: `build:A6`, then `stream-layout:apply`, then `stream-split`.
 - In the editor, check the yaw and footprints of the NorthEnd pieces, and that Unity creates `.meta` files on import (the FBX are committed without metas).

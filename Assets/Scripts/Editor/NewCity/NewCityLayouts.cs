@@ -1495,6 +1495,12 @@ namespace HooliganManager.NewCity.EditorTools
         // =====================================================================================
         static void EastDocks(Greybox g)
         {
+            // 24 Dec gameplay layout (manager rules + area-visibility-audit). Borders: A2 on the north edge (z > 75),
+            // A4 and A5 on the west edge (x < -105): 2 floors (6.2 m) at most there. The camera sits south-west of
+            // its focus, so the only tall buildings are one warehouse (x -104..-80, nothing important north-east of it)
+            // and the pub (on the Stadium Road x Bonded Street corner, open quay apron behind). Cranes and the
+            // moored ship are open/visual. Container stacks are 2 high (5.2 m) at most.
+
             // ground: quays round the basin (3 m deep slabs, so the basin sides read), dock water below
             g.Slab("north quay", Rect.MinMaxRect(-130, 36, 130, 100), 0f, GB.Pavement, false, 3f);
             g.Slab("west quay", Rect.MinMaxRect(-130, -50, -30, 36), 0f, GB.Pavement, false, 3f);
@@ -1505,13 +1511,14 @@ namespace HooliganManager.NewCity.EditorTools
             g.Road("Quay Road", -52, 70, 130, 70, 12);
             g.Road("Terrace Road", 20, 76, 20, 100, 10);
             g.Road("Station Road", 100, 76, 100, 100, 12);
-            g.Road("Bonded Street", -130, 6, -64, 6, 12);
+            g.Road("Bonded Street", -130, 6, -33, 6, 12);   // A4's Station Approach, on across Stadium Road to the quay
             g.Road("Dock Gate Road", -130, -70, 130, -70, 12);
             var d = g.Dress;
             bool kit = d != null && d.HasStationKit;
             var strip = new List<GameObject>();
+            if (d != null) d.ShopRows.UnionWith(new[] { "Bonded row W", "Quay corner" });
 
-            // rail sidings (the A4 lines run on at z 71.55 / 77.55 / 92.25) with buffer stops; track bed not walkable
+            // rail sidings (the A4 lines run on at z 71.55 / 77.55 / 92.25) with buffer stops and parked wagons; track bed not walkable
             NotWalkable(g.Zone("Track bed (sidings)", -130, 64, -70, 98, GB.Ballast, .08f));
             g.Fence("Railway fence docks S", -130, 62, -67, 62, 2f);
             g.Fence("Railway fence docks E", -67, 62, -67, 98, 2f);
@@ -1525,23 +1532,27 @@ namespace HooliganManager.NewCity.EditorTools
                     d.KitPiece("Station", "Station_BufferStop", new Vector3(-76, 0, zc), 180, Vector3.one);
                 }
             }
+            foreach (var w in new[] { V(-112, 77.55f), V(-99, 77.55f), V(-122, 92.25f), V(-109, 92.25f), V(-96, 92.25f) })
+                d?.KitPiece(KitEastDocks, "Docks_RailWagon", new Vector3(w.x, .15f, w.y), 0f, Vector3.one);
 
-            // warehouses on Bonded Street, container yard behind them
-            LaterFacade(g, "Bonded warehouse 1", Rect.MinMaxRect(-127, 15, -103, 34), Facing.South, 19f, GB.Station, KitA58, "Docks_Warehouse_Brick");
-            LaterFacade(g, "Bonded warehouse 2", Rect.MinMaxRect(-98, 15, -74, 34), Facing.South, 19f, GB.Station, KitA58, "Docks_Warehouse_Brick");
+            // Bonded Street: low shops by the arrival point (west band), one warehouse, container yard behind
+            g.Row("Bonded row W", -130, 15, -106, 24, 2, 5f, Facing.South, RowEnds.Ends);
+            LaterFacade(g, "Bonded warehouse", Rect.MinMaxRect(-104, 15, -80, 34), Facing.South, 19f, GB.Station, KitA58, "Docks_Warehouse_Brick");
             g.Zone("Container yard N", -130, 36, -67, 60, GB.Yard, .04f);
             int seed = 0;
             for (float x = -122f; x < -76f; x += 14f, seed++) { ContainerStack(g, "Containers N1", x, 42f, true, 1 + seed % 2, seed); ContainerStack(g, "Containers N2", x, 54f, true, 2 - seed % 2, seed + 1); }
 
-            // goods yard south of Bonded Street (their second corner), container rows with walk gaps
+            // goods yard south of Bonded Street = the CONTAINER YARD arena (z -40..-21 open), fenced, three ways in:
+            // Bonded Street gate (x -100..-88), Stadium Road gap (z -41..-21), the gatehouse on Dock Gate Road
             g.Zone("Goods yard", -130, -61, -67, -3, GB.Yard, .04f);
-            foreach (var z in new[] { -12f, -18f, -46f, -54f })
+            foreach (var z in new[] { -12f, -18f, -54f })
                 for (float x = -122f; x < -70f; x += 14f, seed++)
                     if (Mathf.Abs(x + 94f) > 4f) ContainerStack(g, "Containers yard", x, z, true, 1 + seed % 3 / 2, seed);
 
-            // quay aprons round the basin, cranes on the north quay
+            // quay aprons round the basin (Bonded Street cuts the west apron), cranes on the north quay
             g.Zone("North quay apron", -30, 36, 130, 61, GB.Yard, .04f);
-            g.Zone("West quay apron", -49, -61, -30, 61, GB.Yard, .04f);
+            g.Zone("West quay apron S", -49, -61, -30, -3, GB.Yard, .04f);
+            g.Zone("West quay apron N", -49, 15, -30, 61, GB.Yard, .04f);
             g.Zone("South quay apron", -30, -61, 130, -50, GB.Yard, .04f);
             foreach (var zr in new[] { 40.75f, 51.25f }) strip.Add(g.Decal("Crane rail", -28, zr - .06f, 128, zr + .06f, .06f, GB.Rail));
             foreach (var cx in new[] { 10f, 50f, 90f })
@@ -1561,9 +1572,12 @@ namespace HooliganManager.NewCity.EditorTools
             }
             for (float x = -20f; x < 120f; x += 16f, seed++) if (Mathf.Abs(x - 60f) > 6f) ContainerStack(g, "Containers S quay", x, -56f, seed % 2 == 0, 1 + seed % 2, seed);
 
-            // north of Quay Road: the dock pub, a transit shed, terraces
-            LaterFacade(g, "Dockers' Rest", Rect.MinMaxRect(-49, 79, -36, 90), Facing.South, 12f, GB.Pub, KitA58, "Pub_Docks");
-            LaterFacade(g, "Transit shed", Rect.MinMaxRect(-30, 79, 1, 100), Facing.South, 9.5f, GB.Industrial, KitA58, "Docks_Shed_Steel");
+            // the pub on the Stadium Road x Bonded Street corner, front south onto Bonded Street (camera side)
+            LaterFacade(g, "Dockers' Rest", Rect.MinMaxRect(-49, 15, -36, 26), Facing.South, 12f, GB.Pub, KitA58, "Pub_Docks");
+
+            // north band (A2 border): low shops and terraces on Quay Road
+            g.Row("Quay corner", -49, 79, -31, 88, 2, 5f, Facing.South, RowEnds.Ends);
+            g.Row("Quay row W", -28, 79, 12, 88, 2, 5f, Facing.South, RowEnds.Ends);
             g.Row("Quay row", 28, 79, 91, 88, 2, 5f, Facing.South, RowEnds.Ends);
             g.Row("Quay row E", 109, 79, 130, 88, 2, 5f, Facing.South, RowEnds.Ends);
 
@@ -1574,44 +1588,93 @@ namespace HooliganManager.NewCity.EditorTools
             if (kit) foreach (var go in strip) if (go.name == "Rail") Greybox.StripVisual(go);
 
             g.Point(A7_Cranes, P.Landmark, "Quay cranes", 50, 46, 10f);
-            g.Point(A7_PubDocks, P.Pub, "Dockers' Rest", -42.5f, 77.5f, 3f);
+            g.Point(A7_PubDocks, P.Pub, "Dockers' Rest", -42.5f, 13.5f, 3f);
             g.Point(A7_CornerCraneQuay, P.Corner, "CRANE QUAY", 30, 56, 5f);
-            g.Point(A7_CornerContainerYard, P.Corner, "CONTAINER YARD", -94, -32, 5f);
+            g.Point(A7_CornerContainerYard, P.Corner, "CONTAINER YARD", -94, -31, 5f);
             g.Point(A7_Arrival, P.Arrival, "AWAY ARRIVAL (from the station)", -124, 6, 6f);
             g.Point(A7_Extraction, P.Extraction, "EXTRACTION (Stadium Road)", -58, 92, 8f);
-            g.Point(A7_PoliceBayQuay, P.PoliceBay, "Police vans (Quay Road)", 60, 67, 3f, new Vector3(8, 0, 3.2f));
-            g.Point(A7_PoliceBayDockGate, P.PoliceBay, "Police vans (Dock Gate Road)", -20, -67, 3f, new Vector3(8, 0, 3.2f));
+            g.Point(A7_PoliceBayQuay, P.PoliceBay, "Police vans (Quay Road)", 60, 65.2f, 3f, new Vector3(8, 0, 3.2f));
+            g.Point(A7_PoliceBayDockGate, P.PoliceBay, "Police vans (Dock Gate Road)", -20, -65.2f, 3f, new Vector3(8, 0, 3.2f));
             g.Point(A7_LaneRival, P.SpawnLane, "Their firm (Quay Road)", 126, 70, 6f);
             g.Point(A7_LaneSouthWest, P.SpawnLane, "From the SEAFRONT", -126, -70, 6f);
             g.Point(A7_LaneNorth, P.SpawnLane, "To the STADIUM", 20, 96, 5f);
-            g.Point(A7_CameraStart, P.CameraStart, "Camera start", -40, 10, 2f);
+            g.Point(A7_CameraStart, P.CameraStart, "Camera start", -40, 4, 2f);
 
-            g.Route(A7_RouteDockers, "Dockers to the pub", false, new[] { V(-58, -70), V(-58, 70), V(-42.5f, 72), V(-42.5f, 77.5f) }, A7_LaneSouthWest, A7_PubDocks);
-            g.Route(A7_RouteQuay, "Quay walk", false, new[] { V(-40, -58), V(-40, 58), V(120, 58) }, A7_CornerCraneQuay);
+            g.Route(A7_RouteDockers, "Dockers to the pub", false, new[] { V(-58, -70), V(-58, 6), V(-42.5f, 6), V(-42.5f, 13.5f) }, A7_LaneSouthWest, A7_PubDocks);
+            g.Route(A7_RouteQuay, "Quay walk", false, new[] { V(-40, -58), V(-40, -1), V(-33, -1), V(-33, 58), V(120, 58) }, A7_CornerCraneQuay);
 
+            EastDocksPieces(g);
             if (d != null) DressEastDocks(d);
+        }
+
+        // 24 Dec: A7 pieces modelled for this area (Assets/NewCity/Art/Models/EastDocks, build_area_pieces.py)
+        const string KitEastDocks = "EastDocks";
+        static void EastDocksPiece(Greybox g, string name, string model, float x, float z, float yaw, Vector3 size)
+        {
+            var d = g.Dress;
+            bool sideways = Mathf.Abs(Mathf.Abs(yaw) - 90f) < 1f;
+            var foot = sideways ? new Vector3(size.z, size.y, size.x) : size;
+            LaterBlocker(g, name, x, z, foot, 0f, d != null && d.KitPiece(KitEastDocks, model, new Vector3(x, 0, z), yaw, Vector3.one));
+        }
+
+        static void EastDocksPieces(Greybox g)
+        {
+            var d = g.Dress;
+            // moored coaster under the cranes, two tugs: visual only (the water is not walkable); pivot at the waterline
+            d?.KitPiece(KitEastDocks, "Docks_CargoShip", new Vector3(50, -2.5f, 27.5f), 0f, Vector3.one);
+            d?.KitPiece(KitEastDocks, "Docks_Tug", new Vector3(104, -2.5f, -8), -60f, Vector3.one);
+            d?.KitPiece(KitEastDocks, "Docks_Tug", new Vector3(-6, -2.5f, -30), 20f, Vector3.one);
+            // mooring bollards along the three quay edges (walkable props, no footprint)
+            for (float x = -24f; x < 128f; x += 12f) d?.KitPiece(KitEastDocks, "Docks_MooringBollard", new Vector3(x, 0, 36.7f), 0f, Vector3.one);
+            for (float x = -18f; x < 128f; x += 12f) d?.KitPiece(KitEastDocks, "Docks_MooringBollard", new Vector3(x, 0, -50.7f), 0f, Vector3.one);
+            for (float z = -44f; z < 34f; z += 12f) d?.KitPiece(KitEastDocks, "Docks_MooringBollard", new Vector3(-30.7f, 0, z), 0f, Vector3.one);
+
+            // goods yard fence: Stadium Road side (gap z -41..-21), Bonded Street side (gate gap x -100..-88), Dock Gate side + gatehouse
+            foreach (var z in new[] { -58.5f, -53.5f, -48.5f, -43.5f, -18.5f, -13.5f, -8.5f })
+                NorthEndPiece(g, "Goods yard chain-link E " + z, "NorthEnd_ChainLink_W5", -67.5f, z, 90f, new Vector3(5f, 2f, .1f));
+            foreach (var x in new[] { -127.5f, -122.5f, -117.5f, -112.5f, -107.5f, -102.5f, -85.5f, -80.5f, -75.5f, -70.5f })
+            {
+                NorthEndPiece(g, "Goods yard chain-link N " + x, "NorthEnd_ChainLink_W5", x, -3.5f, 0f, new Vector3(5f, 2f, .1f));
+                NorthEndPiece(g, "Goods yard chain-link S " + x, "NorthEnd_ChainLink_W5", x, -60.5f, 0f, new Vector3(5f, 2f, .1f));
+            }
+            EastDocksPiece(g, "Dock gatehouse", "Docks_Gatehouse", -104.5f, -57.5f, 0f, new Vector3(4.3f, 3f, 3.3f));
+            foreach (var p in new[] { V(-126, -36), V(-72, -45), V(-126, 48), V(20, 39), V(80, 39) })
+                EastDocksPiece(g, "Floodlight", "Docks_Floodlight", p.x, p.y, p.x < -100 ? -90f : 0f, new Vector3(.6f, 2f, .6f));
+
+            // working dressing on the aprons (kept out of the pub's 12 m forecourt and the crane-quay point)
+            foreach (var p in new[] { V(-44, -20), V(-44, -26), V(-36, -44), V(0, -58.5f), V(44, -58.5f), V(112, 42), V(116, 42), V(-20, 42) })
+                EastDocksPiece(g, "Pallets", "Docks_PalletStack", p.x, p.y, 0f, new Vector3(2.6f, 1.6f, 1.1f));
+            EastDocksPiece(g, "Forklift (west apron)", "Docks_Forklift", -36f, -30f, 90f, new Vector3(1.3f, 2.4f, 3.6f));
+            EastDocksPiece(g, "Forklift (north apron)", "Docks_Forklift", 106f, 44f, 180f, new Vector3(1.3f, 2.4f, 3.6f));
+            EastDocksPiece(g, "Forklift (goods yard)", "Docks_Forklift", -110f, -26f, 0f, new Vector3(1.3f, 2.4f, 3.6f));
+            NorthEndPiece(g, "Burnt-out car (docks)", "NorthEnd_BurntCar", -124f, -90f, 20f, new Vector3(1.8f, 1.4f, 4.3f));
+            NorthEndDecor(g, "NorthEnd_GraffitiDecal", -46.02f, -82f, 90f);    // lock-up ends on Dock Gate Road
+            NorthEndDecor(g, "NorthEnd_GraffitiDecal", -66.98f, -82f, -90f);
+            NorthEndDecor(g, "NorthEnd_GraffitiDecal", -80.02f, 24f, -90f);   // warehouse east end
         }
 
         static void DressEastDocks(Dresser d)
         {
-            d.Vehicle("PoliceVan", 60f, 67f, 90f);
-            d.Vehicle("PoliceRiotVan", -20f, -67f, 90f);
-            d.Vehicle("PoliceCar", -61f, 20f, 180f);
+            // police at the kerb (vans 2.4 m wide: centre 1.2 m off the kerb line)
+            d.Vehicle("PoliceVan", 60f, 65.2f, 90f);
+            d.Vehicle("PoliceRiotVan", -20f, -65.2f, 90f);
+            d.Vehicle("PoliceCar", -62.95f, 20f, 180f);
             string[] vans = { "Van_Panel_White", "Van_Panel_Blue", "Van_Panel_Silver", "Car_Estate_Silver", "Car_SUV_Black" };
             int k = 0;
             for (float x = -40f; x < 126f; x += 13f, k++)
-                if (Mathf.Abs(x - 20f) > 9f && Mathf.Abs(x - 100f) > 10f && Mathf.Abs(x - 60f) > 10f && k % 3 != 2) d.Vehicle(vans[k % vans.Length], x, 73.4f, -90f);
+                if (Mathf.Abs(x - 20f) > 9f && Mathf.Abs(x - 100f) > 10f && Mathf.Abs(x - 60f) > 10f && k % 3 != 2) d.Vehicle(vans[k % vans.Length], x, 74.8f, -90f);
             for (float x = -124f; x < 120f; x += 15f, k++)
-                if (Mathf.Abs(x + 58f) > 10f && Mathf.Abs(x + 20f) > 10f && k % 3 == 0) d.Vehicle(vans[k % vans.Length], x, -73.4f, 90f);
+                if (Mathf.Abs(x + 58f) > 10f && Mathf.Abs(x + 20f) > 10f && Mathf.Abs(x + 94f) > 9f && k % 3 == 0) d.Vehicle(vans[k % vans.Length], x, -74.8f, 90f);
             foreach (var x in new[] { -20f, 30f, 70f, 110f }) d.Prop("Lamp_Modern", x, 59f, 0f);
-            foreach (var z in new[] { -40f, 0f, 40f }) d.Prop("Lamp_Modern", -47f, z, 0f);
+            foreach (var z in new[] { -40f, -5f, 40f }) d.Prop("Lamp_Modern", -47f, z, 0f);
             foreach (var x in new[] { -100f, -86f }) d.Prop("Lamp_Modern", x, -32f, 0f);
             d.Prop("Phone_Box", -66f, 78f, 90f);
+            foreach (var p in new[] { V(-37.5f, 27.6f), V(-38.5f, 27.6f), V(-112, 25.5f), V(-27, 89.5f) }) d.Prop("Bin_Wheelie", p.x, p.y, 0f);
 
             int[] taunt = { 2, 3, 5, 4 }, idle = { 5, 1, 0 };
-            d.Crowd("Rival: Dockers' Rest", CityCrowd.Kit.Rival, Rect.MinMaxRect(-49, 76.4f, -34, 78.6f), 14, new Vector3(-42, 0, 66), taunt, 111);
+            d.Crowd("Rival: Dockers' Rest", CityCrowd.Kit.Rival, Rect.MinMaxRect(-49, 12.4f, -34, 14.6f), 14, new Vector3(-42, 0, 2), taunt, 111);
             d.Crowd("Rival: crane quay", CityCrowd.Kit.Rival, Rect.MinMaxRect(22, 53, 38, 59), 14, new Vector3(-40, 0, 56), idle, 112);
-            d.PoliceLine("Police: Quay Road", new Vector3(-30, 0, 66.5f), new Vector3(-14, 0, 66.5f), 6, Vector3.forward, 1, 113);
+            d.PoliceLine("Police: Bonded Street", new Vector3(-50, 0, 1.5f), new Vector3(-36, 0, 1.5f), 6, Vector3.forward, 1, 113);
         }
 
         // =====================================================================================

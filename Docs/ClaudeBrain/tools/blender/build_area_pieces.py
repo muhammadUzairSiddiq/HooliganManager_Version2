@@ -355,6 +355,160 @@ def car_park_bays(mb, *, n=6, seed=12):
     strip(x0, x0 + W, D / 2 - t, D / 2)
 
 
+# ================================================================ A7 East Docks
+
+HULL = (0.12, 0.2, 0.32)
+ANTIFOUL = (0.55, 0.12, 0.1)
+CREAM = (0.92, 0.9, 0.84)
+
+
+def gatehouse(mb, *, seed=21):
+    """Dock gate hut 4 x 3 x 2.8 m with a window band and a raised barrier arm (walkable). Bottom centre, front -y."""
+    W, D, H = 4.0, 3.0, 2.8
+    wbox(mb, -W / 2, W / 2, -D / 2, D / 2, 0.0, H, PAINTED, CREAM, skip=("-z",))
+    wbox(mb, -W / 2 - 0.15, W / 2 + 0.15, -D / 2 - 0.15, D / 2 + 0.15, H, H + 0.15, METAL, (0.2, 0.25, 0.3))
+    fr = Frame((-W / 2, -D / 2, 0), (1, 0, 0))
+    fquad(mb, fr, 0.3, W - 0.3, 1.1, 2.2, 0.01, GLASS, (0.3, 0.36, 0.4))
+    fquad(mb, Frame((W / 2, -D / 2, 0), (0, 1, 0)), 0.4, D - 0.4, 1.1, 2.2, 0.01, GLASS, (0.3, 0.36, 0.4))
+    fbox(mb, Frame((-W / 2, D / 2, 0), (0, -1, 0)), 0.8, 1.8, 0.0, 2.1, 0.0, 0.04, METAL, (0.2, 0.3, 0.45), skip=("back",))
+    # barrier post + arm raised at ~75 deg, red/white bands
+    wbox(mb, W / 2 + 0.4, W / 2 + 0.7, -D / 2 - 0.3, -D / 2, 0.0, 1.0, METAL, (0.85, 0.15, 0.1), skip=("-z",))
+    if mb.lod < 2:
+        a = math.radians(75)
+        base = Vector((W / 2 + 0.55, -D / 2 - 0.15, 1.0))
+        for k in range(4):
+            p0 = base + Vector((math.cos(a), 0, math.sin(a))) * (1.3 * k)
+            p1 = base + Vector((math.cos(a), 0, math.sin(a))) * (1.3 * (k + 1))
+            cyl(mb, p0, p1, 0.05, 4, PAINTED, (0.9, 0.1, 0.08) if k % 2 == 0 else (0.95, 0.95, 0.95), cap_b=k == 3,
+                smooth=False)
+
+
+def cargo_ship(mb, *, seed=22):
+    """Coaster ~60 m, moored (visual only). Pivot at the waterline, long axis x, bow +x. Hull -1.5..+4.0, bridge at the stern."""
+    rnd = random.Random(seed)
+    L, B = 27.0, 6.0
+    wbox(mb, -L, L, -B, B, 1.0, 4.0, METAL, HULL, skip=("-x", "+x"))
+    wbox(mb, -L, L, -B, B, -1.5, 1.0, METAL, ANTIFOUL, skip=("-x", "+x", "-z"))
+    # bow wedge and flat transom
+    for z0, z1, t in ((-1.5, 1.0, ANTIFOUL), (1.0, 4.0, HULL)):
+        mb.face([Vector((L, -B, z0)), Vector((L + 4, 0, z0)), Vector((L + 4, 0, z1)), Vector((L, -B, z1))], METAL, t,
+                Vector((0.83, -0.55, 0)))
+        mb.face([Vector((L + 4, 0, z0)), Vector((L, B, z0)), Vector((L, B, z1)), Vector((L + 4, 0, z1))], METAL, t,
+                Vector((0.83, 0.55, 0)))
+        mb.face([Vector((-L, B, z0)), Vector((-L, -B, z0)), Vector((-L, -B, z1)), Vector((-L, B, z1))], METAL, t,
+                Vector((-1, 0, 0)))
+    mb.face([Vector((L, -B, 4.0)), Vector((L + 4, 0, 4.0)), Vector((L, B, 4.0))], PAINTED, (0.45, 0.2, 0.15), ZUP)
+    mb.face([Vector((-L, -B, 4.0)), Vector((L, -B, 4.0)), Vector((L, B, 4.0)), Vector((-L, B, 4.0))], PAINTED,
+            (0.45, 0.2, 0.15), ZUP)
+    # hatches with a few containers on top
+    for k in range(4):
+        x0 = -14 + k * 9.5
+        wbox(mb, x0, x0 + 8.5, -4.6, 4.6, 4.0, 4.9, METAL, (0.25, 0.3, 0.35), skip=("-z",))
+        if mb.lod < 2 and k in (1, 3):
+            col = rnd.choice([(0.2, 0.35, 0.6), (0.75, 0.3, 0.12), (0.3, 0.45, 0.3)])
+            wbox(mb, x0 + 0.2, x0 + 6.3, -2.4, 0.0, 4.9, 7.5, METAL, col, skip=("-z",))
+    # stern house, bridge, funnel
+    wbox(mb, -L + 1, -L + 10, -5.0, 5.0, 4.0, 10.0, PAINTED, CREAM, skip=("-z",))
+    wbox(mb, -L + 6, -L + 10.5, -6.0, 6.0, 10.0, 12.2, PAINTED, CREAM, skip=("-z",))
+    fquad(mb, Frame((-L + 10.5, -6.0, 0), (0, 1, 0)), 0.5, 11.5, 10.6, 11.7, 0.01, GLASS, (0.15, 0.2, 0.25))
+    if mb.lod < 2:
+        cyl(mb, (-L + 3.5, 0, 10.0), (-L + 3.5, 0, 14.0), 1.0, 8 if mb.lod == 0 else 5, PAINTED, (0.85, 0.75, 0.1),
+            smooth=False)
+        cyl(mb, (L - 1, 0, 4.0), (L - 1, 0, 11.0), 0.15, 4, METAL, (0.8, 0.8, 0.8))     # foremast
+
+
+def tug(mb, *, seed=23):
+    """Harbour tug 12 m, pivot at the waterline, bow +x. Visual only."""
+    L, B = 5.0, 2.2
+    wbox(mb, -L, L, -B, B, -1.0, 1.4, METAL, (0.12, 0.12, 0.13), skip=("-x", "+x", "-z"))
+    mb.face([Vector((L, -B, -1.0)), Vector((L + 1.6, 0, -1.0)), Vector((L + 1.6, 0, 1.6)), Vector((L, -B, 1.4))], METAL,
+            (0.12, 0.12, 0.13), Vector((0.8, -0.6, 0)))
+    mb.face([Vector((L + 1.6, 0, -1.0)), Vector((L, B, -1.0)), Vector((L, B, 1.4)), Vector((L + 1.6, 0, 1.6))], METAL,
+            (0.12, 0.12, 0.13), Vector((0.8, 0.6, 0)))
+    mb.face([Vector((-L, B, -1.0)), Vector((-L, -B, -1.0)), Vector((-L, -B, 1.4)), Vector((-L, B, 1.4))], METAL,
+            (0.12, 0.12, 0.13), Vector((-1, 0, 0)))
+    mb.face([Vector((-L, -B, 1.4)), Vector((L, -B, 1.4)), Vector((L + 1.6, 0, 1.6)), Vector((L, B, 1.4)),
+             Vector((-L, B, 1.4))], PAINTED, (0.35, 0.3, 0.25), ZUP)
+    wbox(mb, -1.5, 2.5, -1.6, 1.6, 1.4, 3.4, PAINTED, (0.85, 0.2, 0.12), skip=("-z",))
+    wbox(mb, 0.0, 2.6, -1.4, 1.4, 3.4, 4.6, PAINTED, CREAM, skip=("-z",))
+    fquad(mb, Frame((2.6, -1.4, 0), (0, 1, 0)), 0.2, 2.6, 3.8, 4.4, 0.01, GLASS, (0.15, 0.2, 0.25))
+    if mb.lod < 2:
+        cyl(mb, (-0.8, 0, 3.4), (-0.8, 0, 5.4), 0.45, 6, PAINTED, (0.1, 0.1, 0.1), smooth=False)
+        cyl(mb, (-L, -B - 0.15, 0.8), (L, -B - 0.15, 0.8), 0.25, 6, FABRIC, (0.12, 0.12, 0.12), smooth=False)   # fender
+        cyl(mb, (-L, B + 0.15, 0.8), (L, B + 0.15, 0.8), 0.25, 6, FABRIC, (0.12, 0.12, 0.12), smooth=False)
+
+
+def rail_wagon(mb, *, seed=24):
+    """Covered goods van 12 m long along x on two bogies, wheels on the rail top (z 0). Bottom centre."""
+    rnd = random.Random(seed)
+    col = rnd.choice([(0.45, 0.2, 0.12), (0.3, 0.32, 0.36), (0.25, 0.35, 0.3)])
+    wbox(mb, -6.0, 6.0, -1.4, 1.4, 1.2, 3.9, METAL, col, skip=("-z",))
+    wbox(mb, -6.3, 6.3, -1.2, 1.2, 0.9, 1.2, METAL, (0.1, 0.1, 0.1))
+    if mb.lod < 2:
+        fbox(mb, Frame((-1.5, -1.4, 0), (1, 0, 0)), 0.0, 3.0, 1.3, 3.6, 0.0, 0.05, METAL, (0.8, 0.8, 0.78),
+             skip=("back",))   # sliding door panel
+        for bx in (-4.0, 4.0):
+            wbox(mb, bx - 1.3, bx + 1.3, -1.0, 1.0, 0.35, 0.9, METAL, (0.08, 0.08, 0.08))
+            if mb.lod == 0:
+                for wx in (bx - 0.9, bx + 0.9):
+                    for wy in (-0.72, 0.72):
+                        cyl(mb, (wx, wy - 0.05, 0.45), (wx, wy + 0.05, 0.45), 0.45, 8, METAL, (0.15, 0.15, 0.15),
+                            cap_a=True, smooth=False)
+
+
+def mooring_bollard(mb, *, seed=25):
+    """Cast-iron mooring bollard, 0.6 m high. Bottom centre."""
+    s = 8 if mb.lod == 0 else 5
+    cyl(mb, (0, 0, 0), (0, 0, 0.45), 0.22, s, METAL, (0.1, 0.1, 0.11), smooth=False)
+    cyl(mb, (0, 0, 0.45), (0, 0, 0.6), 0.32, s, METAL, (0.1, 0.1, 0.11), smooth=False)
+
+
+def pallet_stack(mb, *, seed=26):
+    """Two pallets of crates side by side, 2.6 x 1.2 x ~1.5 m. Bottom centre."""
+    rnd = random.Random(seed)
+    for x0 in (-1.3, 0.1):
+        h = rnd.uniform(1.0, 1.6)
+        wbox(mb, x0, x0 + 1.2, -0.5, 0.5, 0.0, 0.15, WOOD, (0.6, 0.48, 0.3))
+        wbox(mb, x0 + 0.05, x0 + 1.15, -0.45, 0.45, 0.15, h, WOOD if rnd.random() < 0.6 else FABRIC,
+             rnd.choice([(0.7, 0.55, 0.35), (0.25, 0.35, 0.55), (0.85, 0.85, 0.82)]), skip=("-z",))
+
+
+def floodlight(mb, *, seed=27):
+    """18 m yard floodlight mast with a 4-lamp head facing -y. Bottom centre."""
+    cyl(mb, (0, 0, 0), (0, 0, 18.0), 0.22, 6 if mb.lod == 0 else 4, GALV, (0.6, 0.62, 0.6), r2=0.12, smooth=False)
+    wbox(mb, -1.2, 1.2, -0.3, 0.1, 17.6, 18.4, METAL, (0.2, 0.2, 0.2))
+    if mb.lod < 2:
+        for x in (-0.8, -0.27, 0.27, 0.8):
+            fquad(mb, Frame((x - 0.22, -0.31, 0), (1, 0, 0)), 0.0, 0.44, 17.7, 18.3, 0.0, LIGHT, (1.0, 0.95, 0.85))
+
+
+def forklift(mb, *, seed=28):
+    """Yard forklift, 3 m long along y (forks -y), yellow. Bottom centre."""
+    y = (0.95, 0.72, 0.1)
+    wbox(mb, -0.6, 0.6, -0.6, 1.6, 0.3, 1.3, PAINTED, y)
+    wbox(mb, -0.55, 0.55, 1.2, 1.7, 0.3, 1.5, METAL, (0.2, 0.2, 0.2))                    # counterweight
+    for x in (-0.55, 0.5):
+        wbox(mb, x, x + 0.05, -0.3, 1.0, 1.3, 2.3, METAL, (0.15, 0.15, 0.15))               # cab posts
+    wbox(mb, -0.6, 0.6, -0.35, 1.05, 2.3, 2.38, METAL, (0.15, 0.15, 0.15))
+    wbox(mb, -0.45, 0.45, -0.75, -0.6, 0.1, 2.6, METAL, (0.2, 0.2, 0.2))                    # mast
+    for x in (-0.35, 0.25):
+        wbox(mb, x, x + 0.1, -1.9, -0.6, 0.1, 0.16, METAL, (0.25, 0.25, 0.25))              # forks
+    if mb.lod < 2:
+        for wy in (-0.3, 1.2):
+            for x in (-0.62, 0.62):
+                cyl(mb, (x - 0.1 * (1 if x > 0 else -1), wy, 0.3), (x, wy, 0.3), 0.3, 6, METAL, (0.08, 0.08, 0.08),
+                    cap_b=True, smooth=False)
+
+
+reg("A7", "EastDocks", "Docks_Gatehouse", gatehouse, MODULE)
+reg("A7", "EastDocks", "Docks_CargoShip", cargo_ship, MODULE)
+reg("A7", "EastDocks", "Docks_Tug", tug, (800, 300, 60))
+reg("A7", "EastDocks", "Docks_RailWagon", rail_wagon, (800, 250, 40))
+reg("A7", "EastDocks", "Docks_MooringBollard", mooring_bollard, (80, 40))
+reg("A7", "EastDocks", "Docks_PalletStack", pallet_stack, (120, 60))
+reg("A7", "EastDocks", "Docks_Floodlight", floodlight, (200, 80, 30))
+reg("A7", "EastDocks", "Docks_Forklift", forklift, (500, 160))
+
 reg("A6", "NorthEnd", "NorthEnd_BoardedHouse_W5", boarded_house, MODULE)
 reg("A6", "NorthEnd", "NorthEnd_CornerBookies", corner_bookies, MODULE)
 reg("A6", "NorthEnd", "NorthEnd_SatelliteDish", wall_dish, (200, 80))
