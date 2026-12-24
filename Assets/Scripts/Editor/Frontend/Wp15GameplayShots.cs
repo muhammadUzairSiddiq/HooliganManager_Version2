@@ -68,6 +68,7 @@ namespace HooliganManager.Frontend.EditorTools
                 yield return NewCityPlayRunner.Until(() => BattleManager.instance && BattleManager.instance.BattleActive && AgentSelectionManager.instance && ModernCityHud.Instance, 300);
                 P("battle active"); yield return 3f;
                 yield return Shot("01_home_overview");
+                try { HooliganManager.NewCity.EditorTools.NewCityRenderReport.Run(); File.Copy("Artifacts/NewCity/render-report.txt", "Artifacts/NewCity/render-report_Home.txt", true); P("render-report home"); } catch (Exception e) { P("render-report failed " + e.Message); }
                 {   // 25 Dec perf-lane: neck close-up of a crew member ~2 m, lit, with the game camera's URP settings (Artifacts/NewCity/Captures/RenderDiag/neck_home.png)
                     var ag = UnityEngine.Object.FindObjectsByType<AgentController>(FindObjectsSortMode.None).FirstOrDefault(a => a && a.gameObject.activeInHierarchy);
                     var main = Camera.main;
@@ -92,7 +93,7 @@ namespace HooliganManager.Frontend.EditorTools
                 yield return 1.8f;
                 yield return Shot("02_home_crew_selected_moving");
                 Wp15Result.Show(new Wp15ResultSpec { victory = true, mode = Wp15HudMode.Hooligan, title = "VICTORY", subtitle = "Market Street held", stats = new[] { ("Fights won", "3"), ("Crew standing", "5/5"), ("Time", "04:12") }, onContinue = () => { } });
-                yield return .9f;
+                yield return .2f; yield return Shot("victory_1"); yield return .4f; yield return Shot("victory_2"); yield return .5f; yield return Shot("victory_3"); yield return .7f; yield return Shot("victory_4"); yield return .7f; yield return Shot("victory_5");   // 25 Dec motion strip: level-complete banner over its first ~2.5 s
                 yield return Shot("12_result_victory_hooligan");
             }
             else

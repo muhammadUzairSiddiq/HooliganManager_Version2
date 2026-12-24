@@ -23,6 +23,7 @@ namespace HooliganManager.Frontend.EditorTools
         public static void Begin(string which)
         {
             Directory.CreateDirectory(Dir);
+            if (which == "auto") { Wp15MotionAuto.Begin(); return; }
             if (!EditorApplication.isPlaying) { Log("FAIL not in Play mode (enter Play on MainMenu first)"); return; }
             kind = string.IsNullOrEmpty(which) ? "menu" : which.Trim().ToLowerInvariant();
             shot = 0; screen = null; loading = null;
