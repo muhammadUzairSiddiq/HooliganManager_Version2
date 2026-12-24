@@ -62,6 +62,8 @@ namespace HooliganManager.NewCity
         public event Action<CityArea> FocusAreaChanged;
         public int Loads, Unloads;
         public float LastActivateMs, LastWorstFrameMs;
+        /// <summary>25 Dec: which phase carried the worst frame of the last load (printed by wp13-stream S4), so a hitch can be attributed instead of guessed.</summary>
+        public string PhaseReport = "";
         CityAreaId unloadingId = CityAreaId.None;
         string streamingScene, streamingVisual; readonly List<Behaviour> deferred = new List<Behaviour>(); readonly List<Renderer> parkedRenderers = new List<Renderer>();
 
@@ -249,6 +251,7 @@ namespace HooliganManager.NewCity
                     yield return null; worstStagger = Mathf.Max(worstStagger, Time.unscaledDeltaTime);
                 }
                 LastWorstFrameMs = Mathf.Max(worst, worstStagger) * 1000f;
+                PhaseReport = $"{id}: scene load {worst * 1000f:0} (integrate total {LastActivateMs:0}), Sync {syncMs:0}, component start {worstStagger * 1000f:0}";
                 Debug.Log($"[CityAreaStreamer] {id}: integrate {LastActivateMs:0} ms, Sync {syncMs:0.0} ms, worst frame while loading {worst * 1000f:0} ms, worst frame while starting components {worstStagger * 1000f:0} ms");
                 // 23 Dec: companion scene (combined meshes, dressing visuals, ring), only after the core is running: loaded with its renderers parked, then
                 // switched on a few per frame so the mesh upload is spread over many frames
@@ -273,6 +276,7 @@ namespace HooliganManager.NewCity
                     }
                     OnSetChanged();   // the ring sides now exist: hide the ones facing a neighbour
                     LastWorstFrameMs = Mathf.Max(LastWorstFrameMs, vworst * 1000f, vstagger * 1000f);
+                    PhaseReport += $", companion load {vworst * 1000f:0}, renderer enable {vstagger * 1000f:0} ({frames} frames)";
                     Debug.Log($"[CityAreaStreamer] {id} companion: worst frame while loading {vworst * 1000f:0} ms, worst frame while enabling renderers {vstagger * 1000f:0} ms over {frames} frames ({per} per frame)");
                 }
                 streamingVisual = null;

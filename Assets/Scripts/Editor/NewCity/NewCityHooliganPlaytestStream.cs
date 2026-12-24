@@ -19,7 +19,7 @@ public static partial class NewCityHooliganPlaytest
         yield return Until(() => CityAreaStreamer.Instance && (CityCameraRig.Instance || Camera.main) && !CityAreaStreamer.Instance.Busy, 90);
         var st = CityAreaStreamer.Instance; var rig = CityCameraRig.Instance; var mcam = Camera.main;
         System.Func<Vector3> camFocus = () => { if (rig) return rig.Focus; var ray = mcam.ViewportPointToRay(new Vector3(.5f, .5f, 0f)); float t = Mathf.Abs(ray.direction.y) < .01f ? 0f : -ray.origin.y / ray.direction.y; var p = ray.origin + ray.direction * t; p.y = 0f; return p; };
-        System.Action<Vector3> camMove = (v) => { if (rig) rig.FocusOn(v, true); else mcam.transform.position += v - camFocus(); };
+        System.Action<Vector3> camMove = (v) => { if (rig) rig.FocusOn(v, true); else if (CameraPanTouchOnly.Instance) CameraPanTouchOnly.Instance.FocusOn(v); else mcam.transform.position += v - camFocus(); };   // 25 Dec: Home pans through the pan controller (it pulls a moved transform back to its own target, like it would a thumb drag)
         Check(st && (rig || mcam), "S1 streamer and camera (rig or main camera) exist in Hooligan Home (streamer " + (st ? "yes" : "no") + ")");
         if (!st || !(rig || mcam)) yield break;
         rows.Add($"INFO start: focus area {st.FocusArea}, loaded {st.LoadedCount}, loads {st.Loads}, unloads {st.Unloads}");
@@ -43,7 +43,7 @@ public static partial class NewCityHooliganPlaytest
             bool nav = NavMesh.SamplePosition(probe, out var hit, 40f, NavMesh.AllAreas);
             Check(loaded, $"S2 drag to {id}: streamer focus area {st.FocusArea}, loaded {st.LoadedCount}, busy {st.Busy}");
             Check(nav, $"S3 {id}: walkable NavMesh under the camera (no hole){(nav ? "" : " NONE within 40 m")}");
-            Check(worst < .25f, $"S4 {id}: slowest editor frame during the drag {worst * 1000f:0} ms (info: hitch over 120 ms = {(worst > .12f ? "yes" : "no")}), new loads {st.Loads - legLoads}, last activate {st.LastActivateMs:0.0} ms");
+            Check(worst < .25f, $"S4 {id}: slowest editor frame during the drag {worst * 1000f:0} ms (info: hitch over 120 ms = {(worst > .12f ? "yes" : "no")}), new loads {st.Loads - legLoads}, last activate {st.LastActivateMs:0.0} ms; phases [{st.PhaseReport}]");
         }
         rows.Add($"INFO end: focus area {st.FocusArea}, loaded {st.LoadedCount}, loads {st.Loads}, unloads {st.Unloads}");
         // units crossing the A1/A2 border
