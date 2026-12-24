@@ -137,6 +137,8 @@ public class EnemyController : MonoBehaviour
     public string firmName = "";
     public Color primaryColor = Color.blue;
     public bool isHostile = false;
+    /// <summary>Campaign chase levels: never faster than this (a crew sprint minus a bit), so good play escapes.</summary>
+    public void CapChaseSpeed(float max) { if (max > 0.1f && _chaseSpeed > max) _chaseSpeed = max; }
     /// <summary>WP13 T1: this lad leads his rival firm (the first live member to spawn); in the new city he wears Josh Rival.</summary>
     public bool IsLeader { get; private set; }
     /// <summary>Response officers stand and wait. They do not pick a fight until the player chooses.</summary>

@@ -71,7 +71,8 @@ namespace HooliganManager.UIKit.Wp15
         {
             readonly HooliganCampaign.Chapter c; readonly Func<int, Vector3> at; readonly int count; readonly string group;
             readonly List<EnemyController> list = new List<EnemyController>();
-            int spawns; float pending, check;
+            int spawns; float pending, check; public bool Chase;   // Chase: pursue the crew a little slower than a crew sprint
+            static float CrewSprint() { var bm = BattleManager.instance; if (!bm) return 0f; float s = 0f; int n = 0; foreach (var a in bm.PlayerAgents) if (a && a.IsAlive) { s += a.CurrentTravelSpeed; n++; } return n == 0 ? 0f : s / n; }
             public Skirmish(HooliganCampaign.Chapter chapter, int count, string group, Func<int, Vector3> at) { c = chapter; this.count = count; this.group = group; this.at = at; }
 
             public Vector3? Centre()
@@ -93,7 +94,7 @@ namespace HooliganManager.UIKit.Wp15
                     var p = at(i);
                     var r = bm.SpawnMatchdayFighter(p, c.firm, c.colour, c.hp, c.dmg, MatchdayUnitRole.RivalSupporter, c.firm + " \u00B7 " + group, true, true);
                     if (!r) continue;
-                    r.isHostile = true; r.AlertToTarget(lead); list.Add(r);
+                    r.isHostile = true; if (Chase) r.CapChaseSpeed(CrewSprint() * .92f); r.AlertToTarget(lead); list.Add(r);
                 }
                 if (list.Count > 0 && spawns == 0) Wp15Toast.Show(c.leader + ": " + c.taunt);
                 spawns++;
@@ -207,6 +208,13 @@ namespace HooliganManager.UIKit.Wp15
         static Wp15Ftue.Config C11(HooliganCampaign.Chapter c, AgentSelectionManager sel)
         {
             var cfg = CampCfg(c); Vector3? arcade = null, exit = null; Skirmish chase = null;
+            LineRenderer line = null; int samples = 0, onRoute = 0; float nextSample = 0f; CityPoint route = null;
+            Func<Vector3, bool> nearRoute = p =>
+            {
+                if (!route) return false;
+                for (int k = 0; k <= 20; k++) if (CityBusinessSystem.HorizontalDistance(p, route.RoutePosition(k / 20f)) < 7f) return true;
+                return false;
+            };
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Hit the arcade", Instruction = "Move the crew to the arcade", Waiting = "Tap the arcade street", Line = "In and out. Be quick.", Result = "Arcade hit. They're on to you.",
@@ -216,16 +224,35 @@ namespace HooliganManager.UIKit.Wp15
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Run for the extraction", Instruction = "Tap RETREAT or move out to the marked exit", Waiting = "Get to the exit", Line = "Don't stop. Don't fight.", Result = "Clean getaway.",
+                Goal = "Run for the extraction", Instruction = "Follow the path to the exit, stay ahead", Waiting = "Get to the exit", Line = "Don't stop. Don't fight.", Result = "Clean getaway.",
                 Enter = () =>
                 {
                     HealCrew(); exit = PointOrStreet(NewCityHooligan.ExtractionPoint ?? CityPointIds.A5_Extraction, 40f);
-                    
-                    chase = new Skirmish(c, c.rivals, "chasers", Entry); chase.Spawn();
+                    chase = new Skirmish(c, c.rivals, "chasers", Entry) { Chase = true }; chase.Spawn();
+                    samples = onRoute = 0; route = CityPointRegistry.Get(NewCityHooligan.RunRoute ?? CityPointIds.A5_RouteRun);
+                    if (route && route.Spline != null)
+                    {
+                        var go = new GameObject("L11RunPath"); line = go.AddComponent<LineRenderer>();
+                        line.positionCount = 21; line.widthMultiplier = .7f; line.alignment = LineAlignment.TransformZ; line.numCapVertices = 4;
+                        line.material = new Material(Shader.Find("Sprites/Default")); line.startColor = line.endColor = new Color(1f, .85f, .2f, .85f);
+                        for (int k = 0; k <= 20; k++) line.SetPosition(k, route.RoutePosition(k / 20f) + Vector3.up * .15f);
+                        go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                    }
                 },
-                Exit = () => chase?.Clear(), OnHint = () => Reselect(sel),
-                WorldTarget = () => exit, WorldSize = 260f,
-                Done = () => exit.HasValue && Crew(exit.Value, 10f),
+                Exit = () => { chase?.Clear(); if (line) UnityEngine.Object.Destroy(line.gameObject); },
+                OnHint = () => Reselect(sel), WorldTarget = () => exit, WorldSize = 260f,
+                Done = () =>
+                {
+                    if (Time.unscaledTime >= nextSample && BattleManager.instance)
+                    {
+                        nextSample = Time.unscaledTime + 1f;
+                        var a = BattleManager.instance.PlayerAgents.FirstOrDefault(x => x && x.IsAlive);
+                        if (a) { samples++; if (nearRoute(a.transform.position)) onRoute++; }
+                    }
+                    bool done = exit.HasValue && Crew(exit.Value, 10f);
+                    if (done && samples >= 5 && onRoute >= samples * .7f) { EconomyService.Grant(Currency.Cash, 300, "campaign_l11_route"); Wp15Toast.Show("Clean run: +300"); }
+                    return done;
+                },
             });
             return cfg;
         }
