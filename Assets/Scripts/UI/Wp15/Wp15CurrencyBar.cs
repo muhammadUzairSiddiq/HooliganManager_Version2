@@ -23,7 +23,11 @@ namespace HooliganManager.UIKit.Wp15
         public static Wp15CurrencyBar Create(Transform parent, Wp15Anchor a, float x, float y, bool showAdd = true, bool compact = false)
         {   // 24 Dec menu pass: compact = cash + gems only (the main menu top bar; supplies / intel live in the shop and the HUD)
             var rt = Wp15Ui.Rect("CurrencyBar", parent, a, x, y, compact ? 560 : 1100, 72);
-            var bar = rt.gameObject.AddComponent<Wp15CurrencyBar>(); bar.showAdd = showAdd; bar.compact = compact; bar.Build();
+            // 25 Dec: AddComponent runs OnEnable -> Snap -> Build at once, before compact was set, so every "compact" bar built all four
+            // chips (cash, supplies crate, intel envelope cut at the right edge). Configure while inactive, then enable.
+            rt.gameObject.SetActive(false);
+            var bar = rt.gameObject.AddComponent<Wp15CurrencyBar>(); bar.showAdd = showAdd; bar.compact = compact;
+            rt.gameObject.SetActive(true); bar.Build();
             return bar;
         }
 
@@ -103,7 +107,7 @@ namespace HooliganManager.UIKit.Wp15
                 if (shown[i] == target[i]) continue;
                 float k = Wp15Motion.Reduced ? 1f : Mathf.Clamp01((Time.unscaledTime - countStart[i]) / .6f);
                 int v = k >= 1f ? target[i] : Mathf.RoundToInt(Mathf.Lerp(shown[i], target[i], k * k * (3f - 2f * k)));
-                if (k >= 1f) { shown[i] = target[i]; Write(i, v, true); Wp15Motion.Punch(values[i].rectTransform, 1.22f, .22f); }   // number bounce on landing
+                if (k >= 1f) { shown[i] = target[i]; Write(i, v, true); if (values[i]) Wp15Motion.Punch(values[i].rectTransform, 1.22f, .22f); }   // number bounce on landing
                 else Write(i, v, false);
             }
         }

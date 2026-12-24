@@ -87,6 +87,7 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - Crew: viewport (mask + transparent raycast plate) -> grid content with a fitter. `Wp15FitGrid` sets 1-5 columns from the real width and spreads the gaps (40-90), re-fitting only when the width changes. Layout math: 1920x1080 -> canvas 2400 wide, view 1680 = 4 columns, gap 40; 2400x1080 -> canvas 3000, view 2280 = 5 columns, gap 82. Two rows visible, the rest scrolls (elastic, inertia).
   - Missions campaign tiles: each gets a LayoutElement (flexible 1, preferred 0), so locked and done tiles share the row equally.
   - Popup currency bar is compact (cash + gems), like every page.
+  - Follow-up, the 3-chip bar on Crew/Missions/menu: `Wp15CurrencyBar.Create` added the component while active, and OnEnable built the bar before `compact` was set, so every "compact" bar showed cash + supplies (crate) + intel (envelope, cut off). It is now configured while inactive, then enabled: cash + gems (the blue gem icon), 540 units inside the 560 rect, 60 from the safe edge.
   - Evidence: player compile 0 errors. Not run in Unity; not checked on a device.
 - **Profile page, crest avatar, Exit (25 Dec, developer manual-test request):**
   - The main-menu profile chip opens `Wp15ProfileScreen` (router `profile`/`club`; new `UI/Wp15/Wp15Profile.cs`). Floodlit Night glass. The left panel slides in and the picker tiles rise; the right panel slides in and the buttons rise. Crest taps rebuild without replaying the entry motion.
