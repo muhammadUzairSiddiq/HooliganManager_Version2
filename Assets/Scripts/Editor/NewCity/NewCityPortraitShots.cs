@@ -96,12 +96,31 @@ namespace HooliganManager.NewCity.EditorTools
                     pru.camera.transform.position = focus + dir * dist; pru.camera.transform.LookAt(focus);
                     pru.camera.nearClipPlane = name.Contains("Riot") ? Mathf.Max(.1f, Vector3.Distance(pru.camera.transform.position, hp) - .125f) : .1f;   // riot: clip away the solid visor in front of the face
                     Color32[] Shot(Color bg) { pru.camera.backgroundColor = bg; pru.BeginStaticPreview(new Rect(0, 0, Big, Big)); pru.camera.Render(); var t = pru.EndStaticPreview(); var px = t.GetPixels32(); Object.DestroyImmediate(t); return px; }
-                    var onBlack = Shot(Color.black); var onWhite = Shot(Color.white); var outPx = new Color32[onBlack.Length];
-                    for (int i = 0; i < outPx.Length; i++)
+                    Color32[] Matte()
                     {
-                        float a = Mathf.Clamp01(1f - (onWhite[i].r - onBlack[i].r + onWhite[i].g - onBlack[i].g + onWhite[i].b - onBlack[i].b) / (3f * 255f));
-                        if (a < .004f) { outPx[i] = new Color32(0, 0, 0, 0); continue; }
-                        outPx[i] = new Color32((byte)Mathf.Min(255, onBlack[i].r / a), (byte)Mathf.Min(255, onBlack[i].g / a), (byte)Mathf.Min(255, onBlack[i].b / a), (byte)(a * 255f));
+                        var onBlack = Shot(Color.black); var onWhite = Shot(Color.white); var o = new Color32[onBlack.Length];
+                        for (int i = 0; i < o.Length; i++)
+                        {
+                            float a = Mathf.Clamp01(1f - (onWhite[i].r - onBlack[i].r + onWhite[i].g - onBlack[i].g + onWhite[i].b - onBlack[i].b) / (3f * 255f));
+                            if (a < .004f) { o[i] = new Color32(0, 0, 0, 0); continue; }
+                            o[i] = new Color32((byte)Mathf.Min(255, onBlack[i].r / a), (byte)Mathf.Min(255, onBlack[i].g / a), (byte)Mathf.Min(255, onBlack[i].b / a), (byte)(a * 255f));
+                        }
+                        return o;
+                    }
+                    var outPx = Matte();
+                    if (name.Contains("Riot"))
+                    {   // visor-free face from the clipped render, everything else (vest, shoulders) from the normal one
+                        var clipped = outPx; pru.camera.nearClipPlane = .1f; var full = Matte();
+                        var sp = pru.camera.WorldToScreenPoint(hp + Vector3.up * .0f); float rx = 175f, ry = 210f, soft = 16f;
+                        for (int y = 0; y < Big; y++) for (int x = 0; x < Big; x++)
+                        {
+                            float e = Mathf.Sqrt(((x - sp.x) / rx) * ((x - sp.x) / rx) + ((y - sp.y) / ry) * ((y - sp.y) / ry));
+                            float wgt = Mathf.Clamp01((1f - e) * (rx / soft) + .5f); int i = y * Big + x;
+                            var cA = clipped[i]; var cB = full[i]; float aa = cA.a / 255f * wgt + cB.a / 255f * (1f - wgt);
+                            if (aa < .004f) { outPx[i] = new Color32(0, 0, 0, 0); continue; }
+                            float wa = cA.a / 255f * wgt, wb = cB.a / 255f * (1f - wgt), s = wa + wb;
+                            outPx[i] = new Color32((byte)((cA.r * wa + cB.r * wb) / s), (byte)((cA.g * wa + cB.g * wb) / s), (byte)((cA.b * wa + cB.b * wb) / s), (byte)(aa * 255f));
+                        }
                     }
                     var small = Down(Clean(Clean(outPx, Big), Big));
                     var png = new Texture2D(Size, Size, TextureFormat.RGBA32, false); png.SetPixels32(small); png.Apply();
