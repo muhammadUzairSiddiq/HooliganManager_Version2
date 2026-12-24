@@ -66,6 +66,7 @@ public static partial class NewCityHooliganPlaytest
         var d = new PlayerData { Money = 10000, Fans = roster, PlayerName = "QA", AcceptedPrivacyPolicy = true };
         for (int i = 0; i < roster; i++) d.RecruitedAgents.Add(new AgentData("WP9 Member " + (i + 1), i));
         if (area == CityAreaId.A1_MarketStreet && !oldCity) d.HomeBuildings = new List<HomeBuildingState> { new HomeBuildingState { site = 1, level = 3, complete = true }, new HomeBuildingState { site = 2, level = 2, complete = true } };   // WP9b: show built sets; the HQ is built in the flow
+        if (area == CityAreaId.A1_MarketStreet && !oldCity && wp13 == "fight") d.HomeBuildings.Add(new HomeBuildingState { site = 0, level = 1, complete = true });   // 25 Dec: the street war (rival corners) only opens once the firm has its HQ (StreetTurfDirector.Allowed); the fight scenario starts with the base built, like A2
         if (area == CityAreaId.A2_StadiumQuarter) d.HomeBuildings = new List<HomeBuildingState> { new HomeBuildingState { site = 0, level = 1, complete = true } };   // WP9b: a base opens the street war (turf corners)
         if (area == CityAreaId.A4_RailwayStationYard) { d.CurrentLevel = 2; d.LastSelectedDestination = "North End"; d.SelectedAwayAgentIds = d.RecruitedAgents.Select(a => a.AgentId).ToList(); d.ActiveAwayAgentIds = new List<string>(d.SelectedAwayAgentIds); }   // Away needs the earned Home unlock
         SaveDataInLocal.DataSave(d); SaveDataInLocal.EditorSaveOverride = old;
