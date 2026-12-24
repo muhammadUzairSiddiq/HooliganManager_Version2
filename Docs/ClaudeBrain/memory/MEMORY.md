@@ -25,3 +25,4 @@
 - [Editor + Windows builds, mobile target (23 Dec)](hooligan-editor-only-dev-tests-mobile.md) — test in editor/Windows dev builds; always iOS+Android in mind; developer tests phones himself
 - [Simple start + progression (23 Dec)](hooligan-simple-start-progression.md) — basic tasks first, features unlock level by level in both modes; HUD grows with level
 - [Usage pacing (23 Dec)](hooligan-usage-pacing.md) — slow when much time left, more parallel work as 5h reset nears; never waste the window
+- [Push back when wrong (24 Dec)](hooligan-push-back-when-wrong.md) — act as smart senior producer; say when his idea is wrong; short lines are often questions
