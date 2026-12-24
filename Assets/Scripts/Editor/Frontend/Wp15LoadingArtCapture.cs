@@ -133,14 +133,13 @@ namespace HooliganManager.Frontend.EditorTools
             // post-processing on (Render copies the game camera's URP data). Points are the real CityPointIds baked into the area scenes.
             var heroes = new (CityAreaId area, string name, string[] subject, string landmark, float dist, float turn)[]
             {
-                (CityAreaId.A1_MarketStreet, "Hero_A1_HighStreetPub", new[] { CityPointIds.A1_PubTheCrown, CityPointIds.A1_CornerMarketCross }, CityPointIds.A1_Landmark, 56f, 32f),
-                (CityAreaId.A2_StadiumQuarter, "Hero_A2_StadiumPlaza", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone }, CityPointIds.A2_Stadium, 62f, -32f),
-                (CityAreaId.A3_CivicSquare, "Hero_A3_TownHall", new[] { CityPointIds.A3_Square, CityPointIds.A3_Briefing }, CityPointIds.A3_TownHall, 56f, 32f),
-                (CityAreaId.A4_RailwayStationYard, "Hero_A4_StationYard", new[] { CityPointIds.A4_Arrival, CityPointIds.A4_Platform1 }, CityPointIds.A4_ClockTower, 56f, -32f),
-                (CityAreaId.A5_Seafront, "Hero_A5_Promenade", new[] { CityPointIds.A5_CornerPromenade, CityPointIds.A5_CornerArcade }, CityPointIds.A5_BigWheel, 62f, 32f),
-                (CityAreaId.A6_NorthEnd, "Hero_A6_NorthEnd", new[] { CityPointIds.A6_CornerBramley, CityPointIds.A6_PubNorthEnd }, CityPointIds.A6_TowerBlock, 56f, -32f),
-                (CityAreaId.A7_EastDocks, "Hero_A7_ContainerYard", new[] { CityPointIds.A7_CornerContainerYard, CityPointIds.A7_CornerCraneQuay }, CityPointIds.A7_Cranes, 62f, 32f),
-                (CityAreaId.A8_OldTown, "Hero_A8_ChurchSquare", new[] { CityPointIds.A8_Square, CityPointIds.A8_CornerMarketCross }, CityPointIds.A8_Church, 58f, -32f),
+                (CityAreaId.A1_MarketStreet, "Hero_A1_HighStreetPub", new[] { CityPointIds.A1_PubTheCrown, CityPointIds.A1_CornerMarketCross }, CityPointIds.A1_Landmark, 56f, 20f),
+                (CityAreaId.A2_StadiumQuarter, "Hero_A2_StadiumPlaza", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone }, CityPointIds.A2_Stadium, 62f, -20f),
+                (CityAreaId.A3_CivicSquare, "Hero_A3_TownHall", new[] { CityPointIds.A3_Square, CityPointIds.A3_Briefing }, CityPointIds.A3_TownHall, 56f, 20f),
+                (CityAreaId.A4_RailwayStationYard, "Hero_A4_StationYard", new[] { CityPointIds.A4_Arrival, CityPointIds.A4_Platform1 }, CityPointIds.A4_ClockTower, 56f, -20f),
+                (CityAreaId.A5_Seafront, "Hero_A5_Promenade", new[] { CityPointIds.A5_CornerPromenade, CityPointIds.A5_CornerArcade }, CityPointIds.A5_BigWheel, 62f, 20f),
+                (CityAreaId.A6_NorthEnd, "Hero_A6_NorthEnd", new[] { CityPointIds.A6_CornerBramley, CityPointIds.A6_PubNorthEnd }, CityPointIds.A6_TowerBlock, 56f, -20f),
+                (CityAreaId.A8_OldTown, "Hero_A8_ChurchSquare", new[] { CityPointIds.A8_Square, CityPointIds.A8_CornerMarketCross }, CityPointIds.A8_Church, 58f, -20f),
             };
             foreach (var h in heroes)
             {
@@ -158,7 +157,10 @@ namespace HooliganManager.Frontend.EditorTools
                 var subject = sp.Position; var landmark = lm ? lm.Position : subject + Vector3.forward * 40f;
                 var toward = landmark - subject; toward.y = 0f;
                 float heading = Mathf.Atan2(toward.x, toward.z) * Mathf.Rad2Deg + h.turn;     // camera looks from the subject side toward the landmark, turned for the diagonal street
-                var focus = subject + toward * .22f;                                           // the subject sits low in the frame, the landmark in the upper third
+                // 25 Dec (unity-lane review: landmark missing in A1/A3/A5/A6/A7): the focus is set from the landmark, so it is always on the view axis, 24 m ahead of the screen centre = upper third
+                var hv = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
+                var focus = landmark - hv * (h.area == CityAreaId.A2_StadiumQuarter ? 40f : 24f);   // the stadium wall is huge: further back so it is not a wall across the frame
+                focus.y = subject.y;
                 P(h.name + " subject " + sp.Id + " " + subject + " landmark " + (lm ? lm.Id : "none") + " heading " + heading.ToString("0"));
                 var rig = CityCameraRig.Instance;
                 float dPitch = 40f - (rig ? rig.PitchFor(h.dist) : 37f), dYaw = heading - (rig ? rig.Yaw : 45f);
