@@ -50,11 +50,16 @@ namespace HooliganManager.Audio
 
         void Awake()
         {
+            if (Instance && Instance != this) { Destroy(gameObject); return; }   // 24 Dec: exactly one music owner, also if a copy is ever placed in a scene
+            Instance = this;
             profile = Resources.Load<MusicProfile>("Presentation/MusicProfile");
             for (int i = 0; i < src.Length; i++) src[i] = MakeSource("Music " + i, true);
             active = src[0];
             under = MakeSource("Music underlay", true); under.loop = true;
             if (!profile) return;
+            // 24 Dec: with the playlists filled, the old per-state tracks (UrbanTheme, Espionage, Police loop, win jingle) are never music:
+            // frontend = Assets/Audio/Music/Frontend only, gameplay (city, matchday, police, result) = Assets/Audio/Music/Gameplay only.
+            if (profile.frontendPlaylist.Count > 0 || profile.gameplayPlaylist.Count > 0) return;
             foreach (var t in profile.tracks)
             {
                 if (t == null || !t.clip) continue;
@@ -108,7 +113,7 @@ namespace HooliganManager.Audio
             return MusicState.City;
         }
 
-        static bool Gameplay(MusicState s) => s == MusicState.City || s == MusicState.Matchday || s == MusicState.Police;
+        static bool Gameplay(MusicState s) => s == MusicState.City || s == MusicState.Matchday || s == MusicState.Police || s == MusicState.Result;
         List<AudioClip> playingList; float sfxDuck = 1f;
         readonly Dictionary<List<AudioClip>, AudioClip> lastOf = new Dictionary<List<AudioClip>, AudioClip>();
 

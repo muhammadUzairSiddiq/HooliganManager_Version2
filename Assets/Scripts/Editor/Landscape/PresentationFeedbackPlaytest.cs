@@ -194,7 +194,7 @@ public static class PresentationFeedbackPlaytest
         var profile = Resources.Load<GameFeedbackProfile>("Presentation/GameFeedbackProfile");
         Check(profile && profile.cues.Length == Enum.GetValues(typeof(GameFeedbackEvent)).Length && profile.cues.All(c => c.clip && c.clip.samples > 0), "Every semantic event references an imported, non-empty authored clip");
         Check(profile.menuMusic && profile.explorationMusic && profile.matchdayMusic && profile.menuMusic != profile.matchdayMusic, "Menu/exploration and matchday use distinct authored music cues");
-        Check(UnityEngine.Object.FindObjectsByType<GameFeedback>(FindObjectsSortMode.None).Length == 1 && owner.GetComponentsInChildren<AudioSource>().Length == 10, "One persistent service owns exactly two music sources and eight effects voices");
+        Check(UnityEngine.Object.FindObjectsByType<GameFeedback>(FindObjectsSortMode.None).Length == 1 && owner.GetComponentsInChildren<AudioSource>().Length == 8, "One persistent service owns eight effects voices and no music (MusicDirector owns music)");
         Check(Mathf.Approximately(GameFeedback.MusicVolume, .35f) && Mathf.Approximately(GameFeedback.SfxVolume, .65f), "Existing campaign MusicVolume/SFXVolume are honored when new global preferences are absent");
         var front = UnityEngine.Object.FindFirstObjectByType<LandscapeFrontEnd>(); front.Navigate("settings"); yield return null;
         var panel = front.settingsPanel.transform.Find("Settings");
@@ -204,8 +204,8 @@ public static class PresentationFeedbackPlaytest
         musicSlider.value = .27f; sfxSlider.value = .41f;
         Check(Mathf.Approximately(GameFeedback.MusicVolume, .27f) && Mathf.Approximately(GameFeedback.SfxVolume, .41f), "Actual settings slider callbacks independently update music and effects volumes");
         var mute = panel.Find("MusicMute").GetComponent<Button>(); mute.onClick.Invoke(); yield return null;
-        var musicSources = owner.GetComponentsInChildren<AudioSource>().Where(s => s.gameObject.name.StartsWith("Music ")).ToArray();
-        Check(GameFeedback.MusicMuted && !GameFeedback.SfxMuted && musicSources.All(s => s.mute), "Music mute affects both music channels without muting effects");
+        var musicSources = HooliganManager.Audio.MusicDirector.Instance ? HooliganManager.Audio.MusicDirector.Instance.GetComponentsInChildren<AudioSource>() : new AudioSource[0];
+        Check(GameFeedback.MusicMuted && !GameFeedback.SfxMuted && musicSources.Length > 0 && musicSources.All(s => s.volume == 0), "Music mute silences the one music owner without muting effects");
         mute.onClick.Invoke(); panel.Find("SfxMute").GetComponent<Button>().onClick.Invoke(); yield return null;
         Check(!GameFeedback.MusicMuted && GameFeedback.SfxMuted && owner.GetComponentsInChildren<AudioSource>().Where(s => s.gameObject.name.StartsWith("SFX ")).All(s => s.mute), "Effects mute affects all eight voices without muting music");
         var crowdHost = new GameObject("Muted stadium QA"); crowdHost.AddComponent<StadiumCrowdAudio>(); yield return null;
@@ -229,16 +229,8 @@ public static class PresentationFeedbackPlaytest
         yield return new WaitForSecondsRealtime(.75f); Check(burst.ActiveCount == 0, "Success effects retire themselves after their bounded lifetime");
         GameFeedback.ReducedMotion = true; GameFeedback.Emit(GameFeedbackEvent.BuildComplete); yield return null;
         Check(burst.ActiveCount == 0, "Reduced motion suppresses success particles while leaving semantic audio available"); GameFeedback.ReducedMotion = false;
-        // Change only the runtime profile copy to drive the real crossfade with two real clips.
-        var clone = UnityEngine.Object.Instantiate(profile); clone.menuMusic = profile.matchdayMusic;
-        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        typeof(GameFeedback).GetField("profile", flags).SetValue(owner, clone);
-        typeof(GameFeedback).GetMethod("SelectMusic", flags).Invoke(owner, null);
-        yield return new WaitForSecondsRealtime(.15f);
-        Check(musicSources.All(s => s.volume > 0) && musicSources.Select(s => s.clip).Distinct().Count() == 2, "The real music mixer crossfades two imported cues concurrently");
-        yield return new WaitForSecondsRealtime(1.6f);
-        Check(musicSources.Single(s => s.clip == profile.matchdayMusic).volume > 0 && musicSources.Single(s => s.clip == profile.menuMusic).volume == 0, "Completed crossfade retires the outgoing cue rather than accumulating music sources");
-        typeof(GameFeedback).GetField("profile", flags).SetValue(owner, profile); UnityEngine.Object.Destroy(clone);
+        // 24 Dec: one music owner in the whole game (the old GameFeedback crossfade is gone)
+        Check(UnityEngine.Object.FindObjectsByType<HooliganManager.Audio.MusicDirector>(FindObjectsSortMode.None).Length == 1 && !owner.GetComponentsInChildren<AudioSource>().Any(s => s.gameObject.name.StartsWith("Music ")), "Exactly one MusicDirector plays music; GameFeedback has no music source");
         front.Navigate("close-settings"); var saved = SaveDataInLocal.DataLoad();
         Check(saved != null && Mathf.Approximately(saved.MusicVolume, .27f) && Mathf.Approximately(saved.SFXVolume, .41f), "Save & Close durably preserves both channel values in the isolated native campaign");
         float priorScale=Time.timeScale;GameFeedback.OpenSettings();yield return null;
@@ -264,7 +256,7 @@ public static class PresentationFeedbackPlaytest
         GameFeedback.MusicMuted = true; GameFeedback.SfxMuted = true; GameFeedback.ReducedMotion = true; GameFeedback.SavePreferences();
         SceneManager.LoadScene(GameManager.SCENE_MAIN_MENU); yield return new WaitForSecondsRealtime(.8f);
         Check(GameFeedback.MusicMuted && GameFeedback.SfxMuted && GameFeedback.ReducedMotion && Mathf.Approximately(GameFeedback.MusicVolume, .27f) && Mathf.Approximately(GameFeedback.SfxVolume, .41f), "Actual menu reload preserves independent volume, mute and reduced-motion preferences");
-        Check(UnityEngine.Object.FindObjectsByType<GameFeedback>(FindObjectsSortMode.None).Length == 1 && owner.GetComponentsInChildren<AudioSource>().Length == 10, "Scene reload retains one bounded audio service rather than stacking music owners");
+        Check(UnityEngine.Object.FindObjectsByType<GameFeedback>(FindObjectsSortMode.None).Length == 1 && owner.GetComponentsInChildren<AudioSource>().Length == 8 && UnityEngine.Object.FindObjectsByType<HooliganManager.Audio.MusicDirector>(FindObjectsSortMode.None).Length == 1, "Scene reload retains one bounded audio service and one music owner rather than stacking music owners");
     }
 }
 public sealed class PresentationFeedbackRunner : MonoBehaviour { }

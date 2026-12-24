@@ -80,6 +80,13 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - Victory and level complete: trophy drop with bounce, reward tiles and the unlock card flip in, XP bar fill + count-up, level-up flash.
   - Loading unchanged: it already has the spark trail, ticking percent and sliding tips, and the developer asked to keep 08 exactly.
   - Not run in Unity yet; unity-lane to record a motion strip.
+- **Double music fix (24 Dec, developer report):**
+  - Cause: `GameFeedback` and `MusicDirector` both booted `BeforeSceneLoad`, in no fixed order. When GameFeedback came first, `MusicDirector.Handles` was still false, so it started the old `menuMusic` (UrbanTheme.ogg). Its Update then kept that clip playing for the whole session under the new frontend playlist.
+  - Fix: GameFeedback owns no music source any more (its ducking goes to `MusicDirector.Duck`). MusicDirector refuses a second copy, and with the playlists filled it never loads the old per-state tracks: frontend = Assets/Audio/Music/Frontend only; city, matchday, police and result = Assets/Audio/Music/Gameplay only.
+  - No scene or prefab holds an AudioSource, and menu_music.wav / gameplay_music.wav are referenced by no code, scene or asset (only editor import rules mention them), so the files stay for the Group B deletion.
+  - New check: Hooligan > Checks > Music single source (`MusicSourceCheck`, also batch). It fails on a looping AudioSource with a music clip in any scene or prefab, or on a playlist clip from the wrong folder.
+  - `PresentationFeedbackPlaytest` now expects 8 SFX voices and exactly one MusicDirector.
+  - Not run in Unity.
 - **Gameplay HUD juice (24 Dec, layout unchanged):**
   - Command tiles: a locked tap shakes and flashes a lock; a newly unlocked tile glows once. Press squash and ripple were already in.
   - Objective rail: a goal turning current slides in; a completed goal flashes gold and its check pops. No separate slide-out, because the HUD reuses the row for the next goal in the same refresh.
