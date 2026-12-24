@@ -132,7 +132,7 @@ namespace HooliganManager.UIKit.Wp15
             if (role == Wp15Accent.Steel && Wp15Glass.Round)
             {   // 24 Dec theme: neutral buttons are glass, like the menu's round buttons
                 img.sprite = Wp15Glass.Round; img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = Mathf.Clamp(110f / Mathf.Max(40f, h), .8f, 2.4f); img.color = Color.white;
-                var drop = img.GetComponent<Shadow>() ?? img.gameObject.AddComponent<Shadow>(); drop.effectColor = new Color(0, 0, 0, .55f); drop.effectDistance = new Vector2(0, -6);
+                var drop = img.GetComponent<Shadow>(); if (!drop) drop = img.gameObject.AddComponent<Shadow>(); drop.effectColor = new Color(0, 0, 0, .55f); drop.effectDistance = new Vector2(0, -6);
                 if (!img.GetComponent<KitPress>()) img.gameObject.AddComponent<KitPress>();
                 foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true)) t.color = Color.white;
                 foreach (var t in img.GetComponentsInChildren<Text>(true)) t.color = Color.white;
@@ -141,7 +141,7 @@ namespace HooliganManager.UIKit.Wp15
             float ppu = Mathf.Clamp(100f / Mathf.Max(40f, h), .7f, 2.2f);
             img.sprite = Wp15StyleAtlas.Get("btnBody"); img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = ppu;
             img.color = Wp15Style.Face(role);
-            var depth = img.GetComponent<Shadow>() ?? img.gameObject.AddComponent<Shadow>();
+            var depth = img.GetComponent<Shadow>(); if (!depth) depth = img.gameObject.AddComponent<Shadow>();
             depth.effectColor = Wp15Style.Base(role); depth.effectDistance = new Vector2(0, -6); depth.useGraphicAlpha = true;
             if (!img.transform.Find("KitGloss"))
             {

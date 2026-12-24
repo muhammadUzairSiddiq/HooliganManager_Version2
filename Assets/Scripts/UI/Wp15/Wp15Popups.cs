@@ -62,7 +62,7 @@ namespace HooliganManager.UIKit.Wp15
                 Wp15Motion.FadeTo(Wp15Ui.Group(blur), 0f, 1f, .2f);
             }
             var inner = Wp15Ui.Rect("Safe", root); Wp15Ui.Fill(inner); inner.gameObject.AddComponent<SafeAreaFitter>();
-            if (currencyBar) { var bar = Wp15CurrencyBar.Create(inner, Wp15Anchor.TopRight, 48, 28); }
+            if (currencyBar) { var bar = Wp15CurrencyBar.Create(inner, Wp15Anchor.TopRight, 60, 64, true, true); }   // 25 Dec: compact (cash + gems) like every page; the 4-chip bar was cut at the right edge
             var panel = Wp15Ui.Panel("Panel", inner, Wp15Anchor.Center, 0, topOffset, w, h);
             Wp15Motion.Open(panel.rectTransform, Wp15Ui.Group(panel.rectTransform), .03f, .8f);   // 24 Dec motion pass: card 0.8 → 1 ease-out-back + fade
             Wp15Sfx.Pop();

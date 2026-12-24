@@ -322,13 +322,13 @@ namespace HooliganManager.UIKit.Wp15
             if (Wp15Account.IsGuest)
             {
                 var link = Wp15Ui.Button(right.transform, "Link email account", "user", Wp15Accent.Firm, Wp15ButtonSize.Medium, Wp15Anchor.TopLeft, 40, by, RightW - 80);
-                link.Clicked += LinkPopup; buttons.Add((RectTransform)link.transform); by += 120;
+                link.Clicked += () => LinkPopup(Rebuild); buttons.Add((RectTransform)link.transform); by += 120;
             }
             var logout = Wp15Ui.Button(right.transform, "Log out", null, Wp15Accent.Steel, Wp15ButtonSize.Medium, Wp15Anchor.TopLeft, 40, by, (RightW - 100) / 2f);
-            logout.Clicked += AskLogOut; buttons.Add((RectTransform)logout.transform);
+            logout.Clicked += () => AskLogOut(); buttons.Add((RectTransform)logout.transform);
             var del = Wp15Ui.Button(right.transform, "Delete account", null, Wp15Accent.Steel, Wp15ButtonSize.Medium, Wp15Anchor.TopLeft, 60 + (RightW - 100) / 2f, by, (RightW - 100) / 2f);
             if (del.label) del.label.color = Wp15Theme.Hex(0xFF9BA1);
-            del.Clicked += AskDelete; buttons.Add((RectTransform)del.transform); by += 120;
+            del.Clicked += () => AskDelete(); buttons.Add((RectTransform)del.transform); by += 120;
             if (!string.IsNullOrEmpty(Wp15Popups.PrivacyPolicyUrl))
             {
                 var pp = Wp15Ui.Button(right.transform, "Privacy policy", "lock", Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.TopLeft, 40, by, RightW - 80);
@@ -387,22 +387,24 @@ namespace HooliganManager.UIKit.Wp15
 
         // ------------------------------------------------------------------ account
 
-        void AskLogOut()
+        /// <summary>Log out with a confirm (also used by Settings > Account). <paramref name="back"/> runs on cancel.</summary>
+        public static void AskLogOut(Action back = null)
         {
             bool guest = Wp15Account.IsGuest;
             string detail = guest
                 ? "You are a guest: your progress is only on this device. Link an email first to keep it on another phone."
                 : "You can sign back in with your email.";
-            Wp15Popups.Confirm("Log out?", "Log out", detail, "user", Currency.Cash, 0, "Log out", Wp15Account.LogOut);
+            Wp15Popups.Confirm("Log out?", "Log out", detail, "user", Currency.Cash, 0, "Log out", Wp15Account.LogOut, back);
         }
 
-        void AskDelete()
+        public static void AskDelete(Action back = null)
         {
             Wp15Popups.Confirm("Delete account?", "Delete account", "This removes your firm, police career, progress and settings. It cannot be undone.", "close", Currency.Cash, 0, "Continue",
-                () => Wp15Popups.Confirm("Are you sure?", "Delete everything", "Last step: your account and all progress will be deleted now.", "close", Currency.Cash, 0, "Delete", Wp15Account.DeleteAccount));
+                () => Wp15Popups.Confirm("Are you sure?", "Delete everything", "Last step: your account and all progress will be deleted now.", "close", Currency.Cash, 0, "Delete", Wp15Account.DeleteAccount, back), back);
         }
 
-        void LinkPopup()
+        /// <summary>Link email for a guest (Profile and Settings > Account). <paramref name="after"/> runs when the popup closes (cancel or linked).</summary>
+        public static void LinkPopup(Action after = null)
         {
             var panel = Wp15Popups.Frame("LinkEmail", 1000, 760, 0, false);
             Wp15Ui.Ribbon(panel.transform, "Link email", Wp15Accent.Reward, Wp15Anchor.Top, 0, -38, 600, 80, 48);
@@ -412,7 +414,7 @@ namespace HooliganManager.UIKit.Wp15
             var pass = Field(panel.transform, "", 100, 360, 800, "Password (6+ characters)", TMP_InputField.ContentType.Password);
             var msg = Wp15Ui.Text(panel.transform, "", Wp15Anchor.Top, 0, 460, 880, 44, 28, Wp15Theme.Hex(0xFF9BA1), false, TextAlignmentOptions.Center);
             var cancel = Wp15Ui.Button(panel.transform, "Cancel", null, Wp15Accent.Steel, Wp15ButtonSize.Medium, Wp15Anchor.BottomLeft, 60, 50, 360);
-            cancel.Clicked += Wp15Popups.Close;
+            cancel.Clicked += () => { Wp15Popups.Close(); after?.Invoke(); };
             var go = Wp15Ui.Button(panel.transform, "Link", null, Wp15Accent.Firm, Wp15ButtonSize.Medium, Wp15Anchor.BottomRight, 60, 50, 480);
             go.Primary(); bool busy = false;
             go.Clicked += () =>
@@ -427,7 +429,7 @@ namespace HooliganManager.UIKit.Wp15
                 {
                     busy = false;
                     if (!ok) { msg.color = Wp15Theme.Hex(0xFF9BA1); msg.text = string.IsNullOrEmpty(m) ? "Could not link. Try again." : m; return; }
-                    Wp15Popups.Close(); Wp15Toast.Show("Email linked: progress is safe"); Rebuild();
+                    Wp15Popups.Close(); Wp15Toast.Show("Email linked: progress is safe"); after?.Invoke();
                 });
             };
         }

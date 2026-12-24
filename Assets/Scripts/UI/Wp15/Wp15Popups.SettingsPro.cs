@@ -92,7 +92,7 @@ namespace HooliganManager.UIKit.Wp15
             var tg = Wp15Ui.Toggle(row, on, set);
             Wp15Ui.Place((RectTransform)tg.transform, Wp15Anchor.Right, 40, 0, 100, 54);
             var hit = row.GetComponent<Image>();   // the whole row toggles: 120 units tall, not just the 54-unit switch
-            var btn = row.gameObject.GetComponent<Button>() ?? row.gameObject.AddComponent<Button>();
+            var btn = row.gameObject.GetComponent<Button>(); if (!btn) btn = row.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None; btn.targetGraphic = hit;
             btn.onClick.AddListener(() => tg.isOn = !tg.isOn);
         }
@@ -170,7 +170,16 @@ namespace HooliganManager.UIKit.Wp15
                 if (IapService.Instance) IapService.Instance.Restore();
                 Wp15Toast.Show(IapService.Instance && !string.IsNullOrEmpty(IapService.Instance.Status) ? IapService.Instance.Status : "Restore requested");
             });
+            // 25 Dec (developer): account actions here too, same dialogs as the Profile page. Cancel / done reopens this tab.
+            string mail = Wp15Account.Masked(Wp15Account.Email);
+            InfoPro(p, "Account", Wp15Account.Status + (mail.Length > 0 ? "  \u00B7  " + mail : ""));
+            if (Wp15Account.IsGuest)
+                ButtonPro(p, "Link email", "Keep your progress if you change phone", "Link email", () => { if (Busy()) return; Wp15ProfileScreen.LinkPopup(() => SettingsPro(3)); });
+            ButtonPro(p, "Log out", Wp15Account.IsGuest ? "Guest progress stays only on this device" : "Sign back in with your email", "Log out", () => { if (Busy()) return; Wp15ProfileScreen.AskLogOut(() => SettingsPro(3)); });
         }
+
+        /// <summary>Account changes only from the menus, never in the middle of a match.</summary>
+        static bool Busy() { if (!MobileLifecycle.InMatch) return false; Wp15Toast.Show("Open this from the main menu"); return true; }
 
         static void PrivacyPage(Transform p)
         {

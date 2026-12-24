@@ -90,7 +90,7 @@ namespace HooliganManager.UIKit.Wp15
 
         public static HorizontalLayoutGroup Row(RectTransform rt, float spacing, TextAnchor align = TextAnchor.MiddleLeft, bool expandWidth = false)
         {
-            var h = rt.GetComponent<HorizontalLayoutGroup>() ?? rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var h = rt.GetComponent<HorizontalLayoutGroup>(); if (!h) h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();   // 25 Dec: no ?? on Unity objects (editor fake-null)
             h.spacing = spacing; h.childAlignment = align; h.childControlWidth = expandWidth; h.childControlHeight = false;
             h.childForceExpandWidth = expandWidth; h.childForceExpandHeight = false; return h;
         }
@@ -99,7 +99,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             // 24 Dec: reuse the existing group. A rebuilt page (settings tab switch) called this twice; AddComponent then
             // returned null (one LayoutGroup per object), the NullReference aborted the rebuild and the tab stayed empty.
-            var v = rt.GetComponent<VerticalLayoutGroup>() ?? rt.gameObject.AddComponent<VerticalLayoutGroup>();
+            var v = rt.GetComponent<VerticalLayoutGroup>(); if (!v) v = rt.gameObject.AddComponent<VerticalLayoutGroup>();   // 25 Dec: no ?? on Unity objects (editor fake-null)
             v.spacing = spacing; v.childAlignment = TextAnchor.UpperLeft; v.childControlWidth = true; v.childControlHeight = false;
             v.childForceExpandWidth = true; v.childForceExpandHeight = false; if (padding != null) v.padding = padding; return v;
         }
@@ -346,7 +346,8 @@ namespace HooliganManager.UIKit.Wp15
         {
             var rt = Rect("Segmented", parent); rt.sizeDelta = new Vector2(900, 76);
             var bg = rt.gameObject.AddComponent<Image>(); bg.sprite = Wp15Atlas.Get("frame"); bg.type = UnityEngine.UI.Image.Type.Sliced; bg.color = T.track;
-            var row = Rect("Options", rt); Fill(row, 6, 6, 6, 6); Row(row, 6, TextAnchor.MiddleCenter, true).childControlHeight = true;
+            var row = Rect("Options", rt); Fill(row, 6, 6, 6, 6);
+            { var hl = Row(row, 6, TextAnchor.MiddleCenter, true); hl.childControlHeight = true; hl.childForceExpandHeight = true; }   // 25 Dec: cells fill the height (were a thin bar with hidden labels)
             var seg = rt.gameObject.AddComponent<Wp15Segmented>(); seg.Build(row, options, selected, changed);
             return seg;
         }

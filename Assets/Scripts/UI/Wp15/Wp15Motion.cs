@@ -139,19 +139,15 @@ namespace HooliganManager.UIKit.Wp15
         public static void Rise(RectTransform[] items, float delay = 0f, float step = .05f)
         {
             if (items == null || !Application.isPlaying || Reduced) return;
-            Transform rebuilt = null;
-            for (int i = 0; i < items.Length; i++)
-            {
-                var p = items[i] ? items[i].parent : null;
-                if (p && p != rebuilt && p.GetComponent<UnityEngine.UI.LayoutGroup>()) { UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)p); rebuilt = p; }
-            }
             for (int i = 0; i < items.Length; i++)
             {
                 var rt = items[i]; if (!rt || !rt.gameObject.activeInHierarchy) continue;
                 float d = delay + i * step;
-                SlideIn(rt, new Vector2(0, -24), d, .3f);
+                // 25 Dec: layout children (grids, rows, tiles) never move: fade + a small scale pop only. Free rects also rise 24 px.
+                bool laid = LayoutDriven(rt);
+                if (!laid) SlideIn(rt, new Vector2(0, -24), d, .3f);
                 FadeTo(Wp15Ui.Group(rt), 0f, 1f, .22f, d);
-                rt.localScale = new Vector3(.96f, .96f, 1f); ScaleTo(rt, 1f, .3f, d);
+                float s0 = laid ? .9f : .96f; rt.localScale = new Vector3(s0, s0, 1f); ScaleTo(rt, 1f, .3f, d);
             }
         }
 
@@ -338,6 +334,15 @@ namespace HooliganManager.UIKit.Wp15
 
         // ---------- runner ----------
 
+        /// <summary>True when a parent layout group (or a ScrollRect content fitter) positions this rect.</summary>
+        public static bool LayoutDriven(RectTransform rt)
+        {
+            if (!rt) return false;
+            var p = rt.parent; if (!p) return false;
+            var lg = p.GetComponent<UnityEngine.UI.LayoutGroup>(); if (!lg || !lg.enabled) return false;
+            var le = rt.GetComponent<UnityEngine.UI.LayoutElement>(); return !(le && le.ignoreLayout);
+        }
+
         static Vector3 Home(RectTransform rt)
         {
             // a running position/shake tween already knows the resting position; use it so repeated entries never drift
@@ -349,6 +354,10 @@ namespace HooliganManager.UIKit.Wp15
         static void Start(Kind kind, Ease ease, RectTransform rt, CanvasGroup g, float delay, float duration, Vector3 from, Vector3 to, float amount, TMPro.TMP_Text text = null, string format = null)
         {
             bool positional = kind == Kind.Position || kind == Kind.Shake;
+            // 25 Dec (18:9 layout bug): a layout group owns its children's positions. A position tween on such a child captured the
+            // pre-layout position (canvas not sized yet), wrote it every frame and left it there: cards in one column, rows behind the
+            // tabs, tiles at (0,0). Layout children get scale/alpha motion only; their position is never animated.
+            if (positional && LayoutDriven(rt)) return;
             bool scalar = kind == Kind.Scale || kind == Kind.Punch || kind == Kind.Bounce;
             int slot = -1;
             for (int i = 0; i < highWater; i++)

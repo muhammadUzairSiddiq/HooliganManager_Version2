@@ -122,12 +122,19 @@ namespace HooliganManager.UIKit.Wp15
 
             // ---- left: the cards (scrolls when the crew is big)
             if (roster.Count == 0) { Empty(); return; }
+            // 25 Dec (18:9 bug): viewport (mask + transparent raycast plate so a drag anywhere scrolls) -> content (grid + fitter).
+            // Wp15FitGrid picks 3-5 columns from the real width and spreads them, so the cards fill the space up to the firm panel.
             var view = Wp15Ui.Rect("Cards", content); Wp15Ui.Fill(view, 60, 50, 60 + 560 + 40, 220);
             view.gameObject.AddComponent<RectMask2D>();
+            var hit = view.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0); hit.raycastTarget = true;
             var grid = Wp15Ui.Rect("Grid", view); grid.anchorMin = new Vector2(0, 1); grid.anchorMax = new Vector2(1, 1); grid.pivot = new Vector2(.5f, 1); grid.offsetMin = grid.offsetMax = Vector2.zero;
             var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(390, 505); gl.spacing = new Vector2(40, 30); gl.startAxis = GridLayoutGroup.Axis.Horizontal;
+            gl.padding = new RectOffset(0, 0, 8, 40); gl.childAlignment = TextAnchor.UpperCenter;
+            gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 4;
             grid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = grid; sr.horizontal = false; sr.viewport = view; sr.movementType = ScrollRect.MovementType.Elastic;
+            view.gameObject.AddComponent<Wp15FitGrid>().grid = gl;
+            var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = grid; sr.horizontal = false; sr.vertical = true; sr.viewport = view;
+            sr.movementType = ScrollRect.MovementType.Elastic; sr.inertia = true; sr.decelerationRate = .135f; sr.scrollSensitivity = 40f;
             float maxStr = 1f; foreach (var a in roster) maxStr = Mathf.Max(maxStr, a.Strength);
             var pops = new List<RectTransform>();
             for (int i = 0; i < roster.Count; i++) pops.Add(Card(grid, roster[i], i == 0, maxStr));
@@ -342,6 +349,7 @@ namespace HooliganManager.UIKit.Wp15
                 bool isDone = n <= done, next = n == done + 1;
                 var t = Wp15Ui.Image("L" + n, row, Wp15Glass.Panel(false), isDone ? new Color(.55f, 1f, .7f, 1f) : next ? new Color(1f, .8f, .4f, 1f) : new Color(1, 1, 1, .45f));
                 t.type = Image.Type.Sliced; t.pixelsPerUnitMultiplier = 2.2f;
+                { var le = t.gameObject.AddComponent<LayoutElement>(); le.minWidth = 0; le.preferredWidth = 0; le.flexibleWidth = 1; }   // 25 Dec: every tile gets the same share of the row (locked tiles were squeezed)
                 if (next) { var o = t.gameObject.AddComponent<Outline>(); o.effectColor = Wp15Glass.Gold; o.effectDistance = new Vector2(3, -3); }
                 if (!isDone && !next) { Wp15Ui.Image("Lock", t.transform, Wp15Anchor.Center, 0, 0, 70, 70, Wp15Atlas.Icon("lock"), new Color(1, 1, 1, .75f)).preserveAspect = true; continue; }
                 Wp15Ui.Text(t.transform, n.ToString(), Wp15Anchor.Center, 0, -14, 120, 70, 56, Color.white, true, TextAlignmentOptions.Center);
@@ -476,6 +484,34 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Ui.Text(row.transform, r.rep.ToString("N0"), Wp15Anchor.Right, 230, 0, 190, 70, 44, Color.white, true, TextAlignmentOptions.MidlineRight);
             Wp15Ui.Text(row.transform, r.wins.ToString("N0"), Wp15Anchor.Right, 30, 0, 160, 70, 44, Color.white, true, TextAlignmentOptions.MidlineRight);
             return row.rectTransform;
+        }
+    }
+}
+
+namespace HooliganManager.UIKit.Wp15
+{
+    /// <summary>
+    /// 25 Dec: sets a grid's column count from the viewport's real width (3-5 cards of 390 at 1920x1080 / 2400x1080) and spreads
+    /// the spare width into the gaps (40-90), so the cards fill the space. Runs only when the width changes, never per frame otherwise.
+    /// </summary>
+    public sealed class Wp15FitGrid : MonoBehaviour
+    {
+        public GridLayoutGroup grid; public int minColumns = 1, maxColumns = 5; public float minGap = 40f, maxGap = 90f;
+        float lastW = -1f;
+        void OnEnable() { lastW = -1f; Fit(); }
+        void OnRectTransformDimensionsChange() => Fit();
+        void LateUpdate() { if (lastW < 0f) Fit(); }
+        void Fit()
+        {
+            if (!grid) return;
+            float w = ((RectTransform)transform).rect.width;
+            if (w <= 1f || Mathf.Abs(w - lastW) < .5f) return;
+            lastW = w;
+            float cell = grid.cellSize.x;
+            int n = Mathf.Clamp(Mathf.FloorToInt((w + minGap) / (cell + minGap)), minColumns, maxColumns);
+            float gap = n > 1 ? Mathf.Clamp((w - n * cell) / (n - 1), minGap, maxGap) : 0f;
+            grid.constraintCount = n; grid.spacing = new Vector2(gap, grid.spacing.y);
+            LayoutRebuilder.MarkLayoutForRebuild((RectTransform)grid.transform);
         }
     }
 }
