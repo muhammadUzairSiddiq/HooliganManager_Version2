@@ -48,6 +48,34 @@ namespace HooliganManager.Frontend.EditorTools
             runner.Begin();
         }
 
+
+        /// <summary>No Play mode: data checks of the campaign levels L8-L12 (bridge command "progression-campaign", report Artifacts/NewCity/progression-campaign.txt).</summary>
+        [MenuItem("Hooligan Manager/Progression/Check Campaign Levels L8-L12 (data)")]
+        public static void CampaignDataCheck()
+        {
+            body.Clear(); passed = failed = 0;
+            Func<string, int> words = s => string.IsNullOrWhiteSpace(s) ? 0 : s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length;
+            Check(HooliganCampaign.All.Length == PlayerProgression.CampaignCount, "5 campaign levels");
+            for (int i = 0; i < HooliganCampaign.All.Length; i++)
+            {
+                var c = HooliganCampaign.All[i]; var line = StoryLines.Get(PlayerProgression.Mode.Hooligan, c.level);
+                Check(c.level == 8 + i, $"L{c.level} in order");
+                Check(!string.IsNullOrEmpty(c.firm) && !string.IsNullOrEmpty(c.leader) && words(c.taunt) > 0 && words(c.taunt) <= 10, $"L{c.level} firm, leader and a taunt of at most 10 words", c.taunt);
+                Check(words(line.intro) > 0 && words(line.intro) <= 10 && words(line.outro) <= 10 && (c.level == 12 || words(line.outro) > 0), $"L{c.level} story intro/outro at most 10 words", line.intro + " | " + line.outro);
+                Check(c.points != null && c.points.Length > 0 && c.points.All(p => !string.IsNullOrEmpty(p)), $"L{c.level} key points set");
+                Check(c.hp > 0 && c.dmg > 0 && c.rivals > 0, $"L{c.level} rivals set (hp {c.hp}, dmg {c.dmg}, count {c.rivals})");
+                if (i > 0) Check(c.hp >= HooliganCampaign.All[i - 1].hp && c.cash >= HooliganCampaign.All[i - 1].cash, $"L{c.level} difficulty and reward do not drop");
+            }
+            Check(HooliganCampaign.All.Select(c => c.firm).Distinct().Count() == 5, "five different firm names");
+            bool anyLive = HooliganManager.NewCity.CityWorldLayout.LiveLaterAreas.Length > 0;
+            if (!anyLive) Check(HooliganCampaign.Next() == null, "dormant: no campaign level while LiveLaterAreas is empty (stage 0)");
+            Check(HooliganCampaign.AwayArea(new PlayerData { LastSelectedDestination = "North End" }) == HooliganManager.NewCity.CityAreaId.A4_RailwayStationYard || anyLive, "away trip still goes to A4 while the new areas are dormant");
+            Directory.CreateDirectory(Path.GetDirectoryName(CampaignReport));
+            File.WriteAllLines(CampaignReport, new[] { $"PROGRESSION CAMPAIGN DATA {(failed == 0 ? "PASS" : "FAIL")} ({passed} passed, {failed} failed) {DateTime.Now:yyyy-MM-dd HH:mm:ss}", "Data only, no Play mode.", "" }.Concat(body));
+            Debug.Log("[progression-campaign] " + passed + " passed, " + failed + " failed");
+        }
+        const string CampaignReport = "Artifacts/NewCity/progression-campaign.txt";
+
         static void Check(bool ok, string what, string detail = null)
         {
             if (ok) passed++; else failed++;

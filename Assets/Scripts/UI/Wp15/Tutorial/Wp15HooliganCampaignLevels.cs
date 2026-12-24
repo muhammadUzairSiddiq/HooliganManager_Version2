@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HooliganManager.NewCity;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace HooliganManager.UIKit.Wp15
+{
+    /// <summary>
+    /// Hooligan campaign levels L8-L12 (24 Dec), same framework as L1-L7 (light Wp15Ftue per level, StoryLines rows 8-12, idle hints, clean retry).
+    /// Dormant until the chapter's area is streamed: <see cref="HooliganCampaign.Next"/> is null while CityWorldLayout.LiveLaterAreas is empty.
+    /// </summary>
+    public static partial class Wp15HooliganLevels
+    {
+        static readonly List<Vector3> guardLog = new List<Vector3>();
+        static bool campaignHooked;
+
+        /// <summary>Basics are done: start the next campaign level when its area is live and the player is standing in it. True only while one runs.</summary>
+        static bool TakeoverCampaign(PlayerData d)
+        {
+            if (Wp15Ftue.Running) return Wp15Ftue.Current.name.Contains("hlevel");
+            var c = HooliganCampaign.Next();
+            if (c == null || Time.unscaledTime < nextTry) return false;
+            var bm = BattleManager.instance;
+            if (!bm || !bm.BattleActive || !AgentSelectionManager.instance || !CityGameplay.Instance) return false;
+            bool here = c.level == 12 ? CityGameplay.HomeMode && NewCityHooligan.Area == CityAreaId.A1_MarketStreet
+                                      : !CityGameplay.HomeMode && NewCityHooligan.Area == c.area;
+            if (!here) return false;
+            nextTry = Time.unscaledTime + 1f;
+            StartCampaign(c);
+            return true;
+        }
+
+        static void StartCampaign(HooliganCampaign.Chapter c)
+        {
+            Hook();
+            if (!campaignHooked) { campaignHooked = true; AgentSelectionManager.OrderIssued += (k, p) => { if (k == "GUARD") guardLog.Add(p); }; }
+            orders.Clear(); guardLog.Clear();
+            Wp15Ftue.ResetStep(IdOf(c.level));
+            var sel = AgentSelectionManager.instance;
+            Wp15Ftue.Config cfg;
+            switch (c.level)
+            {
+                case 8: cfg = C8(c, sel); break;
+                case 9: cfg = C9(c, sel); break;
+                case 10: cfg = C10(c, sel); break;
+                case 11: cfg = C11(c, sel); break;
+                default: cfg = C12(c, sel); break;
+            }
+            var outro = StoryLines.Outro(PlayerProgression.Mode.Hooligan, c.level);
+            if (!string.IsNullOrEmpty(outro) && cfg.Steps.Count > 0) cfg.Steps[cfg.Steps.Count - 1].Result = outro;
+            Wp15Ftue.Run(cfg).name = "WP15 FTUE " + IdOf(c.level);
+        }
+
+        static Wp15Ftue.Config CampCfg(HooliganCampaign.Chapter c)
+        {
+            var cfg = Cfg(c.level, c.title, "", 1);
+            cfg.GrantRewards = () =>
+            {
+                if (c.cash > 0) EconomyService.Grant(Currency.Cash, c.cash, "campaign_l" + c.level);
+                if (c.gems > 0) EconomyService.Grant(Currency.Gems, c.gems, "campaign_l" + c.level);
+                var d = GameManager.Data; if (d != null && c.reputation > 0) d.Reputation += c.reputation;
+            };
+            cfg.Finished = _ => { if (PlayerProgression.CampaignStage() == c.level - 8) PlayerProgression.CompleteCampaignStage(); };   // skipping still opens the next level: never stuck
+            return cfg;
+        }
+
+        // ── one rival group of a chapter: spawn, leader taunt, clean retry (same rules as L2) ──
+        sealed class Skirmish
+        {
+            readonly HooliganCampaign.Chapter c; readonly Func<int, Vector3> at; readonly int count; readonly string group;
+            readonly List<EnemyController> list = new List<EnemyController>();
+            int spawns; float pending, check;
+            public Skirmish(HooliganCampaign.Chapter chapter, int count, string group, Func<int, Vector3> at) { c = chapter; this.count = count; this.group = group; this.at = at; }
+
+            public Vector3? Centre()
+            {
+                var alive = list.Where(r => r && r.IsAlive && r.gameObject.activeInHierarchy).ToList();
+                if (alive.Count == 0) return null;
+                var s = Vector3.zero; foreach (var r in alive) s += r.transform.position; return s / alive.Count + Vector3.up;
+            }
+            public void Clear()
+            {
+                foreach (var r in list) if (r && r.IsAlive && r.gameObject.activeInHierarchy) RivalBodyPool.Release(r.gameObject);
+                list.Clear();
+            }
+            public void Spawn()
+            {
+                Clear(); var bm = BattleManager.instance; var lead = Lead(); if (!bm || !lead) return;
+                for (int i = 0; i < count; i++)
+                {
+                    var p = at(i);
+                    var r = bm.SpawnMatchdayFighter(p, c.firm, c.colour, c.hp, c.dmg, MatchdayUnitRole.RivalSupporter, c.firm + " \u00B7 " + group, true, true);
+                    if (!r) continue;
+                    r.isHostile = true; r.AlertToTarget(lead); list.Add(r);
+                }
+                if (list.Count > 0 && spawns == 0) Wp15Toast.Show(c.leader + ": " + c.taunt);
+                spawns++;
+            }
+            /// <summary>True when the group is beaten (or gone). Wipe-out / under 25% health: group leaves, crew healed and revived, fresh group after 3 s; 4 failed spawns count as done.</summary>
+            public bool Watch()
+            {
+                var bm = BattleManager.instance; if (!bm) return false;
+                if (pending > 0f) { if (Time.unscaledTime < pending) return false; pending = 0f; HealCrew(); Spawn(); }
+                if (list.Count == 0) { if (spawns >= 4) return true; pending = Time.unscaledTime + 2f; return false; }
+                if (list.All(r => !r || !r.IsAlive || !r.gameObject.activeInHierarchy)) return true;
+                if (Time.unscaledTime < check) return false;
+                check = Time.unscaledTime + 1f;
+                float hp = 0f, max = 0f; int alive = 0;
+                foreach (var a in bm.PlayerAgents) if (a && a.Data != null) { max += a.Data.MaxHp; if (a.IsAlive) { alive++; hp += a.CurrentHp; } }
+                if (alive == 0 || max > 0f && hp < max * .25f) { Clear(); pending = Time.unscaledTime + 3f; }
+                return false;
+            }
+        }
+
+        static Vector3? PointOrStreet(string id, float fallbackDistance)
+            => Point(id) ?? (Lead() ? StreetNear(Lead().transform.position, fallbackDistance) : null);
+
+        /// <summary>Walkable spots on a ring around a centre (NavMesh only: pavement/road, never walls).</summary>
+        static Vector3 Ring(Vector3 centre, int i, int n, float radius, float phase = 0f)
+        {
+            float a = (phase + i * 360f / Mathf.Max(1, n)) * Mathf.Deg2Rad;
+            var p = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * radius;
+            return NavMesh.SamplePosition(p, out var hit, 8f, NavMesh.AllAreas) ? hit.position : centre;
+        }
+
+        // ── L8 North End: scout the estate, clear the rec ground ──
+        static Wp15Ftue.Config C8(HooliganCampaign.Chapter c, AgentSelectionManager sel)
+        {
+            var cfg = CampCfg(c); Vector3? estate = null, rec = null; Skirmish fight = null;
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Scout the estate", Instruction = "Tap SCOUT, then the estate street", Waiting = "Tap SCOUT, then the street", Line = "Send a scout first.", Result = "Eyes on them. Now hit them.",
+                Enter = () => { orders.Remove("SCOUT"); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); estate = PointOrStreet(CityPointIds.A6_CornerEstateYard, 30f); },
+                OnHint = () => Reselect(sel), WorldTarget = () => estate, WorldSize = 240f,
+                Done = () => orders.ContainsKey("SCOUT"),
+            });
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Clear the rec ground", Instruction = "Attack the " + c.firm, Waiting = "Tap ATTACK, then a rival", Line = "Show them the door.", Result = "Rec ground cleared.",
+                Enter = () => { HealCrew(); rec = PointOrStreet(CityPointIds.A6_CornerRecGround, 30f); fight = new Skirmish(c, c.rivals, "rec ground", i => Ring(rec ?? Vector3.zero, i, c.rivals, 5f)); fight.Spawn(); },
+                Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
+                WorldTarget = () => fight?.Centre() ?? rec, WorldSize = 260f, Done = () => fight != null && fight.Watch(),
+            });
+            return cfg;
+        }
+
+        // ── L9 East Docks: three entrances, then hold the yard ──
+        static Wp15Ftue.Config C9(HooliganCampaign.Chapter c, AgentSelectionManager sel)
+        {
+            var cfg = CampCfg(c); Vector3[] gates = new Vector3[3]; Skirmish fight = null;
+            Func<int> covered = () => { int n = 0; foreach (var g in gates) if (guardLog.Any(p => CityBusinessSystem.HorizontalDistance(p, g) < 16f)) n++; return n; };
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Cover the entrances", Instruction = "Split the crew: GUARD each marked entrance", Waiting = "GUARD all three entrances", Line = "Three ways in. Cover them all.", Result = "All three covered. Let them come.",
+                Enter = () =>
+                {
+                    var yard = PointOrStreet(CityPointIds.A7_CornerContainerYard, 30f) ?? Vector3.zero;
+                    for (int i = 0; i < 3; i++) gates[i] = Ring(yard, i, 3, 20f, 90f);
+                    guardLog.Clear(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false);
+                },
+                OnHint = () => Reselect(sel),
+                WorldTarget = () => { for (int i = 0; i < 3; i++) if (!guardLog.Any(p => CityBusinessSystem.HorizontalDistance(p, gates[i]) < 16f)) return gates[i]; return null; }, WorldSize = 240f,
+                Done = () => covered() >= 3,
+            });
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Hold the yard", Instruction = "Beat the " + c.firm + " at every entrance", Waiting = "Hold the yard", Line = "They come from all three sides.", Result = "Yard held.",
+                Enter = () => { HealCrew(); fight = new Skirmish(c, c.rivals, "yard", i => gates[i % 3]); fight.Spawn(); },
+                Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
+                WorldTarget = () => fight?.Centre(), WorldSize = 260f, Done = () => fight != null && fight.Watch(),
+            });
+            return cfg;
+        }
+
+        // ── L10 Old Town: win the Shambles yard, then settle the square (beat them or PAY) ──
+        static Wp15Ftue.Config C10(HooliganCampaign.Chapter c, AgentSelectionManager sel)
+        {
+            var cfg = CampCfg(c); Vector3? yard = null, square = null; Skirmish a = null, b = null;
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Win the Shambles yard", Instruction = "Attack the " + c.firm, Waiting = "Tap ATTACK, then a rival", Line = "The yard first.", Result = "Yard won. Now the square.",
+                Enter = () => { HealCrew(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); yard = PointOrStreet(CityPointIds.A8_CornerShambles, 30f); a = new Skirmish(c, c.rivals / 2, "Shambles", i => Ring(yard ?? Vector3.zero, i, c.rivals / 2, 5f)); a.Spawn(); },
+                Exit = () => a?.Clear(), OnHint = () => Reselect(sel),
+                WorldTarget = () => a?.Centre() ?? yard, WorldSize = 260f, Done = () => a != null && a.Watch(),
+            });
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Settle the square", Instruction = "Beat them, or tap PAY to settle", Waiting = "Beat them or tap PAY", Line = "Fight, or pay them off. Your call.", Result = "Square settled.",
+                Enter = () => { orders.Remove("PAY"); HealCrew(); square = PointOrStreet(CityPointIds.A8_Square, 30f); b = new Skirmish(c, c.rivals - c.rivals / 2, "square", i => Ring(square ?? Vector3.zero, i, c.rivals, 6f)); b.Spawn(); },
+                Exit = () => b?.Clear(), OnHint = () => Reselect(sel),
+                WorldTarget = () => b?.Centre() ?? square, WorldSize = 260f, Done = () => b != null && (orders.ContainsKey("PAY") || b.Watch()),
+            });
+            return cfg;
+        }
+
+        // ── L11 Seafront: hit the arcade, then run for the extraction with the Prom Mob on your heels ──
+        static Wp15Ftue.Config C11(HooliganCampaign.Chapter c, AgentSelectionManager sel)
+        {
+            var cfg = CampCfg(c); Vector3? arcade = null, exit = null; Skirmish chase = null;
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Hit the arcade", Instruction = "Move the crew to the arcade", Waiting = "Tap the arcade street", Line = "In and out. Be quick.", Result = "Arcade hit. They're on to you.",
+                Enter = () => { if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); arcade = PointOrStreet(CityPointIds.A5_CornerArcade, 30f); },
+                OnHint = () => Reselect(sel), WorldTarget = () => arcade, WorldSize = 240f,
+                Done = () => arcade.HasValue && Crew(arcade.Value, 12f),
+            });
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Run for the extraction", Instruction = "Tap RETREAT or move out to the marked exit", Waiting = "Get to the exit", Line = "Don't stop. Don't fight.", Result = "Clean getaway.",
+                Enter = () =>
+                {
+                    HealCrew(); exit = PointOrStreet(CityPointIds.A5_Extraction, 40f);
+                    var from = Point(CityPointIds.A5_LaneWest) ?? (Lead() ? Lead().transform.position : Vector3.zero);
+                    chase = new Skirmish(c, c.rivals, "chasers", i => Ring(from, i, c.rivals, 4f)); chase.Spawn();
+                },
+                Exit = () => chase?.Clear(), OnHint = () => Reselect(sel),
+                WorldTarget = () => exit, WorldSize = 260f,
+                Done = () => exit.HasValue && Crew(exit.Value, 10f),
+            });
+            return cfg;
+        }
+
+        // ── L12 home finale: every firm raids the HQ ──
+        static Wp15Ftue.Config C12(HooliganCampaign.Chapter c, AgentSelectionManager sel)
+        {
+            var cfg = CampCfg(c); Skirmish fight = null;
+            cfg.GrantRewards += () => { Wp15Toast.Show(StoryLines.Outro(PlayerProgression.Mode.Hooligan, 12)); };
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Hold the HQ", Instruction = "Beat every firm at the gates", Waiting = "Hold the HQ", Line = "All four firms at once.", Result = "HQ held.",
+                Enter = () =>
+                {
+                    HealCrew(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false);
+                    var home = CityGameplay.Instance ? CityGameplay.Instance.Home : Vector3.zero;
+                    fight = new Skirmish(c, c.rivals, "siege", i => Ring(home, i, c.rivals, 24f)); fight.Spawn();
+                },
+                Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
+                WorldTarget = () => fight?.Centre(), WorldSize = 280f, Done = () => fight != null && fight.Watch(),
+            });
+            return cfg;
+        }
+    }
+}

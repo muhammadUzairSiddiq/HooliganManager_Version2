@@ -21,7 +21,9 @@ public static class PlayerProgression
             Patrol = "h.patrol", Retreat = "h.retreat", Matchday = "h.matchday", AwayDay = "h.awayday",
             // full game (after the last level): background systems the new player must not meet early
             Minimap = "h.minimap", Stats = "h.stats", Feed = "h.feed", HudFull = "h.hudfull",
-            ShopOffers = "h.shopoffers", Heat = "h.heat", Morale = "h.morale", Events = "h.events", RivalRaids = "h.rivalraids", Popups = "h.popups";
+            ShopOffers = "h.shopoffers", Heat = "h.heat", Morale = "h.morale", Events = "h.events", RivalRaids = "h.rivalraids", Popups = "h.popups",
+            // earned by the campaign levels L8-L12 (HooliganCampaign)
+            Scout = "h.scout", Split = "h.split", Settle = "h.settle", Run = "h.run", Leader = "h.leader";
         // Police: the new-player ladder (PoliceLessons): L1 move, L2 intervene, L3 arrest, L4 separate, L5 patrol/guard/block, L6 disperse/support, L7 escort, then the full campaign
         public const string PoliceSelect = "p.select", PoliceMove = "p.move", PoliceIntervene = "p.intervene", PoliceArrest = "p.arrest", PoliceSeparate = "p.separate",
             PolicePatrol = "p.patrol", PoliceDisperse = "p.disperse", PoliceEscort = "p.escort", PoliceFull = "p.full";
@@ -119,6 +121,8 @@ public static class PlayerProgression
                 if (Table[i].mode == Mode.Police && !HooliganManager.NewCity.Police.PoliceLessons.Enabled) return true;
                 return Level(Table[i].mode) >= Table[i].level;
             }
+        for (int i = 0; i < CampaignTable.Length; i++)
+            if (CampaignTable[i].feature == feature) return CampaignStage() >= CampaignTable[i].stage;
         return true;
     }
 
@@ -151,6 +155,36 @@ public static class PlayerProgression
         {
             try { OnUnlocked?.Invoke(f); } catch (Exception e) { Debug.LogException(e); }
         }
+        return true;
+    }
+
+    // ── Hooligan campaign levels L8-L12 (rival areas A6, A7, A8, A5 + the home finale; see HooliganCampaign) ──
+    public const int CampaignCount = 5;
+    /// <summary>Campaign levels finished after the basics (0..5). Level shown to the player = 8 + stage.</summary>
+    public static int CampaignStage()
+    {
+        var d = Data; if (d == null) return 0;
+        Ensure(d);
+        return Mathf.Clamp(d.ProgCampaign, 0, CampaignCount);
+    }
+
+    /// <summary>Features earned by finishing a campaign level (stage needed to have them): extra orders/lessons, never locks for old play.</summary>
+    static readonly (string feature, int stage)[] CampaignTable =
+    {
+        (F.Scout, 1), (F.Split, 2), (F.Settle, 3), (F.Run, 4), (F.Leader, 5),
+    };
+
+    /// <summary>The current campaign level is won: rewards are the caller's job, this opens the next level and its feature, saves, raises the events.</summary>
+    public static bool CompleteCampaignStage()
+    {
+        var d = Data; if (d == null) return false;
+        Ensure(d);
+        if (d.ProgCampaign >= CampaignCount) return false;
+        d.ProgCampaign++;
+        GameManager.Save();
+        try { OnLevelCompleted?.Invoke(Mode.Hooligan, 7 + d.ProgCampaign); } catch (Exception e) { Debug.LogException(e); }
+        for (int i = 0; i < CampaignTable.Length; i++)
+            if (CampaignTable[i].stage == d.ProgCampaign) { try { OnUnlocked?.Invoke(CampaignTable[i].feature); } catch (Exception e) { Debug.LogException(e); } }
         return true;
     }
 

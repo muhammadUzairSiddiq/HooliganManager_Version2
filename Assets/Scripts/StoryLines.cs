@@ -3,7 +3,7 @@
 /// no real club names. Each level has an intro (said by the speaker, icon + name) and an outro that hooks the next level.
 /// Hooligan: a new lad joins the firm, proves himself, holds the corner, builds the HQ, runs the street, first matchday, away day, leads the firm.
 /// Police: a probationer's first shift, calms the street, first arrest, leads two teams, walks the beat, matchday command, protest command, inspector.
-/// Level 8 is the full game: it has an intro only. Both lanes read this file and only edit their own mode's rows.
+/// Hooligan rows 8-12 are the rival-area campaign levels (HooliganCampaign); the full game opens after level 7 (FullGame line). Police level 8 has an intro only. Both lanes read this file and only edit their own mode's rows.
 /// </summary>
 public static class StoryLines
 {
@@ -23,7 +23,12 @@ public static class StoryLines
         new Line("Big Ray", "The gaffer", "leader", "Walk the streets. Know when to pull back.", "The streets know you. Saturday's coming."),
         new Line("Big Ray", "The gaffer", "leader", "Matchday. Keep it tidy, keep it ours.", "Good day's work. Next, we travel."),
         new Line("Big Ray", "The gaffer", "leader", "Away day. Their ground, their rules. Stay tight.", "That's a proper firm. It's yours now."),
-        new Line("Big Ray", "The gaffer", "leader", "You run this firm now, gaffer.", ""),
+        // 8-12: campaign levels in the rival areas (HooliganCampaign), each hooks the next
+        new Line("Big Ray", "The gaffer", "leader", "North End next. Bramley Boys hold the estate.", "Estate's ours. The docks are next."),
+        new Line("Big Ray", "The gaffer", "leader", "Dock Rats set a trap. Cover every entrance.", "Trap sprung on them. Old Town calls."),
+        new Line("Big Ray", "The gaffer", "leader", "Old Town. Fight the yard, then face the square.", "Old Town bowed. One more to chase."),
+        new Line("Big Ray", "The gaffer", "leader", "Seafront run. Hit the arcade, then get out.", "Clean getaway. They're all coming for us."),
+        new Line("Big Ray", "The gaffer", "leader", "Every firm wants our HQ. Hold it.", "You're the top firm now, gaffer."),
     };
 
     static readonly Line[] Police =
@@ -38,7 +43,9 @@ public static class StoryLines
         new Line("Sergeant Hale", "Public order", "commander", "Inspector now. The whole city is yours.", ""),
     };
 
-    public const int Levels = 8;
+    public const int Levels = 12;
+    /// <summary>Shown once when the 7 basic levels are done (the full game opens).</summary>
+    public const string FullGame = "You run this firm now, gaffer.";
 
     /// <summary>Row for level 1..8 of the mode (clamped); never null fields.</summary>
     public static Line Get(PlayerProgression.Mode mode, int level)

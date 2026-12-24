@@ -453,7 +453,7 @@ public static class NewCityHooligan
     public static void BeginInScene(Scene scene)
     {
         var d = GameManager.Data;
-        Area = d != null && d.BattleSessionActive && !d.BattleStartHomeMode ? CityAreaId.A4_RailwayStationYard : CityAreaId.A1_MarketStreet;
+        Area = d != null && d.BattleSessionActive && !d.BattleStartHomeMode ? HooliganCampaign.AwayArea(d) : CityAreaId.A1_MarketStreet;   // A4 unless a campaign level 8-12 area is live
         Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear(); arrivalLane = null;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;

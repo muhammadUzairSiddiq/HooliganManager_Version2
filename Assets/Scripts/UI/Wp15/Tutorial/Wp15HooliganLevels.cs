@@ -13,7 +13,7 @@ namespace HooliganManager.UIKit.Wp15
     /// L5 patrol + retreat, L6 first matchday, L7 away day, then the full game. The level table (what opens when) lives in PlayerProgression.
     /// Campaigns that already have progress, and playtests (UnlockAll), never see these levels.
     /// </summary>
-    public static class Wp15HooliganLevels
+    public static partial class Wp15HooliganLevels
     {
         public static string IdOf(int level) => "hlevel" + level;
         static readonly List<EnemyController> rivals = new List<EnemyController>();
@@ -30,7 +30,8 @@ namespace HooliganManager.UIKit.Wp15
         /// </summary>
         public static bool Takeover(PlayerData d)
         {
-            if (d == null || PlayerProgression.UnlockAll || PlayerProgression.IsComplete(PlayerProgression.Mode.Hooligan)) return false;
+            if (d == null || PlayerProgression.UnlockAll) return false;
+            if (PlayerProgression.IsComplete(PlayerProgression.Mode.Hooligan)) return TakeoverCampaign(d);   // basics done: rival-area campaign levels (only once their area is live)
             if (Wp15Ftue.Running) return true;                      // a level (or another FTUE) is on screen: the old tutorial stays off
             if (Time.unscaledTime < nextTry) return true;
             var bm = BattleManager.instance;

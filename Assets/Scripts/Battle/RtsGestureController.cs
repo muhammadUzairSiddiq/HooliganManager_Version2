@@ -154,8 +154,8 @@ public sealed class RtsGestureController : MonoBehaviour
         var more = new List<(string label, Color color, System.Action action)>();
         if (attack) more.Add(("ATTACK", LandscapeUI.Red, () => { Cancel(); selection.CommandSelectedAttack(); }));
         if (retreat) more.Add(("RETREAT", LandscapeUI.PanelColor, () => { Cancel(); selection.CommandSelectedRetreat(); }));
-        if (patrol) more.Add(("SCOUT", LandscapeUI.PanelColor, () => { Cancel(); RtsOrderVisual.Scout(point,selection.SelectedAgents); }));
-        if (pay) more.Add(("PAY", LandscapeUI.Gold, () => { Cancel(); RivalSettlement.Offer(anchor); }));
+        if (patrol) more.Add(("SCOUT", LandscapeUI.PanelColor, () => { Cancel(); RtsOrderVisual.Scout(point,selection.SelectedAgents); AgentSelectionManager.RaiseOrder("SCOUT", point); }));
+        if (pay) more.Add(("PAY", LandscapeUI.Gold, () => { Cancel(); RivalSettlement.Offer(anchor); AgentSelectionManager.RaiseOrder("PAY", point); }));
         var items = new List<(string label, Color color, System.Action action)> { ("MOVE", LandscapeUI.Green, () => { Cancel(); selection.CommandSelectedMoveTo(point); }) };
         if (guard) items.Add(("GUARD", LandscapeUI.Green, BeginGuard));
         if (patrol) items.Add(("PATROL", LandscapeUI.Green, BeginPatrol));
