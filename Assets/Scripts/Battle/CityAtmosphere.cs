@@ -21,7 +21,7 @@ public static class CityAtmosphere
         // Additive map objects / lightmaps finish waking over a couple frames.
         yield return null;
         yield return null;
-        bool newCity = FindAnyObjectByType<HooliganManager.NewCity.CityLightingManager>();   // 25 Dec: the new city owns its Volume, fog, ambient and sun (CityLightingManager); the legacy strip/clean-lighting below disabled its grade and forced lilac ambient
+        bool newCity = Object.FindAnyObjectByType<HooliganManager.NewCity.CityLightingManager>();   // 25 Dec: the new city owns its Volume, fog, ambient and sun (CityLightingManager); the legacy strip/clean-lighting below disabled its grade and forced lilac ambient
         if (!newCity) StripPostProcessing();
         ConfigureCameras();
         ReapplyEnvironmentTextures();
@@ -29,7 +29,7 @@ public static class CityAtmosphere
 
     public static void Apply()
     {
-        bool newCity = FindAnyObjectByType<HooliganManager.NewCity.CityLightingManager>();   // 25 Dec: the new city owns its Volume, fog, ambient and sun (CityLightingManager); the legacy strip/clean-lighting below disabled its grade and forced lilac ambient
+        bool newCity = Object.FindAnyObjectByType<HooliganManager.NewCity.CityLightingManager>();   // 25 Dec: the new city owns its Volume, fog, ambient and sun (CityLightingManager); the legacy strip/clean-lighting below disabled its grade and forced lilac ambient
         if (!newCity) StripPostProcessing();
         StripPsxEffects();
         if (!newCity) SetupCleanLighting();
