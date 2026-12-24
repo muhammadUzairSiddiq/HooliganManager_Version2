@@ -114,6 +114,13 @@ namespace HooliganManager.UIKit.Wp15
             }
         }
 
+        /// <summary>Rival spawn: the area's real entry lanes (RivalEntry, then the reinforcement streets), a few metres apart.</summary>
+        static Vector3 Entry(int i)
+        {
+            var ids = NewCityHooligan.RivalReinforcements; var p = Point(ids[i % ids.Length]) ?? (Lead() ? Lead().transform.position : Vector3.zero);
+            return Ring(p, i, 6, 3f);
+        }
+
         static Vector3? PointOrStreet(string id, float fallbackDistance)
             => Point(id) ?? (Lead() ? StreetNear(Lead().transform.position, fallbackDistance) : null);
 
@@ -139,7 +146,7 @@ namespace HooliganManager.UIKit.Wp15
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Clear the rec ground", Instruction = "Attack the " + c.firm, Waiting = "Tap ATTACK, then a rival", Line = "Show them the door.", Result = "Rec ground cleared.",
-                Enter = () => { HealCrew(); rec = PointOrStreet(CityPointIds.A6_CornerRecGround, 30f); fight = new Skirmish(c, c.rivals, "rec ground", i => Ring(rec ?? Vector3.zero, i, c.rivals, 5f)); fight.Spawn(); },
+                Enter = () => { HealCrew(); rec = PointOrStreet(CityPointIds.A6_CornerRecGround, 30f); fight = new Skirmish(c, c.rivals, "rec ground", Entry); fight.Spawn(); },
                 Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
                 WorldTarget = () => fight?.Centre() ?? rec, WorldSize = 260f, Done = () => fight != null && fight.Watch(),
             });
@@ -157,7 +164,8 @@ namespace HooliganManager.UIKit.Wp15
                 Enter = () =>
                 {
                     var yard = PointOrStreet(CityPointIds.A7_CornerContainerYard, 30f) ?? Vector3.zero;
-                    for (int i = 0; i < 3; i++) gates[i] = Ring(yard, i, 3, 20f, 90f);
+                    var real = NewCityHooligan.YardEntrances;   // the real fence gaps (A7)
+                    for (int i = 0; i < 3; i++) gates[i] = i < real.Length ? (Point(real[i]) ?? Ring(yard, i, 3, 20f, 90f)) : Ring(yard, i, 3, 20f, 90f);
                     guardLog.Clear(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false);
                 },
                 OnHint = () => Reselect(sel),
@@ -167,7 +175,7 @@ namespace HooliganManager.UIKit.Wp15
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Hold the yard", Instruction = "Beat the " + c.firm + " at every entrance", Waiting = "Hold the yard", Line = "They come from all three sides.", Result = "Yard held.",
-                Enter = () => { HealCrew(); fight = new Skirmish(c, c.rivals, "yard", i => gates[i % 3]); fight.Spawn(); },
+                Enter = () => { HealCrew(); fight = new Skirmish(c, c.rivals, "yard", i => Ring(gates[i % 3], i, 6, 2f)); fight.Spawn(); },
                 Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
                 WorldTarget = () => fight?.Centre(), WorldSize = 260f, Done = () => fight != null && fight.Watch(),
             });
@@ -181,14 +189,14 @@ namespace HooliganManager.UIKit.Wp15
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Win the Shambles yard", Instruction = "Attack the " + c.firm, Waiting = "Tap ATTACK, then a rival", Line = "The yard first.", Result = "Yard won. Now the square.",
-                Enter = () => { HealCrew(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); yard = PointOrStreet(CityPointIds.A8_CornerShambles, 30f); a = new Skirmish(c, c.rivals / 2, "Shambles", i => Ring(yard ?? Vector3.zero, i, c.rivals / 2, 5f)); a.Spawn(); },
+                Enter = () => { HealCrew(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); yard = PointOrStreet(CityPointIds.A8_CornerShambles, 30f); a = new Skirmish(c, c.rivals / 2, "Shambles", Entry); a.Spawn(); },
                 Exit = () => a?.Clear(), OnHint = () => Reselect(sel),
                 WorldTarget = () => a?.Centre() ?? yard, WorldSize = 260f, Done = () => a != null && a.Watch(),
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Settle the square", Instruction = "Beat them, or tap PAY to settle", Waiting = "Beat them or tap PAY", Line = "Fight, or pay them off. Your call.", Result = "Square settled.",
-                Enter = () => { orders.Remove("PAY"); HealCrew(); square = PointOrStreet(CityPointIds.A8_Square, 30f); b = new Skirmish(c, c.rivals - c.rivals / 2, "square", i => Ring(square ?? Vector3.zero, i, c.rivals, 6f)); b.Spawn(); },
+                Enter = () => { orders.Remove("PAY"); HealCrew(); square = PointOrStreet(CityPointIds.A8_Square, 30f); b = new Skirmish(c, c.rivals - c.rivals / 2, "square", Entry); b.Spawn(); },
                 Exit = () => b?.Clear(), OnHint = () => Reselect(sel),
                 WorldTarget = () => b?.Centre() ?? square, WorldSize = 260f, Done = () => b != null && (orders.ContainsKey("PAY") || b.Watch()),
             });
@@ -211,9 +219,9 @@ namespace HooliganManager.UIKit.Wp15
                 Goal = "Run for the extraction", Instruction = "Tap RETREAT or move out to the marked exit", Waiting = "Get to the exit", Line = "Don't stop. Don't fight.", Result = "Clean getaway.",
                 Enter = () =>
                 {
-                    HealCrew(); exit = PointOrStreet(CityPointIds.A5_Extraction, 40f);
-                    var from = Point(CityPointIds.A5_LaneWest) ?? (Lead() ? Lead().transform.position : Vector3.zero);
-                    chase = new Skirmish(c, c.rivals, "chasers", i => Ring(from, i, c.rivals, 4f)); chase.Spawn();
+                    HealCrew(); exit = PointOrStreet(NewCityHooligan.ExtractionPoint ?? CityPointIds.A5_Extraction, 40f);
+                    
+                    chase = new Skirmish(c, c.rivals, "chasers", Entry); chase.Spawn();
                 },
                 Exit = () => chase?.Clear(), OnHint = () => Reselect(sel),
                 WorldTarget = () => exit, WorldSize = 260f,
@@ -234,7 +242,7 @@ namespace HooliganManager.UIKit.Wp15
                 {
                     HealCrew(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false);
                     var home = CityGameplay.Instance ? CityGameplay.Instance.Home : Vector3.zero;
-                    fight = new Skirmish(c, c.rivals, "siege", i => Ring(home, i, c.rivals, 24f)); fight.Spawn();
+                    fight = new Skirmish(c, c.rivals, "siege", Entry); fight.Spawn();
                 },
                 Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
                 WorldTarget = () => fight?.Centre(), WorldSize = 280f, Done = () => fight != null && fight.Watch(),
