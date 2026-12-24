@@ -102,6 +102,7 @@ Restart point: `Docs/ClaudeBrain/GLOBAL_HANDOFF.md`, which has the full issue li
 - **Animator culling:** off-screen non-police WP6 bodies use `CullUpdateTransforms`.
 - **Locomotion:** Fan and Police locomotion uses `MX_Walk` and `MX_Run`. These are the developer's Mixamo Walking and
   Running, copied into WP6b/Anims. They replace the Blender Walk, which read as a carry.
+- **Animation audit (24 Dec, compiled, not played):** `GaitBlend` (new) drives AC_Fan / AC_Police locomotion in both modes: a moving body is 100 % `MX_Walk` or `MX_Run` (never an idle-walk mix), blend damping 0.09 s with idle hysteresis, playback rate = real speed / authored speed so feet do not skate. `AgentAnimController` prefers the Mixamo fight set (Punching, Cross Punch, Mma Kick, Head Hit, Hit To Body, Cheering, Victory, Rallying, Bouncing Fight Idle) once `NewCityCharacterSetup` rebuilds AC_Fan. Full role, state, clip table: `Docs/Recovery/New_City/Animation_Map.md`. New bridge command `anim-shots` (foot slide + T-pose measured, contact sheet per role). Open: turn-in-place clips are not authored; left-hand IK sample count unconfirmed.
 - **Crowd:**
   - The pose libraries are rebaked with Mixamo Cheer, Clap, Taunt, Taunt Gesture and Walk (Police and stewards use Look
     Around and Talk).

@@ -227,12 +227,29 @@ namespace HooliganManager.NewCity.EditorTools
                 var c = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__preview__"));
                 if (c) d[Path.GetFileNameWithoutExtension(path)] = c;
             }
+            LoadMixamoFightSet(d);
             foreach (var file in Directory.GetFiles(PaRoot, "*.anim"))
             {
                 var c = AssetDatabase.LoadAssetAtPath<AnimationClip>(file.Replace('\\', '/'));
                 if (c) d["PA_" + Path.GetFileNameWithoutExtension(file).Replace(" ", "")] = c;
             }
             return d;
+        }
+
+        const string MixamoFightRoot = "Assets/Floreswa/Models/Animation Clips/";
+        /// <summary>24 Dec animation audit (WP6b 5.5): the Mixamo fight / cheer clips the clip map names (Punching, Cross Punch, Mma Kick,
+        /// Hit To Body, Head Hit, Cheering, Clapping, Standing Fist Pump, Victory, Rallying, Bouncing Fight Idle). Humanoid, so they play on every WP6b rig.</summary>
+        static readonly string[] MixamoFightOneShots = { "Punching", "Cross Punch", "Mma Kick", "Hit To Body", "Head Hit", "Cheering", "Clapping", "Standing Fist Pump", "Victory" };
+        static readonly string[] MixamoFightLoops = { "Rallying", "Bouncing Fight Idle" };
+        static void LoadMixamoFightSet(Dictionary<string, AnimationClip> d)
+        {
+            foreach (var n in MixamoFightOneShots.Concat(MixamoFightLoops))
+            {
+                var path = MixamoFightRoot + "male03_2@" + n + ".fbx";
+                if (!File.Exists(path)) continue;
+                var c = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(x => !x.name.StartsWith("__preview__"));
+                if (c) d[n] = c;
+            }
         }
 
         static AvatarMask UpperMask()
@@ -298,6 +315,7 @@ namespace HooliganManager.NewCity.EditorTools
                 Controller.AddParameter(new AnimatorControllerParameter { name = name, type = type, defaultFloat = def });
             }
 
+            public bool HasClip(string name) => clips.ContainsKey(name);
             public AnimationClip Clip(string name) =>
                 clips.TryGetValue(name, out var c) ? c : throw new InvalidOperationException($"Clip {name} missing");
 
@@ -545,7 +563,11 @@ namespace HooliganManager.NewCity.EditorTools
                 b.Rename(clip, held);
             foreach (var clip in new[] { "Chant", "MX_Talk", "MX_Drink", "MX_Run_LookBack", "BL_Surrender" })   // Task Chant, Task Talk, S1a, S14, S15
                 b.Played(clip, true);
-            var tending = b.Played("MX_Kneel_Idle", true); tending.iKOnFeet = true;                               // Task Treat: hold the kneel
+            // 24 Dec: Mixamo fight set by name (AgentAnimController plays them when present): combo Punching, Cross Punch, finisher Mma Kick;
+            // reactions by zone; cheers by event; Rallying for Task Chant; Bouncing Fight Idle in a fight.
+            foreach (var c in MixamoFightOneShots) if (b.HasClip(c)) b.Played(c, false);
+            foreach (var c in MixamoFightLoops) if (b.HasClip(c)) b.Played(c, true);
+            var tending = b.Played("MX_Kneel_Idle", true); tending.iKOnFeet = true;                              // Task Treat: hold the kneel
             var treat = b.State("MX_Kneel_Down"); treat.speed = 1.6f; treat.iKOnFeet = true; b.ExitTo(treat, tending);   // Task Treat: kneel down first
             b.UpperLayer(UpperMask());
             b.UpperOneShot("PA_SuspectIntoCar");                                   // S12

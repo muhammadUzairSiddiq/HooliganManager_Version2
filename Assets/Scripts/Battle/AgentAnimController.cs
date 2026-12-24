@@ -43,7 +43,7 @@ public sealed class AgentAnimController
     string state, lastAttack, lastReaction;
     float visualLockedUntil, attackLockedUntil, contactAt, reactUntil;
     float nextTaskProbe, speedBlend, deathSeconds;
-    bool terminal, delayedReaction, heavyReaction, zoneKnown;
+    bool terminal, delayedReaction, heavyReaction, zoneKnown, gaitMoving;
     Zone pendingZone;
     int locomotion;
     readonly bool police;
@@ -109,6 +109,11 @@ public sealed class AgentAnimController
             foreach (var s in new[] { "Hit_Chest", "Hit_Head" }) if (Has(s)) hits.Add(s);
             if (Has("Fall")) deaths.Add("Fall");
             foreach (var s in new[] { "Cheer", "Chant", "Celebrate" }) if (Has(s)) cheers.Add(s);
+            // 24 Dec animation audit (WP6b 5.5): the Mixamo fight set replaces the Blender punches when the controller carries it
+            // (rebuild with NewCityCharacterSetup): combo Punching, Cross Punch, finisher Mma Kick; reactions by zone; no random pick.
+            var nr = new List<string>(); foreach (var c in ComboOrder) if (Has(c)) nr.Add(c);
+            if (nr.Count > 0) { attacks.Clear(); attacks.AddRange(nr); if (Has("Mma Kick")) finisher = "Mma Kick"; mixamoFight = true; }
+            mixamoHits = Has("Head Hit") && Has("Hit To Body");
         }
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.CullCompletely;
@@ -147,6 +152,10 @@ public sealed class AgentAnimController
 
     static readonly string[] ComboOrder = { "Punching", "Cross Punch", "Punch Combo" };
     string finisher;
+    bool mixamoFight, mixamoHits;
+    /// <summary>Animation-audit evidence: true when this body fights with the Mixamo combo (Punching, Cross Punch, Mma Kick finisher).</summary>
+    public bool UsesMixamoFight => mixamoFight;
+    public string Gait => locomotion == 2 ? "run" : locomotion == 1 ? "walk" : "idle";
     int combo; float lastSwingAt;
     /// <summary>Set by the caller when the target is below 20 % health: the next strike is the Mma Kick finisher.</summary>
     public bool FinisherNext;
@@ -196,8 +205,15 @@ public sealed class AgentAnimController
     /// it clears itself once the body has run and stopped. A crew RETREAT order plays it too (see Tick).</summary>
     public void Flee() { float wait = FightFeel.MoraleBreak(animator ? animator.transform.position : Vector3.zero); fleeing = true; fleeMoved = false; fleeSince = Time.time; fleeFrom = Time.time + wait; }   // morale break: the crew icon blinks first, then the run starts
     /// <summary>A one-shot for a gameplay event (Cheer, Celebrate, MX_Defeated); only an idle body that is not striking or reacting plays it.</summary>
-    public bool PlayEvent(string state, float seconds) =>
-        !terminal && Ready && Has(state) && worldSpeed < .35f && Time.time >= visualLockedUntil && PlayAction(state, seconds) > 0;
+    public bool PlayEvent(string state, float seconds)
+    {
+        state = EventClip(state);
+        return !terminal && Ready && Has(state) && worldSpeed < .35f && Time.time >= visualLockedUntil && PlayAction(state, seconds) > 0;
+    }
+    /// <summary>WP6b 5.5: a goal / task cheer is Mixamo Cheering, a win is Victory (the Blender Cheer / Celebrate remain the fallback).</summary>
+    string EventClip(string state) => state == "Cheer" && Has("Cheering") ? "Cheering" : state == "Celebrate" && Has("Victory") ? "Victory" : state;
+    /// <summary>Reaction for the zone the blow landed in: Mixamo Head Hit / Hit To Body when the controller has them, else the Blender pair.</summary>
+    string WpReaction(Zone zone) => mixamoHits ? (zone == Zone.Head ? "Head Hit" : zone == Zone.Ribs && Has("Rib Hit") ? "Rib Hit" : "Hit To Body") : zone == Zone.Head ? "Hit_Head" : "Hit_Chest";
     /// <summary>Event one-shot for every live crew member within <paramref name="radius"/> of a point (radius 0: the whole crew).</summary>
     public static int CrewEvent(string state, float seconds, Vector3 at, float radius = 0f)
     {
@@ -237,9 +253,13 @@ public sealed class AgentAnimController
         {   // WP6 (AC_Fan / AC_Police): one Speed-driven blend for idle, walk, run and sprint
             float bodyScale = Mathf.Max(.01f, animator.transform.lossyScale.x);
             float metres = worldSpeed / bodyScale;
-            animator.speed = 1f;
-            animator.SetFloat(SpeedId, moving ? Mathf.Max(metres, .9f) : 0f);
-            locomotion = moving ? (metres > 2.4f ? 2 : 1) : 0;
+            // 24 Dec animation audit: plain MX_Walk / MX_Run by the real speed (GaitBlend), never an idle-walk mix at low speed,
+            // and the playback rate follows the ground speed so the feet do not skate.
+            gaitMoving = GaitBlend.Moving(metres, gaitMoving) && moving;
+            animator.speed = gaitMoving ? GaitBlend.Rate(metres) : 1f;
+            animator.SetFloat(SpeedId, GaitBlend.Param(metres, gaitMoving), GaitBlend.Damp, Time.deltaTime);
+            moving = gaitMoving;
+            locomotion = moving ? (metres > GaitBlend.WalkTo ? 2 : 1) : 0;
             // WP13 S14: a beaten group or a RETREAT order runs looking back (in-place loop, rate follows the real speed)
             if (fleeing) { if (moving) fleeMoved = true; else if (fleeMoved || Time.time - fleeSince > 6f) fleeing = false; }
             bool flee = moving && ((fleeing && Time.time >= fleeFrom) || crew && crew.CurrentState == AgentController.State.Retreating) && Has("MX_Run_LookBack");
@@ -389,7 +409,7 @@ public sealed class AgentAnimController
         bool interrupted = untilContact > .12f;
         delayedReaction = false;
         contactAt = 0;
-        string matched = zoneKnown ? (wp6 ? (pendingZone == Zone.Head ? "Hit_Head" : "Hit_Chest") : ReactionFor(pendingZone)) : null;
+        string matched = zoneKnown ? (wp6 ? WpReaction(pendingZone) : ReactionFor(pendingZone)) : null;
         if (matched != null && !Has(matched)) matched = null;
         lastHitStrong = strong;
         if (!strong) { if (matched != null) MatchedReactions++; else if (zoneKnown) UnmatchedReactions++; }

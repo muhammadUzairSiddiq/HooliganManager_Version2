@@ -281,10 +281,33 @@ namespace HooliganManager.NewCity.Police
 
         public float Speed => Agent && Agent.isOnNavMesh ? Agent.velocity.magnitude : 0f;
 
+        bool gaitMoving, gaitRated, humanGait, humanGaitKnown;
+
         void Update()
         {
             float s = Speed;
-            if (Anim && parameters.Contains("Speed")) Anim.SetFloat("Speed", s);
+            if (Anim && parameters.Contains("Speed"))
+            {
+                if (!humanGaitKnown)
+                {   // AC_Fan / AC_Police (WP6b humans): the shared gait rule. The horse keeps its own gait thresholds.
+                    humanGaitKnown = true;
+                    var ctrl = Anim.runtimeAnimatorController ? Anim.runtimeAnimatorController.name : "";
+                    humanGait = ctrl == "AC_Fan" || ctrl == "AC_Police";
+                }
+                if (!humanGait) Anim.SetFloat("Speed", s);
+                else
+                {   // 24 Dec animation audit: plain Walking / Running by the real speed, no idle-walk mix, stride-matched rate
+                    float metres = s / Mathf.Max(.01f, Model ? Model.lossyScale.x : 1f);
+                    gaitMoving = GaitBlend.Moving(metres, gaitMoving);
+                    Anim.SetFloat("Speed", GaitBlend.Param(metres, gaitMoving), GaitBlend.Damp, Time.deltaTime);
+                    if (!Paired)
+                    {   // the rate only rides the Locomotion walk/run; every action and special gait plays at its own rate
+                        bool loco = gaitMoving && !Anim.IsInTransition(0) && Anim.GetCurrentAnimatorStateInfo(0).IsName("Locomotion");
+                        if (loco) { Anim.speed = GaitBlend.Rate(metres); gaitRated = true; }
+                        else if (gaitRated) { Anim.speed = 1f; gaitRated = false; }
+                    }
+                }
+            }
             if (Dog) Dog.Locomotion(s);
             // the rider rides the gait: Ride_Idle plays faster (bigger bob per second) as the horse walks, trots, gallops
             if (Rider) Rider.speed = Mathf.Lerp(.7f, 1.9f, Mathf.Clamp01(s / 6f));
