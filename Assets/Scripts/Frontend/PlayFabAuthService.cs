@@ -93,6 +93,32 @@ namespace HooliganManager.Frontend
             });
         }
 
+        /// <summary>25 Dec: new account with email + password (PlayFab RegisterPlayFabUser). done(true) = signed in as an account; done(false, reason) = stay on the Login screen.</summary>
+        public static void RegisterEmail(string email, string password, Action<bool, string> done)
+        {
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains("@")) { done?.Invoke(false, "Enter a valid email."); return; }
+            if (string.IsNullOrEmpty(password) || password.Length < 6) { done?.Invoke(false, "The password needs at least 6 characters."); return; }
+            string title = PlayFabConfig.EffectiveTitleId;
+            if (title.Length == 0) { done?.Invoke(false, "Online accounts are not set up yet. Play as guest."); return; }
+            Set(AuthState.Working);
+            string body = "{\"TitleId\":\"" + PlayFabRest.Esc(title) + "\",\"Email\":\"" + PlayFabRest.Esc(email.Trim()) + "\",\"Password\":\"" + PlayFabRest.Esc(password) + "\",\"RequireBothUsernameAndEmail\":false}";
+            PlayFabRest.Post(title, "RegisterPlayFabUser", body, Timeout, (ok, resp) =>
+            {
+                if (ok && Parse(resp, out var data)) Established(AuthState.Account, data, done, "account");
+                else { Set(AuthState.SignedOut, ok ? "Unexpected reply" : resp); done?.Invoke(false, Message); }
+            });
+        }
+
+        /// <summary>25 Dec: sends the PlayFab password-reset email (SendAccountRecoveryEmail; the email template is set in the PlayFab dashboard).</summary>
+        public static void ForgotPassword(string email, Action<bool, string> done)
+        {
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains("@")) { done?.Invoke(false, "Enter the email of your account."); return; }
+            string title = PlayFabConfig.EffectiveTitleId;
+            if (title.Length == 0) { done?.Invoke(false, "Online accounts are not set up yet. Play as guest."); return; }
+            string body = "{\"TitleId\":\"" + PlayFabRest.Esc(title) + "\",\"Email\":\"" + PlayFabRest.Esc(email.Trim()) + "\"}";
+            PlayFabRest.Post(title, "SendAccountRecoveryEmail", body, Timeout, (ok, resp) => done?.Invoke(ok, ok ? "Reset email sent. Check your inbox." : resp));
+        }
+
         /// <summary>Attach email + password to the current guest account (later, from settings): the cloud save then survives a reinstall.</summary>
         public static void LinkEmail(string email, string username, string password, Action<bool, string> done)
         {

@@ -22,6 +22,7 @@ namespace HooliganManager.Frontend
 
         void Start()
         {
+            if (Application.isPlaying) { enabled = false; return; }   // 25 Dec: the WP15 Login screen (Wp15LoginScreen) owns the sign-in flow; this legacy controller auto-advanced (guest login, timeout) without any tap
             var config = PlayFabConfig.Load();
             bool configured = PlayFabConfig.EffectiveTitleId.Length > 0;
             bool email = config != null && config.allowEmail && configured;

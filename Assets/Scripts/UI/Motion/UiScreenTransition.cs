@@ -76,21 +76,24 @@ namespace HooliganManager.UIKit
             busy = true; target = scene;
             if (!Application.CanStreamedLevelBeLoaded(scene)) { Debug.LogError("[UiScreenTransition] scene not in build: " + scene); busy = false; yield break; }
             yield return Cover(true, style, seconds);
-            if (showLoading) loading.Show(); else loading.Hide();
+            // 25 Dec: the old LoadingScreen UI is gone (it showed between GDPR and Login). Front scenes switch behind the plain cover; the heavy ones use the one approved Wp15LoadingScreen (mockup 08).
+            loading.Hide();
+            bool heavy = showLoading && (scene == GameManager.SCENE_GAME || scene == GameManager.SCENE_DASHBOARD);
+            HooliganManager.UIKit.Wp15.Wp15LoadingScreen wl = heavy ? HooliganManager.UIKit.Wp15.Wp15LoadingScreen.OpenTransition(false, "Loading") : null;
             var op = SceneManager.LoadSceneAsync(scene); op.allowSceneActivation = false;
-            float shown = 0, minShow = showLoading ? .8f : 0f, t0 = Time.unscaledTime;
+            float shown = 0, minShow = heavy ? .8f : 0f, t0 = Time.unscaledTime;
             while (op.progress < .9f || Time.unscaledTime - t0 < minShow)
             {
                 shown = Mathf.MoveTowards(shown, Mathf.Clamp01(op.progress / .9f), Time.unscaledDeltaTime * 1.2f);
-                loading.SetProgress(shown * .95f);
+                if (wl) wl.SetProgress(shown * .95f);
                 yield return null;
             }
-            if (showLoading && !HooliganManager.ShaderWarmup.Done && HooliganManager.ShaderWarmup.Running) yield return HooliganManager.ShaderWarmup.WaitUntilDone(3f);
-            loading.SetProgress(1f);
+            if (heavy && !HooliganManager.ShaderWarmup.Done && HooliganManager.ShaderWarmup.Running) yield return HooliganManager.ShaderWarmup.WaitUntilDone(3f);
+            if (wl) wl.SetProgress(1f);
             op.allowSceneActivation = true;
             while (!op.isDone) yield return null;
             yield return null;
-            loading.Hide();
+            loading.Hide(); if (wl) HooliganManager.UIKit.Wp15.Wp15LoadingScreen.CloseIfOpen();
             yield return Cover(false, style, seconds);
             busy = false;
         }
