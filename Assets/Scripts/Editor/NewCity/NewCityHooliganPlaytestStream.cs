@@ -50,12 +50,17 @@ public static partial class NewCityHooliganPlaytest
         var crew = Crew(); Check(crew.Count > 0, "S5 crew present");
         if (crew.Count == 0) yield break;
         var gA2 = CityWorldLayout.Ground(CityAreaId.A2_StadiumQuarter); var a = crew[0];
-        camMove(a.transform.position);
+        // 25 Dec: a player gives a cross-border order with the camera at the border (A2 loaded, seam links cut); with the camera on the crew A2 is unloading while the order is given
+        camMove(new Vector3(gA2.xMin, 0f, gA2.center.y));
+        System.Func<int> seamLinks = () => UnityEngine.Object.FindObjectsByType<Unity.AI.Navigation.NavMeshLink>(FindObjectsSortMode.None).Count(l => l && l.name.StartsWith("Seam link A1_MarketStreet-A2_StadiumQuarter"));
+        yield return Until(() => !st.Busy && seamLinks() > 0, 30);
+        yield return 1.0;
+        rows.Add($"INFO S5 seam links A1-A2: {seamLinks()}, streamer focus {st.FocusArea}, loaded {st.LoadedCount}");
         var dest = new Vector3(gA2.xMin + 25f, 0, gA2.center.y);
         yield return Until(() => st.LoadedCount >= 2, 20);
         bool ok = NavMesh.SamplePosition(dest, out var dh, 20f, NavMesh.AllAreas);
         bool acc = ok && a.TryCommandMoveTo(dh.position);
-        Check(ok && acc, $"S5 order a member across the A1/A2 border to x={dest.x:0}: " + (acc ? "accepted" : (ok ? "refused: " + a.LastOrderFailure : "no NavMesh at the target (A2 not loaded?)")));
+        Check(ok && acc, $"S5 order a member across the A1/A2 border to x={dest.x:0}: " + (acc ? "accepted" : (ok ? "refused: " + a.LastOrderFailure + $" (member at x={a.transform.position.x:0}, seam links {seamLinks()})" : "no NavMesh at the target (A2 not loaded?)")));
         float d0 = Vector3.Distance(a.transform.position, dest);
         Time.timeScale = 3f; yield return 12.0; Time.timeScale = 1f;
         float d1 = Vector3.Distance(a.transform.position, dest);
