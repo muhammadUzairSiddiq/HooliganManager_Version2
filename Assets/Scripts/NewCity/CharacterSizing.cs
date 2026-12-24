@@ -13,7 +13,9 @@ namespace HooliganManager.NewCity
     /// </summary>
     public static class CharacterSizing
     {
-        public const float TargetHeight = 1.80f, MountedHeight = 2.50f, Tolerance = .03f;
+        // 24 Dec: the bind-pose mesh of the mounted prefab measures 8.2% taller than the same model animated (rider seated, horse walking: Police P23 measured 2.31 m for a 2.50 m fit),
+        // so the one-time fit aims at MountedBindHeight to make the LIVE horse+rider height 2.50 m.
+        public const float TargetHeight = 1.80f, MountedHeight = 2.50f, MountedBindHeight = 2.705f, Tolerance = .03f;
         static readonly Dictionary<string, float> unitHeight = new Dictionary<string, float>(24);
 
         /// <summary>Prefab name of an instance ("WP6b_Remy_Home(Clone)" -> "WP6b_Remy_Home").</summary>

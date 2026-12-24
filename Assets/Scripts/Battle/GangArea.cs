@@ -44,7 +44,8 @@ public class GangArea : MonoBehaviour
         _color = CrewKit.RivalColor(SanitizeGangColor(color),gangName);
 
         transform.position = GroundedCenter(center);
-        if (gameObject.scene.name == "Gameplay")
+        if (NewCityHooligan.Active) { }   // 24 Dec: no translucent wash and no solid volume over the new city
+        else if (gameObject.scene.name == "Gameplay")
             footprint = ReferenceTerritoryWash.Attach(gameObject, ReferenceTerritoryWash.RivalColor);
         else
             ZoneVolumeFactory.Create(transform, _color, radius, height: 2.6f);

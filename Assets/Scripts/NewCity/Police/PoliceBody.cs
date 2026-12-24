@@ -72,7 +72,7 @@ namespace HooliganManager.NewCity.Police
                 body.Id = nextId++;
                 if (body.parameters.Contains("CycleOffset")) body.Anim.SetFloat("CycleOffset", body.Id * .37f / 2.5f % 1f);
             }
-            if (scale <= 0f) scale = prefab ? HooliganManager.NewCity.CharacterSizing.Fit(model.gameObject, prefab, scale <= FitMounted ? HooliganManager.NewCity.CharacterSizing.MountedHeight : HooliganManager.NewCity.CharacterSizing.TargetHeight) : NewCityHooligan.CharacterScale;
+            if (scale <= 0f) scale = prefab ? HooliganManager.NewCity.CharacterSizing.Fit(model.gameObject, prefab, scale <= FitMounted ? HooliganManager.NewCity.CharacterSizing.MountedBindHeight : HooliganManager.NewCity.CharacterSizing.TargetHeight) : NewCityHooligan.CharacterScale;
             model.transform.localScale = Vector3.one * scale;
             NewCityHooligan.RegisterDisplay(model.transform, scale);
             return body;

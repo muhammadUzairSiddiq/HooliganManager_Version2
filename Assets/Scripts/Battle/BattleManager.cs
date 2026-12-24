@@ -458,6 +458,9 @@ public class BattleManager : MonoBehaviour
 
     private static Vector3 FindOpenReachableSpawn(Vector3 preferred, Vector3 fallback)
     {
+        // 24 Dec: the new city is laid out for play and its stream-split/ring meshes are merged cells whose bounds cover whole districts, so the "open point" blocker scan
+        // rejected every point near the HQ and pushed the crew 115 m away. Spawn at the authored point's nearest NavMesh position.
+        if (NewCityHooligan.Active) return FindReachableSpawn(preferred, fallback);
         if (TryFindOpenNavPoint(preferred, fallback, out Vector3 open))
             return open;
         return FindReachableSpawn(preferred, fallback);

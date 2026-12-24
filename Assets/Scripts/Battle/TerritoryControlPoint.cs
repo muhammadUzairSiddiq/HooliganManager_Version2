@@ -52,7 +52,7 @@ public class TerritoryControlPoint : MonoBehaviour
         _isCaptured = GameManager.Data?.CityCapturedZones?.Contains(SaveKey)==true||CityGameplay.HomeMode&&GameManager.Data?.CityCapturedZones?.Contains(zoneName)==true;
         statusLabel = ZoneLabelUtil.Create(transform, zoneName, 4.4f, 7.6f);
         MiniMapIconFactory.Register(transform, MiniMapIconFactory.Kind.Turf, zoneName);
-        if (gameObject.scene.name == "Gameplay")
+        if (gameObject.scene.name == "Gameplay" && !NewCityHooligan.Active)
         {
             territoryFootprint = ReferenceTerritoryWash.Attach(gameObject, CurrentTerritoryColor);
             territoryFootprint.SetFootprint(new Bounds(transform.position, new Vector3(2 * detectionRadius, 0, 2 * detectionRadius)));

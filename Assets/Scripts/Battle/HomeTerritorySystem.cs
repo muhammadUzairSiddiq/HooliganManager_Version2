@@ -142,7 +142,7 @@ public sealed class HomeTerritorySystem:MonoBehaviour
         }
         reservedBounds=NewCityHooligan.Active?new Bounds(Sites[0],new Vector3(8,1,8)):new Bounds(city.Home+new Vector3(0,0,8),new Vector3(42,1,30));
         foreach(var site in Sites)reservedBounds.Encapsulate(new Bounds(site+Vector3.forward*3,new Vector3(8,1,12)));
-        if(!CityFit)terrain=ReferenceTerritoryWash.Attach(zone,ReferenceTerritoryWash.HomeColor);   // WP9b: no translucent wash over the new city
+        if(!CityFit&&!NewCityHooligan.Active)terrain=ReferenceTerritoryWash.Attach(zone,ReferenceTerritoryWash.HomeColor);   // WP9b: no translucent wash over the new city
         RefreshFootprint(true);
         if(terrain)terrain.SetFootprint(WorldBounds);
         StartCoroutine(ResumeWhenReady());
