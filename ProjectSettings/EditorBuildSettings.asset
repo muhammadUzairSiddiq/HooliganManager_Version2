@@ -65,5 +65,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard_Visual.unity
     guid: 77640e5c8dfeb2e4698640af63c07fc8
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A5_Seafront_Visual.unity
+    guid: 2053d2f884560ea4c8febd61b1df3ec4
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A6_NorthEnd_Visual.unity
+    guid: ee45f68dfd779f741882f5fc58b7ed2f
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A7_EastDocks_Visual.unity
+    guid: 064808e8fb9d32448aa9f3475c38cd62
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A8_OldTown_Visual.unity
+    guid: 1684826afd55032428561966b9879879
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

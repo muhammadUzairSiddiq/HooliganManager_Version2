@@ -41,7 +41,7 @@ namespace HooliganManager.NewCity
         /// <see cref="Planned"/> (stream-layout:apply), split and checked. Until then they never stream, so a missing or
         /// unbaked scene cannot reach a test round or a device build.
         /// </summary>
-        public static readonly CityAreaId[] LiveLaterAreas = { };
+        public static readonly CityAreaId[] LiveLaterAreas = { CityAreaId.A6_NorthEnd, CityAreaId.A7_EastDocks, CityAreaId.A8_OldTown, CityAreaId.A5_Seafront };
 
         public static bool Streamed(CityAreaId id)
         {
