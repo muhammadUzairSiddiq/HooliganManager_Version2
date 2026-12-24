@@ -131,9 +131,9 @@ namespace HooliganManager.Frontend.EditorTools
             // 25 Dec: low 3/4 cinematic framings (camera pitch 12-20 degrees, no UI), golden hour / dusk / night, every area of the city. Each shot is saved for both modes.
             var spots = new (CityAreaId area, string name, string[] points, float dist, float pitch, float yaw, Light light)[]
             {   // 25 Dec: three renders that sit next to the painted key art (MainMenuBackground / CityLoading): the key art's high 3/4 isometric view (camera yaw 45, pitch ~42 degrees down), dusk with lit windows and lamps
-                (CityAreaId.A7_EastDocks, "A7_Docks_Dusk", new[] { CityPointIds.A7_Cranes, CityPointIds.A7_CornerCraneQuay, CityPointIds.A7_CameraStart }, 56f, 5f, 0f, Light.Dusk),
-                (CityAreaId.A5_Seafront, "A5_Seafront_Dusk", new[] { CityPointIds.A5_BigWheel, CityPointIds.A5_CornerPromenade, CityPointIds.A5_CameraStart }, 56f, 5f, 0f, Light.Dusk),
                 (CityAreaId.A2_StadiumQuarter, "A2_StadiumPlaza_Dusk", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone, CityPointIds.A2_CameraStart }, 58f, 5f, 0f, Light.Dusk),
+                (CityAreaId.A2_StadiumQuarter, "A2_FanZone_Dusk", new[] { CityPointIds.A2_FanZone, CityPointIds.A2_GateMain, CityPointIds.A2_CameraStart }, 52f, 4f, 24f, Light.Dusk),
+                (CityAreaId.A6_NorthEnd, "A6_EstateStreet_Dusk", new[] { CityPointIds.A6_PubNorthEnd, CityPointIds.A6_CornerBramley, CityPointIds.A6_CameraStart }, 50f, 5f, -10f, Light.Dusk),
             };
             foreach (var s in spots)
             {
@@ -185,6 +185,7 @@ namespace HooliganManager.Frontend.EditorTools
             if (lm) lm.Apply(mode == Light.Golden ? CityLightingPresetId.Day : CityLightingPresetId.MatchdayDusk);
             var sun = RenderSettings.sun; if (!sun) return;
             if (mode == Light.Golden) { sun.transform.rotation = Quaternion.Euler(13f, 238f, 0f); sun.color = new Color(1f, .74f, .45f); sun.intensity = Mathf.Max(sun.intensity, 1.25f); }
+            else if (mode == Light.Dusk) { sun.transform.rotation = Quaternion.Euler(17f, 232f, 0f); sun.color = new Color(1f, .68f, .42f); sun.intensity = Mathf.Max(sun.intensity, 1.15f); RenderSettings.ambientLight *= .8f; }   // key-art look: low warm sun, deeper blue shade
             else if (mode == Light.Night) { sun.transform.rotation = Quaternion.Euler(48f, 200f, 0f); sun.color = new Color(.42f, .52f, .9f); sun.intensity = .35f; RenderSettings.ambientLight *= .55f; }
         }
         static void Dusk() => Lit(Light.Dusk);
