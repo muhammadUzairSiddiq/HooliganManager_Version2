@@ -134,11 +134,13 @@ public static class NewCityHooligan
     /// <summary>Once a second: any body animating with a WP6 controller (crowds, extras, horses, riders, whatever spawned
     /// it) joins the display scale at its current scale; survives the WP6b prefab swap (same controllers/names).
     /// Vehicles (parked kit cars, police cars/vans, the mission cab) join at <see cref="VehicleMax"/>.</summary>
+    /// <summary>24 Dec: a mounted officer carries the rider (AC_Rider animator) as a child of the horse model; the horse is registered, so the rider must not be registered again (it would grow by the zoom factor twice).</summary>
+    static bool HasRegisteredAncestor(Transform t) { for (var p = t.parent; p; p = p.parent) if (displayedSet.Contains(p)) return true; return false; }
     static void DiscoverDisplayBodies()
     {
         if (Time.unscaledTime < nextDiscover) return; nextDiscover = Time.unscaledTime + 1f;
         foreach (var a in Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
-            if (a.runtimeAnimatorController && !displayedSet.Contains(a.transform) && System.Array.IndexOf(Wp6Controllers, a.runtimeAnimatorController.name) >= 0)
+            if (a.runtimeAnimatorController && !displayedSet.Contains(a.transform) && !HasRegisteredAncestor(a.transform) && System.Array.IndexOf(Wp6Controllers, a.runtimeAnimatorController.name) >= 0)
             {
                 RegisterDisplay(a.transform, a.transform.localScale.x);   // found at true scale
                 // 20 Dec mobile budget: off-screen bodies stop updating bones (paired police arrests set their own mode)
