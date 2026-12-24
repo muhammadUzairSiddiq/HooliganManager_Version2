@@ -76,7 +76,9 @@ half3 HCFoliageLight(Light l, half3 n, half shadow)
     half ndl = dot(n, l.direction);
     half front = saturate((ndl + _Wrap) / (1.0h + _Wrap));
     half back = saturate(0.5h - ndl * 0.5h) * _Translucency;     // light through the leaves on the far side
-    return l.color * (l.distanceAttenuation * (front * shadow + back * (0.5h + 0.5h * shadow)));
+    // 24 Dec: a lamp inside or beside a crown gives 1/d^2 attenuation up to 10000 -> half overflow -> inf/NaN pixels that bloom into white blobs. Capped.
+    half atten = (half)min(l.distanceAttenuation, 4.0);
+    return min(l.color, 8.0h) * (atten * (front * shadow + back * (0.5h + 0.5h * shadow)));
 }
 
 half4 FoliageFragment(Varyings input) : SV_Target0
@@ -86,7 +88,7 @@ half4 FoliageFragment(Varyings input) : SV_Target0
     half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
     half alpha = AlphaDiscard(tex.a, _Cutoff);
     half3 albedo = tex.rgb * _BaseColor.rgb * input.tintAO.rgb;
-    half3 n = normalize(input.normalWS);
+    half3 n = input.normalWS * rsqrt(max(dot(input.normalWS, input.normalWS), 1e-6h));   // zero-length interpolated normal must not give NaN
     half ao = input.tintAO.a;
 
     // Shadows are read slightly outside the crown: the canopy shades its inside, not every leaf its neighbour.
@@ -109,6 +111,7 @@ half4 FoliageFragment(Varyings input) : SV_Target0
 #endif
 
     half3 color = MixFog(albedo * light, InitializeInputDataFog(float4(input.positionWS, 1.0), input.ambientFog.a));
+    color = isnan(color.r + color.g + color.b) ? half3(0, 0, 0) : min(color, 4.0h);   // never feed NaN/Inf to bloom
     return half4(color, alpha);
 }
 
