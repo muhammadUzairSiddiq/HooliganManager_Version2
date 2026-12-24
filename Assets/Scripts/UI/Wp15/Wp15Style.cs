@@ -51,9 +51,9 @@ namespace HooliganManager.UIKit.Wp15
         static Material titleFx, labelFx;
 
         /// <summary>Title / Number material: 0.25 dark outline + soft drop shadow (underlay).</summary>
-        public static Material TitleFx => titleFx ? titleFx : titleFx = MakeFx("Wp15 Title FX", .25f, .7f);
+        public static Material TitleFx => titleFx ? titleFx : titleFx = MakeFx("Wp15 Title FX", .14f, .75f);
         /// <summary>Smaller display labels (24–40 px): same look, thinner outline so counters stay open.</summary>
-        public static Material LabelFx => labelFx ? labelFx : labelFx = MakeFx("Wp15 Label FX", .18f, .6f);
+        public static Material LabelFx => labelFx ? labelFx : labelFx = MakeFx("Wp15 Label FX", .1f, .65f);
 
         static Material MakeFx(string name, float outline, float shadow)
         {
@@ -61,7 +61,7 @@ namespace HooliganManager.UIKit.Wp15
             var m = new Material(font.material) { name = name };
             m.EnableKeyword("OUTLINE_ON"); m.SetFloat("_OutlineWidth", outline); m.SetColor("_OutlineColor", new Color(.03f, .05f, .08f, 1f));
             m.EnableKeyword("UNDERLAY_ON"); m.SetColor("_UnderlayColor", new Color(0, 0, 0, shadow));
-            m.SetFloat("_UnderlayOffsetX", .3f); m.SetFloat("_UnderlayOffsetY", -.8f); m.SetFloat("_UnderlaySoftness", .45f); m.SetFloat("_UnderlayDilate", .25f);
+            m.SetFloat("_UnderlayOffsetX", 0f); m.SetFloat("_UnderlayOffsetY", -.9f); m.SetFloat("_UnderlaySoftness", .2f); m.SetFloat("_UnderlayDilate", .2f);   // 24 Dec theme: straight-down hard-ish drop (CSS 0 2px 0)
             m.SetFloat("_FaceDilate", .05f);
             m.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             return m;
@@ -95,6 +95,7 @@ namespace HooliganManager.UIKit.Wp15
         public static void Gradient(TMP_Text t, bool police = false)
         {
             if (!t) return;
+            if (Wp15Glass.Available) { t.enableVertexGradient = false; return; }   // 24 Dec approved theme: plain white titles
             t.enableVertexGradient = true;
             t.colorGradient = police ? silverTitle : goldTitle;
         }

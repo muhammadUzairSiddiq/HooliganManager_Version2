@@ -18,6 +18,8 @@ namespace HooliganManager.UIKit.Wp15
         static TMP_FontAsset display, body; static bool tried, missing; static Material displayFx;
 
         public static TMP_FontAsset Display { get { Load(); return display; } }
+        /// <summary>True when the display face is Lilita One (mixed case, no tracking); false for the Barlow Condensed fallback.</summary>
+        public static bool DisplayIsLilita { get { Load(); return display && display.name.StartsWith(PreferredDisplayFile); } }
         public static TMP_FontAsset Body { get { Load(); return body; } }
 
         static void Load()

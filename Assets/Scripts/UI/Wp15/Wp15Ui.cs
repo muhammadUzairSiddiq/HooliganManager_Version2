@@ -146,10 +146,16 @@ namespace HooliganManager.UIKit.Wp15
         {
             var root = Rect(name, parent, a, x, y, w, h);
             var shadow = Image("Shadow", root, Wp15Atlas.Get("shadow"), new Color(0, 0, 0, .55f)); Fill(shadow.rectTransform, -26, -34, -26, -18);
-            var img = root.gameObject.AddComponent<Image>(); img.sprite = Wp15Icons3D.Panel ?? Wp15Atlas.Get("panel"); img.type = UnityEngine.UI.Image.Type.Sliced; img.color = Color.white; img.raycastTarget = raycast;   // 24 Dec kit: rendered leather + steel frame
-            var hatch = Image("Hatch", root, Wp15Atlas.Get("hatch"), Color.white); hatch.type = UnityEngine.UI.Image.Type.Tiled; Fill(hatch.rectTransform, 2, 2, 2, 2);
-            if (w >= 120 && h >= 80) Wp15Style.PanelDepth(root, w, h, HooliganManager.NewCity.Police.PoliceMode.Active);   // 24 Dec flair: top light, bottom shade, team stripe
-            if (w >= 260 && h >= 140) Wp15Premium.Brackets(root, new Color(T.steelHi.r, T.steelHi.g, T.steelHi.b, .55f));   // 23 Dec premium: metal corner brackets
+            var img = root.gameObject.AddComponent<Image>(); img.type = UnityEngine.UI.Image.Type.Sliced; img.color = Color.white; img.raycastTarget = raycast;
+            var glass = Wp15Glass.Panel(HooliganManager.NewCity.Police.PoliceMode.Active);
+            if (glass) img.sprite = glass;   // 24 Dec approved "Floodlit Night": navy glass, gold (Police: steel) hairline; no hatch, brackets or stripe
+            else
+            {
+                var leather = Wp15Icons3D.Panel; img.sprite = leather ? leather : Wp15Atlas.Get("panel");
+                var hatch = Image("Hatch", root, Wp15Atlas.Get("hatch"), Color.white); hatch.type = UnityEngine.UI.Image.Type.Tiled; Fill(hatch.rectTransform, 2, 2, 2, 2);
+                if (w >= 120 && h >= 80) Wp15Style.PanelDepth(root, w, h, HooliganManager.NewCity.Police.PoliceMode.Active);
+                if (w >= 260 && h >= 140) Wp15Premium.Brackets(root, new Color(T.steelHi.r, T.steelHi.g, T.steelHi.b, .55f));
+            }
             if (title != null) Header(root, title, tick ?? T.firm, w);
             return img;
         }
@@ -158,6 +164,11 @@ namespace HooliganManager.UIKit.Wp15
         {
             float h = T.panelHeader;
             var bar = Rect("Header", panel); FillWidth(bar, 0, 0, 0, h);
+            if (Wp15Glass.Available)
+            {   // glass header: Lilita title, gold hairline under it (no tick)
+                var hair = Wp15Glass.Hairline(bar); FillWidth(hair.rectTransform, 30, 30, h - 2, 2);
+                return Text(bar, title, Wp15Anchor.Left, 30, 0, width - 60, h, 40, T.text, true);
+            }
             var line = Image("Line", bar, null, T.steelLine); FillWidth(line.rectTransform, 2, 2, h - 2, 2);
             Image("Tick", bar, Wp15Anchor.Left, 22, 0, 10, 28, null, tick);
             var label = Text(bar, title, Wp15Anchor.Left, 46, 0, width - 70, h, 30, T.text, true);
@@ -203,8 +214,9 @@ namespace HooliganManager.UIKit.Wp15
             if (display)
             {   // 23 Dec premium: Barlow Condensed is already bold (no faux bold), wider tracking, shared outline + drop shadow material
                 bool barlow = font && font == Wp15Fonts.Display;
-                t.fontStyle = barlow ? FontStyles.UpperCase : FontStyles.Bold | FontStyles.UpperCase;
-                t.characterSpacing = T.display || barlow ? (size >= 40 ? 4f : 3f) : -1f;
+                bool lilita = barlow && Wp15Fonts.DisplayIsLilita;   // 24 Dec approved theme: Lilita One in mixed case, near-zero tracking
+                t.fontStyle = lilita ? FontStyles.Normal : barlow ? FontStyles.UpperCase : FontStyles.Bold | FontStyles.UpperCase;
+                t.characterSpacing = lilita ? .5f : T.display || barlow ? (size >= 40 ? 4f : 3f) : -1f;
                 if (barlow && size >= 24 && Wp15Fonts.DisplayFx) t.fontSharedMaterial = Wp15Fonts.DisplayFx;
                 if (barlow && size >= 24) Wp15Style.Title(t);   // 24 Dec flair: Title preset (0.25 outline, soft shadow, white → pale gold)
             }

@@ -25,7 +25,7 @@ namespace HooliganManager.UIKit.Wp15
         public RectTransform content;
         Color bodyColor, labelColor, iconColor, plateColor, rippleColor = Color.white; bool lastInteractable = true, pressed, selected, kindTile, styled, police;
         Sprite normalSprite, pressedSprite; Vector2 contentHome, faceHome; RectTransform face; Image gloss; float depth;
-        Wp15Pulse ringPulse; float lastBodyAlpha = 1f;
+        Wp15Pulse ringPulse; float lastBodyAlpha = 1f; bool glassFace;
 
         public event Action Clicked;
         public bool Interactable { get => button && button.interactable; set { if (button) button.interactable = value; Refresh(); } }
@@ -41,9 +41,19 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         /// <summary>Base plate on the root + face child (gradient body + gloss). Content goes under the face so it sinks with it.</summary>
-        void Build3D(float height, float d, Color faceColor, Color baseColor, float glossAlpha = 1f)
+        void Build3D(float height, float d, Color faceColor, Color baseColor, float glossAlpha = 1f, Sprite glass = null)
         {
             styled = true; depth = d;
+            if (glass)
+            {   // 24 Dec approved theme: navy glass face (gold / steel hairline) over a dark drop of the same shape; no gloss
+                glassFace = true; float gm = Mathf.Clamp(96f / Mathf.Max(40f, height), .8f, 2f);
+                plate = gameObject.AddComponent<Image>(); plate.sprite = glass; plate.type = Image.Type.Sliced; plate.pixelsPerUnitMultiplier = gm;
+                plateColor = baseColor; plate.color = baseColor;
+                var gdrop = gameObject.AddComponent<Shadow>(); gdrop.effectColor = new Color(0, 0, 0, .45f); gdrop.effectDistance = new Vector2(0, -8);
+                body = Wp15Ui.Image("Face", transform, glass, faceColor); body.type = Image.Type.Sliced; body.pixelsPerUnitMultiplier = gm;
+                face = body.rectTransform; Wp15Ui.Fill(face, 0, d, 0, 0); faceHome = face.anchoredPosition;
+                bodyColor = faceColor; return;
+            }
             float ppu = Mathf.Clamp(100f / Mathf.Max(40f, height), .7f, 2.2f);
             plate = gameObject.AddComponent<Image>(); plate.sprite = Wp15StyleAtlas.Get("btnBase"); plate.type = Image.Type.Sliced; plate.pixelsPerUnitMultiplier = ppu;
             plateColor = baseColor; plate.color = baseColor;
@@ -61,7 +71,8 @@ namespace HooliganManager.UIKit.Wp15
             var rt = (RectTransform)transform;
             if (Wp15Style.Enabled)
             {
-                Build3D(height, height >= 90 ? 8 : 6, Wp15Style.Face(accent), Wp15Style.Base(accent));
+                if (accent == Wp15Accent.Steel && Wp15Glass.Round) Build3D(height, 6, Color.white, GlassDrop, 1f, Wp15Glass.Round);
+                else Build3D(height, height >= 90 ? 8 : 6, Wp15Style.Face(accent), Wp15Style.Base(accent));
                 police = accent == Wp15Accent.Police; rippleColor = Color.white;
                 labelColor = Color.white; iconColor = Color.white;
                 content = Wp15Ui.Rect("Content", face); Wp15Ui.Fill(content, 18, 2, 18, 0);
@@ -100,11 +111,12 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (Wp15Style.Enabled)
             {
-                Build3D(size, 6, Wp15Style.Face(accent), Wp15Style.Base(accent), .85f);
+                if (accent == Wp15Accent.Steel && Wp15Glass.Round) Build3D(size, 6, Color.white, GlassDrop, 1f, Wp15Glass.Round);
+                else Build3D(size, 6, Wp15Style.Face(accent), Wp15Style.Base(accent), .85f);
                 content = Wp15Ui.Rect("Content", face); Wp15Ui.Fill(content);
                 var sp = IconSprite(iconId); iconColor = Wp15StyleAtlas.IsStyleSprite(sp) ? Color.white : T.text;
                 icon = Wp15Ui.Image("Icon", content, sp, iconColor); icon.preserveAspect = true;
-                float inset = (size - 6) * .14f; Wp15Ui.Fill(icon.rectTransform, inset, inset, inset, inset);
+                float inset = (size - 6) * (glassFace ? .08f : .14f); Wp15Ui.Fill(icon.rectTransform, inset, inset, inset, inset);
                 contentHome = content.anchoredPosition;
                 Hit(); return;
             }
@@ -123,6 +135,7 @@ namespace HooliganManager.UIKit.Wp15
             if (Wp15Style.Enabled)
             {
                 var hud = GetComponentInParent<Wp15RtsHud>(); police = hud && hud.Mode == Wp15HudMode.Police;
+                if (Wp15Glass.Tile) { BuildGlassTile(iconId, text, color, size); return; }
                 ring = Wp15Ui.Image("Ring", transform, Wp15Atlas.Get("frame"), Wp15Style.TeamTrim(police)); Wp15Ui.Fill(ring.rectTransform, -8, -8, -8, -8); ring.enabled = false;
                 Build3D(size, 8, Wp15Theme.Hex(0x3E5878), Wp15Style.TeamBase(police), .7f);
                 ring.transform.SetAsFirstSibling();
@@ -153,6 +166,28 @@ namespace HooliganManager.UIKit.Wp15
             icon = plateImg.transform.GetChild(0).GetComponent<Image>(); iconColor = T.text;
             label = Wp15Ui.Text(content, text, Wp15Anchor.Bottom, 0, size * .08f, size - 8, size * .26f, 26, T.text, true, TextAlignmentOptions.Center);
             labelColor = T.text; contentHome = content.anchoredPosition;
+            Hit();
+        }
+
+        static readonly Color GlassDrop = new Color(0f, 0f, 0f, .55f);
+
+        /// <summary>24 Dec approved theme tile: glass face, 3D icon on top, white label; gold (Police: blue) glow ring when selected.</summary>
+        void BuildGlassTile(string iconId, string text, Color color, float size)
+        {
+            var trimCol = police ? Wp15Glass.Steel : Wp15Glass.Gold;
+            var ringSprite = Wp15Glass.Ring; ring = Wp15Ui.Image("Ring", transform, ringSprite ? ringSprite : Wp15Atlas.Get("frame"), trimCol);
+            ring.type = Image.Type.Sliced; Wp15Ui.Fill(ring.rectTransform, -7, -7, -7, -7); ring.enabled = false;
+            Build3D(size, 8, Color.white, GlassDrop, 1f, Wp15Glass.Tile);
+            ring.transform.SetAsFirstSibling();
+            rippleColor = color;
+            content = Wp15Ui.Rect("Content", face); Wp15Ui.Fill(content);
+            var sp = IconSprite(iconId); iconColor = Wp15Icons3D.Is(sp) || Wp15StyleAtlas.IsStyleSprite(sp) ? Color.white : color;
+            float isz = size * .66f;
+            icon = Wp15Ui.Image("Icon", content, Wp15Anchor.Top, 0, size * .03f, isz, isz, sp, iconColor); icon.preserveAspect = true;
+            labelColor = Color.white;
+            label = Wp15Ui.Text(content, text, Wp15Anchor.Bottom, 0, size * .06f, size - 12, size * .24f, 28, labelColor, true, TextAlignmentOptions.Center);
+            Wp15Style.Title(label, police);
+            contentHome = content.anchoredPosition;
             Hit();
         }
 
@@ -208,7 +243,7 @@ namespace HooliganManager.UIKit.Wp15
                     if (on && !ringPulse) { ringPulse = ring.gameObject.AddComponent<Wp15Pulse>(); ringPulse.amount = .04f; ringPulse.speed = 6f; ringPulse.fade = ring; ringPulse.fadeMin = .5f; }
                     if (ringPulse) ringPulse.enabled = on;
                 }
-                if (body) body.color = on ? Color.Lerp(bodyColor, Wp15Style.TeamFace(police), .45f) : bodyColor;
+                if (body) body.color = on && !glassFace ? Color.Lerp(bodyColor, Wp15Style.TeamFace(police), .45f) : bodyColor;
                 if (on) { Wp15Motion.Punch(rt, 1.08f, .22f); if (icon) Wp15Motion.Punch(icon.rectTransform, 1.25f, .26f); }
                 return;
             }
@@ -284,7 +319,7 @@ namespace HooliganManager.UIKit.Wp15
             if (styled)
             {
                 float a = body ? body.color.a : 1f;
-                if (body) body.color = on ? WithA(selected ? Color.Lerp(bodyColor, Wp15Style.TeamFace(police), .45f) : bodyColor, a) : WithA(new Color(.5f, .54f, .6f), a);
+                if (body) body.color = on ? WithA(selected && !glassFace ? Color.Lerp(bodyColor, Wp15Style.TeamFace(police), .45f) : bodyColor, a) : WithA(new Color(.5f, .54f, .6f), a);
                 if (plate) plate.color = on ? WithA(plateColor, plate.color.a) : WithA(new Color(.17f, .2f, .24f), plate.color.a);
                 if (label) { label.color = on ? labelColor : new Color(.8f, .83f, .87f, .85f); if (on) Wp15Style.Gradient(label, police); else label.enableVertexGradient = false; }
                 if (icon) icon.color = on ? iconColor : new Color(.75f, .78f, .82f, .7f);
