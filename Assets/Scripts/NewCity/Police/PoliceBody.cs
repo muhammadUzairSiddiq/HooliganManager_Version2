@@ -252,6 +252,8 @@ namespace HooliganManager.NewCity.Police
             if (!Agent) return;
             if (on && Agent.isOnNavMesh) Agent.Warp(transform.position);
             Agent.updatePosition = on; Agent.updateRotation = on;
+            // 25 Dec: the escort pair pushes through the crowd at the van doors (top avoidance priority, careful avoidance) instead of stalling behind it
+            Agent.avoidancePriority = on ? 5 : SimRandom.Range(30, 70); Agent.obstacleAvoidanceType = on ? ObstacleAvoidanceType.HighQualityObstacleAvoidance : ObstacleAvoidanceType.LowQualityObstacleAvoidance;
         }
 
         /// <summary>Escort clip speed: walk speed / 0.8 m/s (the BL escort is authored at 0.8 m/s).</summary>

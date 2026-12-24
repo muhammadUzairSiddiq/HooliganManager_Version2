@@ -451,6 +451,7 @@ namespace HooliganManager.NewCity.EditorTools
                 var slow = toWalk.Where(q => walkAt.TryGetValue(q, out var w0) && (vanAt.TryGetValue(q, out var v0) ? v0 - w0 : Time.time - w0) > 60f).ToList();
             foreach (var v in Op.Vans) if (v) Info($"P6 van {v.Name}: at {v.transform.position.x:0},{v.transform.position.z:0}, {(v.Driving ? "driving to " + v.Destination.x.ToString("0") + "," + v.Destination.z.ToString("0") : "parked")}, cage {v.Count}/{v.Capacity}, escorts {v.Escorts}, riot {v.Riot}");
                 Check(slow.Count == 0, $"P6 every escort reaches the van in under 60 s: {toWalk.Count(q => vanAt.ContainsKey(q))} reached it, {slow.Count} slower than 60 s ({string.Join(", ", slow.Select(q => (q.Nickname ?? q.name) + " " + (vanAt.TryGetValue(q, out var v1) && walkAt.TryGetValue(q, out var w1) ? (v1 - w1).ToString("0") : (Time.time - walkAt[q]).ToString("0")) + " s"))})");
+                Check(!arrested.Any(q => q.Chain.Contains("SNAP")), $"P6 no escort needed the safety-net snap to the van doors (visible teleport is a FAIL): {arrested.Count(q => q.Chain.Contains("SNAP"))} snapped, stall trace: {string.Join("; ", arrested.SelectMany(q => q.Chain.Where(c => c.StartsWith("stall"))).Take(6))}");
             }
             if (chainPick)
             {

@@ -14,6 +14,8 @@ namespace HooliganManager.NewCity.Police
     /// </summary>
     public static class PoliceActions
     {
+        /// <summary>25 Dec: true while the main camera can see this ground point (a snap may only happen out of view).</summary>
+        static bool OnScreen(Vector3 p) { var c = Camera.main; if (!c) return false; var v = c.WorldToViewportPoint(p + Vector3.up); return v.z > 0f && v.x > -.05f && v.x < 1.05f && v.y > -.05f && v.y < 1.05f; }
         static IEnumerator Until(System.Func<bool> done, float timeout)
         {
             float end = Time.time + timeout;
@@ -195,7 +197,11 @@ namespace HooliganManager.NewCity.Police
                         {   // moved less than 1.5 m closer in 6 s
                             stalls++; p.Log($"stall {stalls} at {Time.time - tWalk:0} s, {dNow:0.0} m from the doors, van {(van.Parked ? "parked" : van.Driving ? "driving" : "idle")}");
                             if (UnityEngine.AI.NavMesh.SamplePosition(van.RearPoint, out var rh, 4f, UnityEngine.AI.NavMesh.AllAreas)) { repath = rh.position; haveRepath = true; p.Body.Stop(); }
-                            if (stalls >= 2 && van.Parked && dNow < 15f) { p.Body.Place(van.RearPoint, van.transform.position); a.SnapTo(p.Body); break; }
+                            if (stalls >= 2)
+                            {   // 25 Dec: never a snap: a second stall tries the other side of the doors (alternating), still on foot
+                                var doorSide = van.transform.right * (stalls % 2 == 0 ? 2.2f : -2.2f);
+                                if (UnityEngine.AI.NavMesh.SamplePosition(van.RearPoint + doorSide, out var sh, 3f, UnityEngine.AI.NavMesh.AllAreas)) { repath = sh.position; haveRepath = true; }
+                            }
                         }
                         stallDist = dNow;
                     }
@@ -218,7 +224,16 @@ namespace HooliganManager.NewCity.Police
                     yield return null;
                 }
                 // 75 s is the hard limit; a parked van within 15 m takes him anyway (he is placed at the doors), otherwise he waits cuffed
-                if (p && van && !van.Gone && !van.Driving && Vector3.Distance(p.Position, van.RearPoint) > 3f && Vector3.Distance(p.Position, van.RearPoint) < 15f) p.Body.Place(van.RearPoint, van.transform.position);
+                if (p && van && !van.Gone && !van.Driving && Vector3.Distance(p.Position, van.RearPoint) > 3f && Vector3.Distance(p.Position, van.RearPoint) < 15f)
+                {   // 25 Dec: a safety net only, and never in view (no visible teleport); logged so the playtest fails on it
+                    p.Log("SNAP");
+                    if (!OnScreen(p.Position)) p.Body.Place(van.RearPoint, van.transform.position);
+                    else
+                    {   // in view: keep walking him for up to 30 s more, the doors only take him once he is there
+                        float tMore = Time.time; while (p && Time.time - tMore < 30f && Vector3.Distance(p.Position, van.RearPoint) > 3f) { p.Body.MoveTo(van.RearPoint, 1.2f); a.SnapTo(p.Body); yield return null; }
+                        if (p && Vector3.Distance(p.Position, van.RearPoint) > 3f && !OnScreen(p.Position)) p.Body.Place(van.RearPoint, van.transform.position);
+                    }
+                }
                 else if (p && van && (van.Gone || Vector3.Distance(p.Position, van.RearPoint) >= 15f)) { if (van) van.Escorts--; van = null; op.Feed("No van reached him: held in cuffs", "icon_alert", p.Position); }
             }
             if (van) van.Escorts--;
