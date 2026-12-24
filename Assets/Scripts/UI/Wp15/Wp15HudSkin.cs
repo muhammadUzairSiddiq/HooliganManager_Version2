@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace HooliganManager.UIKit.Wp15
@@ -89,6 +90,7 @@ namespace HooliganManager.UIKit.Wp15
             bool button = img.GetComponent<Selectable>();
             if (button && w <= 240 && h <= 96)   // list rows (crew, teams) are wider: they get the panel look below
             {
+                if (Wp15Style.Enabled && Wp15StyleAtlas.Get("btnBody")) { KitButton(img, h); return; }
                 img.sprite = Wp15Atlas.Get("pill"); img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1f;
                 return;
             }
@@ -103,6 +105,51 @@ namespace HooliganManager.UIKit.Wp15
             }
             if (w >= 260 && h >= 140) Wp15Premium.Brackets((RectTransform)img.transform, new Color(Wp15Theme.Current.steelHi.r, Wp15Theme.Current.steelHi.g, Wp15Theme.Current.steelHi.b, .5f));
             var o = img.GetComponent<Outline>(); if (o) o.effectColor = new Color(Wp15Theme.Current.steelHi.r, Wp15Theme.Current.steelHi.g, Wp15Theme.Current.steelHi.b, .35f);
+        }
+
+        /// <summary>24 Dec button kit: an old flat HUD button joins the one button family (bevelled face, gloss, dark depth under it,
+        /// press sink). Its colour keeps its meaning, snapped to the kit roles: green confirm, blue secondary, red danger, gold premium,
+        /// grey neutral.</summary>
+        static void KitButton(Image img, float h)
+        {
+            var role = Role(img.color);
+            float ppu = Mathf.Clamp(100f / Mathf.Max(40f, h), .7f, 2.2f);
+            img.sprite = Wp15StyleAtlas.Get("btnBody"); img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = ppu;
+            img.color = Wp15Style.Face(role);
+            var depth = img.GetComponent<Shadow>() ?? img.gameObject.AddComponent<Shadow>();
+            depth.effectColor = Wp15Style.Base(role); depth.effectDistance = new Vector2(0, -6); depth.useGraphicAlpha = true;
+            if (!img.transform.Find("KitGloss"))
+            {
+                var gloss = Wp15Ui.Image("KitGloss", img.transform, Wp15StyleAtlas.Get("btnGloss"), new Color(1, 1, 1, .85f));
+                gloss.type = Image.Type.Sliced; gloss.pixelsPerUnitMultiplier = ppu; gloss.raycastTarget = false;
+                Wp15Ui.Fill(gloss.rectTransform); gloss.transform.SetAsFirstSibling();
+            }
+            if (!img.GetComponent<KitPress>()) img.gameObject.AddComponent<KitPress>();
+            foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true)) { t.color = Color.white; if (Wp15Fonts.DisplayFx) { t.font = Wp15Fonts.Display; t.fontSharedMaterial = Wp15Fonts.DisplayFx; } }
+            foreach (var t in img.GetComponentsInChildren<Text>(true)) { t.color = Color.white; if (!t.GetComponent<Outline>()) { var o = t.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0, 0, 0, .75f); o.effectDistance = new Vector2(2, -2); } }
+        }
+
+        static Wp15Accent Role(Color c)
+        {
+            Color.RGBToHSV(c, out float hue, out float sat, out float val);
+            if (sat < .25f || val < .2f) return Wp15Accent.Steel;
+            if (hue < .05f || hue > .92f) return Wp15Accent.Rival;
+            if (hue < .19f) return Wp15Accent.Reward;
+            if (hue < .47f) return Wp15Accent.Firm;
+            if (hue < .75f) return Wp15Accent.Police;
+            return Wp15Accent.Steel;
+        }
+
+        /// <summary>Press sink for skinned old buttons: the children drop 5 px while held (the shared Wp15Button feel), no allocation.</summary>
+        sealed class KitPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+        {
+            bool down;
+            public void OnPointerDown(PointerEventData e) { var s = GetComponent<Selectable>(); if (s && !s.IsInteractable()) return; Shift(-5f); down = true; }
+            public void OnPointerUp(PointerEventData e) => Up();
+            public void OnPointerExit(PointerEventData e) => Up();
+            void OnDisable() => Up();
+            void Up() { if (!down) return; down = false; Shift(5f); }
+            void Shift(float dy) { for (int i = 0; i < transform.childCount; i++) if (transform.GetChild(i) is RectTransform r) r.anchoredPosition += new Vector2(0, dy); }
         }
     }
 }
