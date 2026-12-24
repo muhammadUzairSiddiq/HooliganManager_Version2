@@ -171,17 +171,29 @@ namespace HooliganManager.UIKit.Wp15
             }
             else if (s.items != null && s.items.Length > 0)
             {
-                var row = Wp15Ui.Rect("Items", panel.transform, Wp15Anchor.Top, 0, rowTop, 960, 190); Wp15Ui.Row(row, 20, TextAnchor.MiddleCenter);
-                var pops = new RectTransform[s.items.Length];
-                for (int i = 0; i < s.items.Length; i++)
+                // 25 Dec: up to 4 items in one row; 5-8 wrap into two rows of 4 (the block is scaled to .62 so it ends above the buttons at
+                // 820); more than 8 show 7 items and a "+N more" tile.
+                int n = s.items.Length, shown = n > 8 ? 7 : n, perRow = n > 4 ? 4 : n;
+                var block = Wp15Ui.Rect("Items", panel.transform, Wp15Anchor.Top, 0, rowTop, 960, n > 4 ? 400 : 190);
+                if (n > 4) { block.pivot = new Vector2(.5f, 1f); block.localScale = new Vector3(.62f, .62f, 1f); }
+                var rows = new RectTransform[n > 4 ? 2 : 1];
+                for (int r = 0; r < rows.Length; r++) { rows[r] = Wp15Ui.Rect("Row" + r, block, Wp15Anchor.Top, 0, r * 210, 960, 190); Wp15Ui.Row(rows[r], 20, TextAnchor.MiddleCenter); }
+                var pops = new RectTransform[shown + (n > shown ? 1 : 0)];
+                for (int i = 0; i < shown; i++)
                 {
-                    var it = s.items[i];
+                    var it = s.items[i]; var row = rows[Mathf.Min(i / perRow, rows.Length - 1)];
                     bool unlock = !it.sprite.StartsWith("cur_");   // a command / feature unlock reads as the highlighted tile
                     var tile = RewardTile(row, it.sprite, it.amount, 220, 190, unlock);
                     var amountText = tile.GetComponentInChildren<TextMeshProUGUI>();
                     Wp15Motion.TryCountUp(amountText, it.amount, .42f + i * .12f);
                     Wp15Juice.FlyReward(tile, it.sprite, 1.05f + i * .15f);
                     pops[i] = tile;
+                }
+                if (n > shown)
+                {
+                    var more = Wp15Ui.Image("More", rows[rows.Length - 1], Wp15Glass.Row, new Color(1, 1, 1, .07f)); more.type = Image.Type.Sliced; Wp15Ui.Size(more, 220, 190);
+                    Wp15Ui.Text(more.transform, "+" + (n - shown) + "\nmore", Wp15Anchor.Center, 0, 0, 200, 170, 48, T.text, true, TextAlignmentOptions.Center);
+                    pops[shown] = more.rectTransform;
                 }
                 Wp15Motion.StaggerPop(pops, .3f, .12f, .4f);
             }
