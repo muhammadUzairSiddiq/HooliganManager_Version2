@@ -21,16 +21,18 @@ public static class CityAtmosphere
         // Additive map objects / lightmaps finish waking over a couple frames.
         yield return null;
         yield return null;
-        StripPostProcessing();
+        bool newCity = FindAnyObjectByType<HooliganManager.NewCity.CityLightingManager>();   // 25 Dec: the new city owns its Volume, fog, ambient and sun (CityLightingManager); the legacy strip/clean-lighting below disabled its grade and forced lilac ambient
+        if (!newCity) StripPostProcessing();
         ConfigureCameras();
         ReapplyEnvironmentTextures();
     }
 
     public static void Apply()
     {
-        StripPostProcessing();
+        bool newCity = FindAnyObjectByType<HooliganManager.NewCity.CityLightingManager>();   // 25 Dec: the new city owns its Volume, fog, ambient and sun (CityLightingManager); the legacy strip/clean-lighting below disabled its grade and forced lilac ambient
+        if (!newCity) StripPostProcessing();
         StripPsxEffects();
-        SetupCleanLighting();
+        if (!newCity) SetupCleanLighting();
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Gameplay")
         {
             BuildMaterialsIfNeeded();

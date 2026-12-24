@@ -16,7 +16,7 @@ MonoBehaviour:
   sunPitchYaw: {x: 20, y: 100}
   sunColor: {r: 1, g: 0.7, b: 0.44, a: 1}
   sunIntensity: 1.85
-  shadowStrength: 0.8
+  shadowStrength: 0.9
   skyColor: {r: 0.42, g: 0.54, b: 0.82, a: 1}
   equatorColor: {r: 0.52, g: 0.52, b: 0.62, a: 1}
   groundColor: {r: 0.19, g: 0.18, b: 0.22, a: 1}
