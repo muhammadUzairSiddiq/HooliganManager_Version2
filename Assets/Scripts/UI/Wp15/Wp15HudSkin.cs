@@ -8,8 +8,8 @@ namespace HooliganManager.UIKit.Wp15
 {
     /// <summary>
     /// 23 Dec HUD pass 2: the old gameplay screen UI (top bar, Selected Squad, Event Feed, minimap frame, objectives rail,
-    /// Police roster) keeps its layout but takes the WP15 look: Barlow Condensed / Barlow on every label, metal panel
-    /// (sliced, hatch, corner brackets) on flat boxes, pill caps on flat buttons. Runs on build and then once a second
+    /// Police roster) keeps its layout but takes the WP15 look. 24 Dec theme "Floodlit Night": Lilita / Barlow on every label, navy
+    /// glass on flat boxes (glass rows for list rows, a tint kept where the colour means something), glass or kit 3D faces on buttons. Runs on build and then once a second
     /// for rows added later (no allocation per frame: cached lists, a skinned-set of instance ids).
     /// Everything already made by the WP15 kit (TMP using a Barlow asset, sprites from the atlas) is left alone.
     /// </summary>
@@ -38,7 +38,7 @@ namespace HooliganManager.UIKit.Wp15
         static void Load()
         {
             if (loaded) return; loaded = true;
-            legacyDisplay = Resources.Load<Font>("BarlowCondensed-Bold");
+            legacyDisplay = Resources.Load<Font>("LilitaOne-Regular") ?? Resources.Load<Font>("BarlowCondensed-Bold");   // 24 Dec theme: Lilita display
             legacyBody = Resources.Load<Font>("Barlow-Medium");
         }
 
@@ -68,7 +68,7 @@ namespace HooliganManager.UIKit.Wp15
             t.font = display ? Wp15Fonts.Display : Wp15Fonts.Body;
             t.fontSharedMaterial = display && t.fontSize >= 24 && Wp15Fonts.DisplayFx ? Wp15Fonts.DisplayFx : t.font.material;
             t.fontStyle &= ~FontStyles.Bold;   // Barlow Condensed Bold is already heavy: no faux bold
-            if (display) t.characterSpacing = Mathf.Max(t.characterSpacing, 2f);
+            if (display) t.characterSpacing = Wp15Fonts.DisplayIsLilita ? .5f : Mathf.Max(t.characterSpacing, 2f);   // 24 Dec theme: Lilita needs no tracking
             if (display && t.fontSize >= 24) Wp15Style.Title(t, HooliganManager.NewCity.Police.PoliceMode.Active);   // 24 Dec flair: Title preset on the old HUD labels too
         }
 
@@ -95,6 +95,7 @@ namespace HooliganManager.UIKit.Wp15
                 return;
             }
             if (w < 120 || h < 40) return;
+            if (Wp15Glass.Available) { Glass(img, w, h); return; }   // 24 Dec theme "Floodlit Night": navy glass like the menus
             // panel: dark ink tint kept (the old colours carry meaning: amber heat, red alerts), metal frame and hatch on top
             img.sprite = Wp15Icons3D.Panel ?? Wp15Atlas.Get("panel"); img.type = Image.Type.Sliced;   // 24 Dec kit frame
             var c = img.color; img.color = new Color(Mathf.Lerp(c.r, 1f, .55f), Mathf.Lerp(c.g, 1f, .55f), Mathf.Lerp(c.b, 1f, .55f), Mathf.Max(c.a, .92f));
@@ -107,12 +108,34 @@ namespace HooliganManager.UIKit.Wp15
             var o = img.GetComponent<Outline>(); if (o) o.effectColor = new Color(Wp15Theme.Current.steelHi.r, Wp15Theme.Current.steelHi.g, Wp15Theme.Current.steelHi.b, .35f);
         }
 
+        /// <summary>24 Dec theme: a flat HUD box becomes navy glass (panel or, for list rows, a light glass row). A strongly coloured box
+        /// (amber heat, red alert, team colour) keeps a tint of its colour so the meaning stays.</summary>
+        static void Glass(Image img, float w, float h)
+        {
+            var c = img.color; Color.RGBToHSV(c, out _, out float sat, out float val);
+            bool meaning = sat > .35f && val > .3f;
+            bool row = h <= 90f && w > h * 2.2f;
+            img.sprite = row ? Wp15Glass.Row : Wp15Glass.Panel(HooliganManager.NewCity.Police.PoliceMode.Active); img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = row ? 1f : Mathf.Clamp(150f / Mathf.Max(60f, Mathf.Min(w, h)), 1f, 2.4f);
+            img.color = row ? (meaning ? new Color(c.r, c.g, c.b, .35f) : new Color(1, 1, 1, .07f)) : meaning ? Color.Lerp(Color.white, new Color(c.r, c.g, c.b, 1f), .35f) : Color.white;
+            var o = img.GetComponent<Outline>(); if (o) o.enabled = false;
+        }
+
         /// <summary>24 Dec button kit: an old flat HUD button joins the one button family (bevelled face, gloss, dark depth under it,
         /// press sink). Its colour keeps its meaning, snapped to the kit roles: green confirm, blue secondary, red danger, gold premium,
         /// grey neutral.</summary>
-        static void KitButton(Image img, float h)
+        public static void KitButton(Image img, float h)
         {
             var role = Role(img.color);
+            if (role == Wp15Accent.Steel && Wp15Glass.Round)
+            {   // 24 Dec theme: neutral buttons are glass, like the menu's round buttons
+                img.sprite = Wp15Glass.Round; img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = Mathf.Clamp(110f / Mathf.Max(40f, h), .8f, 2.4f); img.color = Color.white;
+                var drop = img.GetComponent<Shadow>() ?? img.gameObject.AddComponent<Shadow>(); drop.effectColor = new Color(0, 0, 0, .55f); drop.effectDistance = new Vector2(0, -6);
+                if (!img.GetComponent<KitPress>()) img.gameObject.AddComponent<KitPress>();
+                foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true)) t.color = Color.white;
+                foreach (var t in img.GetComponentsInChildren<Text>(true)) t.color = Color.white;
+                return;
+            }
             float ppu = Mathf.Clamp(100f / Mathf.Max(40f, h), .7f, 2.2f);
             img.sprite = Wp15StyleAtlas.Get("btnBody"); img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = ppu;
             img.color = Wp15Style.Face(role);

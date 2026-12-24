@@ -962,8 +962,19 @@ public static class ReferenceHudSkin
     public static void SetStatusIcon(RawImage icon, int index)
         => icon.uvRect = new Rect(index / 11f, 0, 1 / 11f, 1);
 
+    // 24 Dec theme "Floodlit Night": the HUD cards, rail and headers use the menus' navy glass (steel glass on Police), layout unchanged.
+    static Sprite GlassPanel => HooliganManager.UIKit.Wp15.Wp15Glass.Panel(HooliganManager.NewCity.Police.PoliceMode.Active);
+    static bool UseGlass(Image image)
+    {
+        var glass = GlassPanel; if (!glass) return false;
+        image.sprite = glass; image.type = Image.Type.Sliced; image.pixelsPerUnitMultiplier = 2f; image.color = Color.white;
+        var outline = image.GetComponent<Outline>(); if (outline) outline.enabled = false;
+        return true;
+    }
+
     public static void RailFrame(Image image)
     {
+        if (UseGlass(image)) return;
         if (!railFrame)
         {
             var texture = Resources.Load<Texture2D>("M2Presentation/ReferenceRailFrame");
@@ -1005,12 +1016,22 @@ public static class ReferenceHudSkin
 
     public static void Card(Image image)
     {
+        if (UseGlass(image)) return;
         cardArt ??= Resources.Load<Texture2D>("M2Presentation/HudCardSurface");
         Skin(image, cardArt, Color.white, new Color(.035f, .065f, .09f, .99f), new Color(.60f, .70f, .73f, .94f));
     }
 
     public static void Header(RectTransform card, float height)
     {
+        if (GlassPanel)
+        {   // glass: a faint header wash and a gold hairline under it
+            var wash = LandscapeUI.Image("HeaderSurface", card, 2, 2, card.rect.width - 4, height - 2, null, new Color(1, 1, 1, .04f));
+            wash.transform.SetAsFirstSibling(); wash.raycastTarget = false;
+            var gold = HooliganManager.UIKit.Wp15.Wp15Glass.Gold;
+            var line = LandscapeUI.Image("HeaderRule", card, 10, height, card.rect.width - 20, 1.5f, null, new Color(gold.r, gold.g, gold.b, .4f));
+            line.transform.SetSiblingIndex(1); line.raycastTarget = false;
+            return;
+        }
         var header = LandscapeUI.Image("HeaderSurface", card, 2, 2, card.rect.width - 4, height - 2,
             null, new Color32(12,24,36,255));
         header.transform.SetAsFirstSibling();
@@ -1021,6 +1042,12 @@ public static class ReferenceHudSkin
 
     public static void Command(Button button, Color color)
     {
+        if (GlassPanel && button.targetGraphic is Image face)
+        {   // the kit button family (role colour kept: green / blue / red / gold, neutral = glass)
+            face.color = color; HooliganManager.UIKit.Wp15.Wp15HudSkin.KitButton(face, ((RectTransform)face.transform).rect.height);
+            var p = button.GetComponent<LandscapeButtonPolish>(); if (p) p.enabled = false;
+            return;
+        }
         commandArt ??= Resources.Load<Texture2D>("M2Presentation/CommandSurface");
         var surface = Skin((Image)button.targetGraphic, commandArt, color, color, new Color(.70f, .75f, .72f, .72f));
         if (surface) button.targetGraphic = surface;
