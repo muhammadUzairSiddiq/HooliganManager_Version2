@@ -156,3 +156,16 @@ Machine note: about 8 GB RAM, 0.4 to 1 GB free during the runs; the editor is pa
 9. Mobile checks and perf: section 7 and 8 of this doc, shader-warmup:save after the Play sections, size-audit/build-audit, perf-render/cpu/gc, Windows dev build autoplay Low/Mid/High.
 10. Group B old-character deletion (manager procedure) and pink-material scan of police dog/horse FBXs, if still open.
 11. Commit results per area; update `Docs/Recovery/Implementation_Status.md` and `Client_Build_Notes_23Dec.md` with real numbers; lift the freeze.
+
+## 12. Area visibility (buildings must not hide gameplay) - bulk round only
+| Order | Command | PASS | Owner |
+|---|---|---|---|
+| 12.1 | `area-visibility-audit:all` (A1-A4), later `area-visibility-audit:A5,A6,A7,A8` after their build + NavMesh. Write the command into `.utmp/areavis-command.txt` | each `Artifacts/NewCity/Areas/<A#>/visibility.txt` starts `RESULT PASS`: no key point (with its 8-12 m forecourt) over 20% hidden, no 25 m street segment over 30%; tall buildings by a border listed | unity-lane |
+Rules and overlay (`visibility.png`, red = hidden streets) are described at the top of `Assets/Scripts/Editor/NewCity/NewCityAreaVisibilityAudit.cs`. Not run yet.
+
+| 12.2 | `mounted-scale-check` (bridge command; Hooligan Home on A1; report `Artifacts/NewCity/wp13-mounted-scale.txt`, captures `WP13_mounted_scale_near/default/far.png`) | MS4 PASS: rider / foot-officer height ratio the same (within 3%) at 26, 54 and 60 m; MS5: display scale differs between near and far | unity-lane |
+
+## Addendum 08:30 (24 Dec)
+- ftue-police, hud-wp15 and wp10-a3 gave NO result (report stuck on RUNNING/header) under memory pressure (about 8 GB RAM, editor swapped out). Stopped via stop-play; editor left open and idle. Re-run all three in the bulk round after freeing RAM (fewer Claude sessions).
+- Add to the bulk round (ui-design-lane, manager reviews every capture): `ui-gameview-169`, `wp15-shots` (edit mode), then Play `gp-shots:home` and `gp-shots:police`. They cover the new main menu (33e7cb9d), mode select, shop and the HUD buttons in kit style (e778b03b). Output: `Artifacts/NewCity/Captures/Client_23Dec/` (04_main_menu, 04b_main_menu_career_H3_P2, 05_mode_select, 06/07/07b shop, 09/11 hud) plus `2048x1536/`, `1920x1080/` and `gameplay/`.
+- Add (qa-lane, af4b892e): `area-visibility-audit:A1` .. `all` (A1-A4; A5-A8 after build + NavMesh). Trigger via `.utmp/areavis-command.txt`, edit mode, own poller. Output `Artifacts/NewCity/Areas/<A#>/visibility.txt` (RESULT first) + `visibility.png`. Send RESULT lines to qa-lane, say if it throws.
