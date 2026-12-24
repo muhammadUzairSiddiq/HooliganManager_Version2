@@ -37,8 +37,23 @@ namespace HooliganManager.UIKit.Wp15
             shape = Mathf.Clamp(shape, 0, ShapeCount - 1); primary = Mathf.Clamp(primary, 0, Colours.Length - 1); secondary = Mathf.Clamp(secondary, 0, Colours.Length - 1);
             int key = shape * 10000 + primary * 100 + secondary;
             if (cache.TryGetValue(key, out var s) && s) return s;
-            if (cache.Count >= 64) { foreach (var v in cache.Values) if (v) { UnityEngine.Object.Destroy(v.texture); UnityEngine.Object.Destroy(v); } cache.Clear(); }
+            if (cache.Count >= 48) Evict();
             return cache[key] = Draw(shape, Colours[primary], Colours[secondary]);
+        }
+
+        /// <summary>Picker tiles use one fixed colour pair, so they never churn the cache.</summary>
+        public const int TilePrimary = 6, TileSecondary = 4;
+
+        /// <summary>
+        /// 25 Dec: free old combinations, but never a sprite that can be on screen: the picker tiles and the saved crest (chip, crew, ranks,
+        /// preview). The old cap destroyed everything, including the preview just assigned, so taps looked like they did nothing.
+        /// </summary>
+        static void Evict()
+        {
+            var d = GameManager.Data; int mine = d == null ? -1 : Mathf.Clamp(d.CrestShape, 0, ShapeCount - 1) * 10000 + Mathf.Clamp(d.CrestPrimary, 0, Colours.Length - 1) * 100 + Mathf.Clamp(d.CrestSecondary, 0, Colours.Length - 1);
+            var drop = new List<int>();
+            foreach (var kv in cache) if (kv.Key != mine && kv.Key % 10000 != TilePrimary * 100 + TileSecondary) drop.Add(kv.Key);
+            foreach (var k in drop) { var v = cache[k]; if (v) { UnityEngine.Object.Destroy(v.texture); UnityEngine.Object.Destroy(v); } cache.Remove(k); }
         }
 
         static Sprite Draw(int shape, Color body, Color sash)
@@ -181,7 +196,10 @@ namespace HooliganManager.UIKit.Wp15
 
         static void CloseMenus()
         {
-            foreach (var s in UnityEngine.Object.FindObjectsByType<Wp15FirmPage>(FindObjectsSortMode.None)) if (s.gameObject.activeSelf) s.gameObject.SetActive(false);
+            // 25 Dec: destroy (not hide) the persistent pages and close any popup, so the next login starts from fresh pages with no
+            // half-hidden state (after a delete + login, Profile's Log out / Delete did nothing).
+            if (Wp15Popups.IsOpen) Wp15Popups.Close();
+            foreach (var s in UnityEngine.Object.FindObjectsByType<Wp15FirmPage>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (s) UnityEngine.Object.Destroy(s.gameObject);
         }
 
         static void Go(string scene)
@@ -250,12 +268,12 @@ namespace HooliganManager.UIKit.Wp15
     {
         static Wp15ProfileScreen instance;
         protected override string Title => "Profile";
-        Image preview; TextMeshProUGUI nameMsg; TMP_InputField nameField;
+        Image preview; TextMeshProUGUI nameMsg; TMP_InputField nameField; Image[] shapeTiles, primTiles, secTiles;
         bool quiet;   // crest taps rebuild without replaying the entry motion
 
         public static Wp15ProfileScreen Open()
         {
-            if (!instance) { instance = Create<Wp15ProfileScreen>("WP15 Profile", 400); if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject); }
+            if (!instance) { instance = Create<Wp15ProfileScreen>("WP15 Profile", 450); if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject); }
             instance.Show(); return instance;
         }
         void OnDestroy() { if (instance == this) instance = null; }
@@ -278,25 +296,27 @@ namespace HooliganManager.UIKit.Wp15
             Eyebrow(left.transform, "FIRM NAME", 370, 56);
             nameField = Field(left.transform, d != null ? d.FirmName : "", 370, 100, 520);
             nameField.characterLimit = 20; nameField.onEndEdit.AddListener(SaveName);
-            nameMsg = Wp15Ui.Text(left.transform, "3-20 letters. Shown on the menu, crew and ranks.", Wp15Anchor.TopLeft, 370, 200, 560, 80, 26, Wp15Glass.Muted);
+            nameMsg = Wp15Ui.Text(left.transform, "Tap to rename (3-20 letters). Shown on the menu, crew and ranks.", Wp15Anchor.TopLeft, 370, 200, 560, 80, 26, Wp15Glass.Muted);
             nameMsg.textWrappingMode = TextWrappingModes.Normal;
 
             Eyebrow(left.transform, "SHAPE", 40, 380);
             var shapes = Row(left.transform, 420, 82);
             var tiles = new List<RectTransform>();
+            shapeTiles = new Image[Wp15Crest.ShapeCount]; primTiles = new Image[Wp15Crest.Colours.Length]; secTiles = new Image[Wp15Crest.Colours.Length];
             for (int i = 0; i < Wp15Crest.ShapeCount; i++)
             {
-                int k = i; bool on = d != null && d.CrestShape == i;
-                var t = Tile(shapes, Wp15Crest.Get(i, d != null ? d.CrestPrimary : 0, d != null ? d.CrestSecondary : 4), on, 82, Wp15Crest.ShapeNames[i]);
+                int k = i;
+                var t = shapeTiles[i] = Tile(shapes, Wp15Crest.Get(i, Wp15Crest.TilePrimary, Wp15Crest.TileSecondary), 82, Wp15Crest.ShapeNames[i]);
                 t.GetComponent<Button>().onClick.AddListener(() => Pick(dd => dd.CrestShape = k));
-                tiles.Add(t);
+                tiles.Add(t.rectTransform);
             }
             Eyebrow(left.transform, "PRIMARY COLOUR", 40, 560);
             var prim = Row(left.transform, 600, 70);
-            for (int i = 0; i < Wp15Crest.Colours.Length; i++) { int k = i; var t = Swatch(prim, i, d != null && d.CrestPrimary == i); t.GetComponent<Button>().onClick.AddListener(() => Pick(dd => dd.CrestPrimary = k)); tiles.Add(t); }
+            for (int i = 0; i < Wp15Crest.Colours.Length; i++) { int k = i; var t = primTiles[i] = Swatch(prim, i); t.GetComponent<Button>().onClick.AddListener(() => Pick(dd => dd.CrestPrimary = k)); tiles.Add(t.rectTransform); }
             Eyebrow(left.transform, "SECONDARY COLOUR", 40, 720);
             var sec = Row(left.transform, 760, 70);
-            for (int i = 0; i < Wp15Crest.Colours.Length; i++) { int k = i; var t = Swatch(sec, i, d != null && d.CrestSecondary == i); t.GetComponent<Button>().onClick.AddListener(() => Pick(dd => dd.CrestSecondary = k)); tiles.Add(t); }
+            for (int i = 0; i < Wp15Crest.Colours.Length; i++) { int k = i; var t = secTiles[i] = Swatch(sec, i); t.GetComponent<Button>().onClick.AddListener(() => Pick(dd => dd.CrestSecondary = k)); tiles.Add(t.rectTransform); }
+            Mark(d);
             if (!quiet) { Wp15Motion.In(left, new Vector2(-260, 0), .06f); Wp15Motion.Rise(tiles.ToArray(), .15f, .02f); }
 
             // ---- right: career + account
@@ -345,9 +365,11 @@ namespace HooliganManager.UIKit.Wp15
         {
             var d = Data; if (d == null) { Wp15Toast.Show("Start a career first"); return; }
             set(d); GameManager.Save();
+            // 25 Dec: update in place (the full rebuild per tap destroyed the page under the finger and churned the crest cache)
+            Wp15Crest.Refresh(preview, d); if (preview) Wp15Motion.Punch(preview.rectTransform, 1.08f);
+            Mark(d);
             RefreshMenu();
-            quiet = true; Rebuild(); quiet = false;
-            Wp15Motion.Punch(preview.rectTransform, 1.08f);
+            foreach (var page in FindObjectsByType<Wp15FirmPage>(FindObjectsSortMode.None)) if (page != this && page.gameObject.activeInHierarchy) page.SendMessage("Rebuild", SendMessageOptions.DontRequireReceiver);
         }
 
         static void RefreshMenu() { var mm = FindFirstObjectByType<Wp15MainMenuScreen>(); if (mm) mm.Refresh(); }
@@ -455,22 +477,46 @@ namespace HooliganManager.UIKit.Wp15
             return r;
         }
 
-        static RectTransform Tile(Transform row, Sprite crest, bool on, float size, string name)
+        static Image Tile(Transform row, Sprite crest, float size, string name)
         {
-            var bg = Wp15Ui.Image("Shape_" + name, row, Wp15Glass.Panel(false), on ? new Color(1f, .82f, .45f, 1f) : new Color(1, 1, 1, .7f)); bg.type = Image.Type.Sliced; Wp15Ui.Size(bg, size, size);
-            if (on) { var o = bg.gameObject.AddComponent<Outline>(); o.effectColor = Wp15Glass.Gold; o.effectDistance = new Vector2(3, -3); }
+            var bg = Wp15Ui.Image("Shape_" + name, row, Wp15Glass.Panel(false), Color.white); bg.type = Image.Type.Sliced; Wp15Ui.Size(bg, size, size);
+            var o = bg.gameObject.AddComponent<Outline>(); o.effectColor = Wp15Glass.Gold; o.effectDistance = new Vector2(3, -3);
             var i = Wp15Ui.Image("Crest", bg.transform, crest, Color.white); Wp15Ui.Fill(i.rectTransform, 8, 8, 8, 8); i.preserveAspect = true; i.raycastTarget = false;
-            var b = bg.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None;
-            return bg.rectTransform;
+            var b = bg.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.targetGraphic = bg;
+            return bg;
         }
 
-        static RectTransform Swatch(Transform row, int colour, bool on)
+        static Image Swatch(Transform row, int colour)
         {
-            var ring = Wp15Ui.Image("Colour_" + Wp15Crest.ColourNames[colour], row, Wp15Atlas.Get("circle"), on ? Wp15Glass.Gold : new Color(1, 1, 1, .25f)); Wp15Ui.Size(ring, 70, 70);
-            var dot = Wp15Ui.Image("Dot", ring.transform, Wp15Atlas.Get("circle"), Wp15Crest.Colours[colour]); Wp15Ui.Fill(dot.rectTransform, on ? 8 : 5, on ? 8 : 5, on ? 8 : 5, on ? 8 : 5); dot.raycastTarget = false;
-            var b = ring.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None;
-            if (on && Application.isPlaying) ring.gameObject.AddComponent<Wp15Pulse>().amount = .05f;
-            return ring.rectTransform;
+            var ring = Wp15Ui.Image("Colour_" + Wp15Crest.ColourNames[colour], row, Wp15Atlas.Get("circle"), Color.white); Wp15Ui.Size(ring, 70, 70);
+            var dot = Wp15Ui.Image("Dot", ring.transform, Wp15Atlas.Get("circle"), Wp15Crest.Colours[colour]); dot.raycastTarget = false;
+            var b = ring.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.targetGraphic = ring;
+            return ring;
+        }
+
+        /// <summary>25 Dec: selection shown in place (gold tile + outline, gold ring + bigger inset); no rebuild per tap.</summary>
+        void Mark(PlayerData d)
+        {
+            int s = d != null ? d.CrestShape : -1, p = d != null ? d.CrestPrimary : -1, q = d != null ? d.CrestSecondary : -1;
+            if (shapeTiles != null) for (int i = 0; i < shapeTiles.Length; i++)
+            {
+                var t = shapeTiles[i]; if (!t) continue; bool on = i == s;
+                t.color = on ? new Color(1f, .82f, .45f, 1f) : new Color(1, 1, 1, .7f);
+                var o = t.GetComponent<Outline>(); if (o) o.enabled = on;
+            }
+            MarkRing(primTiles, p); MarkRing(secTiles, q);
+        }
+
+        static void MarkRing(Image[] rings, int sel)
+        {
+            if (rings == null) return;
+            for (int i = 0; i < rings.Length; i++)
+            {
+                var r = rings[i]; if (!r) continue; bool on = i == sel;
+                r.color = on ? Wp15Glass.Gold : new Color(1, 1, 1, .25f);
+                var dot = r.transform.Find("Dot") as RectTransform; float inset = on ? 9 : 5; if (dot) Wp15Ui.Fill(dot, inset, inset, inset, inset);
+                r.rectTransform.localScale = on ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
+            }
         }
 
         TMP_InputField Field(Transform parent, string value, float x, float y, float w) => Field(parent, value, x, y, w, "Firm name", TMP_InputField.ContentType.Standard);
@@ -480,7 +526,9 @@ namespace HooliganManager.UIKit.Wp15
         {
             var T = Wp15Theme.Current;
             var rt = Wp15Ui.Rect("Field_" + hint, parent, Wp15Anchor.TopLeft, x, y, w, 84);
-            var bg = rt.gameObject.AddComponent<Image>(); bg.color = new Color(T.ink0.r, T.ink0.g, T.ink0.b, .92f); bg.raycastTarget = true;
+            // 25 Dec: a visible field (light glass plate + gold edge) instead of the near-invisible ink plate
+            var bg = rt.gameObject.AddComponent<Image>(); bg.sprite = Wp15Glass.Panel(false); bg.type = Image.Type.Sliced; bg.color = new Color(.55f, .66f, .9f, .5f); bg.raycastTarget = true;
+            { var edge = rt.gameObject.AddComponent<Outline>(); edge.effectColor = new Color(Wp15Glass.Gold.r, Wp15Glass.Gold.g, Wp15Glass.Gold.b, .7f); edge.effectDistance = new Vector2(2, -2); }
             var hair = Wp15Glass.Hairline(rt, .5f); if (hair) Wp15Ui.FillWidth(hair.rectTransform, 0, 0, 82, 2);
             var area = new GameObject("Text Area", typeof(RectTransform), typeof(RectMask2D)); var art = (RectTransform)area.transform; art.SetParent(rt, false); Wp15Ui.Fill(art, 24, 6, 24, 6);
             var text = Wp15Ui.Text(art, "", Wp15Anchor.Center, 0, 0, 100, 40, 36, T.text, false, TextAlignmentOptions.MidlineLeft); Wp15Ui.Fill(text.rectTransform); text.enableAutoSizing = false; text.textWrappingMode = TextWrappingModes.NoWrap;

@@ -77,7 +77,7 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Motion.FadeTo(g, 1f, 0f, .16f);
             var card = current.transform.Find("Safe/Panel") as RectTransform;   // 24 Dec motion pass: the card shrinks away as it fades
             if (card) Wp15Motion.ScaleTo(card, .86f, .16f, 0f, Wp15Motion.Ease.InCubic);
-            var closer = current.GetComponent<Wp15DelayedDestroy>() ?? current.AddComponent<Wp15DelayedDestroy>();
+            var closer = current.GetComponent<Wp15DelayedDestroy>(); if (!closer) closer = current.AddComponent<Wp15DelayedDestroy>();   // 25 Dec: no ?? on Unity objects
             closer.At(Wp15Motion.Reduced ? 0f : .17f);
             current = null;
         }
