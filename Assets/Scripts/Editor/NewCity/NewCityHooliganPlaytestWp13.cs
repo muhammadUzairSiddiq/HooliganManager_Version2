@@ -35,7 +35,7 @@ public static partial class NewCityHooliganPlaytest
         else if (wp13Script.Current is double secs) wp13Wait = Until(() => false, secs);   // real seconds
     }
 
-    static IEnumerator Wp13Run(string kind) => kind == "fight" ? Wp13Fight() : kind == "matchday" ? Wp13Matchday() : kind == "away" ? Wp13Away() : kind == "away-strong" ? Wp13Away(true) : kind == "manage" ? Wp13Manage() : kind == "stream" ? Wp13Stream() : Wp13Rts();
+    static IEnumerator Wp13Run(string kind) => kind == "fight" ? Wp13Fight() : kind == "matchday" ? Wp13Matchday() : kind == "away" ? Wp13Away() : kind == "away-strong" ? Wp13Away(true) : kind == "manage" ? Wp13Manage() : kind == "stream" ? Wp13Stream() : kind == "seam" ? Wp13Seam() : Wp13Rts();
 
     static List<AgentController> Crew() => BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && a.gameObject.activeInHierarchy).ToList();
     static Vector3 Centroid(IEnumerable<AgentController> l) { var a = l.ToList(); return a.Count == 0 ? Vector3.zero : a.Aggregate(Vector3.zero, (s, x) => s + x.transform.position) / a.Count; }

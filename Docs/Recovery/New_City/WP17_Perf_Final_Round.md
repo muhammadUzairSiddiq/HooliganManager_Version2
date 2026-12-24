@@ -11,3 +11,5 @@ Run in this order (unity-lane drives the editor; commands go through the bridge)
 6. `perf-build-win` then three runs: `HooliganPerf.exe -screen-width 2400 -screen-height 1080 -screen-fullscreen 0 -perfAutoplay A2Matchday -tier Low|Mid|High -seconds 60` -> `perf-autoplay-<Tier>.txt` (target avg <= 16 ms; Low in builds also has the 30 fps cap, adaptive render scale, crowd 50%, mesh distance .6, soft shadows off).
 7. In a build, confirm the reflection setters worked (Low: soft shadows off, 1 cascade): MobileQualityTier log line + a screenshot.
 8. Never claim phone numbers from these; a device pass is separate.
+
+9. Seam check (24 Dec, top-priority bug "rough empty 3D models between areas"): bridge `wp13-seam` (Home on A1; walks one crew member A1 -> A2, A3, A4 along the NavMesh). PASS only if it arrives by walking (no step over 2.5 m, never off the NavMesh) and writes Artifacts/NewCity/Captures/SEAM_A1_to_A2/A3/A4.png at the default zoom: look at them for grey boxes (backdrop ring), bare shells, a ground gap or a kerb step at the seam.

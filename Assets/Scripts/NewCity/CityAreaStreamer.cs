@@ -129,7 +129,7 @@ namespace HooliganManager.NewCity
             {
                 if (loaded.ContainsKey(id)) continue;
                 var g = CityWorldLayout.Ground(id);
-                if (!CityWorldLayout.Contains(CityWorldLayout.Grow(g, preloadMetres), focus)) continue;
+                if (!CityWorldLayout.Contains(CityWorldLayout.Grow(g, Mathf.Max(preloadMetres, 150f)), focus)) continue;   // 24 Dec: the neighbour (core + visual) must be complete before it enters the view
                 float d = Vector2.Distance(g.center, new Vector2(focus.x, focus.z));
                 if (d < best) { best = d; want = id; }
             }
@@ -139,7 +139,7 @@ namespace HooliganManager.NewCity
             foreach (var kv in loaded)
             {
                 var l = kv.Value;
-                if (CityWorldLayout.Contains(CityWorldLayout.Grow(l.ground, keepMetres), focus)) continue;
+                if (CityWorldLayout.Contains(CityWorldLayout.Grow(l.ground, Mathf.Max(keepMetres, 190f)), focus)) continue;
                 if (CrewInside(l)) continue;
                 if (loaded.Count <= 1) break;
                 StartCoroutine(UnloadRoutine(l));
@@ -239,6 +239,9 @@ namespace HooliganManager.NewCity
                 Loads++;
                 var swSync = System.Diagnostics.Stopwatch.StartNew(); Sync(); float syncMs = (float)swSync.Elapsed.TotalMilliseconds;   // 24 Dec: measured so the final round shows whether Sync (link cutting, ring, lighting) is part of a hitch
                 // 23 Dec: the heavy Start() work (crowd mesh build, traffic mesh merge) was deferred in OnStreamSceneLoaded; start one component per frame so no frame carries more than one
+                // 24 Dec: the companion (the visible buildings) starts loading NOW, in parallel with the component stagger, so a neighbour is never a bare core for long
+                streamingVisual = entry.VisualScene; parkedRenderers.Clear();
+                var vop = CityAreaCatalog.LoadVisual(entry);
                 float worstStagger = 0f;
                 while (deferred.Count > 0)
                 {
@@ -249,14 +252,14 @@ namespace HooliganManager.NewCity
                 Debug.Log($"[CityAreaStreamer] {id}: integrate {LastActivateMs:0} ms, Sync {syncMs:0.0} ms, worst frame while loading {worst * 1000f:0} ms, worst frame while starting components {worstStagger * 1000f:0} ms");
                 // 23 Dec: companion scene (combined meshes, dressing visuals, ring), only after the core is running: loaded with its renderers parked, then
                 // switched on a few per frame so the mesh upload is spread over many frames
-                streamingVisual = entry.VisualScene; parkedRenderers.Clear();
-                var vop = CityAreaCatalog.LoadVisual(entry);
                 if (vop != null)
                 {
                     float vworst = 0f;
                     while (!vop.isDone) { yield return null; vworst = Mathf.Max(vworst, Time.unscaledDeltaTime); }
                     yield return null;
                     Sync();
+                    HideFacingRings();   // 24 Dec: the seam sides must be off before any renderer of the ring is switched on
+                    { var fp = CityStreamView.Focus; parkedRenderers.Sort((x, y) => (y ? (y.bounds.center - fp).sqrMagnitude : 0f).CompareTo(x ? (x.bounds.center - fp).sqrMagnitude : 0f)); }   // popped from the end: nearest first
                     int per = Mathf.Max(1, renderersPerFrame), frames = 0; float vstagger = 0f;
                     while (parkedRenderers.Count > 0)
                     {
@@ -369,6 +372,14 @@ namespace HooliganManager.NewCity
         void HideFacingRings()
         {
             foreach (var kv in loaded) foreach (var t in kv.Value.ringSides) if (t) t.gameObject.SetActive(true);
+            // 24 Dec: a seam side never shows a backdrop, even while the neighbour is still unloaded or preloading (no grey boxes between two streamed areas)
+            foreach (var a in loaded.Values)
+                foreach (var e in CityAreaCatalog.All)
+                {
+                    if (e.Id == a.id || !CityWorldLayout.Streamed(e.Id) || !CityWorldLayout.Touch(a.ground, CityWorldLayout.Ground(e.Id), out _, out _, out var n0)) continue;
+                    int s0 = n0.x > .5f ? 0 : n0.x < -.5f ? 1 : n0.y > .5f ? 2 : 3;
+                    if (a.ringSides[s0]) a.ringSides[s0].gameObject.SetActive(false);
+                }
             foreach (var a in loaded.Values)
                 foreach (var b in loaded.Values)
                 {
