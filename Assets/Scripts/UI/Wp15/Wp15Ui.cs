@@ -90,14 +90,16 @@ namespace HooliganManager.UIKit.Wp15
 
         public static HorizontalLayoutGroup Row(RectTransform rt, float spacing, TextAnchor align = TextAnchor.MiddleLeft, bool expandWidth = false)
         {
-            var h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var h = rt.GetComponent<HorizontalLayoutGroup>() ?? rt.gameObject.AddComponent<HorizontalLayoutGroup>();
             h.spacing = spacing; h.childAlignment = align; h.childControlWidth = expandWidth; h.childControlHeight = false;
             h.childForceExpandWidth = expandWidth; h.childForceExpandHeight = false; return h;
         }
 
         public static VerticalLayoutGroup Column(RectTransform rt, float spacing, RectOffset padding = null)
         {
-            var v = rt.gameObject.AddComponent<VerticalLayoutGroup>();
+            // 24 Dec: reuse the existing group. A rebuilt page (settings tab switch) called this twice; AddComponent then
+            // returned null (one LayoutGroup per object), the NullReference aborted the rebuild and the tab stayed empty.
+            var v = rt.GetComponent<VerticalLayoutGroup>() ?? rt.gameObject.AddComponent<VerticalLayoutGroup>();
             v.spacing = spacing; v.childAlignment = TextAnchor.UpperLeft; v.childControlWidth = true; v.childControlHeight = false;
             v.childForceExpandWidth = true; v.childForceExpandHeight = false; if (padding != null) v.padding = padding; return v;
         }

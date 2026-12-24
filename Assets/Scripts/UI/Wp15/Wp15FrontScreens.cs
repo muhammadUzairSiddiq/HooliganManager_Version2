@@ -73,8 +73,9 @@ namespace HooliganManager.UIKit.Wp15
             Enter(card, Wp15Enter.SlideRight, 0f);
 
             // ---- top-right: cash + gems, settings gear
-            var bar = Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 180, 64, true, true);
-            var gear = Wp15Ui.IconButton(Safe, "gear", "Settings", Wp15Anchor.TopRight, 60, 50, 100);
+            // 24 Dec: gear and pills share one centre line (y 64 + 36 = 100) with a 28-unit gap; the gear is 88 so it sits inside the safe edge
+            var bar = Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 60 + 88 + 28, 64, true, true);
+            var gear = Wp15Ui.IconButton(Safe, "gear", "Settings", Wp15Anchor.TopRight, 60, 56, 88);
             gear.Clicked += Route(Wp15Router.Settings);
             Enter(bar, Wp15Enter.SlideLeft, .05f); Enter(gear, Wp15Enter.Pop, .1f);
 
