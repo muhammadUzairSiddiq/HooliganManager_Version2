@@ -137,9 +137,9 @@ namespace HooliganManager.NewCity.EditorTools
                 {
                     // batch-report:A2 ... which renderers can static-batch, which cannot, and material counts
                     string area = command.Substring(13);
-                    var path = Directory.GetFiles(NewCityBuilder.ScenesFolder, "NewCity_" + area + "_*.unity").First().Replace(Path.DirectorySeparatorChar, '/');
-                    var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-                    var lines = new System.Collections.Generic.List<string> { "batch report " + path };
+                    var scenePath = Directory.GetFiles(NewCityBuilder.ScenesFolder, "NewCity_" + area + "_*.unity").First().Replace(Path.DirectorySeparatorChar, '/');
+                    var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+                    var lines = new System.Collections.Generic.List<string> { "batch report " + scenePath };
                     var rs = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(true)).Where(r => r.enabled && r.gameObject.activeInHierarchy).ToList();
                     string Group(Transform t) { var parts = new System.Collections.Generic.List<string>(); for (var p = t; p != null; p = p.parent) parts.Insert(0, p.name); return string.Join("/", parts.Take(3)); }
                     bool St(Renderer r) => GameObjectUtility.AnyStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic);
