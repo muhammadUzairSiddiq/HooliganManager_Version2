@@ -180,6 +180,7 @@ namespace HooliganManager.Frontend.EditorTools
             Check(GameManager.Data.ProgHooligan == 4, "the level is saved in the campaign", GameManager.Data.ProgHooligan.ToString());
             Check(!PlayerProgression.IsUnlocked(PlayerProgression.F.Heat) && !PlayerProgression.IsUnlocked(PlayerProgression.F.RivalRaids), "heat and raids still locked after level 3");
             Check(GameManager.Data.PoliceHeat <= heat0 + 0.01f, "no police heat gained during levels 1 to 3", $"{heat0} -> {GameManager.Data.PoliceHeat}");
+            yield return 1f;   // the win moment (Wp15Fx.WinMoment) slows time to 0.3 for 0.35 s of real time after the last level-up
             Check(Mathf.Approximately(Time.timeScale, 1f), "time scale back at 1 after the fights", Time.timeScale.ToString("0.00"));
             yield return 1f;
         }

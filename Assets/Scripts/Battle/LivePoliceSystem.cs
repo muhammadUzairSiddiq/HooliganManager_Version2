@@ -122,7 +122,7 @@ public class LivePoliceSystem : MonoBehaviour
 
     void AddHeat(int amount, string feed)
     {
-        if (amount <= 0 || _state == PoliceState.BribedOff) return;
+        if (amount <= 0 || _state == PoliceState.BribedOff || !PlayerProgression.IsUnlocked(PlayerProgression.F.Heat)) return;   // 24 Dec: no heat while the campaign has not opened it (levels 1-3)
         int before = _heat;
         _heat = Mathf.Min(maxHeat, _heat + amount);
         if (_heat == before) return;
@@ -135,7 +135,7 @@ public class LivePoliceSystem : MonoBehaviour
     /// <summary>Called when a rival firm wipe finishes — flush deferred police arrival.</summary>
     public void NotifyGangFightEnded()
     {
-        if(_state!=PoliceState.BribedOff&&_state!=PoliceState.Fighting&&gameObject.scene.name=="Gameplay")
+        if(_state!=PoliceState.BribedOff&&_state!=PoliceState.Fighting&&gameObject.scene.name=="Gameplay"&&PlayerProgression.IsUnlocked(PlayerProgression.F.Heat))
         {
             int before=_heat;_heat=Mathf.Min(maxHeat,_heat+BattleManager.RivalFightHeatGain);
             if(_heat!=before)
