@@ -151,7 +151,7 @@ namespace HooliganManager.NewCity.Police
                         face.enabled = false;
                         var fr = HooliganManager.UIKit.Wp15.Wp15PortraitFrame.Build(face.rectTransform, HooliganManager.UIKit.Wp15.Wp15PortraitTeam.Police);
                         var ot = PoliceManager.instance && PoliceManager.instance.policeRegistry ? PoliceManager.instance.policeRegistry.officerTypes : null;
-                        Sprite pic = ot && ot.entries.Count > 0 ? ot.GetPortraitByIndex(op.Teams.IndexOf(team) % ot.entries.Count) : null;
+                        Sprite pic = UnitPortraits.ForPoliceUnit(team.Unit) ?? (ot && ot.entries.Count > 0 ? ot.GetPortraitByIndex(op.Teams.IndexOf(team) % ot.entries.Count) : null);
                         fr.Set(pic, HooliganManager.UIKit.Wp15.Wp15Atlas.Icon("helmet"));
                         frames[team] = fr;
                         if (pic && face.transform.Find("Letter") is RectTransform lt)

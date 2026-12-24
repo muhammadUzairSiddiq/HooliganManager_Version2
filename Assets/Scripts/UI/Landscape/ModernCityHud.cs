@@ -672,6 +672,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
     public static Sprite PortraitOf(AgentController member)
     {
         if (!member) return null;
+        var own = UnitPortraits.For(member); if (own) return own;   // 24 Dec: the portrait of the body this unit really wears
         var reg = BattleManager.instance ? BattleManager.instance.portraitRegistry : null;
         Sprite s = reg ? reg.GetPortrait(member.modelPrefab) ?? (member.Data != null ? reg.GetPortraitByIndex(member.Data.PortraitIndex) : null) : null;
         if (!s && GameManager.IsPolicePlayer) { var pr = PoliceManager.instance ? PoliceManager.instance.policeRegistry : null; var ot = pr ? pr.officerTypes : null; if (ot) s = ot.GetPortrait(member.modelPrefab) ?? (member.Data != null ? ot.GetPortraitByIndex(member.Data.PortraitIndex) : null); }
