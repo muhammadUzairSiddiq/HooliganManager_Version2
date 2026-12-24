@@ -140,15 +140,20 @@ namespace HooliganManager.UIKit.Wp15
             return Wp15Accent.Steel;
         }
 
-        /// <summary>Press sink for skinned old buttons: the children drop 5 px while held (the shared Wp15Button feel), no allocation.</summary>
+        /// <summary>Press feel for skinned old buttons: children drop 5 px while held, squash + bounce and locked shake via Wp15Motion (the shared Wp15Button feel), no allocation.</summary>
         sealed class KitPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
         {
             bool down;
-            public void OnPointerDown(PointerEventData e) { var s = GetComponent<Selectable>(); if (s && !s.IsInteractable()) return; Shift(-5f); down = true; }
+            public void OnPointerDown(PointerEventData e)
+            {   // 24 Dec motion pass: same feel as Wp15Button: locked = shake + buzz, else sink + squash 0.92, release bounces 1.05 -> 1
+                var s = GetComponent<Selectable>();
+                if (s && !s.IsInteractable()) { Wp15Motion.Shake((RectTransform)transform, 6f); Wp15Sfx.Error(); return; }
+                Shift(-5f); down = true; Wp15Motion.Press((RectTransform)transform, true);
+            }
             public void OnPointerUp(PointerEventData e) => Up();
             public void OnPointerExit(PointerEventData e) => Up();
             void OnDisable() => Up();
-            void Up() { if (!down) return; down = false; Shift(5f); }
+            void Up() { if (!down) return; down = false; Shift(5f); if (isActiveAndEnabled) Wp15Motion.Press((RectTransform)transform, false); else transform.localScale = Vector3.one; }
             void Shift(float dy) { for (int i = 0; i < transform.childCount; i++) if (transform.GetChild(i) is RectTransform r) r.anchoredPosition += new Vector2(0, dy); }
         }
     }
