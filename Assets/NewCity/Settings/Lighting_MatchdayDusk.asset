@@ -17,9 +17,9 @@ MonoBehaviour:
   sunColor: {r: 1, g: 0.7, b: 0.44, a: 1}
   sunIntensity: 1.85
   shadowStrength: 0.9
-  skyColor: {r: 0.42, g: 0.54, b: 0.82, a: 1}
-  equatorColor: {r: 0.52, g: 0.52, b: 0.62, a: 1}
-  groundColor: {r: 0.19, g: 0.18, b: 0.22, a: 1}
+  skyColor: {r: 0.55, g: 0.58, b: 0.68, a: 1}
+  equatorColor: {r: 0.56, g: 0.53, b: 0.50, a: 1}
+  groundColor: {r: 0.26, g: 0.23, b: 0.20, a: 1}
   fog: 1
   fogColor: {r: 0.56, g: 0.6, b: 0.74, a: 1}
   fogStart: 130
