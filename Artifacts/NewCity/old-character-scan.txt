@@ -1,8 +1,8 @@
-WP13 OLD CHARACTER SCAN 2026-12-20 02:11
+WP13 OLD CHARACTER SCAN 2026-12-22 22:25
 allowed root: Assets/NewCity/Art/Characters/WP6b/
 roots: 26 (scenes 5, code literals 1, char prefabs 19)
 
-character assets reached: 69  (WP6b: 69, not WP6b: 0)
+character assets reached: 71  (WP6b: 71, not WP6b: 0)
 
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/BL_Arrest_Cuff_Officer.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/BL_Arrest_Cuff_Suspect.fbx
@@ -33,6 +33,7 @@ PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Look_Around.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Pick_Up.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Pull_Heavy.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Put_Down.fbx
+PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Run.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Run_LookBack.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Salute.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Shield_Walk.fbx
@@ -40,6 +41,7 @@ PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Tackle.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Talk.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Taunt.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Throw_Object.fbx
+PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Walk.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Walk_Back.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Wave.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Anims/MX_Writhe_Ground.fbx
@@ -52,8 +54,12 @@ PASS  Assets/NewCity/Art/Characters/WP6b/Characters/WP6b_Police_Mounted.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Characters/WP6b_Police_Riot.fbx
 PASS  Assets/NewCity/Art/Characters/WP6b/Characters/WP6b_Remy.fbx
 PASS  library char/ entries: 19, bad: 0
-PASS  instanced crowd: 5 pose libraries reached, all WP6b and every area kit slot filled
+FAIL  NewCity_A1_MarketStreet.unity CityCrowd has 0 kit libraries (0 empty): an empty kit draws the old FloreswaCrowd poses
+FAIL  NewCity_A2_StadiumQuarter.unity CityCrowd has 0 kit libraries (0 empty): an empty kit draws the old FloreswaCrowd poses
+FAIL  NewCity_A3_CivicSquare.unity CityCrowd has 0 kit libraries (0 empty): an empty kit draws the old FloreswaCrowd poses
+FAIL  NewCity_A4_RailwayStationYard.unity CityCrowd has 0 kit libraries (0 empty): an empty kit draws the old FloreswaCrowd poses
+FAIL  instanced crowd: 5 pose libraries reached, all WP6b and every area kit slot filled
 PASS  Resources loads in new-city code: 2, old people reached: 0 (CityCrowd's FloreswaCrowd fallback is covered by the kit-slot check above)
 
 Note: characters baked into a scene without a prefab or model reference are not seen by dependency scanning.
-RESULT: PASS - no old character reachable in the new city
+RESULT: FAIL - 4 finding(s)

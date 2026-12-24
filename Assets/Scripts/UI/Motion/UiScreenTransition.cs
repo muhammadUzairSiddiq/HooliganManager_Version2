@@ -80,16 +80,16 @@ namespace HooliganManager.UIKit
             loading.Hide();
             bool heavy = showLoading && (scene == GameManager.SCENE_GAME || scene == GameManager.SCENE_DASHBOARD);
             HooliganManager.UIKit.Wp15.Wp15LoadingScreen wl = heavy ? HooliganManager.UIKit.Wp15.Wp15LoadingScreen.OpenTransition(false, "Loading") : null;
-            var op = SceneManager.LoadSceneAsync(scene); op.allowSceneActivation = false;
-            float shown = 0, minShow = heavy ? .8f : 0f, t0 = Time.unscaledTime;
-            while (op.progress < .9f || Time.unscaledTime - t0 < minShow)
+            var op = SceneManager.LoadSceneAsync(HooliganManager.NewCity.NewCityHooliganEntry.Resolve(scene)); op.allowSceneActivation = false;
+            float shown = 0;
+            while (op.progress < .9f)
             {
                 shown = Mathf.MoveTowards(shown, Mathf.Clamp01(op.progress / .9f), Time.unscaledDeltaTime * 1.2f);
                 if (wl) wl.SetProgress(shown * .95f);
                 yield return null;
             }
             if (heavy && !HooliganManager.ShaderWarmup.Done && HooliganManager.ShaderWarmup.Running) yield return HooliganManager.ShaderWarmup.WaitUntilDone(3f);
-            if (wl) wl.SetProgress(1f);
+            if (wl) yield return HooliganManager.UIKit.Wp15.Wp15LoadingScreen.FinishBar();
             op.allowSceneActivation = true;
             while (!op.isDone) yield return null;
             yield return null;

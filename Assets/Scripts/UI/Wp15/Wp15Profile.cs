@@ -479,7 +479,7 @@ namespace HooliganManager.UIKit.Wp15
 
         static Image Tile(Transform row, Sprite crest, float size, string name)
         {
-            var bg = Wp15Ui.Image("Shape_" + name, row, Wp15Glass.Panel(false), Color.white); bg.type = Image.Type.Sliced; Wp15Ui.Size(bg, size, size);
+            var bg = Wp15Ui.Image("Shape_" + name, row, Wp15Glass.Panel(false), Color.white, true); bg.type = Image.Type.Sliced; Wp15Ui.Size(bg, size, size);
             var o = bg.gameObject.AddComponent<Outline>(); o.effectColor = Wp15Glass.Gold; o.effectDistance = new Vector2(3, -3);
             var i = Wp15Ui.Image("Crest", bg.transform, crest, Color.white); Wp15Ui.Fill(i.rectTransform, 8, 8, 8, 8); i.preserveAspect = true; i.raycastTarget = false;
             var b = bg.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.targetGraphic = bg;
@@ -488,7 +488,7 @@ namespace HooliganManager.UIKit.Wp15
 
         static Image Swatch(Transform row, int colour)
         {
-            var ring = Wp15Ui.Image("Colour_" + Wp15Crest.ColourNames[colour], row, Wp15Atlas.Get("circle"), Color.white); Wp15Ui.Size(ring, 70, 70);
+            var ring = Wp15Ui.Image("Colour_" + Wp15Crest.ColourNames[colour], row, Wp15Atlas.Get("circle"), Color.white, true); Wp15Ui.Size(ring, 70, 70);
             var dot = Wp15Ui.Image("Dot", ring.transform, Wp15Atlas.Get("circle"), Wp15Crest.Colours[colour]); dot.raycastTarget = false;
             var b = ring.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.targetGraphic = ring;
             return ring;

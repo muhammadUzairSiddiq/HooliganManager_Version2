@@ -21,6 +21,13 @@ namespace HooliganManager.NewCity
             }
         }
 
+        /// <summary>24 Dec: Gameplay without the old-city roots (built by GameplayLiteBuilder). Same scene name, so every name check still holds.</summary>
+        public const string LitePath = "Assets/NewCity/Scenes/Gameplay.unity";
+
+        /// <summary>What to hand to LoadSceneAsync: the light copy when this load starts the new-city Hooligan mode (same rule as OnLoaded), else the name.</summary>
+        public static string Resolve(string scene) =>
+            scene == "Gameplay" && (NewCityHooligan.Active || !PoliceCityMode.Active && Enabled) && SceneUtility.GetBuildIndexByScenePath(LitePath) >= 0 ? LitePath : scene;
+
         /// <summary>The main-menu Hooligan choice: new-city Hooligan mode for this and later loads.</summary>
         public static void Request() { try { PlayerPrefs.SetInt("NewCityHooligan", 1); PlayerPrefs.Save(); } catch { } }
 

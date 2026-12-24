@@ -19,7 +19,7 @@ public sealed class RecruitPackagePanel : MonoBehaviour
     {
         get { if (!instance) { instance = new GameObject("RecruitPackagePanel").AddComponent<RecruitPackagePanel>(); instance.Build(); } return instance; }
     }
-    public static bool AnyOpen => instance && instance.IsOpen;
+    public static bool AnyOpen => instance && instance.IsOpen || HooliganManager.UIKit.Wp15.Wp15CrewScreen.IsUp;   // the Crew page blocks world taps the same way
     public bool IsOpen => root && root.activeSelf;
 
     static readonly string[] RecruitNames = { "Dex", "Mace", "Tiny", "Bruiser", "Kev", "Sully", "Roach", "Tommo", "Baz", "Nash", "Fitz", "Gaz" };
@@ -39,6 +39,9 @@ public sealed class RecruitPackagePanel : MonoBehaviour
     /// <summary>Open the recruitment board. Members spawn around <paramref name="spawnAt"/>.</summary>
     public void Show(Vector3 spawnAt, string venueName = "RECRUITMENT", Action closed = null)
     {
+        // 24 Dec developer: Home territory recruits on the same Crew page as the menu, not on this old board
+        if (CityGameplay.HomeMode && !PoliceCityMode.Active && HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled)
+        { HooliganManager.UIKit.Wp15.Wp15CrewScreen.OpenInCity(spawnAt, closed); return; }
         if (!root) Build();
         spawnPoint = spawnAt; venue = string.IsNullOrEmpty(venueName) ? "RECRUITMENT" : venueName.ToUpperInvariant(); onClosed = closed;
         if (heading) heading.text = "GROW YOUR FOLLOWING  ·  " + venue;

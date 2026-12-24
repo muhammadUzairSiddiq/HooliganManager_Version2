@@ -1,4 +1,4 @@
-A2: 4 prop/building clashes in 562 props vs 382 building meshes -> moved 3, shrunk 0, dropped 1, left 0; shops with Upper at pivot 40/40
+A2: 4 prop/building clashes in 566 props vs 382 building meshes -> moved 3, shrunk 0, dropped 1, left 0; shops with Upper at pivot 40/40
 MOVED 0.8 m  Props / Phone_Box at (-95.0, 63.6) vs CornerFlats_4S_R
 MOVED 2.0 m  Trees / Tree_Street_Plane at (-30.2, -100.8) vs Terrace_2S_W5_Bay
 MOVED 0.4 m  Trees / Tree_Street_Lime at (64.2, -108.4) vs Terrace_3S_W6_Bay

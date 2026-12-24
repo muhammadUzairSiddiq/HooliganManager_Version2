@@ -1,29 +1,29 @@
-PERF police-A1_MarketStreet  2026-12-20T05:59:59  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
-main thread ms: avg 27.11  p95 29.77  max 167.70  spikes >33 ms: 12
-GC alloc per frame: avg 51.0 KB  max 455.6 KB  allocations avg 931
+PERF police-A1_MarketStreet  2026-12-24T11:41:50  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 16.90  p95 19.25  max 166.90  spikes >33 ms: 1
+GC alloc per frame: avg 23.9 KB  max 1425.8 KB  allocations avg 395
 top markers (avg ms per frame, max ms):
-    9.217    10.12  UIElementsUtility.DoDispatch(Repaint Event)
-    8.737     9.57  IMGUIContainer
-    7.681     8.33  OnGUI
-    5.276     5.73  Panel.Render.GameView
-    3.722     4.54  Panel.Render.AnimatorControllerTool
-    2.711     3.01  Inl_UniversalRenderTotal
-    2.675     2.97  Inl_RenderCameraStack
-    2.275     2.51  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
-    2.234     2.47  ExecuteRenderGraph
-    1.287     1.44  Inl_ScriptableRenderContext.Submit
-    1.249     1.41  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
-    0.736     0.84  DrawOpaqueObjects
-    0.550     0.63  DrawScreenSpaceUI
-    0.548     0.72  Animators.Update
-    0.420     0.55  Physics.RunSimulationStage
-    0.414     0.54  Physics.Simulate
-    0.410     0.54  PxScene.simulate
-    0.408     0.54  Inl_ExecuteRenderGraph
-    0.351     0.42  DrawTransparentObjects
-    0.274     0.32  Inl_RecordRenderGraph
-    0.265     0.31  Inl_On Record Render Graph
-    0.262     0.27  Animator.EvaluateRetargeter
-    0.204     0.32  NavMeshManager
-    0.188     0.22  Draw Main Light Shadowmap
-    0.183     0.21  MainLightShadow
+    2.989     4.51  IMGUIContainer
+    2.842     4.31  OnGUI
+    0.351     0.57  Animators.Update
+    0.172     0.26  Animator.EvaluateRetargeter
+    0.154     0.22  NavMeshManager
+    0.149     0.21  ClipperRegistry.Cull
+    0.147     0.20  AnimatorControllerPlayable.PrepareFrame
+    0.133     0.15  Animator.ProcessGraph
+    0.114     0.16  Animator.ProcessAnimations
+    0.078     0.11  Animator.EvaluateTwistBone
+    0.053     0.10  Animators.ProcessGraphJob
+    0.049     0.08  Animators.ProcessAnimationsJob
+    0.046     0.06  Animators.WriteJob
+    0.031     0.04  Animator.WriteTransforms
+    0.030     0.06  Animator.EvaluateIK
+    0.028     0.04  Animators.IKAndTwistBoneJob
+    0.027     0.04  VolumeManager.Update
+    0.023     0.03  SynchronizeAgentTransformsToSimulation
+    0.023     0.03  InputUpdate
+    0.021     0.03  Crowd.Proximity.Collect
+    0.017     0.02  PhysicsCore2D.DrawWorlds
+    0.014     0.01  AnimationClipPlayable.EvaluateClip
+    0.012     0.02  Crowd.Movement
+    0.012     0.02  Crowd.Corners
+    0.010     0.01  Physics.PrepareSimulationStage

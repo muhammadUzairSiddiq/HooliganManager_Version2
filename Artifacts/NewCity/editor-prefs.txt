@@ -1,0 +1,1 @@
+ScriptCompilationDuringPlay=1 (1 = recompile after finished playing)

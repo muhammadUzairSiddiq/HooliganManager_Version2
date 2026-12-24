@@ -153,7 +153,7 @@ public sealed class CityOperationsSystem : MonoBehaviour
         if(Instance)return Instance;
         var go=new GameObject("City RTS Operations");
         var system=go.AddComponent<CityOperationsSystem>();
-        system.CreateNodes(city);
+        // the owner runs CreateNodes(city) next: one task place per frame, nothing to freeze the loading bar
         return system;
     }
 
@@ -218,30 +218,30 @@ public sealed class CityOperationsSystem : MonoBehaviour
         if(panel&&panel.activeSelf)RefreshBoard();
     }
 
-    void CreateNodes(CityGameplay city)
+    public System.Collections.IEnumerator CreateNodes(CityGameplay city)
     {
-        if(city==null||city.Locations==null||city.Locations.Length<9)return;
+        if(city==null||city.Locations==null||city.Locations.Length<9)yield break;
         bool home=CityGameplay.HomeMode;
         string dest=home?"HOME":(GameManager.Data?.LastSelectedDestination??"East Docks");
         int flavor=CampaignMissions.JobFlavor(dest);
-        Vector3 pub=CityLandmarks.Pub(city.Locations[1]).Point;
-        Vector3 gym=CityLandmarks.Gym(city.Locations[3]).Point;
-        Vector3 hospital=CityLandmarks.Hospital(city.Locations[4]).Point;
-        Vector3 dolphin=CityLandmarks.Dolphinarium(city.Locations[8]).Point;
-        Vector3 church=CityLandmarks.Church(city.Locations[6]).Point;
-        Vector3 station=CityLandmarks.Station(city.Locations[7]).Point;
-        Vector3 fire=CityLandmarks.FireStation(city.Locations[7]+new Vector3(18f,0f,-14f)).Point;
-        Vector3 barber=CityLandmarks.Barber(city.Locations[2]+new Vector3(-12f,0f,8f)).Point;
-        Vector3 police=CityLandmarks.Police(city.Locations[7]+new Vector3(-22f,0f,16f)).Point;
-        Place(CityOperationType.ScoutDistrict,dest,church,40f,9f,14f,"SCOUT",flavor);
-        Place(CityOperationType.SupporterRally,dest,pub,90f,10f,13f,"ORGANIZER",flavor);
-        Place(CityOperationType.GatherSupplies,dest,barber,140f,8f,12f,"RUNNER",flavor);
-        Place(CityOperationType.CollectTickets,dest,station,190f,8f,13f,"ORGANIZER",flavor);
-        Place(CityOperationType.CommunityEvent,dest,dolphin,230f,11f,15f,"ORGANIZER",flavor);
-        Place(CityOperationType.ObservePolice,dest,police,270f,9f,14f,"SCOUT",flavor);
-        Place(CityOperationType.PrepareTransport,dest,fire,320f,10f,15f,"RUNNER",flavor);
-        Place(CityOperationType.FirstAid,dest,hospital,20f,7f,11f,"LEADER",flavor);
-        Place(CityOperationType.PrepareStadium,dest,gym,200f,12f,17f,"LEADER",flavor);
+        Vector3 pub=CityLandmarks.Pub(city.Locations[1]).Point;yield return null;
+        Vector3 gym=CityLandmarks.Gym(city.Locations[3]).Point;yield return null;
+        Vector3 hospital=CityLandmarks.Hospital(city.Locations[4]).Point;yield return null;
+        Vector3 dolphin=CityLandmarks.Dolphinarium(city.Locations[8]).Point;yield return null;
+        Vector3 church=CityLandmarks.Church(city.Locations[6]).Point;yield return null;
+        Vector3 station=CityLandmarks.Station(city.Locations[7]).Point;yield return null;
+        Vector3 fire=CityLandmarks.FireStation(city.Locations[7]+new Vector3(18f,0f,-14f)).Point;yield return null;
+        Vector3 barber=CityLandmarks.Barber(city.Locations[2]+new Vector3(-12f,0f,8f)).Point;yield return null;
+        Vector3 police=CityLandmarks.Police(city.Locations[7]+new Vector3(-22f,0f,16f)).Point;yield return null;
+        Place(CityOperationType.ScoutDistrict,dest,church,40f,9f,14f,"SCOUT",flavor);yield return null;
+        Place(CityOperationType.SupporterRally,dest,pub,90f,10f,13f,"ORGANIZER",flavor);yield return null;
+        Place(CityOperationType.GatherSupplies,dest,barber,140f,8f,12f,"RUNNER",flavor);yield return null;
+        Place(CityOperationType.CollectTickets,dest,station,190f,8f,13f,"ORGANIZER",flavor);yield return null;
+        Place(CityOperationType.CommunityEvent,dest,dolphin,230f,11f,15f,"ORGANIZER",flavor);yield return null;
+        Place(CityOperationType.ObservePolice,dest,police,270f,9f,14f,"SCOUT",flavor);yield return null;
+        Place(CityOperationType.PrepareTransport,dest,fire,320f,10f,15f,"RUNNER",flavor);yield return null;
+        Place(CityOperationType.FirstAid,dest,hospital,20f,7f,11f,"LEADER",flavor);yield return null;
+        Place(CityOperationType.PrepareStadium,dest,gym,200f,12f,17f,"LEADER",flavor);yield return null;
     }
 
     void Place(CityOperationType type,string destination,Vector3 point,float yaw,float duration,float stamina,string role,int flavor)

@@ -1,10 +1,10 @@
-FRONTEND ENTRY PASS  (63 passed, 0 failed)  2026-12-23 10:46:35
+FRONTEND ENTRY PASS  (63 passed, 0 failed)  2026-12-24 00:42:59
 Editor Play mode from Assets/Scenes/Gdpr.unity; isolated saves Artifacts/NewCity/frontend-entry-save.json and Artifacts/NewCity/frontend-entry-police.json; consent prefs restored. Editor evidence only, no device claim.
 
 PASS first launch opens GDPR with no stored consent  [Gdpr]
-PASS capture gdpr 2400x1080 is not blank  [mean 24.2/255, 3 canvases, mask 0x1]
+PASS capture gdpr 2400x1080 is not blank  [mean 24.4/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_gdpr_2400x1080.png (3 canvases, saved at 1/3 size)
-PASS capture gdpr 2048x1536 is not blank  [mean 23.6/255, 3 canvases, mask 0x1]
+PASS capture gdpr 2048x1536 is not blank  [mean 23.7/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_gdpr_2048x1536.png (3 canvases, saved at 1/3 size)
 PASS GDPR shows ACCEPT ALL
 PASS ACCEPT ALL stores consent (accepted, ads on)  [Accepted]
@@ -13,24 +13,24 @@ PASS Splash leads to Login  [Login]
 PASS Login (offline guest) leads to MainMenu  [MainMenu]
 PASS second launch skips the GDPR popup  [Splash]
 PASS second launch reaches MainMenu  [MainMenu]
-PASS capture mainmenu 2400x1080 is not blank  [mean 66.2/255, 4 canvases, mask 0x21]
+PASS capture mainmenu 2400x1080 is not blank  [mean 76.1/255, 4 canvases, mask 0x21]
      capture Artifacts/NewCity/Captures/WP14_mainmenu_2400x1080.png (4 canvases, saved at 1/3 size)
-PASS capture mainmenu 2048x1536 is not blank  [mean 77.9/255, 4 canvases, mask 0x21]
+PASS capture mainmenu 2048x1536 is not blank  [mean 84.1/255, 4 canvases, mask 0x21]
      capture Artifacts/NewCity/Captures/WP14_mainmenu_2048x1536.png (4 canvases, saved at 1/3 size)
 PASS mode-select cards open from PLAY
-PASS capture modeselect 2400x1080 is not blank  [mean 66.2/255, 4 canvases, mask 0x21]
+PASS capture modeselect 2400x1080 is not blank  [mean 76.2/255, 4 canvases, mask 0x21]
      capture Artifacts/NewCity/Captures/WP14_modeselect_2400x1080.png (4 canvases, saved at 1/3 size)
-PASS capture modeselect 2048x1536 is not blank  [mean 78.0/255, 4 canvases, mask 0x21]
+PASS capture modeselect 2048x1536 is not blank  [mean 84.1/255, 4 canvases, mask 0x21]
      capture Artifacts/NewCity/Captures/WP14_modeselect_2048x1536.png (4 canvases, saved at 1/3 size)
 PASS Shop opens through the screen transition  [Shop]
-PASS capture shop 2400x1080 is not blank  [mean 37.4/255, 3 canvases, mask 0x1]
+PASS capture shop 2400x1080 is not blank  [mean 37.7/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_shop_2400x1080.png (3 canvases, saved at 1/3 size)
-PASS capture shop 2048x1536 is not blank  [mean 37.2/255, 3 canvases, mask 0x1]
+PASS capture shop 2048x1536 is not blank  [mean 37.5/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_shop_2048x1536.png (3 canvases, saved at 1/3 size)
 PASS loading screen present on the transition
-PASS capture loading 2400x1080 is not blank  [mean 37.4/255, 3 canvases, mask 0x1]
+PASS capture loading 2400x1080 is not blank  [mean 37.7/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_loading_2400x1080.png (3 canvases, saved at 1/3 size)
-PASS capture loading 2048x1536 is not blank  [mean 37.2/255, 3 canvases, mask 0x1]
+PASS capture loading 2048x1536 is not blank  [mean 37.5/255, 3 canvases, mask 0x1]
      capture Artifacts/NewCity/Captures/WP14_loading_2048x1536.png (3 canvases, saved at 1/3 size)
 PASS MainMenu SETTINGS opens the settings popup  [via menu button]
 PASS settings music slider changes the stored volume  [0.25]
@@ -38,65 +38,43 @@ PASS settings CLOSE closes the popup
 PASS settings value persists after reopening  [0.25]
 PASS Hooligan New: button available  [interactable]
 PASS Hooligan New: new-city Hooligan mode active and ready  [ready]
-PASS Hooligan New: A1 Market Street loaded  [Gameplay,NewCity_A1_MarketStreet]
+PASS Hooligan New: A1 Market Street loaded  [Gameplay,NewCity_A1_MarketStreet,NewCity_A1_MarketStreet_Visual]
 PASS Hooligan New: Police mode off
-PASS Hooligan New: no old-city scene loaded  [Gameplay,NewCity_A1_MarketStreet]
+PASS Hooligan New: no old-city scene loaded  [Gameplay,NewCity_A1_MarketStreet,NewCity_A1_MarketStreet_Visual]
 PASS Hooligan New: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [15 skinned renderers]
 PASS Hooligan New: no 3D world-space UI (TMP 3D, TextMesh, world canvas, sprite pins, lines; rings/arrow allowed)  [0 found, see world-scan.txt]
 PASS Hooligan New: no old character (animator avatar, skinned mesh, crowd library, squad face atlas)  [0 found, see world-scan.txt]
-PASS capture hud-hooligan 2400x1080 is not blank  [mean 33.9/255, 8 canvases, mask 0x21]
+PASS capture hud-hooligan 2400x1080 is not blank  [mean 32.3/255, 8 canvases, mask 0x21]
      capture Artifacts/NewCity/Captures/WP14_hud-hooligan_2400x1080.png (8 canvases, saved at 1/3 size)
-PASS capture hud-hooligan 2048x1536 is not blank  [mean 36.4/255, 8 canvases, mask 0x21]
+PASS capture hud-hooligan 2048x1536 is not blank  [mean 33.8/255, 8 canvases, mask 0x21]
      capture Artifacts/NewCity/Captures/WP14_hud-hooligan_2048x1536.png (8 canvases, saved at 1/3 size)
 PASS Hooligan Continue: button available  [interactable]
 PASS Hooligan Continue: new-city Hooligan mode active and ready  [ready]
-PASS Hooligan Continue: A1 Market Street loaded  [Gameplay,NewCity_A1_MarketStreet]
+PASS Hooligan Continue: A1 Market Street loaded  [Gameplay,NewCity_A1_MarketStreet,NewCity_A1_MarketStreet_Visual]
 PASS Hooligan Continue: Police mode off
-PASS Hooligan Continue: no old-city scene loaded  [Gameplay,NewCity_A1_MarketStreet]
+PASS Hooligan Continue: no old-city scene loaded  [Gameplay,NewCity_A1_MarketStreet,NewCity_A1_MarketStreet_Visual]
 PASS Hooligan Continue: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [15 skinned renderers]
 PASS Hooligan Continue: no 3D world-space UI (TMP 3D, TextMesh, world canvas, sprite pins, lines; rings/arrow allowed)  [0 found, see world-scan.txt]
 PASS Hooligan Continue: no old character (animator avatar, skinned mesh, crowd library, squad face atlas)  [0 found, see world-scan.txt]
 PASS Police New: button available  [interactable]
-PASS Police New: new-city Police mode active with an operation  [UnityEngine.MissingComponentException: There is no 'CanvasGroup' attached to the "WP15 Police HUD" game object, but a script is trying to access it.
-You probably need to add a CanvasGroup to the game object "WP15 Police HUD". Or your script needs to check if the component is attached before using it.
-  at UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) [0x000d7] in <4309ac25ae754c638a40e8bad2b3d8bf>:0 
-  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00010] in <4309ac25ae754c638a40e8bad2b3d8bf>:0 
-  at UnityEngine.CanvasGroup.set_alpha (System.Single value) [0x00006] in <902358f787d74fd984c450469e3c90ab>:0 
-  at HooliganManager.UIKit.Wp15.Wp15Screen.Show () [0x0001d] in D:\HooliganManager_Version2\Assets\Scripts\UI\Wp15\Wp15Screen.cs:64 
-  at HooliganManager.UIKit.Wp15.Wp15RtsHud.Create (HooliganManager.UIKit.Wp15.Wp15HudMode mode, UnityEngine.Transform parent) [0x0001f] in D:\HooliganManager_Version2\Assets\Scripts\UI\Wp15\Wp15RtsHud.cs:43 
-  at HooliganManager.UIKit.Wp15.Wp15HudBridge.Make (HooliganManager.UIKit.Wp15.Wp15HudMode mode, UnityEngine.Component owner) [0x00000] in D:\HooliganManager_Version2\Assets\Scripts\UI\Wp15\Wp15HudBridge.cs:35 
-  at HooliganManager.UIKit.Wp15.Wp15HudBridge.AttachPolice (HooliganManager.NewCity.Police.PoliceHud owner, HooliganManager.NewCity.Police.TeamTask[] tasks) [0x0009b] in D:\HooliganManager_Version2\Assets\Scripts\UI\Wp15\Wp15HudBridge.cs:83 
-  at HooliganManager.NewCity.Police.PoliceHud.Build () [0x009ba] in D:\HooliganManager_Version2\Assets\Scripts\NewCity\Police\PoliceHud.cs:139 
-  at HooliganManager.NewCity.Police.PoliceHud.Bind (HooliganManager.NewCity.Police.PoliceOperation operation) [0x00007] in D:\HooliganManager_Version2\Assets\Scripts\NewCity\Police\PoliceHud.cs:54 
-  at HooliganManager.NewCity.Police.PoliceMode.Build (HooliganManager.NewCity.CityArea area) [0x000b6] in D:\HooliganManager_Version2\Assets\Scripts\NewCity\Police\PoliceMode.cs:116 ]
-PASS Police New: NewCity_Persistent + A1 loaded  [NewCity_Persistent,NewCity_A1_MarketStreet]
+PASS Police New: new-city Police mode active with an operation
+PASS Police New: NewCity_Persistent + A1 loaded  [NewCity_Persistent,NewCity_A1_MarketStreet,NewCity_A1_MarketStreet_Visual]
 PASS Police New: old PoliceCityMode not active
 PASS Police New: career save exists (New writes it at start)
-PASS Police New: no old-city scene loaded  [NewCity_Persistent,NewCity_A1_MarketStreet]
+PASS Police New: no old-city scene loaded  [NewCity_Persistent,NewCity_A1_MarketStreet,NewCity_A1_MarketStreet_Visual]
 PASS Police New: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [24 skinned renderers]
 PASS Police New: no 3D world-space UI (TMP 3D, TextMesh, world canvas, sprite pins, lines; rings/arrow allowed)  [0 found, see world-scan.txt]
 PASS Police New: no old character (animator avatar, skinned mesh, crowd library, squad face atlas)  [0 found, see world-scan.txt]
-PASS capture hud-police 2400x1080 is not blank  [mean 38.1/255, 6 canvases, mask 0x21]
-     capture Artifacts/NewCity/Captures/WP14_hud-police_2400x1080.png (6 canvases, saved at 1/3 size)
-PASS capture hud-police 2048x1536 is not blank  [mean 38.8/255, 6 canvases, mask 0x21]
-     capture Artifacts/NewCity/Captures/WP14_hud-police_2048x1536.png (6 canvases, saved at 1/3 size)
+PASS capture hud-police 2400x1080 is not blank  [mean 32.9/255, 5 canvases, mask 0x21]
+     capture Artifacts/NewCity/Captures/WP14_hud-police_2400x1080.png (5 canvases, saved at 1/3 size)
+PASS capture hud-police 2048x1536 is not blank  [mean 36.8/255, 5 canvases, mask 0x21]
+     capture Artifacts/NewCity/Captures/WP14_hud-police_2048x1536.png (5 canvases, saved at 1/3 size)
 PASS Police Continue: button available  [interactable]
-PASS Police Continue: new-city Police mode active with an operation  [UnityEngine.MissingComponentException: There is no 'CanvasGroup' attached to the "WP15 Police HUD" game object, but a script is trying to access it.
-You probably need to add a CanvasGroup to the game object "WP15 Police HUD". Or your script needs to check if the component is attached before using it.
-  at UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) [0x000d7] in <4309ac25ae754c638a40e8bad2b3d8bf>:0 
-  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00010] in <4309ac25ae754c638a40e8bad2b3d8bf>:0 
-  at UnityEngine.CanvasGroup.set_alpha (System.Single value) [0x00006] in <902358f787d74fd984c450469e3c90ab>:0 
-  at HooliganManager.UIKit.Wp15.Wp15Screen.Show () [0x0001d] in D:\HooliganManager_Version2\Assets\Scripts\UI\Wp15\Wp15Screen.cs:64 
-  at HooliganManager.UIKit.Wp15.Wp15RtsHud.Create (HooliganManager.UIKit.Wp15.Wp15HudMode mode, UnityEngine.Transform parent) [0x0001f] in D:\HooliganManager_Version2\Assets\Scripts\UI\Wp15\Wp15RtsHud.cs:43 
-  at HooliganManager.UIKit.Wp15.Wp15HudBridge.Make (HooliganManager.UIKit.Wp15.Wp15HudMode mode, UnityEngine.Component owner) [0x00000] in D:\HooliganManager_Version2\Assets\Scripts\UI\Wp15\Wp15HudBridge.cs:35 
-  at HooliganManager.UIKit.Wp15.Wp15HudBridge.AttachPolice (HooliganManager.NewCity.Police.PoliceHud owner, HooliganManager.NewCity.Police.TeamTask[] tasks) [0x0009b] in D:\HooliganManager_Version2\Assets\Scripts\UI\Wp15\Wp15HudBridge.cs:83 
-  at HooliganManager.NewCity.Police.PoliceHud.Build () [0x009ba] in D:\HooliganManager_Version2\Assets\Scripts\NewCity\Police\PoliceHud.cs:139 
-  at HooliganManager.NewCity.Police.PoliceHud.Bind (HooliganManager.NewCity.Police.PoliceOperation operation) [0x00007] in D:\HooliganManager_Version2\Assets\Scripts\NewCity\Police\PoliceHud.cs:54 
-  at HooliganManager.NewCity.Police.PoliceMode.Build (HooliganManager.NewCity.CityArea area) [0x000b6] in D:\HooliganManager_Version2\Assets\Scripts\NewCity\Police\PoliceMode.cs:116 ]
-PASS Police Continue: NewCity_Persistent + A1 loaded  [NewCity_Persistent,NewCity_A1_MarketStreet]
+PASS Police Continue: new-city Police mode active with an operation
+PASS Police Continue: NewCity_Persistent + A1 loaded  [NewCity_Persistent,NewCity_A1_MarketStreet,NewCity_A1_MarketStreet_Visual]
 PASS Police Continue: old PoliceCityMode not active
 PASS Police Continue: career save exists (New writes it at start)
-PASS Police Continue: no old-city scene loaded  [NewCity_Persistent,NewCity_A1_MarketStreet]
+PASS Police Continue: no old-city scene loaded  [NewCity_Persistent,NewCity_A1_MarketStreet,NewCity_A1_MarketStreet_Visual]
 PASS Police Continue: no live character mesh outside Assets/NewCity/ (runtime old-character scan)  [24 skinned renderers]
 PASS Police Continue: no 3D world-space UI (TMP 3D, TextMesh, world canvas, sprite pins, lines; rings/arrow allowed)  [0 found, see world-scan.txt]
 PASS Police Continue: no old character (animator avatar, skinned mesh, crowd library, squad face atlas)  [0 found, see world-scan.txt]

@@ -139,6 +139,7 @@ namespace HooliganManager.NewCity
             AreaReady?.Invoke(area);
             var streamer = CityAreaStreamer.Instance; if (streamer) streamer.Adopt();   // 23 Dec: the streamer takes over from here
 
+            yield return HooliganManager.UIKit.Wp15.Wp15LoadingScreen.FinishBar();   // 24 Dec: the bar reaches 100 % before the player gets the area
             if (fader) yield return fader.Fade(0, fadeSeconds);
             if (cameraRig) cameraRig.InputEnabled = true;
             IsLoading = false;

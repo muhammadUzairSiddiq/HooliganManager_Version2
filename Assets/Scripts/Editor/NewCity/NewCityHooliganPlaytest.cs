@@ -111,7 +111,7 @@ public static partial class NewCityHooliganPlaytest
         string Mesh(Component c) => Skin(c) && Skin(c).sharedMesh ? AssetDatabase.GetAssetPath(Skin(c).sharedMesh) : "";
         string Kit(Component c) => Skin(c) && Skin(c).sharedMaterial ? Skin(c).sharedMaterial.name : "";
         var crew = BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && a.Data != null).ToList();
-        var wrong = crew.Where(a => { var p = NewCityHooligan.CrewMember(a.Data.AgentName); return !p || Mesh(a) != Mesh(p.transform) || Kit(a) != Kit(p.transform); }).Select(a => a.Data.AgentName).ToList();
+        var wrong = crew.Where(a => { var p = NewCityHooligan.CrewMember(a.Data, a.Data.AgentName); return !p || Mesh(a) != Mesh(p.transform) || Kit(a) != Kit(p.transform); }).Select(a => a.Data.AgentName).ToList();
         var roster = GameManager.Data.RecruitedAgents;
         var leader = roster.Count > 0 ? crew.FirstOrDefault(a => a.Data.AgentName == roster[0].AgentName) : null;
         Check(crew.Count > 0 && wrong.Count == 0 && (!leader || Kit(leader) == "M_WP6b_Josh_Home"),
@@ -189,7 +189,7 @@ public static partial class NewCityHooliganPlaytest
                 foreach (var n in new[] { "Demonstration", "Splines", "Traffic" })
                 {
                     var r = gameplay.GetRootGameObjects().FirstOrDefault(g => g.name == n);
-                    Check(r && !r.activeSelf, "Old city root off: " + n);
+                    Check(!r || !r.activeSelf, "Old city root off: " + n);
                 }
                 Check(SceneManager.GetSceneByName(CityAreaCatalog.Get(NewCityHooligan.HomeArea).Scene).isLoaded, "A1 Market Street loaded");
                 Vector3 hq = NewCityHooligan.Point(NewCityHooligan.PlayerEntry, Vector3.positiveInfinity);

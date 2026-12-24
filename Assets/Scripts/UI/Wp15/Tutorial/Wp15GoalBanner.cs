@@ -16,15 +16,15 @@ namespace HooliganManager.UIKit.Wp15
         public static Wp15GoalBanner Create(RectTransform safe, int steps)
         {
             var T = Wp15Theme.Current;
-            var rt = Wp15Ui.Rect("WP15 Goal banner", safe, Wp15Anchor.Top, 0, -24, Width, Height);
+            var rt = Wp15Ui.Rect("WP15 Goal banner", safe, Wp15Anchor.Top, 0, 24, Width, Height);
             var b = rt.gameObject.AddComponent<Wp15GoalBanner>(); b.rt = rt; b.total = Mathf.Clamp(steps, 1, 12);
             b.frame = Wp15Ui.Image("Frame", rt, Wp15Atlas.Get("pill"), T.ink1, false); Wp15Ui.Fill(b.frame.rectTransform);
             var ol = b.frame.gameObject.AddComponent<Outline>(); ol.effectDistance = new Vector2(3, -3); ol.effectColor = T.reward;
             b.circle = Wp15Ui.Image("Step", rt, Wp15Anchor.Left, 14, 0, 84, 84, Wp15Atlas.Get("circle"), T.reward);
             b.number = Wp15Ui.Text(b.circle.transform, "1/7", Wp15Anchor.Center, 0, 0, 84, 84, 34, T.textOnGold, true, TextAlignmentOptions.Center);
-            b.title = Wp15Ui.Text(rt, "", Wp15Anchor.TopLeft, 116, -12, 470, 52, 44, T.text, true);
-            b.sub = Wp15Ui.Text(rt, "", Wp15Anchor.TopLeft, 116, -62, 520, 36, 26, T.textMuted);
-            var row = Wp15Ui.Rect("Dots", rt, Wp15Anchor.Right, -30, 0, 34 * b.total, 12); Wp15Ui.Row(row, 8, TextAnchor.MiddleRight);
+            b.title = Wp15Ui.Text(rt, "", Wp15Anchor.TopLeft, 116, 12, 470, 52, 44, T.text, true);
+            b.sub = Wp15Ui.Text(rt, "", Wp15Anchor.TopLeft, 116, 62, 520, 36, 26, T.textMuted);
+            var row = Wp15Ui.Rect("Dots", rt, Wp15Anchor.Right, 30, 0, 34 * b.total, 12); Wp15Ui.Row(row, 8, TextAnchor.MiddleRight);
             b.dots = new Image[b.total];
             for (int i = 0; i < b.total; i++) { b.dots[i] = Wp15Ui.Image("Dot" + i, row, Wp15Atlas.Get("pill"), T.steel); Wp15Ui.Size(b.dots[i], 26, 10); }
             b.stamp = Wp15Ui.Image("Done", b.circle.transform, Wp15Anchor.Center, 0, 0, 84, 84, Wp15Atlas.Get("circle"), T.firm);

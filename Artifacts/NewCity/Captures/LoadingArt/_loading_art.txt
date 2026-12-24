@@ -1,0 +1,21 @@
+RUNNING 12/24/2026 7:24:34 PM
+start police
+Hero_A1_HighStreetPub subject A1.Pub.TheCrown (12.50, 0.00, 8.50) landmark A1.Landmark.StMarysChurch heading -24
+shot Hero_A1_HighStreetPub
+Hero_A2_StadiumPlaza subject A2.Gate.Main (270.00, 0.00, 18.50) landmark A2.Landmark.Stadium heading -20
+shot Hero_A2_StadiumPlaza
+Hero_A3_TownHall subject A3.Square.Civic (-3.00, 0.00, 178.00) landmark A3.Landmark.TownHall heading 21
+shot Hero_A3_TownHall
+Hero_A4_StationYard subject A4.Arrival (0.00, 0.00, -155.00) landmark A4.Landmark.ClockTower heading 160
+shot Hero_A4_StationYard
+Hero_A5_Promenade subject A5.Corner.Promenade (-70.00, 0.00, -331.00) landmark A5.Landmark.BigWheel heading 115
+shot Hero_A5_Promenade
+Hero_A6_NorthEnd subject A6.Corner.BramleyShops (204.00, 0.00, 250.50) landmark A6.Landmark.TowerBlock heading 49
+shot Hero_A6_NorthEnd
+Hero_A8_ChurchSquare subject A8.Square.ChurchSquare (-221.00, 0.00, 30.00) landmark A8.Landmark.StMarksChurch heading -40
+shot Hero_A8_ChurchSquare
+DONE police ok
+manifest 24 images
+manifest 24 images
+manifest 8 images
+manifest 8 images

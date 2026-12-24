@@ -1940,6 +1940,7 @@ public class BattleManager : MonoBehaviour
         // Persist to roster so they stay in the player's gang after battle
         var roster = GameData.instance?.PlayerData?.RecruitedAgents;
         roster?.Add(data);
+        CrewRecruitment.NoteJoined(GameData.instance?.PlayerData);
         RivalGrowthSystem.NotePlayerRecruits(1);
         if (GameData.instance?.PlayerData != null)
         {

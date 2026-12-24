@@ -2,8 +2,8 @@
     "version": 2,
     "mission": 1,
     "rank": "Constable",
-    "xp": 220,
-    "budget": 6500,
+    "xp": 0,
+    "budget": 5000,
     "cells": 4,
     "cellsUsed": 0,
     "vans": 2,
@@ -14,18 +14,14 @@
     "ringleadersBooked": 0,
     "intel": false,
     "checkpoint": "",
-    "missionGrades": [
-        "",
-        "",
-        "",
-        "A"
-    ],
+    "missionGrades": [],
     "shiftsDone": 0,
     "bestShiftScore": 0,
     "upCells": 0,
     "upGarage": 0,
     "upTraining": 0,
     "tutorialDone": false,
+    "lesson": 0,
     "teams": [
         {
             "letter": "A",
@@ -72,17 +68,5 @@
             "strength": 10
         }
     ],
-    "history": [
-        {
-            "operation": "AWAY TRAIN",
-            "area": "A4_RailwayStationYard",
-            "grade": "A",
-            "publicOrder": 100,
-            "arrests": 0,
-            "booked": 0,
-            "force": 0,
-            "failed": false,
-            "when": "2026-12-23T12:19:40"
-        }
-    ]
+    "history": []
 }

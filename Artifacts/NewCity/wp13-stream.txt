@@ -1,6 +1,29 @@
-WP13 STREAM FAIL  (3 passed, 1 failed, 0 console errors, 0 known)  2026-12-23 11:39:31
-FAIL S1 streamer and camera rig exist in Hooligan Home (streamer yes)
+WP13 STREAM FAIL  (19 passed, 6 failed, 0 console errors, 0 known)  2026-12-24 19:59:25
+PASS S1 streamer and camera (rig or main camera) exist in Hooligan Home (streamer yes)
+INFO start: focus area A1_MarketStreet, loaded 3, loads 2, unloads 0
+FAIL S2 drag to A2_StadiumQuarter: streamer focus area A1_MarketStreet, loaded 7, busy False
+PASS S3 A2_StadiumQuarter: walkable NavMesh under the camera (no hole)
+FAIL S4 A2_StadiumQuarter: slowest editor frame during the drag 785 ms (info: hitch over 120 ms = yes), new loads 4, last activate 902.5 ms
+PASS S2 drag to A1_MarketStreet: streamer focus area A1_MarketStreet, loaded 7, busy False
+PASS S3 A1_MarketStreet: walkable NavMesh under the camera (no hole)
+PASS S4 A1_MarketStreet: slowest editor frame during the drag 31 ms (info: hitch over 120 ms = no), new loads 0, last activate 902.5 ms
+FAIL S2 drag to A3_CivicSquare: streamer focus area A1_MarketStreet, loaded 6, busy False
+PASS S3 A3_CivicSquare: walkable NavMesh under the camera (no hole)
+PASS S4 A3_CivicSquare: slowest editor frame during the drag 121 ms (info: hitch over 120 ms = yes), new loads 1, last activate 253.4 ms
+PASS S2 drag to A1_MarketStreet: streamer focus area A1_MarketStreet, loaded 7, busy False
+PASS S3 A1_MarketStreet: walkable NavMesh under the camera (no hole)
+PASS S4 A1_MarketStreet: slowest editor frame during the drag 90 ms (info: hitch over 120 ms = no), new loads 1, last activate 151.2 ms
+FAIL S2 drag to A4_RailwayStationYard: streamer focus area A1_MarketStreet, loaded 5, busy False
+PASS S3 A4_RailwayStationYard: walkable NavMesh under the camera (no hole)
+FAIL S4 A4_RailwayStationYard: slowest editor frame during the drag 602 ms (info: hitch over 120 ms = yes), new loads 1, last activate 716.1 ms
+PASS S2 drag to A1_MarketStreet: streamer focus area A1_MarketStreet, loaded 7, busy False
+PASS S3 A1_MarketStreet: walkable NavMesh under the camera (no hole)
+PASS S4 A1_MarketStreet: slowest editor frame during the drag 89 ms (info: hitch over 120 ms = no), new loads 2, last activate 158.5 ms
+INFO end: focus area A1_MarketStreet, loaded 7, loads 11, unloads 5
+PASS S5 crew present
+FAIL S5 order a member across the A1/A2 border to x=145: refused: no complete street route from this member
+PASS S5 member crosses the border: 188 m -> 188 m, now x=-36, still alive True
 PASS No 3D world-space UI (0 found, see world-scan.txt)
 PASS No old character source (0 found, see world-scan.txt)
-PASS No agent entered a building, wall or blocker (1576 agent samples, 1968 solids)
+PASS No agent entered a building, wall or blocker (12592 agent samples, 1767 solids)
 -- console errors --

@@ -1,0 +1,75 @@
+RESULT PASS scale-audit: 57 rows, 0 flagged (over 3% off the target) 2026-12-24T13:11:04
+Rules: CharacterSizing (NewCity/CharacterSizing.cs) fits every body once at creation; VehicleSizing (NewCity/VehicleSizing.cs) fits every vehicle model. After a rule change: BuildAll A1-A4 -> combine -> stream-split -> NavMesh -> stream-layout apply (parked cars are baked into the area scenes).
+
+CHARACTERS (target adult 1.80 m, mounted 2.50 m)
+  prefab                         unit height   rule scale   WORLD HEIGHT   vs target   old (x1.1) height
+  Police_Horse                       2.78 m   x0.647          1.80 m      +0.0%       3.06 m (+70.0%)   (animal: not judged)
+  Police_Horse_Mounted               3.13 m   x0.798          2.50 m      +0.0%       3.45 m (+37.9%)
+  WP6b_Brian_Home                    1.90 m   x0.947          1.80 m      +0.0%       2.09 m (+16.1%)
+  WP6b_Brian_Neutral                 1.90 m   x0.947          1.80 m      +0.0%       2.09 m (+16.1%)
+  WP6b_Brian_Rival                   1.90 m   x0.947          1.80 m      +0.0%       2.09 m (+16.1%)
+  WP6b_Brian_Steward                 1.90 m   x0.947          1.80 m      +0.0%       2.09 m (+16.1%)
+  WP6b_Josh_Home                     1.90 m   x0.949          1.80 m      +0.0%       2.09 m (+15.9%)
+  WP6b_Josh_Neutral                  1.90 m   x0.949          1.80 m      +0.0%       2.09 m (+15.9%)
+  WP6b_Josh_Rival                    1.90 m   x0.949          1.80 m      +0.0%       2.09 m (+15.9%)
+  WP6b_Megan_Home                    1.88 m   x0.960          1.80 m      +0.0%       2.06 m (+14.6%)
+  WP6b_Megan_Neutral                 1.88 m   x0.960          1.80 m      +0.0%       2.06 m (+14.6%)
+  WP6b_Megan_Rival                   1.88 m   x0.960          1.80 m      +0.0%       2.06 m (+14.6%)
+  WP6b_Police_Foot                   1.88 m   x0.957          1.80 m      +0.0%       2.07 m (+14.9%)
+  WP6b_Police_Handler                1.87 m   x0.961          1.80 m      +0.0%       2.06 m (+14.4%)
+  WP6b_Police_Rider                  1.88 m   x0.957          1.80 m      +0.0%       2.07 m (+15.0%)
+  WP6b_Police_Riot                   1.94 m   x0.929          1.80 m      +0.0%       2.13 m (+18.4%)
+  WP6b_Remy_Home                     1.94 m   x0.928          1.80 m      +0.0%       2.13 m (+18.5%)
+  WP6b_Remy_Neutral                  1.94 m   x0.928          1.80 m      +0.0%       2.13 m (+18.5%)
+  WP6b_Remy_Rival                    1.94 m   x0.928          1.80 m      +0.0%       2.13 m (+18.5%)
+
+VEHICLE MODELS (length = longest horizontal extent; class ranges: car 4.3-4.6, van 5.2-5.5, police car 4.8, bus 11-12, truck 8-10)
+  model                          class       native     factor   WORLD LENGTH   class target
+  Bus_SingleDeck                 Bus         11.11 m   x1.000     11.11 m     11.0-12.0 (target 11.50)
+  Car_Estate_Green               Car          4.89 m   x0.921      4.50 m     4.3-4.6 (target 4.50)
+  Car_Estate_Red                 Car          4.89 m   x0.921      4.50 m     4.3-4.6 (target 4.50)
+  Car_Estate_Silver              Car          4.89 m   x0.921      4.50 m     4.3-4.6 (target 4.50)
+  Car_Estate_Teal                Car          4.89 m   x0.921      4.50 m     4.3-4.6 (target 4.50)
+  Car_Hatchback_Blue             Car          4.17 m   x1.080      4.50 m     4.3-4.6 (target 4.50)
+  Car_Hatchback_Orange           Car          4.17 m   x1.080      4.50 m     4.3-4.6 (target 4.50)
+  Car_Hatchback_Red              Car          4.17 m   x1.080      4.50 m     4.3-4.6 (target 4.50)
+  Car_Hatchback_Silver           Car          4.17 m   x1.080      4.50 m     4.3-4.6 (target 4.50)
+  Car_Hatchback_White            Car          4.17 m   x1.080      4.50 m     4.3-4.6 (target 4.50)
+  Car_Hatchback_Yellow           Car          4.17 m   x1.080      4.50 m     4.3-4.6 (target 4.50)
+  Car_Saloon_Black               Car          4.86 m   x0.926      4.50 m     4.3-4.6 (target 4.50)
+  Car_Saloon_Blue                Car          4.86 m   x0.926      4.50 m     4.3-4.6 (target 4.50)
+  Car_Saloon_Grey                Car          4.86 m   x0.926      4.50 m     4.3-4.6 (target 4.50)
+  Car_Saloon_Maroon              Car          4.86 m   x0.926      4.50 m     4.3-4.6 (target 4.50)
+  Car_Saloon_White               Car          4.86 m   x0.926      4.50 m     4.3-4.6 (target 4.50)
+  Car_SUV_Black                  Car          4.66 m   x0.966      4.50 m     4.3-4.6 (target 4.50)
+  Car_SUV_Blue                   Car          4.66 m   x0.966      4.50 m     4.3-4.6 (target 4.50)
+  Car_SUV_Silver                 Car          4.66 m   x0.966      4.50 m     4.3-4.6 (target 4.50)
+  PoliceCar                      PoliceCar    4.89 m   x1.000      4.89 m     4.7-4.9 (target 4.80)
+  PoliceRiotVan                  Van          6.18 m   x0.866      5.35 m     5.2-5.5 (target 5.35)
+  PoliceVan                      Van          6.08 m   x0.880      5.35 m     5.2-5.5 (target 5.35)
+  PoliceWaterCannon              Truck        8.15 m   x1.000      8.15 m     8.0-10.0 (target 9.00)
+  Taxi_Cab                       Car          4.70 m   x0.958      4.50 m     4.3-4.6 (target 4.50)
+  Van_Panel_Blue                 Van          6.08 m   x0.880      5.35 m     5.2-5.5 (target 5.35)
+  Van_Panel_Silver               Van          6.08 m   x0.880      5.35 m     5.2-5.5 (target 5.35)
+  Van_Panel_White                Van          6.08 m   x0.880      5.35 m     5.2-5.5 (target 5.35)
+  PoliceCar                      PoliceCar    5.19 m   x0.924      4.80 m     4.7-4.9 (target 4.80)   (also resized at runtime by span: PolicePatrolVehicle)
+
+CROWD POSE LIBRARIES (pose mesh height; the crowd scale makes the FIRST pose 1.80 m, other poses vary with the pose: arms up, crouch)
+  WP6_Home                       first pose 1.82 m -> scale x0.989; poses 1.65-1.85 m over 160 meshes
+  WP6_Mounted                    first pose 2.90 m -> scale x0.621; poses 1.79-1.80 m over 16 meshes
+  WP6_Police                     first pose 1.85 m -> scale x0.971; poses 1.76-1.84 m over 96 meshes
+  WP6_Rival                      first pose 1.70 m -> scale x1.059; poses 1.51-1.93 m over 96 meshes
+  WP6_Steward                    first pose 1.85 m -> scale x0.974; poses 1.79-1.81 m over 48 meshes
+  WP6b_Home                      first pose 1.92 m -> scale x0.937; poses 1.50-1.88 m over 192 meshes
+  WP6b_Mounted                   first pose 2.86 m -> scale x0.629; poses 1.79-1.80 m over 16 meshes
+  WP6b_Police                    first pose 1.79 m -> scale x1.008; poses 1.74-1.83 m over 96 meshes
+  WP6b_Rival                     first pose 1.70 m -> scale x1.059; poses 1.69-2.12 m over 128 meshes
+  WP6b_Steward                   first pose 1.76 m -> scale x1.024; poses 1.78-1.82 m over 48 meshes
+
+PLACED VEHICLES (area scenes, Dressing/Vehicles and traffic models; class by name, length measured at yaw 0)
+  A1: 0 vehicles, 0 off class
+  A2: 0 vehicles, 0 off class
+  A3: 0 vehicles, 0 off class
+  A4: 0 vehicles, 0 off class
+
+DISPLAY SCALE (zoom): people x1.30 for EVERY registered body (RegisterDisplay default; crowd follows the same factor), vehicles x1.00 (1.00 = vehicles never scale)

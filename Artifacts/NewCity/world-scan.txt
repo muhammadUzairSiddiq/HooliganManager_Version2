@@ -1,0 +1,523 @@
+2026-12-22T22:54:04 frontend-entry Hooligan New: world UI 15, old characters 0
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign GOLDEN FRY/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign BAKERY/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign LAUNDERETTE/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign LADBROOK/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign THE CROWN/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign FIRM YARD/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign CORNER CAFE/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign FIRM HQ/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign PATEL'S/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign SAL'S PIZZA/Text (owner CityArea)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-22T22:54:26 frontend-entry Hooligan Continue: world UI 15, old characters 0
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign PATEL'S/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign CORNER CAFE/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign THE CROWN/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign LADBROOK/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign FIRM YARD/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign LAUNDERETTE/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign SAL'S PIZZA/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign GOLDEN FRY/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign FIRM HQ/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign BAKERY/Text (owner CityArea)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-22T22:54:40 frontend-entry Police New: world UI 10, old characters 0
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign PATEL'S/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign GOLDEN FRY/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign LADBROOK/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign SAL'S PIZZA/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign CORNER CAFE/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign LAUNDERETTE/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign FIRM HQ/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign THE CROWN/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign BAKERY/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign FIRM YARD/Text (owner CityArea)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-22T22:54:54 frontend-entry Police Continue: world UI 10, old characters 0
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign PATEL'S/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign SAL'S PIZZA/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign LAUNDERETTE/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign BAKERY/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign FIRM HQ/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign CORNER CAFE/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign THE CROWN/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign FIRM YARD/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign GOLDEN FRY/Text (owner CityArea)
+  UI   TextMesh Area A1 Market Street/Dressing/Signs/Sign LADBROOK/Text (owner CityArea)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-22T22:56:34 wp9-matchday: world UI 29, old characters 0
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign THE FIRM PUB/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign EAST GATE/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RIVERSIDE STADIUM/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign MAIN GATE/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign RFC/Text (owner CityArea)
+  UI   TextMesh Area A2 Stadium Quarter/Dressing/Signs/Sign NORTH GATE/Text (owner CityArea)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   Line Crew world routes and tracking/WP9 Member 1 actual remaining route (owner CrewTrackingSystem)
+  UI   Line Crew world routes and tracking/WP9 Member 3 actual remaining route (owner CrewTrackingSystem)
+  UI   Line Crew world routes and tracking/WP9 Member 2 actual remaining route (owner CrewTrackingSystem)
+  UI   Line Crew world routes and tracking/WP9 Member 4 actual remaining route (owner CrewTrackingSystem)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-22T22:58:09 wp9-away: world UI 11, old characters 0
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   Line Crew world routes and tracking/WP9 Member 3 actual remaining route (owner CrewTrackingSystem)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-22T22:59:25 wp13-away-strong: world UI 12, old characters 0
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas EnemyAgent Variant(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  UI   WorldCanvas PlayerAgent(Clone)/HealthBarCanvas (owner AgentHealthBar)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T10:45:49 frontend-entry Hooligan New: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T10:46:08 frontend-entry Hooligan Continue: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T10:46:22 frontend-entry Police New: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T10:46:35 frontend-entry Police Continue: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T10:49:22 wp9-home: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T10:50:32 wp9-matchday: world UI 4, old characters 0
+  UI   Line Crew world routes and tracking/WP9 Member 4 actual remaining route (owner CrewTrackingSystem)
+  UI   Line Crew world routes and tracking/WP9 Member 2 actual remaining route (owner CrewTrackingSystem)
+  UI   Line Crew world routes and tracking/WP9 Member 1 actual remaining route (owner CrewTrackingSystem)
+  UI   Line Crew world routes and tracking/WP9 Member 3 actual remaining route (owner CrewTrackingSystem)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T10:51:44 wp9-away: world UI 1, old characters 0
+  UI   Line Crew world routes and tracking/WP9 Member 1 actual remaining route (owner CrewTrackingSystem)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:06:48 wp13-away-strong: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:17:19 wp9-home: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:18:33 wp9-away: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:20:29 wp13-away-strong: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:23:49 wp13-away-strong: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:25:00 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:26:14 wp9-home: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:27:23 wp9-away: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T11:39:31 wp13-stream: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T13:22:51 wp9-home: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T15:45:07 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T15:46:26 wp9-away: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T15:56:41 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T15:58:32 wp9-away: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T16:02:18 wp9-away: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T16:37:13 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T17:19:49 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T17:48:37 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T18:09:16 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T18:19:58 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T18:26:49 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T18:34:10 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T18:45:20 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T18:48:38 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T20:25:25 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T20:41:05 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T20:44:01 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T20:45:46 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-23T21:23:48 wp13-fight: world UI 2, old characters 0
+  UI   Line Police Mode (WP10)/Team K9/Lead (owner PoliceTeam)
+  UI   Line Police Mode (WP10)/Team K9/Lead (owner PoliceTeam)
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:42:01 frontend-entry Hooligan New: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:42:26 frontend-entry Hooligan Continue: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:42:43 frontend-entry Police New: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:42:59 frontend-entry Police Continue: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:44:53 wp9-home: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:46:47 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:48:43 wp9-away: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:52:14 wp13-fight: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T00:56:51 wp13-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T01:05:56 wp13-away: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T01:08:47 wp13-away-strong: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T01:13:12 wp13-rts: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T01:16:12 wp13-stream: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T11:26:57 wp9-home: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T11:29:04 wp9-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T11:38:24 wp9-away: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T11:40:44 wp13-fight: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T11:52:43 wp13-matchday: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T12:07:55 wp13-away-strong: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T12:13:53 wp13-rts: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T12:15:49 wp13-stream: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T19:46:11 wp9-home: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T19:52:33 wp13-rts: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T19:59:25 wp13-stream: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T20:06:30 wp13-fight: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset
+2026-12-24T22:26:23 wp9-home: world UI 0, old characters 0
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Home.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Police.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset
+  info crowd library Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset

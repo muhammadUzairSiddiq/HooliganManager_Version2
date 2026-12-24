@@ -1,5 +1,5 @@
-FAIL Tutorial watchdog expired. Active=False; Battle=; Crew=; HUD=; Time=1; Step=
+FAIL Tutorial watchdog expired. Active=False; Battle=True; Crew=3; HUD=BattleManager (ModernCityHud); Time=1; Step=-1
 PASS No runtime exceptions or error logs during tutorial input: 
 RESULT 1 passed, 1 failed
 Isolated full real-gameplay Home and Police walkthrough: 100 HP/2.5 base-speed actors, native UI targets, result confirmation, actual movement/guard/patrol/build/recruit and Police boarding/driving/custody/crowd/recovery. No artificial speed or disabling rival directors. No device or natural-session validation.
-UTC 2026-12-08T17:03:53.4374059Z
+UTC 2026-12-23T07:12:50.6625974Z

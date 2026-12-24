@@ -1,0 +1,182 @@
+FRAME 16: 1073 ms
+  1057 ms (self 1057, x4) EditorLoop
+FRAME 21: 213 ms
+  201 ms (self 0, x3) PlayerLoop
+    198 ms (self 0, x1) UpdateScene
+      143 ms (self 0, x1) EarlyUpdate.UpdatePreloading
+        143 ms (self 0, x1) Loading.UpdatePreloading
+          143 ms (self 0, x1) UpdatePreloading
+            143 ms (self 0, x1) Application.Integrate Assets in Background
+              143 ms (self 0, x1) Preload Single Step
+                138 ms (self 3, x1) Application.LoadLevelAsync Integrate
+FRAME 22: 852 ms
+  794 ms (self 794, x4) EditorLoop
+  57 ms (self 0, x3) PlayerLoop
+    55 ms (self 0, x1) UpdateScene
+      28 ms (self 0, x1) EarlyUpdate.UpdatePreloading
+        28 ms (self 0, x1) Loading.UpdatePreloading
+          28 ms (self 0, x1) UpdatePreloading
+            28 ms (self 0, x1) Application.Integrate Assets in Background
+              28 ms (self 0, x1) Preload Single Step
+                28 ms (self 1, x1) GarbageCollectAssetsProfile
+      26 ms (self 0, x1) PostLateUpdate.PlayerUpdateCanvases
+        26 ms (self 0, x1) UIEvents.WillRenderCanvases
+          26 ms (self 0, x1) UGUI.Rendering.UpdateBatches
+            25 ms (self 0, x5) Canvas.UpdateBatches
+              25 ms (self 0, x1) Loading.ReadObject
+                25 ms (self 25, x1) Loading.LockPersistentManager
+FRAME 23: 650 ms
+  621 ms (self 621, x4) EditorLoop
+  26 ms (self 0, x3) PlayerLoop
+FRAME 25: 838 ms
+  502 ms (self 502, x4) EditorLoop
+  334 ms (self 0, x3) PlayerLoop
+    302 ms (self 0, x1) UpdateScene
+      238 ms (self 0, x1) EarlyUpdate.UpdatePreloading
+        238 ms (self 0, x1) Loading.UpdatePreloading
+          238 ms (self 0, x1) UpdatePreloading
+            238 ms (self 0, x1) Application.Integrate Assets in Background
+              238 ms (self 2, x1) Preload Single Step
+                230 ms (self 5, x1) Application.LoadLevelAsync Integrate
+      42 ms (self 0, x1) EarlyUpdate.ScriptRunDelayedStartupFrame
+        42 ms (self 0, x1) CoroutinesDelayedCalls
+          42 ms (self 25, x1) Assembly-CSharp.dll!HooliganManager.NewCity::CityTraffic.Start() [Coroutine: MoveNext] [Invoke]
+    32 ms (self 0, x1) RenderPlayModeViewCameras
+      32 ms (self 0, x1) UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+        32 ms (self 0, x1) Inl_UniversalRenderTotal
+          31 ms (self 0, x1) Inl_RenderCameraStack
+            27 ms (self 1, x1) Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+FRAME 28: 448 ms
+  441 ms (self 0, x3) PlayerLoop
+    368 ms (self 0, x1) UpdateScene
+      329 ms (self 0, x1) PreLateUpdate.ScriptRunBehaviourLateUpdate
+        329 ms (self 0, x1) LateBehaviourUpdate
+          328 ms (self 6, x1) Assembly-CSharp.dll!::Host.LateUpdate() [Invoke]
+            296 ms (self 0, x1) Loading.ReadObject
+              144 ms (self 0, x1) Loading.ReadObjectThreaded
+                143 ms (self 0, x1) ReadObjectFromSerializedFile
+                  143 ms (self 6, x1) Serialization.Read
+                    137 ms (self 24, x149) Loading.LoadFileHeaders
+                      112 ms (self 112, x149) AsyncReadManager.SyncRequest
+              115 ms (self 3, x1) IntegrateAllThreadedObjects
+                108 ms (self 3, x4532) Loading.AwakeFromLoad
+                  105 ms (self 1, x481) Loading.ReadObject
+                    82 ms (self 3, x481) Loading.ReadObjectThreaded
+                      79 ms (self 1, x481) ReadObjectFromSerializedFile
+                        78 ms (self 73, x481) Serialization.Read
+              36 ms (self 4, x1) Loading.LoadRemainingPreallocatedObjects
+                32 ms (self 1, x4531) Loading.ReadObjectThreaded
+                  31 ms (self 3, x4531) ReadObjectFromSerializedFile
+                    28 ms (self 20, x4531) Serialization.Read
+            26 ms (self 0, x1) Instantiate
+              26 ms (self 0, x1) Instantiate.Awake
+      36 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        36 ms (self 0, x1) CoroutinesDelayedCalls
+          36 ms (self 27, x1) Assembly-CSharp.dll!::Host.Start() [Coroutine: MoveNext] [Invoke]
+    73 ms (self 0, x1) RenderPlayModeViewCameras
+      73 ms (self 0, x1) UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+        73 ms (self 0, x1) Inl_UniversalRenderTotal
+          72 ms (self 0, x1) Inl_RenderCameraStack
+            68 ms (self 0, x1) Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
+              56 ms (self 0, x1) Inl_RecordRenderGraph
+                56 ms (self 52, x1) Inl_On Record Render Graph
+FRAME 29: 399 ms
+  369 ms (self 0, x3) PlayerLoop
+    359 ms (self 0, x1) UpdateScene
+      299 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        299 ms (self 0, x1) CoroutinesDelayedCalls
+          298 ms (self 14, x1) Assembly-CSharp.dll!::BattleManager.StartGame() [Coroutine: MoveNext] [Invoke]
+            262 ms (self 0, x1) GameObject.AddComponent
+              261 ms (self 0, x1) Assembly-CSharp.dll!::CityGameplay.Awake() [Invoke]
+                261 ms (self 0, x2) GameObject.AddComponent
+                  260 ms (self 27, x1) Assembly-CSharp.dll!::CityNewsFeed.Awake() [Invoke]
+                    216 ms (self 216, x1) Loading.IDRemapping
+      47 ms (self 0, x1) Update.ScriptRunBehaviourUpdate
+        47 ms (self 0, x1) BehaviourUpdate
+          27 ms (self 11, x1) Assembly-CSharp.dll!HooliganManager.NewCity::CityAreaStreamer.Update() [Invoke]
+  29 ms (self 29, x4) EditorLoop
+FRAME 30: 362 ms
+  352 ms (self 0, x3) PlayerLoop
+    347 ms (self 0, x1) UpdateScene
+      197 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        197 ms (self 0, x1) CoroutinesDelayedCalls
+          197 ms (self 61, x1) Assembly-CSharp.dll!::CityGameplay.Start() [Coroutine: MoveNext] [Invoke]
+            44 ms (self 44, x10) SpriteMeshGenerator.TraceShape
+            33 ms (self 33, x10) SpriteMeshGenerator.Simplify
+      134 ms (self 0, x1) PreLateUpdate.ScriptRunBehaviourLateUpdate
+        134 ms (self 0, x1) LateBehaviourUpdate
+          128 ms (self 19, x1) Assembly-CSharp.dll!::LiveMiniMap.LateUpdate() [Invoke]
+            108 ms (self 0, x1) Camera.CustomRender
+              64 ms (self 0, x1) UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+                64 ms (self 0, x1) Inl_UniversalRenderTotal
+                  63 ms (self 0, x1) Inl_RenderCameraStack
+                    61 ms (self 0, x1) Inl_UniversalRenderPipeline.RenderSingleCameraInternal: LiveMiniMapCamera
+                      60 ms (self 0, x1) CullScriptable
+                        60 ms (self 0, x1) CullResults.CreateSharedRendererScene
+                          60 ms (self 0, x1) EndRenderQueueExtraction
+                            60 ms (self 0, x1) QueuePrepareIntegrateMainThreadObjects
+              43 ms (self 0, x1) UIEvents.WillRenderCanvases
+                43 ms (self 0, x1) UGUI.Rendering.UpdateBatches
+                  43 ms (self 32, x1) UnityEngine.UIModule.dll!UnityEngine::Canvas.SendWillRenderCanvases() [Invoke]
+FRAME 31: 597 ms
+  586 ms (self 0, x3) PlayerLoop
+    580 ms (self 0, x1) UpdateScene
+      445 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        445 ms (self 0, x1) CoroutinesDelayedCalls
+          427 ms (self 4, x1) Assembly-CSharp.dll!::BattleManager.StartGame() [Coroutine: MoveNext] [Invoke]
+            422 ms (self 161, x1) Assembly-CSharp.dll!::BattleManager.RunBattle() [Coroutine: MoveNext] [Invoke]
+              179 ms (self 1, x110) Instantiate
+                155 ms (self 27, x110) Instantiate.Awake
+                  115 ms (self 0, x1) Loading.ReadObject
+                    112 ms (self 0, x1) IntegrateAllThreadedObjects
+                      111 ms (self 0, x1) Loading.AwakeFromLoad
+                        111 ms (self 0, x3) Loading.ReadObject
+                          109 ms (self 0, x3) IntegrateAllThreadedObjects
+                            109 ms (self 1, x3) Loading.CheckConsistency [Editor Only]
+      97 ms (self 0, x1) EarlyUpdate.UpdatePreloading
+        97 ms (self 0, x1) Loading.UpdatePreloading
+          97 ms (self 0, x1) UpdatePreloading
+            97 ms (self 0, x1) Application.Integrate Assets in Background
+              97 ms (self 1, x1) Preload Single Step
+                90 ms (self 3, x1) Application.LoadLevelAsync Integrate
+FRAME 32: 439 ms
+  428 ms (self 0, x3) PlayerLoop
+    425 ms (self 0, x1) UpdateScene
+      374 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        374 ms (self 0, x1) CoroutinesDelayedCalls
+          372 ms (self 0, x1) Assembly-CSharp.dll!HooliganManager.NewCity::CityAreaStreamer.LoadRoutine() [Coroutine: MoveNext] [Invoke]
+            371 ms (self 0, x1) Assembly-CSharp.dll!HooliganManager.NewCity::CityCrowd.OnEnable() [Invoke]
+              368 ms (self 368, x1) Loading.LockPersistentManager
+FRAME 53: 169 ms
+  162 ms (self 0, x3) PlayerLoop
+    159 ms (self 0, x1) UpdateScene
+      154 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        154 ms (self 0, x1) CoroutinesDelayedCalls
+          154 ms (self 140, x1) Assembly-CSharp.dll!::CityGameplay.CreateNodes() [Coroutine: MoveNext] [Invoke]
+FRAME 54: 169 ms
+  153 ms (self 0, x3) PlayerLoop
+    151 ms (self 0, x1) UpdateScene
+      141 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        141 ms (self 0, x1) CoroutinesDelayedCalls
+          141 ms (self 132, x1) Assembly-CSharp.dll!::CityGameplay.CreateNodes() [Coroutine: MoveNext] [Invoke]
+FRAME 56: 220 ms
+  208 ms (self 0, x3) PlayerLoop
+    206 ms (self 0, x1) UpdateScene
+      132 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        132 ms (self 0, x1) CoroutinesDelayedCalls
+          132 ms (self 127, x1) Assembly-CSharp.dll!::CityGameplay.CreateNodes() [Coroutine: MoveNext] [Invoke]
+      66 ms (self 0, x1) EarlyUpdate.UpdatePreloading
+        66 ms (self 0, x1) Loading.UpdatePreloading
+          66 ms (self 0, x1) UpdatePreloading
+            66 ms (self 0, x1) Application.Integrate Assets in Background
+              66 ms (self 1, x1) Preload Single Step
+                63 ms (self 1, x1) Application.LoadLevelAsync Integrate
+FRAME 57: 538 ms
+  526 ms (self 0, x3) PlayerLoop
+    523 ms (self 0, x1) UpdateScene
+      516 ms (self 0, x1) Update.ScriptRunDelayedDynamicFrameRate
+        516 ms (self 0, x1) CoroutinesDelayedCalls
+          364 ms (self 0, x1) Assembly-CSharp.dll!HooliganManager.NewCity::CityAreaStreamer.LoadRoutine() [Coroutine: MoveNext] [Invoke]
+            364 ms (self 0, x1) Assembly-CSharp.dll!HooliganManager.NewCity::CityCrowd.OnEnable() [Invoke]
+              363 ms (self 363, x2) Loading.LockPersistentManager
+          152 ms (self 139, x1) Assembly-CSharp.dll!::CityGameplay.CreateNodes() [Coroutine: MoveNext] [Invoke]

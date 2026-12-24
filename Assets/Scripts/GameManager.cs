@@ -83,7 +83,7 @@ public class GameManager : MonoBehaviour
             if (string.Equals(d?.PlayerFaction, "Police", System.StringComparison.OrdinalIgnoreCase)) mode = "Police";
             else if (d != null && d.BattleSessionActive && !d.BattleStartHomeMode) mode = "Away";
             else if (d != null && d.BattleSessionActive && d.BattleStartHomeMode) mode = "Home";
-            else mode = "AwayPlan";
+            else mode = CampaignMissions.HomeCleared(d) ? "AwayPlan" : "Home";   // 24 Dec: home list not cleared -> Home, never the locked Away popup
         }
 
         switch (mode)
@@ -113,11 +113,10 @@ public class GameManager : MonoBehaviour
             string detail = Data == null
                 ? "Start on your own streets and clear the home list."
                 : $"Home territory is {progress.complete}/{progress.total}. Finish that list before the firm travels.";
-            GamePopup.Instance.Show(
-                "HOME TERRITORY FIRST",
-                "Away trips stay locked until every home territory mission is finished.\n\n" + detail,
-                new GamePopup.Option("PLAY HOME", LandscapeUI.Green, () => EnterHomeTerritoryOrStartNew(registry)),
-                new GamePopup.Option("BACK", LandscapeUI.PanelColor, null));
+            // 24 Dec: WP15 confirm instead of the old GamePopup (developer report)
+            HooliganManager.UIKit.Wp15.Wp15Popups.Confirm("Home first", "Away trips locked",
+                "Finish every home territory mission first. " + detail, "lock", Currency.Cash, 0, "Play home",
+                () => EnterHomeTerritoryOrStartNew(registry));
             return;
         }
         OpenAwayPlanner();
@@ -541,7 +540,7 @@ public class GameManager : MonoBehaviour
             ModalPresentation.ResetForSceneChange();
             GameplayOutcomePresentation.ResetForSceneChange();
             GamePopup.ResetForSceneChange();
-            SceneManager.LoadScene(sceneName);
+            SceneManager.LoadScene(HooliganManager.NewCity.NewCityHooliganEntry.Resolve(sceneName));
         }
     }
 

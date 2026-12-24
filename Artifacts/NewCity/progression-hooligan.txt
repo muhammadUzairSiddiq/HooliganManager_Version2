@@ -1,0 +1,29 @@
+PROGRESSION HOOLIGAN PASS  (26 passed, 0 failed)  2026-12-24 20:15:49
+Editor Play mode, brand-new isolated save Artifacts/NewCity/progression-save.json, real orders. Editor evidence only, no device claim.
+
+PASS old campaign starts fully unlocked
+PASS new campaign starts on level 1 (both modes)
+PASS Hooligan city running with a brand-new save
+PASS starts on level 1  [level 1]
+PASS UnlockAll is off for this test
+PASS attack / guard / patrol are locked on level 1
+PASS heat / raids / events are locked on level 1
+PASS ATTACK order refused on level 1 (stays on MOVE)
+PASS GUARD refused on level 1
+PASS L1 started by the game's own hook
+PASS L1 has 2 small steps (select, move to the pub)  [2]
+PASS L1 step 1 done by selecting a crew member
+PASS L1 shows one world target (the pub)
+PASS L1 completes by walking the crew to the pub, level 2 opens  [level 2]
+PASS ATTACK unlocked, GUARD still locked on level 2
+PASS L2 started by the game's own hook
+PASS L2 spawned exactly 3 rivals  [3]
+PASS L2 completes when the 3 rivals are beaten, level 3 opens  [level 3, rivals alive 0]
+PASS the crew still stands (fight was winnable)  [5 alive]
+PASS L3 started by the game's own hook
+PASS L3 shows one world target (the corner)
+PASS L3 completes with a GUARD order on the corner, level 4 opens  [level 4]
+PASS the level is saved in the campaign  [4]
+PASS heat and raids still locked after level 3
+PASS no police heat gained during levels 1 to 3  [1 -> 1]
+PASS time scale back at 1 after the fights  [1.00]

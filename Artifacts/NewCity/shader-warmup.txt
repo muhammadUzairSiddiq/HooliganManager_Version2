@@ -1,0 +1,5 @@
+SHADER WARMUP BUILD 2026-12-24T00:35:46
+scenes: NewCity_Persistent, NewCity_A1_MarketStreet, NewCity_A2_StadiumQuarter, NewCity_A3_CivicSquare, NewCity_A4_RailwayStationYard, NewCity_A1_MarketStreet_Visual, NewCity_A2_StadiumQuarter_Visual, NewCity_A3_CivicSquare_Visual, NewCity_A4_RailwayStationYard_Visual
+materials considered: 47  skipped: 0  distinct shader+keyword sets: 11  shaders: 8
+variants in collection: 11 (added calls ok: 11)  asset: Assets/Resources/ShaderWarmup.shadervariants
+Variants chosen by authored material keywords. Runtime-only variants (fog/lightmap/shadow keywords picked per scene) are not covered; for the exact set, play A2 matchday and use Graphics Settings > Shader Preloading > Save to asset, then replace this file.

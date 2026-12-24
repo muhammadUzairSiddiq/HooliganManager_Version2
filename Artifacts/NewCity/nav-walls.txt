@@ -1,14 +1,14 @@
-NAV WALL CHECK 2026-12-23 10:46 (edit mode, baked NavMesh per area; target 0 inside)
+NAV WALL CHECK 2026-12-24 11:24 (edit mode, baked NavMesh per area; target 0 inside)
 RESULT PASS (0 inside)
-A1: blockers 1968; navmesh tris 2414, inside blockers 0; paths 400 (partial 27), paths through blockers 0, path points inside 0
-A1 crowd walkers: line points 4197, inside blockers 504, off the NavMesh 1367; lines with problems 29: Walkers: pavement (77), Walkers: pavement (101), Walkers: pavement (86), Walkers: pavement (93), Walkers: pavement (37), Walkers: pavement (38)
-A1 crowd walkers AFTER runtime fit: points 7612, inside blockers 0, off the NavMesh (0.5 m) 0; lines 29, fully hidden 2; track length kept 469 of 685 m
-A2: blockers 2328; navmesh tris 2960, inside blockers 0; paths 400 (partial 14), paths through blockers 0, path points inside 0
-A2 crowd walkers: line points 4788, inside blockers 605, off the NavMesh 1529; lines with problems 34: Walkers: pavement (90), Walkers: pavement (40), Walkers: pavement (116), Walkers: pavement (67), Walkers: pavement (40), Walkers: pavement (106)
-A2 crowd walkers AFTER runtime fit: points 8492, inside blockers 0, off the NavMesh (0.5 m) 1; lines 34, fully hidden 3; track length kept 523 of 781 m
-A3: blockers 1404; navmesh tris 2055, inside blockers 0; paths 400 (partial 13), paths through blockers 0, path points inside 0
-A3 crowd walkers: line points 642, inside blockers 49, off the NavMesh 103; lines with problems 4: Walkers: pavement (1), Walkers: pavement (43), Walkers: pavement (47), Walkers: pavement (61)
-A3 crowd walkers AFTER runtime fit: points 1320, inside blockers 0, off the NavMesh (0.5 m) 0; lines 6, fully hidden 0; track length kept 81 of 104 m
-A4: blockers 1767; navmesh tris 1776, inside blockers 0; paths 400 (partial 17), paths through blockers 0, path points inside 0
-A4 crowd walkers: line points 2475, inside blockers 249, off the NavMesh 816; lines with problems 18: Walkers: pavement (45), Walkers: pavement (46), Walkers: pavement (35), Walkers: pavement (65), Walkers: pavement (136), Walkers: pavement (55)
-A4 crowd walkers AFTER runtime fit: points 4404, inside blockers 0, off the NavMesh (0.5 m) 0; lines 19, fully hidden 2; track length kept 271 of 403 m
+A1: blockers 1968; navmesh tris 1935, inside blockers 0; paths 400 (partial 25), paths through blockers 0, path points inside 0
+A1 crowd walkers: line points 4197, inside blockers 504, off the NavMesh 1616; lines with problems 29: Walkers: pavement (97), Walkers: pavement (110), Walkers: pavement (86), Walkers: pavement (95), Walkers: pavement (41), Walkers: pavement (43)
+A1 crowd walkers AFTER runtime fit: points 5148, inside blockers 0, off the NavMesh (0.5 m) 0; lines 29, fully hidden 8; track length kept 317 of 685 m
+A2: blockers 2329; navmesh tris 2491, inside blockers 0; paths 400 (partial 28), paths through blockers 0, path points inside 0
+A2 crowd walkers: line points 4941, inside blockers 657, off the NavMesh 1893; lines with problems 33: Walkers: pavement (161), Walkers: pavement (120), Walkers: pavement (118), Walkers: pavement (68), Walkers: pavement (48), Walkers: pavement (129)
+A2 crowd walkers AFTER runtime fit: points 6004, inside blockers 0, off the NavMesh (0.5 m) 0; lines 33, fully hidden 4; track length kept 368 of 807 m
+A3: blockers 1411; navmesh tris 1730, inside blockers 0; paths 400 (partial 22), paths through blockers 0, path points inside 0
+A3 crowd walkers: line points 618, inside blockers 47, off the NavMesh 146; lines with problems 5: Walkers: pavement (3), Walkers: pavement (23), Walkers: pavement (57), Walkers: pavement (48), Walkers: pavement (62)
+A3 crowd walkers AFTER runtime fit: points 1236, inside blockers 0, off the NavMesh (0.5 m) 0; lines 6, fully hidden 0; track length kept 76 of 100 m
+A4: blockers 1767; navmesh tris 1538, inside blockers 0; paths 400 (partial 20), paths through blockers 0, path points inside 0
+A4 crowd walkers: line points 2475, inside blockers 249, off the NavMesh 995; lines with problems 19: Walkers: pavement (49), Walkers: pavement (49), Walkers: pavement (44), Walkers: pavement (66), Walkers: pavement (155), Walkers: pavement (60)
+A4 crowd walkers AFTER runtime fit: points 3524, inside blockers 0, off the NavMesh (0.5 m) 0; lines 19, fully hidden 2; track length kept 216 of 403 m

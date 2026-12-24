@@ -1,0 +1,6 @@
+A5: 5 prop/building clashes in 315 props vs 84 building meshes -> moved 3, shrunk 0, dropped 2, left 0; shops with Upper at pivot 11/11
+MOVED 0.8 m  Trees / Tree_Young at (26.8, 25.0) vs CornerFlats_3S_L
+MOVED 1.2 m  Trees / Tree_Street_Plane at (135.0, 32.2) vs Terrace_2S_W4_Bay
+DROPPED  Trees / Tree_Street_Plane at (113.0, 47.8) vs Terrace_2S_W5_End_L
+MOVED 1.2 m  Trees / Tree_Young at (128.0, 47.8) vs Terrace_2S_W5_Plain
+DROPPED  Trees / Tree_Street_Plane at (143.0, 47.8) vs Terrace_2S_W5_End_R

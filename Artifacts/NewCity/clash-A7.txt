@@ -1,0 +1,11 @@
+A7: 10 prop/building clashes in 471 props vs 39 building meshes -> moved 2, shrunk 0, dropped 8, left 0; shops with Upper at pivot 7/7
+DROPPED  Trees / Tree_Young at (-45.0, 77.8) vs Shop_Classic_W6
+DROPPED  Trees / Tree_Street_Tall at (-30.0, 77.8) vs Shop_Takeaway_W5
+DROPPED  Trees / Tree_Street_Lime at (-15.0, 77.8) vs Terrace_2S_W6_Render
+DROPPED  Trees / Tree_Street_Lime at (40.0, 77.8) vs Terrace_2S_W5_Plain
+DROPPED  Trees / Tree_Young at (55.0, 77.8) vs Terrace_2S_W4_Bay
+MOVED 1.2 m  Trees / Tree_Young at (70.0, 77.8) vs Terrace_2S_W5_Bay
+MOVED 0.8 m  Trees / Tree_Young at (121.0, 77.8) vs Terrace_2S_W5_Plain
+DROPPED  Trees / Tree_Street_Tall at (26.8, 83.0) vs Terrace_2S_W5_End_L
+DROPPED  Trees / Tree_Street_Lime at (107.8, 83.0) vs Terrace_2S_W5_End_L
+DROPPED  Trees / Tree_Street_Plane at (-108.0, 13.8) vs Shop_TwinDoor_W6

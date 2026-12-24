@@ -121,21 +121,23 @@ public class SceneTransitionManager : MonoBehaviour
 
         if (_titleLabel != null) _titleLabel.text = _pendingTitle ?? "LOADING";
         if (_subtitleLabel != null) _subtitleLabel.text = _pendingSubtitle ?? "";
-        SwapLoadingArt(true);
         if (HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled) _wp15 = HooliganManager.UIKit.Wp15.Wp15LoadingScreen.OpenTransition(HooliganManager.NewCity.Police.PoliceMode.Active, _pendingTitle);   // 23 Dec HUD pass 2: WP15 loading (key art, tips) above the old overlay
+        ShowLegacyArt(!_wp15);
+        SwapLoadingArt(true);
 
         yield return Fade(1f);            // fade to loading overlay
         SetProgress(0f);
 
         float startTime = Time.unscaledTime;
 
-        var op = SceneManager.LoadSceneAsync(sceneName);
+        var op = SceneManager.LoadSceneAsync(HooliganManager.NewCity.NewCityHooliganEntry.Resolve(sceneName));   // 24 Dec: Hooligan matches skip the old city
         op.allowSceneActivation = false;
+        bool city = sceneName == "NewCity_Persistent";   // loads its area after activation
 
         while (op.progress < 0.9f)
         {
             SwapLoadingArt(false);
-            SetProgress(Mathf.Clamp01(op.progress / 0.9f) * (isBattle ? 0.7f : 1f));
+            SetProgress(Mathf.Clamp01(op.progress / 0.9f) * (isBattle ? 0.7f : .95f));
             yield return null;
         }
 
@@ -146,8 +148,16 @@ public class SceneTransitionManager : MonoBehaviour
             yield return null;
         }
 
+        // 24 Dec: menus fill the bar before the scene switches, so the switch never stalls a moving bar. Battle / city scenes still load after it.
+        if (_wp15 && !isBattle && !city) yield return HooliganManager.UIKit.Wp15.Wp15LoadingScreen.FinishBar();
         op.allowSceneActivation = true;
         while (!op.isDone) yield return null;
+        if (city)
+        {   // one loader for the scene and its first area (AreaLoader finishes the bar itself)
+            float until = Time.unscaledTime + 5f;
+            while (Time.unscaledTime < until && !(HooliganManager.NewCity.AreaLoader.Instance && (HooliganManager.NewCity.AreaLoader.Instance.IsLoading || HooliganManager.NewCity.AreaLoader.Instance.LoadsCompleted > 0))) yield return null;
+            while (HooliganManager.NewCity.AreaLoader.Instance && HooliganManager.NewCity.AreaLoader.Instance.IsLoading) yield return null;
+        }
 
         if (isBattle)
         {
@@ -165,10 +175,22 @@ public class SceneTransitionManager : MonoBehaviour
 
         if (!HooliganManager.ShaderWarmup.Done && HooliganManager.ShaderWarmup.Running) { if (_wp15) _wp15.SetStatus("Preparing effects"); yield return HooliganManager.ShaderWarmup.WaitUntilDone(3f); }   // 23 Dec: first fight/FX without shader hitches
         SetProgress(1f);
+        if (_wp15) yield return HooliganManager.UIKit.Wp15.Wp15LoadingScreen.FinishBar();
         if (_wp15) { HooliganManager.UIKit.Wp15.Wp15LoadingScreen.CloseIfOpen(); _wp15 = null; }
         yield return Fade(0f);            // reveal the new scene
         HideOverlay();
         _transitioning = false;
+    }
+
+    /// <summary>24 Dec: under the WP15 loader the old overlay is only a plain dark cover (its old art, title and bar flashed when the loader faded).</summary>
+    void ShowLegacyArt(bool on)
+    {
+        if (_backgroundImage) { _backgroundImage.enabled = on; }
+        if (_backgroundBlackout) _backgroundBlackout.color = on ? new Color(0f, 0f, 0f, 0f) : new Color(.02f, .04f, .07f, 1f);
+        if (_titleLabel) _titleLabel.enabled = on;
+        if (_subtitleLabel) _subtitleLabel.enabled = on;
+        if (_percentLabel) _percentLabel.enabled = on;
+        if (_barFill) { _barFill.enabled = on; var bg = _barFill.transform.parent.GetComponent<Image>(); if (bg) bg.enabled = on; }
     }
 
     void HideOverlay()
@@ -300,7 +322,7 @@ public class SceneTransitionManager : MonoBehaviour
 
     private void SwapLoadingArt(bool force)
     {
-        if (_artFading || _backgroundImage == null || _loadingArt == null || _loadingArt.Length == 0) return;
+        if (_wp15 || _artFading || _backgroundImage == null || _loadingArt == null || _loadingArt.Length == 0) return;
         if (!force && Time.unscaledTime < _nextArtSwap) return;
         if (force)
         {

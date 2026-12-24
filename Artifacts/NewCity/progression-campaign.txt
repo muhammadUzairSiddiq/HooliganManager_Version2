@@ -1,0 +1,36 @@
+PROGRESSION CAMPAIGN DATA PASS (33 passed, 0 failed) 2026-12-24 12:35:47
+Data only, no Play mode.
+
+PASS 5 campaign levels
+PASS L8 in order
+PASS L8 firm, leader and a taunt of at most 10 words  [This is Bramley. Walk in, limp out.]
+PASS L8 story intro/outro at most 10 words  [North End next. Bramley Boys hold the estate. | Estate's ours. The docks are next.]
+PASS L8 key points set
+PASS L8 rivals set (hp 55, dmg 4, count 4)
+PASS L9 in order
+PASS L9 firm, leader and a taunt of at most 10 words  [Docks are ours. Nobody leaves without paying.]
+PASS L9 story intro/outro at most 10 words  [Dock Rats set a trap. Cover every entrance. | Trap sprung on them. Old Town calls.]
+PASS L9 key points set
+PASS L9 rivals set (hp 60, dmg 4.5, count 6)
+PASS L9 difficulty and reward do not drop
+PASS L10 in order
+PASS L10 firm, leader and a taunt of at most 10 words  [Old Town has manners. You clearly don't.]
+PASS L10 story intro/outro at most 10 words  [Old Town. Fight the yard, then face the square. | Old Town bowed. One more to chase.]
+PASS L10 key points set
+PASS L10 rivals set (hp 70, dmg 5, count 6)
+PASS L10 difficulty and reward do not drop
+PASS L11 in order
+PASS L11 firm, leader and a taunt of at most 10 words  [Catch us on the prom if you can.]
+PASS L11 story intro/outro at most 10 words  [Seafront run. Hit the arcade, then get out. | Clean getaway. They're all coming for us.]
+PASS L11 key points set
+PASS L11 rivals set (hp 70, dmg 5, count 5)
+PASS L11 difficulty and reward do not drop
+PASS L12 in order
+PASS L12 firm, leader and a taunt of at most 10 words  [Your HQ, your problem. We're coming.]
+PASS L12 story intro/outro at most 10 words  [Every firm wants our HQ. Hold it. | You're the top firm now, gaffer.]
+PASS L12 key points set
+PASS L12 rivals set (hp 75, dmg 5.5, count 8)
+PASS L12 difficulty and reward do not drop
+PASS five different firm names
+PASS dormant: no campaign level while LiveLaterAreas is empty (stage 0)
+PASS away trip still goes to A4 while the new areas are dormant

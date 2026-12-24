@@ -1,32 +1,33 @@
-New city build 2026-12-19 17:15:28
+New city build 2026-12-24 14:03:30
 settings: Assets/NewCity/Settings/NewCity_High_RPAsset.asset, Assets/NewCity/Settings/NewCity_Medium_RPAsset.asset, Assets/NewCity/Settings/Lighting_Day.asset, Assets/NewCity/Settings/Lighting_MatchdayDusk.asset
   preset lighting: reflection cubemaps day=baked dusk=baked, window glow and dusk light pools via CityPresetSwitch
-scene Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard.unity: ground 240x160 m, buildings 226, points 15, crowd routes 3, navmesh 4070 verts / 1776 tris -> Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/NavMesh.asset
-  road Station Road 160x12 m
-  road Station Approach 240x12 m
-  road Brunel Street 40x10 m
-  road Goods Yard Road 240x10 m
-  point A4.Landmark.ClockTower Landmark (0,4.5) r4
-  point A4.Platform.1 Platform (-10,25) r3
-  point A4.Platform.2 Platform (-10,44.5) r3
-  point A4.Arrival Arrival (0,25) r5
-  point A4.Extraction Extraction (10,-8) r12
-  point A4.LevelCrossing LevelCrossing (70,40) r8
-  point A4.TaxiRank TaxiRank (58.5,-9) r3
-  point A4.Shop.StationCafe Shop (-49,-19.5) r2.5
-  point A4.Corner.CrossingCorner Corner (59.5,59.6) r3
-  point A4.AwayEnd.LevelCrossingRoute AwayEnd (70,12) r7
-  point A4.PoliceBay.Forecourt PoliceBay (40,-22) r3
-  point A4.Lane.SouthStadium SpawnLane (70,-76) r6
-  point A4.Lane.West SpawnLane (-115,-34) r6
-  point A4.Lane.RivalNorth SpawnLane (70,76) r5
-  point A4.CameraStart CameraStart (18,-2) r2
-  route A4.Route.AwayFansToStadium 6 knots 149 m closed=False
-  route A4.Route.TaxiRank 3 knots 44 m closed=False
-  route A4.Route.CrossingPedestrians 5 knots 102 m closed=False
-  dressing: 223 kit building modules, 63 vehicles, 330 props (48 lamps), 29 trees, 115 zebra stripes, 0 stadium kit pieces, 113 station/police kit pieces, 193 crowd people; off-road: moved 0, removed 0, still on road 0
-  backdrop ring: 123 blocks, 4k tris, 1 draw call; density pass: 32 parked cars, 9 trees, 37 props, 21 pavement walkers, 1 traffic lanes (road 0 lane +1 blocked by an object at 74,-10; road 0 lane -1 blocked by an object at 67,-4; road 1 lane +1 blocked by an object at -30,-30; road 2 not edge to edge; road 3 lane +1 blocked by an object at 66,64; road 3 lane -1 blocked by an object at 66,65)
-  combine: 2661 renderers / 756 LODGroups -> 64 cell meshes (64 m cells, 315 material draws in total, cell LODs e.g. 0.900/0.451/0.206)
-  dusk light pools: 48 quads -> 4 cell meshes (4096 m)
-  clash check: A4: 0 prop/building clashes in 535 props vs 223 building meshes -> moved 0, shrunk 0, dropped 0, left 0; shops with Upper at pivot 0/0
+scene Assets/NewCity/Scenes/NewCity_A5_Seafront.unity: ground 300x140 m, buildings 90, points 13, crowd routes 3, navmesh 3722 verts / 1630 tris -> Assets/NewCity/Scenes/NewCity_A5_Seafront/NavMesh.asset
+  road Marine Parade 300x12 m
+  road Brunel Street 52x10 m
+  road Station Road 52x12 m
+  road Harbour Road 44x12 m
+  ramp steps -110 4.4 m run, 3.0 m rise
+  ramp steps -30 4.4 m run, 3.0 m rise
+  ramp steps 50 4.4 m run, 3.0 m rise
+  point A5.Landmark.BigWheel Landmark (125,-16) r10
+  point A5.Pub.BeachBar Pub (-74.5,1) r3
+  point A5.Corner.Promenade Corner (-40,-1) r5
+  point A5.Corner.Arcade Corner (-54,19.5) r3
+  point A5.Corner.Beach Corner (-20,-28) r6
+  point A5.Shop.Chippy Shop (-12,19.5) r2.5
+  point A5.Arrival Arrival (100,64) r6
+  point A5.Extraction Extraction (20,64) r6
+  point A5.PoliceBay.MarineParade PoliceBay (-100,7.2) r3
+  point A5.PoliceBay.Wheel PoliceBay (118,7.2) r3
+  point A5.Lane.EastDocks SpawnLane (146,40) r6
+  point A5.Lane.West SpawnLane (-146,12) r6
+  point A5.CameraStart CameraStart (0,2) r2
+  route A5.Route.Promenade 2 knots 250 m closed=False
+  route A5.Route.MarineParade 2 knots 290 m closed=False
+  route A5.Route.RunToExtraction 5 knots 110 m closed=False
+  dressing: 83 kit building modules, 63 vehicles, 121 props (43 lamps), 37 trees, 97 zebra stripes, 0 stadium kit pieces, 96 station/police kit pieces, 37 crowd people; off-road: moved 0, removed 1, still on road 0
+  backdrop ring: 336 blocks, 33k tris, 1 draw call; density pass: 24 parked cars, 40 trees, 38 props, 5 pavement walkers, 1 traffic lanes (road 0 lane +1 blocked by an object at -30,17; road 1 not edge to edge; road 2 not edge to edge; road 3 not edge to edge)
+  combine: 1741 renderers / 397 LODGroups -> 74 cell meshes (64 m cells, 253 material draws in total, cell LODs e.g. 0.879/0.182/0.062)
+  dusk light pools: 43 quads -> 2 cell meshes (4096 m)
+  clash check: A5: 5 prop/building clashes in 315 props vs 84 building meshes -> moved 3, shrunk 0, dropped 2, left 0; shops with Upper at pivot 11/11
 RESULT OK

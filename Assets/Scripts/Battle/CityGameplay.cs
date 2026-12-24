@@ -85,6 +85,7 @@ public sealed class CityGameplay : MonoBehaviour
         ConfigureLocations();
         ResolveLandmarkLocations();
         ClearRailDistrictTrees();
+        // 24 Dec: one piece per frame behind the loading bar (all of this in one frame was a 1.1 s freeze)
         for(int i=0;i<Locations.Length;i++)
         {
             if(i!=5||!stadiumEntranceConnected)Locations[i]=ReachableApproach(Home,Locations[i]);
@@ -94,44 +95,70 @@ public sealed class CityGameplay : MonoBehaviour
             if(!(HomeMode&&i==5))marker.AddComponent<CityLocationLabel>().LocationIndex=i;
             else if(marker.transform.Find("ZoneLabel"))marker.transform.Find("ZoneLabel").gameObject.SetActive(false);
             BuildLocationMarker(marker.transform,i);
+            yield return null;
         }
         yield return null;
         AlignControlPointsToLandmarks();
         if(HomeMode && Locations.Length>5)
         {
             StadiumMatchdayActivity.Ensure(Locations[5]);
+        yield return null;
             CitySocialActivity.EnsurePub(Locations[1]);
+        yield return null;
             CityLifeActivity.Ensure("SHOPS",Locations[2],2);
+        yield return null;
             CityLifeActivity.Ensure("GYM",Locations[3],2);
+        yield return null;
             CityLifeActivity.Ensure("HOSPITAL",Locations[4],2);
+        yield return null;
             CityLifeActivity.Ensure("CHURCH",Locations[6],2);
+        yield return null;
             CityLifeActivity.Ensure("STATION",Locations[7],2);
+        yield return null;
             CityLifeActivity.Ensure("DOLPHINARIUM",Locations[8],2);
+        yield return null;
             if(!NewCityHooligan.Active){   // WP9: no old-city landmark buildings in A1
             CityLifeActivity.Ensure("BARBER",CityLandmarks.Barber(Locations[2]+new Vector3(-14f,0f,10f)).Point,2);
+        yield return null;
             CityLifeActivity.Ensure("FIRE STATION",CityLandmarks.FireStation(Locations[7]+new Vector3(16f,0f,-12f)).Point,2);
+        yield return null;
             CityLifeActivity.Ensure("SCHOOL",CityLandmarks.School(Locations[6]+new Vector3(18f,0f,8f)).Point,2);
+        yield return null;
             }
             CityLifeActivity.Ensure("STADIUM APPROACH",Locations[5]+new Vector3(0,0,-16),3);
+        yield return null;
         }
         else if(!HomeMode && Locations.Length>0)
         {
             CitySocialActivity.EnsureArrival(Locations[0],LocationNames[0]);
+        yield return null;
             CitySocialActivity.EnsurePub(Locations[1]);
+        yield return null;
             CityLifeActivity.Ensure(LocationNames[2],Locations[2],2);
+        yield return null;
             CityLifeActivity.Ensure(LocationNames[3],Locations[3],2);
+        yield return null;
             CityLifeActivity.Ensure(LocationNames[4],Locations[4],2);
+        yield return null;
             CityLifeActivity.Ensure(LocationNames[6],Locations[6],2);
+        yield return null;
             CityLifeActivity.Ensure(LocationNames[7],Locations[7],2);
+        yield return null;
             CityLifeActivity.Ensure(LocationNames[8],Locations[8],2);
+        yield return null;
             CityLifeActivity.Ensure("AWAY STAND",Locations[5]+new Vector3(-8,0,-8),3);
+        yield return null;
         }
-        var operations=CityOperationsSystem.Ensure(this);
+        bool freshJobs=!CityOperationsSystem.Instance;var operations=CityOperationsSystem.Ensure(this);if(freshJobs)yield return operations.CreateNodes(this);
+        yield return null;
         if(!HomeMode&&!GetComponent<AwayExtractionSystem>())gameObject.AddComponent<AwayExtractionSystem>();
         if(!GetComponent<CrewWorldLabels>())gameObject.AddComponent<CrewWorldLabels>();
         CityActionSystem.Ensure(this);
+        yield return null;
         if(!GetComponent<CityDevelopmentSystem>())gameObject.AddComponent<CityDevelopmentSystem>();
+        yield return null;
         CityActivityStreaming.Ensure();
+        yield return null;
         if (!NewCityHooligan.Active && !GetComponent<RtsBuildingVisibility>()) gameObject.AddComponent<RtsBuildingVisibility>();   // WP9: it would hide whole 64 m merged cells in the new city
         if (!GetComponent<CityTrainSchedule>()) gameObject.AddComponent<CityTrainSchedule>();
         if (!GetComponent<LivingRivalDirector>()) gameObject.AddComponent<LivingRivalDirector>();
@@ -139,7 +166,9 @@ public sealed class CityGameplay : MonoBehaviour
         while(!FindFirstObjectByType<LandscapeBattleHUD>())yield return null;
         frame=FindFirstObjectByType<LandscapeBattleHUD>().frame;
         NpcConversationUI.Ensure(frame);
+        yield return null;
         PedestrianActionHud.Ensure(frame);
+        yield return null;
         HideLegacyCameraControls();
         BuildCompactCameraControls();
         LandscapeUI.Button("CityDistrict",frame,HomeMode?"HOME":"AWAY",560,18,100,36).onClick.AddListener(()=>
@@ -152,10 +181,15 @@ public sealed class CityGameplay : MonoBehaviour
         });
         status=null;
         BuildCameraPanel(); BuildDistrictPanel();
+        yield return null;
         gameObject.AddComponent<CityMissionHUD>().Build(frame);
+        yield return null;
         operations.AttachHud(frame);
+        yield return null;
         if(HomeMode&&!PoliceCityMode.Active&&!GetComponent<HomeTerritorySystem>())gameObject.AddComponent<HomeTerritorySystem>();
+        yield return null;
         if(!PoliceCityMode.Active)gameObject.AddComponent<ModernCityHud>().Initialize(frame,GetComponent<CityMissionHUD>());
+        yield return null;
         PostEvent(HomeMode ? "The crew is at Home Territory." : "The crew has arrived for the away trip.");
         while(BattleManager.instance.PlayerAgents.Count==0)yield return null;
         if(HomeMode&&!PoliceCityMode.Active)CheckCampaignCompletion(false);

@@ -1,0 +1,13 @@
+stream-split APPLY 14:04
+  A1: 0 children to move (), 0 mesh renderers, 0k tris; companion exists
+  A2: 0 children to move (), 0 mesh renderers, 0k tris; companion exists
+  A3: 0 children to move (), 0 mesh renderers, 0k tris; companion exists
+  A4: 0 children to move (), 0 mesh renderers, 0k tris; companion exists
+  A5: 1 children to move (Combined static (64 m cells)), 74 mesh renderers, 367k tris; companion missing
+    moved to Assets/NewCity/Scenes/NewCity_A5_Seafront_Visual.unity (core saved, companion added to Build Settings)
+  A6: 1 children to move (Combined static (64 m cells)), 64 mesh renderers, 609k tris; companion missing
+    moved to Assets/NewCity/Scenes/NewCity_A6_NorthEnd_Visual.unity (core saved, companion added to Build Settings)
+  A7: 1 children to move (Combined static (64 m cells)), 67 mesh renderers, 302k tris; companion missing
+    moved to Assets/NewCity/Scenes/NewCity_A7_EastDocks_Visual.unity (core saved, companion added to Build Settings)
+  A8: 1 children to move (Combined static (64 m cells)), 64 mesh renderers, 466k tris; companion missing
+    moved to Assets/NewCity/Scenes/NewCity_A8_OldTown_Visual.unity (core saved, companion added to Build Settings)

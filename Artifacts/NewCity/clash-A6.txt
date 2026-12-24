@@ -1,0 +1,19 @@
+A6: 18 prop/building clashes in 503 props vs 152 building meshes -> moved 3, shrunk 0, dropped 11, left 4; shops with Upper at pivot 23/23
+LEFT  Vehicles / Van_Panel_White at (42.3, 4.5) vs Terrace_2S_W6_Plain
+DROPPED  Trees / Tree_Street_Lime at (-50.2, -78.0) vs Shop_Pentice_W5
+DROPPED  Trees / Tree_Street_Lime at (-50.2, -63.0) vs Shop_Classic_W6
+MOVED 0.8 m  Trees / Tree_Street_Tall at (-50.2, 44.0) vs CornerFlats_3S_L
+DROPPED  Trees / Tree_Street_Tall at (-103.0, -32.2) vs Terrace_3S_W5_Corner_Bay_L
+DROPPED  Trees / Tree_Street_Plane at (-88.0, -32.2) vs Terrace_3S_W5_Bay
+DROPPED  Trees / Tree_Street_Tall at (70.0, -32.2) vs Shop_TwinDoor_W6
+DROPPED  Trees / Tree_Street_Lime at (-81.0, 17.2) vs Terrace_2S_W5_Bay
+DROPPED  Trees / Tree_Street_Plane at (47.0, 17.2) vs Terrace_2S_W4_Plain
+DROPPED  Trees / Tree_Street_Plane at (77.0, 17.2) vs Terrace_2S_W4_Bay
+DROPPED  Trees / Tree_Street_Lime at (-103.0, 30.8) vs Terrace_3S_W6_Plain
+DROPPED  Trees / Tree_Street_Plane at (-88.0, 30.8) vs Terrace_3S_W5_Plain
+MOVED 1.2 m  Trees / Tree_Young at (-37.0, 30.8) vs Shop_TwinDoor_W6
+DROPPED  Trees / Tree_Street_Plane at (-22.0, 30.8) vs Shop_Classic_W5
+MOVED 0.8 m  Trees / Tree_Young at (8.0, 30.8) vs CornerFlats_3S_R
+LEFT  NorthEnd / SW boarded 1 (NorthEnd_BoardedHouse_W5) at (-81.0, -52.0) vs Terrace_2S_W5_End_L
+LEFT  NorthEnd / Bramley boarded (NorthEnd_BoardedHouse_W5) at (61.0, 16.0) vs Terrace_2S_W5_End_R
+LEFT  NorthEnd / NorthEnd_SatelliteDish at (-101.0, -52.0) vs Terrace_2S_W4_Plain

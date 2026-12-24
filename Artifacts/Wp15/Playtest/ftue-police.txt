@@ -1,0 +1,19 @@
+WP15 FTUE PLAYTEST POLICE 2026-12-24 12:25:15  (editor Play mode, real buttons and events, isolated saves, QA PlayerPrefs prefix; no device claim)
+RESULT 9 PASS / 1 FAIL, console errors 0
+     story intro skipped (marked seen under the QA prefix)
+PASS Police mode running (A3 Civic Square, new career with the tutorial not done)
+     the FTUE did not start by itself within 30 s; starting it through TryStart
+PASS FTUE 'police' started by the game's own hook (WP15 FTUE police)
+PASS 7 steps (expected 7)
+     DIAG step 1 Teams: world target null; op.Selected , PendingTask Standby, Allowed==null True, buttons Button PATROL inactive,Button PATROL inactive,TeamA active; coach HasTarget True TargetScreenRect (x:33.60, y:255.60, width:326.40, height:60.00); veil activeSelf True alpha 0.55
+PASS step 1/7 'Teams' completed by its real event in 3 s via: tap Btn_DEPLOY [blocked on screen by nothing (no raycast hit)] > tap TeamA
+PASS step 1 result card moved on by itself
+     DIAG step 2 Patrol: world target (80.25, 0.08, 185.12); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Patrol, Allowed==null True, buttons Button PATROL active,Button PATROL inactive,TeamA active; coach HasTarget True TargetScreenRect (x:1111.87, y:468.82, width:160.00, height:160.00); veil activeSelf True alpha 0.55
+PASS step 2/7 'Patrol' completed by its real event in 3 s via: tap Button PATROL > tap screen 1192,549 (PoliceHud.Tap -> ground (on team))
+PASS step 2 result card moved on by itself
+     DIAG step 3 Intervene: world target (92.45, 0.08, 207.69); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Intervene, Allowed==null True, buttons Button PATROL active,Button PATROL inactive,TeamA active; coach HasTarget False TargetScreenRect (x:0.00, y:0.00, width:0.00, height:0.00); veil activeSelf True alpha 0.55
+PASS step 3/7 'Intervene' completed by its real event in 3 s via: tap Button INTERVENE > FALLBACK op.TapGround (point off screen)
+PASS step 3 result card moved on by itself
+     DIAG step 4 Separate the groups: world target (92.45, 0.08, 207.69); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Standby, Allowed==null True, buttons Button PATROL active,Button PATROL inactive,TeamA active; coach HasTarget True TargetScreenRect (x:966.40, y:147.20, width:102.40, height:102.40); veil activeSelf True alpha 0.55
+FAIL step 4/7 'Separate the groups' completed by its real event in 151 s via: tap Button SEPARATE (NOT interactable) > tap screen 960,391 (PoliceHud.Tap -> ground 93,208) > tap TeamA > tap screen 960,391 (PoliceHud.Tap -> ground 93,208) > tap TeamA > tap screen 960,391 (PoliceHud.Tap -> ground 93,208) > tap TeamA > FALLBACK op.TapGround
+     STUCK at 'Separate the groups': spotlit OfficerRoster/Viewport/Content/TeamA, world target (92.12, 0.08, 208.31), card button none

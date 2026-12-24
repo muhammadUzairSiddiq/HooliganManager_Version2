@@ -1,0 +1,87 @@
+{
+    "version": 2,
+    "mission": 1,
+    "rank": "Constable",
+    "xp": 220,
+    "budget": 6300,
+    "cells": 4,
+    "cellsUsed": 1,
+    "vans": 2,
+    "horses": 2,
+    "prisonersInTransit": 4,
+    "bookedTotal": 1,
+    "bailedTotal": 0,
+    "ringleadersBooked": 0,
+    "intel": false,
+    "checkpoint": "",
+    "missionGrades": [
+        "",
+        "B"
+    ],
+    "shiftsDone": 0,
+    "bestShiftScore": 0,
+    "upCells": 0,
+    "upGarage": 0,
+    "upTraining": 0,
+    "tutorialDone": false,
+    "lesson": 0,
+    "teams": [
+        {
+            "letter": "A",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "B",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "C",
+            "unit": 1,
+            "size": 6,
+            "injured": 0
+        },
+        {
+            "letter": "M",
+            "unit": 2,
+            "size": 2,
+            "injured": 0
+        },
+        {
+            "letter": "K9",
+            "unit": 3,
+            "size": 2,
+            "injured": 0
+        }
+    ],
+    "firms": [
+        {
+            "name": "Riverside",
+            "strength": 16
+        },
+        {
+            "name": "Portgate*",
+            "strength": 14
+        },
+        {
+            "name": "North End",
+            "strength": 10
+        }
+    ],
+    "history": [
+        {
+            "operation": "TOWN HALL PROTEST",
+            "area": "A3_CivicSquare",
+            "grade": "B",
+            "publicOrder": 93,
+            "arrests": 4,
+            "booked": 1,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-24T12:29:34"
+        }
+    ]
+}

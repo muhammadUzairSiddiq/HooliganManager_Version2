@@ -1,3 +1,3 @@
 moved 0 removed 0 still 0
-nav blockers 1370
-backdrop ring: 111 blocks, 4k tris, 1 draw call; density pass: 34 parked cars, 40 trees, 40 props, 6 pavement walkers, 4 traffic lanes (road 0 lane -1 blocked by an object at -45,26; road 2 lane -1 blocked by an object at -44,20; road 3 lane +1 blocked by a crowd at 33,-3; road 3 lane -1 blocked by a crowd at 33,-3)
+nav blockers 1377
+backdrop ring: 261 blocks, 26k tris, 1 draw call; density pass: 34 parked cars, 40 trees, 42 props, 6 pavement walkers, 4 traffic lanes (road 0 lane -1 blocked by an object at -45,26; road 2 lane -1 blocked by an object at -44,20; road 3 lane +1 blocked by a crowd at 33,-3; road 3 lane -1 blocked by a crowd at 33,-3)

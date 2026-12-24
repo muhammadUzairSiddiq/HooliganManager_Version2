@@ -31,7 +31,7 @@ public sealed class PoliceRecoveryVehicle:MonoBehaviour
     {
         if(!Resources.Load<GameObject>("CityIncidents/RecoveryTruck")||!NavMesh.SamplePosition(requested,out var road,80,PolicePatrolVehicle.RoadMask))return null;
         var host=new GameObject("PLAYER RECOVERY TRUCK");host.transform.position=road.position;
-        var vehicle=host.AddComponent<PoliceRecoveryVehicle>();CreateNpcRecoveryModel(host.transform);vehicle.boom=host.transform.Find("RecoveryBoom");
+        var vehicle=host.AddComponent<PoliceRecoveryVehicle>();host.AddComponent<HooliganManager.NewCity.VehicleGrounding>();CreateNpcRecoveryModel(host.transform);vehicle.boom=host.transform.Find("RecoveryBoom");
         var hit=host.AddComponent<BoxCollider>();hit.center=Vector3.up*1.5f;hit.size=new Vector3(3.4f,3f,7f);hit.isTrigger=true;
         vehicle.caption=ZoneLabelUtil.Create(host.transform,"RECOVERY TRUCK",2.2f,5);var billboard=vehicle.caption.GetComponent<ZoneLabelBillboard>();if(billboard)billboard.enabled=false;
         return vehicle;

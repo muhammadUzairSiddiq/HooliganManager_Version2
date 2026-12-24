@@ -1,0 +1,148 @@
+WP15 RESPONSIVE CHECK 2026-12-23 13:51
+PASS  MainMenu @ 1672x941
+FAIL  MainMenu @ 2400x1080
+        button outside the safe area: T MainMenu/SafeArea/FirmCard [48,852 to 768,1052] safe [65,43 to 2335,1080]
+        button outside the safe area: T MainMenu/SafeArea/IconBtn_Settings [2264,964 to 2352,1052] safe [65,43 to 2335,1080]
+        button outside the safe area: T MainMenu/SafeArea/Nav/Cmd_crew [48,686 to 248,830] safe [65,43 to 2335,1080]
+        button outside the safe area: T MainMenu/SafeArea/Nav/Cmd_flag [48,518 to 248,662] safe [65,43 to 2335,1080]
+        button outside the safe area: T MainMenu/SafeArea/Nav/Cmd_cart [48,350 to 248,494] safe [65,43 to 2335,1080]
+        button outside the safe area: T MainMenu/SafeArea/Nav/Cmd_trophy [48,182 to 248,326] safe [65,43 to 2335,1080]
+        button outside the safe area: T MainMenu/SafeArea/Btn_Play [1732,48 to 2352,172] safe [65,43 to 2335,1080]
+FAIL  MainMenu @ 2778x1284
+        button outside the safe area: T MainMenu/SafeArea/FirmCard [56,1020 to 889,1252] safe [75,51 to 2703,1284]
+        button outside the safe area: T MainMenu/SafeArea/IconBtn_Settings [2621,1150 to 2722,1252] safe [75,51 to 2703,1284]
+        button outside the safe area: T MainMenu/SafeArea/Nav/Cmd_crew [56,811 to 287,978] safe [75,51 to 2703,1284]
+        button outside the safe area: T MainMenu/SafeArea/Nav/Cmd_flag [56,617 to 287,783] safe [75,51 to 2703,1284]
+        button outside the safe area: T MainMenu/SafeArea/Nav/Cmd_cart [56,422 to 287,589] safe [75,51 to 2703,1284]
+        button outside the safe area: T MainMenu/SafeArea/Nav/Cmd_trophy [56,228 to 287,394] safe [75,51 to 2703,1284]
+        button outside the safe area: T MainMenu/SafeArea/Btn_Play [2005,56 to 2722,199] safe [75,51 to 2703,1284]
+PASS  MainMenu @ 2048x1536
+PASS  ModeSelect @ 1672x941
+FAIL  ModeSelect @ 2400x1080
+        text outside the safe area: SafeArea/Cards/Mode_firm/Text [194,31 to 734,75] safe [65,43 to 2335,1080]
+        text outside the safe area: SafeArea/Cards/Mode_rival/Text [930,31 to 1470,75] safe [65,43 to 2335,1080]
+        text outside the safe area: SafeArea/Cards/Mode_police/Text [1666,31 to 2206,75] safe [65,43 to 2335,1080]
+        button outside the safe area: T ModeSelect/SafeArea/IconBtn_Back [48,964 to 136,1052] safe [65,43 to 2335,1080]
+        button outside the safe area: SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems [2289,989 to 2343,1043] safe [65,43 to 2335,1080]
+FAIL  ModeSelect @ 2778x1284
+        button outside the safe area: T ModeSelect/SafeArea/IconBtn_Back [56,1150 to 157,1252] safe [75,51 to 2703,1284]
+        button outside the safe area: SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems [2650,1179 to 2712,1241] safe [75,51 to 2703,1284]
+PASS  ModeSelect @ 2048x1536
+PASS  Login @ 1672x941
+FAIL  Login @ 2400x1080
+        button outside the safe area: T Login/SafeArea/IconBtn_Settings [2264,964 to 2352,1052] safe [65,43 to 2335,1080]
+FAIL  Login @ 2778x1284
+        button outside the safe area: T Login/SafeArea/IconBtn_Settings [2621,1150 to 2722,1252] safe [75,51 to 2703,1284]
+PASS  Login @ 2048x1536
+PASS  Loading @ 1672x941
+PASS  Loading @ 2400x1080
+PASS  Loading @ 2778x1284
+PASS  Loading @ 2048x1536
+PASS  Shop daily @ 1672x941
+FAIL  Shop daily @ 2400x1080
+        button outside the safe area: WP15 Shop/SafeArea/IconBtn_Back [48,964 to 136,1052] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Shop/SafeArea/Tabs/Btn_Daily free [48,826 to 408,930] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Shop/SafeArea/Tabs/Btn_Offers [48,708 to 408,812] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Shop/SafeArea/Tabs/Btn_Currency [48,590 to 408,694] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Shop/SafeArea/Tabs/Btn_Items [48,472 to 408,576] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Shop/SafeArea/Btn_Restore [48,40 to 408,112] safe [65,43 to 2335,1080]
+FAIL  Shop daily @ 2778x1284
+        button outside the safe area: WP15 Shop/SafeArea/IconBtn_Back [56,1150 to 157,1252] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Shop/SafeArea/Tabs/Btn_Daily free [56,990 to 472,1110] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Shop/SafeArea/Tabs/Btn_Offers [56,853 to 472,974] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Shop/SafeArea/Tabs/Btn_Currency [56,717 to 472,837] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Shop/SafeArea/Tabs/Btn_Items [56,580 to 472,701] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Shop/SafeArea/Btn_Restore [56,46 to 472,130] safe [75,51 to 2703,1284]
+PASS  Shop daily @ 2048x1536
+FAIL  Shop gems @ 1672x941
+        text outside the screen: Card_supplies_pack/Btn_TEST · £1.99/Content/Text [394,-18 to 540,21]
+        text outside the screen: Card_intel_pack/Btn_TEST · £1.99/Content/Text [721,-18 to 867,21]
+        text outside the screen: Card_x0/Btn_10/Content/Text [1108,-18 to 1136,21]
+        text outside the screen: Card_x1/Btn_10/Content/Text [1435,-18 to 1463,21]
+        text outside the screen: Content/Page/Card_x2/Text [327,-221 to 606,-190]
+        text outside the screen: Content/Page/Card_x2/Text [327,-245 to 606,-220]
+        text outside the screen: Card_x2/Btn_10/Content/Text [453,-317 to 481,-278]
+        button outside the screen: Content/Page/Card_supplies_pack/Btn_TEST · £1.99 [341,-26 to 592,24]
+FAIL  Shop gems @ 2400x1080
+        text outside the screen: Content/Page/Card_supplies_pack/Text [470,-158 to 870,-114]
+        text outside the screen: Content/Page/Card_supplies_pack/Text [470,-192 to 870,-156]
+        text outside the screen: Card_supplies_pack/Btn_TEST · £1.99/Content/Text [566,-296 to 774,-240]
+        text outside the screen: Content/Page/Card_intel_pack/Text [940,-158 to 1340,-114]
+        text outside the screen: Content/Page/Card_intel_pack/Text [940,-192 to 1340,-156]
+        text outside the screen: Card_intel_pack/Btn_TEST · £1.99/Content/Text [1036,-296 to 1244,-240]
+        text outside the screen: Content/Page/Card_x0/Text [1410,-158 to 1810,-114]
+        text outside the screen: Content/Page/Card_x0/Text [1410,-192 to 1810,-156]
+FAIL  Shop gems @ 2778x1284
+        text outside the screen: Content/Page/Card_supplies_pack/Text [544,-149 to 1007,-98]
+        text outside the screen: Content/Page/Card_supplies_pack/Text [544,-188 to 1007,-147]
+        text outside the screen: Card_supplies_pack/Btn_TEST · £1.99/Content/Text [655,-309 to 896,-244]
+        text outside the screen: Content/Page/Card_intel_pack/Text [1088,-149 to 1551,-98]
+        text outside the screen: Content/Page/Card_intel_pack/Text [1088,-188 to 1551,-147]
+        text outside the screen: Card_intel_pack/Btn_TEST · £1.99/Content/Text [1199,-309 to 1440,-244]
+        text outside the screen: Content/Page/Card_x0/Text [1632,-149 to 2095,-98]
+        text outside the screen: Content/Page/Card_x0/Text [1632,-188 to 2095,-147]
+FAIL  Shop gems @ 2048x1536
+        text outside the screen: Card_x2/Btn_10/Content/Text [555,-5 to 589,43]
+        button outside the screen: Content/Page/Card_x2/Btn_10 [418,-15 to 725,46]
+PASS  HUD Hooligan @ 1672x941
+FAIL  HUD Hooligan @ 2400x1080
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/IconBtn_Pause [2280,968 to 2368,1056] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_move [728,32 to 872,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_attack [888,32 to 1032,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_guard [1048,32 to 1192,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_regroup [1208,32 to 1352,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_retreat [1368,32 to 1512,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_special [1528,32 to 1672,176] safe [65,43 to 2335,1080]
+FAIL  HUD Hooligan @ 2778x1284
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/IconBtn_Pause [2639,1154 to 2741,1256] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_move [843,37 to 1009,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_attack [1028,37 to 1195,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_guard [1213,37 to 1380,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_regroup [1398,37 to 1565,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_retreat [1583,37 to 1750,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_special [1769,37 to 1935,204] safe [75,51 to 2703,1284]
+FAIL  HUD Hooligan @ 2048x1536
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_move [621,27 to 744,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_attack [758,27 to 881,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_guard [894,27 to 1017,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_regroup [1031,27 to 1154,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_retreat [1167,27 to 1290,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Hooligan HUD/SafeArea/Commands/Cmd_special [1304,27 to 1427,150] safe [0,31 to 2048,1536]
+PASS  HUD Police @ 1672x941
+FAIL  HUD Police @ 2400x1080
+        button outside the safe area: WP15 Police HUD/SafeArea/IconBtn_Pause [2280,968 to 2368,1056] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_arrest [728,32 to 872,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_contain [888,32 to 1032,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_disperse [1048,32 to 1192,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_escort [1208,32 to 1352,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_backup [1368,32 to 1512,176] safe [65,43 to 2335,1080]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_special [1528,32 to 1672,176] safe [65,43 to 2335,1080]
+FAIL  HUD Police @ 2778x1284
+        button outside the safe area: WP15 Police HUD/SafeArea/IconBtn_Pause [2639,1154 to 2741,1256] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_arrest [843,37 to 1009,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_contain [1028,37 to 1195,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_disperse [1213,37 to 1380,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_escort [1398,37 to 1565,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_backup [1583,37 to 1750,204] safe [75,51 to 2703,1284]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_special [1769,37 to 1935,204] safe [75,51 to 2703,1284]
+FAIL  HUD Police @ 2048x1536
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_arrest [621,27 to 744,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_contain [758,27 to 881,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_disperse [894,27 to 1017,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_escort [1031,27 to 1154,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_backup [1167,27 to 1290,150] safe [0,31 to 2048,1536]
+        button outside the safe area: WP15 Police HUD/SafeArea/Commands/Cmd_special [1304,27 to 1427,150] safe [0,31 to 2048,1536]
+PASS  Result victory @ 1672x941
+FAIL  Result victory @ 2400x1080
+        button outside the safe area: Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems [2289,989 to 2343,1043] safe [65,43 to 2335,1080]
+FAIL  Result victory @ 2778x1284
+        button outside the safe area: Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems [2650,1179 to 2712,1241] safe [75,51 to 2703,1284]
+PASS  Result victory @ 2048x1536
+PASS  Result defeat @ 1672x941
+FAIL  Result defeat @ 2400x1080
+        button outside the safe area: Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems [2289,989 to 2343,1043] safe [65,43 to 2335,1080]
+FAIL  Result defeat @ 2778x1284
+        button outside the safe area: Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems [2650,1179 to 2712,1241] safe [75,51 to 2703,1284]
+PASS  Result defeat @ 2048x1536
+
+RESULT: 18 pass / 22 fail / 0 not buildable in edit mode

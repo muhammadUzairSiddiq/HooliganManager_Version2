@@ -1,27 +1,27 @@
-A3: 26 prop/building clashes in 295 props vs 227 building meshes -> moved 6, shrunk 0, dropped 20, left 0; shops with Upper at pivot 0/0
-MOVED 0.8 m  Trees / Tree_Street_Lime at (62.0, 22.2) vs Terrace_3S_W5_End_R
-DROPPED  Trees / Tree_Street_Tall at (77.0, 22.2) vs Terrace_2S_W4_Render
-DROPPED  Trees / Tree_Street_Tall at (-93.0, 37.8) vs Terrace_3S_W5_Corner_Bay_L
-DROPPED  Trees / Tree_Street_Tall at (-78.0, 37.8) vs Terrace_3S_W5_Plain
-DROPPED  Trees / Tree_Street_Lime at (-63.0, 37.8) vs Terrace_3S_W6_Bay
-DROPPED  Trees / Tree_Street_Plane at (70.0, 37.8) vs Terrace_3S_W5_Plain
-DROPPED  Trees / Tree_Street_Tall at (85.0, 37.8) vs Terrace_3S_W6_Plain
-DROPPED  Trees / Tree_Street_Tall at (-71.0, -41.8) vs Terrace_2S_W5_Plain
-DROPPED  Trees / Tree_Street_Plane at (-12.0, -41.8) vs Terrace_2S_W5_Bay
-MOVED 0.8 m  Trees / Tree_Young at (3.0, -41.8) vs Terrace_2S_W5_Plain
-DROPPED  Trees / Tree_Street_Lime at (62.0, -41.8) vs Terrace_2S_W5_Render
-DROPPED  Trees / Tree_Street_Tall at (92.0, -41.8) vs Terrace_2S_W6_Plain
-DROPPED  Trees / Tree_Street_Lime at (-47.8, -61.0) vs Terrace_2S_W4_Render
-DROPPED  Trees / Tree_Street_Tall at (-47.8, 58.0) vs Terrace_2S_W5_Bay
+A3: 26 prop/building clashes in 297 props vs 227 building meshes -> moved 7, shrunk 0, dropped 19, left 0; shops with Upper at pivot 0/0
+MOVED 0.8 m  Trees / Tree_Street_Tall at (62.0, 22.2) vs Terrace_3S_W5_End_R
+DROPPED  Trees / Tree_Street_Lime at (77.0, 22.2) vs Terrace_2S_W4_Render
+DROPPED  Trees / Tree_Street_Tall at (-93.0, 37.8) vs Terrace_3S_W6_Plain
+DROPPED  Trees / Tree_Street_Lime at (-78.0, 37.8) vs Terrace_3S_W5_Plain
+DROPPED  Trees / Tree_Street_Plane at (-63.0, 37.8) vs Terrace_3S_W6_Bay
+DROPPED  Trees / Tree_Street_Tall at (70.0, 37.8) vs Terrace_3S_W5_Plain
+MOVED 0.4 m  Trees / Tree_Young at (85.0, 37.8) vs Terrace_3S_W6_Plain
+DROPPED  Trees / Tree_Street_Lime at (-71.0, -41.8) vs Terrace_2S_W5_Plain
+MOVED 1.2 m  Trees / Tree_Young at (-12.0, -41.8) vs Terrace_2S_W4_Bay
+DROPPED  Trees / Tree_Street_Lime at (3.0, -41.8) vs Terrace_2S_W5_Plain
+DROPPED  Trees / Tree_Street_Tall at (77.0, -41.8) vs Terrace_2S_W4_Plain
+DROPPED  Trees / Tree_Street_Lime at (92.0, -41.8) vs Terrace_2S_W6_Plain
+MOVED 0.8 m  Trees / Tree_Young at (-47.8, -61.0) vs Terrace_2S_W5_Render
+DROPPED  Trees / Tree_Street_Plane at (-47.8, 58.0) vs Terrace_2S_W5_Bay
 DROPPED  Trees / Tree_Street_Plane at (-47.8, 73.0) vs Terrace_2S_W5_Bay
-DROPPED  Trees / Tree_Street_Lime at (-32.2, -68.0) vs Terrace_3S_W6_Plain
-DROPPED  Trees / Tree_Street_Plane at (-32.2, -53.0) vs Terrace_2S_W5_Corner_Bay_R
-DROPPED  Trees / Tree_Street_Lime at (-32.2, 81.0) vs Terrace_3S_W6_Bay
-DROPPED  Trees / Tree_Street_Tall at (26.2, -61.0) vs Terrace_2S_W4_Plain
-DROPPED  Trees / Tree_Street_Plane at (26.2, 73.0) vs Terrace_2S_W4_Plain
-DROPPED  Trees / Tree_Street_Tall at (41.8, -83.0) vs Terrace_3S_W6_Plain
-MOVED 0.4 m  Trees / Tree_Young at (41.8, -68.0) vs Terrace_3S_W6_Plain
-MOVED 0.8 m  Trees / Tree_Young at (41.8, -53.0) vs Terrace_3S_W5_Plain
-DROPPED  Trees / Tree_Street_Plane at (41.8, 51.0) vs Terrace_3S_W6_Bay
-MOVED 1.2 m  Trees / Tree_Street_Tall at (41.8, 81.0) vs Terrace_3S_W5_Bay
-MOVED 0.8 m  Trees / Tree_Street_Lime at (-82.0, 51.0) vs Terrace_3S_W5_Plain
+DROPPED  Trees / Tree_Street_Plane at (-32.2, -68.0) vs Terrace_3S_W6_Plain
+DROPPED  Trees / Tree_Street_Lime at (-32.2, -53.0) vs Terrace_3S_W4_Plain
+DROPPED  Trees / Tree_Street_Lime at (-32.2, 81.0) vs Terrace_2S_W5_Corner_Bay_R
+DROPPED  Trees / Tree_Street_Plane at (26.2, -61.0) vs Terrace_2S_W4_Plain
+DROPPED  Trees / Tree_Street_Lime at (26.2, 73.0) vs Terrace_2S_W4_Plain
+MOVED 0.4 m  Trees / Tree_Young at (41.8, -83.0) vs Terrace_3S_W5_Corner_L
+MOVED 0.8 m  Trees / Tree_Young at (41.8, -68.0) vs Terrace_3S_W6_Plain
+DROPPED  Trees / Tree_Street_Plane at (41.8, -53.0) vs Terrace_2S_W5_Corner_R
+DROPPED  Trees / Tree_Street_Plane at (41.8, 51.0) vs Terrace_3S_W4_Render
+DROPPED  Trees / Tree_Street_Lime at (41.8, 81.0) vs Terrace_3S_W5_Bay
+MOVED 1.6 m  Trees / Tree_Street_Plane at (54.0, -57.0) vs Terrace_3S_W5_Plain

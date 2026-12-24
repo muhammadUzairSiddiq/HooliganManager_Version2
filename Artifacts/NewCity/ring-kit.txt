@@ -1,0 +1,17 @@
+ring-kit APPLY 14:04 (kit available: True)
+  A1 (NewCity_A1_MarketStreet.unity): ring found, 10 road exits read from it
+    W: 43 modules, 4.2k tris, 1 draw call; E: 45 modules, 4.5k tris, 1 draw call; S: 106 modules, 10.6k tris, 1 draw call; N: 102 modules, 10.3k tris, 1 draw call; total 296 modules, 29k tris
+  A2 (NewCity_A2_StadiumQuarter.unity): ring found, 4 road exits read from it
+    W: 75 modules, 7.4k tris, 1 draw call; E: 51 modules, 5.2k tris, 1 draw call; S: 127 modules, 12.6k tris, 1 draw call; N: 119 modules, 12.1k tris, 1 draw call; total 372 modules, 37k tris
+  A3 (NewCity_A3_CivicSquare.unity): ring found, 4 road exits read from it
+    W: 56 modules, 5.5k tris, 1 draw call; E: 59 modules, 6.0k tris, 1 draw call; S: 105 modules, 10.5k tris, 1 draw call; N: 38 modules, 3.9k tris, 1 draw call; total 258 modules, 25k tris
+  A4 (NewCity_A4_RailwayStationYard.unity): ring found, 4 road exits read from it
+    W: 49 modules, 4.8k tris, 1 draw call; E: 52 modules, 5.2k tris, 1 draw call; S: 59 modules, 5.9k tris, 1 draw call; N: 112 modules, 11.4k tris, 1 draw call; total 272 modules, 27k tris
+  A5 (NewCity_A5_Seafront.unity): ring found, 5 road exits read from it
+    W: 41 modules, 4.0k tris, 1 draw call; E: 32 modules, 3.2k tris, 1 draw call; S: 144 modules, 14.3k tris, 1 draw call; N: 119 modules, 12.1k tris, 1 draw call; total 336 modules, 33k tris
+  A6 (NewCity_A6_NorthEnd.unity): ring found, 9 road exits read from it
+    W: 49 modules, 4.8k tris, 1 draw call; E: 52 modules, 5.3k tris, 1 draw call; S: 92 modules, 9.2k tris, 1 draw call; N: 93 modules, 9.4k tris, 1 draw call; total 286 modules, 28k tris
+  A7 (NewCity_A7_EastDocks.unity): ring found, 8 road exits read from it
+    W: 52 modules, 5.1k tris, 1 draw call; E: 52 modules, 5.3k tris, 1 draw call; S: 119 modules, 11.8k tris, 1 draw call; N: 101 modules, 10.2k tris, 1 draw call; total 324 modules, 32k tris
+  A8 (NewCity_A8_OldTown.unity): ring found, 8 road exits read from it
+    W: 44 modules, 4.3k tris, 1 draw call; E: 37 modules, 3.7k tris, 1 draw call; S: 98 modules, 9.8k tris, 1 draw call; N: 83 modules, 8.4k tris, 1 draw call; total 262 modules, 26k tris

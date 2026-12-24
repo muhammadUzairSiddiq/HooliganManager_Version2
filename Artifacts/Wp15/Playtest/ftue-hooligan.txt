@@ -1,0 +1,29 @@
+WP15 FTUE PLAYTEST HOOLIGAN 2026-12-24 12:17:58  (editor Play mode, real buttons and events, isolated saves, QA PlayerPrefs prefix; no device claim)
+RESULT 19 PASS / 0 FAIL, console errors 0
+     story intro skipped (marked seen under the QA prefix)
+PASS Hooligan city running (A1 Market Street, new player save with the tutorial required)
+     the FTUE did not start by itself within 60 s; starting it through Takeover
+PASS FTUE 'hooligan' started by the game's own hook (WP15 FTUE hooligan)
+PASS 7 steps (expected 7)
+PASS step 1/7 'Select your crew' completed by its real event in 1 s via: tap crew member PlayerAgent(Clone)
+PASS step 1 result card moved on by itself
+PASS step 2/7 'Move on a street' completed by its real event in 1 s via: tap ground -48,-160
+PASS step 2 result card moved on by itself
+     DIAG step 3 Capture turf: world target null; coach HasTarget False TargetScreenRect (x:0.00, y:0.00, width:0.00, height:0.00); veil activeSelf True alpha 0.18
+PASS step 3/7 'Capture turf' completed by its real event in 4 s via: 
+PASS step 3 result card moved on by itself
+     DIAG step 4 Recruit: world target (-31.00, 0.00, -51.00); coach HasTarget True TargetScreenRect (x:1222.80, y:624.00, width:225.60, height:69.60); veil activeSelf True alpha 0.55
+PASS step 4/7 'Recruit' completed by its real event in 121 s via: tap Base > tap ground -31,-51 > tap Action [blocked on screen by nothing (no raycast hit)] > tap Base > tap ground -31,-51 > tap Action [blocked on screen by nothing (no raycast hit)]
+PASS step 4 result card moved on by itself
+     DIAG step 5 Matchday: world target null; coach HasTarget False TargetScreenRect (x:0.00, y:0.00, width:0.00, height:0.00); veil activeSelf True alpha 0.18
+PASS step 5/7 'Matchday' completed by its real event in 92 s via: 
+PASS step 5 result card moved on by itself
+PASS step 6/7 'Away trip' completed by its real event in 1 s via: card button 'Got it'
+PASS step 6 result card moved on by itself
+     DIAG step 7 Shop: world target null; coach HasTarget True TargetScreenRect (x:382.86, y:294.72, width:201.83, height:226.56); veil activeSelf True alpha 0.55
+PASS step 7/7 'Shop' completed by its real event in 3 s via: card button 'Open shop' > tap Day0 [blocked on screen by nothing (no raycast hit)]
+PASS step 7 result card moved on by itself
+PASS FTUE 'hooligan' saved as done (QA prefix)
+     DIAG finish: Wp15Popups.IsOpen True, IsDone True
+PASS finish: WP15 reward / badge popup shown
+     unlocked: turf_map, recruitment, matchday, away_trips, shop, matchday_planner

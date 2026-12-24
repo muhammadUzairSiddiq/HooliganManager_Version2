@@ -1,0 +1,72 @@
+{
+    "version": 2,
+    "mission": 1,
+    "rank": "Constable",
+    "xp": 0,
+    "budget": 5000,
+    "cells": 4,
+    "cellsUsed": 0,
+    "vans": 2,
+    "horses": 2,
+    "prisonersInTransit": 0,
+    "bookedTotal": 0,
+    "bailedTotal": 0,
+    "ringleadersBooked": 0,
+    "intel": false,
+    "checkpoint": "",
+    "missionGrades": [],
+    "shiftsDone": 0,
+    "bestShiftScore": 0,
+    "upCells": 0,
+    "upGarage": 0,
+    "upTraining": 0,
+    "tutorialDone": true,
+    "lesson": 0,
+    "teams": [
+        {
+            "letter": "A",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "B",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "C",
+            "unit": 1,
+            "size": 6,
+            "injured": 0
+        },
+        {
+            "letter": "M",
+            "unit": 2,
+            "size": 2,
+            "injured": 0
+        },
+        {
+            "letter": "K9",
+            "unit": 3,
+            "size": 2,
+            "injured": 0
+        }
+    ],
+    "firms": [
+        {
+            "name": "Riverside",
+            "strength": 16
+        },
+        {
+            "name": "Portgate*",
+            "strength": 14
+        },
+        {
+            "name": "North End",
+            "strength": 10
+        }
+    ],
+    "history": []
+}

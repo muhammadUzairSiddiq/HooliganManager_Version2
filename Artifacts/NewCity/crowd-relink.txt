@@ -1,0 +1,6 @@
+crowd-relink APPLY
+Assets/NewCity/Dressing/Crowd/WP6b_Home.asset: 12 variants, 192 sub-meshes, null before 192, relinked 192, still missing 0, atlas WP6b_Home_Atlas
+Assets/NewCity/Dressing/Crowd/WP6b_Mounted.asset: 1 variants, 16 sub-meshes, null before 16, relinked 16, still missing 0, atlas WP6b_Mounted_Atlas
+Assets/NewCity/Dressing/Crowd/WP6b_Police.asset: 6 variants, 80 sub-meshes, null before 96, relinked 96, still missing 0, atlas WP6b_Police_Atlas
+Assets/NewCity/Dressing/Crowd/WP6b_Rival.asset: 8 variants, 128 sub-meshes, null before 128, relinked 128, still missing 0, atlas WP6b_Rival_Atlas
+Assets/NewCity/Dressing/Crowd/WP6b_Steward.asset: 3 variants, 48 sub-meshes, null before 48, relinked 48, still missing 0, atlas WP6b_Steward_Atlas

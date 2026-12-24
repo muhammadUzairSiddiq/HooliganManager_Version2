@@ -1,0 +1,9 @@
+RUNNING 12/24/2026 4:56:31 PM
+start
+gameview  2400x1080
+sized 2400x1080
+shot 20_police_a1_overview
+shot 21_police_a1_team_selected_command_tiles
+shot 22_police_a1_after_40s
+shot 14_result_police_endshift
+DONE ok

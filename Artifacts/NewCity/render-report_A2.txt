@@ -1,0 +1,16 @@
+render-report 18:19:29 playing=True
+QualitySettings level 0 'Mobile', renderPipeline NewCity_High_RPAsset (runtime), shadowDistance(QS) 35, MSAA 4
+URP asset NewCity_High_RPAsset (runtime): shadowDistance 35, cascades 2, mainLightShadows True, soft True, depthBias 1, normalBias 1, shadowRes 2048, renderScale 0.8, hdr True, msaa 2
+MobileQualityTier.Current Mid; CityQualityTiers High (shadow distance now 87); CityLightingManager Lighting_MatchdayDusk
+Sun 'Sun': intensity 1.85, color RGBA(1.000, 0.680, 0.420, 1.000), shadows Soft, strength 0.8, bias 0.05/0.4, rot (17.00, 232.00, 0.00), RenderSettings.sun True
+Ambient mode Trilight, sky RGBA(0.336, 0.432, 0.656, 0.800), equator RGBA(0.520, 0.520, 0.620, 1.000), ground RGBA(0.190, 0.180, 0.220, 1.000), intensity 1; fog True RGBA(0.560, 0.600, 0.740, 1.000) 130-430
+Camera 'Main Camera': postProcessing False, HDR True, MSAA True, AA None, stopNaN True, renderShadows True, volumeMask 1, clear SolidColor
+Volume 'Global Volume': global True, weight 1, priority 10, profile Volume_MatchdayDusk
+    Tonemapping active True mode Neutral
+    ColorAdjustments active True postExposure 0.28, contrast 24, saturation 30, filter RGBA(1.000, 1.000, 1.000, 1.000)
+    SplitToning active True 
+    WhiteBalance active True temperature 4, tint 0
+    Bloom active True intensity 1.1, threshold 0.95
+    Vignette active True 
+Volume 'Modal silver post processing': global True, weight 0, priority 10000, profile 
+    ColorAdjustments active True postExposure 0.15, contrast -12, saturation -100, filter RGBA(0.820, 0.840, 0.860, 1.000)

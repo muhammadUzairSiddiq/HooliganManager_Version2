@@ -38,6 +38,7 @@ namespace HooliganManager.UIKit.Wp15
             }
             void OnShown(HooliganManager.NewCity.CityArea a)
             {
+                if (hooked && hooked.IsLoading) return;   // 24 Dec: another handler already started the next area: the loader stays up
                 bool first = screen; if (screen) { screen.SetProgress(1f); Wp15LoadingScreen.CloseIfOpen(); screen = null; }
                 if (first && bannerPending) { bannerPending = false; bool p = HooliganManager.NewCity.Police.PoliceMode.Active; Wp15Fx.Banner(p ? "Shift start" : "Matchday " + Mathf.Max(1, GameManager.Data != null ? GameManager.Data.MatchDay : 1), p); }   // 24 Dec flair: banner slam at scene start
             }

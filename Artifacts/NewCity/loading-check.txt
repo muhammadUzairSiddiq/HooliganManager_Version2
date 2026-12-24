@@ -1,0 +1,58 @@
+LOADING CHECK PASS 2026-12-24T22:35:56
+PASS login to menu: loader opens
+     login to menu: 5.6 s, bar 100 %, biggest step 1.4 %, longest frame 109 ms, backgrounds 3, tips 3; frames over 200 ms: none
+PASS login to menu: stays up at least 5 s
+PASS login to menu: bar reaches 100 %
+PASS login to menu: bar never jumps or restarts
+PASS login to menu: background changes at least twice
+PASS login to menu: tip changes
+PASS login to menu: target ready when the loader closes
+PASS menu background alive after login
+PASS story: "Text" inside the screen
+PASS story: "Text" inside the screen
+PASS story: "Text" inside the screen
+PASS story: "Text" inside the screen
+PASS story: "Btn_Next" inside the screen
+PASS story: "Btn_Skip intro" inside the screen
+PASS home match: loader opens
+     home match: 11.0 s, bar 100 %, biggest step 2.0 %, longest frame 1061 ms, backgrounds 6, tips 4; frames over 200 ms: 1061 ms at 8 % (off), 203 ms at 13 % (loading area), 852 ms at 15 % (loading area), 650 ms at 17 % (loading area), 837 ms at 20 % (loading area), 448 ms at 24 % (ready), 399 ms at 26 % (ready), 362 ms at 28 % (ready), 597 ms at 30 % (ready), 439 ms at 32 % (ready), 220 ms at 55 % (ready), 538 ms at 57 % (ready)
+PASS home match: stays up at least 5 s
+PASS home match: bar reaches 100 %
+PASS home match: bar never jumps or restarts
+PASS home match: background changes at least twice
+PASS home match: tip changes
+PASS home match: target ready when the loader closes
+PASS home match uses the light scene (Assets/NewCity/Scenes/Gameplay.unity)
+PASS crew spawned: 5
+PASS recruit in Home territory: the Crew page opens
+PASS recruit in Home territory: free slot shown
+PASS recruit in Home territory: confirm popup with the price
+PASS recruit in Home territory: one lad, 300 paid (5 to 6, cash 5000 to 4700)
+PASS recruit in Home territory: counts for the daily objective
+PASS recruit in Home territory: he is on the street
+PASS recruit in Home territory: stays on the Crew page
+PASS crew faces in Home territory: 12 different looks and 12 avatars for 12 lads
+PASS match to menu: loader opens
+     match to menu: 5.6 s, bar 100 %, biggest step 1.3 %, longest frame 69 ms, backgrounds 3, tips 3; frames over 200 ms: none
+PASS match to menu: stays up at least 5 s
+PASS match to menu: bar reaches 100 %
+PASS match to menu: bar never jumps or restarts
+PASS match to menu: background changes at least twice
+PASS match to menu: tip changes
+PASS match to menu: target ready when the loader closes
+PASS menu background alive after a match
+PASS recruit from the menu: the Crew page opens
+PASS recruit from the menu: free slot shown
+PASS recruit from the menu: confirm popup with the price
+PASS recruit from the menu: one lad, 300 paid (5 to 6, cash 7900 to 7600)
+PASS recruit from the menu: counts for the daily objective
+PASS recruit from the menu: stays on the Crew page
+PASS crew faces from the menu: 6 different looks and 6 avatars for 6 lads
+PASS police city: loader opens
+     police city: 6.7 s, bar 100 %, biggest step 2.0 %, longest frame 445 ms, backgrounds 3, tips 3; frames over 200 ms: 397 ms at 30 % (ready (host destroyed)), 445 ms at 33 % (ready (host destroyed))
+PASS police city: stays up at least 5 s
+PASS police city: bar reaches 100 %
+PASS police city: bar never jumps or restarts
+PASS police city: background changes at least twice
+PASS police city: tip changes
+PASS police city: target ready when the loader closes

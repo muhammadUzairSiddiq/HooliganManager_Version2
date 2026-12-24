@@ -33,6 +33,7 @@ public class AgentData
     [System.Runtime.Serialization.OptionalField] public int SpeedRank;
     [System.Runtime.Serialization.OptionalField] public int StaminaRank;
     [System.Runtime.Serialization.OptionalField] public int IntelRank;
+    [System.Runtime.Serialization.OptionalField] public int LookId;   // LadLooks 1..49, 0 = not given yet
 
     // ── State ─────────────────────────────────────────────────────────────
     public bool  IsAlive => CurrentHp > 0;

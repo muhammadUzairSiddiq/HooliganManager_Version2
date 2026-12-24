@@ -1,0 +1,18 @@
+12:24:48 Begin: entering Play mode
+12:25:15 story intro skipped (marked seen under the QA prefix)
+12:25:15 Run: starting police
+12:25:18 StartPolice: waiting for AreaLoader and camera rig
+12:25:23 StartPolice: waiting for the area to load
+12:25:28 StartPolice: PoliceMode.Run A3
+12:25:34 StartPolice: waiting for the FTUE to start
+12:26:04 the FTUE did not start by itself within 30 s; starting it through TryStart
+12:26:05 Run: FTUE started, stepping
+12:26:05 step 1 of 7 Teams started
+12:26:43 DIAG step 1 Teams: world target null; op.Selected , PendingTask Standby, Allowed==null True, buttons Button PATROL inactive,Button PATROL inactive,TeamA active;
+12:26:44 step 2 of 7 Patrol started
+12:26:46 DIAG step 2 Patrol: world target (80.25, 0.08, 185.12); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Patrol, Allowed==null True, 
+12:26:47 step 3 of 7 Intervene started
+12:27:08 DIAG step 3 Intervene: world target (92.45, 0.08, 207.69); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Intervene, Allowed==null 
+12:27:10 step 4 of 7 Separate the groups started
+12:27:11 DIAG step 4 Separate the groups: world target (92.45, 0.08, 207.69); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Standby, Allowe
+12:29:41 STUCK at 'Separate the groups': spotlit OfficerRoster/Viewport/Content/TeamA, world target (92.12, 0.08, 208.31), card button none

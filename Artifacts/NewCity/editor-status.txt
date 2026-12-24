@@ -1,5 +1,1 @@
-2026-12-20T07:54:53 FAILED wp10-a2
-System.InvalidOperationException: Stop Play mode first.
-  at HooliganManager.NewCity.EditorTools.NewCityPlayRunner.Begin () [0x000d9] in D:\Holligan Manager Version 2\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityPlayRunner.cs:56 
-  at HooliganManager.NewCity.EditorTools.NewCityPolicePlaytest.Begin (HooliganManager.NewCity.CityAreaId id) [0x00037] in D:\Holligan Manager Version 2\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityPolicePlaytest.cs:53 
-  at HooliganManager.NewCity.EditorTools.NewCityEditorBridge.Tick () [0x001b1] in D:\Holligan Manager Version 2\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityEditorBridge.cs:56 
+2026-12-24T22:34:53 OK loading-check

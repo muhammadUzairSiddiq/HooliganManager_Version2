@@ -77,5 +77,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/NewCity/Scenes/NewCity_A8_OldTown_Visual.unity
     guid: 1684826afd55032428561966b9879879
+  - enabled: 1
+    path: Assets/NewCity/Scenes/Gameplay.unity
+    guid: 4acaa6850cfbc0a43be9f0851f788d9a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

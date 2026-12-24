@@ -1,0 +1,7 @@
+WP13 FIGHT FAIL  (3 passed, 2 failed, 0 console errors, 0 known)  2026-12-24 20:06:30
+FAIL FIGHT F1 A1 Home has rival corners
+FAIL FIGHT F1 a rival-held corner to attack
+PASS No 3D world-space UI (0 found, see world-scan.txt)
+PASS No old character source (0 found, see world-scan.txt)
+PASS No agent entered a building, wall or blocker (13818 agent samples, 1767 solids)
+-- console errors --

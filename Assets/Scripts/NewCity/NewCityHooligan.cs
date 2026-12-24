@@ -23,7 +23,7 @@ public static class NewCityHooligan
     public static CityAreaId HomeArea => Area;
 
     /// <summary>Old-city scene roots in Gameplay.unity that the new city replaces (switched off, never deleted).</summary>
-    static readonly string[] OldCityRoots = { "Demonstration", "Splines", "Traffic" };
+    public static readonly string[] OldCityRoots = { "Demonstration", "Splines", "Traffic" };
 
     /// <summary>CityGameplay.Locations order: label shown in the game, CityPoint it maps to. The backend reads
     /// index 1 as the pub, 5 as the stadium and 7 as the rail side; other areas are reached through exit lanes.</summary>
@@ -246,7 +246,13 @@ public static class NewCityHooligan
     public static GameObject CrewMember(string key)
     {
         var roster = GameManager.Data != null ? GameManager.Data.RecruitedAgents : null;
-        return roster != null && roster.Count > 0 && roster[0] != null && roster[0].AgentName == key ? Character(HomeLeader) : HomeFan(key);
+        return CrewMember(roster?.Find(a => a != null && a.AgentName == key), key);
+    }
+    /// <summary>24 Dec: the body of the lad's own look (LadLooks); someone outside the roster keeps the body by name.</summary>
+    public static GameObject CrewMember(AgentData lad, string key)
+    {
+        int look = LadLooks.Of(lad);
+        return look >= 0 ? Character(LadLooks.BodyName(look)) : HomeFan(lad != null ? lad.AgentName : key);
     }
     static readonly Dictionary<string, EnemyController> rivalLeaders = new Dictionary<string, EnemyController>();
     /// <summary>Rival firms: the first live member of each firm is its leader (Josh Rival); when he is gone, the next to spawn leads.</summary>

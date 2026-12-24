@@ -35,31 +35,34 @@ namespace HooliganManager.UIKit.Wp15
             var s = host.gameObject.AddComponent<Wp15StoryIntro>(); s.cards = cards ?? new Wp15StoryCard[0]; s.done = onDone; s.accent = accent; s.root = host;
             s.group = Wp15Ui.Group(host);
             var bg = Wp15Ui.Image("Background", host, null, T.ink0, true); Wp15Ui.Fill(bg.rectTransform); bg.transform.SetAsFirstSibling();
-            var key = keyArtResource != null ? Resources.Load<Sprite>(keyArtResource) : null;
-            var artImg = Wp15Ui.Image("Key art", host, key, key ? new Color(.55f, .55f, .6f, 1f) : T.ink1); Wp15Ui.Fill(artImg.rectTransform); artImg.preserveAspect = false;
-            s.art = artImg.rectTransform;
+            // 24 Dec: the key arts are plain textures (Load<Sprite> returned null, so the cards had an empty dark back); cover-fit, never stretched
+            var key = !string.IsNullOrEmpty(keyArtResource) ? Resources.Load<Texture2D>(keyArtResource) : null;
+            var artImg = Wp15CoverImage.Create(host, key, "Key art"); artImg.image.color = key ? new Color(.42f, .42f, .47f, 1f) : T.ink1;
+            s.art = (RectTransform)artImg.transform;
             var fade = Wp15Ui.Fade(host, false, 520, .9f); artImg.transform.SetSiblingIndex(1); fade.transform.SetSiblingIndex(2);
             var glow = Wp15Ui.Image("Glow", safe, Wp15Anchor.BottomLeft, 120, 40, 820, 900, Wp15Atlas.Get("glow"), T.Accent(accent) * new Color(1, 1, 1, .45f));
+            glow.transform.SetParent(host, false); glow.transform.SetSiblingIndex(3);   // under the letterbox bars
             // 24 Dec developer: no characters in the UI. The speaker is shown as a big 3D emblem (police helmet / crew crest).
             var por = Wp15Ui.Image("Portrait", safe, Wp15Anchor.BottomLeft, 220, 160, 760, 760, Wp15Atlas.Icon(accent == Wp15Accent.Police ? "helmet" : "crest"), Color.white);
             { var sh = por.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -30); }
             por.preserveAspect = true; s.portrait = por.rectTransform;
-            var tb = Wp15Ui.Rect("Text", safe, Wp15Anchor.Right, -100, 20, 1160, 560); s.textBlock = tb; s.textGroup = Wp15Ui.Group(tb);
-                        Wp15Ui.Text(tb, speaker, Wp15Anchor.TopLeft, 0, -76, 1160, 96, 92, T.Accent(accent), true);
-            Wp15Ui.Text(tb, role, Wp15Anchor.TopLeft, 0, -176, 1160, 44, 34, T.textMuted, true);
-            s.line = Wp15Ui.Text(tb, "", Wp15Anchor.TopLeft, 0, -250, 1100, 170, 46, T.text, false, TextAlignmentOptions.TopLeft);
+            // Wp15Ui positions grow inward from the anchor, so every offset here is positive (24 Dec: negatives pushed the text up over itself and the buttons off screen)
+            var tb = Wp15Ui.Rect("Text", safe, Wp15Anchor.Right, 100, 20, 1160, 560); s.textBlock = tb; s.textGroup = Wp15Ui.Group(tb);
+            Wp15Ui.Text(tb, speaker, Wp15Anchor.TopLeft, 0, 76, 1160, 96, 92, T.Accent(accent), true);
+            Wp15Ui.Text(tb, role, Wp15Anchor.TopLeft, 0, 184, 1160, 44, 34, T.textMuted, true);
+            s.line = Wp15Ui.Text(tb, "", Wp15Anchor.TopLeft, 0, 260, 1100, 220, 52, T.text, false, TextAlignmentOptions.TopLeft);
             s.line.textWrappingMode = TextWrappingModes.Normal;
             s.typer = Wp15TypedText.On(s.line);
             // Letterbox bars (cinema feel): slide in from outside.
             var top = Wp15Ui.Image("Bar top", host, Wp15Anchor.Top, 0, 0, 4000, 110, null, Color.black); var bottom = Wp15Ui.Image("Bar bottom", host, Wp15Anchor.Bottom, 0, 0, 4000, 110, null, Color.black);
             Wp15Motion.SlideIn(top.rectTransform, new Vector2(0, 110), 0f, .25f); Wp15Motion.SlideIn(bottom.rectTransform, new Vector2(0, -110), 0f, .25f); safe.SetAsLastSibling();
             // Controls.
-            var dotsRow = Wp15Ui.Rect("Dots", safe, Wp15Anchor.BottomRight, -440, 150, 160, 14); Wp15Ui.Row(dotsRow, 10, TextAnchor.MiddleRight);
+            var dotsRow = Wp15Ui.Rect("Dots", safe, Wp15Anchor.BottomRight, 440, 190, 160, 14); Wp15Ui.Row(dotsRow, 10, TextAnchor.MiddleRight);
             s.dots = new Image[s.cards.Length];
             for (int i = 0; i < s.dots.Length; i++) { s.dots[i] = Wp15Ui.Image("Dot" + i, dotsRow, Wp15Atlas.Get("pill"), T.steel); Wp15Ui.Size(s.dots[i], 40, 10); }
-            var next = Wp15Ui.Button(safe, "Next", "play", accent, Wp15ButtonSize.Large, Wp15Anchor.BottomRight, -100, 120, 300);
+            var next = Wp15Ui.Button(safe, "Next", "play", accent, Wp15ButtonSize.Large, Wp15Anchor.BottomRight, 100, 140, 300);
             next.Clicked += s.Advance;
-            var skip = Wp15Ui.Button(safe, "Skip intro", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.TopRight, -100, -40, 260);
+            var skip = Wp15Ui.Button(safe, "Skip intro", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.TopRight, 100, 140, 260);
             skip.Clicked += () => s.Close();
             // Tap anywhere = finish the line / next card.
             var tap = bg.gameObject.AddComponent<Button>(); tap.transition = Selectable.Transition.None; tap.onClick.AddListener(s.Advance);

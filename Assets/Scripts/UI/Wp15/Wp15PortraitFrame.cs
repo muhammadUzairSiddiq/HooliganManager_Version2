@@ -22,7 +22,7 @@ namespace HooliganManager.UIKit.Wp15
         static readonly Color Gold = new Color(.95f, .71f, .27f, 1f);
         static Sprite rounded, rimSprite, shade; static readonly Dictionary<Wp15PortraitTeam, Texture2D> grads = new Dictionary<Wp15PortraitTeam, Texture2D>();
 
-        Image glow, rim, art, fallback; RawImage grad; RectTransform slot; bool selected = true; Wp15PortraitTeam team; bool built;
+        Image glow, rim, art, fallback; RawImage grad; RectTransform slot; bool selected = true; float artHeight; Wp15PortraitTeam team; bool built;
 
         /// <summary>The frame is used when the glass theme is in (otherwise callers keep their old portrait).</summary>
         public static bool Use => Wp15Glass.Available;
@@ -55,7 +55,7 @@ namespace HooliganManager.UIKit.Wp15
 
             art = Img("Portrait", mask.transform, null, Color.white); art.preserveAspect = true;
             var ar = art.rectTransform; ar.anchorMin = ar.anchorMax = ar.pivot = new Vector2(.5f, 0f);
-            float side = Mathf.Max(w, h) * 1.04f; ar.sizeDelta = new Vector2(side, side); ar.anchoredPosition = Vector2.zero; art.enabled = false;
+            artHeight = h; ar.sizeDelta = new Vector2(h, h); ar.anchoredPosition = Vector2.zero; art.enabled = false;
 
             var sh = Img("InnerShadow", mask.transform, Shade, new Color(0f, 0f, 0f, .55f));
             var sr = sh.rectTransform; sr.anchorMin = Vector2.zero; sr.anchorMax = new Vector2(1f, .34f); sr.offsetMin = sr.offsetMax = Vector2.zero;
@@ -76,6 +76,8 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (!built) return;
             if (art.sprite != portrait) art.sprite = portrait;
+            // full height always, so the whole head is inside; a wider picture loses only its shoulders at the sides
+            if (portrait) art.rectTransform.sizeDelta = new Vector2(artHeight * portrait.rect.width / portrait.rect.height, artHeight);
             art.enabled = portrait;
             fallback.sprite = emblem; fallback.enabled = !portrait && emblem;
         }

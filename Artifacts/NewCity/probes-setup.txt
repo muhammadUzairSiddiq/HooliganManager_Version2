@@ -1,0 +1,13 @@
+probes-setup APPLY 00:35
+  A1: ground 240x200, grid 11x10x2 = 220 probes, existing group no
+    -> 220 probes added and saved
+  A2: ground 260x240, grid 12x11x2 = 264 probes, existing group no
+    -> 264 probes added and saved
+  A3: ground 200x180, grid 10x9x2 = 180 probes, existing group no
+    -> 180 probes added and saved
+  A4: ground 240x160, grid 11x8x2 = 176 probes, existing group no
+    -> 176 probes added and saved
+  A5 scene missing
+  A6 scene missing
+  A7 scene missing
+  A8 scene missing

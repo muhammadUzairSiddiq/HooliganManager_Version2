@@ -1,0 +1,18 @@
+12:17:38 Begin: entering Play mode
+12:17:58 story intro skipped (marked seen under the QA prefix)
+12:17:58 Run: starting hooligan
+12:19:26 the FTUE did not start by itself within 60 s; starting it through Takeover
+12:19:27 Run: FTUE started, stepping
+12:19:27 step 1 of 7 Select your crew started
+12:19:36 step 2 of 7 Move on a street started
+12:19:37 step 3 of 7 Capture turf started
+12:19:47 DIAG step 3 Capture turf: world target null; coach HasTarget False TargetScreenRect (x:0.00, y:0.00, width:0.00, height:0.00); veil activeSelf True alpha 0.18
+12:19:51 step 4 of 7 Recruit started
+12:19:52 DIAG step 4 Recruit: world target (-31.00, 0.00, -51.00); coach HasTarget True TargetScreenRect (x:1222.80, y:624.00, width:225.60, height:69.60); veil activeSe
+12:21:53 step 5 of 7 Matchday started
+12:22:11 DIAG step 5 Matchday: world target null; coach HasTarget False TargetScreenRect (x:0.00, y:0.00, width:0.00, height:0.00); veil activeSelf True alpha 0.18
+12:23:42 step 6 of 7 Away trip started
+12:23:44 step 7 of 7 Shop started
+12:23:45 DIAG step 7 Shop: world target null; coach HasTarget True TargetScreenRect (x:382.86, y:294.72, width:201.83, height:226.56); veil activeSelf True alpha 0.55
+12:24:02 DIAG finish: Wp15Popups.IsOpen True, IsDone True
+12:24:02 unlocked: turf_map, recruitment, matchday, away_trips, shop, matchday_planner

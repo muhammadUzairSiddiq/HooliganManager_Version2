@@ -1,29 +1,29 @@
-PERF hooligan-home  2026-12-20T07:35:07  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
-main thread ms: avg 26.72  p95 39.62  max 271.27  spikes >33 ms: 52
-GC alloc per frame: avg 63.5 KB  max 497.3 KB  allocations avg 1261
+PERF hooligan-home  2026-12-24T22:26:06  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 16.43  p95 19.06  max 28.09  spikes >33 ms: 0
+GC alloc per frame: avg 46.6 KB  max 4956.9 KB  allocations avg 879
 top markers (avg ms per frame, max ms):
-   11.781    16.09  UIElementsUtility.DoDispatch(Repaint Event)
-   11.247    15.36  IMGUIContainer
-   10.077    13.69  OnGUI
-    6.519     6.90  Panel.Render.GameView
-    4.455     6.11  Panel.Render.AnimatorControllerTool
-    4.039     4.81  UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
-    3.960     4.78  ExecuteRenderGraph
-    3.870     4.25  Inl_UniversalRenderTotal
-    3.831     4.21  Inl_RenderCameraStack
-    2.227     2.65  Inl_ScriptableRenderContext.Submit
-    1.627     2.07  DrawOpaqueObjects
-    1.578     4.52  TMP.GenerateText
-    1.467     1.77  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: Main Camera
-    1.386     4.21  TMP GenerateText - Phase I
-    1.199     1.39  DrawScreenSpaceUI
-    0.553     2.77  Panel.Render.SceneHierarchyWindow
-    0.518     0.66  Inl_ExecuteRenderGraph
-    0.371     0.44  Draw Main Light Shadowmap
-    0.365     0.43  MainLightShadow
-    0.335     0.43  Inl_RecordRenderGraph
-    0.325     0.42  Inl_On Record Render Graph
-    0.258     0.30  Animators.Update
-    0.243     0.32  Physics.RunSimulationStage
-    0.239     0.32  Physics.Simulate
-    0.236     0.31  PxScene.simulate
+    2.938     3.50  IMGUIContainer
+    2.821     3.37  OnGUI
+    0.140     0.17  NavMeshManager
+    0.136     0.17  Animators.Update
+    0.134     0.15  ClipperRegistry.Cull
+    0.100     0.27  Physics.PrepareSimulationStage
+    0.100     0.27  Physics.SyncTransforms
+    0.099     0.14  Physics.RunSimulationStage
+    0.098     0.14  Physics.Simulate
+    0.097     0.14  PxScene.simulate
+    0.078     0.11  AnimatorControllerPlayable.PrepareFrame
+    0.070     0.07  Animator.ProcessGraph
+    0.061     0.17  Physics.CalculateChangedColliderTransforms
+    0.058     0.06  Animator.ProcessAnimations
+    0.048     0.06  Animator.EvaluateRetargeter
+    0.043     0.07  SynchronizeSimulationToAgentTransforms
+    0.042     0.05  InputUpdate
+    0.039     0.05  Physics.SyncColliderTransformBatchJob
+    0.033     0.04  Crowd.Corners
+    0.030     0.05  VolumeManager.Update
+    0.028     0.03  Animators.ProcessGraphJob
+    0.025     0.03  SynchronizeAgentTransformsToSimulation
+    0.024     0.05  Animators.WriteJob
+    0.023     0.05  Animator.WriteTransforms
+    0.022     0.03  Components.NavMeshAgent.Transform

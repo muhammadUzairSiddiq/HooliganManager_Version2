@@ -174,6 +174,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "progression-hooligan") HooliganManager.Frontend.EditorTools.ProgressionChecks.Begin();   // 24 Dec progression levels L1-L3 from a brand-new save
                 else if (command == "progression-campaign") HooliganManager.Frontend.EditorTools.ProgressionChecks.CampaignDataCheck();   // 24 Dec campaign levels L8-L12 data check
                 else if (command == "music-profile") WriteStatus(DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
+                else if (command == "lad-bodies") WriteStatus(DateTime.Now.ToString("s") + " OK " + LadBodyShots.Run());   // 24 Dec: all 50 crew street bodies on one sheet
                 else if (command == "portraits") WriteStatus(DateTime.Now.ToString("s") + " OK " + NewCityPortraitShots.Run());   // 24 Dec UI portraits from animation frames
                 else if (command == "reimport-audio") { HooliganManager.Frontend.EditorTools.AudioImportRules.Reimport(); WriteStatus(DateTime.Now.ToString("s") + " OK reimport-audio"); }   // 24 Dec: forced reimport with the import rules, then MusicPlaylistImport.Rebuild
                 else if (command.StartsWith("max-test:"))   // compile check of the MAX branch in the editor: max-test:on / max-test:off (Standalone only)
@@ -225,6 +226,8 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "frontend-flow") HooliganManager.Frontend.EditorTools.FrontendFlowCheck.Begin();
                 else if (command == "responsive-check") HooliganManager.Frontend.EditorTools.ResponsiveCheck.Run();   // WP14 responsive pass, edit mode, 4 resolutions
                 else if (command == "frontend-entry") HooliganManager.Frontend.EditorTools.FrontendEntryCheck.Begin();   // WP14: GDPR/Splash hops + menu entry into the new city
+                else if (command == "loading-check") HooliganManager.Frontend.EditorTools.LoadingScreenCheck.Begin();   // 24 Dec: paced loading bar, slides, tips
+                else if (command == "gameplay-lite:build") GameplayLiteBuilder.Build();   // 24 Dec: Gameplay.unity without the old city
                 else if (command == "editor-prefs") { EditorPrefs.SetInt("ScriptCompilationDuringPlay", 1); WriteStatus(DateTime.Now.ToString("s") + " OK editor-prefs ScriptCompilationDuringPlay=" + EditorPrefs.GetInt("ScriptCompilationDuringPlay", -1)); }   // 24 Dec: no mid-Play domain reloads from other lanes' saves
                 else if (command == "stop-play")EditorApplication.isPlaying = false;   // recover a run stranded by sleep or a reload
                 else if (command == "editor-state")

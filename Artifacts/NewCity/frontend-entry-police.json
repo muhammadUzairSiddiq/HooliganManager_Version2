@@ -1,5 +1,5 @@
 {
-    "version": 1,
+    "version": 2,
     "mission": 1,
     "rank": "Constable",
     "xp": 0,
@@ -14,6 +14,14 @@
     "ringleadersBooked": 0,
     "intel": false,
     "checkpoint": "",
+    "missionGrades": [],
+    "shiftsDone": 0,
+    "bestShiftScore": 0,
+    "upCells": 0,
+    "upGarage": 0,
+    "upTraining": 0,
+    "tutorialDone": false,
+    "lesson": 0,
     "teams": [
         {
             "letter": "A",

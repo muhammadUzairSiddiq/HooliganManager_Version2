@@ -44,7 +44,7 @@ namespace HooliganManager.UIKit.Wp15
 
         // ---- 24 Dec safety net: the loading screen never stays up. It hides 1.5 s after the target scene is active (or after
         // it opened, if no scene change follows) unless a real load is still running (SceneTransitionManager routine or an area
-        // load), and even then after 20 s at most.
+        // load), and even then after 60 s at most.
         static float sceneActiveAt;
         float openedAt = float.MaxValue;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -60,25 +60,59 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (!Application.isPlaying || openedAt == float.MaxValue) return;
             float now = Time.unscaledTime, since = now - Mathf.Max(sceneActiveAt, openedAt);
-            bool busy = SceneTransitionManager.Busy || (HooliganManager.NewCity.AreaLoader.Instance && HooliganManager.NewCity.AreaLoader.Instance.IsLoading);
-            if (since > 1.5f && !busy || now - openedAt > 20f)
+            bool busy = SceneTransitionManager.Busy || UiScreenTransition.Busy || (HooliganManager.NewCity.AreaLoader.Instance && HooliganManager.NewCity.AreaLoader.Instance.IsLoading);
+            if (since > 1.5f && !busy || now - openedAt > 60f)
             {
-                if (since <= 1.5f || busy) Debug.LogWarning("[Wp15LoadingScreen] safety net: closed after 20 s");
+                if (since <= 1.5f || busy) Debug.LogWarning("[Wp15LoadingScreen] safety net: closed after 60 s");
                 openedAt = float.MaxValue; Hide();
             }
         }
         bool police; string[] tips; int tipIndex; float nextTip, shown, target, clock;
         Image grade;
 
+        // ---- 24 Dec developer: every loading screen is readable. The bar always fills smoothly from 0 to 100 % over at least MinSeconds
+        // (own speed, never the jumpy async value), waits just under the end while the real load still runs, and only then finishes.
+        // Whoever opened the loader yields FinishBar() before closing it. Backgrounds and tips keep changing behind the bar.
+        public const float MinSeconds = 5f;
+        const float TipSeconds = 2.5f, WaitAt = .97f, SlowBand = .35f;
+        bool up, complete; float barSpeed;
+        /// <summary>The loader covers the screen (opened and not closing yet).</summary>
+        public static bool Up => instance && instance.up;
+
+        /// <summary>The real load is done: let the bar reach 100 % (shown for a moment), then return. No loader up = returns at once.</summary>
+        public static System.Collections.IEnumerator FinishBar()
+        {
+            var s = instance; if (!s || !s.up) yield break;
+            s.SetProgress(1f);
+            float until = Time.unscaledTime + MinSeconds + 3f;   // never a stuck load
+            while (s && s.up && s.shown < 1f && Time.unscaledTime < until) yield return null;
+            float hold = Time.unscaledTime + .25f;
+            while (Time.unscaledTime < hold) yield return null;
+        }
+
+        public override void Hide() { up = false; base.Hide(); }
+
+        void TickBar(float dt)
+        {
+            if (shown >= 1f) return;
+            dt = Mathf.Min(dt, .1f);   // a long frame (scene activation) must not make the bar jump
+            float speed = 1f / MinSeconds;
+            if (!complete) speed *= Mathf.Clamp01((WaitAt - shown) / SlowBand);
+            barSpeed = Mathf.Lerp(barSpeed, speed, Mathf.Min(1f, dt * 8f));
+            shown = Mathf.Min(complete ? 1f : WaitAt, shown + barSpeed * dt);
+            bar.Set(shown);
+            int pct = Mathf.FloorToInt(shown * 100f + .001f); if (pct != lastPct) { lastPct = pct; percent.SetText("{0}%", pct); }
+        }
+
         // ---- 24 Dec rotating backgrounds: a pool per mode (Resources/LoadingArt/manifest.txt lists the beauty shots from
         // `loading-art:capture`; the mode's painted key art is always in it; empty manifest = the 2 key arts). Random start, never
-        // the one shown last time (PlayerPrefs), a new random one every 2.5 s with a 0.8 s crossfade, each slide keeps its own
-        // slow Ken Burns zoom. Mobile-cheap: only the current + next texture are loaded (next via LoadAsync), the old one is unloaded.
-        const float SlideSeconds = 2.5f, FadeSeconds = .8f, ZoomPerSecond = .012f;
+        // the one shown last time (PlayerPrefs), a new random one every 2 s with a 0.6 s crossfade, each slide keeps its own
+        // slow Ken Burns zoom. Mobile-cheap: the current + next two textures are loaded (LoadAsync), the old one is unloaded.
+        const float SlideSeconds = 2f, FadeSeconds = .6f, ZoomPerSecond = .012f;
         readonly RawImage[] slide = new RawImage[2]; readonly Texture[] slideTex = new Texture[2]; readonly bool[] slideOwned = new bool[2];
         readonly float[] slideBorn = new float[2]; readonly Vector2[] slidePan = new Vector2[2]; readonly string[] slidePath = new string[2];
         int front; float nextSwap, fadeT = -1f; string[] pool = new string[0]; int poolAt = -1, nextAt = -1;
-        ResourceRequest nextLoad; Wp15Meter bar; RectTransform barTrack, shineRt, headRt, spinner; Image[] dots; Image headImg;
+        ResourceRequest nextLoad, laterLoad; int laterAt = -1; Wp15Meter bar; RectTransform barTrack, shineRt, headRt, spinner; Image[] dots; Image headImg;
         // 24 Dec motion pass: breathing crest that flips like a coin every 4.5 s, sparks off the bar head, sliding tips
         RectTransform logoRt, tipRt; const int EdgeSparks = 12; RectTransform[] edgeRt; Image[] edgeImg; Vector2[] edgeVel; float[] edgeBorn; int edgeNext; float edgeEmitAt, tipSwapAt = -1f; Vector2 tipHome;
         TextMeshProUGUI percent, tip, status, areaCode, areaName; Image codeTag; CanvasGroup tipGroup;
@@ -93,6 +127,13 @@ namespace HooliganManager.UIKit.Wp15
                 instance = Create<Wp15LoadingScreen>("WP15 Loading", 900);
                 if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject);
             }
+            if (instance.up && !instance.complete)
+            {   // 24 Dec: a second load behind the same loader (city scene, then its area) continues the same bar and slides
+                if (!string.IsNullOrEmpty(area)) instance.SetArea(code, area);
+                if (policeMode) instance.SetMode("police");
+                return instance;
+            }
+            instance.up = true;
             instance.Configure(policeMode); instance.SetArea(code, area); instance.SetProgress(0f, true); instance.SetStatus("");
             instance.openedAt = Time.unscaledTime; instance.Show();
             return instance;
@@ -206,7 +247,7 @@ namespace HooliganManager.UIKit.Wp15
             SetMode(NextMode ?? (police ? "police" : "home")); NextMode = null;
             for (int i = 0; i < dots.Length; i++) dots[i].color = police ? new Color(.75f, .87f, 1f, 1f) : new Color(1f, .9f, .6f, 1f);
             Wp15MenuLife.Attach(Back, police, false);   // drift + beams + flares, once per screen (re-attach returns the same)
-            UiText.Set(tip, tips[tipIndex]); nextTip = Time.unscaledTime + 5f;
+            UiText.Set(tip, tips[tipIndex]); nextTip = Time.unscaledTime + TipSeconds;
             if (tipRt) { Wp15Motion.Kill(tipRt); tipRt.anchoredPosition = tipHome; } tipSwapAt = -1f;
         }
 
@@ -229,10 +270,12 @@ namespace HooliganManager.UIKit.Wp15
         public void SetStatus(string s) => UiText.Set(status, s ?? "");
         public void SetTips(string[] custom) { if (custom != null && custom.Length > 0) { tips = custom; tipIndex = 0; UiText.Set(tip, tips[0]); } }
 
-        /// <summary>0..1. The bar eases toward the target so jumpy async progress still looks smooth.</summary>
+        /// <summary>0..1 real progress. Below 1 = still loading; 1 = done (latched until the next open). The bar moves at its own smooth speed (TickBar).</summary>
         public void SetProgress(float p, bool snap = false)
         {
             target = Mathf.Clamp01(p);
+            if (snap) { complete = false; barSpeed = 0f; }
+            if (target >= 1f) complete = true;
             if (snap) { shown = target; bar.Set(shown); lastPct = Mathf.RoundToInt(shown * 100f); if (percent) percent.SetText("{0}%", lastPct); }
         }
 
@@ -243,25 +286,20 @@ namespace HooliganManager.UIKit.Wp15
             base.Update();
             SafetyNet();
             float dt = Time.unscaledDeltaTime;
-            if (!Mathf.Approximately(shown, target))
-            {
-                shown = Mathf.MoveTowards(shown, target, Mathf.Max(.35f * dt, (target - shown) * 6f * dt));
-                bar.Set(shown);
-                int pct = Mathf.RoundToInt(shown * 100f); if (pct != lastPct) { lastPct = pct; percent.SetText("{0}%", pct); }
-            }
+            TickBar(dt);
             clock += dt;
             Pose(clock);
             TickSlides(Time.unscaledTime);
             if (tips != null && Time.unscaledTime >= nextTip)
             {   // 24 Dec motion pass: the old tip slides out left and fades, the new one slides in from the right
-                nextTip = Time.unscaledTime + 5f; tipIndex = (tipIndex + 1) % tips.Length;
+                nextTip = Time.unscaledTime + TipSeconds; tipIndex = (tipIndex + 1) % tips.Length;
                 if (tipRt && !Wp15Motion.Reduced) { Wp15Motion.Kill(tipRt); Wp15Motion.MoveTo(tipRt, tipHome - new Vector2(80, 0), .2f, 0f, Wp15Motion.Ease.InCubic); Wp15Motion.FadeTo(tipGroup, tipGroup.alpha, 0f, .2f); tipSwapAt = Time.unscaledTime + .21f; }
                 else { UiText.Set(tip, tips[tipIndex]); Wp15Motion.FadeTo(tipGroup, 0f, 1f, .3f); }
             }
             if (tipSwapAt > 0f && Time.unscaledTime >= tipSwapAt)
             {
                 tipSwapAt = -1f;
-                UiText.Set(tip, tips[tipIndex]);       // one string assignment per 5 s
+                UiText.Set(tip, tips[tipIndex]);       // one string assignment per tip
                 Wp15Motion.Kill(tipRt); tipRt.anchoredPosition = tipHome + new Vector2(80, 0);
                 Wp15Motion.MoveTo(tipRt, tipHome, .3f, 0f, Wp15Motion.Ease.OutBack);
                 Wp15Motion.FadeTo(tipGroup, 0f, 1f, .25f);
@@ -318,7 +356,8 @@ namespace HooliganManager.UIKit.Wp15
         void SetSlide(int i, string path, Texture tex, float alpha)
         {
             if (slideTex[i] && slideOwned[i] && slideTex[i] != slideTex[1 - i]) Unload(slideTex[i]);   // free the old one
-            slideOwned[i] = tex;
+            // 24 Dec: only the loader's own LoadingArt may be unloaded. The key arts are shared: unloading MainMenuBackground blanked the main menu behind the loader
+            slideOwned[i] = tex && path.StartsWith("LoadingArt/", System.StringComparison.Ordinal);
             if (!tex) tex = T.KeyArt(police);
             slideTex[i] = tex; slidePath[i] = path; slide[i].texture = tex;
             slide[i].color = tex ? new Color(1, 1, 1, alpha) : new Color(T.ink1.r, T.ink1.g, T.ink1.b, alpha);
@@ -329,10 +368,13 @@ namespace HooliganManager.UIKit.Wp15
 
         void QueueNext()
         {
-            nextLoad = null; nextAt = -1;
-            if (pool.Length < 2) return;
-            nextAt = PickOther(poolAt);
-            nextLoad = Resources.LoadAsync<Texture2D>(pool[nextAt]);   // streams in while the current slide shows
+            // Two ahead: a scene held at 90 % (allowSceneActivation = false) blocks every later async load, so the slides for one bar are requested up front.
+            if (pool.Length < 2) { nextLoad = laterLoad = null; nextAt = laterAt = -1; return; }
+            if (laterLoad != null) { nextAt = laterAt; nextLoad = laterLoad; }
+            else { nextAt = PickOther(poolAt); nextLoad = Resources.LoadAsync<Texture2D>(pool[nextAt]); }
+            laterAt = PickOther(nextAt);
+            if (pool.Length > 2) while (laterAt == poolAt || laterAt == nextAt) laterAt = (laterAt + 1) % pool.Length;   // never the one on screen: it is unloaded on the swap
+            laterLoad = Resources.LoadAsync<Texture2D>(pool[laterAt]);
         }
 
         void TickSlides(float now)
@@ -385,7 +427,13 @@ namespace HooliganManager.UIKit.Wp15
                 if (slideTex[i] && slideOwned[i] && slideTex[i] != slideTex[1 - i]) Unload(slideTex[i]);
                 slideTex[i] = null; slideOwned[i] = false; if (slide[i]) slide[i].texture = null;
             }
-            nextLoad = null; nextAt = -1; fadeT = -1f;
+            Drop(nextLoad, nextAt); Drop(laterLoad, laterAt);
+            nextLoad = laterLoad = null; nextAt = laterAt = -1; fadeT = -1f;
+        }
+        /// <summary>Frees a preloaded slide that was never shown (own LoadingArt only).</summary>
+        void Drop(ResourceRequest r, int at)
+        {
+            if (r != null && r.isDone && at >= 0 && at < pool.Length && pool[at].StartsWith("LoadingArt/", System.StringComparison.Ordinal)) Unload(r.asset as Texture);
         }
 
         static void Unload(Texture t) { if (t && Application.isPlaying) Resources.UnloadAsset(t); }   // edit-mode shots keep assets loaded

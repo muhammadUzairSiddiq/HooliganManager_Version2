@@ -21,6 +21,7 @@ public static class UnitPortraits
     public static Sprite For(AgentController member)
     {
         if (!member || !NewCityHooligan.Active) return null;
+        var own = LadLooks.Avatar(member.Data); if (own) return own;   // 24 Dec: the same avatar as on the Crew page
         var body = NewCityHooligan.CrewMember(member.Data != null ? member.Data.AgentName : member.name);
         return body ? Get(body.name) : null;
     }

@@ -273,9 +273,13 @@ public sealed class ModernCityHud : MonoBehaviour
             string benefit=HomeTerritorySystem.Benefit(d,i);
             TutorialAnchor.Tag(Row(HomeTerritorySystem.Names[i]+$" · LEVEL {level}/3",benefit+(level>=3?"\nMAXIMUM LEVEL":$"\n£{HomeTerritorySystem.Cost(d,i)} + {HomeTerritorySystem.SuppliesCost(d,i)} supplies · {HomeTerritorySystem.WorkDuration(d,i):0}s crew work"),level>=3?"MAX LEVEL":level==0?"BUILD":"UPGRADE",()=>{if(HomeTerritorySystem.Instance&&HomeTerritorySystem.Instance.BeginBuild(site))CloseSheet();},level<3&&HomeTerritorySystem.Instance&&!HomeTerritorySystem.Instance.IsBuilding),"firm.build"+i);
         }
+        // 24 Dec developer: the same Crew page as the menu. The tutorial step keeps its one-tap row (it points at this exact button).
+        bool lesson=HooliganManager.UIKit.Wp15.Wp15Ftue.Running||GuidedCityTutorial.BlocksInput;
+        if(!lesson&&HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled)
+            Row($"RECRUIT · £{HomeTerritorySystem.RecruitCost(d)} PER LAD","Open your crew and add a new lad. He joins straight away; an upgraded HQ reduces the price.","OPEN CREW",()=>{CloseSheet();HooliganManager.UIKit.Wp15.Wp15CrewScreen.OpenInCity(HomeTerritorySystem.Instance?HomeTerritorySystem.Instance.Sites[0]:CityGameplay.Instance.Home);});
         if(HomeTerritorySystem.Built(d,0))
         {
-            TutorialAnchor.Tag(Row($"RECRUIT ONE MEMBER · £{HomeTerritorySystem.RecruitCost(d)}","Bring selected crew inside Home to meet one new member. They join immediately; upgraded HQ reduces the price.","RECRUIT ONE",()=>{HomeTerritorySystem.Instance?.RecruitOne();OpenHome();}),"firm.recruit");
+            if(lesson||!HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled)TutorialAnchor.Tag(Row($"RECRUIT ONE MEMBER · £{HomeTerritorySystem.RecruitCost(d)}","Bring selected crew inside Home to meet one new member. They join immediately; upgraded HQ reduces the price.","RECRUIT ONE",()=>{HomeTerritorySystem.Instance?.RecruitOne();OpenHome();}),"firm.recruit");
             Row("CREW RECOVERY","Inspect injuries and help unavailable members recover.","SQUAD",()=>{CloseSheet();SquadBoard.Instance?.ShowWard();});
         }
     }
@@ -812,7 +816,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
                 initial.enabled = !profileImage && !portrait.sprite;
                 if (frame)
                 {
-                    var face = portrait.sprite ? portrait.sprite : PortraitOf(member);
+                    var face = PortraitOf(member); if (!face) face = portrait.sprite;   // his own avatar first, the old registry picture only as a fallback
                     frame.Set(face, HooliganManager.UIKit.Wp15.Wp15Atlas.Icon(GameManager.IsPolicePlayer ? "helmet" : "crest"));
                     portrait.enabled = profile.enabled = initial.enabled = false;
                 }

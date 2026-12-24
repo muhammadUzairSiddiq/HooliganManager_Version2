@@ -88,8 +88,18 @@ namespace HooliganManager.UIKit.Wp15
         public static Wp15CrewScreen Open()
         {
             if (!instance) { instance = Create<Wp15CrewScreen>("WP15 Crew", 400); if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject); }
+            instance.spawnAt = null; instance.closed = null;
+            instance.canvas.sortingOrder = BattleManager.instance ? 30400 : 400;   // in a match: above the city HUD, below the popups
             instance.Show(); return instance;
         }
+
+        /// <summary>24 Dec developer: the same page in Home territory. New lads appear at <paramref name="at"/>; <paramref name="onClosed"/> runs on Back.</summary>
+        public static Wp15CrewScreen OpenInCity(Vector3 at, System.Action onClosed = null)
+        { var s = Open(); s.spawnAt = at; s.closed = onClosed; return s; }
+
+        public static bool IsUp => instance && instance.gameObject.activeInHierarchy;
+        Vector3? spawnAt; System.Action closed;
+        public override void Hide() { base.Hide(); var c = closed; closed = null; c?.Invoke(); }
         void OnDestroy() { if (instance == this) instance = null; }
 
         protected override void Build() => Header();
@@ -117,7 +127,7 @@ namespace HooliganManager.UIKit.Wp15
             Stat(side.transform, 680, "rep", "Morale", morale + "%", morale >= 60 ? Wp15Theme.Hex(0x7CF0AE) : morale >= 35 ? Wp15Glass.Gold : Wp15Theme.Hex(0xFF9BA1));
             var rec = Wp15Ui.Button(side.transform, "Recruit", "plus", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 100, 480);
             rec.Primary(); rec.Clicked += Recruit;
-            Wp15Ui.Text(side.transform, d != null ? $"At the Firm HQ · £{HomeTerritorySystem.RecruitCost(d):N0}" : "At the Firm HQ", Wp15Anchor.Bottom, 0, 40, 500, 44, 28, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
+            Wp15Ui.Text(side.transform, d != null ? $"£{HomeTerritorySystem.RecruitCost(d):N0} per lad" : "", Wp15Anchor.Bottom, 0, 40, 500, 44, 28, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
             Wp15Motion.In(side, new Vector2(260, 0), .08f);   // from the right
 
             // ---- left: the cards (scrolls when the crew is big)
@@ -133,7 +143,7 @@ namespace HooliganManager.UIKit.Wp15
             float maxStr = 1f; foreach (var a in roster) maxStr = Mathf.Max(maxStr, a.Strength);
             var pops = new List<RectTransform>();
             for (int i = 0; i < roster.Count; i++) pops.Add(Card(grid, roster[i], i == 0, maxStr));
-            if (roster.Count < (BattleManager.instance ? BattleManager.instance.maxPlayerAgents : 12)) pops.Add(FreeSlot(grid));
+            if (!CrewRecruitment.Full(d)) pops.Add(FreeSlot(grid));
             Wp15Ui.ScrollRefresh(sr, true);
             Wp15Motion.Rise(pops.ToArray(), .1f, .05f);   // cards rise in, 50 ms apart
         }
@@ -145,21 +155,13 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Ui.Text(parent, value, Wp15Anchor.TopRight, 40, y + 8, 200, 70, 52, valueColor, true, TextAlignmentOptions.MidlineRight);
         }
 
-        /// <summary>The rendered head-and-shoulders of the body this member wears (leader = Josh Home, others one Home fan by name), or null.</summary>
-        static Sprite Portrait(AgentData a, bool leader)
-        {
-            string body = leader ? NewCityHooligan.HomeLeader : NewCityHooligan.HomeFans[StableHash(a.AgentName) % NewCityHooligan.HomeFans.Length];
-            return UnitPortraits.Get(body);
-        }
-        static int StableHash(string s) { unchecked { int h = 23; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; } }   // = NewCityHooligan.StableHash
-
         RectTransform Card(Transform parent, AgentData a, bool leader, float maxStr)
         {
             var card = Wp15Ui.Panel("Lad_" + a.AgentName, parent, Wp15Anchor.TopLeft, 0, 0, 390, 505);
             if (leader) { var o = card.gameObject.AddComponent<Outline>(); o.effectColor = new Color(Wp15Glass.Gold.r, Wp15Glass.Gold.g, Wp15Glass.Gold.b, .9f); o.effectDistance = new Vector2(2, -2); }
             var slot = Wp15Ui.Rect("Portrait", card.transform, Wp15Anchor.TopLeft, 20, 20, 350, 275);
             var frame = Wp15PortraitFrame.Build(slot, Wp15PortraitTeam.Crew);
-            frame.Set(Portrait(a, leader), Wp15Crest.For(Data)); frame.SetSelected(false);
+            frame.Set(LadLooks.Avatar(a), Wp15Crest.For(Data)); frame.SetSelected(false);
             if (leader) Wp15Ui.Tag(card.transform, "Leader", Wp15Glass.Gold, Wp15Theme.Hex(0x3A2205), Wp15Anchor.TopLeft, 34, 34, 44, 26);
             var lv = Wp15Ui.Image("Level", card.transform, Wp15Anchor.TopRight, 34, 250, 76, 76, Wp15Atlas.Get("circle"), Wp15Glass.Gold);
             { var s = lv.gameObject.AddComponent<Shadow>(); s.effectColor = Wp15Theme.Hex(0x7E4E0B); s.effectDistance = new Vector2(0, -5); }
@@ -183,11 +185,11 @@ namespace HooliganManager.UIKit.Wp15
 
         RectTransform FreeSlot(Transform parent)
         {
-            var card = Wp15Ui.Panel("FreeSlot", parent, Wp15Anchor.TopLeft, 0, 0, 390, 505);
+            var d0 = Data; var card = Wp15Ui.Panel("FreeSlot", parent, Wp15Anchor.TopLeft, 0, 0, 390, 505);
             card.color = new Color(1, 1, 1, .6f);
             var ic = Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Top, 0, 120, 150, 150, Wp15Atlas.Icon("crew"), Color.white); ic.preserveAspect = true;
             Wp15Ui.Text(card.transform, "Free slot", Wp15Anchor.Top, 0, 290, 340, 50, 38, Color.white, true, TextAlignmentOptions.Center);
-            Wp15Ui.Text(card.transform, "Recruit a lad\nat the HQ", Wp15Anchor.Top, 0, 345, 340, 80, 28, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
+            Wp15Ui.Text(card.transform, d0 != null ? $"Tap to recruit\n£{HomeTerritorySystem.RecruitCost(d0):N0}" : "Tap to recruit", Wp15Anchor.Top, 0, 345, 340, 80, 28, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
             var b = card.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(Recruit);
             return card.rectTransform;
         }
@@ -198,17 +200,26 @@ namespace HooliganManager.UIKit.Wp15
             { var bt = box.rectTransform; bt.anchorMin = Vector2.zero; bt.anchorMax = Vector2.one; bt.offsetMin = new Vector2(60, 50); bt.offsetMax = new Vector2(-(60 + 560 + 40), -220); }
             var crest = Wp15Crest.Create(box.transform, Wp15Anchor.Center, 0, -170, 340, Data);
             Wp15Ui.Text(box.transform, "Recruit your first lads", Wp15Anchor.Center, 0, 60, 1200, 90, 70, Color.white, true, TextAlignmentOptions.Center);
-            Wp15Ui.Text(box.transform, "Build the Firm HQ in Home, then bring fans inside to join the crew.", Wp15Anchor.Center, 0, 140, 1200, 50, 32, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
+            Wp15Ui.Text(box.transform, "Pay once and a new lad joins your crew straight away.", Wp15Anchor.Center, 0, 140, 1200, 50, 32, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
             var b = Wp15Ui.Button(box.transform, "Recruit", "plus", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Center, 0, 260, 480);
             b.Primary(); b.Clicked += Recruit;
             Wp15Motion.In(box, new Vector2(0, -24), .06f);
         }
 
-        /// <summary>Recruiting happens at the Firm HQ in Home: start Home and say so.</summary>
+        /// <summary>24 Dec developer: recruiting happens right here. It never leaves the page; playing Home is the PLAY button's job.</summary>
         void Recruit()
         {
-            Hide(); Wp15Toast.Show("Recruit at the Firm HQ in Home");
-            Wp15Router.Request("mode:home");
+            if (Data == null) { Wp15Toast.Show("Press PLAY to start your firm first"); return; }
+            if (CrewRecruitment.Full(Data)) { Wp15Toast.Show("Crew is full"); return; }
+            if (!EconomyService.CanAfford(Currency.Cash, HomeTerritorySystem.RecruitCost(Data))) { Wp15Toast.Show($"You need £{HomeTerritorySystem.RecruitCost(Data):N0}"); return; }
+            Wp15Popups.Confirm("New lad?", "Recruit a lad", "They join your crew straight away.", "crew", Currency.Cash, HomeTerritorySystem.RecruitCost(Data), "Recruit", () =>
+            {
+                var lad = CrewRecruitment.Recruit(Data, out string error, spawnAt);
+                Wp15Toast.Show(lad != null ? lad.AgentName + " joined your crew" : error);
+                if (lad == null) return;
+                Rebuild();
+                var mm = FindFirstObjectByType<Wp15MainMenuScreen>(); if (mm) mm.Refresh();
+            });
         }
     }
 

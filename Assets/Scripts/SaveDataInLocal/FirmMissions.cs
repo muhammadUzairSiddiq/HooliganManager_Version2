@@ -15,7 +15,7 @@ public static class FirmMissions
     {
         if(d==null)return new Mission[0];
         if(tab==1)return new[] {
-            new Mission("day"+d.MatchDay+"crew","BRING IN NEW BLOOD","Queue two fans at Recruitment for next matchday.",d.PendingFansGain,2,200,2),
+            new Mission("day"+d.MatchDay+"crew","BRING IN NEW BLOOD","Recruit two new lads on the Crew page.",d.PendingFansGain+CrewRecruitment.JoinedToday(d),2,200,2),
             new Mission("day"+d.MatchDay+"morale","KEEP THE FAITH","Rally at the pub. Maintain at least 75 morale.",d.FanMorale,75,250,1),
             new Mission("day"+d.MatchDay+"funds","BUILD A WAR CHEST","Keep £6,000 available for your next trip.",d.Money,6000,300,1),
             new Mission("day"+d.MatchDay+"training","SHARPEN THE CREW","Use the training area at least once this matchday.",d.LastTrainingMatchday==d.MatchDay?1:0,1,300,3),

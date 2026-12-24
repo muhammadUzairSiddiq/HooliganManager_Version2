@@ -1,0 +1,18 @@
+OK Assets/Resources/UnitPortraits/WP6b_Brian_Home.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Brian_Neutral.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Brian_Rival.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Brian_Steward.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Josh_Home.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Josh_Neutral.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Josh_Rival.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Megan_Home.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Megan_Neutral.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Megan_Rival.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Police_Foot.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Police_Handler.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Police_Rider.png corner alpha 1.00, centre alpha 1.00
+RIOT materials: WP6b_Police_Riot_LOD0=M_WP6b_Police_Riot_Riot ; WP6b_Police_Riot_LOD1=M_WP6b_Police_Riot_Riot ; WP6b_Police_Riot_LOD2=M_WP6b_Police_Riot_Riot
+OK Assets/Resources/UnitPortraits/WP6b_Police_Riot.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Remy_Home.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Remy_Neutral.png corner alpha 1.00, centre alpha 1.00
+OK Assets/Resources/UnitPortraits/WP6b_Remy_Rival.png corner alpha 1.00, centre alpha 1.00

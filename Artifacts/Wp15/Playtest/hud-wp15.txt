@@ -1,0 +1,32 @@
+WP15 LIVE HUD CHECK 2026-12-24 12:31:00  (editor Play mode, Game view sizes set by reflection; layout + hit test, not a device check)
+
+== HOOLIGAN (new city A1, ModernCityHud) ==
+PASS Hooligan city running with ModernCityHud
+PASS Hooligan @ 2400x1080: Game view is 2400x1080
+PASS Hooligan @ 2400x1080: WP15 command bar shown (Wp15HudBridge)
+     11 tiles on canvas 'WP15 Hooligan HUD' (order 20)
+PASS Hooligan @ 2400x1080: all 11 tiles on screen and inside the safe area (0 not)
+PASS Hooligan @ 2400x1080: no tile overlaps a kept old HUD element by more than 10 % (0 overlaps)
+PASS Hooligan @ 2400x1080: a tap on every tile reaches the tile (0 blocked)
+PASS Hooligan @ 2400x1080: result card canvas order 30500 above every HUD canvas (top: CityNewsFeedCanvas 14100, LiveMiniMapCanvas 14000, LandscapeBattle 11000)
+PASS Hooligan @ 2400x1080: result button carries its tutorial id
+PASS Hooligan @ 2400x1080: tap on the result button reaches it
+     tap Btn_Continue [blocked on screen by nothing (no raycast hit)]
+PASS Hooligan @ 2400x1080: result choice ran its action and closed the card
+PASS Hooligan @ 2400x1080: ResultModal drawn by WP15 with its tutorial id on the WP15 button
+     tap Btn_Continue [blocked on screen by nothing (no raycast hit)]
+PASS Hooligan @ 2400x1080: scorecard tap ran the choice and closed both cards
+PASS Hooligan @ 2048x1536: Game view is 2048x1536
+PASS Hooligan @ 2048x1536: WP15 command bar shown (Wp15HudBridge)
+     11 tiles on canvas 'WP15 Hooligan HUD' (order 20)
+PASS Hooligan @ 2048x1536: all 11 tiles on screen and inside the safe area (0 not)
+PASS Hooligan @ 2048x1536: no tile overlaps a kept old HUD element by more than 10 % (0 overlaps)
+PASS Hooligan @ 2048x1536: a tap on every tile reaches the tile (0 blocked)
+PASS Hooligan @ 2048x1536: result card canvas order 30500 above every HUD canvas (top: CityNewsFeedCanvas 14100, LiveMiniMapCanvas 14000, LandscapeBattle 11000)
+PASS Hooligan @ 2048x1536: result button carries its tutorial id
+PASS Hooligan @ 2048x1536: tap on the result button reaches it
+     tap Btn_Continue [blocked on screen by nothing (no raycast hit)]
+PASS Hooligan @ 2048x1536: result choice ran its action and closed the card
+PASS Hooligan @ 2048x1536: ResultModal drawn by WP15 with its tutorial id on the WP15 button
+     tap Btn_Continue [blocked on screen by nothing (no raycast hit)]
+PASS Hooligan @ 2048x1536: scorecard tap ran the choice and closed both cards

@@ -99,6 +99,8 @@ public class PlayerData
     [System.Runtime.Serialization.OptionalField] public int CrestPrimary;
     [System.Runtime.Serialization.OptionalField] public int CrestSecondary = 4;
     [System.Runtime.Serialization.OptionalField] public string JoinedUtc = "";
+    [System.Runtime.Serialization.OptionalField] public int RecruitDay;      // matchday RecruitsToday belongs to
+    [System.Runtime.Serialization.OptionalField] public int RecruitsToday;   // lads who joined on the spot that matchday
     public string RivalClubName   = "East Town FC";
 
     // ── Hooligan Manager — Runtime stats ─────────────────────────────────

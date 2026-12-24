@@ -1,0 +1,36 @@
+A8: 35 prop/building clashes in 291 props vs 227 building meshes -> moved 5, shrunk 1, dropped 27, left 2; shops with Upper at pivot 30/30
+DROPPED  Trees / Tree_Street_Tall at (-71.0, -8.8) vs Terrace_2S_W5_Plain
+DROPPED  Trees / Tree_Street_Plane at (-56.0, -8.8) vs Terrace_2S_W5_Corner_Bay_L
+DROPPED  Trees / Tree_Street_Lime at (-13.0, -8.8) vs Terrace_2S_W4_Bay
+MOVED 1.2 m  Trees / Tree_Young at (2.0, -8.8) vs Terrace_2S_W6_Bay
+DROPPED  Trees / Tree_Street_Tall at (47.0, -8.8) vs Terrace_2S_W5_Corner_R
+MOVED 0.8 m  Trees / Tree_Young at (77.0, -8.8) vs Terrace_2S_W5_End_R
+DROPPED  Trees / Tree_Street_Lime at (92.0, -8.8) vs Terrace_2S_W5_Plain
+DROPPED  Trees / Tree_Street_Tall at (-93.0, 8.8) vs Terrace_3S_W6_Plain
+DROPPED  Trees / Tree_Street_Tall at (-78.0, 8.8) vs Terrace_3S_W5_Plain
+DROPPED  Trees / Tree_Street_Lime at (-63.0, 8.8) vs Terrace_3S_W6_Bay
+MOVED 0.8 m  Trees / Tree_Young at (-71.0, -65.8) vs Terrace_2S_W5_Plain
+DROPPED  Trees / Tree_Street_Tall at (-56.0, -65.8) vs Terrace_2S_W5_End_L
+DROPPED  Trees / Tree_Young at (-13.0, -65.8) vs Shop_Takeaway_W5
+MOVED 1.2 m  Trees / Tree_Young at (2.0, -65.8) vs Shop_Pentice_W5
+DROPPED  Trees / Tree_Street_Plane at (32.0, -65.8) vs Upper_1F_W6_Brick
+DROPPED  Trees / Tree_Street_Plane at (47.0, -65.8) vs Shop_Classic_W5
+SHRUNK to 55%  Trees / Tree_Young at (62.0, -65.8) vs Upper_1F_W5_Brick
+DROPPED  Trees / Tree_Young at (77.0, -65.8) vs Shop_Classic_W6
+DROPPED  Trees / Tree_Street_Lime at (92.0, -65.8) vs CornerShop_Chippy_L
+DROPPED  Trees / Tree_Street_Lime at (-93.0, -50.2) vs Terrace_3S_W5_Bay
+DROPPED  Trees / Tree_Street_Lime at (-78.0, -50.2) vs Terrace_3S_W5_Bay
+MOVED 1.2 m  Trees / Tree_Young at (-63.0, -50.2) vs Terrace_3S_W4_Plain
+DROPPED  Trees / Tree_Street_Plane at (-20.0, -50.2) vs Terrace_3S_W4_Bay
+DROPPED  Trees / Tree_Street_Tall at (-5.0, -50.2) vs Terrace_3S_W5_Bay
+DROPPED  Trees / Tree_Street_Tall at (10.0, -50.2) vs Terrace_3S_W5_Bay
+DROPPED  Trees / Tree_Street_Plane at (70.0, -50.2) vs Terrace_3S_W5_Corner_R
+DROPPED  Trees / Tree_Street_Tall at (85.0, -50.2) vs Terrace_2S_W5_Bay
+DROPPED  Trees / Tree_Street_Plane at (-46.8, -30.0) vs Terrace_2S_W6_Bay
+DROPPED  Trees / Tree_Young at (-46.8, 29.0) vs Terrace_2S_W5_Bay
+DROPPED  Trees / Tree_Street_Lime at (-46.8, 44.0) vs Terrace_2S_W5_Bay
+DROPPED  Trees / Tree_Street_Lime at (-46.8, 59.0) vs Terrace_2S_W4_Plain
+DROPPED  Trees / Tree_Street_Lime at (-46.8, 74.0) vs Terrace_2S_W5_Plain
+DROPPED  Trees / Tree_Street_Plane at (-33.2, -22.0) vs Terrace_3S_W4_Plain
+LEFT  Areas_A5_A8 / Shambles archway at (37.0, -10.0) vs Shop_TwinDoor_W5
+LEFT  Areas_A5_A8 / OldTown_House_Timber_W6_Eaves at (69.0, 70.0) vs Terrace_2S_W5_End_L

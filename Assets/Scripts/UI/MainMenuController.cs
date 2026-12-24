@@ -156,7 +156,14 @@ public class MainMenuController : MonoBehaviour
     public void Wp15Launch(bool police, bool fresh)
     {
         if (police) { LaunchNewCityPolice(fresh); return; }
-        if (fresh) StartNewGameNow(); else { NewCityHooliganEntry.Request(); GameManager.instance?.ContinueIntoGameplay(); }
+        if (fresh) { StartNewGameNow(); return; }
+        NewCityHooliganEntry.Request();
+        var gm = GameManager.instance; if (!gm) return;
+        // 24 Dec: Continue honours the picked mode (Home from Mode Select / Crew free slot), not the last-session guess
+        string want = HooliganManager.UIKit.Wp15.Wp15LoadingScreen.NextMode;
+        if (want == "home") gm.EnterHomeTerritoryOrStartNew(null);
+        else if (want == "away") gm.EnterAwayMode();
+        else gm.ContinueIntoGameplay();
     }
     bool SaveExists(Mode mode) => mode == Mode.Police ? PoliceSaveExists : GameManager.HasSaveData();
 

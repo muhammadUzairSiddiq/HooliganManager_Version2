@@ -1,0 +1,86 @@
+PERF RENDER 'r7' 2026-12-23T13:08:04 (editor Play mode; the main camera is rendered explicitly into a 2400x1080 RenderTexture, the Game view is not needed; counters are ProfilerRecorder Render category; NOT device numbers)
+culler default: Enabled=True, SmallPropShadowsOff=True, shadow follows zoom=True x1.5
+vsync off, targetFrameRate -1 during the run (restored at the end)
+
+A1 default 54m culler ON                       | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.6 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.8 p95 6.0; CPU PlayerLoop 2.6 ms, present wait 0.0 ms, FrameTiming cpu 4.8 gpu 4.4 | GC 13.2 KB/frame | culler 497/899 reach 105 m, smallShadowsOff 478, shadowDist 81 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 179 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    2 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    9 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0   64 |    0    0k
+A1 default 54m culler OFF                      | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.4 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.4 p95 5.0; CPU PlayerLoop 2.6 ms, present wait 0.0 ms, FrameTiming cpu 4.4 gpu 4.3 | GC 12.9 KB/frame | culler 0/899 reach 105 m, smallShadowsOff 478, shadowDist 81 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 168 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    0 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0    0 |    0    0k
+A1 default 54m + small-prop shadows ON (old)   | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.5 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.5 p95 5.0; CPU PlayerLoop 2.7 ms, present wait 0.0 ms, FrameTiming cpu 4.5 gpu 4.4 | GC 13.0 KB/frame | culler 497/899 reach 105 m, smallShadowsOff 0, shadowDist 81 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 179 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    2 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    9 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0   64 |    0    0k
+A1 default 54m + shadow distance fixed (old)   | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.5 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.5 p95 5.2; CPU PlayerLoop 2.6 ms, present wait 0.0 ms, FrameTiming cpu 4.6 gpu 4.4 | GC 13.0 KB/frame | culler 497/899 reach 105 m, smallShadowsOff 478, shadowDist 170 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 179 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    2 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    9 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0   64 |    0    0k
+A1 default 54m + crowd impostors only          | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.2 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.2 p95 4.7; CPU PlayerLoop 2.6 ms, present wait 0.0 ms, FrameTiming cpu 4.2 gpu 4.1 | GC 12.9 KB/frame | culler 497/899 reach 105 m, smallShadowsOff 478, shadowDist 81 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-40, 32, -26) fwd (0.56, -0.60, 0.56) far 179 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    2 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    9 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0   64 |    0    0k
+A1 max 60m culler ON                           | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.5 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.5 p95 5.8; CPU PlayerLoop 2.7 ms, present wait 0.0 ms, FrameTiming cpu 4.5 gpu 4.3 | GC 13.0 KB/frame | culler 374/899 reach 128 m, smallShadowsOff 478, shadowDist 90 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 209 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    9 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0   64 |    0    0k
+A1 max 60m culler OFF                          | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.4 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.4 p95 5.1; CPU PlayerLoop 2.8 ms, present wait 0.0 ms, FrameTiming cpu 4.4 gpu 4.2 | GC 13.0 KB/frame | culler 0/899 reach 128 m, smallShadowsOff 478, shadowDist 90 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 196 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    0 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0    0 |    0    0k
+A1 max 60m + small-prop shadows ON (old)       | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.4 p95 4.8; CPU PlayerLoop 2.8 ms, present wait 0.0 ms, FrameTiming cpu 4.4 gpu 4.2 | GC 12.9 KB/frame | culler 374/899 reach 128 m, smallShadowsOff 0, shadowDist 90 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 209 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    9 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0   64 |    0    0k
+A1 max 60m + shadow distance fixed (old)       | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.4 p95 5.3; CPU PlayerLoop 2.7 ms, present wait 0.0 ms, FrameTiming cpu 4.4 gpu 4.2 | GC 13.0 KB/frame | culler 374/899 reach 128 m, smallShadowsOff 478, shadowDist 170 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 209 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    9 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0   64 |    0    0k
+A1 max 60m + crowd impostors only              | GAMEVIEW draw    15 batches   n/a setpass   12 tris     10k verts     21k shadowCasters     0 | RECORDERS(explicit 2400x1080 render) draw    15 batches     0 setpass   12 tris     10k shadowCasters     0 | CPU main thread 4.3 ms, render thread n/a ms, Camera.Render call 0.0 ms; frame ms avg 4.3 p95 4.7; CPU PlayerLoop 2.7 ms, present wait 0.0 ms, FrameTiming cpu 4.3 gpu 4.1 | GC 13.0 KB/frame | culler 374/899 reach 128 m, smallShadowsOff 478, shadowDist 90 m, crowd mesh/impostor -  <-- SUSPECT: sources disagree or draw calls implausibly low (Game view hidden / other camera?)
+      cameras the pipeline rendered in the window: Main Camera->perf-render RT x121; target re-set 0x; pipeline NewCity_High_RPAsset (runtime); all cameras: Main Camera d0
+      FRUSTUM ESTIMATE cam pos (-45, 34, -31) fwd (0.58, -0.57, 0.58) far 209 focus (-10, 0, 4) bounds (x:-98.00, y:-238.00, width:196.00, height:316.00)
+      visible total 8 renderers, 10k tris, 8 meshes, 5 materials (instanced crowd/impostors not included). per group [total inactive disabled forceOff | in frustum, k tris]:
+        NewCity_A1_MarketStreet : Dressing                            460  383   66    0 |    7    4k
+        NewCity_A4_RailwayStationYard : Dressing                      328  256   57    9 |    1    4k
+        NewCity_A1_MarketStreet : Combined static (64 m cells)         64    0    0    0 |    0    0k
+        NewCity_A4_RailwayStationYard : Combined static (64 m cells)   64    0    0   64 |    0    0k
+
+done (every sample rendered > 10k triangles)

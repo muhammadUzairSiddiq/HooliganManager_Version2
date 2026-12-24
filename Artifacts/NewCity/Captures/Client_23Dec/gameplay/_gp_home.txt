@@ -1,0 +1,16 @@
+RUNNING 12/24/2026 7:21:45 PM
+start
+gameview  858x933
+sized 2400x1080
+battle active
+shot 01_home_overview
+render-report home
+neck shot of PlayerAgent(Clone)
+shot 02_home_crew_selected_moving
+shot victory_1
+shot victory_2
+shot victory_3
+shot victory_4
+shot victory_5
+shot 12_result_victory_hooligan
+DONE ok
