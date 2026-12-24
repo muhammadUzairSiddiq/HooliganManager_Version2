@@ -37,8 +37,12 @@ namespace HooliganManager.NewCity
         public int Stopped { get; private set; }
         public float Driven { get; private set; }
 
-        void OnEnable() => Active = this;
-        void OnDisable() { if (Active == this) Active = null; }
+        static readonly List<CityTraffic> all = new List<CityTraffic>();
+        /// <summary>24 Dec: cars that drove from one area into the next (seamless city), for the seam check.</summary>
+        public static int Handovers;
+        readonly List<Car> leaving = new List<Car>(); readonly List<CityTraffic> leavingTo = new List<CityTraffic>(); readonly List<int> leavingLane = new List<int>();
+        void OnEnable() { Active = this; if (!all.Contains(this)) all.Add(this); }
+        void OnDisable() { if (Active == this) Active = null; all.Remove(this); }
 
         System.Collections.IEnumerator Start()   // 23 Dec: cars are spawned and merged over several frames (4 ms budget per frame), not in one spike
         {
@@ -68,6 +72,25 @@ namespace HooliganManager.NewCity
                 var car = new Car { t = go.transform, lane = lane, s = s, v = speed, length = length }; cars.Add(car); Pose(car);
                 if (sw.Elapsed.TotalMilliseconds > 4.0) { yield return null; sw.Restart(); }
             }
+        }
+
+        /// <summary>24 Dec seamless city: a car that reaches the end of a lane which meets the start of a lane in a loaded neighbour area (within 8 m, same heading) drives on into that
+        /// area instead of wrapping back; it is queued and moved after the update loop.</summary>
+        bool HandOver(Car c, Lane l, float len)
+        {
+            if (!CityStreamView.Active || leaving.Contains(c)) return false;
+            var dirL = (l.b - l.a).normalized;
+            foreach (var o in all)
+            {
+                if (o == this || !o.isActiveAndEnabled || o.cars.Count >= 12) continue;
+                for (int j = 0; j < o.lanes.Count; j++)
+                {
+                    var m = o.lanes[j];
+                    if (Vector3.SqrMagnitude(new Vector3(m.a.x - l.b.x, 0, m.a.z - l.b.z)) > 64f || Vector3.Dot(dirL, (m.b - m.a).normalized) < .8f) continue;
+                    leaving.Add(c); leavingTo.Add(o); leavingLane.Add(j); return true;
+                }
+            }
+            return false;
         }
 
         void Pose(Car c)
@@ -118,9 +141,15 @@ namespace HooliganManager.NewCity
                 c.v = Mathf.MoveTowards(c.v, target, (target < c.v ? 14f : 3.5f) * dt);
                 if (c.v < .05f) stopped++;
                 c.s += c.v * dt; Driven += c.v * dt;
-                if (c.s > len) c.s -= len;
+                if (c.s > len) { if (!HandOver(c, l, len)) c.s -= len; }
                 Pose(c);
             }
+            for (int i = 0; i < leaving.Count; i++)   // 24 Dec: cars that left through a seam join the neighbour area traffic
+            {
+                var c = leaving[i]; var o = leavingTo[i]; cars.Remove(c); c.lane = leavingLane[i]; c.s = 0f; c.v = Mathf.Min(c.v, o.speed);
+                c.t.SetParent(o.transform, true); o.cars.Add(c); Handovers++;
+            }
+            leaving.Clear(); leavingTo.Clear(); leavingLane.Clear();
             Stopped = stopped;
         }
     }
