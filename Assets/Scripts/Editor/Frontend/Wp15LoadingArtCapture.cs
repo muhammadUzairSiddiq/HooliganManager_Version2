@@ -128,29 +128,41 @@ namespace HooliganManager.Frontend.EditorTools
             yield return NewCityPlayRunner.Until(() => !AreaLoader.Instance.IsLoading && AreaLoader.Instance.CurrentArea, 120);
             Dusk();
 
-            // 25 Dec: low 3/4 cinematic framings (camera pitch 12-20 degrees, no UI), golden hour / dusk / night, every area of the city. Each shot is saved for both modes.
-            var spots = new (CityAreaId area, string name, string[] points, float dist, float pitch, float yaw, Light light)[]
-            {   // 25 Dec: three renders that sit next to the painted key art (MainMenuBackground / CityLoading): the key art's high 3/4 isometric view (camera yaw 45, pitch ~42 degrees down), dusk with lit windows and lamps
-                (CityAreaId.A2_StadiumQuarter, "A2_StadiumPlaza_Dusk", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone, CityPointIds.A2_CameraStart }, 58f, 5f, 0f, Light.Dusk),
-                (CityAreaId.A2_StadiumQuarter, "A2_FanZone_Dusk", new[] { CityPointIds.A2_FanZone, CityPointIds.A2_GateMain, CityPointIds.A2_CameraStart }, 52f, 4f, 24f, Light.Dusk),
-                (CityAreaId.A6_NorthEnd, "A6_EstateStreet_Dusk", new[] { CityPointIds.A6_PubNorthEnd, CityPointIds.A6_CornerBramley, CityPointIds.A6_CameraStart }, 50f, 5f, -10f, Light.Dusk),
-            };
-            foreach (var s in spots)
+            // 25 Dec: one hero shot per area in the painted key art's style: high 3/4 aerial (about 40 degrees down), the landmark in the upper third, a street
+            // receding diagonally (camera heading = subject -> landmark, turned 32 degrees), the subject (pub / corner / gate, where the crowd and vans stand) in the mid-ground, dusk, no HUD,
+            // post-processing on (Render copies the game camera's URP data). Points are the real CityPointIds baked into the area scenes.
+            var heroes = new (CityAreaId area, string name, string[] subject, string landmark, float dist, float turn)[]
             {
-                if (AreaLoader.Instance.CurrentId != s.area)
+                (CityAreaId.A1_MarketStreet, "Hero_A1_HighStreetPub", new[] { CityPointIds.A1_PubTheCrown, CityPointIds.A1_CornerMarketCross }, CityPointIds.A1_Landmark, 56f, 32f),
+                (CityAreaId.A2_StadiumQuarter, "Hero_A2_StadiumPlaza", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone }, CityPointIds.A2_Stadium, 62f, -32f),
+                (CityAreaId.A3_CivicSquare, "Hero_A3_TownHall", new[] { CityPointIds.A3_Square, CityPointIds.A3_Briefing }, CityPointIds.A3_TownHall, 56f, 32f),
+                (CityAreaId.A4_RailwayStationYard, "Hero_A4_StationYard", new[] { CityPointIds.A4_Arrival, CityPointIds.A4_Platform1 }, CityPointIds.A4_ClockTower, 56f, -32f),
+                (CityAreaId.A5_Seafront, "Hero_A5_Promenade", new[] { CityPointIds.A5_CornerPromenade, CityPointIds.A5_CornerArcade }, CityPointIds.A5_BigWheel, 62f, 32f),
+                (CityAreaId.A6_NorthEnd, "Hero_A6_NorthEnd", new[] { CityPointIds.A6_CornerBramley, CityPointIds.A6_PubNorthEnd }, CityPointIds.A6_TowerBlock, 56f, -32f),
+                (CityAreaId.A7_EastDocks, "Hero_A7_ContainerYard", new[] { CityPointIds.A7_CornerContainerYard, CityPointIds.A7_CornerCraneQuay }, CityPointIds.A7_Cranes, 62f, 32f),
+                (CityAreaId.A8_OldTown, "Hero_A8_ChurchSquare", new[] { CityPointIds.A8_Square, CityPointIds.A8_CornerMarketCross }, CityPointIds.A8_Church, 58f, -32f),
+            };
+            foreach (var h in heroes)
+            {
+                if (AreaLoader.Instance.CurrentId != h.area)
                 {
-                    if (!File.Exists(CityAreaCatalog.Get(s.area).ScenePath)) { P("SKIP " + s.name + ": no scene " + CityAreaCatalog.Get(s.area).ScenePath); continue; }
-                    AreaLoader.Instance.Load(s.area);
-                    float t0 = Time.realtimeSinceStartup;
-                    yield return NewCityPlayRunner.Until(() => !AreaLoader.Instance.IsLoading && AreaLoader.Instance.CurrentId == s.area, 90);
-                    if (AreaLoader.Instance.CurrentId != s.area) { P("SKIP " + s.name + ": area did not load " + AreaLoader.Instance.LastError); continue; }
+                    if (!File.Exists(CityAreaCatalog.Get(h.area).ScenePath)) { P("SKIP " + h.name + ": no scene " + CityAreaCatalog.Get(h.area).ScenePath); continue; }
+                    AreaLoader.Instance.Load(h.area);
+                    yield return NewCityPlayRunner.Until(() => !AreaLoader.Instance.IsLoading && AreaLoader.Instance.CurrentId == h.area, 90);
+                    if (AreaLoader.Instance.CurrentId != h.area) { P("SKIP " + h.name + ": area did not load " + AreaLoader.Instance.LastError); continue; }
                     yield return 1f;
                 }
-                Lit(s.light); yield return .6f;
-                var pt = s.points.Select(CityPointRegistry.Get).FirstOrDefault(p => p);
-                var focus = pt ? pt.Position : (AreaLoader.Instance.CurrentArea ? AreaLoader.Instance.CurrentArea.CameraStart : CityCameraRig.Instance.Focus);
-                P(s.name + " area " + AreaLoader.Instance.CurrentId + " focus " + (pt ? pt.Id : "start") + " " + focus);
-                yield return Shot(s.name, focus, s.dist, s.pitch, s.yaw, hooligan: true, police: true);
+                Lit(Light.Dusk); yield return .6f;
+                var sp = h.subject.Select(CityPointRegistry.Get).FirstOrDefault(p => p); var lm = CityPointRegistry.Get(h.landmark);
+                if (!sp) { P("SKIP " + h.name + ": no subject point"); continue; }
+                var subject = sp.Position; var landmark = lm ? lm.Position : subject + Vector3.forward * 40f;
+                var toward = landmark - subject; toward.y = 0f;
+                float heading = Mathf.Atan2(toward.x, toward.z) * Mathf.Rad2Deg + h.turn;     // camera looks from the subject side toward the landmark, turned for the diagonal street
+                var focus = subject + toward * .22f;                                           // the subject sits low in the frame, the landmark in the upper third
+                P(h.name + " subject " + sp.Id + " " + subject + " landmark " + (lm ? lm.Id : "none") + " heading " + heading.ToString("0"));
+                var rig = CityCameraRig.Instance;
+                float dPitch = 40f - (rig ? rig.PitchFor(h.dist) : 37f), dYaw = heading - (rig ? rig.Yaw : 45f);
+                yield return Shot(h.name, focus, h.dist, dPitch, dYaw, hooligan: true, police: true);
             }
 
             yield break;   // 25 Dec: the pool is the two key arts + these scenery renders for every mode; no crew / van shots
