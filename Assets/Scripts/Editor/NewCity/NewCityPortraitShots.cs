@@ -83,7 +83,7 @@ namespace HooliganManager.NewCity.EditorTools
                     pru.AddSingleGO(go);
                     foreach (var lg in go.GetComponentsInChildren<LODGroup>()) { lg.fadeMode = LODFadeMode.None; lg.ForceLOD(0); }
                     foreach (var rd in go.GetComponentsInChildren<Renderer>()) if (rd.name.ToLowerInvariant().Contains("shield") || rd.transform.parent && rd.transform.parent.name.ToLowerInvariant().Contains("shield")) rd.enabled = false;   // riot shield hides the face
-                    if (name.Contains("Riot")) sb.AppendLine("RIOT renderers: " + string.Join(", ", go.GetComponentsInChildren<Renderer>().Select(r => r.name + (r.enabled ? "" : "(off)"))));
+                    if (name.Contains("Riot")) sb.AppendLine("RIOT materials: " + string.Join(" ; ", go.GetComponentsInChildren<Renderer>().Select(r => r.name + "=" + string.Join(",", r.sharedMaterials.Select(m => m ? m.name : "null")))));
                     var head = anim ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
                     if (!head) { sb.AppendLine("SKIP " + name + " (no head bone)"); Object.DestroyImmediate(go); continue; }
                     Vector3 hp = head.position; float headTop = hp.y + .21f;
@@ -94,6 +94,7 @@ namespace HooliganManager.NewCity.EditorTools
                     Vector3 fwd = Vector3.ProjectOnPlane(go.transform.forward, Vector3.up).normalized; if (fwd.sqrMagnitude < .01f) fwd = Vector3.forward;
                     var dir = Quaternion.Euler(6f, 28f, 0f) * -fwd;
                     pru.camera.transform.position = focus + dir * dist; pru.camera.transform.LookAt(focus);
+                    pru.camera.nearClipPlane = name.Contains("Riot") ? Mathf.Max(.1f, Vector3.Distance(pru.camera.transform.position, hp) - .125f) : .1f;   // riot: clip away the solid visor in front of the face
                     Color32[] Shot(Color bg) { pru.camera.backgroundColor = bg; pru.BeginStaticPreview(new Rect(0, 0, Big, Big)); pru.camera.Render(); var t = pru.EndStaticPreview(); var px = t.GetPixels32(); Object.DestroyImmediate(t); return px; }
                     var onBlack = Shot(Color.black); var onWhite = Shot(Color.white); var outPx = new Color32[onBlack.Length];
                     for (int i = 0; i < outPx.Length; i++)
