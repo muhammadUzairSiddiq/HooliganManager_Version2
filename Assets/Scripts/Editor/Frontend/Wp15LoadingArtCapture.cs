@@ -228,6 +228,8 @@ namespace HooliganManager.Frontend.EditorTools
                 var lights = UnityEngine.Object.FindObjectsByType<UnityEngine.Light>(FindObjectsSortMode.None).Where(l => l.enabled && l.type != LightType.Directional).ToList();
                 P("diag non-directional lights: " + lights.Count);
                 SaveDiag("diag_normal", Render(rig, focus, dist, pitchDelta, yawDelta));
+                foreach (var fm in new[] { 1, 2, 3, 4 }) { Shader.SetGlobalFloat("_HCFoliageDebug", fm); SaveDiag("diag_fdbg" + fm, Render(rig, focus, dist, pitchDelta, yawDelta)); }   // perf-lane foliage-debug views at the same camera
+                Shader.SetGlobalFloat("_HCFoliageDebug", 0);
                 foreach (var l in lights) l.enabled = false;
                 SaveDiag("diag_nolights", Render(rig, focus, dist, pitchDelta, yawDelta));
                 foreach (var l in lights) l.enabled = true;
