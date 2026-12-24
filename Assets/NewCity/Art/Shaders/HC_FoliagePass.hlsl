@@ -7,6 +7,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
 TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+float _HCFoliageDebug;   // global, set by bridge foliage-debug:N (0 off, 1 atlas albedo unlit, 2 vertex tint, 3 solid green, 4 ambient, 5 normal, 6 uv)
 
 CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
@@ -89,6 +90,11 @@ half4 FoliageFragment(Varyings input) : SV_Target0
     half alpha = AlphaDiscard(tex.a, _Cutoff);
     half3 albedo = tex.rgb * _BaseColor.rgb * input.tintAO.rgb;
     half3 n = input.normalWS * rsqrt(max(dot(input.normalWS, input.normalWS), 1e-6h));   // zero-length interpolated normal must not give NaN
+    if (_HCFoliageDebug > 0.5)
+    {
+        half3 dbg = _HCFoliageDebug < 1.5 ? tex.rgb : _HCFoliageDebug < 2.5 ? input.tintAO.rgb : _HCFoliageDebug < 3.5 ? half3(0, 1, 0) : _HCFoliageDebug < 4.5 ? input.ambientFog.rgb : _HCFoliageDebug < 5.5 ? n * 0.5h + 0.5h : half3(frac(input.uv), 0);
+        return half4(dbg, alpha);
+    }
     half ao = input.tintAO.a;
 
     // Shadows are read slightly outside the crown: the canopy shades its inside, not every leaf its neighbour.
