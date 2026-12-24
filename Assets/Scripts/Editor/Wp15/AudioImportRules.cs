@@ -26,9 +26,9 @@ namespace HooliganManager.Frontend.EditorTools
             {
                 long size = 0; try { size = new FileInfo(p).Length; } catch { }
                 s.loadType = size > 300 * 1024 ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
-                imp.forceToMono = true; imp.preloadAudioData = false;
+                imp.forceToMono = true; s.preloadAudioData = false;
             }
-            else { s.loadType = AudioClipLoadType.Streaming; imp.forceToMono = game; imp.preloadAudioData = false; }
+            else { s.loadType = AudioClipLoadType.Streaming; imp.forceToMono = game; s.preloadAudioData = false; }
             imp.defaultSampleSettings = s;
         }
 
