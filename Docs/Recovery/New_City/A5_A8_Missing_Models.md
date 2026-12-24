@@ -28,7 +28,7 @@ WP4/WP5 kits: terraces, shops, the chippy, props, vehicles and rails.
 | 5 | A5 | **Sea-wall corner and return pieces** for the wheel plinth (90 degree corners) | The plinth corners use 8 m-scaled straight pieces that overlap at the corners | 1500 | scaled `Seafront_Promenade_W10` |
 | 6 | A5 | **Beach dressing**: deckchair set, windbreak, beach umbrella, rowing boat on the sand | The beach is bare sand apart from huts and groynes | 600 each | none |
 | 7 | A5 | **Fish & chips kiosk** (seafront style, not the high-street corner shop) | Seafront feel. The A1 chippy model is reused today | 3000 | `CornerShop_Chippy_L` |
-| 8 | A6 | **Estate props** (24 Dec DONE: bin store, playground, estate wall, graffiti wall in Models/NorthEnd; still open: satellite dishes, boarded windows) | Poorer estate look without new buildings | 600-1500 | bins and bollards from the kit |
+| 8 | A6 | **Estate props** (24 Dec DONE: bin store, playground, estate wall, graffiti wall in Models/NorthEnd; plus boarded houses, satellite dishes, chain-link, burnt-out car, goals, car-park bays, corner bookies) | Poorer estate look without new buildings | 600-1500 | bins and bollards from the kit |
 | 9 | A8 | **Old Town pub** (timber-framed inn with a hanging sign board) | The Old Town has no rival pub. The Away final chapter may want one | 8000 | none (no Pub point in A8) |
 | 10 | A8 | **Cobbled street edge**: low stone kerb and gutter for the cobbled lanes | Square and alley edges are plain cuts | 300 / 10 m | none |
 

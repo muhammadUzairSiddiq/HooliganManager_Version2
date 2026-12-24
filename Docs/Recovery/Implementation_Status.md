@@ -43,6 +43,39 @@ Update 24 Dec (later):
 - Blender previews (kit FBX, the Unity layout): 7 shots at 1920x1080 in `Artifacts/NewCity/Areas/A6/`. These are Blender renders, not Unity captures.
 - `editor-compile.ps1` now takes `HM_COMPILE_OVERRIDE`, so a scratchpad draft can be compiled before it is copied into `Assets/`. Both gates: 0 errors.
 
+A6 gameplay layout + dressing pass (24 Dec, manager level-design rules + `NewCityAreaVisibilityAudit`; editor and player compile 0 errors; no renders, by the developer's rule):
+- Rules applied. The camera sits south-west of its focus, so:
+  - tall blocks (4-storey estate blocks, the 12-storey tower) sit only on the north back edge;
+  - within 25 m of the A2 border (z < -75), nothing is over 2 floors (6.2 m colliders): garages, a car park and 2-storey rows;
+  - the blocks west of Stadium Road are set back to x -72, so the road and its points stay visible.
+- Per point:
+  - **Tower:** moved to (50..68, 82..98) on the back edge, because at its old place it hid Station Road north and the east lane. The landmark point is now in front of it at (62,72) instead of inside it.
+  - **Estate yard (-16,-15):** the middle estate block that hid the Bramley shop forecourts moved to the back edge as "Estate block back". The yard (61 x 47 m) is now:
+    - a car park on the west, 4 x 6 bays with parked cars;
+    - a 24 x 24 m ball court in the middle, which is the fight arena, with markings and kids' goals;
+    - a playground on the east;
+    - garages and 2 bin stores on the north, all low;
+    - open on 3 sides: the Estate Road gate gap, Stadium Road and Hope Street.
+  - **Rec ground (60,-66):** a kickabout pitch with lines, goals, paths, benches and trees, railings on Station Road and chain-link on the garage lane.
+  - **North End Arms (34.5,-32.5):** unchanged on the Estate Road x Hope Street corner. Its second way in is a rear car park from Hope Street, with a bin store; back gardens sit behind chain-link.
+  - **Police bays:** Estate Road (-24,-35.3) and Station Road (95.3,-4), with the vans at the north and west kerbs.
+  - **Arrival (-58,-88):** a low car park with bays, a burnt-out car and a chain-link fence with a gap on the west side. Shops ("S mid W", 2 floors) face Stadium Road. A corner bookies + takeaway (new model) is on the Stadium Road x Estate Road corner.
+  - **Bramley shops / corner shop:** the forecourt to the south is now clear (low garages only).
+  - **Estate green:** paths, railings, trees, benches and bins.
+- New Blender pieces in `Models/NorthEnd`, LOD0 tris:
+  - BoardedHouse_W5: 324 (3 placed in terrace rows)
+  - CornerBookies: 218
+  - SatelliteDish: 38 (10 on row fronts)
+  - GraffitiDecal: 32
+  - ChainLink_W5: 112
+  - BurntCar: 128 (2 placed)
+  - Goalposts: 66 (4 placed)
+  - CarParkBays_6: 16 (22 rows)
+- Not checked:
+  - the visibility audit and the NavMesh in the editor;
+  - the model yaw of the new pieces;
+  - `render_area_layout.py a6()` still shows the old layout (no renders wanted for now).
+
 Not done (needs the editor, after the test round):
 - For each area: `build:A6`, then `stream-layout:apply`, then `stream-split`.
 - In the editor, check the yaw and footprints of the NorthEnd pieces, and that Unity creates `.meta` files on import (the FBX are committed without metas).

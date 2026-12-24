@@ -1248,10 +1248,36 @@ namespace HooliganManager.NewCity.EditorTools
             var d = g.Dress;
             if (d != null) d.ShopRows.UnionWith(new[] { "Bramley shops", "Pub row", "S mid N" });
 
-            // south band
-            g.PerimeterBlock("SW", -110, -100, -67, -49);
-            g.PerimeterBlock("S mid", -49, -100, 12, -49);
+            // 24 Dec gameplay layout (manager rules + area-visibility-audit): the camera sits SOUTH-WEST of what it
+            // looks at, so tall blocks only on the north back edge; 2 floors (6.2 m) at most within 25 m of the A2
+            // border (z < -75) and on the camera side of streets; key points on corners/open roads with 8-12 m
+            // forecourts; blocks west of Stadium Road set back to x -72 so the road and its points stay visible.
+            if (d != null) d.ShopRows.Add("S mid W");
+
+            // ---- south band (A2 border): low only. SW: terrace on Estate Road, car park + garages by the arrival point
+            g.Row("SW N a", -106, -61, -86, -52, 2, 5f, Facing.North, RowEnds.Ends);
+            NorthEndHouse(g, "SW boarded 1", -86, -61, -81, -52, Facing.North);
+            NorthEndHouse(g, "SW boarded 2", -81, -61, -76, -52, Facing.North);
+            g.Row("SW N b", -76, -61, -70, -52, 2, 5f, Facing.North, RowEnds.Ends);
+            g.Zone("SW car park", -100, -97, -70, -64, GB.Asphalt, .04f);
+            LaterSolid(g, "SW garages 1", Rect.MinMaxRect(-110, -97, -104, -82), 2.6f, GB.Industrial, KitA58, "NorthEnd_Garages_W15", new Vector3(-104, 0, -97), -90f);
+            LaterSolid(g, "SW garages 2", Rect.MinMaxRect(-110, -81, -104, -66), 2.6f, GB.Industrial, KitA58, "NorthEnd_Garages_W15", new Vector3(-104, 0, -81), -90f);
+            // S mid: corner bookies/takeaway on Stadium Road x Estate Road, shops facing Stadium Road (arrival side)
+            LaterSolid(g, "Corner bookies", Rect.MinMaxRect(-49, -61, -39, -51), 6.2f, GB.Shop, KitNorthEnd, "NorthEnd_CornerBookies", new Vector3(-49, 0, -51), 90f);
+            g.Row("S mid W", -49, -91, -40, -61, 2, 5f, Facing.West, RowEnds.Ends);
+            g.Row("S mid N", -36, -61, 12, -52, 2, 5f, Facing.North, RowEnds.Ends);
+            g.Row("S mid E", 3, -91, 12, -64, 2, 5f, Facing.East, RowEnds.Ends);
+            for (int i = 0; i < 2; i++)
+            {
+                float x = -38 + i * 16;
+                LaterSolid(g, "S mid garages " + (i + 1), Rect.MinMaxRect(x, -97, x + 15, -91), 2.6f, GB.Industrial, KitA58, "NorthEnd_Garages_W15", new Vector3(x + 15, 0, -91), 180f);
+            }
+            // rec ground: kids' kickabout pitch, paths, garages on the lane behind
             g.Zone("Rec ground", 28, -88, 91, -49, GB.Grass, .05f);
+            g.Zone("Rec path N", 30, -55, 89, -53, GB.Pavement, .07f);
+            g.Zone("Rec path E", 85, -88, 87, -55, GB.Pavement, .07f);
+            foreach (var r in new[] { Rect.MinMaxRect(42, -80, 78, -79.88f), Rect.MinMaxRect(42, -58.12f, 78, -58), Rect.MinMaxRect(42, -80, 42.12f, -58), Rect.MinMaxRect(77.88f, -80, 78, -58), Rect.MinMaxRect(59.94f, -80, 60.06f, -58) })
+                g.Decal("Pitch line", r.xMin, r.yMin, r.xMax, r.yMax, .08f, GB.Marking);
             for (int i = 0; i < 3; i++)
             {
                 float x = 31 + i * 16;
@@ -1259,41 +1285,56 @@ namespace HooliganManager.NewCity.EditorTools
             }
             g.Fence("Rec ground fence", 79, -97, 91, -97);
 
-            // middle band: terraces, the estate yard, the pub
-            g.PerimeterBlock("W mid", -110, -31, -67, 16);
-            g.Zone("Estate yard", -49, -31, 12, 3, GB.Yard, .04f);
-            LaterSolid(g, "Estate block S", Rect.MinMaxRect(-45, 3, -9, 16), 13f, GB.TerraceAlt, KitA58, "NorthEnd_EstateBlock_4S", new Vector3(-45, 0, 3), 0f);
+            // ---- middle band: terraces (set back from Stadium Road), the estate yard, the pub
+            g.PerimeterBlock("W mid", -110, -31, -72, 16);
+            g.Zone("Estate yard", -49, -31, 12, 16, GB.Yard, .04f);
+            g.Zone("Estate ball court", -28, -27, -4, -3, GB.Asphalt, .06f);   // the yard's fight arena (crowd 20-40)
+            foreach (var r in new[] { Rect.MinMaxRect(-28, -27, -4, -26.88f), Rect.MinMaxRect(-28, -3.12f, -4, -3), Rect.MinMaxRect(-28, -27, -27.88f, -3), Rect.MinMaxRect(-4.12f, -27, -4, -3), Rect.MinMaxRect(-28, -15.06f, -4, -14.94f) })
+                g.Decal("Court line", r.xMin, r.yMin, r.xMax, r.yMax, .085f, GB.Marking);
+            g.Zone("Estate car park", -47, -28, -31, 6, GB.Asphalt, .06f);
+            for (int i = 0; i < 2; i++)
+            {
+                float x = -47 + i * 16;
+                LaterSolid(g, "Estate garages " + (i + 1), Rect.MinMaxRect(x, 9, x + 15, 15), 2.6f, GB.Industrial, KitA58, "NorthEnd_Garages_W15", new Vector3(x, 0, 9), 0f);
+            }
             LaterSolid(g, "North End Arms", Rect.MinMaxRect(28, -31, 41, -20), 12f, GB.Pub, KitA58, "Pub_NorthEnd", new Vector3(28, 0, -31), 0f);
             g.Row("Pub row", 44, -31, 91, -22, 2, 5f, Facing.South, RowEnds.Ends);
-            g.Row("Bramley back row", 28, 7, 91, 16, 2, 5f, Facing.North, RowEnds.Ends);
-            g.Zone("Pub yard", 28, -20, 91, 7, GB.Yard, .04f);
+            g.Row("Bramley back row a", 28, 7, 56, 16, 2, 5f, Facing.North, RowEnds.Ends);
+            NorthEndHouse(g, "Bramley boarded", 56, 7, 61, 16, Facing.North);
+            g.Row("Bramley back row b", 61, 7, 91, 16, 2, 5f, Facing.North, RowEnds.Ends);
+            g.Zone("Pub car park", 28, -20, 58, 7, GB.Asphalt, .04f);           // the pub's back way in from Hope Street
+            g.Zone("Back gardens", 60, -20, 91, 7, GB.Grass, .05f);
 
-            // north band: shops on Bramley Street, the estate green, second block, the tower (far side)
-            g.PerimeterBlock("NW", -110, 32, -67, 100);
+            // ---- north band: shops on Bramley Street, the estate green, car park; tall blocks only on the back edge
+            g.PerimeterBlock("NW", -110, 32, -72, 100);
             g.Row("Bramley shops", -49, 32, 12, 41, 2, 5f, Facing.South, RowEnds.Ends);
-            g.Zone("Estate green", -49, 44, 58, 80, GB.Grass, .05f);
-            LaterSolid(g, "Estate block N", Rect.MinMaxRect(-45, 84, -9, 97), 13f, GB.TerraceAlt, KitA58, "NorthEnd_EstateBlock_4S", new Vector3(-45, 0, 84), 0f);
-            g.Row("North row", -5, 88, 58, 97, 2, 5f, Facing.South, RowEnds.Ends);
-            LaterSolid(g, "Tower block", Rect.MinMaxRect(62, 72, 80, 88), 42f, GB.TerraceAlt, KitA58, "NorthEnd_TowerBlock_12S", new Vector3(62, 0, 72), 0f);
             g.Row("Tower row", 28, 32, 91, 41, 2, 5f, Facing.South, RowEnds.Ends);
+            g.Zone("Estate green", -49, 44, 58, 80, GB.Grass, .05f);
+            g.Zone("Green path E-W", -49, 61, 58, 63, GB.Pavement, .07f);
+            g.Zone("Green path N-S", 3, 44, 5, 80, GB.Pavement, .07f);
+            g.Zone("Tower car park", 60, 46, 90, 80, GB.Asphalt, .04f);
+            LaterSolid(g, "Estate block N", Rect.MinMaxRect(-45, 84, -9, 97), 13f, GB.TerraceAlt, KitA58, "NorthEnd_EstateBlock_4S", new Vector3(-45, 0, 84), 0f);
+            LaterSolid(g, "Estate block back", Rect.MinMaxRect(-3, 84, 33, 97), 13f, GB.TerraceAlt, KitA58, "NorthEnd_EstateBlock_4S", new Vector3(-3, 0, 84), 0f);
+            g.Row("North row", 36, 88, 47, 97, 2, 5f, Facing.South, RowEnds.Ends);
+            LaterSolid(g, "Tower block", Rect.MinMaxRect(50, 82, 68, 98), 42f, GB.TerraceAlt, KitA58, "NorthEnd_TowerBlock_12S", new Vector3(50, 0, 82), 0f);
 
-            g.Point(A6_TowerBlock, P.Landmark, "Tower block", 71, 80, 8f);
+            g.Point(A6_TowerBlock, P.Landmark, "Tower block", 62, 72, 8f);
             g.Point(A6_PubNorthEnd, P.Pub, "North End Arms", 34.5f, -32.5f, 3f);
-            g.Point(A6_CornerEstateYard, P.Corner, "ESTATE YARD", -18, -14, 5f);
-            g.Point(A6_CornerRecGround, P.Corner, "REC GROUND", 60, -62, 5f);
+            g.Point(A6_CornerEstateYard, P.Corner, "ESTATE YARD", -16, -15, 5f);
+            g.Point(A6_CornerRecGround, P.Corner, "REC GROUND", 60, -66, 5f);
             g.Point(A6_CornerBramley, P.Corner, "BRAMLEY SHOPS", -46, 30.5f, 3f);
             g.Point(A6_ShopCorner, P.Shop, "Bramley corner shop", -30, 30.5f, 2.5f);
             g.Point(A6_Arrival, P.Arrival, "AWAY ARRIVAL (from the stadium)", -58, -88, 6f);
             g.Point(A6_Extraction, P.Extraction, "EXTRACTION (Station Road)", 100, -88, 8f);
-            g.Point(A6_PoliceBayEstate, P.PoliceBay, "Police vans (Estate Road)", -30, -37, 3f, new Vector3(8, 0, 3.2f));
-            g.Point(A6_PoliceBayStation, P.PoliceBay, "Police vans (Station Road)", 97, -10, 3f, new Vector3(3.2f, 0, 8));
+            g.Point(A6_PoliceBayEstate, P.PoliceBay, "Police vans (Estate Road)", -24, -35.3f, 3f, new Vector3(14, 0, 3.2f));
+            g.Point(A6_PoliceBayStation, P.PoliceBay, "Police vans (Station Road)", 95.3f, -4, 3f, new Vector3(3.2f, 0, 14));
             g.Point(A6_LaneSouth, P.SpawnLane, "To the STADIUM", -58, -96, 6f);
             g.Point(A6_LaneRival, P.SpawnLane, "Their firm (north)", -58, 96, 6f);
             g.Point(A6_LaneEast, P.SpawnLane, "Station Road north", 100, 96, 6f);
             g.Point(A6_CameraStart, P.CameraStart, "Camera start", -10, -30, 2f);
 
             g.Route(A6_RouteLocals, "Locals to the pub", false, new[] { V(-58, -88), V(-58, -43), V(30, -43), V(34.5f, -32.5f) }, A6_Arrival, A6_PubNorthEnd);
-            g.Route(A6_RouteEstate, "Estate yard loop", true, new[] { V(-45, -27), V(8, -27), V(8, 0), V(-45, 0) }, A6_CornerEstateYard);
+            g.Route(A6_RouteEstate, "Estate yard loop", true, new[] { V(-30, -29), V(-2, -29), V(-2, -1), V(-30, -1) }, A6_CornerEstateYard);
 
             NorthEndPieces(g);
             if (d != null) DressNorthEnd(d);
@@ -1310,6 +1351,37 @@ namespace HooliganManager.NewCity.EditorTools
             LaterBlocker(g, name, x, z, foot, 0f, d != null && d.KitPiece(KitNorthEnd, model, new Vector3(x, 0, z), yaw, Vector3.one));
         }
 
+        /// <summary>Boarded-up terrace house (5 m module, 2 floors) in a row's slot; footprint like a row module.</summary>
+        static void NorthEndHouse(Greybox g, string name, float x1, float z1, float x2, float z2, Facing f)
+        {
+            var r = Rect.MinMaxRect(x1, z1, x2, z2);
+            LaterFrame(f, r, out var origin, out _, out float yaw, out _);
+            LaterSolid(g, name, r, 2 * Greybox.Storey, GB.Terrace, KitNorthEnd, "NorthEnd_BoardedHouse_W5", origin, yaw);
+        }
+
+        /// <summary>Walkable dressing (bay markings, wall dishes, graffiti decals): model only, no footprint.</summary>
+        static void NorthEndDecor(Greybox g, string model, float x, float z, float yaw)
+        {
+            g.Dress?.KitPiece(KitNorthEnd, model, new Vector3(x, 0, z), yaw, Vector3.one);
+        }
+
+        static readonly string[] NorthEndCars = { "Car_Hatchback_White", "Car_Saloon_Grey", "Car_Estate_Red", "Car_Hatchback_Silver", "Van_Panel_White", "Car_Saloon_Blue", "Car_Estate_Silver", "Car_Hatchback_Red" };
+
+        /// <summary>6 bays (15 m) centred at (x, z), open to the aisle in the yaw direction; parks a car in some bays.</summary>
+        static void NorthEndBays(Greybox g, float x, float z, float yaw, int seed)
+        {
+            NorthEndDecor(g, "NorthEnd_CarParkBays_6", x, z, yaw);
+            var d = g.Dress; if (d == null) return;
+            bool alongZ = Mathf.Abs(Mathf.Abs(yaw) - 90f) < 1f;
+            for (int k = 0; k < 6; k++)
+            {
+                if ((seed * 7 + k * 3) % 5 >= 3) continue;   // ~60 % full
+                float o = -6.25f + 2.5f * k;
+                float cx = alongZ ? x : x + o, cz = alongZ ? z + o : z;
+                d.Vehicle(NorthEndCars[(seed + k) % NorthEndCars.Length], cx, cz, yaw + ((seed + k) % 2 == 0 ? 0f : 180f));
+            }
+        }
+
         static void NorthEndPieces(Greybox g)
         {
             // estate yard frontage on Estate Road: low wall + railing, gate gap x -29..-9 for the yard crowd and the police line
@@ -1320,42 +1392,96 @@ namespace HooliganManager.NewCity.EditorTools
                 NorthEndPiece(g, "Graffiti wall W " + z, "NorthEnd_GraffitiWall_W10", 28.6f, z, 90f, new Vector3(10f, 2.5f, .55f));
             foreach (var x in new[] { 40f, 80f })
                 NorthEndPiece(g, "Graffiti wall N " + x, "NorthEnd_GraffitiWall_W10", x, -49.5f, 180f, new Vector3(10f, 2.5f, .55f));
-            // estate yard bin store (in place of loose bins) and the playground on the estate green
-            NorthEndPiece(g, "Bin store", "NorthEnd_BinStore", -38f, -14f, 0f, new Vector3(6.2f, 2.2f, 3.3f));   // clear of the yard loop (x -45 / z 0) and crowd (x > -30)
-            NorthEndPiece(g, "Playground", "NorthEnd_Playground", -36f, 70f, 0f, new Vector3(12f, 1.2f, 10f));
+            // kids' goals at both pitch ends (no footprint: thin posts), chain-link between the pitch and the garage lane
+            NorthEndDecor(g, "NorthEnd_Goalposts", 42.3f, -69f, -90f);
+            NorthEndDecor(g, "NorthEnd_Goalposts", 77.7f, -69f, 90f);
+            foreach (var x in new[] { 33.5f, 38.5f, 43.5f, 48.5f, 58.5f, 63.5f, 68.5f, 73.5f })
+                NorthEndPiece(g, "Rec chain-link " + x, "NorthEnd_ChainLink_W5", x, -88.3f, 0f, new Vector3(5f, 2f, .1f));
+
+            // estate yard: car park (west), ball court (centre, the fight arena), playground (east), garages + bin stores (north)
+            NorthEndBays(g, -44.5f, -19.5f, -90f, 1); NorthEndBays(g, -44.5f, -4.5f, -90f, 2);
+            NorthEndBays(g, -33.5f, -19.5f, 90f, 3); NorthEndBays(g, -33.5f, -4.5f, 90f, 4);
+            NorthEndPiece(g, "Burnt-out car (yard)", "NorthEnd_BurntCar", -39f, 3.5f, 10f, new Vector3(1.8f, 1.4f, 4.3f));
+            NorthEndDecor(g, "NorthEnd_Goalposts", -16f, -26.6f, 180f);
+            NorthEndDecor(g, "NorthEnd_Goalposts", -16f, -3.4f, 0f);
+            NorthEndPiece(g, "Playground", "NorthEnd_Playground", 5.5f, -12f, 0f, new Vector3(12.3f, 1.2f, 10.3f));
+            NorthEndPiece(g, "Bin store yard 1", "NorthEnd_BinStore", -8f, 12.5f, 0f, new Vector3(6.2f, 2.2f, 3.3f));
+            NorthEndPiece(g, "Bin store yard 2", "NorthEnd_BinStore", 3f, 12.5f, 0f, new Vector3(6.2f, 2.2f, 3.3f));
+            NorthEndDecor(g, "NorthEnd_GraffitiDecal", -40f, 15.02f, 180f);
+            NorthEndDecor(g, "NorthEnd_GraffitiDecal", -22f, 15.02f, 180f);
+
+            // SW car park by the arrival point: bays, burnt-out car, chain-link on Stadium Road with an entrance gap
+            NorthEndBays(g, -92.5f, -94.5f, 180f, 5); NorthEndBays(g, -77.5f, -94.5f, 180f, 6);
+            NorthEndBays(g, -92.5f, -69.5f, 0f, 7); NorthEndBays(g, -77.5f, -69.5f, 0f, 8);
+            NorthEndPiece(g, "Burnt-out car (SW)", "NorthEnd_BurntCar", -96f, -82f, 30f, new Vector3(1.8f, 1.4f, 4.3f));
+            foreach (var z in new[] { -94.5f, -89.5f, -76f, -71f, -66f })
+                NorthEndPiece(g, "SW chain-link " + z, "NorthEnd_ChainLink_W5", -67.5f, z, 90f, new Vector3(5f, 2f, .1f));
+
+            // pub car park behind the North End Arms (second way in), back gardens behind a chain-link fence
+            NorthEndBays(g, 43.5f, -17.5f, 180f, 9); NorthEndBays(g, 43.5f, 4.5f, 0f, 10);
+            NorthEndPiece(g, "Bin store pub", "NorthEnd_BinStore", 31.5f, -17.5f, 180f, new Vector3(6.2f, 2.2f, 3.3f));
+            foreach (var z in new[] { -17.5f, -12.5f, -0.5f, 4.5f })
+                NorthEndPiece(g, "Pub yard chain-link " + z, "NorthEnd_ChainLink_W5", 59f, z, 90f, new Vector3(5f, 2f, .1f));
+
+            // tower car park: three bay rows, chain-link on the green side (gap at the path), bin store by the tower
+            foreach (var x in new[] { 67.5f, 82.5f })
+            {
+                NorthEndBays(g, x, 48.5f, 180f, 11 + (int)x); NorthEndBays(g, x, 60.5f, 0f, 12 + (int)x);
+                NorthEndBays(g, x, 65.5f, 180f, 13 + (int)x); NorthEndBays(g, x, 77.5f, 0f, 14 + (int)x);
+            }
+            foreach (var z in new[] { 48.5f, 53.5f, 58.5f, 68.5f, 73.5f, 78.5f })
+                NorthEndPiece(g, "Tower chain-link " + z, "NorthEnd_ChainLink_W5", 59.5f, z, 90f, new Vector3(5f, 2f, .1f));
+            NorthEndPiece(g, "Bin store tower", "NorthEnd_BinStore", 74f, 85f, 0f, new Vector3(6.2f, 2.2f, 3.3f));
+
+            // satellite dishes on the terraces' street fronts, graffiti on the estate block ends
+            foreach (var z in new[] { -18f, -6f, 4f }) NorthEndDecor(g, "NorthEnd_SatelliteDish", -72f, z, -90f);
+            foreach (var x in new[] { -101f, -93f, -73f }) NorthEndDecor(g, "NorthEnd_SatelliteDish", x, -52f, 180f);
+            foreach (var x in new[] { 36f, 49f, 74f, 86f }) NorthEndDecor(g, "NorthEnd_SatelliteDish", x, 16f, 180f);
+            NorthEndDecor(g, "NorthEnd_GraffitiDecal", -45.02f, 90.5f, 90f);
+            NorthEndDecor(g, "NorthEnd_GraffitiDecal", 33.02f, 90.5f, -90f);
         }
 
         static void DressNorthEnd(Dresser d)
         {
-            // heavy police: riot van and vans in both bays, cars at the junctions
-            d.Vehicle("PoliceRiotVan", -30f, -37f, 90f);
-            d.Vehicle("PoliceVan", -18f, -37f, 90f);
-            d.Vehicle("PoliceVan", 97f, -10f, 0f);
-            d.Vehicle("PoliceCar", 97f, 4f, 0f);
-            d.Vehicle("PoliceCar", -55f, -70f, 0f);
+            // heavy police, parked at the kerb (vans 2.4 m wide: centre 1.2 m off the kerb line, not in the lane)
+            d.Vehicle("PoliceRiotVan", -30f, -35.3f, 90f);
+            d.Vehicle("PoliceVan", -18f, -35.3f, 90f);
+            d.Vehicle("PoliceVan", 95.3f, -10f, 0f);
+            d.Vehicle("PoliceCar", 95.1f, 2f, 0f);
+            d.Vehicle("PoliceCar", -53.1f, -70f, 0f);
             d.Line("Barrier_Crowd_Police", new Vector3(44, 0, -33), new Vector3(60, 0, -33));
-            string[] cars = { "Car_Hatchback_White", "Car_Saloon_Grey", "Car_Estate_Red", "Car_Hatchback_Yellow", "Van_Panel_White", "Car_Saloon_Blue" };
             int k = 0;
             for (float x = -104f; x < 90f; x += 12f, k++)
             {
                 if (Mathf.Abs(x + 58f) < 10f || Mathf.Abs(x - 20f) < 10f || k % 4 == 3) continue;
-                d.Vehicle(cars[k % cars.Length], x, 27.4f, k % 2 == 0 ? 90f : -90f);
+                d.Vehicle(NorthEndCars[k % NorthEndCars.Length], x, 27.95f, k % 2 == 0 ? 90f : -90f);
             }
             for (float x = -100f; x < 100f; x += 14f, k++)
-                if (Mathf.Abs(x + 58f) > 10f && Mathf.Abs(x - 20f) > 10f && Mathf.Abs(x + 30f) > 8f && k % 3 != 0) d.Vehicle(cars[k % cars.Length], x, -44.6f, 90f);
-            // estate yard and green: bins, bollards, a few trees
-            foreach (var p in new[] { V(4, 0), V(10, -28) }) d.Prop("Bin_Wheelie", p.x, p.y, 0f);   // -44/-36: now the bin store
+                if (Mathf.Abs(x + 58f) > 10f && Mathf.Abs(x - 20f) > 10f && Mathf.Abs(x + 14f) > 12f && k % 3 != 0) d.Vehicle(NorthEndCars[k % NorthEndCars.Length], x, -44.95f, 90f);
 
-            foreach (var x in new[] { -26f, -19f, -12f }) d.Prop("Bollard", x, -31.3f, 0f);   // in the estate wall's gate gap
+            // wheelie bins by the bin stores and front doors, bollards in the estate wall's gate gap
+            foreach (var p in new[] { V(-12, 11.5f), V(-11, 11.5f), V(7.5f, 11.5f), V(10, -28), V(29.5f, -14.5f), V(30.5f, -14.5f), V(80, 84), V(-95, -50.5f), V(-84, -50.5f), V(58.5f, 18) })
+                d.Prop("Bin_Wheelie", p.x, p.y, 0f);
+            foreach (var x in new[] { -26f, -19f, -12f }) d.Prop("Bollard", x, -31.3f, 0f);
+
+            // trees: estate green, yard corners, rec ground, back gardens
             int seed = 101;
-            foreach (var t in new[] { V(-30, 60), V(-10, 70), V(20, 56), V(40, 66), V(0, 48) }) d.Tree(t.x, t.y, 1f, seed++);
-            foreach (var b in new[] { V(-20, 50), V(30, 50) }) d.Prop("Bench", b.x, b.y, 0f);
+            foreach (var t in new[] { V(-30, 54), V(-10, 72), V(20, 54), V(40, 70), V(-40, 72), V(50, 52), V(-14, 4), V(9, 4), V(8, -25), V(33, -85), V(34, -57), V(89, -80), V(89, -62), V(70, -10), V(84, 0) })
+                d.Tree(t.x, t.y, 1f, seed++);
+            // benches and litter bins on the green paths and the rec ground, railings on the green and rec ground edges
+            foreach (var b in new[] { V(-20, 59.5f), V(30, 59.5f), V(7, 70) }) d.Prop("Bench", b.x, b.y, 0f);
+            foreach (var b in new[] { V(55, -51.5f), V(65, -51.5f) }) d.Prop("Bench", b.x, b.y, 180f);
+            foreach (var b in new[] { V(-18, 59.5f), V(32, 59.5f), V(62, -51.5f) }) d.Prop("Bin", b.x, b.y, 0f);
+            d.Line("Railings", new Vector3(-48, 0, 44.3f), new Vector3(1, 0, 44.3f));
+            d.Line("Railings", new Vector3(7, 0, 44.3f), new Vector3(57, 0, 44.3f));
+            d.Line("Railings", new Vector3(90.6f, 0, -87), new Vector3(90.6f, 0, -73));
+            d.Line("Railings", new Vector3(90.6f, 0, -66), new Vector3(90.6f, 0, -50));
             d.Prop("Phone_Box", 14f, -32f, 90f);
 
-            // their firm outside the pub and in the yard, a police line on Estate Road
+            // their firm outside the pub and on the ball court, a police line on Estate Road
             int[] taunt = { 2, 3, 5, 4 }, idle = { 5, 1, 0 };
             d.Crowd("Rival: North End Arms", CityCrowd.Kit.Rival, Rect.MinMaxRect(28, -33.6f, 42, -31.4f), 16, new Vector3(34, 0, -44), taunt, 101);
-            d.Crowd("Rival: estate yard", CityCrowd.Kit.Rival, Rect.MinMaxRect(-30, -24, -6, -6), 18, new Vector3(-18, 0, -34), idle, 102);
+            d.Crowd("Rival: estate yard", CityCrowd.Kit.Rival, Rect.MinMaxRect(-27, -25, -5, -5), 18, new Vector3(-16, 0, -34), idle, 102);
             d.PoliceLine("Police: Estate Road", new Vector3(-24, 0, -44.5f), new Vector3(-4, 0, -44.5f), 8, Vector3.forward, 1, 103);
         }
 

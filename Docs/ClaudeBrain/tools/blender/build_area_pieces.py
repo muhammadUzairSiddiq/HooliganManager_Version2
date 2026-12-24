@@ -27,9 +27,11 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import kitlib  # noqa: E402
-from kitlib import (BRICK, BRICK_BROWN, CONCRETE, FLAT, GALV, METAL, PAINTED, WOOD, ZUP, Frame, cyl,  # noqa: E402
+from kitlib import (BRICK, BRICK_BROWN, CONCRETE, FABRIC, FLAT, GALV, GLASS, LIGHT, METAL, PAINTED, SIGN, SLATE,  # noqa: E402
+                    STONE, WOOD, ZUP, Frame, cyl,
                     fbox, fquad, wbox)
 from a58_modules import CONC_T, TAG_COLS, rail_run, tag  # noqa: E402
+from parts import chimney  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
@@ -189,6 +191,178 @@ def playground(mb, *, seed=4):
     _ = (rnd, TAG_COLS, chute)
 
 
+PLY = (0.78, 0.64, 0.44)       # plywood boards
+CHAR = (0.09, 0.08, 0.08)       # burnt paint
+RUST = (0.42, 0.22, 0.12)
+
+
+def boards(mb, fr, u0, z0, u1, z1, rnd, d=0.03):
+    """Plywood over an opening: one sheet + two battens (LOD0), one quad on LOD1+."""
+    fbox(mb, fr, u0, u1, z0, z1, 0.0, d, WOOD, PLY, skip=("back",))
+    if mb.lod == 0:
+        for z in (z0 + (z1 - z0) * 0.25, z0 + (z1 - z0) * 0.7):
+            fbox(mb, fr, u0 - 0.05, u1 + 0.05, z, z + 0.1, d, d + 0.03, WOOD, (0.6, 0.48, 0.32), skip=("back",))
+
+
+def dish(mb, fr, u, z, d=0.0):
+    """Satellite dish on a wall bracket at (u, z) of a facade frame."""
+    if mb.lod == 2:
+        return
+    fbox(mb, fr, u - 0.04, u + 0.04, z - 0.05, z + 0.05, d, d + 0.35, METAL, (0.3, 0.3, 0.3), skip=("back",))
+    c = fr.p(u, z + 0.05, d + 0.38)
+    cyl(mb, c, c + fr.N * 0.08 + Vector((0, 0, 0.03)), 0.32, 8 if mb.lod == 0 else 5, PAINTED, (0.88, 0.88, 0.86),
+        r2=0.3, cap_a=True, cap_b=True, smooth=False)
+
+
+def boarded_house(mb, *, seed=5):
+    """North End empty terrace: 5 x 9 m, two floors, slate roof, boarded door and windows, dish, tag.
+    Pivot front-left bottom (row module convention), front -y."""
+    rnd = random.Random(seed)
+    W, D, E = 5.0, 9.0, 6.0
+    bt = (0.9, 0.82, 0.76)
+    wbox(mb, 0.0, W, 0.0, D, 0.0, E, BRICK, bt, skip=("-z", "+z"))
+    # roof: ridge along x at mid depth
+    R = E + 2.4
+    for a, b, n in (((0, -0.25), (0, D / 2), (0, -0.94, 0.34)), ((0, D + 0.25), (0, D / 2), (0, 0.94, 0.34))):
+        mb.face([Vector((-0.05, a[1], E - 0.08)), Vector((W + 0.05, a[1], E - 0.08)), Vector((W + 0.05, b[1], R)),
+                 Vector((-0.05, b[1], R))], SLATE, (0.75, 0.75, 0.78), Vector(n))
+    for x, s in ((0.0, -1), (W, 1)):
+        mb.face([Vector((x, 0, E)), Vector((x, D, E)), Vector((x, D / 2, R))], BRICK, bt, Vector((s, 0, 0)))
+    if mb.lod < 2:
+        chimney(mb, W - 0.9, W - 0.1, D / 2 - 0.4, D / 2 + 0.4, R - 0.6, R + 1.1, brick_tint=bt, pots=1)
+    fr = Frame((0, 0, 0), (1, 0, 0))
+    boards(mb, fr, 0.5, 0.0, 1.5, 2.1, rnd)                 # door 2.1 m
+    boards(mb, fr, 2.3, 0.9, 4.3, 2.4, rnd)                 # bay window
+    boards(mb, fr, 0.6, 3.6, 1.8, 5.1, rnd)
+    boards(mb, fr, 2.9, 3.6, 4.2, 5.1, rnd)
+    if mb.lod < 2:
+        fbox(mb, fr, 0.0, W, 2.75, 2.9, 0.0, 0.05, STONE, (0.8, 0.78, 0.72), skip=("back",))   # string course
+    dish(mb, fr, 2.3, 5.4)
+    tag(mb, fr, 3.3, 1.65, 2.0, 1.2, rnd, d=0.07)
+
+
+def corner_bookies(mb, *, seed=6):
+    """Corner betting shop (front, -y) + takeaway (left end, -x): 10 x 10 m, two floors, flat roof + parapet.
+    No lettering: fascia colours only. Pivot front-left bottom."""
+    rnd = random.Random(seed)
+    W, D, E = 10.0, 10.0, 6.2
+    bt = (0.92, 0.86, 0.8)
+    wbox(mb, 0.0, W, 0.0, D, 0.0, E, BRICK, bt, skip=("-z",))
+    if mb.lod < 2:
+        for bx in ((-0.1, W + 0.1, -0.1, 0.25), (-0.1, 0.25, -0.1, D + 0.1), (W - 0.25, W + 0.1, -0.1, D + 0.1),
+                   (-0.1, W + 0.1, D - 0.25, D + 0.1)):
+            wbox(mb, *bx, E, E + 0.35, CONCRETE, CONC_T, skip=("-z",))
+    front = Frame((0, 0, 0), (1, 0, 0))
+    left = Frame((0, D, 0), (0, -1, 0))
+    for fr, L, fascia, door_u in ((front, W, (0.05, 0.3, 0.16), 8.0), (left, D, (0.8, 0.12, 0.08), 1.0)):
+        fbox(mb, fr, 0.0, L, 3.0, 3.75, 0.0, 0.18, SIGN, fascia, skip=("back",))             # fascia board
+        fquad(mb, fr, 0.4, L - 0.4, 0.5, 2.8, 0.02, GLASS, (0.35, 0.4, 0.42))                 # shop glass
+        fbox(mb, fr, door_u - 0.5, door_u + 0.5, 0.0, 2.1, 0.0, 0.04, METAL, (0.15, 0.15, 0.16), skip=("back",))
+        if mb.lod == 0:
+            fbox(mb, fr, 0.0, L, 0.0, 0.5, 0.0, 0.08, PAINTED, fascia, skip=("back",))         # stall riser
+            for k in range(3):
+                u = L * (k + 0.5) / 3
+                fquad(mb, fr, u - 0.6, u + 0.6, 4.3, 5.6, 0.01, GLASS, (0.25, 0.28, 0.3))     # upstairs windows
+        else:
+            fquad(mb, fr, 0.6, L - 0.6, 4.3, 5.6, 0.01, GLASS, (0.25, 0.28, 0.3))
+    if mb.lod < 2:
+        fbox(mb, left, 3.0, 5.0, 2.2, 2.75, 0.02, 0.06, LIGHT, (1.0, 0.85, 0.4), skip=("back",))   # lit menu board
+        fbox(mb, front, 0.6, 6.4, 2.15, 2.8, 0.02, 0.04, PAINTED, (0.12, 0.35, 0.18), skip=("back",))  # papered window
+    dish(mb, front, 8.8, 5.0)
+    tag(mb, Frame((W, D, 0), (-1, 0, 0)), 5.0, 1.4, 3.0, 1.4, rnd)
+
+
+def wall_dish(mb, *, seed=7):
+    """Satellite dish for any facade: pivot on the ground at the wall line, dish 5.2 m up, sticks out to -y."""
+    dish(mb, Frame((0, 0, 0), (1, 0, 0)), 0.0, 5.2)
+
+
+def graffiti_decal(mb, *, seed=8):
+    """Tag for any wall face: pivot on the ground at the wall line, 3 x 1.6 m at 1.25 m, 2 cm proud."""
+    rnd = random.Random(seed)
+    tag(mb, Frame((-1.5, 0, 0), (1, 0, 0)), 1.5, 1.25, 3.0, 1.6, rnd, d=0.02)
+
+
+def chain_link(mb, *, L=5.0, H=2.0, seed=9):
+    """5 m chain-link section: galvanised posts, top rail, wire as a coarse grid of thin strips. Bottom centre."""
+    fr = Frame((-L / 2, 0, 0), (1, 0, 0))
+    g = (0.55, 0.58, 0.56)
+    for u in (0.0, L):
+        fbox(mb, fr, u - 0.04, u + 0.04, 0.0, H + 0.05, -0.04, 0.04, GALV, g, skip=("bottom",))
+    fbox(mb, fr, 0.0, L, H - 0.04, H, -0.025, 0.025, GALV, g, skip=("left", "right"))
+    if mb.lod == 2:
+        fquad(mb, fr, 0.0, L, 0.0, H, 0.0, GALV, (0.45, 0.48, 0.46))
+        return
+    n = 12 if mb.lod == 0 else 5
+    for k in range(1, n):
+        u = L * k / n
+        fbox(mb, fr, u - 0.012, u + 0.012, 0.05, H - 0.04, -0.01, 0.01, GALV, g, skip=("top", "bottom", "back"))
+    for z in ((0.4, 0.9, 1.4) if mb.lod == 0 else (1.0,)):
+        fbox(mb, fr, 0.0, L, z, z + 0.025, -0.01, 0.01, GALV, g, skip=("left", "right", "back"))
+
+
+def burnt_car(mb, *, seed=10):
+    """Burnt-out hatchback on its rims, 4.2 m long along y (front -y, like the kit vehicles). Bottom centre."""
+    rnd = random.Random(seed)
+    L, Wd = 4.2, 1.72
+    tints = [CHAR, RUST, (0.2, 0.17, 0.15)]
+    wbox(mb, -Wd / 2, Wd / 2, -L / 2, L / 2, 0.22, 0.85, METAL, rnd.choice(tints))
+    # cabin with empty window holes (dark insides)
+    wbox(mb, -0.78, 0.78, -0.6, 1.3, 0.85, 1.38, METAL, CHAR, skip=("-z",))
+    if mb.lod < 2:
+        for x, s in ((-0.79, -1), (0.79, 1)):
+            mb.face([Vector((x, -0.45, 0.92)), Vector((x, 1.15, 0.92)), Vector((x, 1.15, 1.3)), Vector((x, -0.45, 1.3))],
+                    METAL, (0.02, 0.02, 0.02), Vector((s, 0, 0)))
+        wbox(mb, -0.9, 0.9, -L / 2 - 0.05, -L / 2 + 0.25, 0.3, 0.55, METAL, RUST)          # bumper
+    segs = 8 if mb.lod == 0 else 5
+    if mb.lod < 2:
+        for x in (-Wd / 2 - 0.02, Wd / 2 + 0.02):
+            for y in (-1.3, 1.3):
+                cyl(mb, (x, y, 0.3), (x + (0.12 if x > 0 else -0.12), y, 0.3), 0.3, segs, METAL, RUST, cap_b=True,
+                    smooth=False)
+    if mb.lod == 0:   # soot on the ground
+        mb.face([Vector((-1.4, -2.6, 0.02)), Vector((1.4, -2.6, 0.02)), Vector((1.4, 2.6, 0.02)), Vector((-1.4, 2.6, 0.02))],
+                FLAT, (0.08, 0.08, 0.08), ZUP)
+
+
+def goalposts(mb, *, seed=11):
+    """Kids' goal 3.66 x 1.83 m, white frame, back stanchions, net as a few strips. Mouth faces -y. Bottom centre."""
+    w = (0.95, 0.95, 0.93)
+    segs = 6 if mb.lod == 0 else 4
+    for x in (-1.83, 1.83):
+        cyl(mb, (x, 0, 0), (x, 0, 1.83), 0.05, segs, PAINTED, w, cap_b=False)
+        cyl(mb, (x, 0, 1.83), (x, 1.1, 0.0), 0.03, 4, PAINTED, w, cap_b=False)
+    cyl(mb, (-1.88, 0, 1.83), (1.88, 0, 1.83), 0.05, segs, PAINTED, w)
+    if mb.lod == 0:
+        for k in range(1, 6):
+            x = -1.83 + 3.66 * k / 6
+            mb.face([Vector((x - 0.01, 0.02, 1.8)), Vector((x + 0.01, 0.02, 1.8)), Vector((x + 0.01, 1.1, 0.02)),
+                     Vector((x - 0.01, 1.1, 0.02))], FABRIC, (0.85, 0.85, 0.85), Vector((0, -0.85, -0.5)))
+
+
+def car_park_bays(mb, *, n=6, seed=12):
+    """n parking bays 2.5 x 5 m side by side along x, open to -y (aisle), white lines 2 cm proud of a 4 cm yard.
+    Bottom centre. Walkable: no footprint in Unity."""
+    W, D, t, z = 2.5 * n, 5.0, 0.1, 0.065
+    x0 = -W / 2
+
+    def strip(a0, a1, b0, b1):
+        mb.face([Vector((a0, b0, z)), Vector((a1, b0, z)), Vector((a1, b1, z)), Vector((a0, b1, z))], PAINTED,
+                (0.95, 0.95, 0.92), ZUP)
+    for k in range(n + 1):
+        x = x0 + 2.5 * k
+        strip(x - t / 2, x + t / 2, -D / 2, D / 2)
+    strip(x0, x0 + W, D / 2 - t, D / 2)
+
+
+reg("A6", "NorthEnd", "NorthEnd_BoardedHouse_W5", boarded_house, MODULE)
+reg("A6", "NorthEnd", "NorthEnd_CornerBookies", corner_bookies, MODULE)
+reg("A6", "NorthEnd", "NorthEnd_SatelliteDish", wall_dish, (200, 80))
+reg("A6", "NorthEnd", "NorthEnd_GraffitiDecal", graffiti_decal, (200, 60))
+reg("A6", "NorthEnd", "NorthEnd_ChainLink_W5", chain_link, (400, 150, 30))
+reg("A6", "NorthEnd", "NorthEnd_BurntCar", burnt_car, (600, 200, 40))
+reg("A6", "NorthEnd", "NorthEnd_Goalposts", goalposts, (300, 100))
+reg("A6", "NorthEnd", "NorthEnd_CarParkBays_6", car_park_bays, (60, 30))
 reg("A6", "NorthEnd", "NorthEnd_GraffitiWall_W10", graffiti_wall, WALL)
 reg("A6", "NorthEnd", "NorthEnd_EstateWall_W10", estate_wall, WALL)
 reg("A6", "NorthEnd", "NorthEnd_BinStore", bin_store, MODULE)
