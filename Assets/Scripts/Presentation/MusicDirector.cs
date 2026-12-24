@@ -114,7 +114,7 @@ namespace HooliganManager.Audio
         }
 
         static bool Gameplay(MusicState s) => s == MusicState.City || s == MusicState.Matchday || s == MusicState.Police || s == MusicState.Result;
-        List<AudioClip> playingList; float sfxDuck = 1f;
+        List<AudioClip> playingList; float sfxDuck = 1f; AudioClip matchPick;
         readonly Dictionary<List<AudioClip>, AudioClip> lastOf = new Dictionary<List<AudioClip>, AudioClip>();
 
         /// <summary>24 Dec: random playlist track (never the same twice in a row); null when that playlist is empty.</summary>
@@ -126,10 +126,10 @@ namespace HooliganManager.Audio
             if (count == 0) return null;
             if (playing != null && playingList == list && active.clip == playing.clip && active.isPlaying) return playing;
             lastOf.TryGetValue(list, out var last);
-            AudioClip pick = null;
-            for (int tries = 0; tries < 8 && (!pick || (pick == last && count > 1)); tries++) pick = list[UnityEngine.Random.Range(0, list.Count)];
+            AudioClip pick = list == profile.gameplayPlaylist && matchPick ? matchPick : null;   // 24 Dec: one track per match, kept until the match ends
+            for (int tries = 0; tries < 8 && (!pick || (pick == last && count > 1 && pick != matchPick)); tries++) pick = list[UnityEngine.Random.Range(0, list.Count)];
             if (!pick) for (int i = 0; i < list.Count && !pick; i++) pick = list[i];
-            lastOf[list] = pick;
+            lastOf[list] = pick; if (list == profile.gameplayPlaylist) matchPick = pick;
             float vol = state == MusicState.Menu ? profile.frontendVolume : profile.gameplayVolume;
             var t = new MusicProfile.Track { state = state, clip = pick, gain = vol / Mathf.Max(.01f, profile.baseGain), pitch = 1f, underlay = null };
             playingList = list;
@@ -173,7 +173,7 @@ namespace HooliganManager.Audio
                 crowdLive = crowd && crowd.isActiveAndEnabled;
                 bool changed = wanted != State || !active.clip;
                 string scene = SceneManager.GetActiveScene().name;
-                if (changed && scene != lastScene) sceneFade = 0;   // new scene, new music: gentle fade-in
+                if (changed && scene != lastScene) { sceneFade = 0; if (!Gameplay(wanted) || !Gameplay(State)) matchPick = null; }   // new scene, new music: gentle fade-in; a new match (from the menu) picks a new track
                 lastScene = scene;
                 State = wanted;
                 if (changed) StartTrack(Pick(State));
