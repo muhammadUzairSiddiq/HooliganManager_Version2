@@ -168,14 +168,14 @@ namespace HooliganManager.UIKit.Wp15
                 var nw = Wp15Ui.Text(unlock.transform, "NEW", Wp15Anchor.Left, 200, -32, 560, 44, 34, Wp15Glass.Gold, true); nw.characterSpacing = 10;
                 var nm = Wp15Ui.Text(unlock.transform, name, Wp15Anchor.Left, 200, 26, 580, 80, 66, Color.white, true);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 40; nm.textWrappingMode = TextWrappingModes.NoWrap;
-                if (Application.isPlaying) Wp15Motion.Pop((RectTransform)unlock.transform, .35f, .7f, .3f);
+                Wp15Flip.In((RectTransform)unlock.transform, .45f);   // motion pass 2: the unlock card flips in
             }
             var go = Wp15Ui.Button(card.transform, "Continue", "play", policeMode ? Wp15Accent.Police : Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 50, 560);
             go.Clicked += b.Close;
             if (Application.isPlaying)
             {   // edit-mode shots: static frame
                 Wp15Motion.Open(crt, Wp15Ui.Group(crt), 0f, .85f);
-                Wp15Motion.Pop(trophy.rectTransform, .1f, .3f, .3f); Wp15Motion.Burst(trophy.rectTransform, Wp15Glass.Gold, 18, .4f);
+                Wp15Result.TrophyDrop(trophy.rectTransform, .1f);   // motion pass 2: drops in with a bounce
                 Wp15Motion.Punch(title.rectTransform, 1.12f); Wp15Fx.WinMoment();
             }
             return b;

@@ -40,6 +40,15 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - The level bar uses the 12 / 10 mission levels.
   - Applies to victory, defeat and Matchday / Away (ResultModal). Police results keep their four stats.
 - **Ranks:** 19 firms seeded per season (10 matchdays), spread from about 4,000 to 12,480 rep at the top down to 300-1,500, with wins from 12-41 down to 1-5, scaled by campaign progress. Your rank comes from your real reputation. Rows are navy glass panels.
+- **Motion pass 2 (24 Dec, a2b78173 / 52c25ffd / next):**
+  - Core: `Wp15Motion.Rise` (fade + 24 px + scale, 50 ms stagger, layout rebuilt first), `In`, `Wp15Float`, `Wp15Flip`, `Wp15Meter.Animate`. All use unscaled time, have no per-frame allocations, and idle components switch off when done.
+  - Settings > Graphics: Reduce motion toggle (GameFeedback.ReducedMotion; every tween and idle loop obeys it). In-match popups fade over a blur.
+  - Crew / Missions / Ranks: header down, tabs from the left, rise, bars fill, tab cross-slide, claim flash + check + coins to the pill, medal shine, "You" row last with a glow.
+  - Main menu: objectives rise and fill, claim fly, badge bounce. Mode select: emblem float, gold glow breathe, tap lift.
+  - Shop: Today pulse, Best value shine, Watch breathe.
+  - Victory and level complete: trophy drop with bounce, reward tiles and the unlock card flip in, XP bar fill + count-up, level-up flash.
+  - Loading unchanged: it already has the spark trail, ticking percent and sliding tips, and the developer asked to keep 08 exactly.
+  - Not run in Unity yet; unity-lane to record a motion strip.
 - **Evidence:** offline runtime compile, plus `player-compile` with 0 errors on android/ios dev/release for every commit.
 - **Open:**
   - Play-mode check and captures by unity-lane: menu, Mode Select, shop, result, loading, both HUDs, crew / missions / ranks.

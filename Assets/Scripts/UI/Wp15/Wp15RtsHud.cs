@@ -435,6 +435,17 @@ namespace HooliganManager.UIKit.Wp15
             }
         }
 
+        /// <summary>Motion pass 2: the trophy drops in from above, lands with an overshoot bounce and a gold burst (edit mode: in place).</summary>
+        public static void TrophyDrop(RectTransform trophy, float delay)
+        {
+            if (!trophy) return;
+            if (!Application.isPlaying || Wp15Motion.Reduced) return;
+            Wp15Motion.SlideIn(trophy, new Vector2(0, 520), delay, .45f);
+            Wp15Motion.FadeTo(Wp15Ui.Group(trophy), 0f, 1f, .12f, delay);
+            Wp15Motion.Burst(trophy, Wp15Glass.Gold, 18, delay + .42f);
+            Wp15Motion.Shake(trophy, 5f, .16f, delay + .42f);
+        }
+
         public static void Show(Wp15ResultSpec s)
         {
             var T = Wp15Theme.Current;
@@ -464,7 +475,7 @@ namespace HooliganManager.UIKit.Wp15
                 var hero = Wp15Ui.Image("Emblem", safe, Wp15Anchor.TopLeft, 230, 560, 500, 500, Wp15Atlas.Icon(s.victory ? "trophy" : "flag_broken"), Color.white);
                 hero.preserveAspect = true;
                 var sh = hero.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -30);
-                if (s.victory) { Wp15Motion.Pop(hero.rectTransform, .1f, .3f, .3f); Wp15Motion.Burst(hero.rectTransform, Wp15Glass.Gold, 18, .4f); hero.gameObject.AddComponent<Wp15Breathe>().amount = .03f; }
+                if (s.victory) { TrophyDrop(hero.rectTransform, .1f); hero.gameObject.AddComponent<Wp15Breathe>().amount = .03f; }
             }
 
             // verdict
@@ -532,15 +543,27 @@ namespace HooliganManager.UIKit.Wp15
                     Wp15Juice.FlyReward(tile, s.rewards[i].sprite, 1.35f + i * .15f);
                     pops[i] = tile;
                 }
-                Wp15Motion.StaggerPop(pops, .5f, .1f, .4f);
+                for (int i = 0; i < pops.Length; i++) Wp15Flip.In(pops[i], .5f + i * .12f);   // motion pass 2: reward tiles flip in
                 if (s.victory && s.rewards.Length >= 3) Wp15Motion.ScreenShake(safe, 8f, .2f, 1.25f);
                 y += 240;
             }
             {   // career level bar
                 var pm = police ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan;
                 int max = PlayerProgression.MissionLevels(pm), lv = Mathf.Clamp(PlayerProgression.Level(pm) + (pm == PlayerProgression.Mode.Hooligan && PlayerProgression.Level(pm) > PlayerProgression.LevelCount(pm) ? PlayerProgression.CampaignStage() : 0), 1, max);   // Hooligan L8-12 = campaign
-                Wp15Ui.Text(card.transform, $"Lv {lv}", Wp15Anchor.TopLeft, 60, y, 120, 44, 35, Wp15Glass.GoldLight, true);
-                Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 190, y + 14, cw - 520, 18, Mathf.Clamp01(lv / (float)max), Wp15Glass.Gold);
+                var lvText = Wp15Ui.Text(card.transform, $"Lv {lv}", Wp15Anchor.TopLeft, 60, y, 120, 44, 35, Wp15Glass.GoldLight, true);
+                float fillTo = Mathf.Clamp01(lv / (float)max);
+                var bar = Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 190, y + 14, cw - 520, 18, fillTo, Wp15Glass.Gold);
+                if (Application.isPlaying && !Wp15Motion.Reduced)
+                {   // motion pass 2: the XP bar fills with a count-up; a full bar flashes (level up)
+                    bar.Animate(fillTo, .9f, 1f);
+                    if (s.victory && lv > 1) Wp15Motion.CountUp(lvText, lv - 1, lv, .5f, 1.3f, "Lv {0:0}");
+                    if (s.victory && fillTo >= .999f)
+                    {
+                        var fl = Wp15Ui.Image("LevelFlash", bar.transform, Wp15Atlas.Get("glow"), new Color(1f, .9f, .55f, .9f)); fl.raycastTarget = false; Wp15Ui.Fill(fl.rectTransform, -60, -40, -60, -40);
+                        var fg = Wp15Ui.Group(fl); fg.alpha = 0f; Wp15Motion.FadeTo(fg, 0f, 1f, .12f, 1.9f); Wp15Motion.FadeTo(fg, 1f, 0f, .45f, 2.05f);
+                        Wp15Motion.Burst((RectTransform)bar.transform, Wp15Glass.Gold, 16, 1.9f, 260f);
+                    }
+                }
                 Wp15Ui.Text(card.transform, $"Level {lv} / {max}", Wp15Anchor.TopRight, 60, y, 250, 44, 30, Wp15Glass.GoldLight, true, TextAlignmentOptions.MidlineRight);
             }
 
