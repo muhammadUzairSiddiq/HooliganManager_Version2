@@ -52,6 +52,6 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         /// <summary>True when <paramref name="s"/> is a full-colour style icon (tint it white, never with a text colour).</summary>
-        public static bool IsStyleSprite(Sprite s) => s && texture && s.texture == texture;
+        public static bool IsStyleSprite(Sprite s) => (s && texture && s.texture == texture) || Wp15Icons3D.Is(s);   // 3D icons are full colour too
     }
 }

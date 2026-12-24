@@ -146,7 +146,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             var root = Rect(name, parent, a, x, y, w, h);
             var shadow = Image("Shadow", root, Wp15Atlas.Get("shadow"), new Color(0, 0, 0, .55f)); Fill(shadow.rectTransform, -26, -34, -26, -18);
-            var img = root.gameObject.AddComponent<Image>(); img.sprite = Wp15Atlas.Get("panel"); img.type = UnityEngine.UI.Image.Type.Sliced; img.color = Color.white; img.raycastTarget = raycast;
+            var img = root.gameObject.AddComponent<Image>(); img.sprite = Wp15Icons3D.Panel ?? Wp15Atlas.Get("panel"); img.type = UnityEngine.UI.Image.Type.Sliced; img.color = Color.white;   // 24 Dec kit: rendered leather + steel frame img.raycastTarget = raycast;
             var hatch = Image("Hatch", root, Wp15Atlas.Get("hatch"), Color.white); hatch.type = UnityEngine.UI.Image.Type.Tiled; Fill(hatch.rectTransform, 2, 2, 2, 2);
             if (w >= 120 && h >= 80) Wp15Style.PanelDepth(root, w, h, HooliganManager.NewCity.Police.PoliceMode.Active);   // 24 Dec flair: top light, bottom shade, team stripe
             if (w >= 260 && h >= 140) Wp15Premium.Brackets(root, new Color(T.steelHi.r, T.steelHi.g, T.steelHi.b, .55f));   // 23 Dec premium: metal corner brackets

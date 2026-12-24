@@ -30,6 +30,11 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (string.IsNullOrEmpty(name)) return null;
             if (cache.TryGetValue(name, out var s) && s) return s;
+            if ((name.StartsWith("icon_") || name.StartsWith("cur_")) && Wp15Icons3D.Available)   // 24 Dec UI kit: detailed 3D-rendered icons first
+            {
+                s = Wp15Icons3D.Get(name);
+                if (s) { cache[name] = s; return s; }
+            }
             // 24 Dec flair pass: filled 2-tone icons and currencies come from wp15_style first (Wp15StyleAtlas); old line icons are the fallback
             if ((name.StartsWith("icon_") || name.StartsWith("cur_")) && Wp15StyleAtlas.Available)
             {

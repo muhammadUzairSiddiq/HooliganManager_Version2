@@ -96,7 +96,7 @@ namespace HooliganManager.UIKit.Wp15
             }
             if (w < 120 || h < 40) return;
             // panel: dark ink tint kept (the old colours carry meaning: amber heat, red alerts), metal frame and hatch on top
-            img.sprite = Wp15Atlas.Get("panel"); img.type = Image.Type.Sliced;
+            img.sprite = Wp15Icons3D.Panel ?? Wp15Atlas.Get("panel"); img.type = Image.Type.Sliced;   // 24 Dec kit frame
             var c = img.color; img.color = new Color(Mathf.Lerp(c.r, 1f, .55f), Mathf.Lerp(c.g, 1f, .55f), Mathf.Lerp(c.b, 1f, .55f), Mathf.Max(c.a, .92f));
             if (!img.transform.Find("Hatch") && img.GetComponentsInChildren<Graphic>(true).Length > 1)
             {
