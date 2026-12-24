@@ -11,8 +11,9 @@ namespace HooliganManager.UIKit.Wp15
     /// Loading screen, 24 Dec premium redesign (developer: the old one "looks like a child's drawing").
     /// Full-bleed painted key art (Hooligan: the crew over the night city, CityPresentation/CityLoading_Docks; Police: the dusk city
     /// with a blue grade, CityPresentation/CityLoading) with slow Ken Burns drift, floodlight beams and drifting flares (Wp15MenuLife),
-    /// dark gradients for readability, the area name in the Title preset with a team-colour code tag, ONE tip line, a slim 6 px
-    /// team-colour bar at the bottom with a moving shine, and a classic rotating dot spinner bottom-right.
+    /// 24 Dec approved mockup 08 (no characters): dark top + bottom vignette, HM logo + game name top-left, the mode emblem (crest /
+    /// coach / helmet) with a HOME / AWAY / POLICE pill, area code and big area title bottom-left, a glass TIP card bottom-right, and a
+    /// thick gold bar with glow, moving shine, spark head and a big gold percentage (SetMode or NextMode picks the label).
     /// Everything animates on unscaled time every frame (the spinner never freezes while the async load runs); per-frame work only
     /// writes transforms and colours. Async loading, minimum show time (0.8 s) and ShaderWarmup.WaitUntilDone(3 s) are in
     /// SceneTransitionManager; area streaming feeds SetProgress from Wp15Bootstrap.
@@ -81,6 +82,9 @@ namespace HooliganManager.UIKit.Wp15
         // 24 Dec motion pass: breathing crest that flips like a coin every 4.5 s, sparks off the bar head, sliding tips
         RectTransform logoRt, tipRt; const int EdgeSparks = 12; RectTransform[] edgeRt; Image[] edgeImg; Vector2[] edgeVel; float[] edgeBorn; int edgeNext; float edgeEmitAt, tipSwapAt = -1f; Vector2 tipHome;
         TextMeshProUGUI percent, tip, status, areaCode, areaName; Image codeTag; CanvasGroup tipGroup;
+        Image emblem, emblemGlow; Wp15Button modeTag; RectTransform barGlowRt; string mode; int lastPct = -1;
+        /// <summary>24 Dec: the next load's mode label ("home" / "away" / "police"); null = police or home from the open call. Reset on every open.</summary>
+        public static string NextMode;
 
         public static Wp15LoadingScreen Open(bool policeMode, string code, string area)
         {
@@ -113,40 +117,59 @@ namespace HooliganManager.UIKit.Wp15
                 slide[i] = rt.gameObject.AddComponent<RawImage>(); slide[i].raycastTarget = false; slide[i].color = new Color(1, 1, 1, 0);
             }
             grade =Wp15Ui.Image("Grade", Back, null, new Color(0, 0, 0, 0)); Wp15Ui.Fill(grade.rectTransform);   // Police blue grade
-            Wp15Ui.Fade(Back, true, 300, .55f); Wp15Ui.Fade(Back, false, 640, .97f);
+            Wp15Ui.Fade(Back, true, 330, .7f); Wp15Ui.Fade(Back, false, 780, .97f);   // 24 Dec mockup 08: dark top + bottom vignette
 
-            // area: code tag + big title, bottom-left
-            codeTag = Wp15Ui.Tag(Safe, "A1", T.firm, T.textOnLight, Wp15Anchor.BottomLeft, 64, 238, 44, 26);
-            areaCode = codeTag.GetComponentInChildren<TextMeshProUGUI>();
-            areaName = Wp15Ui.Text(Safe, "", Wp15Anchor.BottomLeft, 60, 120, 1500, 116, 104, T.text, true);
-            areaName.textWrappingMode = TextWrappingModes.NoWrap; areaName.characterSpacing = 6f;
-            Wp15Style.Title(areaName);
-            Enter(areaName, Wp15Enter.SlideRight, .05f); Enter(codeTag, Wp15Enter.SlideRight, 0f);
+            // ---- 24 Dec approved mockup 08 (units = px x 1.25). Bottom-left: mode emblem + HOME / AWAY / POLICE pill + area code, big area title.
+            var glowE = Wp15Ui.Image("EmblemGlow", Safe, Wp15Anchor.BottomLeft, 35, 165, 240, 240, Wp15Atlas.Get("glow"), new Color(.24f, .9f, .55f, .45f)); glowE.raycastTarget = false; emblemGlow = glowE;
+            emblem = Wp15Ui.Image("Emblem", Safe, Wp15Anchor.BottomLeft, 60, 190, 190, 190, Wp15Atlas.Icon("crest"), Color.white);
+            emblem.preserveAspect = true; emblem.raycastTarget = false;
+            { var sh = emblem.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .65f); sh.effectDistance = new Vector2(0, -16); }
+            Enter(emblem, Wp15Enter.Pop, .05f);
+            modeTag = Wp15Ui.Button(Safe, "Home", null, Wp15Accent.Firm, Wp15ButtonSize.Small, Wp15Anchor.BottomLeft, 280, 318, 150);
+            Wp15Ui.Size(modeTag, 150, 52); modeTag.Interactable = false; if (modeTag.label) modeTag.label.fontSize = 30;
+            codeTag = null;
+            areaCode = Wp15Ui.Text(Safe, "", Wp15Anchor.BottomLeft, 450, 318, 900, 52, 29, Wp15Theme.Hex(0x7CF0AE), false, TextAlignmentOptions.MidlineLeft);
+            areaCode.characterSpacing = 18; areaCode.fontStyle = FontStyles.Bold;
+            areaName = Wp15Ui.Text(Safe, "", Wp15Anchor.BottomLeft, 278, 180, 1100, 130, 110, T.text, true);
+            areaName.textWrappingMode = TextWrappingModes.NoWrap; areaName.enableAutoSizing = true; areaName.fontSizeMin = 60;
+            { var lip = areaName.gameObject.AddComponent<Shadow>(); lip.effectColor = new Color(0, 0, 0, .55f); lip.effectDistance = new Vector2(0, -8); }
+            Enter(areaName, Wp15Enter.SlideRight, .05f); Enter(modeTag, Wp15Enter.SlideRight, 0f); Enter(areaCode, Wp15Enter.SlideRight, 0f);
 
-            // one tip line
-            var tipRt = Wp15Ui.Rect("Tip", Safe, Wp15Anchor.BottomLeft, 64, 58, 1600, 48);
+            // glass tip card, bottom-right: bell + TIP eyebrow + one line (slides on change)
+            var card = Wp15Ui.Panel("TipCard", Safe, Wp15Anchor.BottomRight, 60, 188, 950, 180);
+            Wp15Ui.Image("Bell", card.transform, Wp15Anchor.Left, 34, 0, 105, 105, Wp15Atlas.Icon("bell"), Color.white).preserveAspect = true;
+            var tipEb = Wp15Ui.Text(card.transform, "TIP", Wp15Anchor.TopLeft, 165, 30, 300, 32, 23, Wp15Glass.Gold); tipEb.characterSpacing = 18; tipEb.fontStyle = FontStyles.Bold;
+            var tipRt = Wp15Ui.Rect("Tip", card.transform, Wp15Anchor.TopLeft, 165, 66, 750, 96);
             tipGroup = Wp15Ui.Group(tipRt);
-            tip = Wp15Ui.Text(tipRt, "", Wp15Anchor.Left, 0, 0, 1600, 48, 30, new Color(T.text.r, T.text.g, T.text.b, .85f));
-            tip.textWrappingMode = TextWrappingModes.NoWrap;
-            Enter(tipRt, Wp15Enter.Fade, .2f); this.tipRt = tipRt; tipHome = tipRt.anchoredPosition;
+            tip = Wp15Ui.Text(tipRt, "", Wp15Anchor.TopLeft, 0, 0, 750, 96, 35, Wp15Theme.Hex(0xE6EDF6), false, TextAlignmentOptions.TopLeft);
+            tip.textWrappingMode = TextWrappingModes.Normal; tip.enableAutoSizing = true; tip.fontSizeMin = 24;
+            Enter(card, Wp15Enter.SlideLeft, .12f); this.tipRt = tipRt; tipHome = tipRt.anchoredPosition;
 
-            // status (small, left of the spinner) and percent (kept for callers, hidden)
-            status = Wp15Ui.Text(Safe, "", Wp15Anchor.BottomRight, 160, 56, 600, 40, 24, T.textMuted, false, TextAlignmentOptions.MidlineRight);
-            percent = Wp15Ui.Text(Safe, "", Wp15Anchor.BottomRight, 160, 56, 10, 10, 10, Color.clear, true); percent.gameObject.SetActive(false);
+            // status line (left) + big gold percentage (right) above the bar
+            status = Wp15Ui.Text(Safe, "", Wp15Anchor.BottomLeft, 60, 112, 1200, 48, 33, Wp15Glass.Muted, false, TextAlignmentOptions.MidlineLeft);
+            percent = Wp15Ui.Text(Safe, "0%", Wp15Anchor.BottomRight, 60, 110, 300, 66, 55, Wp15Glass.GoldLight, true, TextAlignmentOptions.MidlineRight);
+            { var g = percent.gameObject.AddComponent<Shadow>(); g.effectColor = new Color(.95f, .71f, .27f, .45f); g.effectDistance = new Vector2(0, 0); }
 
-            // slim bar along the bottom edge of the safe area
+            // thick gold bar: dark glass track with a gold rim, gold fill with glow, moving shine, glowing head + sparks
             barTrack = Wp15Ui.Rect("Bar", Safe);
             barTrack.anchorMin = new Vector2(0, 0); barTrack.anchorMax = new Vector2(1, 0); barTrack.pivot = new Vector2(.5f, 0);
-            barTrack.offsetMin = new Vector2(64, 24); barTrack.offsetMax = new Vector2(-64, 30);
-            bar = Wp15Ui.Meter(barTrack, Wp15Anchor.Center, 0, 0, 10, 6, 0, T.firm); Wp15Ui.Fill((RectTransform)bar.transform);
-            bar.GetComponent<Image>().color = new Color(1, 1, 1, .14f);
+            barTrack.offsetMin = new Vector2(60, 60); barTrack.offsetMax = new Vector2(-60, 100);
+            var rim = Wp15Ui.Image("Rim", barTrack, Wp15Glass.Pill, Color.white); rim.type = Image.Type.Sliced; Wp15Ui.Fill(rim.rectTransform, -4, -4, -4, -4); rim.raycastTarget = false;
+            var rimLine = Wp15Ui.Image("RimLine", barTrack, Wp15Glass.Ring, new Color(.95f, .71f, .27f, .45f)); rimLine.type = Image.Type.Sliced; rimLine.pixelsPerUnitMultiplier = 3f; Wp15Ui.Fill(rimLine.rectTransform, -4, -4, -4, -4); rimLine.raycastTarget = false;
+            var barGlow = Wp15Ui.Image("Glow", barTrack, Wp15Atlas.Get("glow"), new Color(.95f, .71f, .27f, .35f)); barGlow.raycastTarget = false; barGlowRt = barGlow.rectTransform;
+            barGlowRt.anchorMin = new Vector2(0, 0); barGlowRt.anchorMax = new Vector2(0, 1); barGlowRt.pivot = new Vector2(0, .5f); barGlowRt.offsetMin = new Vector2(-20, -24); barGlowRt.offsetMax = new Vector2(0, 24);
+            var inner = Wp15Ui.Rect("Inner", barTrack); Wp15Ui.Fill(inner, 5, 5, 5, 5);
+            bar = Wp15Ui.Meter(inner, Wp15Anchor.Center, 0, 0, 10, 30, 0, Wp15Glass.Gold); Wp15Ui.Fill((RectTransform)bar.transform);
+            bar.GetComponent<Image>().color = new Color(0, 0, 0, 0);
             bar.fill.gameObject.AddComponent<RectMask2D>();
+            var band = Wp15Ui.Image("Band", bar.fill, Wp15Atlas.Get("pill"), new Color(1f, .93f, .66f, .55f)); band.type = Image.Type.Sliced; band.raycastTarget = false;
+            { var b = band.rectTransform; b.anchorMin = new Vector2(0, .5f); b.anchorMax = new Vector2(1, 1); b.offsetMin = new Vector2(2, 0); b.offsetMax = new Vector2(-2, -2); }
             var shine = Wp15Ui.Image("Shine", bar.fill, Wp15Atlas.Get("glow"), new Color(1, 1, 1, .85f));
-            shineRt = shine.rectTransform; shineRt.anchorMin = shineRt.anchorMax = new Vector2(0, .5f); shineRt.sizeDelta = new Vector2(220, 18); shine.preserveAspect = false;
+            shineRt = shine.rectTransform; shineRt.anchorMin = shineRt.anchorMax = new Vector2(0, .5f); shineRt.sizeDelta = new Vector2(260, 40); shine.preserveAspect = false;
             var head = Wp15Ui.Image("Head", barTrack, Wp15Atlas.Get("glow"), new Color(1, 1, 1, .9f)); headImg = head;
-            headRt = head.rectTransform; headRt.anchorMin = headRt.anchorMax = new Vector2(0, .5f); headRt.sizeDelta = new Vector2(56, 40); head.preserveAspect = false;
+            headRt = head.rectTransform; headRt.anchorMin = headRt.anchorMax = new Vector2(0, .5f); headRt.sizeDelta = new Vector2(96, 90); head.preserveAspect = false;
 
-            // spinner: 10 dots on a ring, the bright one runs around (classic buffering)
+            // spinner kept for the motion code, not shown (the gold bar + percentage say "loading")
             spinner = Wp15Ui.Rect("Spinner", Safe, Wp15Anchor.BottomRight, 64, 44, 76, 76);
             dots = new Image[Dots]; var circle = Wp15Atlas.Get("circle");
             for (int i = 0; i < Dots; i++)
@@ -155,10 +178,15 @@ namespace HooliganManager.UIKit.Wp15
                 var d = Wp15Ui.Image("Dot" + i, spinner, Wp15Anchor.Center, Mathf.Sin(a) * 30f, -Mathf.Cos(a) * 30f, 13, 13, circle, Color.white);
                 d.preserveAspect = false; dots[i] = d;
             }
-            // crest top-left: breathes, flips, light sweep
-            var logo = Wp15Ui.Image("Logo", Safe, Wp15Anchor.TopLeft, 56, 36, 150, 165, Wp15Atlas.Crest("logo"), Color.white);
+            spinner.gameObject.SetActive(false);
+            // logo top-left (breathes, flips, light sweep) + game name
+            var logo = Wp15Ui.Image("Logo", Safe, Wp15Anchor.TopLeft, 60, 45, 130, 151, Wp15Atlas.Crest("logo"), Color.white);
             logo.raycastTarget = false; logoRt = logo.rectTransform; Wp15Motion.LogoShine(logo, 3.6f, 1f);
             Enter(logo, Wp15Enter.Pop, .08f);
+            var name = Wp15Ui.Text(Safe, "Hooligan Manager", Wp15Anchor.TopLeft, 215, 62, 900, 72, 58, T.text, true);
+            { var lip = name.gameObject.AddComponent<Shadow>(); lip.effectColor = new Color(0, 0, 0, .5f); lip.effectDistance = new Vector2(0, -5); }
+            var season = Wp15Ui.Text(Safe, "SEASON 1", Wp15Anchor.TopLeft, 217, 140, 400, 32, 23, Wp15Glass.Gold); season.characterSpacing = 18; season.fontStyle = FontStyles.Bold;
+            Enter(name, Wp15Enter.SlideRight, .1f); Enter(season, Wp15Enter.SlideRight, .12f);
             // sparks thrown off the bar head (pooled, scale/alpha/position writes only)
             edgeRt = new RectTransform[EdgeSparks]; edgeImg = new Image[EdgeSparks]; edgeVel = new Vector2[EdgeSparks]; edgeBorn = new float[EdgeSparks];
             for (int i = 0; i < EdgeSparks; i++)
@@ -174,21 +202,28 @@ namespace HooliganManager.UIKit.Wp15
         {
             police = policeMode; tips = police ? PoliceTips : HooliganTips; tipIndex = Random.Range(0, tips.Length);
             StartSlides();
-            var team = Wp15Style.TeamFace(police);
-            bar.SetColor(team);
-            if (codeTag) codeTag.color = police ? T.police : T.firm;
-            if (areaCode) areaCode.color = police ? Color.white : T.textOnLight;
-            Wp15Style.Gradient(areaName, police);
+            bar.SetColor(Wp15Glass.Gold);   // 24 Dec mockup 08: the bar is gold in every mode
+            SetMode(NextMode ?? (police ? "police" : "home")); NextMode = null;
             for (int i = 0; i < dots.Length; i++) dots[i].color = police ? new Color(.75f, .87f, 1f, 1f) : new Color(1f, .9f, .6f, 1f);
             Wp15MenuLife.Attach(Back, police, false);   // drift + beams + flares, once per screen (re-attach returns the same)
             UiText.Set(tip, tips[tipIndex]); nextTip = Time.unscaledTime + 5f;
             if (tipRt) { Wp15Motion.Kill(tipRt); tipRt.anchoredPosition = tipHome; } tipSwapAt = -1f;
         }
 
+        /// <summary>Mode label + emblem: "home" (crew crest, green), "away" (coach, red), "police" (helmet, blue).</summary>
+        public void SetMode(string m)
+        {
+            mode = m == "away" || m == "police" ? m : "home";
+            bool p = mode == "police", a = mode == "away";
+            if (emblem) emblem.sprite = Wp15Atlas.Icon(p ? "helmet" : a ? "coach" : "crest");
+            if (emblemGlow) emblemGlow.color = p ? new Color(.3f, .55f, 1f, .45f) : a ? new Color(.9f, .2f, .25f, .4f) : new Color(.24f, .9f, .55f, .45f);
+            if (modeTag) { modeTag.SetAccent(p ? Wp15Accent.Police : a ? Wp15Accent.Rival : Wp15Accent.Firm); modeTag.SetLabel(p ? "Police" : a ? "Away" : "Home"); }
+            if (areaCode) areaCode.color = p ? Wp15Theme.Hex(0x9CC6FF) : a ? Wp15Theme.Hex(0xFF9BA1) : Wp15Theme.Hex(0x7CF0AE);
+        }
+
         public void SetArea(string code, string name)
         {
-            UiText.Set(areaCode, code ?? "");
-            if (codeTag) codeTag.gameObject.SetActive(!string.IsNullOrEmpty(code));
+            UiText.Set(areaCode, (code ?? "").ToUpperInvariant());
             UiText.Set(areaName, name ?? "");
         }
         public void SetStatus(string s) => UiText.Set(status, s ?? "");
@@ -198,7 +233,7 @@ namespace HooliganManager.UIKit.Wp15
         public void SetProgress(float p, bool snap = false)
         {
             target = Mathf.Clamp01(p);
-            if (snap) { shown = target; bar.Set(shown); }
+            if (snap) { shown = target; bar.Set(shown); lastPct = Mathf.RoundToInt(shown * 100f); if (percent) percent.SetText("{0}%", lastPct); }
         }
 
         public void Close() => Hide();
@@ -212,6 +247,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 shown = Mathf.MoveTowards(shown, target, Mathf.Max(.35f * dt, (target - shown) * 6f * dt));
                 bar.Set(shown);
+                int pct = Mathf.RoundToInt(shown * 100f); if (pct != lastPct) { lastPct = pct; percent.SetText("{0}%", pct); }
             }
             clock += dt;
             Pose(clock);
@@ -375,7 +411,8 @@ namespace HooliganManager.UIKit.Wp15
                 float filled = w * bar.value;
                 shineRt.anchoredPosition = new Vector2(Mathf.Repeat(t * 700f, filled + 440f) - 220f, 0f);
                 headRt.anchoredPosition = new Vector2(filled, 0f);
-                var c = Wp15Style.TeamFace(police); c.a = bar.value > .002f ? .55f + .25f * Mathf.Sin(t * 6f) : 0f; headImg.color = c;
+                var c = Wp15Glass.GoldLight; c.a = bar.value > .002f ? .6f + .25f * Mathf.Sin(t * 6f) : 0f; headImg.color = c;
+                if (barGlowRt) { var gs = barGlowRt.sizeDelta; gs.x = filled + 40f; barGlowRt.sizeDelta = gs; }
             }
             // 24 Dec motion pass: crest breathes and flips like a coin every 4.5 s (never looks frozen)
             if (logoRt && !Wp15Motion.Reduced && !Wp15Motion.IsScaling(logoRt))
@@ -395,7 +432,7 @@ namespace HooliganManager.UIKit.Wp15
                     int i = edgeNext; edgeNext = (edgeNext + 1) % EdgeSparks;
                     edgeBorn[i] = now; edgeRt[i].anchoredPosition = headRt.anchoredPosition;
                     edgeVel[i] = new Vector2(Random.Range(-170f, -50f), Random.Range(-20f, 110f));
-                    var col = Wp15Style.TeamFace(police); col = Color.Lerp(col, Color.white, .45f); col.a = 0f; edgeImg[i].color = col;
+                    var col = Color.Lerp(Wp15Glass.Gold, Color.white, .45f); col.a = 0f; edgeImg[i].color = col;
                 }
                 float dt = Time.unscaledDeltaTime;
                 for (int i = 0; i < EdgeSparks; i++)

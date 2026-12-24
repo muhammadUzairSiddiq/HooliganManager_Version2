@@ -71,9 +71,9 @@ namespace HooliganManager.UIKit.Wp15
             switch (action)
             {
                 case "play": Wp15Screen.Create<Wp15ModeSelectScreen>("WP15 ModeSelect", 20).Show(); return true;
-                case "mode:home":
-                case "mode:away": return Pick(false);
-                case "mode:police": return Pick(true);
+                case "mode:home": Wp15LoadingScreen.NextMode = "home"; return Pick(false);
+                case "mode:away": Wp15LoadingScreen.NextMode = "away"; return Pick(false);   // 24 Dec: the loading screen shows the coach + AWAY
+                case "mode:police": Wp15LoadingScreen.NextMode = "police"; return Pick(true);
             }
             return false;
         }
