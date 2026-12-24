@@ -1,0 +1,437 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using HooliganManager.NewCity;
+
+namespace HooliganManager.UIKit.Wp15
+{
+    /// <summary>
+    /// 24 Dec mockups 09 / 10 / 11 ("Floodlit Night"): the main menu's Crew, Missions and Ranks open these full-screen pages instead of
+    /// the old DashboardScene town UI. Same frame as the Shop: blurred key art + dim, back chevron, title, currency pills. Units = mockup px x 1.25.
+    /// The pages only read the save (PlayerData, FirmMissions, PlayerProgression); claims go through FirmMissions like the main menu.
+    /// </summary>
+    public abstract class Wp15FirmPage : Wp15Screen
+    {
+        protected RectTransform content;
+        protected abstract string Title { get; }
+
+        protected void Header()
+        {
+            var cover = Wp15CoverImage.Create(Back, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath));
+            cover.image.color = new Color(.36f, .38f, .42f, 1f);
+            var dim = Wp15Ui.Dim(Back, false); dim.color = new Color(.02f, .03f, .06f, .62f);
+            var back = Wp15Ui.IconButton(Safe, "back", "Back", Wp15Anchor.TopLeft, 60, 50, 110);
+            back.Clicked += Hide;
+            var title = Wp15Ui.Text(Safe, Title, Wp15Anchor.TopLeft, 200, 50, 700, 110, 80, T.text, true);
+            Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 60, 64, true, true);
+            Enter(back, Wp15Enter.SlideRight, 0f); Enter(title, Wp15Enter.SlideRight, .04f);
+        }
+
+        protected RectTransform NewContent(float left, float bottom, float right, float top)
+        {
+            if (content) Destroy(content.gameObject);
+            content = Wp15Ui.Rect("Content", Safe); Wp15Ui.Fill(content, left, bottom, right, top);
+            return content;
+        }
+
+        protected override void OnShown() => Rebuild();
+        protected abstract void Rebuild();
+
+        protected static PlayerData Data => GameManager.Data;
+
+        /// <summary>A glass rail of tab buttons (like the Shop). The selected one is gold.</summary>
+        protected static Wp15Button[] Rail(Transform parent, string[] names, string[] icons, System.Action<int> select)
+        {
+            var rail = Wp15Ui.Panel("Tabs", parent, Wp15Anchor.TopLeft, 60, 220, 370, names.Length * 110 + (names.Length - 1) * 10 + 40);
+            var list = Wp15Ui.Rect("List", rail.transform); Wp15Ui.Fill(list, 20, 20, 20, 20); Wp15Ui.Column(list, 10);
+            var bs = new Wp15Button[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                int k = i;
+                bs[i] = Wp15Ui.Button(list, names[i], icons[i], Wp15Accent.Steel, Wp15ButtonSize.Medium, Wp15Anchor.TopLeft, 0, 0, 330);
+                Wp15Ui.Size(bs[i], 330, 110);
+                bs[i].Clicked += () => select(k);
+            }
+            return bs;
+        }
+
+        protected static Image GlassRow(Transform parent, string name, bool gold = false)
+        {
+            var r = Wp15Ui.Image(name, parent, gold ? Wp15Glass.Panel(false) : Wp15Glass.Row, gold ? new Color(1f, .78f, .38f, 1f) : new Color(1f, 1f, 1f, .55f));
+            r.type = Image.Type.Sliced; return r;
+        }
+
+        protected static void Line(Transform parent, float left, float right, float top)
+        {
+            var h = Wp15Glass.Hairline(parent, .6f); Wp15Ui.FillWidth(h.rectTransform, left, right, top, 2);
+        }
+    }
+
+    // =====================================================================================================================
+    /// <summary>Mockup 09: the crew as cards (unit portrait in the team frame, name, role, level, HP / STR) and the firm's stats.</summary>
+    public sealed class Wp15CrewScreen : Wp15FirmPage
+    {
+        static Wp15CrewScreen instance;
+        protected override string Title => "Crew";
+
+        public static Wp15CrewScreen Open()
+        {
+            if (!instance) { instance = Create<Wp15CrewScreen>("WP15 Crew", 400); if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject); }
+            instance.Show(); return instance;
+        }
+        void OnDestroy() { if (instance == this) instance = null; }
+
+        protected override void Build() => Header();
+
+        protected override void Rebuild()
+        {
+            NewContent(0, 0, 0, 0);
+            var d = Data; var roster = new List<AgentData>();
+            if (d?.RecruitedAgents != null) foreach (var a in d.RecruitedAgents) if (a != null) roster.Add(a);
+
+            // ---- right: the firm (560 x full height)
+            var side = Wp15Ui.Panel("Firm", content, Wp15Anchor.TopRight, 60, 220, 560, 1040);
+            { var st = side.rectTransform; st.anchorMin = new Vector2(1, 0); st.anchorMax = new Vector2(1, 1); st.offsetMin = new Vector2(-620, 50); st.offsetMax = new Vector2(-60, -220); }
+            var crest = Wp15Ui.Image("Crest", side.transform, Wp15Anchor.Top, 0, 40, 250, 250, Wp15Atlas.Icon("crest"), Color.white); crest.preserveAspect = true;
+            string firm = d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Your firm";
+            var fn = Wp15Ui.Text(side.transform, firm, Wp15Anchor.Top, 0, 300, 500, 70, 55, Color.white, true, TextAlignmentOptions.Center);
+            fn.enableAutoSizing = true; fn.fontSizeMin = 34; fn.textWrappingMode = TextWrappingModes.NoWrap;
+            var eb = Wp15Ui.Text(side.transform, "YOUR FIRM", Wp15Anchor.Top, 0, 372, 500, 34, 24, Wp15Glass.Gold, false, TextAlignmentOptions.Center); eb.characterSpacing = 12; eb.fontStyle = FontStyles.Bold;
+            Line(side.transform, 40, 40, 430);
+            float str = 0; foreach (var a in roster) str += a.Strength;
+            Stat(side.transform, 470, "crew", "Lads", roster.Count.ToString(), Color.white);
+            Stat(side.transform, 575, "attack", "Strength", Mathf.RoundToInt(str).ToString("N0"), Color.white);
+            int morale = d != null ? d.FanMorale : 0;
+            Stat(side.transform, 680, "rep", "Morale", morale + "%", morale >= 60 ? Wp15Theme.Hex(0x7CF0AE) : morale >= 35 ? Wp15Glass.Gold : Wp15Theme.Hex(0xFF9BA1));
+            var rec = Wp15Ui.Button(side.transform, "Recruit", "plus", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 100, 480);
+            rec.Primary(); rec.Clicked += Recruit;
+            Wp15Ui.Text(side.transform, d != null ? $"At the Firm HQ · £{HomeTerritorySystem.RecruitCost(d):N0}" : "At the Firm HQ", Wp15Anchor.Bottom, 0, 40, 500, 44, 28, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
+            Enter(side, Wp15Enter.SlideUp, .06f);
+
+            // ---- left: the cards (scrolls when the crew is big)
+            if (roster.Count == 0) { Empty(); return; }
+            var view = Wp15Ui.Rect("Cards", content); Wp15Ui.Fill(view, 60, 50, 60 + 560 + 40, 220);
+            view.gameObject.AddComponent<RectMask2D>();
+            var grid = Wp15Ui.Rect("Grid", view); grid.anchorMin = new Vector2(0, 1); grid.anchorMax = new Vector2(1, 1); grid.pivot = new Vector2(.5f, 1); grid.offsetMin = grid.offsetMax = Vector2.zero;
+            var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(390, 505); gl.spacing = new Vector2(40, 30); gl.startAxis = GridLayoutGroup.Axis.Horizontal;
+            grid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = grid; sr.horizontal = false; sr.viewport = view; sr.movementType = ScrollRect.MovementType.Elastic;
+            float maxStr = 1f; foreach (var a in roster) maxStr = Mathf.Max(maxStr, a.Strength);
+            var pops = new List<RectTransform>();
+            for (int i = 0; i < roster.Count; i++) pops.Add(Card(grid, roster[i], i == 0, maxStr));
+            pops.Add(FreeSlot(grid));
+            if (Application.isPlaying) Wp15Motion.StaggerPop(pops.ToArray(), .08f, .04f, .85f);
+        }
+
+        static void Stat(Transform parent, float y, string icon, string label, string value, Color valueColor)
+        {
+            var ic = Wp15Ui.Image("Icon_" + icon, parent, Wp15Anchor.TopLeft, 40, y, 84, 84, Wp15Atlas.Icon(icon), Color.white); ic.preserveAspect = true;
+            Wp15Ui.Text(parent, label, Wp15Anchor.TopLeft, 140, y + 14, 220, 56, 36, Wp15Glass.Body);
+            Wp15Ui.Text(parent, value, Wp15Anchor.TopRight, 40, y + 8, 200, 70, 52, valueColor, true, TextAlignmentOptions.MidlineRight);
+        }
+
+        /// <summary>The rendered head-and-shoulders of the body this member wears (leader = Josh Home, others one Home fan by name), or null.</summary>
+        static Sprite Portrait(AgentData a, bool leader)
+        {
+            string body = leader ? NewCityHooligan.HomeLeader : NewCityHooligan.HomeFans[StableHash(a.AgentName) % NewCityHooligan.HomeFans.Length];
+            return UnitPortraits.Get(body);
+        }
+        static int StableHash(string s) { unchecked { int h = 23; foreach (char c in s ?? "") h = h * 31 + c; return h & 0x7fffffff; } }   // = NewCityHooligan.StableHash
+
+        RectTransform Card(Transform parent, AgentData a, bool leader, float maxStr)
+        {
+            var card = Wp15Ui.Panel("Lad_" + a.AgentName, parent, Wp15Anchor.TopLeft, 0, 0, 390, 505);
+            if (leader) { var o = card.gameObject.AddComponent<Outline>(); o.effectColor = new Color(Wp15Glass.Gold.r, Wp15Glass.Gold.g, Wp15Glass.Gold.b, .9f); o.effectDistance = new Vector2(2, -2); }
+            var slot = Wp15Ui.Rect("Portrait", card.transform, Wp15Anchor.TopLeft, 20, 20, 350, 275);
+            var frame = Wp15PortraitFrame.Build(slot, Wp15PortraitTeam.Crew);
+            frame.Set(Portrait(a, leader), Wp15Atlas.Icon("crest")); frame.SetSelected(false);
+            if (leader) Wp15Ui.Tag(card.transform, "Leader", Wp15Glass.Gold, Wp15Theme.Hex(0x3A2205), Wp15Anchor.TopLeft, 34, 34, 44, 26);
+            var lv = Wp15Ui.Image("Level", card.transform, Wp15Anchor.TopRight, 34, 250, 76, 76, Wp15Atlas.Get("circle"), Wp15Glass.Gold);
+            { var s = lv.gameObject.AddComponent<Shadow>(); s.effectColor = Wp15Theme.Hex(0x7E4E0B); s.effectDistance = new Vector2(0, -5); }
+            Wp15Ui.Text(lv.transform, (a.FightLevel + 1).ToString(), Wp15Anchor.Center, 0, 0, 70, 70, 38, Wp15Theme.Hex(0x3A2205), true, TextAlignmentOptions.Center);
+            var nm = Wp15Ui.Text(card.transform, a.AgentName, Wp15Anchor.TopLeft, 26, 308, 300, 56, 46, Color.white, true);
+            nm.enableAutoSizing = true; nm.fontSizeMin = 30; nm.textWrappingMode = TextWrappingModes.NoWrap;
+            string role = !string.IsNullOrEmpty(a.ManagementRole) ? Cap(a.ManagementRole) : leader ? "Leader" : "Lad";
+            Wp15Ui.Text(card.transform, leader && role != "Leader" ? "Leader · " + role : role, Wp15Anchor.TopLeft, 26, 364, 340, 36, 28, Wp15Glass.Muted);
+            Bar(card.transform, 418, "HP", a.MaxHp > 0 ? a.CurrentHp / a.MaxHp : 1f, Wp15Theme.Hex(0x22B862));
+            Bar(card.transform, 452, "STR", a.Strength / maxStr, Wp15Glass.Gold);
+            return card.rectTransform;
+        }
+
+        static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1).ToLowerInvariant();
+
+        static void Bar(Transform parent, float y, string label, float v, Color c)
+        {
+            var t = Wp15Ui.Text(parent, label, Wp15Anchor.TopLeft, 26, y - 6, 70, 30, 22, Wp15Glass.Muted); t.fontStyle = FontStyles.Bold; t.characterSpacing = 6;
+            Wp15Ui.Meter(parent, Wp15Anchor.TopLeft, 96, y, 268, 15, Mathf.Clamp01(v), c);
+        }
+
+        RectTransform FreeSlot(Transform parent)
+        {
+            var card = Wp15Ui.Panel("FreeSlot", parent, Wp15Anchor.TopLeft, 0, 0, 390, 505);
+            card.color = new Color(1, 1, 1, .6f);
+            var ic = Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Top, 0, 120, 150, 150, Wp15Atlas.Icon("crew"), Color.white); ic.preserveAspect = true;
+            Wp15Ui.Text(card.transform, "Free slot", Wp15Anchor.Top, 0, 290, 340, 50, 38, Color.white, true, TextAlignmentOptions.Center);
+            Wp15Ui.Text(card.transform, "Recruit a lad\nat the HQ", Wp15Anchor.Top, 0, 345, 340, 80, 28, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
+            var b = card.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(Recruit);
+            return card.rectTransform;
+        }
+
+        void Empty()
+        {
+            var box = Wp15Ui.Panel("Empty", content, Wp15Anchor.TopLeft, 60, 220, 1680, 1040);
+            { var bt = box.rectTransform; bt.anchorMin = Vector2.zero; bt.anchorMax = Vector2.one; bt.offsetMin = new Vector2(60, 50); bt.offsetMax = new Vector2(-(60 + 560 + 40), -220); }
+            var crest = Wp15Ui.Image("Crest", box.transform, Wp15Anchor.Center, 0, -170, 340, 340, Wp15Atlas.Icon("crest"), Color.white); crest.preserveAspect = true;
+            Wp15Ui.Text(box.transform, "Recruit your first lads", Wp15Anchor.Center, 0, 60, 1200, 90, 70, Color.white, true, TextAlignmentOptions.Center);
+            Wp15Ui.Text(box.transform, "Build the Firm HQ in Home, then bring fans inside to join the crew.", Wp15Anchor.Center, 0, 140, 1200, 50, 32, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
+            var b = Wp15Ui.Button(box.transform, "Recruit", "plus", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Center, 0, 260, 480);
+            b.Primary(); b.Clicked += Recruit;
+            Enter(box, Wp15Enter.Fade, .04f);
+        }
+
+        /// <summary>Recruiting happens at the Firm HQ in Home: start Home and say so.</summary>
+        void Recruit()
+        {
+            Hide(); Wp15Toast.Show("Recruit at the Firm HQ in Home");
+            Wp15Router.Request("mode:home");
+        }
+    }
+
+    // =====================================================================================================================
+    /// <summary>Mockup 10: Daily objectives (claim), the campaign levels (Hooligan L1-L12, Police L1-L7) and the firm missions.</summary>
+    public sealed class Wp15MissionsScreen : Wp15FirmPage
+    {
+        static Wp15MissionsScreen instance;
+        protected override string Title => "Missions";
+        Wp15Button[] tabs; int tab;
+
+        public static Wp15MissionsScreen Open(int tab = 0)
+        {
+            if (!instance) { instance = Create<Wp15MissionsScreen>("WP15 Missions", 400); if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject); }
+            instance.tab = Mathf.Clamp(tab, 0, 2); instance.Show(); return instance;
+        }
+        void OnDestroy() { if (instance == this) instance = null; }
+
+        protected override void Build()
+        {
+            Header();
+            tabs = Rail(Safe, new[] { "Daily", "Campaign", "Firm" }, new[] { "bell", "flag", "crest" }, i => { tab = i; Rebuild(); });
+        }
+
+        protected override void Rebuild()
+        {
+            for (int i = 0; i < tabs.Length; i++) tabs[i].SetAccent(i == tab ? Wp15Accent.Reward : Wp15Accent.Steel);
+            NewContent(470, 50, 60, 220);
+            var d = Data;
+            if (tab == 0)
+            {
+                var list = d != null ? FirmMissions.Get(d, 1) : new FirmMissions.Mission[0];
+                var box = Wp15Ui.Panel("Objectives", content, Wp15Anchor.TopLeft, 0, 0, 1870, 790); Wp15Ui.FillWidth(box.rectTransform, 0, 0, 0, 790);
+                Wp15Ui.Text(box.transform, "Today's objectives", Wp15Anchor.TopLeft, 40, 26, 800, 60, 50, T.text, true);
+                Wp15Ui.Text(box.transform, d != null ? $"Matchday {Mathf.Max(1, d.MatchDay)}" : "", Wp15Anchor.TopRight, 40, 34, 600, 44, 32, Wp15Glass.Muted, false, TextAlignmentOptions.MidlineRight);
+                var rows = Wp15Ui.Rect("Rows", box.transform); Wp15Ui.Fill(rows, 30, 20, 30, 110); Wp15Ui.Column(rows, 12);
+                if (list.Length == 0) Wp15Ui.Text(rows, "Start a career to get objectives", Wp15Anchor.TopLeft, 0, 0, 1200, 60, 34, Wp15Glass.Muted);
+                foreach (var m in list) MissionRow(rows, d, m, true);
+                Campaign(content, 820, PlayerProgression.Mode.Hooligan, 250);
+            }
+            else if (tab == 1)
+            {
+                Campaign(content, 0, PlayerProgression.Mode.Hooligan, 330);
+                Campaign(content, 360, PlayerProgression.Mode.Police, 330);
+                var play = Wp15Ui.Button(content, "Play next level", "play", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.TopLeft, 0, 740, 620);
+                play.Primary(); play.Clicked += () => { Hide(); Wp15Router.Request(Wp15Router.Play); };
+            }
+            else
+            {
+                var list = d != null ? FirmMissions.Get(d, 0) : new FirmMissions.Mission[0];
+                var box = Wp15Ui.Panel("FirmMissions", content, Wp15Anchor.TopLeft, 0, 0, 1870, 1080);
+                { var bt = box.rectTransform; bt.anchorMin = Vector2.zero; bt.anchorMax = Vector2.one; bt.offsetMin = bt.offsetMax = Vector2.zero; }
+                Wp15Ui.Text(box.transform, "Firm missions", Wp15Anchor.TopLeft, 40, 26, 800, 60, 50, T.text, true);
+                var view = Wp15Ui.Rect("View", box.transform); Wp15Ui.Fill(view, 30, 30, 30, 110); view.gameObject.AddComponent<RectMask2D>();
+                var rows = Wp15Ui.Rect("Rows", view); rows.anchorMin = new Vector2(0, 1); rows.anchorMax = Vector2.one; rows.pivot = new Vector2(.5f, 1); rows.offsetMin = rows.offsetMax = Vector2.zero;
+                Wp15Ui.Column(rows, 12); rows.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = rows; sr.viewport = view; sr.horizontal = false;
+                if (list.Length == 0) Wp15Ui.Text(rows, "Start a career to see the firm's missions", Wp15Anchor.TopLeft, 0, 0, 1200, 60, 34, Wp15Glass.Muted);
+                foreach (var m in list) MissionRow(rows, d, m, false);
+            }
+        }
+
+        static string IconFor(string id) =>
+            id.StartsWith("campaign_") ? "flag" : id.EndsWith("crew") ? "crew" : id.EndsWith("morale") ? "rep" : id.EndsWith("funds") ? "cur_cash" : id.EndsWith("training") ? "attack" : "run";
+
+        void MissionRow(Transform parent, PlayerData d, FirmMissions.Mission m, bool claimable)
+        {
+            bool claimed = FirmMissions.Claimed(d, m.id), ready = !claimed && m.progress >= m.target;
+            var row = GlassRow(parent, "Mission_" + m.id, claimable && ready); Wp15Ui.Size(row, 1810, 116);
+            var le = row.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = 116; le.minHeight = 116;
+            if (claimed) row.color = new Color(row.color.r, row.color.g, row.color.b, row.color.a * .6f);
+            string ic = IconFor(m.id);
+            Wp15Ui.Image("Icon", row.transform, Wp15Anchor.Left, 20, 0, 96, 96, ic.StartsWith("cur_") ? Wp15Atlas.Get(ic) : Wp15Atlas.Icon(ic), Color.white).preserveAspect = true;
+            string title = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase((m.title ?? "").ToLowerInvariant());
+            var tt = Wp15Ui.Text(row.transform, title, Wp15Anchor.Left, 140, 0, 760, 70, 40, claimed ? Wp15Glass.Muted : Color.white, true);
+            tt.enableAutoSizing = true; tt.fontSizeMin = 26; tt.textWrappingMode = TextWrappingModes.NoWrap; tt.overflowMode = TextOverflowModes.Ellipsis;
+            float p = m.target > 0 ? Mathf.Clamp01(m.progress / (float)m.target) : 1f;
+            string prog = m.target >= 1000 ? $"{Mathf.Min(m.progress, m.target) / 1000f:0.#}k / {m.target / 1000f:0.#}k" : $"{Mathf.Min(m.progress, m.target)} / {m.target}";
+            Wp15Ui.Text(row.transform, "Progress", Wp15Anchor.TopRight, 650, 22, 200, 36, 26, Wp15Glass.Muted);
+            Wp15Ui.Text(row.transform, prog, Wp15Anchor.TopRight, 500, 22, 220, 36, 28, Color.white, true, TextAlignmentOptions.MidlineRight);
+            Wp15Ui.Meter(row.transform, Wp15Anchor.TopRight, 500, 70, 420, 16, p, claimed ? Wp15Theme.Hex(0x22B862) : Wp15Glass.Gold);
+            Wp15Ui.Image("Reward", row.transform, Wp15Anchor.Right, 370, 0, 80, 80, Wp15Atlas.Get("cur_cash"), Color.white).preserveAspect = true;
+            Wp15Ui.Text(row.transform, m.reward.ToString("N0"), Wp15Anchor.Right, 250, 0, 120, 60, 40, Color.white, true);
+            if (claimable && ready)
+            {
+                var b = Wp15Ui.Button(row.transform, "Claim", null, Wp15Accent.Firm, Wp15ButtonSize.Small, Wp15Anchor.Right, 20, 0, 210);
+                string id = m.id; int reward = m.reward; b.Primary();
+                b.Clicked += () =>
+                {
+                    if (!FirmMissions.Claim(GameManager.Data, id)) return;
+                    GameManager.Save(); Wp15Toast.Show($"+{reward:N0} cash"); Rebuild();
+                };
+            }
+            else
+            {
+                string state = claimed ? "Claimed" : m.body != null && m.body.Contains("[LOCKED]") ? "Locked" : m.body != null && m.body.Contains("[ACTIVE]") ? "Active" : "In progress";
+                var c = claimed ? Wp15Theme.Hex(0x7CF0AE) : state == "Locked" ? Wp15Glass.Muted : Wp15Glass.Body;
+                Wp15Ui.Text(row.transform, state, Wp15Anchor.Right, 20, 0, 210, 60, 30, c, true, TextAlignmentOptions.Center);
+            }
+        }
+
+        /// <summary>A strip of level tiles: done (green + check), next (gold), locked (lock). Hooligan = 7 basics + 5 campaign levels.</summary>
+        static void Campaign(Transform parent, float top, PlayerProgression.Mode mode, float height)
+        {
+            bool police = mode == PlayerProgression.Mode.Police;
+            int basics = PlayerProgression.LevelCount(mode), total = police ? basics : basics + PlayerProgression.CampaignCount;
+            bool none = GameManager.Data == null;
+            int done = none ? 0 : Mathf.Clamp(PlayerProgression.Level(mode) - 1, 0, basics) + (police ? 0 : PlayerProgression.CampaignStage());
+            var box = Wp15Ui.Panel(police ? "PoliceLevels" : "HooliganLevels", parent, Wp15Anchor.TopLeft, 0, top, 1870, height); Wp15Ui.FillWidth(box.rectTransform, 0, 0, top, height);
+            Wp15Ui.Text(box.transform, police ? "Police career" : "Hooligan campaign", Wp15Anchor.TopLeft, 40, 22, 800, 60, 48, T.text, true);
+            Wp15Ui.Text(box.transform, $"{done} / {total} levels", Wp15Anchor.TopRight, 40, 30, 500, 44, 32, Wp15Glass.Muted, false, TextAlignmentOptions.MidlineRight);
+            var row = Wp15Ui.Rect("Tiles", box.transform); Wp15Ui.Fill(row, 40, 30, 40, 100);
+            var hl = Wp15Ui.Row(row, 14, TextAnchor.MiddleLeft, true); hl.childControlHeight = true; hl.childForceExpandHeight = true; hl.childControlWidth = true; hl.childForceExpandWidth = true;
+            for (int n = 1; n <= 12; n++)
+            {
+                if (n > total) { var gap = Wp15Ui.Rect("Gap" + n, row); gap.gameObject.AddComponent<LayoutElement>(); continue; }
+                bool isDone = n <= done, next = n == done + 1;
+                var t = Wp15Ui.Image("L" + n, row, Wp15Glass.Panel(false), isDone ? new Color(.55f, 1f, .7f, 1f) : next ? new Color(1f, .8f, .4f, 1f) : new Color(1, 1, 1, .45f));
+                t.type = Image.Type.Sliced; t.pixelsPerUnitMultiplier = 2.2f;
+                if (next) { var o = t.gameObject.AddComponent<Outline>(); o.effectColor = Wp15Glass.Gold; o.effectDistance = new Vector2(3, -3); }
+                if (!isDone && !next) { Wp15Ui.Image("Lock", t.transform, Wp15Anchor.Center, 0, 0, 70, 70, Wp15Atlas.Icon("lock"), new Color(1, 1, 1, .75f)).preserveAspect = true; continue; }
+                Wp15Ui.Text(t.transform, n.ToString(), Wp15Anchor.Center, 0, -14, 120, 70, 56, Color.white, true, TextAlignmentOptions.Center);
+                if (isDone) Wp15Ui.Image("Check", t.transform, Wp15Anchor.Center, 0, 40, 44, 44, Wp15Atlas.Icon("check"), Color.white).preserveAspect = true;
+                else { var nx = Wp15Ui.Text(t.transform, "NEXT", Wp15Anchor.Center, 0, 40, 120, 30, 20, Wp15Glass.GoldLight, false, TextAlignmentOptions.Center); nx.fontStyle = FontStyles.Bold; nx.characterSpacing = 6; }
+            }
+        }
+    }
+
+    // =====================================================================================================================
+    /// <summary>
+    /// Mockup 11: a league table of the city's firms on glass (medals for 1-3), the player's row in gold and pinned at the bottom.
+    /// No online board yet: the other firms are simulated around the player's own rank (PlayerData.Ranking / HighestRankingReached),
+    /// reputation and wins, so the table always agrees with the save.
+    /// </summary>
+    public sealed class Wp15RanksScreen : Wp15FirmPage
+    {
+        static Wp15RanksScreen instance;
+        protected override string Title => "Ranks";
+        Wp15Button season, allTime; bool showAllTime;
+        const int Firms = 20, Shown = 7;
+
+        static readonly string[] Names =
+        {
+            "East Docks Crew", "North End Firm", "Old Town Casuals", "Seafront Mob", "Station Road Boys", "Civic Square Lot", "Terrace Rats",
+            "Bonded Street Lads", "Mill Lane Mob", "Westgate Firm", "Southgate Boys", "Harbour Wall Crew", "Victoria Street Lot", "Tower Block Boys",
+            "Stadium Road Firm", "Market Hall Casuals", "Quayside Lads", "High Street Mob", "Chapel Row Crew",
+        };
+
+        public static Wp15RanksScreen Open()
+        {
+            if (!instance) { instance = Create<Wp15RanksScreen>("WP15 Ranks", 400); if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject); }
+            instance.Show(); return instance;
+        }
+        void OnDestroy() { if (instance == this) instance = null; }
+
+        protected override void Build()
+        {
+            Header();
+            season = Wp15Ui.Button(Safe, "This season", null, Wp15Accent.Reward, Wp15ButtonSize.Small, Wp15Anchor.Top, -160, 62, 300);
+            allTime = Wp15Ui.Button(Safe, "All time", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.Top, 160, 62, 300);
+            season.Clicked += () => { showAllTime = false; Rebuild(); };
+            allTime.Clicked += () => { showAllTime = true; Rebuild(); };
+        }
+
+        struct Row { public int rank; public string name; public int rep, wins; public bool me; }
+
+        List<Row> Table()
+        {
+            var d = Data;
+            int myRank = d == null ? Firms : Mathf.Clamp(showAllTime ? Mathf.Min(d.HighestRankingReached, d.Ranking) : d.Ranking, 1, Firms);
+            int myRep = d != null ? Mathf.Max(0, d.Reputation) : 0, myWins = d != null ? Mathf.Max(0, d.Wins) : 0;
+            if (showAllTime) { myRep = myRep * 3 + myWins * 25; }
+            string me = d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Your firm";
+            float baseRep = Mathf.Max(60, myRep);
+            var rows = new List<Row>(); int k = 0;
+            for (int r = 1; r <= Firms; r++)
+            {
+                if (r == myRank) { rows.Add(new Row { rank = r, name = me, rep = myRep, wins = myWins, me = true }); continue; }
+                int jitter = (r * 37 + 11) % 9;
+                int rep = r < myRank ? Mathf.RoundToInt(baseRep * (1f + .12f * (myRank - r)) + jitter * 7) : Mathf.Max(0, Mathf.RoundToInt(baseRep * Mathf.Max(.05f, 1f - .07f * (r - myRank)) - jitter * 5));
+                if (r < myRank && rep <= myRep) rep = myRep + (myRank - r) * 10;
+                int wins = Mathf.Max(0, myWins + (myRank - r) * 2 + jitter % 3);
+                if (showAllTime) wins = wins * 3 + jitter;
+                rows.Add(new Row { rank = r, name = Names[k++ % Names.Length], rep = rep, wins = wins });
+            }
+            return rows;
+        }
+
+        protected override void Rebuild()
+        {
+            season.SetAccent(showAllTime ? Wp15Accent.Steel : Wp15Accent.Reward); allTime.SetAccent(showAllTime ? Wp15Accent.Reward : Wp15Accent.Steel);
+            NewContent(0, 0, 0, 0);
+            var box = Wp15Ui.Panel("Table", content, Wp15Anchor.Top, 0, 220, 1860, 1080);
+            { var bt = box.rectTransform; bt.anchorMin = new Vector2(.5f, 0); bt.anchorMax = new Vector2(.5f, 1); bt.sizeDelta = new Vector2(1860, 0); bt.offsetMin = new Vector2(-930, 50); bt.offsetMax = new Vector2(930, -220); }
+            Head(box.transform, "RANK", Wp15Anchor.TopLeft, 40, 150, TextAlignmentOptions.Center);
+            Head(box.transform, "FIRM", Wp15Anchor.TopLeft, 340, 300, TextAlignmentOptions.MidlineLeft);
+            Head(box.transform, "REPUTATION", Wp15Anchor.TopRight, 260, 330, TextAlignmentOptions.MidlineRight);
+            Head(box.transform, "WINS", Wp15Anchor.TopRight, 60, 160, TextAlignmentOptions.MidlineRight);
+            var table = Table(); Row mine = default; foreach (var r in table) if (r.me) mine = r;
+            var pops = new List<RectTransform>();
+            for (int i = 0; i < Shown && i < table.Count; i++) pops.Add(Line(box.transform, table[i], 92 + i * 118));
+            var pinLine = Wp15Glass.Hairline(box.transform, .6f);
+            { var pl = pinLine.rectTransform; pl.anchorMin = new Vector2(0, 0); pl.anchorMax = new Vector2(1, 0); pl.pivot = new Vector2(.5f, 0); pl.sizeDelta = new Vector2(-80, 2); pl.anchoredPosition = new Vector2(0, 170); }
+            var pin = Line(box.transform, mine, 0); { pin.anchorMin = new Vector2(0, 0); pin.anchorMax = new Vector2(1, 0); pin.pivot = new Vector2(.5f, 0); pin.sizeDelta = new Vector2(-60, 108); pin.anchoredPosition = new Vector2(0, 40); }
+            pops.Add(pin);
+            if (Application.isPlaying) Wp15Motion.StaggerPop(pops.ToArray(), .06f, .035f, .9f);
+        }
+
+        static void Head(Transform parent, string text, Wp15Anchor a, float x, float w, TextAlignmentOptions align)
+        {
+            var t = Wp15Ui.Text(parent, text, a, x, 30, w, 40, 24, Wp15Glass.Gold, false, align); t.fontStyle = FontStyles.Bold; t.characterSpacing = 10;
+        }
+
+        static readonly Color[] Medal = { Wp15Theme.Hex(0xF2B544), Wp15Theme.Hex(0xC9D2DE), Wp15Theme.Hex(0xD08A4E) };
+        static readonly Color[] MedalInk = { Wp15Theme.Hex(0x3A2205), Wp15Theme.Hex(0x2A313B), Wp15Theme.Hex(0x3A1E07) };
+        static readonly Color[] CrestTint = { new Color(1f, 1f, 1f), new Color(.75f, .85f, 1f), new Color(1f, .78f, .78f), new Color(.85f, .75f, 1f), new Color(1f, .9f, .7f), new Color(.75f, 1f, .9f) };
+
+        RectTransform Line(Transform parent, Row r, float top)
+        {
+            var row = GlassRow(parent, "Rank_" + r.rank, r.me);
+            Wp15Ui.FillWidth(row.rectTransform, 30, 30, top, 108);
+            if (r.me) { var o = row.gameObject.AddComponent<Outline>(); o.effectColor = Wp15Glass.Gold; o.effectDistance = new Vector2(2, -2); }
+            if (r.rank <= 3)
+            {
+                var m = Wp15Ui.Image("Medal", row.transform, Wp15Anchor.Left, 75, 0, 84, 84, Wp15Atlas.Get("circle"), Medal[r.rank - 1]);
+                var s = m.gameObject.AddComponent<Shadow>(); s.effectColor = new Color(0, 0, 0, .45f); s.effectDistance = new Vector2(0, -5);
+                Wp15Ui.Text(m.transform, r.rank.ToString(), Wp15Anchor.Center, 0, 0, 80, 80, 44, MedalInk[r.rank - 1], true, TextAlignmentOptions.Center);
+            }
+            else Wp15Ui.Text(row.transform, r.rank.ToString(), Wp15Anchor.Left, 40, 0, 150, 70, 44, Wp15Glass.Body, true, TextAlignmentOptions.Center);
+            Wp15Ui.Image("Crest", row.transform, Wp15Anchor.Left, 210, 0, 90, 90, Wp15Atlas.Icon("crest"), r.me ? Color.white : CrestTint[r.rank % CrestTint.Length]).preserveAspect = true;
+            var nm = Wp15Ui.Text(row.transform, r.name, Wp15Anchor.Left, 320, 0, 820, 70, 44, Color.white, true);
+            nm.enableAutoSizing = true; nm.fontSizeMin = 30; nm.textWrappingMode = TextWrappingModes.NoWrap;
+            if (r.me) Wp15Ui.Tag(row.transform, "You", Wp15Glass.Gold, Wp15Theme.Hex(0x3A2205), Wp15Anchor.Right, 640, 0, 44, 26);
+            Wp15Ui.Image("Rep", row.transform, Wp15Anchor.Right, 420, 0, 60, 60, Wp15Atlas.Icon("rep"), Color.white).preserveAspect = true;
+            Wp15Ui.Text(row.transform, r.rep.ToString("N0"), Wp15Anchor.Right, 230, 0, 190, 70, 44, Color.white, true, TextAlignmentOptions.MidlineRight);
+            Wp15Ui.Text(row.transform, r.wins.ToString("N0"), Wp15Anchor.Right, 30, 0, 160, 70, 44, Color.white, true, TextAlignmentOptions.MidlineRight);
+            return row.rectTransform;
+        }
+    }
+}

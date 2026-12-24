@@ -21,6 +21,10 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (string.IsNullOrEmpty(action)) return;
             bool handled = false;
+            // 24 Dec mockups 09-11: the menu's Crew / Missions / Ranks open the new full-screen pages, never the old DashboardScene UI
+            if (action == "squad" || action == "crew") { Wp15CrewScreen.Open(); Routed?.Invoke(action); return; }
+            if (action == "missions") { Wp15MissionsScreen.Open(); Routed?.Invoke(action); return; }
+            if (action == "rankings" || action == "ranks") { Wp15RanksScreen.Open(); Routed?.Invoke(action); return; }
             if (Requested != null)
                 foreach (Func<string, bool> h in Requested.GetInvocationList()) { if (h(action)) { handled = true; break; } }
             if (!handled) handled = Fallback(action);

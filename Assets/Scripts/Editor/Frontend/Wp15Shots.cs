@@ -51,9 +51,12 @@ namespace HooliganManager.Frontend.EditorTools
                 ("12_result_matchday_victory", () => Wp15Result.Show(new Wp15ResultSpec { victory = true, mode = Wp15HudMode.Hooligan, title = "MATCHDAY WON", subtitle = "Stadium Quarter held", stats = new[] { ("Pushes held", "2"), ("Crew standing", "9/10"), ("Time", "12:40") }, onContinue = () => { } })),
                 ("14_result_police_endshift", () => Wp15Result.Show(new Wp15ResultSpec { victory = true, mode = Wp15HudMode.Police, title = "SHIFT COMPLETE", subtitle = "Order kept", stats = new[] { ("Arrests", "4"), ("Injuries", "0") }, onContinue = () => { } })),
                 ("02_gdpr", () => GdprPopup.Show()),   // 24 Dec: consent screen, crew / missions / ranks pages in the theme
-                ("16_crew", () => FrontPage("squad")),
-                ("17_missions", () => FrontPage("missions")),
-                ("18_ranks", () => FrontPage("rankings")),
+                ("16_crew", () => Wp15CrewScreen.Open()),   // 24 Dec mockups 09-11: the new Floodlit pages (not the old DashboardScene UI)
+                ("16b_crew_empty", () => { CrewEmpty(log); Wp15CrewScreen.Open(); }),
+                ("17_missions", () => Wp15MissionsScreen.Open(0)),
+                ("17b_missions_campaign", () => Wp15MissionsScreen.Open(1)),
+                ("17c_missions_firm", () => Wp15MissionsScreen.Open(2)),
+                ("18_ranks", () => Wp15RanksScreen.Open()),
                 ("09_hud_hooligan_empty", () => Wp15RtsHud.Create(Wp15HudMode.Hooligan)),
                 ("11_hud_police_empty", () => Wp15RtsHud.Create(Wp15HudMode.Police)),
             };
@@ -67,16 +70,8 @@ namespace HooliganManager.Frontend.EditorTools
             File.WriteAllLines(Dir + "_edit_mode_shots.txt", log);
         }
 
-        /// <summary>24 Dec: a page of the old front end (Crew / Missions / Ranks) from the dashboard scene, with the theme skin. Edit mode:
-        /// the scene is opened unsaved and thrown away by the next shot's NewScene.</summary>
-        static void FrontPage(string page)
-        {
-            EditorSceneManager.OpenScene("Assets/Scenes/DashboardScene.unity", OpenSceneMode.Single);
-            var fe = UnityEngine.Object.FindAnyObjectByType<LandscapeFrontEnd>(FindObjectsInactive.Include);
-            if (!fe) throw new Exception("no LandscapeFrontEnd in DashboardScene");
-            fe.Navigate(page);
-            HooliganManager.UIKit.Wp15.Wp15HudSkin.Attach(fe.transform);
-        }
+        /// <summary>The empty-crew state needs a save without lads; edit-mode shots usually have no save, which shows it anyway.</summary>
+        static void CrewEmpty(List<string> log) { if (GameManager.Data != null && GameManager.Data.RecruitedAgents != null && GameManager.Data.RecruitedAgents.Count > 0) log.Add("NOTE 16b: the save has lads, so the shot shows the cards"); }
 
         // 24 Dec career shots: a mid-career state (no events, no save), restored after the run
         static bool careerSet, keepUnlockAll; static int keepH, keepP;
