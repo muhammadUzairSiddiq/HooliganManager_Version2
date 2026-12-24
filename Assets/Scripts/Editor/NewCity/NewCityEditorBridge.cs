@@ -24,14 +24,36 @@ namespace HooliganManager.NewCity.EditorTools
 
         static NewCityEditorBridge() { EditorApplication.update += Tick; }
 
+        // 24 Dec: Temp/ paths are polled first (watchers/AV hold .utmp and Artifacts files, Win32 1224); every IO is guarded so a locked file never stops the bridge
+        public const string CommandPath2 = "Temp/utmp-cmd.txt", StatusPath2 = "Temp/utmp-status.txt";
+        static string lastDonePath; static System.DateTime lastDoneStamp;
+
+        public static void WriteStatus(string text)
+        {
+            foreach (var p in new[] { StatusPath2, StatusPath })
+            {
+                try { Directory.CreateDirectory(Path.GetDirectoryName(p)); var tmp = p + ".tmp"; File.WriteAllText(tmp, text); if (File.Exists(p)) File.Delete(p); File.Move(tmp, p); }
+                catch (Exception) { try { File.WriteAllText(p, text); } catch (Exception) { } }
+            }
+        }
+
         static void Tick()
         {
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating || !File.Exists(CommandPath)) return;
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            string path = File.Exists(CommandPath2) ? CommandPath2 : File.Exists(CommandPath) ? CommandPath : null;
+            if (path == null) return;
             string command;
             try
             {
-                command = File.ReadAllText(CommandPath).Trim();
-                File.Delete(CommandPath);
+                var stamp = File.GetLastWriteTimeUtc(path);
+                if (path == lastDonePath && stamp == lastDoneStamp) return;   // already ran; the file could not be removed
+                command = File.ReadAllText(path).Trim();
+                bool gone = false;
+                try { File.Delete(path); gone = !File.Exists(path); } catch (Exception) { }
+                if (!gone) { try { File.Move(path, path + ".done"); gone = true; } catch (Exception) { } }
+                if (!gone) { try { File.WriteAllText(path, ""); gone = true; } catch (Exception) { } }
+                if (!gone) { lastDonePath = path; lastDoneStamp = stamp; }
+                if (string.IsNullOrEmpty(command)) return;
             }
             catch (IOException) { return; }   // still being written; read it on a later tick
             Directory.CreateDirectory("Artifacts/NewCity");
@@ -55,7 +77,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "old-char-scan") NewCityOldCharacterScan.Run();   // 19 Dec: no old character in the new city (report Artifacts/NewCity/old-character-scan.txt)
                 else if (command == "world-scan") NewCityWorldScan.RunNow("bridge");   // 22 Dec: world UI + old characters in the current Play state
                 else if (command == "nav-walls") NewCityNavWallCheck.Run();   // 22 Dec: paths/NavMesh inside buildings, target 0 (Artifacts/NewCity/nav-walls.txt)
-                else if (command == "wp6b-portraits") { File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " OK wp6b-portraits " + NewCityPortraits.Build()); return; }   // 22 Dec: squad-panel faces from the WP6b bodies
+                else if (command == "wp6b-portraits") { WriteStatus(DateTime.Now.ToString("s") + " OK wp6b-portraits " + NewCityPortraits.Build()); return; }   // 22 Dec: squad-panel faces from the WP6b bodies
                 else if (command == "zoom-limits") NewCityZoomLimits.Begin();
                 else if (command == "wp10-stream") HooliganManager.NewCity.EditorTools.NewCityStreamDragCheck.Begin();
                 else if (command == "wp10-a1") NewCityPolicePlaytest.Begin(CityAreaId.A1_MarketStreet);
@@ -143,7 +165,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "economy-wp16") HooliganManager.Frontend.EditorTools.EconomyChecks.Begin();   // 22 Dec WP16
                 else if (command == "shop-wp16") HooliganManager.Frontend.EditorTools.ShopChecks.Begin();   // 23 Dec WP16 shop/ads/IAP/login playtest
                 else if (command == "progression-hooligan") HooliganManager.Frontend.EditorTools.ProgressionChecks.Begin();   // 24 Dec progression levels L1-L3 from a brand-new save
-                else if (command == "music-profile") File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
+                else if (command == "music-profile") WriteStatus(DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
                 else if (command.StartsWith("max-test:"))   // compile check of the MAX branch in the editor: max-test:on / max-test:off (Standalone only)
                 {
                     var t = UnityEditor.Build.NamedBuildTarget.Standalone; var d = PlayerSettings.GetScriptingDefineSymbols(t).Split(';').Where(x => x != "" && x != "APPLOVIN_MAX").ToList();
@@ -186,21 +208,22 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "frontend-flow") HooliganManager.Frontend.EditorTools.FrontendFlowCheck.Begin();
                 else if (command == "responsive-check") HooliganManager.Frontend.EditorTools.ResponsiveCheck.Run();   // WP14 responsive pass, edit mode, 4 resolutions
                 else if (command == "frontend-entry") HooliganManager.Frontend.EditorTools.FrontendEntryCheck.Begin();   // WP14: GDPR/Splash hops + menu entry into the new city
+                else if (command == "editor-prefs") { EditorPrefs.SetInt("ScriptCompilationDuringPlay", 1); WriteStatus(DateTime.Now.ToString("s") + " OK editor-prefs ScriptCompilationDuringPlay=" + EditorPrefs.GetInt("ScriptCompilationDuringPlay", -1)); }   // 24 Dec: no mid-Play domain reloads from other lanes' saves
                 else if (command == "stop-play")EditorApplication.isPlaying = false;   // recover a run stranded by sleep or a reload
                 else if (command == "editor-state")
                 {
                     var s = SceneManager.GetActiveScene();
-                    File.WriteAllText(StatusPath, $"{DateTime.Now:s} Playing={EditorApplication.isPlaying}; Scene={s.path}; Dirty={s.isDirty}; Areas loaded={AreaLoader.LoadedAreaSceneCount()}; " +
+                    WriteStatus($"{DateTime.Now:s} Playing={EditorApplication.isPlaying}; Scene={s.path}; Dirty={s.isDirty}; Areas loaded={AreaLoader.LoadedAreaSceneCount()}; " +
                         $"PlayStart={(UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene ? AssetDatabase.GetAssetPath(UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene) : "none")}; " +
                         $"InputInPlayMode={UnityEngine.InputSystem.InputSystem.settings.editorInputBehaviorInPlayMode}; Pipeline={(QualitySettings.renderPipeline ? QualitySettings.renderPipeline.name : "default")}");
                     return;
                 }
                 else throw new ArgumentException("Unknown new-city command: " + command);
-                File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " OK " + command);
+                WriteStatus(DateTime.Now.ToString("s") + " OK " + command);
             }
             catch (Exception e)
             {
-                File.WriteAllText(StatusPath, DateTime.Now.ToString("s") + " FAILED " + command + "\n" + e);
+                WriteStatus(DateTime.Now.ToString("s") + " FAILED " + command + "\n" + e);
                 Debug.LogException(e);
             }
         }

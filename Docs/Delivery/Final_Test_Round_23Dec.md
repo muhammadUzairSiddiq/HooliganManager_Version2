@@ -1,6 +1,6 @@
 # Final test round, 23 December (run list for unity-lane)
 
-One round at the end, in this order. Everything here is **editor or Windows-build evidence only**; no result counts as a phone result. Commands go through the bridge (`.utmp/newcity-command.txt`); the result of each is in `Artifacts/NewCity/editor-status.txt` and the check's own report in `Artifacts/NewCity/` (or the file named below). Isolated saves only. If a step fails, note it and continue unless the step says STOP.
+One round at the end, in this order. Everything here is **editor or Windows-build evidence only**; no result counts as a phone result. Commands go through the bridge (24 Dec: `Temp/utmp-cmd.txt` is polled first, the old `.utmp/newcity-command.txt` still works; if a file is locked the bridge moves it to `.done` or empties it); the result of each is in `Temp/utmp-status.txt` (also copied to `Artifacts/NewCity/editor-status.txt` when that file is writable) and the check's own report in `Artifacts/NewCity/` (or the file named below). Isolated saves only. If a step fails, note it and continue unless the step says STOP.
 
 PASS wording below: "N/0" means N checks passed, 0 failed. Numbers marked (ref) are the last recorded result in `Docs/Recovery/Implementation_Status.md`; later fixes should be at least as good.
 
