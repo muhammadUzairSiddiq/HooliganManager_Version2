@@ -236,6 +236,17 @@ namespace HooliganManager.Frontend.EditorTools
                 var sun = RenderSettings.sun; var sh = sun ? sun.shadows : LightShadows.None; if (sun) sun.shadows = LightShadows.None;
                 SaveDiag("diag_noshadows", Render(rig, focus, dist, pitchDelta, yawDelta));
                 if (sun) sun.shadows = sh;
+                try { HooliganManager.NewCity.EditorTools.NewCityFoliageDiag.Run("foliage-mesh"); P("diag foliage-mesh report written (Artifacts/NewCity/foliage-mesh.txt)"); } catch (Exception e) { P("diag foliage-mesh failed: " + e.Message); }
+                {   // perf-lane: are the crowns static-batched? render fresh (never batched) copies instead of the scene renderers
+                    var crowns = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r && r.enabled && r.sharedMaterial && r.sharedMaterial.shader && r.sharedMaterial.shader.name.Contains("Foli")).ToList();
+                    P("diag crown renderers " + crowns.Count + ", static-batched " + crowns.Count(r => r.isPartOfStaticBatch) + ", isStatic " + crowns.Count(r => r.gameObject.isStatic));
+                    var clones = new List<GameObject>();
+                    foreach (var r in crowns) { var c = UnityEngine.Object.Instantiate(r.gameObject); c.transform.SetPositionAndRotation(r.transform.position, r.transform.rotation); c.transform.localScale = r.transform.lossyScale; c.isStatic = false; foreach (var cr in c.GetComponentsInChildren<Renderer>()) cr.enabled = true; clones.Add(c); r.enabled = false; }
+                    SaveDiag("diag_unbatched_normal", Render(rig, focus, dist, pitchDelta, yawDelta));
+                    Shader.SetGlobalFloat("_HCFoliageDebug", 2); SaveDiag("diag_unbatched_fdbg2", Render(rig, focus, dist, pitchDelta, yawDelta)); Shader.SetGlobalFloat("_HCFoliageDebug", 0);
+                    foreach (var c in clones) UnityEngine.Object.Destroy(c);
+                    foreach (var r in crowns) r.enabled = true;
+                }
                 P("diag frames written");
             }
             catch (Exception e) { P("diag failed: " + e.Message); }
