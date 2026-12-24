@@ -47,7 +47,7 @@ namespace HooliganManager.Frontend.EditorTools
             Directory.CreateDirectory(LogDir);
             Directory.CreateDirectory(ArtDir + "Hooligan"); Directory.CreateDirectory(ArtDir + "Police");
             File.WriteAllText(LogDir + "_loading_art.txt", "RUNNING " + DateTime.Now + "\n");
-            Next = arg == "police" ? "" : "home";
+            Next = "";   // 25 Dec: scenery only (the home phase made crew shots, no longer in the pool)
             Start(arg == "home" ? "home" : "police");
         }
 
@@ -130,21 +130,10 @@ namespace HooliganManager.Frontend.EditorTools
 
             // 25 Dec: low 3/4 cinematic framings (camera pitch 12-20 degrees, no UI), golden hour / dusk / night, every area of the city. Each shot is saved for both modes.
             var spots = new (CityAreaId area, string name, string[] points, float dist, float pitch, float yaw, Light light)[]
-            {
-                (CityAreaId.A1_MarketStreet, "A1_HighStreet_Dusk", new[] { CityPointIds.A1_CornerMarketCross, CityPointIds.A1_Landmark, CityPointIds.A1_CameraStart }, 36f, -20f, -58f, Light.Dusk),
-                (CityAreaId.A1_MarketStreet, "A1_HighStreet_Golden", new[] { CityPointIds.A1_CornerMarketCross, CityPointIds.A1_Landmark, CityPointIds.A1_CameraStart }, 34f, -21f, 62f, Light.Golden),
-                (CityAreaId.A2_StadiumQuarter, "A2_StadiumPlaza", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone, CityPointIds.A2_CameraStart }, 46f, -22f, 10f, Light.Dusk),
-                (CityAreaId.A2_StadiumQuarter, "A2_StadiumNight", new[] { CityPointIds.A2_FanZone, CityPointIds.A2_GateMain, CityPointIds.A2_CameraStart }, 40f, -23f, -35f, Light.Night),
-                (CityAreaId.A3_CivicSquare, "A3_TownHall", new[] { CityPointIds.A3_TownHall, CityPointIds.A3_Square, CityPointIds.A3_CameraStart }, 42f, -22f, -8f, Light.Golden),
-                (CityAreaId.A4_RailwayStationYard, "A4_StationYard", new[] { CityPointIds.A4_ClockTower, CityPointIds.A4_Arrival, CityPointIds.A4_CameraStart }, 42f, -22f, 12f, Light.Dusk),
-                (CityAreaId.A5_Seafront, "A5_Seafront_Golden", new[] { CityPointIds.A5_BigWheel, CityPointIds.A5_CornerPromenade, CityPointIds.A5_CameraStart }, 44f, -20f, -20f, Light.Golden),
-                (CityAreaId.A5_Seafront, "A5_Seafront_Night", new[] { CityPointIds.A5_CornerPromenade, CityPointIds.A5_BigWheel, CityPointIds.A5_CameraStart }, 40f, -21f, 30f, Light.Night),
-                (CityAreaId.A6_NorthEnd, "A6_Estate_Golden", new[] { CityPointIds.A6_PubNorthEnd, CityPointIds.A6_TowerBlock, CityPointIds.A6_CameraStart }, 38f, -20f, -25f, Light.Golden),
-                (CityAreaId.A6_NorthEnd, "A6_Estate_Night", new[] { CityPointIds.A6_TowerBlock, CityPointIds.A6_PubNorthEnd, CityPointIds.A6_CameraStart }, 42f, -22f, 35f, Light.Night),
-                (CityAreaId.A7_EastDocks, "A7_Docks_Golden", new[] { CityPointIds.A7_Cranes, CityPointIds.A7_CornerCraneQuay, CityPointIds.A7_CameraStart }, 46f, -19f, 15f, Light.Golden),
-                (CityAreaId.A7_EastDocks, "A7_Docks_Night", new[] { CityPointIds.A7_PubDocks, CityPointIds.A7_Cranes, CityPointIds.A7_CameraStart }, 40f, -21f, -30f, Light.Night),
-                (CityAreaId.A8_OldTown, "A8_OldTown_Golden", new[] { CityPointIds.A8_Square, CityPointIds.A8_Church, CityPointIds.A8_CameraStart }, 38f, -20f, 20f, Light.Golden),
-                (CityAreaId.A8_OldTown, "A8_OldTown_Dusk", new[] { CityPointIds.A8_Church, CityPointIds.A8_Square, CityPointIds.A8_CameraStart }, 42f, -21f, -40f, Light.Dusk),
+            {   // 25 Dec: three renders that sit next to the painted key art (MainMenuBackground / CityLoading): the key art's high 3/4 isometric view (camera yaw 45, pitch ~42 degrees down), dusk with lit windows and lamps
+                (CityAreaId.A7_EastDocks, "A7_Docks_Dusk", new[] { CityPointIds.A7_Cranes, CityPointIds.A7_CornerCraneQuay, CityPointIds.A7_CameraStart }, 56f, 5f, 0f, Light.Dusk),
+                (CityAreaId.A5_Seafront, "A5_Seafront_Dusk", new[] { CityPointIds.A5_BigWheel, CityPointIds.A5_CornerPromenade, CityPointIds.A5_CameraStart }, 56f, 5f, 0f, Light.Dusk),
+                (CityAreaId.A2_StadiumQuarter, "A2_StadiumPlaza_Dusk", new[] { CityPointIds.A2_GateMain, CityPointIds.A2_FanZone, CityPointIds.A2_CameraStart }, 58f, 5f, 0f, Light.Dusk),
             };
             foreach (var s in spots)
             {
@@ -161,9 +150,10 @@ namespace HooliganManager.Frontend.EditorTools
                 var pt = s.points.Select(CityPointRegistry.Get).FirstOrDefault(p => p);
                 var focus = pt ? pt.Position : (AreaLoader.Instance.CurrentArea ? AreaLoader.Instance.CurrentArea.CameraStart : CityCameraRig.Instance.Focus);
                 P(s.name + " area " + AreaLoader.Instance.CurrentId + " focus " + (pt ? pt.Id : "start") + " " + focus);
-                yield return Shot(s.name, focus + Vector3.up * 1.2f, s.dist, s.pitch, s.yaw, hooligan: true, police: true);
+                yield return Shot(s.name, focus, s.dist, s.pitch, s.yaw, hooligan: true, police: true);
             }
 
+            yield break;   // 25 Dec: the pool is the two key arts + these scenery renders for every mode; no crew / van shots
             // Police van line: officers deployed in A1, the vans (or the team posts) in frame
             if (AreaLoader.Instance.CurrentId != CityAreaId.A1_MarketStreet)
             {

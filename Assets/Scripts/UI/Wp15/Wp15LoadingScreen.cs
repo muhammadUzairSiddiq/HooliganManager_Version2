@@ -9,7 +9,7 @@ namespace HooliganManager.UIKit.Wp15
 
     /// <summary>
     /// Loading screen, 24 Dec premium redesign (developer: the old one "looks like a child's drawing").
-    /// Full-bleed painted key art (Hooligan: the crew over the night city, CityPresentation/CityLoading_Docks; Police: the dusk city
+    /// Full-bleed painted key art (pool: M2Presentation/MainMenuBackground, CityPresentation/CityLoading + the loading-art renders; the older Docks/NorthEnd/Riverside arts are not used
     /// with a blue grade, CityPresentation/CityLoading) with slow Ken Burns drift, floodlight beams and drifting flares (Wp15MenuLife),
     /// 24 Dec approved mockup 08 (no characters): dark top + bottom vignette, HM logo + game name top-left, the mode emblem (crest /
     /// coach / helmet) with a HOME / AWAY / POLICE pill, area code and big area title bottom-left, a glass TIP card bottom-right, and a
@@ -23,7 +23,7 @@ namespace HooliganManager.UIKit.Wp15
     {
         public static Wp15LoadingVariant Variant = Wp15LoadingVariant.A;
         static Wp15LoadingScreen instance;
-        const string HooliganArt = "CityPresentation/CityLoading_Docks", PoliceArt = "CityPresentation/CityLoading";
+        const string HooliganArt = "M2Presentation/MainMenuBackground", PoliceArt = "CityPresentation/CityLoading";
 
         static readonly string[] HooliganTips =
         {
@@ -277,7 +277,7 @@ namespace HooliganManager.UIKit.Wp15
             var manifest = Resources.Load<TextAsset>("LoadingArt/manifest");
             if (manifest)
             {
-                string prefix = policeMode ? "Police/" : "Hooligan/";
+                string prefix = "Hooligan/";   // 25 Dec: one pool for every mode (the capture saves each render in both folders)
                 foreach (var raw in manifest.text.Split('\n'))
                 {
                     var line = raw.Trim();
@@ -285,8 +285,9 @@ namespace HooliganManager.UIKit.Wp15
                 }
                 if (Application.isPlaying) Resources.UnloadAsset(manifest);
             }
-            // 24 Dec: the painted key arts were rejected by the developer: no longer in the pool (files stay, other screens use them)
-            if (list.Count == 0) list.Add("");   // empty pool: the generated team backdrop (T.KeyArt), never a stuck or missing image
+            // 25 Dec: the developer loves the painted isometric key art: it is back, for every mode, with the in-game dusk renders that match it
+            list.Insert(0, "M2Presentation/MainMenuBackground"); list.Insert(1, "CityPresentation/CityLoading");
+            if (list.Count == 0) list.Add("");   // (never reached now: the two key arts are always in) empty pool: the generated team backdrop (T.KeyArt), never a stuck or missing image
             return list.ToArray();
         }
 
@@ -358,7 +359,7 @@ namespace HooliganManager.UIKit.Wp15
             PoseSlide(0, now); PoseSlide(1, now);
             // the painted key art gets the team grade; the captured shots are graded already
             bool keyArt = slidePath[front] == HooliganArt || slidePath[front] == PoliceArt;
-            var g = police ? new Color(.05f, .16f, .48f, keyArt ? .32f : .1f) : new Color(.25f, .12f, 0f, keyArt ? .12f : .04f);
+            var g = police ? new Color(.05f, .16f, .48f, keyArt ? 0f : .04f) : new Color(.25f, .12f, 0f, keyArt ? 0f : .02f);   // 25 Dec: the key art shows exactly as painted
             grade.color = Color.Lerp(grade.color, g, Mathf.Min(1f, Time.unscaledDeltaTime * 3f));
         }
 
