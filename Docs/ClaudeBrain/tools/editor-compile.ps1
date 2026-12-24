@@ -29,8 +29,15 @@ function Tree-Sources([bool]$editor) {
         if ($isEd -ne $editor) { return $false }
         foreach ($d in $asmdefDirs) { if ($p.StartsWith($d, [StringComparison]::OrdinalIgnoreCase)) { return $false } }
         return $true
-    } | ForEach-Object { "`"" + $_.FullName.Substring($project.Length + 1).Replace("\", "/") + "`"" }
+    } | ForEach-Object {
+        $rel = $_.FullName.Substring($project.Length + 1).Replace("\", "/")
+        if ($overrides.ContainsKey($rel)) { "`"" + $overrides[$rel] + "`"" } else { "`"" + $rel + "`"" }
+    }
 }
+# Drafts: $env:HM_COMPILE_OVERRIDE = "Assets/rel/File.cs=C:/abs/draft.cs;..." compiles the draft in place of the tree file,
+# so a change is checked before it is copied into Assets/ (manager rule 24 Dec: never a non-compiling Assets/).
+$overrides = @{}
+if ($env:HM_COMPILE_OVERRIDE) { foreach ($pair in $env:HM_COMPILE_OVERRIDE.Split(";")) { if ($pair -match "^(.+?)=(.+)$") { $overrides[$Matches[1]] = $Matches[2].Replace("\", "/"); Write-Host "override $($Matches[1])" } } }
 $rt = Get-Content "$dag\Assembly-CSharp.rsp" | Where-Object { $_ -notmatch "^-out:" -and $_ -notmatch "^-refout:" -and $_ -notmatch "^.Assets" }
 $rt = @($rt) + @(Tree-Sources $false)
 $rt = @($rt) + @("-out:`"$rtOut`"", "-refout:`"$rtRef`"")

@@ -30,7 +30,7 @@ import render_review as rr  # noqa: E402
 AREA = rr.arg("--area", "A6")
 MODELS = os.path.join(ROOT, "Assets", "NewCity", "Art", "Models")
 rr.FBX = os.path.join(MODELS, "Areas_A5_A8")
-rr.EXTRA_FBX += [os.path.join(MODELS, k) for k in ("Buildings", "Props", "Nature", "Vehicles", "Station")]
+rr.EXTRA_FBX += [os.path.join(MODELS, k) for k in ("Buildings", "Props", "Nature", "Vehicles", "Station", "NorthEnd")]
 rr.OUT = rr.arg("--out", os.path.join(ROOT, "Artifacts", "NewCity", "Areas", AREA))
 rr.RES = [int(v) for v in rr.arg("--res", "1920x1080").split("x")]
 rr.SAMPLES = int(rr.arg("--samples", "32"))
@@ -258,10 +258,19 @@ def a6(mats):
             kit(cars[k % len(cars)], mats, x, -44.6, 90, lod=0)
         x += 14
         k += 1
-    for (x, z) in ((-44, 0), (-36, 0), (4, 0), (10, -28)):
+    for (x, z) in ((4, 0), (10, -28)):
         kit("Bin_Wheelie", mats, x, z, 0, lod=0)
-    for x in (-46, -40, -34):
-        kit("Bollard", mats, x, -32.5, 0, lod=0)
+    for x in (-26, -19, -12):
+        kit("Bollard", mats, x, -31.3, 0, lod=0)
+    # 24 Dec A6 pieces (NorthEndPieces in NewCityLayouts.cs)
+    for x in (-44, -34, -4, 6):
+        kit("NorthEnd_EstateWall_W10", mats, x, -31.3, 0, lod=0)
+    for z in (-80, -70, -60):
+        kit("NorthEnd_GraffitiWall_W10", mats, 28.6, z, 90, lod=0)
+    for x in (40, 80):
+        kit("NorthEnd_GraffitiWall_W10", mats, x, -49.5, 180, lod=0)
+    kit("NorthEnd_BinStore", mats, -38, -14, 0, lod=0)
+    kit("NorthEnd_Playground", mats, -36, 70, 0, lod=0)
     for (x, z) in ((-30, 60), (-10, 70), (20, 56), (40, 66), (0, 48)):
         kit("Tree_Street_Lime", mats, x, z, (x * 37) % 360, lod=0)
     for (x, z) in ((-20, 50), (30, 50)):
@@ -286,6 +295,8 @@ SHOT_TABLE = {
         "a6_overview": dict(focus=(0, 0, 4), pitch=42, yaw=-45, dist=230),
         "a6_tower_green": dict(focus=(20, 62, 8), pitch=30, yaw=-35, dist=95),
         "a6_dusk_estate": dict(focus=(-12, -26, 2), pitch=50, yaw=-45, dist=70, dusk=True),
+        "a6_rec_ground": dict(focus=(42, -62, 1), pitch=42, yaw=-45, dist=58),     # graffiti walls, garages
+        "a6_playground": dict(focus=(-30, 66, 1), pitch=40, yaw=-45, dist=48),     # playground on the estate green
     },
 }
 

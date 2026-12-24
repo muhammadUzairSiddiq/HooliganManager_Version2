@@ -19,3 +19,5 @@ Do a big chunk of work first, then one test round and one capture set at the end
 19 Dec addition: send screenshots only when there is good, visible progress (a big batch landed in game). No captures for small steps — "usage waste nhi krna".
 
 19 Dec evening: the developer said no screenshots for now ("ss choro filhal rehne do") — full focus on real gameplay work. Sessions take no captures except what a check needs; send none to the developer until they ask.
+
+24 Dec 08:20 (again, firm): "ss choro filhal baad me aik sth unity me lga ke dikhana I can trust u and testing bhi chordo filhal". Do lots of work first, then ONE bulk test round + bug fixing + one showcase in Unity. While building: no Play tests, no captures, no Blender preview renders for review, compile gates only (player-compile/editor-compile). Small test-fix-test loops burn usage. The 24 Dec morning final-round chain was stopped for this.
