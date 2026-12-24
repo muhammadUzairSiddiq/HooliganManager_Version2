@@ -271,6 +271,29 @@ def build(id, m):
         for x in (-.6, .6):
             for y in (-.48, .48): cyl(.22, .14, (x, y, -.4), up, m["black"])
         box((.25, .2, .1), (-.15, 0, .53), m=m["blueLight"]); box((.25, .2, .1), (.12, 0, .53), m=m["redLight"])
+    elif id == "scout":   # binoculars
+        for s in (-1, 1):
+            cyl(.32, 1.0, (s * .38, 0, 0), (90, 0, 0), m["black"]); cyl(.36, .25, (s * .38, -.45, 0), (90, 0, 0), m["leather"])
+            cyl(.26, .04, (s * .38, -.58, 0), (90, 0, 0), m["gem"]); cyl(.22, .3, (s * .38, .55, 0), (90, 0, 0), m["dsteel"])
+        box((.3, .5, .18), (0, 0, .05), m=m["dsteel"], bevel=.04); cyl(.08, .35, (0, -.1, .2), (0, 90, 0), m["brass"])
+    elif id == "split":   # two arrows parting from one stem
+        box((.28, .2, .7), (0, 0, -.5), m=m["green"], bevel=.05)
+        for s in (-1, 1):
+            box((.26, .2, .75), (s * .3, 0, .05), (0, s * 35, 0), m["green"], .05)
+            cone(.24, 0, .42, (s * .63, 0, .55), (0, s * 35, 0), m["green"], 32, .02)
+    elif id == "settle":   # handshake over a cash bundle
+        for k in range(3): box((1.4, .7, .08), (0, .1, -.55 + k * .09), (0, 0, k * 4 - 4), m["cash"], .01)
+        box((.28, .72, .3), (0, .1, -.46), m=m["gold"], bevel=.01)
+        box((.9, .32, .3), (-.35, -.1, .15), (0, 15, 0), m["skin"], .12); box((.9, .32, .3), (.35, -.2, .2), (0, -15, 0), mat("skin2", (.62, .42, .3), 0, .55), .12)
+        box((.35, .36, .38), (-.85, -.1, .02), m=m["navy"], bevel=.06); box((.35, .36, .38), (.85, -.2, .1), m=m["dgreen"], bevel=.06)
+    elif id == "run":   # running shoe
+        box((1.5, .55, .22), (0, 0, -.45), m=m["white"], bevel=.09); box((1.1, .52, .5), (-.12, 0, -.12), m=m["red"], bevel=.18)
+        cyl(.25, .5, (.48, 0, -.2), (90, 0, 0), m["red"], 32, .08); box((.35, .5, .55), (-.6, 0, .05), m=m["red"], bevel=.12)
+        for k in range(3): box((.05, .56, .04), (-.1 + k * .18, 0, .15 - k * .06), (0, 30, 0), m["white"], .01)
+        for k in range(3): box((.5 - k * .1, .04, .05), (-1.05, -.2, -.3 + k * .18), m=m["white"], bevel=.01)
+    elif id == "leader":   # captain armband
+        cyl(.62, .6, (0, 0, 0), m=m["scarf"], bevel=.05); cyl(.54, .64, (0, 0, 0), m=m["black"], bevel=0)
+        prism([(-.22, .3), (.22, .3), (.22, .18), (-.08, .18), (-.08, -.18), (.22, -.18), (.22, -.3), (-.22, -.3)], .06, (0, -.62, 0), m=m["gold"], bevel=.015)
     elif id == "cur_cash":
         for k in range(5): box((1.5, .8, .08), (0, 0, -.45 + k * .1), (0, 0, k * 3 - 6), m["cash"], .01)
         box((.3, .82, .54), (0, 0, -.25), m=m["gold"], bevel=.01); box((1.5, .8, .08), (.1, -.1, .2), (0, 0, 8), m["cash"], .01)
@@ -291,7 +314,7 @@ def build(id, m):
 ICONS = ["crew", "flag", "cart", "trophy", "gear", "play", "back", "close", "check", "plus", "menu", "user", "rep", "heat", "bell", "clock",
          "globe", "link", "medkit", "sound", "vibrate", "speed", "token", "ad", "move", "attack", "guard", "patrol", "retreat", "regroup",
          "special", "stop", "arrest", "cell", "intervene", "separate", "contain", "block", "disperse", "support", "backup", "escort", "van", "lock",
-         "cur_cash", "cur_gems", "cur_supplies", "cur_intel"]
+         "cur_cash", "cur_gems", "cur_supplies", "cur_intel", "scout", "split", "settle", "run", "leader"]
 
 def build_lock(m):
     tor(.45, .11, (0, 0, .35), (90, 0, 0), m["steel"]); box((1.3, .55, 1.0), (0, 0, -.35), m=m["brass"], bevel=.1)

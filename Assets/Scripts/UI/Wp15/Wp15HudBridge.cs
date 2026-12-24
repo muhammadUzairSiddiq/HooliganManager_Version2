@@ -53,10 +53,14 @@ namespace HooliganManager.UIKit.Wp15
         public static void AttachHooligan(Component owner, RectTransform commandDock)
         {
             if (!Enabled || !commandDock) return;
-            string[] icons = { "move", "attack", "guard", "patrol", "retreat", "special" };
+            // 24 Dec: indices 6-10 are the campaign tools (L8-L12: h.scout, h.split, h.settle, h.run, h.leader); no old dock button, own actions below
+            string[] icons = { "move", "attack", "guard", "patrol", "retreat", "special", "scout", "split", "settle", "run", "leader" };
+            string[] extra = { "Scout", "Split", "Pay", "Run", "Leader" };
+            string[] extraFeature = { PlayerProgression.F.Scout, PlayerProgression.F.Split, PlayerProgression.F.Settle, PlayerProgression.F.Run, PlayerProgression.F.Leader };
             var old = new Button[icons.Length]; var list = new Wp15Command[icons.Length];
             for (int i = 0; i < icons.Length; i++)
             {
+                if (i >= 6) { list[i] = new Wp15Command(icons[i], extra[i - 6], "Button " + extra[i - 6].ToUpperInvariant()); continue; }
                 var t = commandDock.Find("Command" + i); old[i] = t ? t.GetComponent<Button>() : null;
                 var caption = t ? t.GetComponentInChildren<TMPro.TextMeshProUGUI>(true) : null;
                 string label = caption && !string.IsNullOrEmpty(caption.text) ? caption.text : icons[i];
@@ -65,10 +69,11 @@ namespace HooliganManager.UIKit.Wp15
             }
             if (hooligan) UnityEngine.Object.Destroy(hooligan.gameObject);
             hooligan = Make(Wp15HudMode.Hooligan, owner);
-            hooligan.SetCommands(list);
-            hoolFeatures = new string[list.Length]; for (int i = 0; i < list.Length; i++) hoolFeatures[i] = Wp15HudGate.Command(list[i].label ?? icons[i]);
+            hooligan.SetCommands(list, 8, 132f);   // up to 11 tiles: two rows of 8 max
+            hoolFeatures = new string[list.Length]; for (int i = 0; i < list.Length; i++) hoolFeatures[i] = i >= 6 ? extraFeature[i - 6] : Wp15HudGate.Command(list[i].label ?? icons[i]);
             FilterGated();   // 23 Dec progression: locked tiles are hidden, the row closes up
             hooligan.CommandPressed += (i, _) => { if (i >= 0 && i < old.Length && old[i]) old[i].onClick.Invoke(); };
+            hooligan.CommandPressed += (i, _) => { if (i >= 6) CampaignTool(i - 6); };
             hooligan.CommandPressed += (i, icon) => { Wp15OrderPings.LastCommand = icon; Wp15OrderPings.LastCommandAt = Time.unscaledTime; };   // the map ping shows this command
             // keep the order feedback line (it sits inside the dock), hide the old tiles
             var feedback = commandDock.Find("OrderFeedback");
@@ -79,6 +84,36 @@ namespace HooliganManager.UIKit.Wp15
                 cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false; feedback.gameObject.SetActive(false);   // out of the dock now, so nothing re-enables it
             }
             commandDock.gameObject.SetActive(false);
+        }
+
+        /// <summary>24 Dec campaign tools on the Hooligan HUD: 0 Scout (arm, then tap a street), 1 Split (half the selection stays,
+        /// half is released to give a second order), 2 Pay (settle with the nearest rival), 3 Run (retreat at once), 4 Leader (rally the whole crew).</summary>
+        static void CampaignTool(int k)
+        {
+            var sel = AgentSelectionManager.instance; if (!sel) return;
+            switch (k)
+            {
+                case 0: sel.ArmScoutCommand(); break;
+                case 1:
+                {
+                    var picked = sel.SelectedAgents; int n = picked.Count;
+                    if (n < 2) { Wp15Toast.Show("Select two or more lads to split the crew"); break; }
+                    var drop = new List<AgentController>(); for (int i = n / 2; i < n; i++) drop.Add(picked[i]);
+                    foreach (var a in drop) if (a) sel.ToggleSelect(a);
+                    Wp15Toast.Show($"Crew split: {n - drop.Count} on this order, {drop.Count} waiting");
+                    AgentSelectionManager.RaiseOrder("SPLIT", drop[0] ? drop[0].transform.position : Vector3.zero);
+                    break;
+                }
+                case 2:
+                {
+                    var a = sel.SelectedAgents.Count > 0 ? sel.SelectedAgents[0] : null;
+                    if (!a) { Wp15Toast.Show("Select your crew, then tap PAY near the rivals"); break; }
+                    RivalSettlement.Offer(a.transform); AgentSelectionManager.RaiseOrder("PAY", a.transform.position);
+                    break;
+                }
+                case 3: sel.CommandSelectedRetreat(); break;
+                case 4: sel.SelectAll(false); Wp15Toast.Show("Captain's call: the whole crew is with you"); break;
+            }
         }
 
         /// <summary>ModernCityHud calls this every refresh instead of re-enabling its old dock: true = the WP15 tiles own the commands.</summary>

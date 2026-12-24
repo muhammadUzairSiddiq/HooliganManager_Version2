@@ -47,3 +47,8 @@ cur_cash
 cur_gems
 cur_supplies
 cur_intel
+icon_scout
+icon_split
+icon_settle
+icon_run
+icon_leader
