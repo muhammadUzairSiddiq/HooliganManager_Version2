@@ -68,6 +68,23 @@ namespace HooliganManager.Frontend.EditorTools
                 yield return NewCityPlayRunner.Until(() => BattleManager.instance && BattleManager.instance.BattleActive && AgentSelectionManager.instance && ModernCityHud.Instance, 300);
                 P("battle active"); yield return 3f;
                 yield return Shot("01_home_overview");
+                {   // 25 Dec perf-lane: neck close-up of a crew member ~2 m, lit, with the game camera's URP settings (Artifacts/NewCity/Captures/RenderDiag/neck_home.png)
+                    var ag = UnityEngine.Object.FindObjectsByType<AgentController>(FindObjectsSortMode.None).FirstOrDefault(a => a && a.gameObject.activeInHierarchy);
+                    var main = Camera.main;
+                    if (ag && main)
+                    {
+                        var an = ag.GetComponentInChildren<Animator>(); var head = an && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null;
+                        var hp = (head ? head.position : ag.transform.position + Vector3.up * 1.6f) + Vector3.down * 0.1f;
+                        var go = new GameObject("NeckCam"); var cam = go.AddComponent<Camera>(); cam.CopyFrom(main); cam.cullingMask &= ~(1 << LayerMask.NameToLayer("UI"));
+                        var dir = Quaternion.Euler(8f, ag.transform.eulerAngles.y + 180f + 30f, 0f);
+                        cam.transform.SetPositionAndRotation(hp - dir * Vector3.forward * 2f, dir); cam.fieldOfView = 28f; cam.nearClipPlane = .1f;
+                        var rt = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); cam.targetTexture = rt; cam.Render();
+                        RenderTexture.active = rt; var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); RenderTexture.active = null;
+                        Directory.CreateDirectory("Artifacts/NewCity/Captures/RenderDiag"); File.WriteAllBytes("Artifacts/NewCity/Captures/RenderDiag/neck_home.png", tex.EncodeToPNG());
+                        UnityEngine.Object.Destroy(tex); RenderTexture.ReleaseTemporary(rt); UnityEngine.Object.Destroy(go); P("neck shot of " + ag.name);
+                    }
+                    else P("neck: no agent/camera");
+                }
                 var sel = AgentSelectionManager.instance; var bm = BattleManager.instance;
                 sel.SelectAll(); yield return .5f;
                 var lead = bm.PlayerAgents.FirstOrDefault(a => a && a.IsAlive);

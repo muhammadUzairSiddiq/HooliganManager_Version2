@@ -247,6 +247,22 @@ namespace HooliganManager.Frontend.EditorTools
                     foreach (var c in clones) UnityEngine.Object.Destroy(c);
                     foreach (var r in crowns) r.enabled = true;
                 }
+                try { NewCityRenderReport.Run(); P("diag render-report written; QualityTierOverride pref=" + PlayerPrefs.GetInt("QualityTierOverride", -999) + " MobileQualityTier.Current=" + MobileQualityTier.Current + " QualitySettings level=" + QualitySettings.GetQualityLevel() + " (" + QualitySettings.names[QualitySettings.GetQualityLevel()] + ")"); } catch (Exception e) { P("diag render-report failed: " + e.Message); }
+                try
+                {   // neck close-up: a crew member ~2 m from the camera, lit
+                    var ag = UnityEngine.Object.FindObjectsByType<AgentController>(FindObjectsSortMode.None).Where(a => a && a.gameObject.activeInHierarchy).OrderBy(a => (a.transform.position - focus).sqrMagnitude).FirstOrDefault();
+                    if (ag)
+                    {
+                        var an = ag.GetComponentInChildren<Animator>(); var head = an && an.isHuman ? an.GetBoneTransform(HumanBodyBones.Head) : null;
+                        var hp = head ? head.position : ag.transform.position + Vector3.up * 1.6f;
+                        float yaw = ag.transform.eulerAngles.y + 180f + 25f; float d = 2f;
+                        float pd = 4f - (rig ? rig.PitchFor(d) : 37f); float yd = yaw - (rig ? rig.Yaw : 45f);
+                        SaveDiag("diag_neck", Render(rig, hp + Vector3.down * 0.12f, d, pd, yd));
+                        P("diag neck close-up of " + ag.name);
+                    }
+                    else P("diag neck: no agent found");
+                }
+                catch (Exception e) { P("diag neck failed: " + e.Message); }
                 P("diag frames written");
             }
             catch (Exception e) { P("diag failed: " + e.Message); }
