@@ -71,6 +71,7 @@ namespace HooliganManager.NewCity.EditorTools
                 pru.camera.fieldOfView = 16f; pru.camera.nearClipPlane = .1f; pru.camera.farClipPlane = 60f;
                 pru.camera.clearFlags = CameraClearFlags.SolidColor;
                 pru.ambientColor = new Color(.5f, .5f, .55f);
+                { var ucd = pru.camera.gameObject.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>() ?? pru.camera.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); ucd.renderPostProcessing = false; ucd.renderShadows = true; ucd.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.None; pru.camera.allowMSAA = true; foreach (var l in pru.lights) { l.shadows = LightShadows.Soft; l.shadowStrength = .8f; l.shadowBias = .05f; l.shadowNormalBias = .4f; } }   // 25 Dec: URP camera data + game-like soft shadows (neck mottle test)
                 pru.lights[0].intensity = 1.15f; pru.lights[0].color = new Color(1f, .95f, .88f); pru.lights[0].transform.rotation = Quaternion.Euler(30f, -38f, 0f);   // soft warm key
                 pru.lights[1].intensity = .6f; pru.lights[1].color = new Color(.7f, .8f, 1f); pru.lights[1].transform.rotation = Quaternion.Euler(18f, 160f, 0f);       // cool rim
                 foreach (var name in prefabs)
