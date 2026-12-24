@@ -79,7 +79,7 @@ namespace HooliganManager.UIKit.Wp15
                 var v = kv.Key;
                 if (!v) { (dead ??= new List<PoliceVanUnit>()).Add(v); continue; }
                 if (v.Driving == kv.Value) continue;
-                if (v.Driving && !v.Gone) Wp15Sfx.Play("siren", Wp15Sfx.Group.Police, .8f, .04f, v.transform.position);   // van dispatched / pulls away
+                if (v.Driving && !v.Gone) { Wp15Sfx.Play("siren", Wp15Sfx.Group.Police, .8f, .04f, v.transform.position); Wp15Sfx.Play("van.engine", Wp15Sfx.Group.Police, .55f, .04f, v.transform.position); }   // van dispatched / pulls away
                 (dead ??= new List<PoliceVanUnit>()).Add(v);   // re-read below
             }
             if (dead != null) foreach (var v in dead) { if (v) vanDriving[v] = v.Driving; else vanDriving.Remove(v); }

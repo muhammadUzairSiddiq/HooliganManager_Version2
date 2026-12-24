@@ -28,15 +28,15 @@ namespace HooliganManager.UIKit.Wp15
             ("order.move", "Presentation/footstep00"), ("order.move2", "Presentation/footstep01"),
             ("order.attack", "impact"), ("order.guard", "Presentation/metalLatch"), ("order.arrest", "Presentation/metalClick"),
             ("order.disperse", "Presentation/error_003"), ("order.van", "Presentation/chop"), ("order.other", "move"),
-            ("hit.light", "impact"), ("hit.heavy", "Presentation/chop"), ("knockdown", "injury"),
+            ("hit.light", "Sfx/Pixabay/hit_a|impact"), ("hit.heavy", "Sfx/Pixabay/hit_b|Presentation/chop"), ("knockdown", "injury"),
             ("rout.cheer", "stadium_cheer"), ("coin", "Presentation/handleCoins"), ("step", "Presentation/confirmation_002"),
-            ("error", "Presentation/error_004"), ("chant", "stadium_cheer"),
+            ("error", "Presentation/error_004"), ("chant", "Sfx/Pixabay/chant|stadium_cheer"),
             // 24 Dec SFX pass 2
-            ("siren", "~siren"), ("radio", "~radio"), ("whistle", "~whistle"), ("glass", "~glass"),
-            ("cuff", "Presentation/metalClick"), ("van.door", "Presentation/metalLatch"), ("van.thud", "Presentation/chop"),
-            ("bin", "Presentation/metalLatch"), ("bin.thud", "Presentation/chop"),
-            ("scuffle.a", "Presentation/footstep00"), ("scuffle.b", "Presentation/footstep01"), ("scuffle.hit", "impact"),
-            ("chant.burst", "stadium_cheer"), ("chant.b", "stadium_cheer"), ("roar", "stadium_cheer"),
+            ("siren", "Sfx/Pixabay/siren_a|Sfx/Pixabay/siren_b|~siren"), ("radio", "Sfx/Pixabay/radio|~radio"), ("whistle", "Sfx/Pixabay/whistle_a|Sfx/Pixabay/whistle_b|~whistle"), ("glass", "Sfx/Pixabay/glass_a|Sfx/Pixabay/glass_b|~glass"),
+            ("cuff", "Sfx/Pixabay/cuff|Presentation/metalClick"), ("van.door", "Sfx/Pixabay/van_door|Presentation/metalLatch"), ("van.thud", "Presentation/chop"), ("van.engine", "Sfx/Pixabay/van_engine"), ("shout", "Sfx/Pixabay/shout|impact"), ("throw", "Sfx/Pixabay/whoosh|~whoosh"),
+            ("bin", "Sfx/Pixabay/bin|Presentation/metalLatch"), ("bin.thud", "Sfx/Pixabay/bin|Presentation/chop"),
+            ("scuffle.a", "Sfx/Pixabay/scuffle_loop|Presentation/footstep00"), ("scuffle.b", "Sfx/Pixabay/scuffle_loop|Presentation/footstep01"), ("scuffle.hit", "Sfx/Pixabay/hit_a|Sfx/Pixabay/hit_b|impact"),
+            ("chant.burst", "Sfx/Pixabay/chant|stadium_cheer"), ("chant.b", "Sfx/Pixabay/chant|stadium_cheer"), ("roar", "Sfx/Pixabay/roar|stadium_cheer"),
             // 24 Dec motion pass: UI motion sounds
             ("whoosh", "~whoosh"), ("sparkle", "~sparkle"), ("pop", "~pop"),
         };
@@ -92,13 +92,38 @@ namespace HooliganManager.UIKit.Wp15
             FightFeel.OnHit -= Hit; FightFeel.OnKnockdown -= Knockdown; FightFeel.OnRout -= Rout;
         }
 
+        readonly System.Collections.Generic.Dictionary<string, AudioClip[]> variants = new System.Collections.Generic.Dictionary<string, AudioClip[]>(40);
+
+        /// <summary>25 Dec: a hook's clip field is "a|b|~synth": variants are picked at random each play; entries that are missing are skipped,
+        /// and a "~name" entry (Wp15SfxSynth) is the fallback used only when none of the real clips loads.</summary>
         AudioClip Clip(string hook)
         {
-            if (cache.TryGetValue(hook, out var c)) return c;
-            string path = null; for (int i = 0; i < Clips.Length; i++) if (Clips[i].hook == hook) { path = Clips[i].clip; break; }
-            c = path == null ? null : path[0] == '~' ? Wp15SfxSynth.Get(path.Substring(1)) : Resources.Load<AudioClip>("Audio/" + path);
-            cache[hook] = c; return c;
+            if (!variants.TryGetValue(hook, out var list))
+            {
+                string path = null; for (int i = 0; i < Clips.Length; i++) if (Clips[i].hook == hook) { path = Clips[i].clip; break; }
+                var found = new System.Collections.Generic.List<AudioClip>(); string synth = null;
+                if (path != null)
+                    foreach (var p in path.Split('|'))
+                    {
+                        if (p.Length == 0) continue;
+                        if (p[0] == '~') { synth = p.Substring(1); continue; }
+                        var c = Resources.Load<AudioClip>("Audio/" + p); if (c) found.Add(c);
+                    }
+                if (found.Count == 0 && synth != null) { var s = Wp15SfxSynth.Get(synth); if (s) found.Add(s); }
+                list = found.ToArray(); variants[hook] = list;
+            }
+            if (list.Length == 0) return null;
+            var pick = list[list.Length == 1 ? 0 : Random.Range(0, list.Length)];
+            return pick;
         }
+
+        /// <summary>25 Dec: longest slice (seconds) of the long downloaded clips (they fade out over the last 0.5 s); callers may still pass their own length.</summary>
+        static readonly (string hook, float seconds)[] MaxLength =
+        {
+            ("cuff", .9f), ("van.door", 1.3f), ("van.engine", 3f), ("roar", 4.5f), ("shout", 2.2f), ("chant", 3.5f), ("chant.burst", 3.5f), ("chant.b", 3.5f),
+            ("siren", 2.4f), ("radio", 1.6f), ("whistle", 1.4f), ("glass", 1.6f), ("bin", 1.6f), ("bin.thud", 1.2f), ("throw", .8f), ("scuffle.hit", 1f),
+        };
+        static float DefaultLength(string hook) { for (int i = 0; i < MaxLength.Length; i++) if (MaxLength[i].hook == hook) return MaxLength[i].seconds; return 0f; }
 
         bool Cooling(string hook, float now)
         {
@@ -157,7 +182,8 @@ namespace HooliganManager.UIKit.Wp15
             }
             else s.spatialBlend = 0f;
             s.time = Mathf.Clamp(from, 0f, Mathf.Max(0f, clip.length - .05f));
-            r.stopAt[v] = length > 0f ? now + length : -1f;
+            if (length <= 0f) { length = DefaultLength(hook); if (length > clip.length - .05f) length = 0f; }   // 25 Dec: long downloaded clips are cut and faded
+            r.stopAt[v] = length > 0f ? now + length / Mathf.Max(.25f, s.pitch) : -1f;
             s.Play();
         }
 
@@ -181,7 +207,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 case "move": case "patrol": case "retreat": case "regroup": case "support":
                     Play("order.move", Group.Order, .9f, .05f); Play("order.move2", Group.Order, .8f, .05f, null, 0f, 0f, 1.05f); break;
-                case "attack": case "special": Play("order.attack", Group.Order, 1f, .08f, null, 0f, 0f, .82f); break;
+                case "attack": case "special": Play("order.attack", Group.Order, 1f, .08f, null, 0f, 0f, .82f); Play("shout", Group.Crowd, .55f, .06f, at); break;
                 case "guard": case "block": case "contain": case "separate": Play("order.guard", Group.Order, .9f, .05f); break;
                 case "arrest": Play("order.arrest", Group.Order, 1f, .04f); Play("order.arrest", Group.Order, .8f, .04f, null, 0f, 0f, 1.25f); break;
                 case "disperse": Play("order.disperse", Group.Order, .8f, .03f, null, 0f, 0f, 1.3f); break;
