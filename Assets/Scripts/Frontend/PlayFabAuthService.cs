@@ -88,7 +88,7 @@ namespace HooliganManager.Frontend
             string body = "{\"TitleId\":\"" + PlayFabRest.Esc(title) + "\",\"Email\":\"" + PlayFabRest.Esc(email.Trim()) + "\",\"Password\":\"" + PlayFabRest.Esc(password) + "\"}";
             PlayFabRest.Post(title, "LoginWithEmailAddress", body, Timeout, (ok, resp) =>
             {
-                if (ok && Parse(resp, out var data)) Established(AuthState.Account, data, done, "account");
+                if (ok && Parse(resp, out var data)) { RememberEmail(email); Established(AuthState.Account, data, done, "account"); }
                 else { Set(AuthState.SignedOut, ok ? "Unexpected login reply" : resp); done?.Invoke(false, Message); }
             });
         }
@@ -104,7 +104,7 @@ namespace HooliganManager.Frontend
             string body = "{\"TitleId\":\"" + PlayFabRest.Esc(title) + "\",\"Email\":\"" + PlayFabRest.Esc(email.Trim()) + "\",\"Password\":\"" + PlayFabRest.Esc(password) + "\",\"RequireBothUsernameAndEmail\":false}";
             PlayFabRest.Post(title, "RegisterPlayFabUser", body, Timeout, (ok, resp) =>
             {
-                if (ok && Parse(resp, out var data)) Established(AuthState.Account, data, done, "account");
+                if (ok && Parse(resp, out var data)) { RememberEmail(email); Established(AuthState.Account, data, done, "account"); }
                 else { Set(AuthState.SignedOut, ok ? "Unexpected reply" : resp); done?.Invoke(false, Message); }
             });
         }
@@ -127,7 +127,7 @@ namespace HooliganManager.Frontend
             string body = "{\"Username\":\"" + PlayFabRest.Esc(username.Trim()) + "\",\"Email\":\"" + PlayFabRest.Esc(email.Trim()) + "\",\"Password\":\"" + PlayFabRest.Esc(password) + "\"}";
             PlayFabRest.Post(title, "AddUsernamePassword", body, Timeout, (ok, resp) =>
             {
-                if (ok) { Set(AuthState.Account, "", PlayFabId); done?.Invoke(true, "linked"); } else done?.Invoke(false, resp);
+                if (ok) { RememberEmail(email); Set(AuthState.Account, "", PlayFabId); done?.Invoke(true, "linked"); } else done?.Invoke(false, resp);
             });
         }
 
@@ -143,6 +143,8 @@ namespace HooliganManager.Frontend
             LoginGuest(null);
         }
 
-        public static void SignOut() { resumeBlocked = true; PlayFabId = ""; PlayFabRest.SessionTicket = ""; Set(AuthState.SignedOut); }
+        public const string EmailPref = "hm_auth_email";
+        static void RememberEmail(string email) { PlayerPrefs.SetString(EmailPref, (email ?? "").Trim()); PlayerPrefs.Save(); }
+        public static void SignOut() { PlayerPrefs.DeleteKey(EmailPref); resumeBlocked = true; PlayFabId = ""; PlayFabRest.SessionTicket = ""; Set(AuthState.SignedOut); }
     }
 }

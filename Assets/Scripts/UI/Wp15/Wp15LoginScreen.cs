@@ -8,6 +8,12 @@ namespace HooliganManager.UIKit.Wp15
     public sealed class Wp15LoginScreen : Wp15Screen
     {
         public System.Action<bool> LoggedIn;   // integration: load MainMenu on success
+
+        /// <summary>Shows the login screen from anywhere (e.g. after Log out in the profile page): opens a fresh screen above the menu; success loads the main menu.</summary>
+        public static Wp15LoginScreen Open()
+        {
+            var s = Create<Wp15LoginScreen>("WP15 Login", 400); s.Show(); return s;   // above the menu screens
+        }
         Wp15Button guest, emailBtn, createBtn; TextMeshProUGUI status; RectTransform logo;
 
         protected override void OnShown()
