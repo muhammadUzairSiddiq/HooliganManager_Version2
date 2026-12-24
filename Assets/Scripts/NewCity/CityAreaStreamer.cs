@@ -259,7 +259,12 @@ namespace HooliganManager.NewCity
                     yield return null;
                     Sync();
                     HideFacingRings();   // 24 Dec: the seam sides must be off before any renderer of the ring is switched on
-                    { var fp = CityStreamView.Focus; parkedRenderers.Sort((x, y) => (y ? (y.bounds.center - fp).sqrMagnitude : 0f).CompareTo(x ? (x.bounds.center - fp).sqrMagnitude : 0f)); }   // popped from the end: nearest first
+                    {   // distance computed ONCE per renderer (the comparison sort called .bounds twice per compare: ~100k calls in one frame for a big area)
+                        var fp = CityStreamView.Focus; var keyed = new List<(float d, Renderer r)>(parkedRenderers.Count);
+                        foreach (var pr in parkedRenderers) if (pr) keyed.Add(((pr.bounds.center - fp).sqrMagnitude, pr));
+                        keyed.Sort((x, y) => y.d.CompareTo(x.d));
+                        parkedRenderers.Clear(); foreach (var k in keyed) parkedRenderers.Add(k.r);
+                    }   // popped from the end: nearest first
                     int per = Mathf.Max(1, renderersPerFrame), frames = 0; float vstagger = 0f;
                     while (parkedRenderers.Count > 0)
                     {
