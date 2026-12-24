@@ -1,0 +1,17 @@
+Music: Pixabay Content License (free for commercial use, no attribution required; credits kept as courtesy).
+Downloaded 24 Dec 2026 from the Pixabay track pages, with the developer's approval.
+
+Frontend (login, GDPR, menu, mode select, loading, shop): random, no back-to-back repeat
+- EpicSport_ArctSound.mp3 - "Epic Sport Motivation Background Music" by ArctSound - pixabay.com/music/main-title-epic-sport-motivation-background-music-110781/
+- EpicSport_Tunetank.mp3 - "Epic Sport Sports Music" by Tunetank - pixabay.com/music/adventure-epic-sport-sports-music-347371/
+- EpicMotivation_NastelBom.mp3 - "Epic Motivation" by NastelBom - pixabay.com/music/orchestral-epic-motivation-635957/
+- SportMotivational_TheMountain.mp3 - "Sport Motivational" by The_Mountain - pixabay.com/music/orchestral-sport-motivational-635595/
+- EpicSport_JonasBlakewood.mp3 - "Epic Sport - Epic Sport Music" by JonasBlakewood - pixabay.com/music/post-rock-epic-sport-epic-sport-music-367095/
+- EpicSports_JonasBlakewood.mp3 - "Epic Sports - Epic Sports Music" by JonasBlakewood - pixabay.com/music/rock-epic-sports-epic-sports-music-573468/
+
+Gameplay (slow strategy, low volume, ducked under SFX)
+- Strategist2_SyoukiTakahashi.mp3 - "Strategist #2" by Syouki_Takahashi - pixabay.com/music/mystery-strategist-2-250338/
+- CinematicSuspense_RareAsk.mp3 - "cinematic suspense background music" by RareAsk - pixabay.com/music/beats-cinematic-suspense-background-music-333639/
+- MysteriousCinematic_MusicLFiles.mp3 - "Mysterious Cinematic Background" by MusicLFiles - pixabay.com/music/modern-classical-mysterious-cinematic-background-123833/
+- Tension_Leberch.mp3 - "Tension" by leberch - pixabay.com/music/ambient-tension-585268/
+- GameMusic_AtlasAudio.mp3 - "Game - Game Music" by AtlasAudio - pixabay.com/music/orchestral-game-game-music-576637/
