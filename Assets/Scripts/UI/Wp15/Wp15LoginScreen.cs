@@ -46,12 +46,10 @@ namespace HooliganManager.UIKit.Wp15
             emailBtn.Clicked += () => OpenForm(Mode.SignIn); createBtn.Clicked += () => OpenForm(Mode.Register);
             status = Wp15Ui.Text(Safe, "", Wp15Anchor.Bottom, 0, 112, 1400, 44, 26, T.textMuted, false, TextAlignmentOptions.Center);
             var legal = Wp15Ui.Text(Safe, "By playing you accept the Terms of Service and Privacy Policy", Wp15Anchor.Bottom, 0, 48, 1400, 40, 24, T.textMuted, false, TextAlignmentOptions.Center);
-            var settings = Wp15Ui.IconButton(Safe, "gear", "Settings", Wp15Anchor.TopRight, 48, 28);
-            settings.Clicked += Route(Wp15Router.Settings);
             // 24 Dec motion pass: logo punch-in with a big overshoot + light sweep, then title, tagline and the buttons rise one by one
             Wp15Motion.LogoShine(crest, 3.2f, .55f);
             Enter(crest, Wp15Enter.Pop, .02f); Enter(title, Wp15Enter.SlideUp, .14f); Enter(tag, Wp15Enter.Fade, .22f);
-            Enter(guest, Wp15Enter.SlideUp, .3f); Enter(emailBtn, Wp15Enter.SlideUp, .34f); Enter(createBtn, Wp15Enter.SlideUp, .38f); Enter(status, Wp15Enter.SlideUp, .4f); Enter(legal, Wp15Enter.SlideUp, .44f); Enter(settings, Wp15Enter.Pop, .3f);
+            Enter(guest, Wp15Enter.SlideUp, .3f); Enter(emailBtn, Wp15Enter.SlideUp, .34f); Enter(createBtn, Wp15Enter.SlideUp, .38f); Enter(status, Wp15Enter.SlideUp, .4f); Enter(legal, Wp15Enter.SlideUp, .44f);
             logo = crest.rectTransform;
             if (PlayFabConfig.EffectiveTitleId.Length == 0) UiText.Set(status, "Online accounts are not set up yet: play as guest.");
             BuildForm();
