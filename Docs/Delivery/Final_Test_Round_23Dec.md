@@ -173,3 +173,25 @@ Rules and overlay (`visibility.png`, red = hidden streets) are described at the 
 - ftue-police, hud-wp15 and wp10-a3 gave NO result (report stuck on RUNNING/header) under memory pressure (about 8 GB RAM, editor swapped out). Stopped via stop-play; editor left open and idle. Re-run all three in the bulk round after freeing RAM (fewer Claude sessions).
 - Add to the bulk round (ui-design-lane, manager reviews every capture): `ui-gameview-169`, `wp15-shots` (edit mode), then Play `gp-shots:home` and `gp-shots:police`. They cover the new main menu (33e7cb9d), mode select, shop and the HUD buttons in kit style (e778b03b). Output: `Artifacts/NewCity/Captures/Client_23Dec/` (04_main_menu, 04b_main_menu_career_H3_P2, 05_mode_select, 06/07/07b shop, 09/11 hud) plus `2048x1536/`, `1920x1080/` and `gameplay/`.
 - Add (qa-lane, af4b892e): `area-visibility-audit:A1` .. `all` (A1-A4; A5-A8 after build + NavMesh). Trigger via `.utmp/areavis-command.txt`, edit mode, own poller. Output `Artifacts/NewCity/Areas/<A#>/visibility.txt` (RESULT first) + `visibility.png`. Send RESULT lines to qa-lane, say if it throws.
+
+---
+
+# FINAL ROUND list (developer decision 24 Dec 14:00: STOP all tests; build the game to 100% first, then ONE final test round of everything together)
+
+unity-lane does only BUILD steps until then (wp6b-build, build:A6/A7/A8/A5 + stream-layout:apply + stream-split(:apply), ring-kit:apply, LiveLaterAreas, import/apply steps from lanes). Restart guard: restart Unity cleanly between runs when it holds over 3.5 GB private or free RAM is under 1 GB.
+
+Results so far on 24 Dec (editor only, no device claim), tree ~12:15 to 13:40:
+- Core run 11:25-12:52: wp9-home 60/6, wp9-matchday 41/4, wp9-away 41/4, wp9-fight 3/2, wp10-a1 34/2, a2 41/2, a3 40/3, a4 42/2, wp13-matchday 11/2, wp13-away-strong 16/1, wp13-rts 15/8, wp13-stream 17/8, ftue-hooligan 19/0, ftue-police 9/1 (step 4 SEPARATE not interactable), progression-hooligan 24/2, progression-campaign 33/0, economy-wp16 35/0; scale-audit PASS 57 rows 0 flagged.
+- Root cause of the crew 115 m from HQ (the wp9/fight/rts/stream cascade): BattleManager.FindOpenReachableSpawn blocker scan, fixed in qa-lane 0b496d6c. Other fixes since: 7848d48b, af3e1cc9 (escort), fe4c4240 (heat lock, WinMoment), 27665a27 (UI panels/rings). None of these re-run yet.
+- No result: wp13-away, wp10-stream (stalled), hud-wp15, progression-police (hung twice), mounted-scale-check, wp13-seam, anim-shots (wp6b-build must run first via `.utmp/wp6-command.txt`, it is NOT a bridge command).
+
+Final round order (every test and capture):
+1. refresh, 0 compile errors, editor-prefs, nav-walls, area-visibility-audit:all (A1-A8, `.utmp/areavis-command.txt`).
+2. Crew-spawn proof first: wp9-home, wp13-rts, wp13-stream.
+3. Hooligan: wp9-matchday/away/fight, wp13-matchday/away/away-strong, mounted-scale-check, wp13-seam, ftue-hooligan, progression-hooligan, progression-campaign, economy-wp16.
+4. Police: wp10-a1..a4, wp10-stream, lessons-later, ftue-police (DIAG step 4 line to qa-lane), progression-police (last; if it hangs over 15 min send qa-lane the Editor.log tail).
+5. Animation: anim-shots (after wp6b-build), scale-audit.
+6. UI: ui-gameview-169, ui-fit-audit, hud-wp15, wp15-shots (all sizes, main menu, shop daily, hooligan HUD), gp-shots:home/police, motion-strip:menu/loading, tutorial captures.
+7. New areas: captures-a6/a7/a8/a5 (3 default-zoom shots + overview each), NavMesh/reachability, kerbs at seams, A7 crane jibs over the basin, A5 promenade walls and ramps, A8 archway.
+8. Mobile checks and perf: sections 7 and 8 of this doc; Windows dev build autoplay Low/Mid/High.
+Send per block 3 lines (PASS/FAIL, FAIL lines, capture paths); code FAILs go to qa-lane.
