@@ -21,3 +21,6 @@ Do a big chunk of work first, then one test round and one capture set at the end
 19 Dec evening: the developer said no screenshots for now ("ss choro filhal rehne do") — full focus on real gameplay work. Sessions take no captures except what a check needs; send none to the developer until they ask.
 
 24 Dec 08:20 (again, firm): "ss choro filhal baad me aik sth unity me lga ke dikhana I can trust u and testing bhi chordo filhal". Do lots of work first, then ONE bulk test round + bug fixing + one showcase in Unity. While building: no Play tests, no captures, no Blender preview renders for review, compile gates only (player-compile/editor-compile). Small test-fix-test loops burn usage. The 24 Dec morning final-round chain was stopped for this.
+
+24 Dec 14:00 (strongest form): "test sare band krdo pehle pura game 100% bnalo phr sare test aik sth unity ke andar final product ready karo". No tests at all until the whole game is built to 100% in Unity (editor BUILD steps are allowed, e.g. area builds and imports). Then one final test round of everything.
+24 Dec 14:05 UI: he rejected the new UI ("tatti"). Rule: UI is now design-first. Build high-fidelity mockups (claude-artifacts design canvas) and get his approval, then implement 1:1 in Unity.
