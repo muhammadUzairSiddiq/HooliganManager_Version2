@@ -109,7 +109,7 @@ namespace HooliganManager.UIKit.Wp15
             coach.SkipStepPressed = () => Advance(true);
             coach.SkipAllPressed = () => End(false);
             coach.PrimaryPressed = () => { if (doneHold >= 0f) doneHold = 0f; else if (step != null && step.Primary != null) step.Primary(); };
-            coach.SetSpeaker(Resources.Load<Sprite>(Wp15StoryIntro.PortraitFolder + cfg.Portrait));
+            coach.SetSpeaker(Wp15Atlas.Icon(cfg.Accent == Wp15Accent.Police ? "radio" : "crest"));   // 24 Dec developer: emblems, no characters
             banner = Wp15GoalBanner.Create(coach.Safe, cfg.Steps.Count);
             Advance(false);
         }

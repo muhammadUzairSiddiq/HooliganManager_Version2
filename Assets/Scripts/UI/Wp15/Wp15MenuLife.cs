@@ -8,7 +8,6 @@ namespace HooliganManager.UIKit.Wp15
     /// - Slow camera drift over the menu art (Ken Burns on the cover RawImage uvRect: 7 % zoom, slow figure-eight pan).
     /// - Three floodlight beams from the top edge sweeping slowly (soft white, additive look by low alpha).
     /// - Drifting smoke puffs and flare sparks (green/gold for Hooligan, blue/white for Police) rising through the frame.
-    /// - Posed WP6b character art (Resources/Wp15/Portraits leader / commander) with an idle breathe.
     /// 3 + 18 images built once, Update writes only uvRect / positions / colours (no allocation, no layout). Reduced motion = still frame.
     /// In edit mode (screenshot tools) everything is built in a fixed, good-looking pose so captures show it.
     /// </summary>
@@ -31,22 +30,6 @@ namespace HooliganManager.UIKit.Wp15
             var c = back.GetComponentInChildren<Wp15CoverImage>(true); life.cover = c ? c.image : null;
             life.Build(onTop ? back.childCount : c ? c.transform.GetSiblingIndex() + 1 : 0);
             return life;
-        }
-
-        /// <summary>Posed character art (leader / commander) with an idle breathe; pivot at the feet. Returns the image (null when missing).</summary>
-        public static Image Character(Transform parent, string portrait, Wp15Anchor a, float x, float y, float size, bool mirror = false)
-        {
-            var tex = Resources.Load<Texture2D>("Wp15/Portraits/" + portrait); if (!tex) return null;
-            var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, 0f), 100f);
-            var shadow = Wp15Ui.Image("CharShadow_" + portrait, parent, a, x, y - size * .02f, size * .8f, size * .12f, Wp15Atlas.Get("glow"), new Color(0, 0, 0, .55f));
-            var img = Wp15Ui.Image("Char_" + portrait, parent, a, x, y, size, size, sp, Color.white);
-            img.preserveAspect = true;
-            if (mirror) img.rectTransform.localScale = new Vector3(-1, 1, 1);
-            var rim = img.gameObject.AddComponent<Outline>(); rim.effectColor = new Color(1f, 1f, 1f, .12f); rim.effectDistance = new Vector2(2, 2);
-            var dropShadow = img.gameObject.AddComponent<Shadow>(); dropShadow.effectColor = new Color(0, 0, 0, .5f); dropShadow.effectDistance = new Vector2(6, -6);
-            var idle = img.gameObject.AddComponent<Wp15Idle>(); idle.mirror = mirror;
-            shadow.transform.SetSiblingIndex(img.transform.GetSiblingIndex());
-            return img;
         }
 
         void Build(int index)

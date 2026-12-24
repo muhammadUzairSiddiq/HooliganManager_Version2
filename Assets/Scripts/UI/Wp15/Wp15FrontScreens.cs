@@ -34,15 +34,14 @@ namespace HooliganManager.UIKit.Wp15
     /// <summary>
     /// Screen 02: Main Menu on the CURRENT background (Resources/M2Presentation/MainMenuBackground).
     /// 24 Dec approved "Floodlit Night" layout (Artifacts/UI/Mockups/01_Main.png; units = mockup px x 1.25):
-    /// top-left profile chip (leader portrait, level badge, crew, level bar); top-right cash + gems pills and the gear; left a column of
-    /// 4 round glass buttons (Crew, Missions, Shop, Ranks); right a Next Match strip, a crew card (leader, crew name, lads, strength,
+    /// top-left profile chip (crew crest emblem, level badge, crew, level bar); top-right cash + gems pills and the gear; left a column of
+    /// 4 round glass buttons (Crew, Missions, Shop, Ranks); right a Next Match strip, a crew card (big crew crest, crew name, lads, strength,
     /// next unlock) beside "Today's objectives" (this matchday's FirmMissions, progress, Claim), and the big PLAY that opens Mode Select.
     /// News is one toast per session, no ticker.
     /// </summary>
     public sealed class Wp15MainMenuScreen : Wp15Screen
     {
         static bool toastShown;
-        static readonly System.Collections.Generic.Dictionary<string, Sprite> portraits = new System.Collections.Generic.Dictionary<string, Sprite>();
 
         TextMeshProUGUI firm, levelBadge, levelLine, matchday, crewName, crewLads, crewStr, crewNext, objDay;
         Wp15Meter xp; Wp15Button play; Image nextCard; Wp15Button shopTile, missionsTile; RectTransform objRows;
@@ -50,14 +49,8 @@ namespace HooliganManager.UIKit.Wp15
 
         static readonly Color Eyebrow = Wp15Glass.Gold, GreenEyebrow = Wp15Theme.Hex(0x7CF0AE);
 
-        /// <summary>Character portrait from Resources/Wp15/Portraits (transparent PNG), cached; null when missing.</summary>
-        public static Sprite Portrait(string name)
-        {
-            if (portraits.TryGetValue(name, out var s) && s) return s;
-            var tex = Resources.Load<Texture2D>("Wp15/Portraits/" + name); if (!tex) return null;
-            s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f);
-            s.hideFlags |= HideFlags.DontUnloadUnusedAsset; portraits[name] = s; return s;
-        }
+        /// <summary>24 Dec developer: no characters in the UI. 3D emblem from the icon atlas ("crest", "coach", "helmet"...).</summary>
+        public static Sprite Emblem(string id) => Wp15Atlas.Icon(id);
 
         protected override void Build()
         {
@@ -69,7 +62,7 @@ namespace HooliganManager.UIKit.Wp15
             // ---- top-left: profile chip (560x120 px)
             var card = Wp15Ui.Panel("Profile", Safe, Wp15Anchor.TopLeft, 60, 50, 700, 150);
             var frame = Wp15Ui.Image("PortraitFrame", card.transform, Wp15Anchor.Left, 10, 0, 130, 130, Wp15Glass.Round, Color.white);
-            var face = Wp15Ui.Image("Portrait", frame.transform, Portrait("leader"), Color.white); Wp15Ui.Fill(face.rectTransform, 6, 6, 6, 6); face.preserveAspect = true;
+            var face = Wp15Ui.Image("Crest", frame.transform, Emblem("crest"), Color.white); Wp15Ui.Fill(face.rectTransform, 14, 14, 14, 14); face.preserveAspect = true;
             var badge = Wp15Ui.Image("LevelBadge", frame.transform, Wp15Anchor.BottomRight, -10, -10, 60, 60, Wp15Atlas.Get("circle"), Wp15Glass.Gold);
             levelBadge = Wp15Ui.Text(badge.transform, "1", Wp15Anchor.Center, 0, 0, 56, 56, 33, Wp15Theme.Hex(0x3A2205), true, TextAlignmentOptions.Center);
             levelBadge.fontSharedMaterial = levelBadge.font ? levelBadge.font.material : levelBadge.fontSharedMaterial;
@@ -122,7 +115,9 @@ namespace HooliganManager.UIKit.Wp15
             const float w = 400, h = 450;
             var c = Wp15Ui.Panel("Crew", Safe, Wp15Anchor.TopRight, x, y, w, h);
             var glow = Wp15Ui.Image("Glow", c.transform, Wp15Anchor.Top, 0, 10, 360, 300, Wp15Atlas.Get("glow"), new Color(.16f, .78f, .43f, .3f));
-            var face = Wp15Ui.Image("Leader", c.transform, Wp15Anchor.Top, 0, 18, 220, 220, Portrait("leader"), Color.white); face.preserveAspect = true;
+            var face = Wp15Ui.Image("Crest", c.transform, Wp15Anchor.Top, 0, 14, 230, 230, Emblem("crest"), Color.white); face.preserveAspect = true;
+            { var sh = face.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .55f); sh.effectDistance = new Vector2(0, -14); }
+            face.gameObject.AddComponent<Wp15Breathe>().amount = .02f;
             EyebrowText(c.transform, "Your crew", Wp15Anchor.Top, 0, 246, w - 40, GreenEyebrow).alignment = TextAlignmentOptions.Center;
             crewName = Wp15Ui.Text(c.transform, "", Wp15Anchor.Top, 0, 280, w - 40, 52, 42, T.text, true, TextAlignmentOptions.Center);
             var stats = Wp15Ui.Rect("Stats", c.transform, Wp15Anchor.Top, 0, 340, w - 40, 50); Wp15Ui.Row(stats, 16, TextAnchor.MiddleCenter);
@@ -261,7 +256,7 @@ namespace HooliganManager.UIKit.Wp15
 
     /// <summary>
     /// Screen 03: Mode selection, 24 Dec approved mockup 02 (units = px x 1.25): three tall illustrated cards over the blurred city,
-    /// each with key art tinted in its mode colour, the mode's character (Josh / Josh rival kit / UK officer), eyebrow, title, line,
+    /// each with key art tinted in its mode colour, a big 3D emblem (crew crest / coach + lock / police helmet), eyebrow, title, line,
     /// career level + next unlock and one big button. Away is locked until PlayerProgression.F.AwayDay. Routes "mode:home" / "mode:away" / "mode:police".
     /// </summary>
     public sealed class Wp15ModeSelectScreen : Wp15Screen
@@ -310,13 +305,13 @@ namespace HooliganManager.UIKit.Wp15
             var fade = Wp15Ui.Fade(shape.transform, false, h * .66f, .97f);
             fade.color = new Color(.02f, .03f, .05f, .97f);
 
-            // character
-            if (locked) Wp15Ui.Image("Lock", shape.transform, Wp15Anchor.Top, 0, 100, 300, 300, Wp15Atlas.Icon("lock"), Color.white).preserveAspect = true;
-            else
+            // 24 Dec developer: a big 3D emblem per mode (no characters): Home = crew crest, Away = coach (+ lock), Police = helmet
             {
-                var face = Wp15Ui.Image("Character", shape.transform, Wp15Anchor.Top, 0, 50, 400, 400, (police ? Wp15MainMenuScreen.Portrait("commander") : away ? (Wp15MainMenuScreen.Portrait("rival") ?? Wp15MainMenuScreen.Portrait("leader")) : Wp15MainMenuScreen.Portrait("leader")), Color.white);
-                face.preserveAspect = true; if (!face.sprite) face.enabled = false;
-                var sh = face.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -16);
+                var em = Wp15Ui.Image("Emblem", shape.transform, Wp15Anchor.Top, 0, 60, 380, 380, Wp15MainMenuScreen.Emblem(police ? "helmet" : away ? "coach" : "crest"), locked ? new Color(.55f, .5f, .5f, 1f) : Color.white);
+                em.preserveAspect = true;
+                var sh = em.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -20);
+                if (!locked) em.gameObject.AddComponent<Wp15Breathe>().amount = .025f;
+                if (locked) Wp15Ui.Image("Lock", shape.transform, Wp15Anchor.Top, 150, 300, 170, 170, Wp15Atlas.Icon("lock"), Color.white).preserveAspect = true;
             }
 
             // text block

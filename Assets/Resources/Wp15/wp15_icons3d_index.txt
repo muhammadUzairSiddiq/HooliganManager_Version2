@@ -52,3 +52,8 @@ icon_split
 icon_settle
 icon_run
 icon_leader
+icon_crest
+icon_coach
+icon_helmet
+icon_radio
+icon_flag_broken

@@ -15,7 +15,7 @@ namespace HooliganManager.UIKit.Wp15
     /// Cinematic story intro (2-3 cards) before a tutorial: letterbox bars, key art with a slow push-in,
     /// one character portrait (firm leader / police commander) with name + role, one typed line per card with UI ticks.
     /// Tap the screen: finish the line, tap again: next card. "Skip intro" ends at once. Safe-area aware (lives under the coach canvas).
-    /// Portrait: Resources "Wp15/Portraits/&lt;portrait&gt;" (copy Assets/Art/Portraits/*.png there, Sprite import); falls back to the crest.
+    /// Speaker visual: a big 3D emblem (police helmet / crew crest); 24 Dec developer: no characters in the UI.
     /// </summary>
     public sealed class Wp15StoryIntro : MonoBehaviour
     {
@@ -40,8 +40,9 @@ namespace HooliganManager.UIKit.Wp15
             s.art = artImg.rectTransform;
             var fade = Wp15Ui.Fade(host, false, 520, .9f); artImg.transform.SetSiblingIndex(1); fade.transform.SetSiblingIndex(2);
             var glow = Wp15Ui.Image("Glow", safe, Wp15Anchor.BottomLeft, 120, 40, 820, 900, Wp15Atlas.Get("glow"), T.Accent(accent) * new Color(1, 1, 1, .45f));
-            var pic = Resources.Load<Sprite>(PortraitFolder + portrait);
-            var por = Wp15Ui.Image("Portrait", safe, Wp15Anchor.BottomLeft, 200, -60, 820, 1040, pic ? pic : Wp15Atlas.Crest(accent == Wp15Accent.Police ? "police" : "firm"), Color.white);
+            // 24 Dec developer: no characters in the UI. The speaker is shown as a big 3D emblem (police helmet / crew crest).
+            var por = Wp15Ui.Image("Portrait", safe, Wp15Anchor.BottomLeft, 220, 160, 760, 760, Wp15Atlas.Icon(accent == Wp15Accent.Police ? "helmet" : "crest"), Color.white);
+            { var sh = por.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -30); }
             por.preserveAspect = true; s.portrait = por.rectTransform;
             var tb = Wp15Ui.Rect("Text", safe, Wp15Anchor.Right, -100, 20, 1160, 560); s.textBlock = tb; s.textGroup = Wp15Ui.Group(tb);
                         Wp15Ui.Text(tb, speaker, Wp15Anchor.TopLeft, 0, -76, 1160, 96, 92, T.Accent(accent), true);

@@ -360,7 +360,9 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
     TextMeshProUGUI squadTitle, emptyCrew, instruction;
     Texture2D profileAtlas, newCityFaces;
     // 22 Dec (GLOBAL_HANDOFF 5.1): in the new city the squad panel shows the WP6b bodies (Resources/NewCityPortraits/CrewFaces), not the old M2 faces
-    Texture2D Faces => NewCityHooligan.Active && (newCityFaces || (newCityFaces = Resources.Load<Texture2D>("NewCityPortraits/CrewFaces"))) ? newCityFaces : profileAtlas;
+    // 24 Dec developer: no characters in the UI. Each squad row shows the crew crest emblem (3D icon atlas) instead of a face.
+    static Sprite Crest => HooliganManager.UIKit.Wp15.Wp15Icons3D.Get("icon_crest");
+    Texture2D Faces => Crest ? Crest.texture : NewCityHooligan.Active && (newCityFaces || (newCityFaces = Resources.Load<Texture2D>("NewCityPortraits/CrewFaces"))) ? newCityFaces : profileAtlas;
     ReferenceStatusBar statusBar;
     RectTransform squadPanel, portraits, commandDock;
     ScrollRect crewScroll;
@@ -661,6 +663,8 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
 
     Rect FaceCrop(AgentData member)
     {
+        var crest = Crest;
+        if (crest) { var r = crest.textureRect; float w = crest.texture.width, h = crest.texture.height; return new Rect(r.x / w, r.y / h, r.width / w, r.height / h); }
         if (Faces == newCityFaces && newCityFaces && member != null)
         {
             int cell = NewCityHooligan.PortraitSlot(member.AgentName);

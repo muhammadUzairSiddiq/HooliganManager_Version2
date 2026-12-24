@@ -191,8 +191,8 @@ namespace HooliganManager.UIKit.Wp15
             if (string.IsNullOrEmpty(line)) return;
             Ensure();
             if (line == instance.lastSpoken) return; instance.lastSpoken = line;   // the HUD re-sends the same line every refresh
-            Sprite face = null;
-            if (!string.IsNullOrEmpty(portrait) && !faces.TryGetValue(portrait, out face)) { face = Resources.Load<Sprite>(Wp15StoryIntro.PortraitFolder + portrait); faces[portrait] = face; }
+            // 24 Dec developer: no characters in the UI. Police radio lines show the radio emblem, Hooligan story lines the crew crest.
+            Sprite face = Wp15Atlas.Icon(HooliganManager.NewCity.Police.PoliceMode.Active ? "radio" : "crest");
             while (instance.queue.Count >= 3) instance.queue.Dequeue();   // a busy radio never piles up
             instance.queue.Enqueue(new Msg { head = string.IsNullOrEmpty(who) ? "RADIO" : who.ToUpperInvariant(), body = line, face = face, at = Time.unscaledTime });
         }

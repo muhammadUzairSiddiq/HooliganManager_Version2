@@ -294,6 +294,31 @@ def build(id, m):
     elif id == "leader":   # captain armband
         cyl(.62, .6, (0, 0, 0), m=m["scarf"], bevel=.05); cyl(.54, .64, (0, 0, 0), m=m["black"], bevel=0)
         prism([(-.22, .3), (.22, .3), (.22, .18), (-.08, .18), (-.08, -.18), (.22, -.18), (.22, -.3), (-.22, -.3)], .06, (0, -.62, 0), m=m["gold"], bevel=.015)
+    elif id == "crest":   # 24 Dec: crew crest (gold-rimmed green shield, firm scarf across, gold star)
+        prism([(-.8, .85), (.8, .85), (.8, .05), (0, -.95), (-.8, .05)], .28, m=m["gold"], bevel=.04)
+        prism([(-.66, .72), (.66, .72), (.66, .08), (0, -.76), (-.66, .08)], .1, (0, -.16, 0), m=m["dgreen"])
+        box((1.75, .12, .32), (0, -.27, -.05), (0, -28, 0), m["scarf"], .05)
+        prism(star(.3, .13), .06, (0, -.3, .42), m=m["gold"])
+    elif id == "coach":   # 24 Dec: away-day coach (white, red stripe, tinted windows)
+        box((2.2, .9, .95), (0, 0, .1), m=m["white"], bevel=.1); box((2.22, .92, .2), (0, 0, -.12), m=m["redBar"], bevel=.02)
+        box((1.75, .93, .3), (-.12, 0, .36), m=m["screen"], bevel=.05); box((.1, .8, .55), (1.07, 0, .22), m=m["screen"], bevel=.03)
+        for x in (-.7, .7):
+            for y in (-.46, .46): cyl(.24, .14, (x, y, -.38), up, m["black"])
+        sph(.07, (1.1, -.3, -.22), m=m["yellow"])
+    elif id == "helmet":   # 24 Dec: UK custodian helmet with the star badge
+        sph(.72, (0, 0, -.1), (1, .92, .85), m["navy"]); cone(.62, .2, .8, (0, 0, .42), m=m["navy"]); sph(.2, (0, 0, .84), m=m["silver"])
+        tor(.74, .09, (0, 0, -.52), (0, 0, 0), m["black"])
+        prism(star(.34, .2, 8), .08, (0, -.66, -.02), m=m["silver"], bevel=.015); cyl(.13, .1, (0, -.72, -.02), up, m["blue"])
+    elif id == "radio":   # 24 Dec: police radio handset
+        box((.8, .45, 1.3), (0, 0, -.15), m=m["black"], bevel=.1); box((.82, .47, .12), (0, 0, -.7), m=m["policeBar"], bevel=.02)
+        box((.56, .05, .34), (0, -.23, .17), m=m["screen"], bevel=.03)
+        for r in range(2):
+            for c in range(3): box((.13, .05, .1), (-.18 + c * .18, -.23, -.17 - r * .16), m=m["dsteel"], bevel=.02)
+        cyl(.07, .75, (.24, 0, .85), m=m["black"]); sph(.1, (.24, 0, 1.22), m=m["black"])
+        cyl(.1, .16, (-.2, 0, .58), m=m["dsteel"]); sph(.06, (-.02, -.2, .46), m=m["blueLight"])
+    elif id == "flag_broken":   # 24 Dec: defeat (snapped pole, torn red flag)
+        cyl(.05, 1.1, (-.55, 0, -.5), (0, -6, 0), m["brass"]); cyl(.05, .9, (.05, 0, .1), (0, 64, 0), m["brass"]); sph(.09, (.45, 0, .3), m=m["gold"])
+        box((.9, .05, .55), (.0, -.02, -.25), (0, 20, 0), m["red"], .02); box((.35, .05, .3), (.42, -.02, -.5), (0, 35, 0), m["red"], .02)
     elif id == "cur_cash":
         for k in range(5): box((1.5, .8, .08), (0, 0, -.45 + k * .1), (0, 0, k * 3 - 6), m["cash"], .01)
         box((.3, .82, .54), (0, 0, -.25), m=m["gold"], bevel=.01); box((1.5, .8, .08), (.1, -.1, .2), (0, 0, 8), m["cash"], .01)
@@ -314,7 +339,8 @@ def build(id, m):
 ICONS = ["crew", "flag", "cart", "trophy", "gear", "play", "back", "close", "check", "plus", "menu", "user", "rep", "heat", "bell", "clock",
          "globe", "link", "medkit", "sound", "vibrate", "speed", "token", "ad", "move", "attack", "guard", "patrol", "retreat", "regroup",
          "special", "stop", "arrest", "cell", "intervene", "separate", "contain", "block", "disperse", "support", "backup", "escort", "van", "lock",
-         "cur_cash", "cur_gems", "cur_supplies", "cur_intel", "scout", "split", "settle", "run", "leader"]
+         "cur_cash", "cur_gems", "cur_supplies", "cur_intel", "scout", "split", "settle", "run", "leader",
+         "crest", "coach", "helmet", "radio", "flag_broken"]   # 24 Dec: emblems replace every UI portrait
 
 def build_lock(m):
     tor(.45, .11, (0, 0, .35), (90, 0, 0), m["steel"]); box((1.3, .55, 1.0), (0, 0, -.35), m=m["brass"], bevel=.1)
@@ -353,6 +379,13 @@ def main():
     if ONLY and os.path.exists(out):
         old = bpy.data.images.load(out)
         if tuple(old.size) == (W, H): atlas = list(old.pixels)
+        elif old.size[0] == W:   # the atlas grew a row: copy every old cell to its (same index) new place
+            OH = old.size[1]; op = list(old.pixels); orows = OH // CELL
+            for i in range(min(len(ICONS), orows * COLS)):
+                ox, oy = (i % COLS) * CELL, OH - ((i // COLS) + 1) * CELL; nx, ny = (i % COLS) * CELL, H - ((i // COLS) + 1) * CELL
+                for y in range(CELL):
+                    a = ((ny + y) * W + nx) * 4; b = ((oy + y) * W + ox) * 4
+                    atlas[a:a + CELL * 4] = op[b:b + CELL * 4]
     for i, id in enumerate(ICONS):
         if id not in done: continue
         img = bpy.data.images.load(done[id]); px = list(img.pixels)

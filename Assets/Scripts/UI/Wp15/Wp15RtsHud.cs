@@ -359,7 +359,7 @@ namespace HooliganManager.UIKit.Wp15
     }
 
     /// <summary>Screen 11: match result, 24 Dec approved mockup 07 (units = px x 1.25). Full screen: left = verdict eyebrow, big
-    /// Victory / Defeat, stars and the posed leader (leader_victory on a win); right = glass scorecard (2-column stat rows with 3D
+    /// Victory / Defeat, stars and a big 3D trophy (broken flag on a defeat); right = glass scorecard (2-column stat rows with 3D
     /// icons, reward tiles, career level bar, Menu / Replay / Double + the big primary button). Choices replace the buttons.</summary>
     public static class Wp15Result
     {
@@ -392,17 +392,19 @@ namespace HooliganManager.UIKit.Wp15
             { var w = wash.rectTransform; w.anchorMin = new Vector2(-.35f, -.2f); w.anchorMax = new Vector2(.55f, 1.2f); w.offsetMin = w.offsetMax = Vector2.zero; }
             wash.raycastTarget = false; wash.transform.SetSiblingIndex(1);
 
-            // hero
-            var tex = Resources.Load<Texture2D>("Wp15/Portraits/" + (police ? "commander" : s.victory ? "leader_victory" : "leader"))
-                   ?? Resources.Load<Texture2D>("Wp15/Portraits/leader");
-            if (tex)
+            // 24 Dec developer: no characters. Big 3D emblem: trophy on a win, broken flag on a defeat, over gold rays
             {
-                var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f);
-                var hero = Wp15Ui.Image("Hero", safe, Wp15Anchor.TopLeft, 120, 450, 700, 700, sp, s.victory ? Color.white : new Color(.62f, .62f, .66f, 1f));
+                if (s.victory)
+                {
+                    var rays = Wp15Ui.Image("Rays", safe, Wp15Anchor.TopLeft, 70, 400, 820, 820, Wp15Atlas.Get("rays"), new Color(1f, .84f, .47f, .22f));
+                    rays.raycastTarget = false; rays.gameObject.AddComponent<Wp15Spin>().degreesPerSecond = 8f;
+                }
+                var halo = Wp15Ui.Image("Halo", safe, Wp15Anchor.TopLeft, 180, 510, 600, 600, Wp15Atlas.Get("glow"), s.victory ? new Color(1f, .78f, .35f, .45f) : new Color(.85f, .2f, .25f, .3f));
+                halo.raycastTarget = false;
+                var hero = Wp15Ui.Image("Emblem", safe, Wp15Anchor.TopLeft, 230, 560, 500, 500, Wp15Atlas.Icon(s.victory ? "trophy" : "flag_broken"), Color.white);
                 hero.preserveAspect = true;
                 var sh = hero.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -30);
-                if (s.victory) { Wp15Motion.Pop(hero.rectTransform, .1f, .3f, .3f); hero.gameObject.AddComponent<Wp15Idle>(); }
-                var fade = Wp15Ui.Fade(safe, false, 260, .95f); fade.raycastTarget = false;   // waist crop melts into the floor (before the scorecard)
+                if (s.victory) { Wp15Motion.Pop(hero.rectTransform, .1f, .3f, .3f); Wp15Motion.Burst(hero.rectTransform, Wp15Glass.Gold, 18, .4f); hero.gameObject.AddComponent<Wp15Breathe>().amount = .03f; }
             }
 
             // verdict
