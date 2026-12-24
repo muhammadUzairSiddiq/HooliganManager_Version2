@@ -70,7 +70,7 @@ namespace HooliganManager.NewCity.Police
         static void LaterDocks(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
         {
             var yard = PA(Ids.A7_CornerContainerYard, 0, 0);
-            var gates = new[] { PA(Ids.A7_CornerContainerYard, -26, 0), PA(Ids.A7_CornerContainerYard, 26, 0), PA(Ids.A7_CornerContainerYard, 0, -26) };   // the yard's three entrances
+            var gates = new[] { PA(Ids.A7_GateBonded, 0, 0), PA(Ids.A7_GateStadiumRoad, 0, 0), PA(Ids.A7_GateDockGate, 0, 0) };   // the yard fence's three real gaps (areas-lane)
             var a = SpawnGroup(op, root, "DOCK LADS", GroupSide.Home, 5, Snap(yard + D(-3, 0)), .6f, null, .25f);
             var b = SpawnGroup(op, root, "QUAY LADS", GroupSide.Firm, 5, Snap(yard + D(3, 0)), .6f, null, .25f);
             op.ObjectiveArrow("CONTAINER YARD · THREE GATES", () => { foreach (var g in gates) if (!Covered(op, g)) return g; return a ? a.Centre : yard; });
