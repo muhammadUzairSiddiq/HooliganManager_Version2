@@ -107,6 +107,16 @@ namespace HooliganManager.UIKit.Wp15
             Hit();
         }
 
+        /// <summary>One rounded white bar of a vector glyph ("+" / back chevron), dark drop under it, centred at (x, y) and rotated.</summary>
+        void Bar(float len, float thick, float x, float y, float angle)
+        {
+            var b = Wp15Ui.Image("Glyph", content, Wp15Atlas.Get("pill"), Color.white); b.type = Image.Type.Sliced; b.raycastTarget = false;
+            b.pixelsPerUnitMultiplier = 64f / Mathf.Max(8f, thick);
+            var rt = b.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
+            rt.sizeDelta = new Vector2(len + thick, thick); rt.anchoredPosition = new Vector2(x, y); rt.localEulerAngles = new Vector3(0, 0, angle);
+            var sh = b.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .45f); sh.effectDistance = new Vector2(0, -3);
+        }
+
         public void BuildIcon(string iconId, Wp15Accent accent, float size)
         {
             if (Wp15Style.Enabled)
@@ -114,6 +124,20 @@ namespace HooliganManager.UIKit.Wp15
                 if (accent == Wp15Accent.Steel && Wp15Glass.Round) Build3D(size, 6, Color.white, GlassDrop, 1f, Wp15Glass.Round);
                 else Build3D(size, 6, Wp15Style.Face(accent), Wp15Style.Base(accent), .85f);
                 content = Wp15Ui.Rect("Content", face); Wp15Ui.Fill(content);
+                if (Wp15Glass.Available && (iconId == "plus" || iconId == "back"))
+                {   // 24 Dec theme: "+" and back are bold white glyphs (the 3D medallion icons read as a small round icon on a button)
+                    iconColor = Color.white;
+                    icon = Wp15Ui.Image("Icon", content, null, Color.white); icon.enabled = false; Wp15Ui.Fill(icon.rectTransform);
+                    float s = size - 6;
+                    if (iconId == "plus") { Bar(s * .5f, s * .15f, 0, 0, 0); Bar(s * .5f, s * .15f, 0, 0, 90); }
+                    else
+                    {
+                        float len = s * .36f, k = len * .3536f, vx = -s * .13f;
+                        Bar(len, s * .13f, vx + k, k, 45); Bar(len, s * .13f, vx + k, -k, -45);
+                    }
+                    contentHome = content.anchoredPosition;
+                    Hit(); return;
+                }
                 var sp = IconSprite(iconId); iconColor = Wp15StyleAtlas.IsStyleSprite(sp) ? Color.white : T.text;
                 icon = Wp15Ui.Image("Icon", content, sp, iconColor); icon.preserveAspect = true;
                 float inset = (size - 6) * (glassFace ? .08f : .14f); Wp15Ui.Fill(icon.rectTransform, inset, inset, inset, inset);
