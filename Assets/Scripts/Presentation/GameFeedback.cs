@@ -125,7 +125,12 @@ public sealed class GameFeedback : MonoBehaviour
     }
     void SelectMusic()
     {
-        if (HooliganManager.Audio.MusicDirector.Handles) return;   // WP17: MusicDirector owns music when its profile has tracks
+        if (HooliganManager.Audio.MusicDirector.Handles)   // WP17: MusicDirector owns music when its profile has tracks
+        {
+            // 24 Dec: the old menu track could start before MusicDirector existed and then kept looping under the new music.
+            for (int i = 0; i < music.Length; i++) if (music[i] && (music[i].isPlaying || music[i].clip)) { music[i].Stop(); music[i].clip = null; }
+            return;
+        }
         if (!profile) return;
         EnsureSources();
         bool gameplay = SceneManager.GetActiveScene().name == GameManager.SCENE_GAME;
