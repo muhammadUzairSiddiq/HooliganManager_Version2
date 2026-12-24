@@ -1,0 +1,8 @@
+SFX: Pixabay Content License (free for commercial use). Downloaded 24 Dec 2026 with the developer's approval.
+siren_a: police-siren-397963 (dragon-studio) | siren_b: police-siren-sound-effect-240674 | radio: radio-338296 (alexis_gaming_cam)
+whistle_a/b: police-whistle-fx-1/2 566726/566722 (horror_house_music) | cuff: various-handcuff-sounds-72163 (freesound_community)
+van_door: door-slam-478362 (dragon-studio) | chant: stadium-chant-377306 (pwlpl) | roar: crowd-cheering-in-stadium-435357 (vishiv)
+scuffle_loop: angry-mob-loop-6847 | hit_a/b: punch-03-352040 / punch-06-635893 (universfield)
+glass_a/b: glass-bottle-smash-277554 / broken-glass-impact-454859 (universfield) | bin: trash-can-101339
+shout: crowd-shouting-6325 | van_engine: car-start-drive-away-74988 | whoosh: movement-swipe-whoosh-3-186577 (floraphonic)
+Pages: pixabay.com/sound-effects/<name>/
