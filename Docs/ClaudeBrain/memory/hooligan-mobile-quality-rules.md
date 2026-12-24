@@ -17,3 +17,5 @@ Developer's rules from 20 Dec 2026 (angry review of the A4 Away screen):
 **Why:** He saw lag, odd characters and nonsense animations, and judges the game as a production mobile title.
 
 **How to apply:** Check every change against these rules before calling it done. Restart point: Docs/ClaudeBrain/GLOBAL_HANDOFF.md. Related: [[hooligan-gameplay-focus]], [[hooligan-client-words-drive-design]].
+
+24 Dec 14:35: NO character portraits anywhere in the UI (menus, cards, HUD, result). Use 3D icons, emblems and crests instead.
