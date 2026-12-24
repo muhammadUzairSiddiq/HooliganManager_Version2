@@ -45,12 +45,166 @@ public static class NewCityHooligan
         ("PLATFORM 2", CityPointIds.A4_Platform2), ("CLOCK TOWER", CityPointIds.A4_ClockTower), ("TO THE AWAY END", CityPointIds.A4_LaneSouth),
         ("LEVEL CROSSING", CityPointIds.A4_LevelCrossing), ("PLATFORM 1", CityPointIds.A4_Platform1), ("CROSSING CORNER", CityPointIds.A4_Corner),
     };
-    public static (string label, string point)[] HomeLocations =>
-        Area == CityAreaId.A2_StadiumQuarter ? Matchday : Area == CityAreaId.A4_RailwayStationYard ? Away : Home;
-    public static string PlayerEntry => !string.IsNullOrEmpty(arrivalLane) ? arrivalLane :
-        Area ==CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneWestHome : Area == CityAreaId.A4_RailwayStationYard ? CityPointIds.A4_Arrival : CityPointIds.A1_HQ;
-    public static string RivalEntry =>
-        Area == CityAreaId.A2_StadiumQuarter ? CityPointIds.A2_LaneNorthAway : Area == CityAreaId.A4_RailwayStationYard ? CityPointIds.A4_LaneRival : CityPointIds.A1_LaneNorth;
+    // 24 Dec (areas-lane): away areas A5-A8 for Hooligan campaign levels L8-L11 (HooliganCampaign). Same 9-slot shape as
+    // Away: index 0 arrival, 1 pub, 5 the way to the stadium / home, 7 the extraction side.
+    static readonly (string label, string point)[] NorthEnd =
+    {
+        ("AWAY ARRIVAL", CityPointIds.A6_Arrival), ("NORTH END ARMS", CityPointIds.A6_PubNorthEnd), ("BRAMLEY SHOPS", CityPointIds.A6_CornerBramley),
+        ("CORNER SHOP", CityPointIds.A6_ShopCorner), ("TOWER BLOCK", CityPointIds.A6_TowerBlock), ("TO THE STADIUM", CityPointIds.A6_LaneSouth),
+        ("ESTATE YARD", CityPointIds.A6_CornerEstateYard), ("STATION ROAD", CityPointIds.A6_Extraction), ("REC GROUND", CityPointIds.A6_CornerRecGround),
+    };
+    static readonly (string label, string point)[] EastDocks =
+    {
+        ("AWAY ARRIVAL", CityPointIds.A7_Arrival), ("DOCKERS' REST", CityPointIds.A7_PubDocks), ("CRANE QUAY", CityPointIds.A7_CornerCraneQuay),
+        ("BONDED GATE", CityPointIds.A7_GateBonded), ("THE CRANES", CityPointIds.A7_Cranes), ("TO THE STADIUM", CityPointIds.A7_LaneNorth),
+        ("CONTAINER YARD", CityPointIds.A7_CornerContainerYard), ("STADIUM ROAD", CityPointIds.A7_Extraction), ("DOCK GATE", CityPointIds.A7_GateDockGate),
+    };
+    static readonly (string label, string point)[] OldTown =
+    {
+        ("AWAY ARRIVAL", CityPointIds.A8_Arrival), ("THE OLD BELL", CityPointIds.A8_CornerChurchLane), ("MARKET CROSS", CityPointIds.A8_CornerMarketCross),
+        ("CHURCH SQUARE", CityPointIds.A8_Square), ("ST MARK'S", CityPointIds.A8_Church), ("TO MARKET STREET", CityPointIds.A8_LaneEast),
+        ("THE SHAMBLES", CityPointIds.A8_CornerShambles), ("MILL LANE", CityPointIds.A8_Extraction), ("FRIAR STREET", CityPointIds.A8_LaneNorth),
+    };
+    static readonly (string label, string point)[] Seafront =
+    {
+        ("AWAY ARRIVAL", CityPointIds.A5_Arrival), ("BEACH BAR", CityPointIds.A5_PubBeachBar), ("ARCADE CORNER", CityPointIds.A5_CornerArcade),
+        ("THE CHIPPY", CityPointIds.A5_ShopChippy), ("BIG WHEEL", CityPointIds.A5_BigWheel), ("TO EAST DOCKS", CityPointIds.A5_LaneEast),
+        ("PROMENADE", CityPointIds.A5_CornerPromenade), ("BRUNEL STREET", CityPointIds.A5_Extraction), ("THE BEACH", CityPointIds.A5_CornerBeach),
+    };
+
+    /// <summary>True in an away area (A4 and the campaign areas A5-A8).</summary>
+    public static bool AwayArea => Area != CityAreaId.A1_MarketStreet && Area != CityAreaId.A2_StadiumQuarter;
+
+    public static (string label, string point)[] HomeLocations
+    {
+        get
+        {
+            switch (Area)
+            {
+                case CityAreaId.A2_StadiumQuarter: return Matchday;
+                case CityAreaId.A4_RailwayStationYard: return Away;
+                case CityAreaId.A6_NorthEnd: return NorthEnd;
+                case CityAreaId.A7_EastDocks: return EastDocks;
+                case CityAreaId.A8_OldTown: return OldTown;
+                case CityAreaId.A5_Seafront: return Seafront;
+                default: return Home;
+            }
+        }
+    }
+
+    /// <summary>Where the crew starts (the crew van / train drop in away areas).</summary>
+    public static string PlayerEntry
+    {
+        get
+        {
+            if (!string.IsNullOrEmpty(arrivalLane)) return arrivalLane;
+            switch (Area)
+            {
+                case CityAreaId.A2_StadiumQuarter: return CityPointIds.A2_LaneWestHome;
+                case CityAreaId.A4_RailwayStationYard: return CityPointIds.A4_Arrival;
+                case CityAreaId.A6_NorthEnd: return CityPointIds.A6_Arrival;
+                case CityAreaId.A7_EastDocks: return CityPointIds.A7_Arrival;
+                case CityAreaId.A8_OldTown: return CityPointIds.A8_Arrival;
+                case CityAreaId.A5_Seafront: return CityPointIds.A5_Arrival;
+                default: return CityPointIds.A1_HQ;
+            }
+        }
+    }
+
+    /// <summary>Where the rival firm first appears.</summary>
+    public static string RivalEntry
+    {
+        get
+        {
+            switch (Area)
+            {
+                case CityAreaId.A2_StadiumQuarter: return CityPointIds.A2_LaneNorthAway;
+                case CityAreaId.A4_RailwayStationYard: return CityPointIds.A4_LaneRival;
+                case CityAreaId.A6_NorthEnd: return CityPointIds.A6_LaneRival;
+                case CityAreaId.A7_EastDocks: return CityPointIds.A7_LaneRival;
+                case CityAreaId.A8_OldTown: return CityPointIds.A8_LaneRival;
+                case CityAreaId.A5_Seafront: return CityPointIds.A5_LaneWest;
+                default: return CityPointIds.A1_LaneNorth;
+            }
+        }
+    }
+
+    /// <summary>Entries for rival reinforcements (first = RivalEntry, then the other streets into the area).</summary>
+    public static string[] RivalReinforcements
+    {
+        get
+        {
+            switch (Area)
+            {
+                case CityAreaId.A6_NorthEnd: return new[] { CityPointIds.A6_LaneRival, CityPointIds.A6_LaneEast };
+                case CityAreaId.A7_EastDocks: return new[] { CityPointIds.A7_LaneRival, CityPointIds.A7_LaneSouthWest };
+                case CityAreaId.A8_OldTown: return new[] { CityPointIds.A8_LaneRival, CityPointIds.A8_LaneNorth };
+                case CityAreaId.A5_Seafront: return new[] { CityPointIds.A5_LaneWest, CityPointIds.A5_LaneEast };
+                default: return new[] { RivalEntry };
+            }
+        }
+    }
+
+    /// <summary>Away extraction point, or null in A1/A2.</summary>
+    public static string ExtractionPoint
+    {
+        get
+        {
+            switch (Area)
+            {
+                case CityAreaId.A4_RailwayStationYard: return CityPointIds.A4_Extraction;
+                case CityAreaId.A6_NorthEnd: return CityPointIds.A6_Extraction;
+                case CityAreaId.A7_EastDocks: return CityPointIds.A7_Extraction;
+                case CityAreaId.A8_OldTown: return CityPointIds.A8_Extraction;
+                case CityAreaId.A5_Seafront: return CityPointIds.A5_Extraction;
+                default: return null;
+            }
+        }
+    }
+
+    /// <summary>Police staging spot (van bay at the kerb) of the current area; police lessons L8-L10 use the same ids.</summary>
+    public static string PoliceStaging
+    {
+        get
+        {
+            switch (Area)
+            {
+                case CityAreaId.A2_StadiumQuarter: return CityPointIds.A2_PoliceBay2;
+                case CityAreaId.A4_RailwayStationYard: return CityPointIds.A4_PoliceBay;
+                case CityAreaId.A6_NorthEnd: return CityPointIds.A6_PoliceBayEstate;
+                case CityAreaId.A7_EastDocks: return CityPointIds.A7_PoliceBayDockGate;
+                case CityAreaId.A8_OldTown: return CityPointIds.A8_PoliceBayWestgate;
+                case CityAreaId.A5_Seafront: return CityPointIds.A5_PoliceBayParade;
+                default: return null;
+            }
+        }
+    }
+
+    /// <summary>Camera start point of the current area.</summary>
+    public static string CameraStartPoint
+    {
+        get
+        {
+            switch (Area)
+            {
+                case CityAreaId.A2_StadiumQuarter: return CityPointIds.A2_CameraStart;
+                case CityAreaId.A4_RailwayStationYard: return CityPointIds.A4_CameraStart;
+                case CityAreaId.A6_NorthEnd: return CityPointIds.A6_CameraStart;
+                case CityAreaId.A7_EastDocks: return CityPointIds.A7_CameraStart;
+                case CityAreaId.A8_OldTown: return CityPointIds.A8_CameraStart;
+                case CityAreaId.A5_Seafront: return CityPointIds.A5_CameraStart;
+                default: return CityPointIds.A1_CameraStart;
+            }
+        }
+    }
+
+    /// <summary>L9: the three real container-yard entrances in A7 (fence gaps), empty elsewhere.</summary>
+    public static string[] YardEntrances => Area == CityAreaId.A7_EastDocks
+        ? new[] { CityPointIds.A7_GateBonded, CityPointIds.A7_GateStadiumRoad, CityPointIds.A7_GateDockGate } : new string[0];
+
+    /// <summary>L11: the run route from the arcade to the extraction in A5 (null elsewhere).</summary>
+    public static string RunRoute => Area == CityAreaId.A5_Seafront ? CityPointIds.A5_RouteRun : null;
+
     /// <summary>Location indices that get a WP12 task pin, and which pin.</summary>
     static int[] PinIndices => Area == CityAreaId.A1_MarketStreet ? new[] { 0, 1, 2, 3, 4 } : new[] { 1, 2, 5, 6, 8 };
     public static readonly List<GameObject> TaskPins = new List<GameObject>();
@@ -266,12 +420,17 @@ public static class NewCityHooligan
         new[] { "MARKET CROSS", "CHURCH STREET", "ALBERT ROAD" },          // A1 Home
         new[] { "FAN ZONE", "STADIUM APPROACH", "EAST GATE" },             // A2 Matchday
         new[] { "TAXI RANK", "LEVEL CROSSING", "CROSSING CORNER" },        // A4 Away
+        new[] { "ESTATE YARD", "REC GROUND", "BRAMLEY SHOPS" },           // A6 North End
+        new[] { "CONTAINER YARD", "CRANE QUAY", "DOCKERS' REST" },     // A7 East Docks
+        new[] { "MARKET CROSS", "THE SHAMBLES", "CHURCH LANE" },          // A8 Old Town
+        new[] { "ARCADE CORNER", "PROMENADE", "THE BEACH" },              // A5 Seafront
     };
     /// <summary>New-city display name of turf corner i (save keys keep the old names), or null outside the new city.</summary>
     public static string CornerName(int i)
     {
         if (!Active || i < 0 || i > 2) return null;
-        return CornerNames[Area == CityAreaId.A2_StadiumQuarter ? 1 : Area == CityAreaId.A4_RailwayStationYard ? 2 : 0][i];
+        return CornerNames[Area == CityAreaId.A2_StadiumQuarter ? 1 : Area == CityAreaId.A4_RailwayStationYard ? 2 : Area == CityAreaId.A6_NorthEnd ? 3
+            : Area == CityAreaId.A7_EastDocks ? 4 : Area == CityAreaId.A8_OldTown ? 5 : Area == CityAreaId.A5_Seafront ? 6 : 0][i];
     }
     static readonly List<Transform> turfSets = new List<Transform>();
     /// <summary>Show "Ours" or "Rival" dressing on the TurfSet nearest the corner point (within 25 m).</summary>
@@ -307,7 +466,7 @@ public static class NewCityHooligan
     }
 
     public static string TaskPinPrefabName =>
-        "UI_TaskPin_" + (Area == CityAreaId.A2_StadiumQuarter ? "Matchday" : Area == CityAreaId.A4_RailwayStationYard ? "Away" : "Home");
+        "UI_TaskPin_" + (Area == CityAreaId.A2_StadiumQuarter ? "Matchday" : AwayArea ? "Away" : "Home");
 
     /// <summary>WP9b: each Home operation at its real place in A1 (pavement in front of the door it uses).
     /// False outside the new city / other areas, so the old landmark placement stays as it was.</summary>
@@ -317,6 +476,7 @@ public static class NewCityHooligan
         if (!Active) return false;
         if (Area == CityAreaId.A2_StadiumQuarter) return A2Spot(type, out spot);   // WP13 T4
         if (Area == CityAreaId.A4_RailwayStationYard) return A4Spot(type, out spot);
+        if (AwayArea) return LaterSpot(type, out spot);   // A5-A8 campaign areas
         if (Area != CityAreaId.A1_MarketStreet) return false;
         switch (type)
         {
@@ -379,6 +539,25 @@ public static class NewCityHooligan
             case CityOperationType.PrepareTransport: id = CityPointIds.A2_LaneNorthAway; break;    // station-side lane exit (rail side)
             case CityOperationType.FirstAid: id = CityPointIds.A2_PoliceBay2; break;               // beside the police vans
             default: id = CityPointIds.A2_GateEast; break;                                         // away end approach
+        }
+        return PointSpot(id, out spot);
+    }
+
+    /// <summary>A5-A8: operations at the area's key points (same slots as the 9-entry location table).</summary>
+    static bool LaterSpot(CityOperationType type, out Vector3 spot)
+    {
+        var t = HomeLocations;
+        string id;
+        switch (type)
+        {
+            case CityOperationType.ScoutDistrict: id = t[6].point; break;      // the main fight spot
+            case CityOperationType.SupporterRally: id = t[1].point; break;     // the pub
+            case CityOperationType.GatherSupplies: id = t[3].point; break;
+            case CityOperationType.CollectTickets: id = t[0].point; break;     // arrival
+            case CityOperationType.CommunityEvent: id = t[2].point; break;
+            case CityOperationType.ObservePolice: case CityOperationType.FirstAid: id = PoliceStaging; break;
+            case CityOperationType.PrepareTransport: id = t[7].point; break;   // extraction side
+            default: id = t[8].point; break;
         }
         return PointSpot(id, out spot);
     }

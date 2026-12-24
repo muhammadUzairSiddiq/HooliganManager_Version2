@@ -222,6 +222,8 @@ namespace HooliganManager.NewCity
             A7_PoliceBayQuay = "A7.PoliceBay.QuayRoad", A7_PoliceBayDockGate = "A7.PoliceBay.DockGate",
             A7_LaneRival = "A7.Lane.RivalEast", A7_LaneSouthWest = "A7.Lane.SouthWest", A7_LaneNorth = "A7.Lane.North",
             A7_RouteDockers = "A7.Route.DockersToPub", A7_RouteQuay = "A7.Route.QuayWalk", A7_CameraStart = "A7.CameraStart";
+        // container-yard entrances (Hooligan L9: split the crew over three gates)
+        public const string A7_GateBonded = "A7.Gate.BondedStreet", A7_GateStadiumRoad = "A7.Gate.StadiumRoad", A7_GateDockGate = "A7.Gate.DockGate";
 
         // A8 Old Town (rival): cobbled lanes, church square, market cross, the Shambles alley
         public const string A8_Church = "A8.Landmark.StMarksChurch", A8_Square = "A8.Square.ChurchSquare",
@@ -238,6 +240,7 @@ namespace HooliganManager.NewCity
             A5_PoliceBayParade = "A5.PoliceBay.MarineParade", A5_PoliceBayWheel = "A5.PoliceBay.Wheel",
             A5_LaneEast = "A5.Lane.EastDocks", A5_LaneWest = "A5.Lane.West",
             A5_RoutePromenade = "A5.Route.Promenade", A5_RouteParade = "A5.Route.MarineParade", A5_CameraStart = "A5.CameraStart";
+        public const string A5_RouteRun = "A5.Route.RunToExtraction";   // Hooligan L11: arcade to the Brunel Street extraction
 
         static IReadOnlyList<Spec> RivalExpected(CityAreaId area)
         {
@@ -280,6 +283,9 @@ namespace HooliganManager.NewCity
                         S(A7_RouteDockers, CityPointType.CrowdRoute, "Dockers to the pub"),
                         S(A7_RouteQuay, CityPointType.CrowdRoute, "Quay walk"),
                         S(A7_CameraStart, CityPointType.CameraStart, "Camera focus on arrival"),
+                        S(A7_GateBonded, CityPointType.Gate, "Container yard gate (Bonded Street)"),
+                        S(A7_GateStadiumRoad, CityPointType.Gate, "Container yard gap (Stadium Road)"),
+                        S(A7_GateDockGate, CityPointType.Gate, "Container yard gate (Dock Gate Road gatehouse)"),
                     };
                 case CityAreaId.A8_OldTown:
                     return new[]
@@ -318,6 +324,7 @@ namespace HooliganManager.NewCity
                         S(A5_RoutePromenade, CityPointType.CrowdRoute, "Promenade stroll"),
                         S(A5_RouteParade, CityPointType.CrowdRoute, "Marine Parade shoppers"),
                         S(A5_CameraStart, CityPointType.CameraStart, "Camera focus on arrival"),
+                        S(A5_RouteRun, CityPointType.CrowdRoute, "Run from the arcade to the extraction"),
                     };
                 default: return new Spec[0];
             }

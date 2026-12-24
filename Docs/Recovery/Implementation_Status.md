@@ -170,6 +170,22 @@ Graffiti redo (24 Dec, manager review of the A6 preview; compile gates 0 errors;
   - They are placed on the garage doors in A6 (SW, S mid, rec ground, estate: 8 placements) and on the lock-up doors in A7 (4).
 - **Trees:** they are the kit `Tree_Street_Lime` / WP6c pieces. The crumpled look comes only from the Blender preview, which has no foliage atlas. No change.
 
+Hooligan spawns for campaign areas A5-A8 (24 Dec, for levels L8-L11 in 54e3fc9a; compile gates 0 errors; not run):
+- **`NewCityHooligan` now covers A5-A8** with the same set as A1/A2/A4:
+  - a 9-slot location table per area (arrival, pub, the way home, extraction side, fight spots);
+  - `PlayerEntry` (where the crew van or train drops the crew) and `RivalEntry`;
+  - task spots (`LaterSpot`);
+  - corner names;
+  - the Away task-pin prefab.
+- **New accessors:** `RivalReinforcements`, `ExtractionPoint`, `PoliceStaging` (the kerb van bay), `CameraStartPoint`, `YardEntrances` (A7) and `RunRoute` (A5), plus `AwayArea`.
+- **New points** (`CityPointIds`, expected specs and layout):
+  - A7: `A7_GateBonded` (-94,-1.5), `A7_GateStadiumRoad` (-65.5,-31) and `A7_GateDockGate` (-94,-62.5). These are the real fence gaps of the container yard.
+  - A5: `A5_RouteRun`, from the arcade along the Parade pavement and Brunel Street to the extraction.
+- **Police:** the police lessons L8-L10 use the same ids. I sent police-lane the list.
+- **Open:**
+  - L9 in `Wp15HooliganCampaignLevels.C9` still puts its 3 gates on a 20 m ring around the yard. It should use `NewCityHooligan.YardEntrances`. That file belongs to ui-crowd-lane.
+  - Nothing has been run in the editor.
+
 Not done (needs the editor, after the test round):
 - For each area: `build:A6`, then `stream-layout:apply`, then `stream-split`.
 - In the editor, check the yaw and footprints of the NorthEnd pieces, and that Unity creates `.meta` files on import (the FBX are committed without metas).

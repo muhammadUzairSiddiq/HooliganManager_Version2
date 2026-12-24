@@ -1604,6 +1604,9 @@ namespace HooliganManager.NewCity.EditorTools
             g.Point(A7_LaneSouthWest, P.SpawnLane, "From the SEAFRONT", -126, -70, 6f);
             g.Point(A7_LaneNorth, P.SpawnLane, "To the STADIUM", 20, 96, 5f);
             g.Point(A7_CameraStart, P.CameraStart, "Camera start", -40, 4, 2f);
+            g.Point(A7_GateBonded, P.Gate, "YARD GATE (Bonded Street)", -94, -1.5f, 4f);          // fence gaps x -100..-88 and z -41..-21
+            g.Point(A7_GateStadiumRoad, P.Gate, "YARD GAP (Stadium Road)", -65.5f, -31, 4f);
+            g.Point(A7_GateDockGate, P.Gate, "YARD GATE (Dock Gate Road)", -94, -62.5f, 4f);
 
             g.Route(A7_RouteDockers, "Dockers to the pub", false, new[] { V(-58, -70), V(-58, 6), V(-42.5f, 6), V(-42.5f, 13.5f) }, A7_LaneSouthWest, A7_PubDocks);
             g.Route(A7_RouteQuay, "Quay walk", false, new[] { V(-40, -58), V(-40, -1), V(-33, -1), V(-33, 58), V(120, 58) }, A7_CornerCraneQuay);
@@ -1964,6 +1967,7 @@ namespace HooliganManager.NewCity.EditorTools
 
             g.Route(A5_RoutePromenade, "Promenade stroll", false, new[] { V(-145, 0), V(105, 0) }, A5_CornerPromenade);
             g.Route(A5_RouteParade, "Marine Parade shoppers", false, new[] { V(-145, 19.5f), V(145, 19.5f) }, A5_CornerArcade, A5_ShopChippy);
+            g.Route(A5_RouteRun, "Run to the extraction", false, new[] { V(-54, 19.5f), V(-30, 19.5f), V(14.5f, 19.5f), V(14.5f, 40), V(20, 60) }, A5_CornerArcade, A5_Extraction);
 
             SeafrontPieces(g);
             if (d != null) DressSeafront(d);
