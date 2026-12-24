@@ -358,70 +358,155 @@ namespace HooliganManager.UIKit.Wp15
         public Action onContinue, onReplay, onDouble;   // onDouble = optional rewarded-ad "Double rewards"
     }
 
-    /// <summary>Screen 11: result modal (victory / defeat) on the popup host.</summary>
+    /// <summary>Screen 11: match result, 24 Dec approved mockup 07 (units = px x 1.25). Full screen: left = verdict eyebrow, big
+    /// Victory / Defeat, stars and the posed leader (leader_victory on a win); right = glass scorecard (2-column stat rows with 3D
+    /// icons, reward tiles, career level bar, Menu / Replay / Double + the big primary button). Choices replace the buttons.</summary>
     public static class Wp15Result
     {
+        static string StatIcon(string label)
+        {
+            string l = (label ?? "").ToLowerInvariant();
+            if (l.Contains("time")) return "clock";
+            if (l.Contains("heat") || l.Contains("police")) return "heat";
+            if (l.Contains("arrest")) return "arrest";
+            if (l.Contains("lad") || l.Contains("crew") || l.Contains("officer") || l.Contains("fans")) return "crew";
+            if (l.Contains("injur") || l.Contains("hurt")) return "medkit";
+            if (l.Contains("cash") || l.Contains("money") || l.Contains("£")) return "cur_cash";
+            if (l.Contains("rep")) return "rep";
+            if (l.Contains("intel")) return "cur_intel";
+            if (l.Contains("calm") || l.Contains("order")) return "settle";
+            return "flag";
+        }
+
         public static void Show(Wp15ResultSpec s)
         {
             var T = Wp15Theme.Current;
-            var panel = Wp15Popups.Frame("ResultPopup", 1300, 820, 40);
-            var accent = s.victory ? (s.mode == Wp15HudMode.Police ? Wp15Accent.Police : Wp15Accent.Firm) : Wp15Accent.Rival;
-            Wp15Ui.Ribbon(panel.transform, s.title ?? (s.victory ? "Victory" : "Defeat"), accent, Wp15Anchor.Top, 0, -48, 760, 100, 64);
-            if (s.victory)
-            {   // 23 Dec premium: star rating above the banner + confetti shower
-                int st = s.stars >= 0 ? Mathf.Clamp(s.stars, 0, 3) : s.rewards != null && s.rewards.Length >= 3 ? 3 : 2;
-                Wp15Premium.Stars(panel.transform, Wp15Anchor.Top, 0, -150, st, 3, 84);
-                Wp15Premium.Confetti(panel.transform);
-            }
-            if (s.victory) Wp15Fx.WinMoment(); else HooliganManager.Haptics.Heavy();   // 24 Dec flair: flash + slow-mo punch on a win
-            if (s.victory) Wp15Motion.Shake(panel.rectTransform, 12f, .22f, .3f);
-            else Wp15Motion.ScreenShake(panel.transform, 14f, .3f, .25f);   // 23 Dec juice: defeat thud
-            var crest = Wp15Ui.Image("Crest", panel.transform, Wp15Anchor.TopLeft, 70, 90, 220, 244, Wp15Atlas.Crest(s.mode == Wp15HudMode.Police ? "police" : "firm"), s.victory ? Color.white : new Color(1, 1, 1, .5f));
-            if (s.victory) Wp15Motion.Burst(crest.rectTransform, T.Accent(accent), 16, .32f);
-            if (!string.IsNullOrEmpty(s.subtitle)) Wp15Ui.Text(panel.transform, s.subtitle, Wp15Anchor.TopLeft, 330, 90, 900, 50, T.h3, T.textMuted);
-            var stats = Wp15Ui.Rect("Stats", panel.transform, Wp15Anchor.TopLeft, 330, 160, 900, 260); Wp15Ui.Column(stats, 10);
-            int n = s.stats != null ? s.stats.Length : 0; var rows = new RectTransform[n];
-            for (int i = 0; i < n; i++)
+            bool police = s.mode == Wp15HudMode.Police;
+            Color verdict = s.victory ? (police ? Wp15Theme.Hex(0x9CC6FF) : Wp15Theme.Hex(0x7CF0AE)) : Wp15Theme.Hex(0xFF9BA1);
+            Color verdictDeep = s.victory ? (police ? Wp15Theme.Hex(0x1A55B8) : Wp15Theme.Hex(0x0A5A2D)) : Wp15Theme.Hex(0x6E0F16);
+            var safe = Wp15Popups.FullScreen("ResultScreen", new Color(.02f, .03f, .06f, .78f));
+            var screen = safe.parent;
+
+            // left side wash in the verdict colour
+            var wash = Wp15Ui.Image("Wash", screen, Wp15Atlas.Get("glow"), new Color(verdictDeep.r, verdictDeep.g, verdictDeep.b, .75f));
+            { var w = wash.rectTransform; w.anchorMin = new Vector2(-.35f, -.2f); w.anchorMax = new Vector2(.55f, 1.2f); w.offsetMin = w.offsetMax = Vector2.zero; }
+            wash.raycastTarget = false; wash.transform.SetSiblingIndex(1);
+
+            // hero
+            var tex = Resources.Load<Texture2D>("Wp15/Portraits/" + (police ? "commander" : s.victory ? "leader_victory" : "leader"))
+                   ?? Resources.Load<Texture2D>("Wp15/Portraits/leader");
+            if (tex)
             {
-                var row = Wp15Ui.Rect("Stat" + i, stats); Wp15Ui.Size(row, 900, 52); rows[i] = row;
-                Wp15Ui.Text(row, s.stats[i].label, Wp15Anchor.Left, 0, 0, 560, 52, 28, T.textMuted);
-                var valueText = Wp15Ui.Text(row, s.stats[i].value, Wp15Anchor.Right, 0, 0, 320, 52, 34, T.text, true, TextAlignmentOptions.MidlineRight);
-                Wp15Motion.TryCountUp(valueText, s.stats[i].value, .3f + i * Wp15Motion.Stagger, .55f);
+                var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 100f);
+                var hero = Wp15Ui.Image("Hero", safe, Wp15Anchor.TopLeft, 120, 450, 700, 700, sp, s.victory ? Color.white : new Color(.62f, .62f, .66f, 1f));
+                hero.preserveAspect = true;
+                var sh = hero.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -30);
+                if (s.victory) { Wp15Motion.Pop(hero.rectTransform, .1f, .3f, .3f); hero.gameObject.AddComponent<Wp15Idle>(); }
+                var fade = Wp15Ui.Fade(safe, false, 260, .95f); fade.raycastTarget = false;   // waist crop melts into the floor (before the scorecard)
             }
-            Wp15Motion.StaggerIn(rows, new Vector2(80, 0), .25f);
-            if (n == 0 && !string.IsNullOrEmpty(s.body)) { var bt = Wp15Ui.Text(panel.transform, s.body, Wp15Anchor.TopLeft, 330, 160, 900, 270, 30, T.text, false, TextAlignmentOptions.TopLeft); bt.enableAutoSizing = true; bt.fontSizeMin = 20; }
+
+            // verdict
+            var eb = Wp15Ui.Text(safe, (s.subtitle ?? (police ? "Police" : "Matchday")).ToUpperInvariant(), Wp15Anchor.TopLeft, 120, 100, 850, 36, 29, verdict);
+            eb.characterSpacing = 18; eb.fontStyle = FontStyles.Bold; eb.enableAutoSizing = true; eb.fontSizeMin = 20; eb.textWrappingMode = TextWrappingModes.NoWrap;
+            var title = Wp15Ui.Text(safe, s.title ?? (s.victory ? "Victory" : "Defeat"), Wp15Anchor.TopLeft, 110, 140, 880, 190, 170, Color.white, true);
+            title.enableAutoSizing = true; title.fontSizeMin = 90; title.textWrappingMode = TextWrappingModes.NoWrap;
+            { var lip = title.gameObject.AddComponent<Shadow>(); lip.effectColor = verdictDeep; lip.effectDistance = new Vector2(0, -8); }
+            Wp15Motion.Punch(title.rectTransform, 1.15f);
+            if (s.victory)
+            {
+                int st = s.stars >= 0 ? Mathf.Clamp(s.stars, 0, 3) : s.rewards != null && s.rewards.Length >= 3 ? 3 : 2;
+                Wp15Premium.Stars(safe, Wp15Anchor.TopLeft, 120, 345, st, 3, 90);
+                Wp15Premium.Confetti(screen);
+                Wp15Fx.WinMoment();
+                Wp15Motion.Burst(title.rectTransform, verdict, 16, .32f);
+            }
+            else { HooliganManager.Haptics.Heavy(); Wp15Motion.ScreenShake(safe, 14f, .3f, .25f); }
+
+            // scorecard
+            const float cw = 1300, ch = 1150;
+            var card = Wp15Ui.Panel("Panel", safe, Wp15Anchor.TopRight, 60, 100, cw, ch);
+            Wp15Motion.Open(card.rectTransform, Wp15Ui.Group(card.rectTransform), .08f, .9f);
+            Wp15Ui.Text(card.transform, "Scorecard", Wp15Anchor.TopLeft, 60, 48, 800, 64, 55, T.text, true);
+            var hair = Wp15Glass.Hairline(card.transform, .5f); Wp15Ui.FillWidth(hair.rectTransform, 60, 60, 140, 2);
+            float y = 172;
+            int n = s.stats != null ? s.stats.Length : 0;
+            if (n > 0)
+            {
+                var grid = Wp15Ui.Rect("Stats", card.transform); int rowsN = Mathf.Min((n + 1) / 2, 3);
+                Wp15Ui.FillWidth(grid, 60, 60, y, rowsN * 130 + (rowsN - 1) * 20);
+                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2((cw - 120 - 20) / 2f, 130); gl.spacing = new Vector2(20, 20);
+                var rows = new RectTransform[Mathf.Min(n, 6)];
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    var row = Wp15Ui.Image("Stat" + i, grid, Wp15Glass.Row, new Color(1, 1, 1, .06f)); row.type = Image.Type.Sliced; rows[i] = row.rectTransform;
+                    string ic = StatIcon(s.stats[i].label);
+                    Wp15Ui.Image("Icon", row.transform, Wp15Anchor.Left, 10, 0, 110, 110, ic.StartsWith("cur_") ? Wp15Atlas.Get(ic) : Wp15Atlas.Icon(ic), Color.white).preserveAspect = true;
+                    var lt = Wp15Ui.Text(row.transform, s.stats[i].label, Wp15Anchor.Left, 136, 0, 260, 110, 35, Wp15Glass.Body); lt.fontStyle = FontStyles.Bold; lt.enableAutoSizing = true; lt.fontSizeMin = 22;
+                    var vt = Wp15Ui.Text(row.transform, s.stats[i].value, Wp15Anchor.Right, 30, 0, 200, 110, 50, ic == "heat" ? Wp15Glass.GoldLight : T.text, true, TextAlignmentOptions.MidlineRight);
+                    vt.enableAutoSizing = true; vt.fontSizeMin = 28;
+                    Wp15Motion.TryCountUp(vt, s.stats[i].value, .3f + i * Wp15Motion.Stagger, .55f);
+                }
+                Wp15Motion.StaggerIn(rows, new Vector2(80, 0), .25f);
+                y += rowsN * 150 + 30;
+            }
+            else if (!string.IsNullOrEmpty(s.body))
+            {
+                var bt = Wp15Ui.Text(card.transform, s.body, Wp15Anchor.TopLeft, 60, y, cw - 120, 280, 35, Wp15Glass.Body, false, TextAlignmentOptions.TopLeft);
+                bt.enableAutoSizing = true; bt.fontSizeMin = 22; y += 310;
+            }
             if (s.rewards != null && s.rewards.Length > 0)
             {
-                var rw = Wp15Ui.Rect("Rewards", panel.transform, Wp15Anchor.Top, 0, 450, 1160, 150); Wp15Ui.Row(rw, 24, TextAnchor.MiddleCenter);
+                var rl = Wp15Ui.Text(card.transform, "REWARDS", Wp15Anchor.TopLeft, 60, y, 600, 32, 23, Wp15Glass.Gold); rl.characterSpacing = 18; rl.fontStyle = FontStyles.Bold;
+                y += 50;
+                var rw = Wp15Ui.Rect("Rewards", card.transform); Wp15Ui.FillWidth(rw, 60, 60, y, 210);
+                { var hl = Wp15Ui.Row(rw, 20, TextAnchor.MiddleLeft, true); hl.childControlWidth = true; hl.childForceExpandWidth = true; }
                 var pops = new RectTransform[s.rewards.Length];
                 for (int i = 0; i < s.rewards.Length; i++)
                 {
-                    var chip = Wp15Ui.Image("Reward" + i, rw, Wp15Atlas.Get("pillFrame"), new Color(.1f, .14f, .2f, .95f)); Wp15Ui.Size(chip, 260, 96);
-                    Wp15Ui.Image("Icon", chip.transform, Wp15Anchor.Left, -6, 0, 100, 100, Wp15Atlas.Get(s.rewards[i].sprite), Color.white);
-                    var amountText = Wp15Ui.Text(chip.transform, s.rewards[i].amount, Wp15Anchor.Left, 100, 0, 150, 96, 36, T.text, true);
-                    if (Wp15Motion.TryCountUp(amountText, s.rewards[i].amount, .55f + i * .1f)) Wp15Motion.Burst(chip.rectTransform, T.reward, 10, 1.2f + i * .1f, 160f);
-                    Wp15Juice.FlyReward(chip.rectTransform, s.rewards[i].sprite, 1.35f + i * .15f);   // 24 Dec flair: icons fly into the currency pill
-                    pops[i] = chip.rectTransform;
+                    var tile = Wp15Popups.RewardTile(rw, s.rewards[i].sprite, s.rewards[i].amount, 300, 210);
+                    var at = tile.GetComponentInChildren<TextMeshProUGUI>();
+                    if (Wp15Motion.TryCountUp(at, s.rewards[i].amount, .55f + i * .1f)) Wp15Motion.Burst(tile, T.reward, 10, 1.2f + i * .1f, 160f);
+                    Wp15Juice.FlyReward(tile, s.rewards[i].sprite, 1.35f + i * .15f);
+                    pops[i] = tile;
                 }
                 Wp15Motion.StaggerPop(pops, .5f, .1f, .4f);
-                if (s.victory && s.rewards.Length >= 3) Wp15Motion.ScreenShake(panel.transform, 8f, .2f, 1.25f);   // big reward
+                if (s.victory && s.rewards.Length >= 3) Wp15Motion.ScreenShake(safe, 8f, .2f, 1.25f);
+                y += 240;
             }
-            var buttons = Wp15Ui.Rect("Buttons", panel.transform, Wp15Anchor.Bottom, 0, 44, 1200, 96); Wp15Ui.Row(buttons, 24, TextAnchor.MiddleCenter);
+            {   // career level bar
+                var pm = police ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan;
+                int max = PlayerProgression.LevelCount(pm), lv = Mathf.Min(PlayerProgression.Level(pm), max);
+                Wp15Ui.Text(card.transform, $"Lv {lv}", Wp15Anchor.TopLeft, 60, y, 120, 44, 35, Wp15Glass.GoldLight, true);
+                Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 190, y + 14, cw - 520, 18, Mathf.Clamp01(lv / (float)max), Wp15Glass.Gold);
+                Wp15Ui.Text(card.transform, $"Level {lv} / {max}", Wp15Anchor.TopRight, 60, y, 250, 44, 30, Wp15Glass.GoldLight, true, TextAlignmentOptions.MidlineRight);
+            }
+
+            // buttons
+            var buttons = Wp15Ui.Rect("Buttons", card.transform); Wp15Ui.FillWidth(buttons, 60, 60, ch - 50 - T.buttonLarge, T.buttonLarge);
+            { var hl = Wp15Ui.Row(buttons, 30, TextAnchor.MiddleCenter, true); hl.childControlWidth = true; hl.childForceExpandWidth = true; }
+            Wp15Button Add(string label, string icon, Wp15Accent accent, float flex, bool primary)
+            {
+                var b = Wp15Ui.Button(buttons, label, icon, accent, primary ? Wp15ButtonSize.Large : Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 350);
+                b.gameObject.AddComponent<LayoutElement>().flexibleWidth = flex;
+                if (primary) b.Primary();
+                return b;
+            }
+            Wp15Accent main = s.victory ? (police ? Wp15Accent.Police : Wp15Accent.Firm) : Wp15Accent.Firm;
             if (s.choices != null && s.choices.Length > 0)
             {
-                int count = Mathf.Min(s.choices.Length, 4); float w = count >= 4 ? 270 : 340;
+                int count = Mathf.Min(s.choices.Length, 4);
                 for (int i = 0; i < count; i++)
                 {
-                    var c = s.choices[i];
-                    var b = Wp15Ui.Button(buttons, c.label, c.icon, c.accent, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, w);
+                    var c = s.choices[i]; bool last = i == count - 1;
+                    var b = Add(c.label, c.icon, c.accent, last ? 2f : 1f, last);
                     if (!string.IsNullOrEmpty(c.tutorialId) && b.button) TutorialAnchor.Tag(b.button, c.tutorialId);
                     var act = c.action; b.Clicked += () => { Wp15Popups.Close(); s.onClosedByChoice?.Invoke(); act?.Invoke(); };
                 }
                 return;
             }
-            if (s.onReplay != null) Wp15Ui.Button(buttons, "Replay", "regroup", Wp15Accent.Steel, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 340).Clicked += () => { Wp15Popups.Close(); s.onReplay(); };
-            if (s.onDouble != null) { var d = Wp15Ui.Button(buttons, "Double rewards", "ad", Wp15Accent.Reward, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 420); d.Clicked += () => { Wp15Popups.Close(); s.onDouble(); }; d.gameObject.AddComponent<Wp15Breathe>(); }
-            Wp15Ui.Button(buttons, "Continue", "play", accent == Wp15Accent.Rival ? Wp15Accent.Steel : accent, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 380).Clicked += () => { Wp15Popups.Close(); s.onContinue?.Invoke(); };
+            if (s.onReplay != null) Add("Replay", "regroup", Wp15Accent.Steel, 1f, false).Clicked += () => { Wp15Popups.Close(); s.onReplay(); };
+            if (s.onDouble != null) { var d = Add("Double", "ad", Wp15Accent.Reward, 1.2f, false); d.Clicked += () => { Wp15Popups.Close(); s.onDouble(); }; d.gameObject.AddComponent<Wp15Breathe>(); }
+            Add("Continue", "play", main, 2f, true).Clicked += () => { Wp15Popups.Close(); s.onContinue?.Invoke(); };
         }
     }
 }

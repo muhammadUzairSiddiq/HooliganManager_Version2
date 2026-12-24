@@ -87,53 +87,113 @@ namespace HooliganManager.UIKit.Wp15
 
         // ---------------- Reward / Ad reward ----------------
 
+        /// <summary>Opens a full-screen popup layer (dim + safe area, no centred card) for screens like the match result.</summary>
+        public static RectTransform FullScreen(string name, Color dimColor)
+        {
+            CloseNow();
+            Host();
+            var root = Wp15Ui.Rect(name, hostCanvas.transform); Wp15Ui.Fill(root);
+            current = root.gameObject;
+            var dim = Wp15Ui.Dim(root); dim.color = dimColor;
+            root.gameObject.AddComponent<Wp15PopupDuck>();
+            Wp15Motion.FadeTo(Wp15Ui.Group(root), 0f, 1f, .2f);
+            var inner = Wp15Ui.Rect("Safe", root); Wp15Ui.Fill(inner); inner.gameObject.AddComponent<SafeAreaFitter>();
+            Wp15Sfx.Pop();
+            return inner;
+        }
+
+        /// <summary>Gold title plate (mockup 06 ribbon): bevelled gold bar, dark-gold lip, white display text.</summary>
+        public static Image GoldPlate(Transform parent, string text, Wp15Anchor a, float x, float y, float w, float h, float size)
+        {
+            var plate = Wp15Ui.Image("Plate", parent, a, x, y, w, h, Wp15Atlas.Get("pill"), Wp15Theme.Hex(0xE8A73A));
+            plate.type = Image.Type.Sliced;
+            var lip = plate.gameObject.AddComponent<Shadow>(); lip.effectColor = Wp15Theme.Hex(0x7E4E0B); lip.effectDistance = new Vector2(0, -8);
+            var drop = plate.gameObject.AddComponent<Shadow>(); drop.effectColor = new Color(0, 0, 0, .45f); drop.effectDistance = new Vector2(0, -20);
+            var hi = Wp15Ui.Image("Hi", plate.transform, Wp15Atlas.Get("pill"), new Color(1f, .85f, .47f, .9f)); hi.type = Image.Type.Sliced;
+            Wp15Ui.FillWidth(hi.rectTransform, 6, 6, 4, h * .5f);
+            var t = Wp15Ui.Text(plate.transform, text, Wp15Anchor.Center, 0, 0, w - 40, h, size, Color.white, true, TextAlignmentOptions.Center);
+            t.enableAutoSizing = true; t.fontSizeMin = size * .6f; t.textWrappingMode = TextWrappingModes.NoWrap;
+            var ts = t.gameObject.AddComponent<Shadow>(); ts.effectColor = Wp15Theme.Hex(0x7E4E0B); ts.effectDistance = new Vector2(0, -4);
+            return plate;
+        }
+
+        /// <summary>Reward tile (glass, gold edge): icon over an amount. highlight = gold fill + stronger edge (an unlock).</summary>
+        public static RectTransform RewardTile(Transform parent, string sprite, string amount, float w, float h, bool highlight = false)
+        {
+            var tile = Wp15Ui.Image("Tile", parent, Wp15Glass.Row, highlight ? new Color(.95f, .71f, .27f, .3f) : new Color(1, 1, 1, .07f));
+            tile.type = Image.Type.Sliced; Wp15Ui.Size(tile, w, h);
+            var ring = Wp15Ui.Image("Edge", tile.transform, Wp15Glass.Ring, highlight ? Wp15Glass.Gold : new Color(.91f, .69f, .29f, .45f));
+            ring.type = Image.Type.Sliced; ring.pixelsPerUnitMultiplier = highlight ? 1.8f : 3f; Wp15Ui.Fill(ring.rectTransform); ring.raycastTarget = false;
+            float ic = Mathf.Min(h * .55f, 120f);
+            Wp15Ui.Image("Icon", tile.transform, Wp15Anchor.Top, 0, h * .1f, ic, ic, Wp15Atlas.Get(sprite), Color.white).preserveAspect = true;
+            var t = Wp15Ui.Text(tile.transform, amount, Wp15Anchor.Bottom, 0, h * .08f, w - 20, h * .3f, 45, T.text, true, TextAlignmentOptions.Center);
+            t.enableAutoSizing = true; t.fontSizeMin = 24; t.textWrappingMode = TextWrappingModes.NoWrap;
+            return tile.rectTransform;
+        }
+
+        /// <summary>Reward / level-up popup, 24 Dec approved mockup 06: gold-edged glass card, gold title plate, 3D hero over rays,
+        /// display headline, body line, reward tiles, Collect (ghost) + Collect x2 (gold) when there is an ad option.</summary>
         public static void Reward(Wp15RewardSpec s)
         {
-            var panel = Frame("RewardPopup", 1120, 720, 70);
-            var rays = Wp15Ui.Image("Rays", panel.transform, Wp15Anchor.Top, 0, -380, 1100, 1100, Wp15Atlas.Get("rays"), new Color(T.reward.r, T.reward.g, T.reward.b, .28f));
-            rays.transform.SetAsFirstSibling(); rays.gameObject.AddComponent<Wp15Spin>().degreesPerSecond = 8f;
-            var hero = Wp15Ui.Image("Hero", panel.transform, Wp15Anchor.Top, 0, -150, 200, 220, Wp15Atlas.Get(s.heroSprite), Color.white);
+            var panel = Frame("RewardPopup", 1100, 1000, 40);
+            var edge = Wp15Ui.Image("Edge", panel.transform, Wp15Glass.Ring, new Color(.95f, .71f, .27f, .75f)); edge.type = Image.Type.Sliced; edge.pixelsPerUnitMultiplier = 2f;
+            Wp15Ui.Fill(edge.rectTransform); edge.raycastTarget = false;
+            var rays = Wp15Ui.Image("Rays", panel.transform, Wp15Anchor.Top, 0, -320, 1000, 1000, Wp15Atlas.Get("rays"), new Color(1f, .84f, .47f, .2f));
+            rays.transform.SetAsFirstSibling(); rays.raycastTarget = false; rays.gameObject.AddComponent<Wp15Spin>().degreesPerSecond = 8f;
+            var warm = Wp15Ui.Image("Warm", panel.transform, Wp15Anchor.Top, 0, -60, 500, 500, Wp15Atlas.Get("glow"), new Color(1f, .78f, .35f, .45f));
+            warm.transform.SetSiblingIndex(1); warm.raycastTarget = false;
+            var plate = GoldPlate(panel.transform, s.ribbon, Wp15Anchor.Top, 0, -50, 700, 110, 60);
+            var hero = Wp15Ui.Image("Hero", panel.transform, Wp15Anchor.Top, 0, 80, 250, 250, Wp15Atlas.Get(s.heroSprite), Color.white);
+            hero.preserveAspect = true; { var sh = hero.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -24); }
             Wp15Motion.Pop(hero.rectTransform, .12f, .3f, .42f);
             Wp15Motion.Shake(panel.rectTransform, 10f, .2f, .36f);
-            Wp15Motion.Burst(hero.rectTransform, T.reward, 18, .38f); Wp15Sfx.Sparkle(.38f);   // 24 Dec motion pass: sparkle on the burst
+            Wp15Motion.Burst(hero.rectTransform, T.reward, 18, .38f); Wp15Sfx.Sparkle(.38f);
             Wp15Motion.ScreenShake(panel.transform, 8f, .2f, .38f);
-            Wp15Ui.Ribbon(panel.transform, s.ribbon, s.accent, Wp15Anchor.Top, 0, 84, 760, 84, 52);
-            var head = Wp15Ui.Text(panel.transform, s.headline, Wp15Anchor.Top, 0, 190, 1000, 80, s.items == null || s.items.Length == 0 ? 96 : 64, s.headlineColor.a > 0 ? s.headlineColor : T.text, true, TextAlignmentOptions.Center);
-            if (!string.IsNullOrEmpty(s.subline)) Wp15Ui.Text(panel.transform, s.subline, Wp15Anchor.Top, 0, 276, 1000, 44, 30, T.textMuted, false, TextAlignmentOptions.Center);
-            float rowTop = 350;
+            Wp15Motion.Punch(plate.rectTransform, 1.12f);
+            var head = Wp15Ui.Text(panel.transform, s.headline, Wp15Anchor.Top, 0, 340, 1000, 100, 90, s.headlineColor.a > 0 ? s.headlineColor : T.text, true, TextAlignmentOptions.Center);
+            head.enableAutoSizing = true; head.fontSizeMin = 50;
+            if (!string.IsNullOrEmpty(s.subline))
+            {
+                var sub = Wp15Ui.Text(panel.transform, s.subline, Wp15Anchor.Top, 0, 450, 960, 100, 35, Wp15Glass.Body, false, TextAlignmentOptions.Top);
+                sub.enableAutoSizing = true; sub.fontSizeMin = 24;
+            }
+            float rowTop = 570;
             if (!string.IsNullOrEmpty(s.counterTag))
             {
-                var tag = Wp15Ui.Tag(panel.transform, s.counterTag, T.firm, T.textOnLight, Wp15Anchor.Top, -110, rowTop, 56, 32);
-                if (!string.IsNullOrEmpty(s.counterNote)) Wp15Ui.Text(panel.transform, s.counterNote, Wp15Anchor.Top, 170, rowTop, 300, 56, 26, T.textMuted, true);
+                var tag = Wp15Ui.Text(panel.transform, s.counterTag, Wp15Anchor.Top, 0, rowTop, 900, 60, 45, Wp15Theme.Hex(0x7CF0AE), true, TextAlignmentOptions.Center);
+                if (!string.IsNullOrEmpty(s.counterNote)) Wp15Ui.Text(panel.transform, s.counterNote, Wp15Anchor.Top, 0, rowTop + 64, 900, 44, 30, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
                 Wp15Motion.Punch(tag.rectTransform, 1.2f);
             }
             else if (s.items != null && s.items.Length > 0)
             {
-                var row = Wp15Ui.Rect("Items", panel.transform, Wp15Anchor.Top, 0, rowTop, 900, 220); Wp15Ui.Row(row, 28, TextAnchor.MiddleCenter);
+                var row = Wp15Ui.Rect("Items", panel.transform, Wp15Anchor.Top, 0, rowTop, 960, 190); Wp15Ui.Row(row, 20, TextAnchor.MiddleCenter);
                 var pops = new RectTransform[s.items.Length];
                 for (int i = 0; i < s.items.Length; i++)
                 {
-                    var card = Wp15Ui.Panel("Item" + i, row, Wp15Anchor.Center, 0, 0, 240, 220, null, null, false);
-                    Wp15Ui.Size(card, 240, 220);
                     var it = s.items[i];
-                    if (it.plate.a > 0) Wp15Ui.Image("Plate", card.transform, Wp15Anchor.Top, 0, 22, 110, 110, Wp15Atlas.Get("circle"), it.plate);
-                    Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Top, 0, it.plate.a > 0 ? 40 : 22, it.plate.a > 0 ? 74 : 110, it.plate.a > 0 ? 74 : 110, Wp15Atlas.Get(it.sprite), Color.white);
-                    var amountText = Wp15Ui.Text(card.transform, it.amount, Wp15Anchor.Bottom, 0, 22, 220, 56, 44, T.text, true, TextAlignmentOptions.Center);
+                    bool unlock = !it.sprite.StartsWith("cur_");   // a command / feature unlock reads as the highlighted tile
+                    var tile = RewardTile(row, it.sprite, it.amount, 220, 190, unlock);
+                    var amountText = tile.GetComponentInChildren<TextMeshProUGUI>();
                     Wp15Motion.TryCountUp(amountText, it.amount, .42f + i * .12f);
-                    Wp15Juice.FlyReward(card.rectTransform, it.sprite, 1.05f + i * .15f);   // 24 Dec flair: icons fly into the currency pill
-                    pops[i] = card.rectTransform;
+                    Wp15Juice.FlyReward(tile, it.sprite, 1.05f + i * .15f);
+                    pops[i] = tile;
                 }
                 Wp15Motion.StaggerPop(pops, .3f, .12f, .4f);
             }
-            var buttons = Wp15Ui.Rect("Buttons", panel.transform, Wp15Anchor.Bottom, 0, 40, 900, 96); Wp15Ui.Row(buttons, 24, TextAnchor.MiddleCenter);
-            if (!string.IsNullOrEmpty(s.secondary))
-            {
-                var ad = Wp15Ui.Button(buttons, s.secondary, "ad", Wp15Accent.Firm, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 420);
-                ad.Clicked += () => { Close(); s.onSecondary?.Invoke(); };
-                ad.gameObject.AddComponent<Wp15Breathe>();
-            }
-            var ok = Wp15Ui.Button(buttons, s.primary, null, Wp15Accent.Reward, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 420);
+            var buttons = Wp15Ui.Rect("Buttons", panel.transform); Wp15Ui.FillWidth(buttons, 80, 80, 1000 - 60 - 120, 120);
+            { var hl = Wp15Ui.Row(buttons, 30, TextAnchor.MiddleCenter, true); hl.childControlWidth = true; hl.childForceExpandWidth = true; }
+            bool hasAd = !string.IsNullOrEmpty(s.secondary);
+            var ok = Wp15Ui.Button(buttons, s.primary, null, hasAd ? Wp15Accent.Steel : Wp15Accent.Reward, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 400);
             ok.Clicked += () => { Close(); s.onPrimary?.Invoke(); };
+            if (!hasAd) ok.Primary();
+            if (hasAd)
+            {
+                var ad = Wp15Ui.Button(buttons, s.secondary, "ad", Wp15Accent.Reward, Wp15ButtonSize.Medium, Wp15Anchor.Center, 0, 0, 540);
+                ad.Clicked += () => { Close(); s.onSecondary?.Invoke(); };
+                ad.Primary(); ad.gameObject.AddComponent<Wp15Breathe>();
+                var le = ad.gameObject.AddComponent<LayoutElement>(); le.flexibleWidth = 1.4f;
+                ok.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            }
         }
 
         /// <summary>After a rewarded ad: "+5 Gems", the daily counter, Watch another / Collect.</summary>

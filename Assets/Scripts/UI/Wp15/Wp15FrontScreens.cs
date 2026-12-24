@@ -314,7 +314,7 @@ namespace HooliganManager.UIKit.Wp15
             if (locked) Wp15Ui.Image("Lock", shape.transform, Wp15Anchor.Top, 0, 100, 300, 300, Wp15Atlas.Icon("lock"), Color.white).preserveAspect = true;
             else
             {
-                var face = Wp15Ui.Image("Character", shape.transform, Wp15Anchor.Top, 0, 50, 400, 400, Wp15MainMenuScreen.Portrait(police ? "commander" : "leader"), Color.white);
+                var face = Wp15Ui.Image("Character", shape.transform, Wp15Anchor.Top, 0, 50, 400, 400, (police ? Wp15MainMenuScreen.Portrait("commander") : away ? (Wp15MainMenuScreen.Portrait("rival") ?? Wp15MainMenuScreen.Portrait("leader")) : Wp15MainMenuScreen.Portrait("leader")), Color.white);
                 face.preserveAspect = true; if (!face.sprite) face.enabled = false;
                 var sh = face.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -16);
             }
