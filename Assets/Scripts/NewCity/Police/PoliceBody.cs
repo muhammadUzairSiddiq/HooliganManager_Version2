@@ -453,9 +453,9 @@ namespace HooliganManager.NewCity.Police
                 float arm = Vector3.Distance(shoulder.position, elbow.position) + Vector3.Distance(elbow.position, hand.position);
                 // 24 Dec (wp10-a2: 0 samples, the weight never passed 0.95 because the cuffs sat just past 95 % of the arm): the hand reaches
                 // as far as the arm goes (target clamped to 97 % of it, never stretches) and lets go only when the cuffs are far out of reach.
-                var toTarget = lastTarget - shoulder.position; float dist = toTarget.magnitude, max = arm * .97f;
+                var toTarget = lastTarget - shoulder.position; float dist = toTarget.magnitude, max = arm * .995f;
                 if (dist > max) lastTarget = shoulder.position + toTarget / Mathf.Max(dist, .001f) * max;
-                reach = Mathf.Clamp01((arm * 1.35f - dist) / Mathf.Max(.01f, arm * .15f));
+                reach = Mathf.Clamp01((arm * 1.15f - dist) / Mathf.Max(.01f, arm * .15f));   // 24 Dec bulk round: full weight only while the cuffs are within the arm (was 1.35: weight .95 at up to 1.2 arm = 11-13 cm gap)
             }
             Current = Mathf.Min(Mathf.MoveTowards(Current, Target ? Weight * reach : 0f, Time.deltaTime * 4f), Target ? Weight * reach : 1f);   // eases in, follows the reach ramp down at once
             animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, Current);
