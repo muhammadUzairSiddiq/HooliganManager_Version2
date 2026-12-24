@@ -20,3 +20,4 @@ Developer's rules from 20 Dec 2026 (angry review of the A4 Away screen):
 
 24 Dec 14:35: NO character portraits anywhere in the UI (menus, cards, HUD, result). Use 3D icons, emblems and crests instead.
 24 Dec 15:00: loading screen APPROVED (mockup 08). Background = the painted isometric dusk key art (M2Presentation/MainMenuBackground.png) plus 4 more in the same style, rotating randomly. In-game renders must match that look (high iso, dusk, warm lights), with no posterize filter.
+24 Dec 15:40 clarification: the "no characters" rule is for the MENUS. Gameplay unit icons (squad rows, unit card, police teams) need REALISTIC rendered portraits of each real unit model. The developer called the old ones cheap.
