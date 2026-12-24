@@ -222,7 +222,9 @@ namespace HooliganManager.Frontend.EditorTools
                 var cam = go.AddComponent<Camera>(); cam.CopyFrom(main);
                 int ui = LayerMask.NameToLayer("UI"); if (ui >= 0) cam.cullingMask &= ~(1 << ui);
                 var srcData = main.GetUniversalAdditionalCameraData(); var data = cam.GetUniversalAdditionalCameraData();
-                data.renderPostProcessing = srcData.renderPostProcessing; data.renderShadows = true;
+                EditorUtility.CopySerialized(srcData, data); data.cameraStack?.Clear(); data.renderType = CameraRenderType.Base;   // every URP camera setting of the game camera (renderer, post-processing, HDR, dithering, stop-NaN, volume mask), not just a few
+                data.renderPostProcessing = true; data.stopNaN = true;
+                data.renderShadows = true;
                 data.volumeLayerMask = srcData.volumeLayerMask; data.volumeTrigger = srcData.volumeTrigger ? srcData.volumeTrigger : main.transform;
                 data.antialiasing = AntialiasingMode.None;   // the 2x supersample + MSAA does the smoothing
                 float pitch = (rig ? rig.PitchFor(dist) : 37f) + pitchDelta, yaw = (rig ? rig.Yaw : 45f) + yawDelta;
