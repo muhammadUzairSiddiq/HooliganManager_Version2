@@ -130,7 +130,7 @@ public sealed class ModalPresentation : MonoBehaviour
         if (!worldCamera) worldCamera = Camera.main;
         if (worldCamera && worldCamera.TryGetComponent<UniversalAdditionalCameraData>(out var data))
         {
-            data.renderPostProcessing = open || worldCamera.GetComponent<CityGameplayGrade>();
+            data.renderPostProcessing = open || worldCamera.GetComponent<CityGameplayGrade>() || HooliganManager.NewCity.CityLightingManager.Instance;   // 25 Dec: the new city grades through its own global Volume; without this Home rendered with post off (flat grey)
             data.volumeLayerMask |= 1 << gameObject.layer;
         }
     }

@@ -147,7 +147,7 @@ public static class CityAtmosphere
                 cam.gameObject.AddComponent<CityGameplayGrade>();
             if (cam.TryGetComponent(out UniversalAdditionalCameraData urp))
             {
-                urp.renderPostProcessing = tacticalView;
+                urp.renderPostProcessing = tacticalView || HooliganManager.NewCity.CityLightingManager.Instance;   // 25 Dec: new city Volume grade (Tonemapping, ColorAdjustments, Bloom)
                 if (tacticalView) urp.volumeLayerMask |= 1 << cam.gameObject.layer;
                 urp.renderShadows = true;
                 urp.antialiasing = tacticalView && !Application.isMobilePlatform
