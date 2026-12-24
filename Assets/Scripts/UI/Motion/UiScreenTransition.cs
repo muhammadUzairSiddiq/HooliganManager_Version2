@@ -25,7 +25,7 @@ namespace HooliganManager.UIKit
             var go = new GameObject("UiScreenTransition"); DontDestroyOnLoad(go);
             var canvas = go.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 31000;
             var scaler = go.AddComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; scaler.matchWidthOrHeight = 1;
+            scaler.referenceResolution = new Vector2(1920, 1080); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // 24 Dec: one 16:9 rule
             Instance = go.AddComponent<UiScreenTransition>();
             Instance.group = go.AddComponent<CanvasGroup>(); Instance.group.alpha = 0; Instance.group.blocksRaycasts = false;
             var c = new GameObject("Cover", typeof(RectTransform), typeof(Image)); c.transform.SetParent(go.transform, false);

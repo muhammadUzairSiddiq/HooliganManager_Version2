@@ -30,9 +30,11 @@ namespace HooliganManager.Frontend.EditorTools
     {
         public static readonly Vector2Int[] Sizes =
         {
-            new Vector2Int(2400, 1080), new Vector2Int(2340, 1080), new Vector2Int(2778, 1284), new Vector2Int(1920, 1080),
+            new Vector2Int(1920, 1080),   // PRIMARY: Android landscape 16:9, the developer's Game view (ui-gameview-169)
+            new Vector2Int(2400, 1080), new Vector2Int(2340, 1080), new Vector2Int(2778, 1284),
             new Vector2Int(2048, 1536), new Vector2Int(2960, 1440), new Vector2Int(1600, 720),
         };
+        public static readonly Vector2Int Primary = new Vector2Int(1920, 1080);
         const string Folder = Wp15FtuePlaytest.Folder;
         const float Tolerance = 2f, MinButton = 120f;
 
@@ -45,6 +47,16 @@ namespace HooliganManager.Frontend.EditorTools
             return new Rect(side, bottom, s.x - 2f * side, s.y - bottom - top);
         }
 
+        /// <summary>24 Dec developer: the Game view shows exactly the phone layout: 1920x1080 landscape (16:9), the design reference.
+        /// Menu Hooligan/UI/Game View 1920x1080 (16:9 phone) and bridge "ui-gameview-169". Wide phones (18:9-20:9) add side margins,
+        /// 4:3 adds height; ui-fit-audit checks those.</summary>
+        [MenuItem("Hooligan/UI/Game View 1920x1080 (16:9 phone)")]
+        public static void GameView169()
+        {
+            string note = Wp15HudPlaytest.SetGameView(Primary);
+            Debug.Log("[ui-gameview-169] Game view 1920x1080 landscape (16:9)" + (string.IsNullOrEmpty(note) ? "" : " - " + note));
+        }
+
         // ------------------------------------------------------------------ edit mode
 
         public static void Run()
@@ -52,7 +64,7 @@ namespace HooliganManager.Frontend.EditorTools
             if (EditorApplication.isPlayingOrWillChangePlaymode) { Debug.LogError("[ui-fit-audit] Stop Play mode first (or use ui-fit-audit-live)."); return; }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var sb = new StringBuilder($"UI FIT AUDIT (edit mode) {DateTime.Now:yyyy-MM-dd HH:mm}  sizes: {string.Join(", ", Sizes.Select(s => s.x + "x" + s.y))}\n");
-            int pass = 0, fail = 0, warnN = 0, unbuilt = 0;
+            int pass = 0, fail = 0, warnN = 0, unbuilt = 0, primaryFail = 0;
             bool keepAll = Wp15HudGate.UnlockAll; var keepFn = Wp15HudGate.IsUnlocked;
             foreach (var (name, build) in Screens())
             {
@@ -63,16 +75,17 @@ namespace HooliganManager.Frontend.EditorTools
                 {
                     var warns = new List<string>();
                     var findings = MeasureEdit(size, warns);
-                    string label = $"{name} @ {size.x}x{size.y}";
+                    string label = $"{name} @ {size.x}x{size.y}" + (size == Primary ? " [PRIMARY 16:9]" : "");
                     if (findings.Count == 0) { pass++; sb.AppendLine("PASS  " + label + (warns.Count > 0 ? $"  ({warns.Count} warn)" : "")); }
-                    else { fail++; sb.AppendLine("FAIL  " + label); foreach (var f in findings.Take(10)) sb.AppendLine("        " + f); if (findings.Count > 10) sb.AppendLine($"        ... {findings.Count - 10} more"); }
+                    else { fail++; if (size == Primary) primaryFail++; sb.AppendLine("FAIL  " + label); foreach (var f in findings.Take(10)) sb.AppendLine("        " + f); if (findings.Count > 10) sb.AppendLine($"        ... {findings.Count - 10} more"); }
                     foreach (var w in warns.Take(4)) sb.AppendLine("  warn  " + w);
                     warnN += warns.Count;
                 }
             }
             Wp15HudGate.UnlockAll = keepAll; Wp15HudGate.IsUnlocked = keepFn;
             SafeAreaFitter.DebugSafe = null; SafeAreaFitter.DebugScreen = null;
-            sb.AppendLine($"\nRESULT: {pass} pass / {fail} fail / {warnN} warn / {unbuilt} not buildable in edit mode (layout maths, not a device check)");
+            sb.AppendLine($"\nPRIMARY 1920x1080 (16:9): {(primaryFail == 0 ? "PASS" : primaryFail + " screen(s) FAIL")}");
+            sb.AppendLine($"RESULT: {pass} pass / {fail} fail / {warnN} warn / {unbuilt} not buildable in edit mode (layout maths, not a device check)");
             Directory.CreateDirectory(Folder); File.WriteAllText(Folder + "ui-fit-audit.txt", sb.ToString());
             Debug.Log($"[ui-fit-audit] {pass} pass / {fail} fail / {warnN} warn -> {Folder}ui-fit-audit.txt");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -162,8 +175,8 @@ namespace HooliganManager.Frontend.EditorTools
         static float Factor(CanvasScaler s, Vector2Int size)
         {
             if (!s || s.uiScaleMode != CanvasScaler.ScaleMode.ScaleWithScreenSize) return s && s.uiScaleMode == CanvasScaler.ScaleMode.ConstantPixelSize ? s.scaleFactor : 1f;
-            float sx = size.x / s.referenceResolution.x, sy = size.y / s.referenceResolution.y;
-            return s.screenMatchMode == CanvasScaler.ScreenMatchMode.Shrink ? Mathf.Max(sx, sy) : Mathf.Min(sx, sy);   // MatchWidthOrHeight is switched to Expand at runtime (ResponsiveCanvasGuard)
+            var r = CanvasScalerSetup.Frame169(s.referenceResolution);   // the runtime guard: 16:9 reference + Expand on every canvas
+            return Mathf.Min(size.x / r.x, size.y / r.y);
         }
 
         // ------------------------------------------------------------------ shared checks
@@ -284,7 +297,7 @@ namespace HooliganManager.Frontend.EditorTools
             if (real != size) liveSb.AppendLine($"  note Game view is {real.x}x{real.y}, asked {size.x}x{size.y}: measured at the real size");
             var safe = SafeFor(real); SafeAreaFitter.DebugScreen = real; SafeAreaFitter.DebugSafe = safe;
             Check(roots, null, real, safe, findings, warns);
-            string label = $"{liveLabel} @ {size.x}x{size.y}";
+            string label = $"{liveLabel} @ {size.x}x{size.y}" + (size == Primary ? " [PRIMARY 16:9]" : "");
             if (findings.Count == 0) { livePass++; liveSb.AppendLine("PASS  " + label + (warns.Count > 0 ? $"  ({warns.Count} warn)" : "")); }
             else { liveFail++; liveSb.AppendLine("FAIL  " + label); foreach (var f in findings.Take(12)) liveSb.AppendLine("        " + f); }
             foreach (var w in warns.Take(4)) liveSb.AppendLine("  warn  " + w);

@@ -15,6 +15,14 @@ namespace HooliganManager.UIKit
         void OnEnable() => Apply(GetComponent<CanvasScaler>());
         public static void Apply(CanvasScaler s) => Apply(s, Reference, true);   // 24 Dec responsive: Expand by default (match-height cropped the width on 4:3 iPads)
 
+        /// <summary>24 Dec developer: every canvas has a 16:9 reference. The 16:9 frame a reference shows on a 16:9 screen with Expand
+        /// (so a 2400x1080 layout keeps its 16:9 look as 2400x1350, a 4:3 one grows its width).</summary>
+        public static Vector2 Frame169(Vector2 r)
+        {
+            if (r.x <= 0f || r.y <= 0f) return Reference;
+            return new Vector2(Mathf.Round(Mathf.Max(r.x, r.y * 16f / 9f)), Mathf.Round(Mathf.Max(r.y, r.x * 9f / 16f)));
+        }
+
         /// <param name="reference">Reference resolution of the screen's authored coordinates.</param>
         /// <param name="expand">true: Expand (never crops the authored frame, used by LandscapeUI); false: match height (1).</param>
         public static void Apply(CanvasScaler s, Vector2 reference, bool expand)

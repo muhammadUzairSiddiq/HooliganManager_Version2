@@ -15,7 +15,7 @@ namespace HooliganManager.UIKit.Wp15
     public sealed class Wp15Theme : ScriptableObject
     {
         public const string ResourcePath = "Wp15/Wp15Theme";
-        public static readonly Vector2 Reference = new Vector2(2400, 1080);
+        public static readonly Vector2 Reference = new Vector2(2400, 1350);   // 24 Dec developer: Android landscape 16:9 is the design reference (= 1920x1080 at 1.25 units per px, the WP15 unit grid kept)
 
         [Header("Surfaces")]
         public Color ink0 = Hex(0x070C12), ink1 = Hex(0x0D1520), panel = Hex(0x182536), steel = Hex(0x2C3E54), steelLine = Hex(0x22344A), steelHi = Hex(0x34506E), track = Hex(0x0A1018);

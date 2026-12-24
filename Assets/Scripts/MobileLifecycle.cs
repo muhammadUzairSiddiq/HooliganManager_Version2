@@ -233,7 +233,7 @@ namespace HooliganManager
             var root = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             root.transform.SetParent(transform, false);
             var cv = root.GetComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay; cv.sortingOrder = 9000;
-            var sc = root.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(2400, 1080); sc.matchWidthOrHeight = 0.5f;
+            var sc = root.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // 24 Dec: one 16:9 rule
             var dim = new GameObject("Dim", typeof(RectTransform), typeof(Image)); dim.transform.SetParent(root.transform, false);
             Stretch(dim.GetComponent<RectTransform>()); dim.GetComponent<Image>().color = new Color(0, 0, 0, 0.7f);
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");

@@ -79,7 +79,7 @@ namespace HooliganManager.NewCity.Police
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var cgo = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); cgo.transform.SetParent(transform, false);
             var cv = cgo.GetComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay; cv.sortingOrder = 55;
-            var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.matchWidthOrHeight = .5f;
+            var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // 24 Dec: one 16:9 rule
             panel = cgo; var bg = Make("Panel", cgo.transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(1100, 560), new Color(.04f, .06f, .08f, .96f));
             head = Label(bg, font, 30, TextAnchor.UpperCenter, new Vector2(0, -16), new Vector2(1060, 44));
             for (int i = 0; i < 3; i++)

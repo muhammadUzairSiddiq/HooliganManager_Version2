@@ -74,7 +74,7 @@ public sealed class FightFeel : MonoBehaviour
         var canvasGo = new GameObject("Fight Feel Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
         canvasGo.transform.SetParent(transform, false);
         var canvas = canvasGo.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 9000;   // under the HUD edge buttons, over the world
-        var scaler = canvasGo.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(2400, 1080); scaler.matchWidthOrHeight = .5f;
+        var scaler = canvasGo.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // 24 Dec: one 16:9 rule
         root = canvasGo.GetComponent<RectTransform>();
         dot = MakeDot(); bar = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(.5f, .5f));
         ring = MakeRing(); crewIcon = FindCrewIcon();
