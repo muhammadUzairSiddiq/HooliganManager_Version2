@@ -99,6 +99,25 @@ A7 gameplay layout + dressing pass (24 Dec, same rules; editor and player compil
   - A7 also reuses the NorthEnd chain-link, burnt-out car and graffiti decals.
 - Not checked: the visibility audit, the NavMesh and the model yaw, all in the editor.
 
+A8 gameplay layout + dressing pass (24 Dec, same rules; editor and player compile 0 errors; no renders):
+- **A1 border band (east edge, x > 75):** 2 floors only.
+  - Removed: the 10.5 m Westgate timber row and the 3-floor rows of the Shambles E block and Mill Lane N.
+  - In their place: stone shops on Westgate and three 2-floor "Market St" rows.
+- **Square visibility:** the 10.5 m timber row on the west side of the square, which hid the market cross forecourt from the south-west camera, is now a 2-floor stone shop row facing the square. The timber row moved to the north back edge (Mill Lane N, x 38..75), where nothing important lies north-east of it.
+- **Per point:**
+  - **Shambles corner:** moved from inside the 6 m alley (hidden by its rows) to (34,-45), in a new 24 x 14 m cobbled Shambles yard open to Southgate. This is the fight arena. There are 2 ways in: the alley under the arch from Westgate, and Southgate. The rows along the alley are now 2-floor shops.
+  - **Church Lane corner:** moved to the junction (33,4). The new Old Bell inn stands on that corner, with a beer garden behind it.
+  - **Church landmark point:** moved from inside the nave to the porch forecourt (-9.5,54).
+  - **Police bays:** at the kerb, at Westgate (60,-5.8) and Southgate (-70,-53.2). Parked cars are moved to the Southgate kerb line.
+- **Dressing:** cobbled setts on Westgate in front of the square, bollards on the square edge, market stalls, picnic benches, churchyard walls and graves.
+- **New Blender pieces in `Models/OldTown`, LOD0 tris:**
+  - Church_StMarks: 180. A broach spire to 31 m, on the old St Mary's footprints; St Mary's stays as the fallback.
+  - Pub_Inn: 490. Jettied, timber-framed, with a hanging sign without text.
+  - StoneFront_W5 A/B/C: 60-210.
+  - ChurchyardWall_W10: 60.
+  - Gravestones: 64.
+- **Not checked:** the visibility audit, the NavMesh and the model yaw, all in the editor.
+
 Not done (needs the editor, after the test round):
 - For each area: `build:A6`, then `stream-layout:apply`, then `stream-split`.
 - In the editor, check the yaw and footprints of the NorthEnd pieces, and that Unity creates `.meta` files on import (the FBX are committed without metas).

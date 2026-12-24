@@ -500,6 +500,173 @@ def forklift(mb, *, seed=28):
                     cap_b=True, smooth=False)
 
 
+# ================================================================ A8 Old Town
+
+LIMESTONE = (0.86, 0.8, 0.68)
+OAK = (0.16, 0.11, 0.08)
+LIMEWASH_T = (0.95, 0.92, 0.84)
+
+
+def gable_roof(mb, x0, x1, y0, y1, eave, ridge, mat=SLATE, tint=(0.62, 0.62, 0.66), wall_mat=None, wall_tint=None, o=0.3):
+    """Ridge along x at mid depth; gable ends (wall material) at x0/x1."""
+    ym = (y0 + y1) / 2
+    for a, n in ((y0 - o, (0, -1, 1)), (y1 + o, (0, 1, 1))):
+        mb.face([Vector((x0 - o, a, eave - 0.1)), Vector((x1 + o, a, eave - 0.1)), Vector((x1 + o, ym, ridge)),
+                 Vector((x0 - o, ym, ridge))], mat, tint, Vector(n).normalized())
+    if wall_mat:
+        for x, s in ((x0, -1), (x1, 1)):
+            mb.face([Vector((x, y0, eave)), Vector((x, y1, eave)), Vector((x, ym, ridge))], wall_mat, wall_tint,
+                    Vector((s, 0, 0)))
+
+
+def lancets(mb, fr, us, z0, z1, w=0.7):
+    for u in us:
+        fquad(mb, fr, u - w / 2, u + w / 2, z0, z1, 0.02, GLASS, (0.12, 0.14, 0.18))
+        if mb.lod == 0:
+            mb.face([fr.p(u - w / 2, z1, 0.02), fr.p(u + w / 2, z1, 0.02), fr.p(u, z1 + w * 0.6, 0.02)], GLASS,
+                    (0.12, 0.14, 0.18), fr.N)
+
+
+def church_stmarks(mb, *, seed=31):
+    """St Mark's (A8's own church, on the St Mary's footprints so the greybox stays): west tower 6.5 m square,
+    17 m to the parapet + broach spire to 31 m; nave 17.5 x 11.5 m; lower chancel; south porch.
+    Frame = Unity area-local (x, z) at yaw 0: pivot at the footprint origin, front (south) -y."""
+    st = LIMESTONE
+    # tower + spire
+    wbox(mb, 0.0, 6.5, 2.5, 9.0, 0.0, 17.0, STONE, st, skip=("-z",))
+    if mb.lod < 2:
+        for z in (6.0, 11.5):
+            wbox(mb, -0.1, 6.6, 2.4, 9.1, z, z + 0.25, STONE, (0.78, 0.72, 0.6), skip=("-z",))
+        for fr, L in ((Frame((0, 2.5, 0), (1, 0, 0)), 6.5), (Frame((0, 9.0, 0), (0, -1, 0)), 6.5),
+                      (Frame((6.5, 9.0, 0), (-1, 0, 0)), 6.5)):
+            lancets(mb, fr, (L / 2 - 1.0, L / 2 + 1.0), 13.2, 15.2, 0.6)    # belfry openings
+        lancets(mb, Frame((0, 2.5, 0), (1, 0, 0)), (3.25,), 3.0, 7.5, 1.4)   # west window (south face)
+    c = Vector((3.25, 5.75, 17.0))
+    corners = [Vector((0.0, 2.5, 17.0)), Vector((6.5, 2.5, 17.0)), Vector((6.5, 9.0, 17.0)), Vector((0.0, 9.0, 17.0))]
+    tip = c + Vector((0, 0, 14.0))
+    for i in range(4):
+        a, b = corners[i], corners[(i + 1) % 4]
+        n = (b - a).cross(tip - a).normalized()
+        mb.face([a, b, tip], SLATE, (0.45, 0.47, 0.5), n)
+    # nave with buttresses and lancets, steep roof
+    wbox(mb, 6.5, 24.0, 0.0, 11.5, 0.0, 7.0, STONE, st, skip=("-z", "-x"))
+    gable_roof(mb, 6.5, 24.0, 0.0, 11.5, 7.0, 13.0, wall_mat=STONE, wall_tint=st)
+    south = Frame((6.5, 0.0, 0), (1, 0, 0))
+    north = Frame((24.0, 11.5, 0), (-1, 0, 0))
+    lancets(mb, south, (5.0, 9.0, 13.5, 16.0), 2.2, 5.6)
+    lancets(mb, north, (2.5, 6.5, 10.5, 14.5), 2.2, 5.6)
+    if mb.lod < 2:
+        for u in (3.2, 7.2, 11.2, 15.2):
+            fbox(mb, south, u - 0.3, u + 0.3, 0.0, 5.5, 0.0, 0.7, STONE, (0.8, 0.74, 0.62), skip=("back",))
+    # chancel
+    wbox(mb, 24.0, 30.0, 2.0, 9.5, 0.0, 6.0, STONE, st, skip=("-z", "-x"))
+    gable_roof(mb, 24.0, 30.0, 2.0, 9.5, 6.0, 10.0, wall_mat=STONE, wall_tint=st, o=0.2)
+    lancets(mb, Frame((30.0, 2.0, 0), (0, 1, 0)), (2.6, 3.75, 4.9), 2.0, 5.2, 0.6)   # east window
+    # south porch (door 2.1 m in a 3.6 m porch)
+    wbox(mb, 8.7, 12.3, -3.0, 0.0, 0.0, 3.6, STONE, st, skip=("-z",))
+    gable_roof(mb, 8.7, 12.3, -3.0, 0.0, 3.6, 5.4, wall_mat=None, o=0.15)
+    fbox(mb, Frame((8.7, -3.0, 0), (1, 0, 0)), 1.25, 2.35, 0.0, 2.4, -0.05, 0.02, METAL, (0.08, 0.08, 0.08),
+         skip=("back",))
+
+
+def timber_frame(mb, fr, L, z0, z1, d, rnd):
+    """Close-studding + a mid rail in dark oak on a limewashed panel (LOD0/1)."""
+    if mb.lod == 2:
+        return
+    step = 0.6 if mb.lod == 0 else 1.2
+    n = int(L / step)
+    for k in range(n + 1):
+        u = min(L - 0.08, k * L / n)
+        fbox(mb, fr, u, u + 0.12, z0, z1, d, d + 0.04, WOOD, OAK, skip=("back", "top", "bottom"))
+    for z in (z0, (z0 + z1) / 2, z1 - 0.12):
+        fbox(mb, fr, 0.0, L, z, z + 0.12, d, d + 0.05, WOOD, OAK, skip=("back", "left", "right"))
+
+
+def old_inn(mb, *, seed=32):
+    """Coaching inn, 9 m front (south, -y) x 12 m deep, stone ground floor, jettied timber-framed upper floor,
+    steep roof, hanging sign (no lettering), door 2.1 m, west end (x 0) on the side street.
+    Pivot front-left bottom."""
+    rnd = random.Random(seed)
+    W, D = 9.0, 12.0
+    G, E, J = 3.2, 6.6, 0.45            # ground floor top, eaves, jetty
+    wbox(mb, 0.0, W, 0.0, D, 0.0, G, STONE, LIMESTONE, skip=("-z",))
+    wbox(mb, -J, W, -J, D, G, E, PAINTED, LIMEWASH_T, skip=("-z",))
+    gable_roof(mb, -J, W, -J, D, E, E + 4.2, wall_mat=PAINTED, wall_tint=LIMEWASH_T)
+    front = Frame((-J, -J, 0), (1, 0, 0))
+    side = Frame((-J, D, 0), (0, -1, 0))
+    timber_frame(mb, front, W + J, G, E, 0.0, rnd)
+    timber_frame(mb, side, D + J, G, E, 0.0, rnd)
+    gf = Frame((0, 0, 0), (1, 0, 0))
+    fbox(mb, gf, 3.9, 5.1, 0.0, 2.1, 0.0, 0.05, WOOD, (0.35, 0.08, 0.06), skip=("back",))          # door 2.1 m
+    for u0 in (0.7, 6.0):
+        fquad(mb, gf, u0, u0 + 2.3, 0.9, 2.4, 0.03, GLASS, (0.55, 0.42, 0.22))                     # warm bar windows
+    fquad(mb, Frame((0, D, 0), (0, -1, 0)), 3.0, 6.0, 0.9, 2.4, 0.03, GLASS, (0.55, 0.42, 0.22))
+    for k in range(3):
+        fquad(mb, front, 1.3 + k * 3.0, 2.5 + k * 3.0, 4.2, 5.6, 0.07, GLASS, (0.18, 0.2, 0.22))
+    if mb.lod < 2:
+        chimney(mb, W - 1.6, W - 0.6, D * 0.6, D * 0.6 + 1.0, E + 1.5, E + 5.4, brick_tint=(0.85, 0.75, 0.68), pots=2)
+        # hanging sign on an iron bracket at the corner (painted board, no text)
+        wbox(mb, -J - 1.1, -J, -J - 0.05, -J + 0.05, 3.9, 3.98, METAL, (0.08, 0.08, 0.08))
+        wbox(mb, -J - 1.0, -J - 0.2, -J - 0.04, -J + 0.04, 2.7, 3.85, SIGN, (0.6, 0.12, 0.1))
+        fbox(mb, gf, 0.3, W - 0.3, 2.65, 3.1, 0.0, 0.1, SIGN, (0.12, 0.2, 0.12), skip=("back",))     # fascia, no text
+
+
+def stone_front(mb, *, variant=0, seed=33):
+    """Old Town stone shop-house, 5 m front x 9 m deep, two floors (6.2 m), slate roof; painted shopfront below,
+    two sashes above. Pivot front-left bottom, front -y."""
+    W, D, E = 5.0, 9.0, 6.2
+    stone = [LIMESTONE, (0.78, 0.74, 0.66), (0.9, 0.86, 0.76)][variant % 3]
+    shop = [(0.1, 0.25, 0.4), (0.45, 0.08, 0.1), (0.15, 0.3, 0.2)][variant % 3]
+    wbox(mb, 0.0, W, 0.0, D, 0.0, E, STONE, stone, skip=("-z", "+z"))
+    gable_roof(mb, 0.0, W, 0.0, D, E, E + 3.0, wall_mat=STONE, wall_tint=stone, o=0.15)
+    fr = Frame((0, 0, 0), (1, 0, 0))
+    fbox(mb, fr, 0.2, W - 0.2, 0.0, 3.3, 0.0, 0.12, PAINTED, shop, skip=("back",))
+    fquad(mb, fr, 0.5, 3.2, 0.7, 2.7, 0.13, GLASS, (0.3, 0.34, 0.36))
+    fbox(mb, fr, 3.5, 4.5, 0.0, 2.1, 0.12, 0.14, WOOD, (0.1, 0.1, 0.1), skip=("back",))
+    for u in (1.4, 3.6):
+        fquad(mb, fr, u - 0.5, u + 0.5, 4.0, 5.6, 0.02, GLASS, (0.2, 0.22, 0.25))
+        if mb.lod == 0:
+            fbox(mb, fr, u - 0.65, u + 0.65, 3.85, 4.0, 0.0, 0.08, STONE, (0.95, 0.93, 0.88), skip=("back",))
+    if mb.lod < 2 and variant % 2 == 0:
+        chimney(mb, W - 0.9, W - 0.2, D / 2 - 0.4, D / 2 + 0.4, E + 1.8, E + 3.8, brick_tint=stone, pots=2)
+
+
+def churchyard_wall(mb, *, seed=34):
+    """Dry-stone churchyard wall, 10 m along x, 0.95 m high with a rounded coping; pivot bottom centre."""
+    rnd = random.Random(seed)
+    n = 5 if mb.lod == 0 else (2 if mb.lod == 1 else 1)
+    for k in range(n):
+        x0 = -5.0 + k * 10.0 / n
+        t = rnd.uniform(-0.04, 0.04)
+        wbox(mb, x0, x0 + 10.0 / n, -0.28, 0.28, 0.0, 0.8 + t, STONE, (0.7 + t, 0.66 + t, 0.58), skip=("-z",))
+    wbox(mb, -5.05, 5.05, -0.33, 0.33, 0.8, 0.95, STONE, (0.62, 0.6, 0.55), skip=("-z",))
+
+
+def gravestones(mb, *, seed=35):
+    """Cluster of 9 headstones + 1 chest tomb over 6 x 4 m, leaning a little; pivot centre."""
+    rnd = random.Random(seed)
+    n = 9 if mb.lod == 0 else (5 if mb.lod == 1 else 3)
+    for k in range(n):
+        cx, cy = -2.4 + (k % 3) * 2.4 + rnd.uniform(-0.3, 0.3), -1.4 + (k // 3) * 1.4
+        h = rnd.uniform(0.7, 1.15)
+        lean = rnd.uniform(-0.08, 0.08)
+        tint = rnd.choice([(0.62, 0.62, 0.6), (0.5, 0.52, 0.5), (0.72, 0.7, 0.64)])
+        v = [Vector((cx - 0.32, cy - 0.06, 0.0)), Vector((cx + 0.32, cy - 0.06, 0.0)), Vector((cx + 0.32 + lean, cy - 0.06, h)),
+             Vector((cx - 0.32 + lean, cy - 0.06, h))]
+        mb.face(v, STONE, tint, Vector((0, -1, 0)))
+        mb.face([p + Vector((0, 0.12, 0)) for p in reversed(v)], STONE, tint, Vector((0, 1, 0)))
+        mb.face([v[3], v[2], v[2] + Vector((0, 0.12, 0)), v[3] + Vector((0, 0.12, 0))], STONE, tint, Vector((0, 0, 1)))
+    if mb.lod < 2:
+        wbox(mb, 1.6, 3.4, 1.2, 2.0, 0.0, 0.75, STONE, (0.66, 0.64, 0.58), skip=("-z",))
+
+
+reg("A8", "OldTown", "OldTown_ChurchyardWall_W10", churchyard_wall, (200, 60, 24))
+reg("A8", "OldTown", "OldTown_Gravestones", gravestones, (200, 100, 40))
+reg("A8", "OldTown", "OldTown_Church_StMarks", church_stmarks, MODULE)
+reg("A8", "OldTown", "OldTown_Pub_Inn", old_inn, MODULE)
+for _v in range(3):
+    reg("A8", "OldTown", f"OldTown_StoneFront_W5_{'ABC'[_v]}", stone_front, (900, 300, 60), variant=_v)
+
 reg("A7", "EastDocks", "Docks_Gatehouse", gatehouse, MODULE)
 reg("A7", "EastDocks", "Docks_CargoShip", cargo_ship, MODULE)
 reg("A7", "EastDocks", "Docks_Tug", tug, (800, 300, 60))

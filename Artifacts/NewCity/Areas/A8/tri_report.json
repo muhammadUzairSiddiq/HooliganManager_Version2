@@ -1,0 +1,128 @@
+{
+ "OldTown_Church_StMarks": {
+  "budget": [
+   2000,
+   700,
+   150
+  ],
+  "lods": [
+   180,
+   162,
+   88
+  ],
+  "size_m": [
+   30.3,
+   14.95,
+   31.0
+  ],
+  "within": true
+ },
+ "OldTown_ChurchyardWall_W10": {
+  "budget": [
+   200,
+   60,
+   24
+  ],
+  "lods": [
+   60,
+   30,
+   20
+  ],
+  "size_m": [
+   10.1,
+   0.66,
+   0.95
+  ],
+  "within": true
+ },
+ "OldTown_Gravestones": {
+  "budget": [
+   200,
+   100,
+   40
+  ],
+  "lods": [
+   64,
+   40,
+   18
+  ],
+  "size_m": [
+   6.06,
+   3.46,
+   1.05
+  ],
+  "within": true
+ },
+ "OldTown_Pub_Inn": {
+  "budget": [
+   2000,
+   700,
+   150
+  ],
+  "lods": [
+   490,
+   274,
+   48
+  ],
+  "size_m": [
+   10.85,
+   13.05,
+   12.57
+  ],
+  "within": true
+ },
+ "OldTown_StoneFront_W5_A": {
+  "budget": [
+   900,
+   300,
+   60
+  ],
+  "lods": [
+   210,
+   82,
+   40
+  ],
+  "size_m": [
+   5.3,
+   9.3,
+   10.57
+  ],
+  "within": true
+ },
+ "OldTown_StoneFront_W5_B": {
+  "budget": [
+   900,
+   300,
+   60
+  ],
+  "lods": [
+   60,
+   40,
+   40
+  ],
+  "size_m": [
+   5.3,
+   9.3,
+   9.2
+  ],
+  "within": true
+ },
+ "OldTown_StoneFront_W5_C": {
+  "budget": [
+   900,
+   300,
+   60
+  ],
+  "lods": [
+   210,
+   82,
+   40
+  ],
+  "size_m": [
+   5.3,
+   9.3,
+   10.57
+  ],
+  "within": true
+ }
+}

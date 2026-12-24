@@ -1681,10 +1681,10 @@ namespace HooliganManager.NewCity.EditorTools
         // A8 OLD TOWN (rival) 200 x 180. Ground x -100..100, z -90..90. World: west of A1.
         // A1's High Street runs on as Westgate z=0 (14 m), Mill Lane z=62 (10 m) and Victoria Street as
         // Southgate z=-58 (12 m). Friar Street x=-40 (10 m), Church Lane x=30 (10 m, north half). Cobbled
-        // church square between Friar Street and Church Lane with the market cross; St Mark's church (kit
-        // St Mary's model, spire = landmark) at the far north of the square; the Shambles, a 6 m cobbled
-        // alley under an archway house, links Westgate and Southgate. Jettied timber rows face the square
-        // and Westgate.
+        // church square between Friar Street and Church Lane with the market cross; St Mark's church (own
+        // model, spire = landmark) at the back of the square; the Shambles alley runs under an archway from
+        // Westgate into a cobbled yard on Southgate. 24 Dec gameplay pass: 2-floor stone rows on the square,
+        // Westgate and the A1 seam, the Old Bell inn on the Church Lane corner, the timber row on the back edge.
         // =====================================================================================
         static void OldTown(Greybox g)
         {
@@ -1693,18 +1693,26 @@ namespace HooliganManager.NewCity.EditorTools
             g.Road("Friar Street", -40, -90, -40, 90, 10);
             g.Road("Church Lane", 30, 7, 30, 90, 10);
             g.Road("Mill Lane", 35, 62, 100, 62, 10);
+            g.Decal("Westgate setts", -23, -5, 22, 5, .06f, GB.Cobble);           // shared cobbled surface in front of the square
             var d = g.Dress;
-            if (d != null) d.ShopRows.UnionWith(new[] { "Southgate shops" });
+            if (d != null) d.ShopRows.UnionWith(new[] { "Southgate shops", "Shambles W row", "Shambles E row" });
 
             // south band (camera side, low)
             g.Row("Southgate S W", -100, -76, -48, -67, 2, 5f, Facing.North, RowEnds.Ends);
             g.Row("Southgate shops", -32, -76, 100, -67, 2, 5f, Facing.North, RowEnds.Ends);
 
-            // Westgate south side and the Shambles
+            // Westgate south side. The Shambles alley opens at its south end into a cobbled yard on Southgate
+            // (the fight arena and the corner point); 2-floor shop rows line the alley.
             g.PerimeterBlock("SW block", -100, -49, -48, -10);
-            g.PerimeterBlock("Shambles W", -32, -49, 31, -10);
-            g.PerimeterBlock("Shambles E", 37, -49, 100, -10);
-            g.Zone("The Shambles", 31, -52, 37, -7, GB.Cobble, .05f);
+            g.PerimeterBlock("Shambles W", -32, -49, 22, -10);
+            g.Row("Shambles W row", 22, -38, 31, -10, 2, 5f, Facing.East, RowEnds.Ends);
+            g.Row("Shambles E row", 37, -38, 46, -10, 2, 5f, Facing.West, RowEnds.Ends);
+            g.PerimeterBlock("Market block", 46, -49, 75, -10, Greybox.Side.West);
+            g.Row("Market St S", 75, -49, 100, -40, 2, 5f, Facing.South, RowEnds.Ends);     // A1 border band: 2 floors
+            g.Row("Market St N", 75, -19, 100, -10, 2, 5f, Facing.North, RowEnds.Ends);
+            g.Row("Market St E", 91, -40, 100, -19, 2, 5f, Facing.East, RowEnds.None);
+            g.Zone("The Shambles", 31, -38, 37, -7, GB.Cobble, .05f);
+            g.Zone("Shambles yard", 22, -52, 46, -38, GB.Cobble, .05f);
             foreach (var (x1, x2) in new[] { (31f, 32.5f), (35.5f, 37f) })
             {
                 var pier = g.Building("Shambles arch pier", x1, -19, x2, -10, 9f, GB.TerraceAlt);
@@ -1717,34 +1725,41 @@ namespace HooliganManager.NewCity.EditorTools
             // north-west terraces
             g.PerimeterBlock("NW", -100, 10, -48, 90);
 
-            // church square: timber row on Friar Street, cobbles, market cross, St Mark's on its churchyard
-            TimberRow(g, "Square timber row", Rect.MinMaxRect(-32, 10, -23, 50), Facing.West, 0);
+            // church square: low stone shop row facing the square, cobbles, market cross, St Mark's at the back
+            StoneRow(g, "Square stone row", Rect.MinMaxRect(-32, 10, -23, 50), Facing.East, 0);
             g.Zone("Church square", -23, 10, 22, 57, GB.Cobble, .05f);
             g.Zone("Churchyard", -32, 54, 22, 90, GB.Grass, .05f);
             var cross = LaterBlocker(g, "Market cross", -2, 34, new Vector3(7.4f, 3f, 7.4f), 0f, false);
             if (d != null && d.KitPiece(KitA58, "OldTown_MarketCross", new Vector3(-2, 0, 34), 0f, Vector3.one)) Greybox.StripVisual(cross);
-            float ox = -20f, oz = 60f;   // St Mary's kit model: same footprints as in A1, origin moved
+            float ox = -20f, oz = 60f;   // footprints of the St Mary's model, kept for St Mark's own model
             var churchParts = new List<GameObject>();
             foreach (var (n, x1, z1, x2, z2, h) in new[] { ("St Mark's tower", 0f, 2.5f, 6.5f, 9f, 17f), ("St Mark's nave", 6.5f, 0f, 24f, 11.5f, 8.5f),
                                                              ("St Mark's chancel", 24f, 2f, 30f, 9.5f, 7f), ("St Mark's porch", 8.7f, -3f, 12.3f, 0f, 3.6f) })
                 churchParts.Add(g.Building(n, ox + x1, oz + z1, ox + x2, oz + z2, h, GB.Church));
-            var church = d != null ? d.KitPiece("Buildings", "Church_StMarys", new Vector3(ox, 0, oz), 0f, Vector3.one) : null;
-            if (church) { church.name = "St Mark's church (Church_StMarys)"; foreach (var p in churchParts) Greybox.StripVisual(p); }
+            var church = d != null ? d.KitPiece(KitOldTown, "OldTown_Church_StMarks", new Vector3(ox, 0, oz), 0f, Vector3.one) : null;
+            if (!church && d != null) church = d.KitPiece("Buildings", "Church_StMarys", new Vector3(ox, 0, oz), 0f, Vector3.one);
+            if (church) { church.name = "St Mark's church"; foreach (var p in churchParts) Greybox.StripVisual(p); }
+            OldTownPieces(g);
 
-            // east of Church Lane: timber showcase row on Westgate, terraces on Mill Lane
-            TimberRow(g, "Westgate timber row", Rect.MinMaxRect(38, 10, 100, 19), Facing.South, 2);
+            // east of Church Lane: the Old Bell inn on the Westgate corner, its beer garden, stone shops to the A1 seam,
+            // terraces on Mill Lane and the timber showcase row on the back (north) edge
+            LaterFacade(g, "The Old Bell", Rect.MinMaxRect(38, 10, 47, 22), Facing.South, 8f, GB.Pub, KitOldTown, "OldTown_Pub_Inn");
+            StoneRow(g, "Westgate stone row", Rect.MinMaxRect(47, 10, 100, 19), Facing.South, 1);
+            g.Zone("Old Bell beer garden", 38, 22, 60, 44, GB.Grass, .05f);
+            g.Zone("Westgate back yards", 60, 19, 100, 45, GB.Yard, .05f);
             g.Row("Mill Lane S", 38, 45, 100, 54, 2, 5f, Facing.North, RowEnds.Ends);
-            g.Row("Mill Lane N", 38, 70, 100, 79, 3, 5f, Facing.South, RowEnds.Ends);
+            TimberRow(g, "Mill Lane timber row", Rect.MinMaxRect(38, 70, 75, 79), Facing.South, 2);
+            g.Row("Mill Lane N E", 75, 70, 100, 79, 2, 5f, Facing.South, RowEnds.Ends);
 
-            g.Point(A8_Church, P.Landmark, "St Mark's church", -5, 64, 8f);
+            g.Point(A8_Church, P.Landmark, "St Mark's church", -9.5f, 54, 6f);
             g.Point(A8_Square, P.Square, "Church square", -1, 30, 14f);
             g.Point(A8_CornerMarketCross, P.Corner, "MARKET CROSS", -2, 24, 4f);
-            g.Point(A8_CornerShambles, P.Corner, "THE SHAMBLES", 34, -32, 2.5f);
-            g.Point(A8_CornerChurchLane, P.Corner, "CHURCH LANE", 37, 8.5f, 3f);
+            g.Point(A8_CornerShambles, P.Corner, "THE SHAMBLES", 34, -45, 4f);
+            g.Point(A8_CornerChurchLane, P.Corner, "CHURCH LANE", 33, 4, 3f);
             g.Point(A8_Arrival, P.Arrival, "AWAY ARRIVAL (from Market Street)", 95, -58, 6f);
             g.Point(A8_Extraction, P.Extraction, "EXTRACTION (Mill Lane)", 95, 62, 6f);
-            g.Point(A8_PoliceBayWestgate, P.PoliceBay, "Police vans (Westgate)", 60, -3.5f, 3f, new Vector3(8, 0, 3.2f));
-            g.Point(A8_PoliceBaySouthgate, P.PoliceBay, "Police vans (Southgate)", -70, -55, 3f, new Vector3(8, 0, 3.2f));
+            g.Point(A8_PoliceBayWestgate, P.PoliceBay, "Police vans (Westgate)", 60, -5.8f, 3f, new Vector3(8, 0, 3.2f));
+            g.Point(A8_PoliceBaySouthgate, P.PoliceBay, "Police vans (Southgate)", -70, -53.2f, 3f, new Vector3(8, 0, 3.2f));
             g.Point(A8_LaneEast, P.SpawnLane, "From MARKET STREET", 96, 0, 6f);
             g.Point(A8_LaneRival, P.SpawnLane, "Their firm (west)", -96, 0, 6f);
             g.Point(A8_LaneNorth, P.SpawnLane, "Friar Street north", -40, 86, 5f);
@@ -1756,26 +1771,72 @@ namespace HooliganManager.NewCity.EditorTools
             if (d != null) DressOldTown(d);
         }
 
+        const string KitOldTown = "OldTown";
+
+        /// <summary>Old Town stone shop-houses (5 m modules, 2 floors) filling footprint <paramref name="r"/> with the fronts on side f.</summary>
+        static void StoneRow(Greybox g, string name, Rect r, Facing f, int seed)
+        {
+            var box = g.Building(name, r.xMin, r.yMin, r.xMax, r.yMax, 2 * Greybox.Storey, GB.TerraceAlt);
+            var d = g.Dress; if (d == null) return;
+            LaterFrame(f, r, out var origin, out var dir, out float yaw, out float length);
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / 5f));
+            float w = length / n; bool any = false;
+            for (int i = 0; i < n; i++)
+            {
+                string model = "OldTown_StoneFront_W5_" + "ABC"[(seed + i * 2 + i / 3) % 3];
+                if (d.KitPiece(KitOldTown, model, origin + dir * (i * w), yaw, new Vector3(w / 5f, 1f, 1f))) any = true;
+            }
+            if (any) Greybox.StripVisual(box);
+        }
+
+        static void OldTownPiece(Greybox g, string name, string model, float x, float z, float yaw, Vector3 size)
+        {
+            var d = g.Dress;
+            bool sideways = Mathf.Abs(Mathf.Abs(yaw) - 90f) < 1f;
+            var foot = sideways ? new Vector3(size.z, size.y, size.x) : size;
+            LaterBlocker(g, name, x, z, foot, 0f, d != null && d.KitPiece(KitOldTown, model, new Vector3(x, 0, z), yaw, Vector3.one));
+        }
+
+        static void OldTownPieces(Greybox g)
+        {
+            // churchyard: stone walls on the Friar Street and Church Lane sides (the square side stays open), graves
+            var wall = new Vector3(10f, 1f, .6f);
+            foreach (var z in new[] { 60f, 70f, 80f })
+            {
+                OldTownPiece(g, "Churchyard wall W", "OldTown_ChurchyardWall_W10", -31.6f, z, 90f, wall);
+                OldTownPiece(g, "Churchyard wall E", "OldTown_ChurchyardWall_W10", 21.6f, z, 90f, wall);
+            }
+            var graves = new Vector3(6f, 1.1f, 3.5f);
+            OldTownPiece(g, "Graves W", "OldTown_Gravestones", -25f, 62f, 90f, graves);
+            OldTownPiece(g, "Graves N", "OldTown_Gravestones", -4f, 80f, 0f, graves);
+            OldTownPiece(g, "Graves NE", "OldTown_Gravestones", 4f, 84f, 0f, graves);
+        }
+
         static void DressOldTown(Dresser d)
         {
-            d.Vehicle("PoliceVan", 60f, -3.5f, 90f);
-            d.Vehicle("PoliceCar", -70f, -55f, 90f);
-            d.Vehicle("PoliceCar", 26.6f, 40f, 0f);
+            d.Vehicle("PoliceVan", 60f, -5.8f, 90f);
+            d.Vehicle("PoliceCar", -70f, -53.15f, 90f);
+            d.Vehicle("PoliceCar", 26.05f, 40f, 0f);
             string[] cars = { "Car_Saloon_Maroon", "Car_Hatchback_Silver", "Car_Estate_Teal", "Car_Saloon_White", "Car_Hatchback_Red" };
             int k = 0;
-            for (float x = -94f; x < 96f; x += 12f, k++)
-                if (Mathf.Abs(x + 40f) > 9f && Mathf.Abs(x - 34f) > 7f && Mathf.Abs(x - 60f) > 8f && k % 3 != 1) d.Vehicle(cars[k % cars.Length], x, -61.4f, -90f);
-            foreach (var l in new[] { V(-20, 12), V(18, 12), V(-20, 52), V(18, 52), V(34, -30), V(34, -45) }) d.Lamp(l.x, l.y);
+            for (float x = -94f; x < 90f; x += 12f, k++)
+                if (Mathf.Abs(x + 40f) > 9f && Mathf.Abs(x - 34f) > 7f && k % 3 != 1) d.Vehicle(cars[k % cars.Length], x, -62.95f, -90f);
+            foreach (var l in new[] { V(-20, 12), V(18, 12), V(-20, 52), V(18, 52), V(24, -40), V(44, -40), V(36, 8.5f), V(70, 8.5f) }) d.Lamp(l.x, l.y);
             foreach (var b in new[] { V(-12, 22), V(8, 22), V(-12, 46), V(8, 46) }) d.Prop("Bench", b.x, b.y, 0f);
-            foreach (var s in new[] { V(-16, 40), V(14, 40) }) d.Prop("Market_Stall", s.x, s.y, 0f);
+            foreach (var s in new[] { V(-16, 40), V(14, 40), V(-16, 18) }) d.Prop("Market_Stall", s.x, s.y, 0f);
+            for (float x = -20f; x <= 20f; x += 5f) if (Mathf.Abs(x + 2f) > 4f) d.Prop("Bollard", x, 8.6f, 0f);   // square edge, gap at the cross
+            foreach (var p in new[] { V(43, 28), V(50, 33), V(43, 38), V(55, 27) }) d.Prop("Picnic_Bench", p.x, p.y, 0f);
+            foreach (var p in new[] { V(48.5f, 8.6f), V(23.5f, -37), V(45, -50) }) d.Prop("Bin", p.x, p.y, 0f);
+            d.Line("Railings", new Vector3(38, 0, 44), new Vector3(60, 0, 44));
             int seed = 121;
-            foreach (var t in new[] { V(-28, 70), V(14, 80), V(-28, 86), V(18, 62) }) d.Tree(t.x, t.y, 1f, seed++);
+            foreach (var t in new[] { V(-28, 70), V(14, 70), V(-28, 86), V(18, 62), V(56, 40), V(-10, 88) }) d.Tree(t.x, t.y, 1f, seed++);
             d.Prop("Post_Box", 23f, 12f, 90f);
             d.Prop("Phone_Box", -33f, 52f, 90f);
 
             int[] taunt = { 2, 3, 5, 4 }, idle = { 5, 1, 0 };
             d.Crowd("Rival: market cross", CityCrowd.Kit.Rival, Rect.MinMaxRect(-10, 16, 6, 26), 16, new Vector3(-2, 0, 6), taunt, 121);
-            d.Crowd("Rival: the Shambles", CityCrowd.Kit.Rival, Rect.MinMaxRect(32, -40, 36, -26), 8, new Vector3(34, 0, -55), idle, 122);
+            d.Crowd("Rival: Shambles yard", CityCrowd.Kit.Rival, Rect.MinMaxRect(26, -50, 42, -41), 12, new Vector3(34, 0, -60), taunt, 122);
+            d.Crowd("Rival: the Old Bell", CityCrowd.Kit.Rival, Rect.MinMaxRect(38, 7.2f, 47, 9.6f), 6, new Vector3(33, 0, 0), idle, 124);
             d.PoliceLine("Police: Westgate", new Vector3(-18, 0, -4.5f), new Vector3(16, 0, -4.5f), 10, Vector3.forward, 1, 123);
         }
 
