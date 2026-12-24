@@ -24,8 +24,8 @@ namespace HooliganManager.UIKit.Wp15
             var back = Wp15Ui.IconButton(Safe, "back", "Back", Wp15Anchor.TopLeft, 60, 50, 110);
             back.Clicked += Hide;
             var title = Wp15Ui.Text(Safe, Title, Wp15Anchor.TopLeft, 200, 50, 700, 110, 80, T.text, true);
-            Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 60, 64, true, true);
-            Enter(back, Wp15Enter.SlideRight, 0f); Enter(title, Wp15Enter.SlideRight, .04f);
+            var bar = Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 60, 64, true, true);
+            Enter(back, Wp15Enter.SlideDown, 0f); Enter(title, Wp15Enter.SlideDown, .03f); if (bar) Enter(bar, Wp15Enter.SlideDown, .06f);   // motion pass 2: header slides down
         }
 
         protected RectTransform NewContent(float left, float bottom, float right, float top)
@@ -44,6 +44,7 @@ namespace HooliganManager.UIKit.Wp15
         protected static Wp15Button[] Rail(Transform parent, string[] names, string[] icons, System.Action<int> select)
         {
             var rail = Wp15Ui.Panel("Tabs", parent, Wp15Anchor.TopLeft, 60, 220, 370, names.Length * 110 + (names.Length - 1) * 10 + 40);
+            if (parent.GetComponentInParent<Wp15FirmPage>() is Wp15FirmPage page) page.Enter(rail, Wp15Enter.SlideLeft, .06f);   // tabs slide in from the left
             var list = Wp15Ui.Rect("List", rail.transform); Wp15Ui.Fill(list, 20, 20, 20, 20); Wp15Ui.Column(list, 10);
             var bs = new Wp15Button[names.Length];
             for (int i = 0; i < names.Length; i++)
@@ -60,6 +61,15 @@ namespace HooliganManager.UIKit.Wp15
         {
             var r = Wp15Ui.Image(name, parent, Wp15Glass.Panel(false), gold ? new Color(1f, .78f, .38f, 1f) : Color.white);   // navy glass like the shop cards (gold for the player)
             r.type = Image.Type.Sliced; r.pixelsPerUnitMultiplier = 1.6f; return r;
+        }
+
+        /// <summary>Motion pass 2: the children of a list rise in one by one (fade + 24 px + scale), 50 ms apart.</summary>
+        protected static void RiseChildren(Transform parent, float delay, float step = .05f)
+        {
+            if (!parent || !Application.isPlaying) return;
+            var items = new RectTransform[parent.childCount];
+            for (int i = 0; i < items.Length; i++) items[i] = parent.GetChild(i) as RectTransform;
+            Wp15Motion.Rise(items, delay, step);
         }
 
         protected static void Line(Transform parent, float left, float right, float top)
@@ -108,7 +118,7 @@ namespace HooliganManager.UIKit.Wp15
             var rec = Wp15Ui.Button(side.transform, "Recruit", "plus", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 100, 480);
             rec.Primary(); rec.Clicked += Recruit;
             Wp15Ui.Text(side.transform, d != null ? $"At the Firm HQ · £{HomeTerritorySystem.RecruitCost(d):N0}" : "At the Firm HQ", Wp15Anchor.Bottom, 0, 40, 500, 44, 28, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
-            Enter(side, Wp15Enter.SlideUp, .06f);
+            Wp15Motion.In(side, new Vector2(260, 0), .08f);   // from the right
 
             // ---- left: the cards (scrolls when the crew is big)
             if (roster.Count == 0) { Empty(); return; }
@@ -122,7 +132,7 @@ namespace HooliganManager.UIKit.Wp15
             var pops = new List<RectTransform>();
             for (int i = 0; i < roster.Count; i++) pops.Add(Card(grid, roster[i], i == 0, maxStr));
             if (roster.Count < (BattleManager.instance ? BattleManager.instance.maxPlayerAgents : 12)) pops.Add(FreeSlot(grid));
-            if (Application.isPlaying) Wp15Motion.StaggerPop(pops.ToArray(), .08f, .04f, .85f);
+            Wp15Motion.Rise(pops.ToArray(), .1f, .05f);   // cards rise in, 50 ms apart
         }
 
         static void Stat(Transform parent, float y, string icon, string label, string value, Color valueColor)
@@ -165,7 +175,7 @@ namespace HooliganManager.UIKit.Wp15
         static void Bar(Transform parent, float y, string label, float v, Color c)
         {
             var t = Wp15Ui.Text(parent, label, Wp15Anchor.TopLeft, 26, y - 6, 70, 30, 22, Wp15Glass.Muted); t.fontStyle = FontStyles.Bold; t.characterSpacing = 6;
-            Wp15Ui.Meter(parent, Wp15Anchor.TopLeft, 96, y, 268, 15, Mathf.Clamp01(v), c);
+            Wp15Ui.Meter(parent, Wp15Anchor.TopLeft, 96, y, 268, 15, Mathf.Clamp01(v), c).Animate(Mathf.Clamp01(v), .7f, .3f);
         }
 
         RectTransform FreeSlot(Transform parent)
@@ -188,7 +198,7 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Ui.Text(box.transform, "Build the Firm HQ in Home, then bring fans inside to join the crew.", Wp15Anchor.Center, 0, 140, 1200, 50, 32, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
             var b = Wp15Ui.Button(box.transform, "Recruit", "plus", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Center, 0, 260, 480);
             b.Primary(); b.Clicked += Recruit;
-            Enter(box, Wp15Enter.Fade, .04f);
+            Wp15Motion.In(box, new Vector2(0, -24), .06f);
         }
 
         /// <summary>Recruiting happens at the Firm HQ in Home: start Home and say so.</summary>
@@ -217,7 +227,7 @@ namespace HooliganManager.UIKit.Wp15
         protected override void Build()
         {
             Header();
-            tabs = Rail(Safe, new[] { "Daily", "Campaign", "Firm" }, new[] { "bell", "flag", "crest" }, i => { tab = i; Rebuild(); });
+            tabs = Rail(Safe, new[] { "Daily", "Campaign", "Firm" }, new[] { "bell", "flag", "crest" }, i => { int dir = i > tab ? 1 : -1; if (i == tab) return; tab = i; Rebuild(); Wp15Motion.In(content, new Vector2(220 * dir, 0)); });   // tab switch cross-slides
         }
 
         protected override void Rebuild()
@@ -234,6 +244,7 @@ namespace HooliganManager.UIKit.Wp15
                 var rows = Wp15Ui.Rect("Rows", box.transform); Wp15Ui.Fill(rows, 30, 20, 30, 110); Wp15Ui.Column(rows, 12);
                 if (list.Length == 0) Wp15Ui.Text(rows, "Start a career to get objectives", Wp15Anchor.TopLeft, 0, 0, 1200, 60, 34, Wp15Glass.Muted);
                 foreach (var m in list) MissionRow(rows, d, m, true);
+                RiseChildren(rows, .08f);
                 Campaign(content, 820, PlayerProgression.Mode.Hooligan, 250);
             }
             else if (tab == 1)
@@ -255,6 +266,7 @@ namespace HooliganManager.UIKit.Wp15
                 var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = rows; sr.viewport = view; sr.horizontal = false;
                 if (list.Length == 0) Wp15Ui.Text(rows, "Start a career to see the firm's missions", Wp15Anchor.TopLeft, 0, 0, 1200, 60, 34, Wp15Glass.Muted);
                 foreach (var m in list) MissionRow(rows, d, m, false);
+                RiseChildren(rows, .08f);
             }
         }
 
@@ -276,17 +288,20 @@ namespace HooliganManager.UIKit.Wp15
             string prog = m.target >= 1000 ? $"{Mathf.Min(m.progress, m.target) / 1000f:0.#}k / {m.target / 1000f:0.#}k" : $"{Mathf.Min(m.progress, m.target)} / {m.target}";
             Wp15Ui.Text(row.transform, "Progress", Wp15Anchor.TopRight, 650, 22, 200, 36, 26, Wp15Glass.Muted);
             Wp15Ui.Text(row.transform, prog, Wp15Anchor.TopRight, 500, 22, 220, 36, 28, Color.white, true, TextAlignmentOptions.MidlineRight);
-            Wp15Ui.Meter(row.transform, Wp15Anchor.TopRight, 500, 70, 420, 16, p, claimed ? Wp15Theme.Hex(0x22B862) : Wp15Glass.Gold);
+            Wp15Ui.Meter(row.transform, Wp15Anchor.TopRight, 500, 70, 420, 16, p, claimed ? Wp15Theme.Hex(0x22B862) : Wp15Glass.Gold).Animate(p, .7f, .2f + row.transform.GetSiblingIndex() * .05f);
             Wp15Ui.Image("Reward", row.transform, Wp15Anchor.Right, 370, 0, 80, 80, Wp15Atlas.Get("cur_cash"), Color.white).preserveAspect = true;
             Wp15Ui.Text(row.transform, m.reward.ToString("N0"), Wp15Anchor.Right, 250, 0, 120, 60, 40, Color.white, true);
             if (claimable && ready)
             {
                 var b = Wp15Ui.Button(row.transform, "Claim", null, Wp15Accent.Firm, Wp15ButtonSize.Small, Wp15Anchor.Right, 20, 0, 210);
                 string id = m.id; int reward = m.reward; b.Primary();
+                if (Application.isPlaying) { var hb = b.gameObject.AddComponent<Wp15Heartbeat>(); hb.period = 2.4f; hb.punch = 1.06f; hb.degrees = 5f; }   // ready: wobbles
                 b.Clicked += () =>
                 {
                     if (!FirmMissions.Claim(GameManager.Data, id)) return;
-                    GameManager.Save(); Wp15Toast.Show($"+{reward:N0} cash"); Rebuild();
+                    GameManager.Save(); Wp15Toast.Show($"+{reward:N0} cash");
+                    ClaimFlash(row.rectTransform, (RectTransform)b.transform);
+                    Invoke(nameof(Rebuild), Wp15Motion.Reduced ? 0f : .6f);
                 };
             }
             else
@@ -295,6 +310,19 @@ namespace HooliganManager.UIKit.Wp15
                 var c = claimed ? Wp15Theme.Hex(0x7CF0AE) : state == "Locked" ? Wp15Glass.Muted : Wp15Glass.Body;
                 Wp15Ui.Text(row.transform, state, Wp15Anchor.Right, 20, 0, 210, 60, 30, c, true, TextAlignmentOptions.Center);
             }
+        }
+
+        /// <summary>Motion pass 2: a claimed row flashes gold, a check pops where the button was, coins fly to the cash pill and it bumps.</summary>
+        static void ClaimFlash(RectTransform row, RectTransform button)
+        {
+            Wp15Juice.FlyReward(button, "cur_cash");
+            if (!Application.isPlaying || Wp15Motion.Reduced) return;
+            var flash = Wp15Ui.Image("Flash", row, Wp15Glass.Panel(false), new Color(1f, .82f, .4f, .9f)); flash.type = Image.Type.Sliced; flash.raycastTarget = false; Wp15Ui.Fill(flash.rectTransform);
+            Wp15Motion.FadeTo(Wp15Ui.Group(flash), 1f, 0f, .5f, .05f);
+            button.gameObject.SetActive(false);
+            var check = Wp15Ui.Image("Check", row, Wp15Anchor.Right, 90, 0, 80, 80, Wp15Atlas.Icon("check"), Color.white); check.preserveAspect = true;
+            Wp15Motion.Pop(check.rectTransform, .05f, .3f); Wp15Motion.Punch(row, 1.03f);
+            Wp15Motion.Burst(check.rectTransform, Wp15Glass.Gold, 14, .05f, 160f);
         }
 
         /// <summary>A strip of level tiles: done (green + check), next (gold), locked (lock). Hooligan = 7 basics + 5 campaign levels.</summary>
@@ -318,8 +346,9 @@ namespace HooliganManager.UIKit.Wp15
                 if (!isDone && !next) { Wp15Ui.Image("Lock", t.transform, Wp15Anchor.Center, 0, 0, 70, 70, Wp15Atlas.Icon("lock"), new Color(1, 1, 1, .75f)).preserveAspect = true; continue; }
                 Wp15Ui.Text(t.transform, n.ToString(), Wp15Anchor.Center, 0, -14, 120, 70, 56, Color.white, true, TextAlignmentOptions.Center);
                 if (isDone) Wp15Premium.Stars(t.transform, Wp15Anchor.Center, 0, 40, PlayerProgression.GetStars(mode, n), PlayerProgression.MaxStars, 34);   // best stars (cc4358f1)
-                else { var nx = Wp15Ui.Text(t.transform, "NEXT", Wp15Anchor.Center, 0, 40, 120, 30, 20, Wp15Glass.GoldLight, false, TextAlignmentOptions.Center); nx.fontStyle = FontStyles.Bold; nx.characterSpacing = 6; }
+                else { var nx = Wp15Ui.Text(t.transform, "NEXT", Wp15Anchor.Center, 0, 40, 120, 30, 20, Wp15Glass.GoldLight, false, TextAlignmentOptions.Center); nx.fontStyle = FontStyles.Bold; nx.characterSpacing = 6; if (Application.isPlaying) nx.gameObject.AddComponent<Wp15Pulse>().amount = .12f; }
             }
+            RiseChildren(row, .2f + top * .0004f, .04f);   // motion pass 2: tiles rise in
         }
     }
 
@@ -409,8 +438,11 @@ namespace HooliganManager.UIKit.Wp15
             var pinLine = Wp15Glass.Hairline(box.transform, .6f);
             { var pl = pinLine.rectTransform; pl.anchorMin = new Vector2(0, 0); pl.anchorMax = new Vector2(1, 0); pl.pivot = new Vector2(.5f, 0); pl.sizeDelta = new Vector2(-80, 2); pl.anchoredPosition = new Vector2(0, 170); }
             var pin = Line(box.transform, mine, 0); { pin.anchorMin = new Vector2(0, 0); pin.anchorMax = new Vector2(1, 0); pin.pivot = new Vector2(.5f, 0); pin.sizeDelta = new Vector2(-60, 108); pin.anchoredPosition = new Vector2(0, 40); }
-            pops.Add(pin);
-            if (Application.isPlaying) Wp15Motion.StaggerPop(pops.ToArray(), .06f, .035f, .9f);
+            Wp15Motion.Rise(pops.ToArray(), .1f, .05f);   // rows cascade in
+            var youGlow = Wp15Ui.Image("YouGlow", box.transform, Wp15Atlas.Get("glow"), new Color(Wp15Glass.Gold.r, Wp15Glass.Gold.g, Wp15Glass.Gold.b, .35f)); youGlow.raycastTarget = false;
+            { var g = youGlow.rectTransform; g.anchorMin = new Vector2(0, 0); g.anchorMax = new Vector2(1, 0); g.pivot = new Vector2(.5f, 0); g.sizeDelta = new Vector2(40, 200); g.anchoredPosition = new Vector2(0, -6); }
+            youGlow.transform.SetSiblingIndex(pin.GetSiblingIndex());
+            if (Application.isPlaying) { youGlow.gameObject.AddComponent<Wp15Pulse>().fade = youGlow; Wp15Motion.In(pin, new Vector2(0, -140), .1f + pops.Count * .05f + .1f); Wp15Motion.In(youGlow, new Vector2(0, -140), .1f + pops.Count * .05f + .1f); }   // "You" slides up last
         }
 
         static void Head(Transform parent, string text, Wp15Anchor a, float x, float w, TextAlignmentOptions align)
@@ -430,6 +462,7 @@ namespace HooliganManager.UIKit.Wp15
             if (r.rank <= 3)
             {
                 var m = Wp15Ui.Image("Medal", row.transform, Wp15Anchor.Left, 75, 0, 84, 84, Wp15Atlas.Get("circle"), Medal[r.rank - 1]);
+                if (Application.isPlaying) { var mg = Wp15Ui.Image("Shine", m.transform, Wp15Atlas.Get("glow"), new Color(1f, 1f, 1f, .5f)); mg.raycastTarget = false; Wp15Ui.Fill(mg.rectTransform, -30, -30, -30, -30); mg.transform.SetAsFirstSibling(); var pu = mg.gameObject.AddComponent<Wp15Pulse>(); pu.fade = mg; pu.fadeMin = .1f; pu.speed = 1.6f + r.rank * .3f; }   // medal shine
                 var s = m.gameObject.AddComponent<Shadow>(); s.effectColor = new Color(0, 0, 0, .45f); s.effectDistance = new Vector2(0, -5);
                 Wp15Ui.Text(m.transform, r.rank.ToString(), Wp15Anchor.Center, 0, 0, 80, 80, 44, MedalInk[r.rank - 1], true, TextAlignmentOptions.Center);
             }

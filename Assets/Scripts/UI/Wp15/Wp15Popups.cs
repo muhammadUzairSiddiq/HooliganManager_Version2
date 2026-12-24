@@ -56,6 +56,11 @@ namespace HooliganManager.UIKit.Wp15
             var dim = Wp15Ui.Dim(root);
             root.gameObject.AddComponent<Wp15PopupDuck>();   // 24 Dec: music ducks under popups
             Wp15Motion.FadeTo(Wp15Ui.Group(dim), 0f, 1f, .15f);
+            if (Application.isPlaying && MobileLifecycle.InMatch && !Wp15Motion.Reduced)
+            {   // 24 Dec motion pass 2: in a match the popup fades in over a blurred snapshot of the game (taken once)
+                var blur = Wp15Backdrop.Create(root, new Color(.85f, .87f, .9f, 1f)); blur.transform.SetAsFirstSibling();
+                Wp15Motion.FadeTo(Wp15Ui.Group(blur), 0f, 1f, .2f);
+            }
             var inner = Wp15Ui.Rect("Safe", root); Wp15Ui.Fill(inner); inner.gameObject.AddComponent<SafeAreaFitter>();
             if (currencyBar) { var bar = Wp15CurrencyBar.Create(inner, Wp15Anchor.TopRight, 48, 28); }
             var panel = Wp15Ui.Panel("Panel", inner, Wp15Anchor.Center, 0, topOffset, w, h);

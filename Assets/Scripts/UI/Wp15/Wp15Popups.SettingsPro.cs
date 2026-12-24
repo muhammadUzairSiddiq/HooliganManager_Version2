@@ -134,6 +134,7 @@ namespace HooliganManager.UIKit.Wp15
             SegmentedPro(p, "Quality", new[] { "Auto", "Low", "Medium", "High" }, UserSettings.QualityChoice, i => UserSettings.QualityChoice = i);
             SegmentedPro(p, "Frame rate", new[] { "30 fps", "60 fps" }, UserSettings.Fps >= 60 ? 1 : 0, i => UserSettings.Fps = i == 1 ? 60 : 30);
             TogglePro(p, "Battery saver", "30 fps, shorter shadows, fewer people", UserSettings.BatterySaver, on => UserSettings.BatterySaver = on);
+            TogglePro(p, "Reduce motion", "Fewer animations, no shake or drifting", GameFeedback.ReducedMotion, on => { GameFeedback.ReducedMotion = on; GameFeedback.SavePreferences(); });   // 24 Dec motion pass 2
             InfoPro(p, "Current tier", MobileQualityTier.Current + "  ·  " + SystemInfo.systemMemorySize + " MB RAM");
         }
 

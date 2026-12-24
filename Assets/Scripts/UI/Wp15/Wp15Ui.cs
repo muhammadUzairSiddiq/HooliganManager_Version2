@@ -361,6 +361,22 @@ namespace HooliganManager.UIKit.Wp15
             fill.gameObject.SetActive(value > .001f);
         }
         public void SetColor(Color c) { if (fill) fill.GetComponent<Image>().color = c; }
+
+        // 24 Dec motion pass 2: animated fill 0 → value (ease-out cubic), unscaled time; the Update switches itself off when done
+        float animTo, animStart, animTime; bool animating;
+        public void Animate(float to, float duration = .6f, float delay = 0f)
+        {
+            to = Mathf.Clamp01(to);
+            if (!Application.isPlaying || Wp15Motion.Reduced) { Set(to); return; }
+            animTo = to; animStart = Time.unscaledTime + delay; animTime = Mathf.Max(.05f, duration); animating = true; Set(0f); enabled = true;
+        }
+        void Update()
+        {
+            if (!animating) { enabled = false; return; }
+            float k = (Time.unscaledTime - animStart) / animTime; if (k < 0f) return;
+            k = Mathf.Clamp01(k); float e = 1f - (1f - k) * (1f - k) * (1f - k);
+            Set(animTo * e); if (k >= 1f) { animating = false; enabled = false; }
+        }
     }
 
     public sealed class Wp15ToggleView : MonoBehaviour

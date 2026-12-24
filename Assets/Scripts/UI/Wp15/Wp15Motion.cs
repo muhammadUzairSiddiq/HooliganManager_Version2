@@ -130,6 +130,38 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         /// <summary>Same as StaggerIn but with pops (cards dealing, reward items).</summary>
+        /// <summary>
+        /// 24 Dec motion pass 2: list entry = fade + 24 px rise + 0.96 → 1 scale, <paramref name="step"/> apart (40-60 ms).
+        /// Each parent layout group is rebuilt once first, so items rise onto their laid-out positions (not to (0,0)).
+        /// Edit mode / reduced motion: nothing moves (the items stay where they are, fully visible).
+        /// </summary>
+        public static void Rise(RectTransform[] items, float delay = 0f, float step = .05f)
+        {
+            if (items == null || !Application.isPlaying || Reduced) return;
+            Transform rebuilt = null;
+            for (int i = 0; i < items.Length; i++)
+            {
+                var p = items[i] ? items[i].parent : null;
+                if (p && p != rebuilt && p.GetComponent<UnityEngine.UI.LayoutGroup>()) { UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)p); rebuilt = p; }
+            }
+            for (int i = 0; i < items.Length; i++)
+            {
+                var rt = items[i]; if (!rt || !rt.gameObject.activeInHierarchy) continue;
+                float d = delay + i * step;
+                SlideIn(rt, new Vector2(0, -24), d, .3f);
+                FadeTo(Wp15Ui.Group(rt), 0f, 1f, .22f, d);
+                rt.localScale = new Vector3(.96f, .96f, 1f); ScaleTo(rt, 1f, .3f, d);
+            }
+        }
+
+        /// <summary>Slide + fade one element in from <paramref name="offset"/> (side panels, tab content). No-op in edit mode / reduced motion.</summary>
+        public static void In(Component c, Vector2 offset, float delay = 0f)
+        {
+            if (!c || !Application.isPlaying || Reduced) return;
+            var rt = (RectTransform)c.transform;
+            SlideIn(rt, offset, delay); FadeTo(Wp15Ui.Group(rt), 0f, 1f, .22f, delay);
+        }
+
         public static void StaggerPop(RectTransform[] items, float delay = 0f, float step = .09f, float from = .6f)
         {
             if (items == null) return;
@@ -428,5 +460,41 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Motion.Wobble(rt, degrees, .5f, .04f);
         }
         void OnDisable() { transform.localRotation = Quaternion.identity; }
+    }
+    /// <summary>24 Dec motion pass 2: idle float (emblems): a slow bob and a slight sway. Writes only position / rotation; off under reduced motion.</summary>
+    public sealed class Wp15Float : MonoBehaviour
+    {
+        public float pixels = 10f, period = 3.4f, degrees = 1.5f;
+        Vector2 home; bool hasHome; float phase;
+        void OnEnable() { phase = transform.GetSiblingIndex() * .9f + (transform.parent ? transform.parent.GetSiblingIndex() * 1.3f : 0f); }
+        void LateUpdate()
+        {
+            var rt = (RectTransform)transform;
+            if (!hasHome) { home = rt.anchoredPosition; hasHome = true; }
+            if (Wp15Motion.Reduced) { rt.anchoredPosition = home; rt.localRotation = Quaternion.identity; return; }
+            float t = Time.unscaledTime + phase;
+            rt.anchoredPosition = home + new Vector2(0f, Mathf.Sin(t * Mathf.PI * 2f / period) * pixels);
+            rt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * Mathf.PI * 2f / (period * 1.6f)) * degrees);
+        }
+        void OnDisable() { if (!hasHome) return; ((RectTransform)transform).anchoredPosition = home; transform.localRotation = Quaternion.identity; }
+    }
+
+    /// <summary>24 Dec motion pass 2: a card flips in (x scale 0 → 1 with a small overshoot), then the component removes itself.</summary>
+    public sealed class Wp15Flip : MonoBehaviour
+    {
+        float t0, duration;
+        public static void In(RectTransform rt, float delay, float duration = .38f)
+        {
+            if (!rt || !Application.isPlaying || Wp15Motion.Reduced) return;
+            var f = rt.gameObject.AddComponent<Wp15Flip>(); f.t0 = Time.unscaledTime + delay; f.duration = duration;
+            var s = rt.localScale; rt.localScale = new Vector3(0f, s.y, s.z);
+        }
+        void Update()
+        {
+            float k = (Time.unscaledTime - t0) / duration; if (k < 0f) return;
+            k = Mathf.Clamp01(k); float u = k - 1f, e = 1f + 2.7f * u * u * u + 1.7f * u * u;   // ease-out-back
+            var s = transform.localScale; transform.localScale = new Vector3(k >= 1f ? 1f : e, s.y, s.z);
+            if (k >= 1f) Destroy(this);
+        }
     }
 }
