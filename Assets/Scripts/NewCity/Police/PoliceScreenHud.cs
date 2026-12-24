@@ -26,6 +26,7 @@ namespace HooliganManager.NewCity.Police
         readonly ReferenceObjectiveTick[] ticks = new ReferenceObjectiveTick[4];
         readonly TextMeshProUGUI[] taskTitles = new TextMeshProUGUI[4], taskProgress = new TextMeshProUGUI[4];
         readonly List<(Button b, TextMeshProUGUI t, PoliceTeam team)> rows = new List<(Button, TextMeshProUGUI, PoliceTeam)>();
+        readonly Dictionary<PoliceTeam, HooliganManager.UIKit.Wp15.Wp15PortraitFrame> frames = new Dictionary<PoliceTeam, HooliganManager.UIKit.Wp15.Wp15PortraitFrame>();   // 24 Dec theme
         readonly Dictionary<PoliceTeam, (RectTransform hp, RectTransform sta)> bars = new Dictionary<PoliceTeam, (RectTransform, RectTransform)>();
         // 23 Dec simple HUD: icon chips, goal icons, feed toasts, HP / STA rings
         HooliganManager.UIKit.Wp15.Wp15StatChip chipBudget, chipCells, chipVans; int shownBudget = int.MinValue;
@@ -145,6 +146,21 @@ namespace HooliganManager.NewCity.Police
                     var face = HooliganManager.UIKit.Wp15.Wp15SimpleHud.Img("Face", button.transform, 9, 7, 36, 36, HooliganManager.UIKit.Wp15.Wp15Atlas.Get("circle"), HooliganManager.UIKit.Wp15.Wp15Theme.Current.police);
                     HooliganManager.UIKit.Wp15.Wp15SimpleHud.Label("Letter", face.transform, 0, 0, 36, 36, 22, Color.white, true, TextAlignmentOptions.Center).text = team.Letter;
                     rings[team] = HooliganManager.UIKit.Wp15.Wp15Rings.Around(face.rectTransform, 46);
+                    if (HooliganManager.UIKit.Wp15.Wp15PortraitFrame.Use)
+                    {   // 24 Dec theme: steel-blue team frame with the officer portrait; the team letter moves to a corner tag
+                        face.enabled = false;
+                        var fr = HooliganManager.UIKit.Wp15.Wp15PortraitFrame.Build(face.rectTransform, HooliganManager.UIKit.Wp15.Wp15PortraitTeam.Police);
+                        var ot = PoliceManager.instance && PoliceManager.instance.policeRegistry ? PoliceManager.instance.policeRegistry.officerTypes : null;
+                        Sprite pic = ot && ot.entries.Count > 0 ? ot.GetPortraitByIndex(op.Teams.IndexOf(team) % ot.entries.Count) : null;
+                        fr.Set(pic, HooliganManager.UIKit.Wp15.Wp15Atlas.Icon("helmet"));
+                        frames[team] = fr;
+                        if (pic && face.transform.Find("Letter") is RectTransform lt)
+                        {
+                            lt.SetAsLastSibling(); lt.anchorMin = lt.anchorMax = lt.pivot = new Vector2(1f, 0f); lt.sizeDelta = new Vector2(16, 16); lt.anchoredPosition = new Vector2(3, -3);
+                            var ltx = lt.GetComponent<TextMeshProUGUI>(); if (ltx) { ltx.fontSize = 13; ltx.enableAutoSizing = false; ltx.outlineWidth = .3f; ltx.outlineColor = new Color32(0, 0, 0, 220); }
+                        }
+                        else if (face.transform.Find("Letter") is RectTransform lt2) { lt2.SetAsLastSibling(); }
+                    }
                     label.rectTransform.offsetMin = new Vector2(62, label.rectTransform.offsetMin.y);
                 }
                 else                 bars[team] = (SquadBar(button.transform, 4, new Color(.36f, 1f, .32f)), SquadBar(button.transform, 10, new Color(1f, .68f, .1f)));   // 22 Dec (client ref 1/3): health and stamina bars on the squad card
@@ -448,6 +464,7 @@ namespace HooliganManager.NewCity.Police
                 else                 Set(t, $"{team.TeamTitle} · {team.UnitName}\n<size=80%>{team.Available}/{team.Strength} on duty · HP {team.HealthPercent:0}% · STA {team.Stamina:0}%{note}</size>");
                 if (bars.TryGetValue(team, out var br)) { br.hp.anchorMax = new Vector2(Mathf.Clamp01(team.HealthPercent / 100f), 1); br.sta.anchorMax = new Vector2(Mathf.Clamp01(team.Stamina / 100f), 1); }
                 t.color = team.Selected ? new Color(.35f, .8f, 1f) : team.Available == 0 ? LandscapeUI.Muted : LandscapeUI.White;
+                if (frames.TryGetValue(team, out var fr)) fr.SetSelected(team.Selected);
             }
         }
 

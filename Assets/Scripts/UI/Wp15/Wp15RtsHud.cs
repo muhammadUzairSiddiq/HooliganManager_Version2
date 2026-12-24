@@ -30,7 +30,7 @@ namespace HooliganManager.UIKit.Wp15
 
         Wp15Button[] commands; int selectedCommand = -1;
         TextMeshProUGUI timer, scoreLeft, scoreRight, selName, selDetail, selCount;
-        Wp15Meter heat, selHealth, selMorale; Image selPortrait; RectTransform selCard;
+        Wp15Meter heat, selHealth, selMorale; Image selPortrait; RectTransform selCard; Wp15PortraitFrame selFrame; bool policeHud;
         readonly TextMeshProUGUI[] objText = new TextMeshProUGUI[MaxObjectives]; readonly Image[] objTick = new Image[MaxObjectives];
         readonly RectTransform[] objRow = new RectTransform[MaxObjectives];
         readonly TextMeshProUGUI[] feedText = new TextMeshProUGUI[MaxFeed]; readonly Image[] feedPlate = new Image[MaxFeed];
@@ -88,6 +88,12 @@ namespace HooliganManager.UIKit.Wp15
             var frame = Wp15Ui.Image("PortraitFrame", sel.transform, Wp15Anchor.Left, 20, 0, 170, 170, Wp15Atlas.Get("frame"), T.firm);
             selPortrait = Wp15Ui.Image("Portrait", frame.transform, Wp15Anchor.Center, 0, 0, 150, 150, Wp15Atlas.Icon("user"), T.textMuted);
             selCount = Wp15Ui.Badge(frame.transform, "1", T.rival).GetComponentInChildren<TextMeshProUGUI>();
+            if (Wp15PortraitFrame.Use)
+            {   // 24 Dec theme: rounded team frame (green crew / steel-blue police), portrait on the bottom edge, gold glow while selected
+                frame.enabled = false; selPortrait.enabled = false;
+                selFrame = Wp15PortraitFrame.Build(frame.rectTransform, Wp15PortraitTeam.Crew);   // team set in Configure
+                selCount.transform.parent.SetAsLastSibling();
+            }
             selName = Wp15Ui.Text(sel.transform, "", Wp15Anchor.TopLeft, 214, 24, 320, 50, T.h3, T.text, true);
             selDetail = Wp15Ui.Text(sel.transform, "", Wp15Anchor.TopLeft, 214, 74, 320, 36, 24, T.textMuted);
             Wp15Ui.Icon(sel.transform, "medkit", Wp15Anchor.TopLeft, 214, 124, 28, T.firm);
@@ -105,6 +111,7 @@ namespace HooliganManager.UIKit.Wp15
         void Configure(Wp15HudMode mode)
         {
             Mode = mode;
+            policeHud = mode == Wp15HudMode.Police; if (selFrame) selFrame.SetTeam(policeHud ? Wp15PortraitTeam.Police : Wp15PortraitTeam.Crew);
             var ids = mode == Wp15HudMode.Police ? PoliceCommands : HooliganCommands;
             if (commands != null) foreach (var c in commands) if (c) Destroy(c.gameObject);
             var barRt = (RectTransform)Safe.Find("Commands");
@@ -266,6 +273,7 @@ namespace HooliganManager.UIKit.Wp15
             else if (!show) { selCard.gameObject.SetActive(false); return; }
             UiText.Set(selName, name); UiText.Set(selDetail, detail ?? "");
             selPortrait.sprite = portrait ? portrait : Wp15Atlas.Icon("user"); selPortrait.color = portrait ? Color.white : T.textMuted;
+            if (selFrame) { selFrame.Set(portrait, Wp15Atlas.Icon(policeHud ? "helmet" : "crest")); selFrame.SetSelected(true); }
             selCount.transform.parent.gameObject.SetActive(count > 1); selCount.SetText("{0}", count);
             selHealth.Set(health); selMorale.Set(morale);
             selHealth.SetColor(health < .3f ? T.rival : T.firm);

@@ -289,6 +289,13 @@ public sealed class ModernCityHud : MonoBehaviour
             var row=LandscapeUI.Panel("CrewRow",body,0,0,750,116,true);LandscapeUI.LayoutSize(row.gameObject,750,116);
             var face = LandscapeUI.Rect("CrewFace", row.transform, 10, 10, 92, 94).gameObject.AddComponent<RawImage>();
             presentation?.SetPortrait(face, actor.Data);
+            if (HooliganManager.UIKit.Wp15.Wp15PortraitFrame.Use)
+            {   // 24 Dec theme: rounded team frame, rendered portrait on the bottom edge, gold glow when selected
+                face.enabled = false;
+                var fr = HooliganManager.UIKit.Wp15.Wp15PortraitFrame.Build(face.rectTransform, GameManager.IsPolicePlayer ? HooliganManager.UIKit.Wp15.Wp15PortraitTeam.Police : HooliganManager.UIKit.Wp15.Wp15PortraitTeam.Crew);
+                fr.Set(ReferenceM2Presentation.PortraitOf(actor), HooliganManager.UIKit.Wp15.Wp15Atlas.Icon(GameManager.IsPolicePlayer ? "helmet" : "crest"));
+                fr.SetSelected(actor.IsSelected);
+            }
             Text(row.transform,"Name",actor.Data.AgentName,114,9,398,28,21,CrewTrackingSystem.MemberColor(actor));
             Text(row.transform,"Journey",$"{actor.CurrentHp:0} HP · "+CrewTrackingSystem.Describe(actor),114,42,279,60,16,LandscapeUI.Muted);
             TutorialAnchor.Tag(Button(row.transform,"Action",actor.IsSelected?"DESELECT":"SELECT",550,9,180,42,()=>{
@@ -661,6 +668,17 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         }
     }
 
+    /// <summary>24 Dec: the unit's rendered head-and-shoulders portrait (CharacterPortraitRegistry; police registry for a police player), or null.</summary>
+    public static Sprite PortraitOf(AgentController member)
+    {
+        if (!member) return null;
+        var reg = BattleManager.instance ? BattleManager.instance.portraitRegistry : null;
+        Sprite s = reg ? reg.GetPortrait(member.modelPrefab) ?? (member.Data != null ? reg.GetPortraitByIndex(member.Data.PortraitIndex) : null) : null;
+        if (!s && GameManager.IsPolicePlayer) { var pr = PoliceManager.instance ? PoliceManager.instance.policeRegistry : null; var ot = pr ? pr.officerTypes : null; if (ot) s = ot.GetPortrait(member.modelPrefab) ?? (member.Data != null ? ot.GetPortraitByIndex(member.Data.PortraitIndex) : null); }
+        return s;
+    }
+    static HooliganManager.UIKit.Wp15.Wp15PortraitTeam PortraitTeam => GameManager.IsPolicePlayer ? HooliganManager.UIKit.Wp15.Wp15PortraitTeam.Police : HooliganManager.UIKit.Wp15.Wp15PortraitTeam.Crew;
+
     Rect FaceCrop(AgentData member)
     {
         var crest = Crest;
@@ -719,6 +737,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
         readonly TextMeshProUGUI initial, name, hp, energy;
         readonly HooliganManager.UIKit.Wp15.Wp15Rings rings;
         float barW = MeterWidth - 10, barH = 4; Image state; int shownState = -1;   // 23 Dec HUD pass 2: state icon (idle/moving/fighting/retreating)
+        readonly HooliganManager.UIKit.Wp15.Wp15PortraitFrame frame;   // 24 Dec theme: rounded team frame around the unit portrait (gameplay only)
         AgentController actor;
 
         public CrewTile(RectTransform parent, int index)
@@ -740,6 +759,8 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
             profile.raycastTarget = false;
             initial = LandscapeUI.Text("Initial", Rect, "", 4, 3, 64, 56, 28, LandscapeUI.Muted, true,
                 TextAlignmentOptions.Center);
+            if (HooliganManager.UIKit.Wp15.Wp15PortraitFrame.Use)
+                frame = HooliganManager.UIKit.Wp15.Wp15PortraitFrame.Build(LandscapeUI.Rect("PortraitFrame", Rect, 5, 4, 56, 54), PortraitTeam);
             name = LandscapeUI.Text("MemberName", Rect, "", 77, 1, MeterWidth, 19, 19, Color.white, true);
             ReferenceHudSkin.Type(name);
             LandscapeUI.FitBoxed(name, 16);
@@ -788,6 +809,12 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
                 name.text = member.Data.AgentName;
                 initial.text = string.IsNullOrWhiteSpace(name.text) ? "?" : name.text.Substring(0, 1).ToUpperInvariant();
                 initial.enabled = !profileImage && !portrait.sprite;
+                if (frame)
+                {
+                    var face = portrait.sprite ? portrait.sprite : PortraitOf(member);
+                    frame.Set(face, HooliganManager.UIKit.Wp15.Wp15Atlas.Icon(GameManager.IsPolicePlayer ? "helmet" : "crest"));
+                    portrait.enabled = profile.enabled = initial.enabled = false;
+                }
             }
             float staminaRatio = Mathf.Clamp01(member.Data.Stamina / Mathf.Max(1, member.Data.MaxStamina));
             hp.SetText("Health   {0:0}/{1:0}", member.CurrentHp, member.Data.MaxHp);
@@ -802,6 +829,7 @@ public sealed class ReferenceM2Presentation : MonoBehaviour
                 state.color = s == AgentController.State.AutoAttacking ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.Bad : s == AgentController.State.MovingToPoint ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.Good : s == AgentController.State.Retreating ? HooliganManager.UIKit.Wp15.Wp15SimpleHud.Warn : HooliganManager.UIKit.Wp15.Wp15SimpleHud.Dim;
             }
             if (rings) rings.Set(member.CurrentHp / Mathf.Max(1f, member.Data.MaxHp), staminaRatio);
+            if (frame) frame.SetSelected(CrewTrackingSystem.TrackedMember == member);
         }
     }
 }

@@ -83,6 +83,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             // only flat boxes: no sprite (or Unity's default UI sprites), not a fill / meter, visible, big enough to be a panel or button
             if (img.type == Image.Type.Filled || img.color.a < .25f) return;
+            if (img.GetComponentInParent<Wp15PortraitFrame>(true)) return;   // portrait frame parts are styled already
             var sp = img.sprite;
             if (sp && sp.name != "UISprite" && sp.name != "Background" && sp.name != "InputFieldBackground") return;
             var r = img.rectTransform.rect; float w = r.width, h = r.height;

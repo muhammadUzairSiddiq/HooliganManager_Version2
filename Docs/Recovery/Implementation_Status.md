@@ -19,6 +19,10 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - "+" on the currency pills and Back are bold white vector glyphs.
   - Settings rows are glass rows; the login title uses the gold title preset; the GDPR card is glass with glass secondary buttons.
   - `Wp15HudSkin` skips full-screen dims and backdrops.
+- **Gameplay portrait frame (next commit):** new `Wp15PortraitFrame`, used in the squad rows, crew sheet, selected-unit card and police team rows.
+  - Rounded masked square with a navy-to-team gradient (green crew, red rival, steel-blue police), a soft bottom shadow and a 1 px gold hairline; selected adds a gold glow.
+  - The registry portrait sits on the bottom edge; without one, the crest or helmet emblem is shown. The existing HP/STA bars and rings are kept.
+  - Police rows use `policeRegistry.officerTypes` by team index (helmet until unity-lane fills it). Menus stay character-free.
 - **Evidence:** offline runtime compile, plus `player-compile` with 0 errors on android/ios dev/release for every commit.
 - **Open:**
   - Play-mode check and captures by unity-lane: menu, Mode Select, shop, result, loading, both HUDs, crew / missions / ranks.
