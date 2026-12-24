@@ -87,6 +87,7 @@ namespace HooliganManager.UIKit.Wp15
             if (sp && sp.name != "UISprite" && sp.name != "Background" && sp.name != "InputFieldBackground") return;
             var r = img.rectTransform.rect; float w = r.width, h = r.height;
             if (w < 40 || h < 24) return;   // bars, rules, dots and icons stay as they are
+            if (img.name == "Dim" || img.name.EndsWith("Background") || (w >= 1300 && h >= 760)) return;   // 24 Dec: full-screen dims / backdrops are not panels
             bool button = img.GetComponent<Selectable>();
             if (button && w <= 240 && h <= 96)   // list rows (crew, teams) are wider: they get the panel look below
             {

@@ -93,10 +93,14 @@ namespace HooliganManager.Frontend
                 {
                     bool primary = b.name == "Accept" || b.name == "Save";
                     HooliganManager.UIKit.UiKitSkin.Button(b, primary ? P : R);
+                    if (!primary && HooliganManager.UIKit.Wp15.Wp15Glass.Round && b.targetGraphic is Image face) { face.sprite = HooliganManager.UIKit.Wp15.Wp15Glass.Round; face.type = Image.Type.Sliced; face.color = Color.white; }   // 24 Dec theme: secondary = glass
                     b.gameObject.AddComponent<HooliganManager.UIKit.UiPressWobble>();
                     if (b.name == "Accept") HooliganManager.UIKit.UiKitSkin.Shine(b);
                 }
             }
+            foreach (var page in new[] { main, manage })   // 24 Dec theme "Floodlit Night": the consent card is navy glass like the menus
+                if (page && page.Find("Card") is RectTransform glassCard && glassCard.GetComponent<Image>() is Image ci && HooliganManager.UIKit.Wp15.Wp15Glass.Available)
+                { ci.sprite = HooliganManager.UIKit.Wp15.Wp15Glass.Panel(false); ci.type = Image.Type.Sliced; ci.pixelsPerUnitMultiplier = 1.4f; ci.color = Color.white; var o = ci.GetComponent<Outline>(); if (o) o.enabled = false; }
             HooliganManager.UIKit.UiKitSkin.Vignette(transform, .85f);
         }
 

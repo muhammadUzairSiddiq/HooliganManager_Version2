@@ -65,6 +65,7 @@ namespace HooliganManager.UIKit.Wp15
         static RectTransform ProRow(Transform parent, string label, string sub = null)
         {
             var card = Wp15Ui.Panel("Row_" + label, parent, Wp15Anchor.TopLeft, 0, 0, BodyW, RowH, null, null, true);
+            if (Wp15Glass.Row) { card.sprite = Wp15Glass.Row; card.type = Image.Type.Sliced; card.color = new Color(1, 1, 1, .9f); }   // 24 Dec theme: glass row inside the glass panel
             Wp15Ui.Size(card, BodyW, RowH);
             Wp15Ui.Text(card.transform, label, Wp15Anchor.Left, 30, sub != null ? 16 : 0, 520, 60, 34, T.text, true);
             if (sub != null) Wp15Ui.Text(card.transform, sub, Wp15Anchor.Left, 30, -26, 560, 40, 24, T.textMuted);

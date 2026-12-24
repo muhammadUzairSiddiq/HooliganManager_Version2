@@ -15,6 +15,10 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - `Wp15Ui.Ribbon` is now a coloured title plate, used by settings and confirm.
   - The Confirm popup uses a glass icon plate and pill.
   - `LandscapeFrontEnd` (Crew / Missions / Ranks pages) gets `Wp15HudSkin`.
+- **Fixes after the Unity captures (a57dd7c3 + next commit):**
+  - "+" on the currency pills and Back are bold white vector glyphs.
+  - Settings rows are glass rows; the login title uses the gold title preset; the GDPR card is glass with glass secondary buttons.
+  - `Wp15HudSkin` skips full-screen dims and backdrops.
 - **Evidence:** offline runtime compile, plus `player-compile` with 0 errors on android/ios dev/release for every commit.
 - **Open:**
   - Play-mode check and captures by unity-lane: menu, Mode Select, shop, result, loading, both HUDs, crew / missions / ranks.

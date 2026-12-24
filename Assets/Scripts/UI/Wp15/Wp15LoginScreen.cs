@@ -26,7 +26,8 @@ namespace HooliganManager.UIKit.Wp15
             var scrim = Wp15Ui.Image("TitleScrim", Safe, Wp15Anchor.Top, 0, 400, 2000, 330, Wp15Atlas.Get("glow"), new Color(T.ink0.r, T.ink0.g, T.ink0.b, .82f)); scrim.raycastTarget = false;
             var title = Wp15Ui.Text(Safe, "Hooligan Manager", Wp15Anchor.Top, 0, 470, 1400, 110, T.d1, T.text, true, TextAlignmentOptions.Center);
             var tag = Wp15Ui.Text(Safe, "Run the firm. Own the city.", Wp15Anchor.Top, 0, 580, 1200, 50, T.h3, T.text, false, TextAlignmentOptions.Center);
-            foreach (var t in new[] { title, tag })
+            Wp15Style.Title(title);   // 24 Dec theme: same gold title preset as the menus
+            foreach (var t in Wp15Style.Enabled ? new[] { tag } : new[] { title, tag })
             {   // soft drop shadow (TMP underlay; one material instance per label)
                 var m = t.fontMaterial; m.EnableKeyword("UNDERLAY_ON");
                 m.SetColor("_UnderlayColor", new Color(0, 0, 0, .85f)); m.SetFloat("_UnderlayOffsetX", .6f); m.SetFloat("_UnderlayOffsetY", -.6f); m.SetFloat("_UnderlaySoftness", .45f);
