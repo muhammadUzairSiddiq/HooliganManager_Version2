@@ -100,7 +100,8 @@ namespace HooliganManager.UIKit.Wp15
             var eb = Wp15Ui.Text(side.transform, "YOUR FIRM", Wp15Anchor.Top, 0, 372, 500, 34, 24, Wp15Glass.Gold, false, TextAlignmentOptions.Center); eb.characterSpacing = 12; eb.fontStyle = FontStyles.Bold;
             Line(side.transform, 40, 40, 430);
             float str = 0; foreach (var a in roster) str += a.Strength;
-            Stat(side.transform, 470, "crew", "Lads", roster.Count.ToString(), Color.white);
+            int cap = BattleManager.instance ? BattleManager.instance.maxPlayerAgents : 12;   // the crew cap (BattleManager.maxPlayerAgents, 12 by default)
+            Stat(side.transform, 470, "crew", "Lads", roster.Count + " / " + cap, Color.white);
             Stat(side.transform, 575, "attack", "Strength", Mathf.RoundToInt(str).ToString("N0"), Color.white);
             int morale = d != null ? d.FanMorale : 0;
             Stat(side.transform, 680, "rep", "Morale", morale + "%", morale >= 60 ? Wp15Theme.Hex(0x7CF0AE) : morale >= 35 ? Wp15Glass.Gold : Wp15Theme.Hex(0xFF9BA1));
@@ -120,7 +121,7 @@ namespace HooliganManager.UIKit.Wp15
             float maxStr = 1f; foreach (var a in roster) maxStr = Mathf.Max(maxStr, a.Strength);
             var pops = new List<RectTransform>();
             for (int i = 0; i < roster.Count; i++) pops.Add(Card(grid, roster[i], i == 0, maxStr));
-            pops.Add(FreeSlot(grid));
+            if (roster.Count < (BattleManager.instance ? BattleManager.instance.maxPlayerAgents : 12)) pops.Add(FreeSlot(grid));
             if (Application.isPlaying) Wp15Motion.StaggerPop(pops.ToArray(), .08f, .04f, .85f);
         }
 
@@ -300,12 +301,12 @@ namespace HooliganManager.UIKit.Wp15
         static void Campaign(Transform parent, float top, PlayerProgression.Mode mode, float height)
         {
             bool police = mode == PlayerProgression.Mode.Police;
-            int basics = PlayerProgression.LevelCount(mode), total = police ? basics : basics + PlayerProgression.CampaignCount;
+            int basics = PlayerProgression.LevelCount(mode), total = PlayerProgression.MissionLevels(mode);   // Hooligan 12, Police 10 (L8-10 stay locked until they exist)
             bool none = GameManager.Data == null;
             int done = none ? 0 : Mathf.Clamp(PlayerProgression.Level(mode) - 1, 0, basics) + (police ? 0 : PlayerProgression.CampaignStage());
             var box = Wp15Ui.Panel(police ? "PoliceLevels" : "HooliganLevels", parent, Wp15Anchor.TopLeft, 0, top, 1870, height); Wp15Ui.FillWidth(box.rectTransform, 0, 0, top, height);
             Wp15Ui.Text(box.transform, police ? "Police career" : "Hooligan campaign", Wp15Anchor.TopLeft, 40, 22, 800, 60, 48, T.text, true);
-            Wp15Ui.Text(box.transform, $"{done} / {total} levels", Wp15Anchor.TopRight, 40, 30, 500, 44, 32, Wp15Glass.Muted, false, TextAlignmentOptions.MidlineRight);
+            Wp15Ui.Text(box.transform, $"{done} / {total} levels  ·  {(none ? 0 : PlayerProgression.TotalStars(mode))} / {total * PlayerProgression.MaxStars} stars", Wp15Anchor.TopRight, 40, 30, 700, 44, 32, Wp15Glass.Muted, false, TextAlignmentOptions.MidlineRight);
             var row = Wp15Ui.Rect("Tiles", box.transform); Wp15Ui.Fill(row, 40, 30, 40, 100);
             var hl = Wp15Ui.Row(row, 14, TextAnchor.MiddleLeft, true); hl.childControlHeight = true; hl.childForceExpandHeight = true; hl.childControlWidth = true; hl.childForceExpandWidth = true;
             for (int n = 1; n <= 12; n++)
@@ -317,7 +318,7 @@ namespace HooliganManager.UIKit.Wp15
                 if (next) { var o = t.gameObject.AddComponent<Outline>(); o.effectColor = Wp15Glass.Gold; o.effectDistance = new Vector2(3, -3); }
                 if (!isDone && !next) { Wp15Ui.Image("Lock", t.transform, Wp15Anchor.Center, 0, 0, 70, 70, Wp15Atlas.Icon("lock"), new Color(1, 1, 1, .75f)).preserveAspect = true; continue; }
                 Wp15Ui.Text(t.transform, n.ToString(), Wp15Anchor.Center, 0, -14, 120, 70, 56, Color.white, true, TextAlignmentOptions.Center);
-                if (isDone) Wp15Ui.Image("Check", t.transform, Wp15Anchor.Center, 0, 40, 44, 44, Wp15Atlas.Icon("check"), Color.white).preserveAspect = true;
+                if (isDone) Wp15Premium.Stars(t.transform, Wp15Anchor.Center, 0, 40, PlayerProgression.GetStars(mode, n), PlayerProgression.MaxStars, 34);   // best stars (cc4358f1)
                 else { var nx = Wp15Ui.Text(t.transform, "NEXT", Wp15Anchor.Center, 0, 40, 120, 30, 20, Wp15Glass.GoldLight, false, TextAlignmentOptions.Center); nx.fontStyle = FontStyles.Bold; nx.characterSpacing = 6; }
             }
         }
