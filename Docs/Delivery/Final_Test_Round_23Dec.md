@@ -195,3 +195,16 @@ Final round order (every test and capture):
 7. New areas: captures-a6/a7/a8/a5 (3 default-zoom shots + overview each), NavMesh/reachability, kerbs at seams, A7 crane jibs over the basin, A5 promenade walls and ramps, A8 archway.
 8. Mobile checks and perf: sections 7 and 8 of this doc; Windows dev build autoplay Low/Mid/High.
 Send per block 3 lines (PASS/FAIL, FAIL lines, capture paths); code FAILs go to qa-lane.
+
+## FINAL ROUND progress, 24 Dec 19:30-22:05 (unity-lane, editor only, no device claim) - PAUSED by the manager at 22:05 (developer is testing by hand in the same editor)
+Tree: HEAD cee137a4 (does NOT contain qa-lane fixes c626b626 / b9e7982f / the wp9-fight save fix, nor perf-lane 39dbabc2). Free RAM about 0.9 GB: the editor restarts before most tests (6-17 min per test).
+| Test | Result | Evidence |
+|---|---|---|
+| wp13-rts (crew-spawn proof) | PASS 23/0 | Artifacts/NewCity/wp13-rts.txt |
+| progression-hooligan | PASS 26/0 | Artifacts/NewCity/progression-hooligan.txt |
+| wp9-home | FAIL 51/3 (P22 minimap/event feed picks A4, display scale 1.25, Win32 IO 1224 capture lock) | Artifacts/NewCity/wp9-home.txt (re-run on HEAD with c626b626) |
+| wp13-stream | FAIL 19/6 (S2 focus stays A1 x3, S4 hitches A2 785 ms / A4 602 ms, S5 border route refused) | Artifacts/NewCity/wp13-stream.txt (re-run on HEAD, perf-lane wants S4 'phases' lines, run twice in one session) |
+| wp9-fight | FAIL 3/2 (F1 no rival corner: test save lacked HQ site 0, fixed by qa-lane) | Artifacts/NewCity/wp13-fight.txt (re-run) |
+| wp13-matchday, wp13-away, wp13-away-strong, wp9-matchday, wp9-away | NO RESULT (compile break by another lane at 21:21 and script reloads from lane edits killed the Play runs; area start took 63 s) | no report file written |
+Not started: wp10-a1..a4, wp10-stream, ftue-police, lessons-later (L8-L10), progression-police, ui-gameview-169, ui-fit-audit, anim-shots (wp6b-build first), scale-audit.
+Next on resume: reimport on the new HEAD, re-run wp9-home, wp13-stream (twice), wp9-fight, then the five no-result Hooligan tests, then the Police block, UI, anim, scale-audit. Needs a full code freeze (no lane edits under Assets) or the Play runs are killed by reloads.
