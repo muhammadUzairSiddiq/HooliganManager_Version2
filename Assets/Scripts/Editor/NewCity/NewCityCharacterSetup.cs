@@ -937,6 +937,7 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var look in Looks.Append("Police_Horse"))
             {
                 string path = CharRoot + look + ".fbx";
+                if (!File.Exists(path)) { sb.AppendLine("  SKIP missing " + path); continue; }
                 var mi = Importer(path);
                 var assets = AssetDatabase.LoadAllAssetsAtPath(path);
                 var avatar = assets.OfType<Avatar>().FirstOrDefault();

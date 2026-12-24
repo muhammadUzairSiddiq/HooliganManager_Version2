@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: fd6a68fddd8debe4281246c8453c9f20, type: 3}
   m_Name: MusicProfile
   m_EditorClassIdentifier: Assembly-CSharp:HooliganManager.Audio:MusicProfile
   tracks:
@@ -50,3 +50,19 @@ MonoBehaviour:
   stingerDuckLevel: 0.2
   duckRelease: 0.8
   sceneFadeIn: 2
+  frontendPlaylist:
+  - {fileID: 8300000, guid: a3cedf191abd0ea44ac0b1e3859cd52d, type: 3}
+  - {fileID: 8300000, guid: bb877680a77c795408789808569f29b9, type: 3}
+  - {fileID: 8300000, guid: adc657c66fab8b2458d3469234854ee2, type: 3}
+  - {fileID: 8300000, guid: 8278ae0eeeadb8649aee64c907af5513, type: 3}
+  - {fileID: 8300000, guid: 1992c39a5c52dfd4380cc75b119e2b8b, type: 3}
+  - {fileID: 8300000, guid: ea5395908ee9bec46b694f9265811ee8, type: 3}
+  gameplayPlaylist:
+  - {fileID: 8300000, guid: b994494ddb09f6b4481d70bb0c56c7a8, type: 3}
+  - {fileID: 8300000, guid: 77a4ff0bc12278c45af8fee817b7036c, type: 3}
+  - {fileID: 8300000, guid: a1ae22e9efc5c684590ca7ef1d21e552, type: 3}
+  - {fileID: 8300000, guid: 567be76e34c3f484c9fc4fc67536141e, type: 3}
+  - {fileID: 8300000, guid: 504dd0cbd1a574942bd0d945d30596e3, type: 3}
+  frontendVolume: 0.5
+  gameplayVolume: 0.2
+  gameplaySfxDuck: 0.5

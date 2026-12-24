@@ -174,6 +174,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "progression-hooligan") HooliganManager.Frontend.EditorTools.ProgressionChecks.Begin();   // 24 Dec progression levels L1-L3 from a brand-new save
                 else if (command == "progression-campaign") HooliganManager.Frontend.EditorTools.ProgressionChecks.CampaignDataCheck();   // 24 Dec campaign levels L8-L12 data check
                 else if (command == "music-profile") WriteStatus(DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
+                else if (command == "reimport-audio") { HooliganManager.Frontend.EditorTools.AudioImportRules.Reimport(); WriteStatus(DateTime.Now.ToString("s") + " OK reimport-audio"); }   // 24 Dec: forced reimport with the import rules, then MusicPlaylistImport.Rebuild
                 else if (command.StartsWith("max-test:"))   // compile check of the MAX branch in the editor: max-test:on / max-test:off (Standalone only)
                 {
                     var t = UnityEditor.Build.NamedBuildTarget.Standalone; var d = PlayerSettings.GetScriptingDefineSymbols(t).Split(';').Where(x => x != "" && x != "APPLOVIN_MAX").ToList();
@@ -202,8 +203,8 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (NewCityStreamSplit.Handles(command)) NewCityStreamSplit.Run(command);   // 23 Dec perf-lane: core + companion scenes per area
                 else if (NewCityPerfBuild.Handles(command)) NewCityPerfBuild.Run(command);   // 23 Dec perf-lane: Windows dev build for perf-frames.txt
                 else if (NewCityLightProbes.Handles(command)) NewCityLightProbes.Run(command);   // 23 Dec perf-lane: per-area light probe grid
-                else if (command.StartsWith("gp-shots:")) HooliganManager.Frontend.EditorTools.Wp15GameplayShots.Begin(command.Substring(9));
                 else if (NewCityBackdropKit.Handles(command)) NewCityBackdropKit.Run(command);   // 24 Dec perf-lane: kit-building backdrop ring
+                else if (command.StartsWith("gp-shots:")) HooliganManager.Frontend.EditorTools.Wp15GameplayShots.Begin(command.Substring(9));
                 else if (command == "wp15-shots") HooliganManager.Frontend.EditorTools.Wp15Shots.Run();
                 else if (command.StartsWith("loading-art:capture")) HooliganManager.Frontend.EditorTools.Wp15LoadingArtCapture.Begin(command.Length > 20 ? command.Substring(20) : "");   // 24 Dec: loading backgrounds from the game (loading-art:capture[:home|:police])
                 else if (command.StartsWith("motion-strip")) HooliganManager.Frontend.EditorTools.Wp15MotionStrip.Begin(command.Length > 13 ? command.Substring(13) : "");   // 24 Dec: 5-frame UI motion strip (motion-strip:menu / motion-strip:loading), Play mode
