@@ -16,21 +16,23 @@ public static partial class NewCityHooliganPlaytest
 {
     static IEnumerator Wp13Stream()
     {
-        yield return Until(() => CityAreaStreamer.Instance && CityCameraRig.Instance && !CityAreaStreamer.Instance.Busy, 90);
-        var st = CityAreaStreamer.Instance; var rig = CityCameraRig.Instance;
-        Check(st && rig, "S1 streamer and camera rig exist in Hooligan Home (streamer " + (st ? "yes" : "no") + ")");
-        if (!st || !rig) yield break;
+        yield return Until(() => CityAreaStreamer.Instance && (CityCameraRig.Instance || Camera.main) && !CityAreaStreamer.Instance.Busy, 90);
+        var st = CityAreaStreamer.Instance; var rig = CityCameraRig.Instance; var mcam = Camera.main;
+        System.Func<Vector3> camFocus = () => { if (rig) return rig.Focus; var ray = mcam.ViewportPointToRay(new Vector3(.5f, .5f, 0f)); float t = Mathf.Abs(ray.direction.y) < .01f ? 0f : -ray.origin.y / ray.direction.y; var p = ray.origin + ray.direction * t; p.y = 0f; return p; };
+        System.Action<Vector3> camMove = (v) => { if (rig) rig.FocusOn(v, true); else mcam.transform.position += v - camFocus(); };
+        Check(st && (rig || mcam), "S1 streamer and camera (rig or main camera) exist in Hooligan Home (streamer " + (st ? "yes" : "no") + ")");
+        if (!st || !(rig || mcam)) yield break;
         rows.Add($"INFO start: focus area {st.FocusArea}, loaded {st.LoadedCount}, loads {st.Loads}, unloads {st.Unloads}");
         Time.timeScale = 1f;
         var stops = new[] { CityAreaId.A2_StadiumQuarter, CityAreaId.A1_MarketStreet, CityAreaId.A3_CivicSquare, CityAreaId.A1_MarketStreet, CityAreaId.A4_RailwayStationYard, CityAreaId.A1_MarketStreet };
         foreach (var id in stops)
         {
             var g = CityWorldLayout.Ground(id); var target = new Vector3(g.center.x, 0, g.center.y);
-            var from = rig.Focus; float worst = 0; double last = EditorApplication.timeSinceStartup; int legLoads = st.Loads;
+            var from = camFocus(); float worst = 0; double last = EditorApplication.timeSinceStartup; int legLoads = st.Loads;
             const int steps = 90;
             for (int i = 1; i <= steps; i++)
             {
-                rig.FocusOn(Vector3.Lerp(from, target, i / (float)steps), true);
+                camMove(Vector3.Lerp(from, target, i / (float)steps));
                 yield return null;
                 double now = EditorApplication.timeSinceStartup; worst = Mathf.Max(worst, (float)(now - last)); last = now;
             }
@@ -48,7 +50,7 @@ public static partial class NewCityHooliganPlaytest
         var crew = Crew(); Check(crew.Count > 0, "S5 crew present");
         if (crew.Count == 0) yield break;
         var gA2 = CityWorldLayout.Ground(CityAreaId.A2_StadiumQuarter); var a = crew[0];
-        rig.FocusOn(a.transform.position, true);
+        camMove(a.transform.position);
         var dest = new Vector3(gA2.xMin + 25f, 0, gA2.center.y);
         yield return Until(() => st.LoadedCount >= 2, 20);
         bool ok = NavMesh.SamplePosition(dest, out var dh, 20f, NavMesh.AllAreas);
