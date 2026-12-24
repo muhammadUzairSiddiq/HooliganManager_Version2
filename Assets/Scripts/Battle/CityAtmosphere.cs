@@ -472,6 +472,8 @@ public sealed class CityGameplayGrade : MonoBehaviour
 
     void Awake()
     {
+        // 25 Dec: the new city grades through its own lighting-preset Volume (Volume_Day / Volume_MatchdayDusk). This legacy daylight grade (saturation -11, priority 30) overrode it and washed Home out.
+        if (FindAnyObjectByType<HooliganManager.NewCity.CityLightingManager>()) return;
         volume = gameObject.AddComponent<Volume>();
         volume.isGlobal = true;
         volume.priority = 30;
