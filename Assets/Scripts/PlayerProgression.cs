@@ -141,14 +141,51 @@ public static class PlayerProgression
         return l;
     }
 
+    // ── 25 Dec: best stars (0-3) per campaign level, for the Missions page. Hooligan L1-12 (L1-7 CompleteLevel, L8-12 CompleteCampaignStage), Police L1-10. ──
+    public const int MaxStars = 3;
+    /// <summary>Stars the level-complete banner shows for the level that was just finished (the banner and the save read the same value).</summary>
+    public static int LastStars { get; private set; } = MaxStars;
+
+    /// <summary>Best stars saved for the level (0 = never completed). Level numbers are 1-based; out of range = 0.</summary>
+    public static int GetStars(Mode mode, int level)
+    {
+        var d = Data; if (d == null || level < 1) return 0;
+        var l = mode == Mode.Hooligan ? d.StarsHooligan : d.StarsPolice;
+        return l != null && level <= l.Count ? Mathf.Clamp(l[level - 1], 0, MaxStars) : 0;
+    }
+
+    /// <summary>Sum of the best stars of every level of the mode.</summary>
+    public static int TotalStars(Mode mode)
+    {
+        var d = Data; if (d == null) return 0;
+        var l = mode == Mode.Hooligan ? d.StarsHooligan : d.StarsPolice; int s = 0;
+        if (l != null) for (int i = 0; i < l.Count; i++) s += Mathf.Clamp(l[i], 0, MaxStars);
+        return s;
+    }
+    public static int TotalStars() => TotalStars(Mode.Hooligan) + TotalStars(Mode.Police);
+    /// <summary>Levels shown on the Missions page: Hooligan 12 (7 + 5 campaign), Police 10.</summary>
+    public static int MissionLevels(Mode mode) => mode == Mode.Hooligan ? 7 + CampaignCount : 10;
+
+    /// <summary>Keeps the best result per level. No rating system exists yet, so every completion is 3 stars (what the banner always showed); pass fewer when a level gets a real rating.</summary>
+    static void RecordStars(Mode mode, int level, int stars)
+    {
+        var d = Data; if (d == null || level < 1 || level > 24) return;
+        stars = Mathf.Clamp(stars, 0, MaxStars); LastStars = stars;
+        ref var l = ref (mode == Mode.Hooligan ? ref d.StarsHooligan : ref d.StarsPolice);
+        if (l == null) l = new List<int>();
+        while (l.Count < level) l.Add(0);
+        if (stars > l[level - 1]) l[level - 1] = stars;
+    }
+
     /// <summary>The current level is finished: the next one opens, its features raise <see cref="OnUnlocked"/>, the campaign is saved.</summary>
-    public static bool CompleteLevel(Mode mode)
+    public static bool CompleteLevel(Mode mode, int stars = MaxStars)
     {
         var d = Data; if (d == null) return false;
         Ensure(d);
         int cur = Level(mode);
         if (cur > LevelCount(mode)) return false;
         if (mode == Mode.Hooligan) d.ProgHooligan = cur + 1; else d.ProgPolice = cur + 1;
+        RecordStars(mode, cur, stars);
         GameManager.Save();
         try { OnLevelCompleted?.Invoke(mode, cur); } catch (Exception e) { Debug.LogException(e); }
         foreach (var f in FeaturesOf(mode, cur + 1))
@@ -175,12 +212,12 @@ public static class PlayerProgression
     };
 
     /// <summary>The current campaign level is won: rewards are the caller's job, this opens the next level and its feature, saves, raises the events.</summary>
-    public static bool CompleteCampaignStage()
+    public static bool CompleteCampaignStage(int stars = MaxStars)
     {
         var d = Data; if (d == null) return false;
         Ensure(d);
         if (d.ProgCampaign >= CampaignCount) return false;
-        d.ProgCampaign++;
+        d.ProgCampaign++; RecordStars(Mode.Hooligan, 7 + d.ProgCampaign, stars);
         GameManager.Save();
         try { OnLevelCompleted?.Invoke(Mode.Hooligan, 7 + d.ProgCampaign); } catch (Exception e) { Debug.LogException(e); }
         for (int i = 0; i < CampaignTable.Length; i++)

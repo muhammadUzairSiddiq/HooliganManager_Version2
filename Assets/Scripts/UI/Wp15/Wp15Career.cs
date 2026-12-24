@@ -155,7 +155,7 @@ namespace HooliganManager.UIKit.Wp15
             var trophy = Wp15Ui.Image("Trophy", card.transform, Wp15Anchor.Top, 0, -250, 360, 360, Wp15Atlas.Icon("trophy"), Color.white);
             trophy.preserveAspect = true; trophy.raycastTarget = false;
             { var sh = trophy.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .55f); sh.effectDistance = new Vector2(0, -18); }
-            Wp15Premium.Stars(card.transform, Wp15Anchor.Top, 0, 130, 3, 3, 96);
+            Wp15Premium.Stars(card.transform, Wp15Anchor.Top, 0, 130, PlayerProgression.GetStars(mode, level) > 0 ? PlayerProgression.GetStars(mode, level) : PlayerProgression.MaxStars, 3, 96);
             var title = Wp15Ui.Text(card.transform, "Level " + level + " complete", Wp15Anchor.Top, 0, 240, 1080, 140, 120, Color.white, true, TextAlignmentOptions.Center);
             title.enableAutoSizing = true; title.fontSizeMin = 70; title.textWrappingMode = TextWrappingModes.NoWrap; Wp15Style.Title(title, policeMode);
             Wp15Career.UnlockAt(mode, level + 1, out var name, out var icon);
