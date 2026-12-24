@@ -159,17 +159,22 @@ namespace HooliganManager.NewCity.Police
             return !Agent.hasPath || Agent.remainingDistance <= Agent.stoppingDistance + within;
         }
 
-        public void Face(Vector3 point)
+        bool turning; Quaternion turnTo;
+        /// <summary>24 Dec: a standing human turning more than 60 degrees steps round at 360 degrees per second (low-rate walk, see Update); smaller turns and teleports snap.</summary>
+        public void Face(Vector3 point, bool instant = false)
         {
             var d = point - transform.position; d.y = 0;
-            if (d.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(d);
+            if (d.sqrMagnitude <= .01f) return;
+            var rot = Quaternion.LookRotation(d);
+            if (!instant && humanGait && !Paired && !gaitMoving && Quaternion.Angle(transform.rotation, rot) > 60f) { turnTo = rot; turning = true; }
+            else { transform.rotation = rot; turning = false; }
         }
 
         /// <summary>Snap (paired clips: the suspect is held 0.55 m in front of the officer).</summary>
         public void Place(Vector3 at, Vector3 face)
         {
             if (Agent && Agent.isOnNavMesh) Agent.Warp(at); else transform.position = at;
-            Face(face);
+            Face(face, true);
         }
 
         /// <summary>Horse check: the base-layer clip playing now (Horse_Idle, Horse_WalkSlow, Horse_Walk, Horse_Gallop by weight).</summary>
@@ -299,11 +304,18 @@ namespace HooliganManager.NewCity.Police
                 {   // 24 Dec animation audit: plain Walking / Running by the real speed, no idle-walk mix, stride-matched rate
                     float metres = s / Mathf.Max(.01f, Model ? Model.lossyScale.x : 1f);
                     gaitMoving = GaitBlend.Moving(metres, gaitMoving);
-                    Anim.SetFloat("Speed", GaitBlend.Param(metres, gaitMoving), GaitBlend.Damp, Time.deltaTime);
+                    if (gaitMoving || Paired) turning = false;
+                    if (turning)
+                    {   // turn in place: no authored turn clip, so the walk plays at a low rate (a short step) while the root turns at a fixed 360 degrees per second
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation, turnTo, 360f * Time.deltaTime);
+                        if (Quaternion.Angle(transform.rotation, turnTo) < 1f) { transform.rotation = turnTo; turning = false; }
+                    }
+                    bool step = turning;
+                    Anim.SetFloat("Speed", GaitBlend.Param(metres, gaitMoving || step), GaitBlend.Damp, Time.deltaTime);
                     if (!Paired)
                     {   // the rate only rides the Locomotion walk/run; every action and special gait plays at its own rate
-                        bool loco = gaitMoving && !Anim.IsInTransition(0) && Anim.GetCurrentAnimatorStateInfo(0).IsName("Locomotion");
-                        if (loco) { Anim.speed = GaitBlend.Rate(metres); gaitRated = true; }
+                        bool loco = (gaitMoving || step) && !Anim.IsInTransition(0) && Anim.GetCurrentAnimatorStateInfo(0).IsName("Locomotion");
+                        if (loco) { Anim.speed = gaitMoving ? GaitBlend.Rate(metres) : GaitBlend.TurnRate; gaitRated = true; }
                         else if (gaitRated) { Anim.speed = 1f; gaitRated = false; }
                     }
                 }
@@ -439,7 +451,11 @@ namespace HooliganManager.NewCity.Police
             if (shoulder && elbow && hand)
             {
                 float arm = Vector3.Distance(shoulder.position, elbow.position) + Vector3.Distance(elbow.position, hand.position);
-                reach = Mathf.Clamp01((arm * 1.0f - Vector3.Distance(shoulder.position, lastTarget)) / Mathf.Max(.01f, arm * .05f));   // P6: full weight up to 95 % of the arm, released by 100 % (never stretches past the arm)
+                // 24 Dec (wp10-a2: 0 samples, the weight never passed 0.95 because the cuffs sat just past 95 % of the arm): the hand reaches
+                // as far as the arm goes (target clamped to 97 % of it, never stretches) and lets go only when the cuffs are far out of reach.
+                var toTarget = lastTarget - shoulder.position; float dist = toTarget.magnitude, max = arm * .97f;
+                if (dist > max) lastTarget = shoulder.position + toTarget / Mathf.Max(dist, .001f) * max;
+                reach = Mathf.Clamp01((arm * 1.35f - dist) / Mathf.Max(.01f, arm * .15f));
             }
             Current = Mathf.Min(Mathf.MoveTowards(Current, Target ? Weight * reach : 0f, Time.deltaTime * 4f), Target ? Weight * reach : 1f);   // eases in, follows the reach ramp down at once
             animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, Current);

@@ -16,6 +16,8 @@ public static class GaitBlend
     public const float WalkTo = 2.1f, RunFrom = 2.9f;
     /// <summary>Damping of the blend value (s): idle to walk and back is a short blend, no pop, no T-pose.</summary>
     public const float Damp = .09f;
+    /// <summary>Playback rate of the walk when a standing body turns in place (no authored turn clip): a short slow step.</summary>
+    public const float TurnRate = .45f;
 
     static float Mix(float metres) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WalkTo, RunFrom, metres));
 

@@ -180,7 +180,7 @@ namespace HooliganManager.NewCity.Police
                     // 22 Dec: a van that already drove out (Gone) is never waited for: ask for another at once
                     if (van.Gone) { van.Escorts--; var fresh = op.VanFor(p.Position); if (!fresh || fresh.Gone) { van = null; break; } van = fresh; van.Escorts++; recheck = Time.time + 15f; }
                     var rear = van.RearPoint;
-                    p.Body.MoveTo(rear, .8f);
+                    p.Body.MoveTo(rear, 1.2f);   // 24 Dec: 1.2 m/s (clips play at 1.5x, the limit): FAN ZONE 1 took 74 s at 0.8
                     a.SnapTo(p.Body);
                     a.PairSpeed(p.Body.Speed / .8f); p.Body.PairSpeed(p.Body.Speed / .8f);
                     float tol = 1.2f + .05f * (Time.time - tWalk);
