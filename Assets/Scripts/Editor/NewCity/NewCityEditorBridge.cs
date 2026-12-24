@@ -89,6 +89,10 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "captures-a2") NewCityDressCaptures.Begin();
                 else if (command == "captures-a3") NewCityDressCaptures.Begin(CityAreaId.A3_CivicSquare);
                 else if (command == "captures-a4") NewCityDressCaptures.Begin(CityAreaId.A4_RailwayStationYard);
+                else if (command == "captures-a5") NewCityDressCaptures.Begin(CityAreaId.A5_Seafront);   // 24 Dec: Artifacts/NewCity/Areas/A5..A8/ (after build:A#)
+                else if (command == "captures-a6") NewCityDressCaptures.Begin(CityAreaId.A6_NorthEnd);
+                else if (command == "captures-a7") NewCityDressCaptures.Begin(CityAreaId.A7_EastDocks);
+                else if (command == "captures-a8") NewCityDressCaptures.Begin(CityAreaId.A8_OldTown);
                 else if (command == "static-batching-android")
                 {
                     // Player settings: static batching on for Android (manager decision, WP8). Public in Unity 6, internal before.

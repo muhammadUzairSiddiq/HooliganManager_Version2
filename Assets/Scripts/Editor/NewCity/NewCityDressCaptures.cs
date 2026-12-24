@@ -51,11 +51,38 @@ namespace HooliganManager.NewCity.EditorTools
                 ("crossing", new Vector3(62, 0, 34), 55f),  // level crossing on Station Road + platforms
                 ("platforms", new Vector3(-30, 0, 34), 55f),
             },
+            // 24 Dec A5-A8 (bridge "captures-a5".."captures-a8"): area-local foci at default zoom, plus one high overview
+            [CityAreaId.A6_NorthEnd] = new[]
+            {
+                ("estate", new Vector3(-18, 0, -14), CityCameraRig.Design.Default),   // estate yard, blocks and Estate Road
+                ("pub", new Vector3(34, 0, -32), CityCameraRig.Design.Default),       // North End Arms corner, rec ground
+                ("tower", new Vector3(50, 0, 60), CityCameraRig.Design.Default),      // tower block over the estate green
+            },
+            [CityAreaId.A7_EastDocks] = new[]
+            {
+                ("cranes", new Vector3(50, 0, 50), CityCameraRig.Design.Default),     // quay cranes over the basin
+                ("pub", new Vector3(-42, 0, 74), CityCameraRig.Design.Default),       // Dockers' Rest, Quay Road
+                ("containers", new Vector3(-94, 0, -32), CityCameraRig.Design.Default),
+            },
+            [CityAreaId.A8_OldTown] = new[]
+            {
+                ("square", new Vector3(-1, 0, 30), CityCameraRig.Design.Default),     // church square, market cross
+                ("church", new Vector3(-5, 0, 60), CityCameraRig.Design.Default),     // St Mark's
+                ("westgate", new Vector3(-40, 0, 0), CityCameraRig.Design.Default),   // Westgate x Friar Street
+            },
+            [CityAreaId.A5_Seafront] = new[]
+            {
+                ("promenade", new Vector3(-40, 0, -1), CityCameraRig.Design.Default), // promenade, sea wall, beach
+                ("wheel", new Vector3(110, 0, -10), CityCameraRig.Design.Default),    // big wheel
+                ("arcade", new Vector3(-40, 0, 18), CityCameraRig.Design.Default),    // arcade corner, beach bar, chippy
+            },
         };
+        static bool Later(CityAreaId id) => id >= CityAreaId.A5_Seafront && id <= CityAreaId.A8_OldTown;
+        public static string LaterFolder(CityAreaId id) => "Artifacts/NewCity/Areas/A" + (int)id + "/";
         // survives the domain reload when Play mode starts
         static CityAreaId target { get => (CityAreaId)SessionState.GetInt("HM.NewCityDressCaptures.area", (int)CityAreaId.A2_StadiumQuarter); set => SessionState.SetInt("HM.NewCityDressCaptures.area", (int)value); }
-        static string Prefix => target == CityAreaId.A1_MarketStreet ? "A1" : target == CityAreaId.A3_CivicSquare ? "A3" : target == CityAreaId.A4_RailwayStationYard ? "A4" : "A2";
-        public static string ReportFor(CityAreaId id) => id == CityAreaId.A1_MarketStreet ? "Artifacts/NewCity/a1-dressed-captures.txt" : id == CityAreaId.A3_CivicSquare ? "Artifacts/NewCity/a3-dressed-captures.txt" : id == CityAreaId.A4_RailwayStationYard ? "Artifacts/NewCity/a4-dressed-captures.txt" : ReportPath;
+        static string Prefix => Later(target) ? "A" + (int)target : target == CityAreaId.A1_MarketStreet ? "A1" : target == CityAreaId.A3_CivicSquare ? "A3" : target == CityAreaId.A4_RailwayStationYard ? "A4" : "A2";
+        public static string ReportFor(CityAreaId id) => Later(id) ? LaterFolder(id) + "captures.txt" : id == CityAreaId.A1_MarketStreet ? "Artifacts/NewCity/a1-dressed-captures.txt" : id == CityAreaId.A3_CivicSquare ? "Artifacts/NewCity/a3-dressed-captures.txt" : id == CityAreaId.A4_RailwayStationYard ? "Artifacts/NewCity/a4-dressed-captures.txt" : ReportPath;
 
         static NewCityDressCaptures()
         {
@@ -69,6 +96,7 @@ namespace HooliganManager.NewCity.EditorTools
         public static void Begin(CityAreaId id = CityAreaId.A2_StadiumQuarter)
         {
             Directory.CreateDirectory(Folder);
+            if (Later(id)) Directory.CreateDirectory(LaterFolder(id));
             target = id;
             File.WriteAllText(ReportFor(id), "RUNNING " + DateTime.Now.ToString("s"));
             runner.Begin();
@@ -91,6 +119,35 @@ namespace HooliganManager.NewCity.EditorTools
             lines.Add(crowd && crowd.enabled ? $"crowd: {crowd.Population} people instanced, {crowd.VerticesPerPerson} vertices each ({crowd.Population * crowd.VerticesPerPerson / 1000}k vertices, scale {crowd.displayScale})" : "crowd: MISSING or disabled");
             lines.Add($"{Prefix} load {loader.LastLoadSeconds:0.00} s incl. fades; renderers {renderers.Length}; LOD groups {(area ? area.GetComponentsInChildren<LODGroup>(true).Length : 0)}; preset switch {(sw ? "present" : "MISSING")}, glass swapped {(sw && sw.GlassSwapped)}");
 
+            if (Later(target))
+            {
+                // A5-A8: Day (reference look), 3 default-zoom framings + 1 high overview, 2400x1080, into Artifacts/NewCity/Areas/<A#>/.
+                // Foci are area-local; the root may sit at its CityWorldLayout offset after stream-layout:apply.
+                lighting.Apply(CityLightingPresetId.Day);
+                yield return .4f;
+                var root = area ? area.transform.position : Vector3.zero; root.y = 0;
+                foreach (var f in AreaFramings[target])
+                {
+                    rig.SetDistance(f.distance, true); rig.FocusOn(root + f.focus, true); rig.ApplyPose();
+                    yield return .3f;
+                    string path = $"{LaterFolder(target)}{Prefix}_{f.tag}_day_2400x1080.png";
+                    NewCityPlayRunner.Capture(rig.Camera, path, 2400, 1080);
+                    lines.Add($"{path}  focus ({f.focus.x:0},{f.focus.z:0}) {rig.Distance:0} m, pitch {rig.Pitch:0.0}; {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityStatsCompat.Batches} batches, {UnityEditor.UnityStats.setPassCalls} set-pass");
+                }
+                // High overview: past the rig's zoom ceiling, so pose the camera directly and restore afterwards.
+                // (the rig re-poses its camera every frame, so set the pose right before the render, with no yield between)
+                var cam = rig.Camera; float far = cam.farClipPlane;
+                var centre = root + (area ? new Vector3(area.GroundRect.center.x, 0, area.GroundRect.center.y) : Vector3.zero);
+                var rot = Quaternion.Euler(52f, CityCameraRig.Design.Yaw, 0f);
+                cam.transform.SetPositionAndRotation(centre - rot * Vector3.forward * 170f, rot);
+                cam.farClipPlane = Mathf.Max(far, 450f);
+                string over = $"{LaterFolder(target)}{Prefix}_overview_day_2400x1080.png";
+                NewCityPlayRunner.Capture(cam, over, 2400, 1080);
+                lines.Add($"{over}  high overview 170 m, pitch 52; {UnityEditor.UnityStats.triangles / 1000}k tris, {UnityStatsCompat.Batches} batches");
+                cam.farClipPlane = far;
+                rig.ResetZoom(); rig.ApplyPose();
+                yield break;
+            }
             foreach (var preset in new[] { CityLightingPresetId.MatchdayDusk })   // WP9b: Day (reference look) is the default; Dusk is an option
             {
                 lighting.Apply(preset);
