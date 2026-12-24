@@ -13,7 +13,7 @@ namespace HooliganManager.UIKit
     {
         public static readonly Vector2 Reference = new Vector2(1920, 1080);
         void OnEnable() => Apply(GetComponent<CanvasScaler>());
-        public static void Apply(CanvasScaler s) => Apply(s, Reference, false);
+        public static void Apply(CanvasScaler s) => Apply(s, Reference, true);   // 24 Dec responsive: Expand by default (match-height cropped the width on 4:3 iPads)
 
         /// <param name="reference">Reference resolution of the screen's authored coordinates.</param>
         /// <param name="expand">true: Expand (never crops the authored frame, used by LandscapeUI); false: match height (1).</param>

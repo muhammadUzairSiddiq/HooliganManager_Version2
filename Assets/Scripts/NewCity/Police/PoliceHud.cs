@@ -73,7 +73,7 @@ namespace HooliganManager.NewCity.Police
             canvas = cgo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 40;
             var scaler = cgo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // 24 Dec responsive: match .5 cut the edges on wide phones and iPads; Expand keeps the whole 1920x1080 frame on screen
             // WP14 req 7: every panel is anchored to a corner or edge of the SafeArea (notch / home bar), not the raw canvas
             var safeGo = new GameObject("SafeArea", typeof(RectTransform), typeof(HooliganManager.UIKit.SafeAreaFitter));
             safeGo.transform.SetParent(cgo.transform, false);

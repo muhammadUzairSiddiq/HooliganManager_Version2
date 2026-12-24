@@ -23,7 +23,10 @@ public sealed class LandscapeViewport : MonoBehaviour
     }
     void LateUpdate() => Fit();
     public void Fit()
-        => Fit(Screen.safeArea, new Vector2(Screen.width, Screen.height));
+    {   // 24 Dec: ui-fit-audit simulates notches through the same override as SafeAreaFitter
+        var dbgScreen = HooliganManager.UIKit.SafeAreaFitter.DebugScreen;
+        Fit(HooliganManager.UIKit.SafeAreaFitter.DebugSafe ?? Screen.safeArea, dbgScreen.HasValue ? (Vector2)dbgScreen.Value : new Vector2(Screen.width, Screen.height));
+    }
 
     // Explicit display metrics also allow repeatable notch/rotation regression checks.
     public void Fit(Rect safe, Vector2 screen)

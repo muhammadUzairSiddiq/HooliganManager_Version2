@@ -201,6 +201,8 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "ftue-police") HooliganManager.Frontend.EditorTools.Wp15FtuePlaytest.Begin("police");
                 else if (command == "hud-wp15") HooliganManager.Frontend.EditorTools.Wp15HudPlaytest.Begin();
                 else if (command == "hud-progression") HooliganManager.Frontend.EditorTools.Wp15HudProgressionCheck.Run();   // 23 Dec: HUD grows by level (edit mode)
+                else if (command == "ui-fit-audit") HooliganManager.Frontend.EditorTools.UiFitAudit.Run();   // 24 Dec: device matrix + notch, edit mode
+                else if (command.StartsWith("ui-fit-audit-live")) { var fitArgs = command.Split(':'); HooliganManager.Frontend.EditorTools.UiFitAudit.RunLive(fitArgs.Length > 1 ? fitArgs[1] : "live", fitArgs.Length > 2 && int.TryParse(fitArgs[2], out var fitLevel) ? fitLevel : 0); }   // Play mode: ui-fit-audit-live:police-L1:1
                 else if (command == "refresh") AssetDatabase.Refresh();
                 else if (command == "crowd-rebake") File.AppendAllText("Artifacts/NewCity/crowd-rebake.txt", DateTime.Now.ToString("s") + " " + NewCityCrowdPoses.Rebake() + "\n");   // 20 Dec: Mixamo crowd clips
                 else if (command == "responsive-wp15") HooliganManager.Frontend.EditorTools.ResponsiveCheckWp15.Run();

@@ -82,6 +82,7 @@ Owners: **police-lane**, **perf-lane**, **ui-juice-lane**, **ui-crowd-lane** (pr
 | 7.2 | Play a NewCity match and run `back-check` again; also in legacy `Gameplay` | PASS; back opens the pause panel, a second back resumes; popup closes first; MainMenu back opens quit confirm | android-lane |
 | 7.3 | Press Settings in the pause panel, change a value, close | panel returns; quality tier / fps / battery saver apply immediately; values survive Play restart | android-lane |
 | 7.4 | `touch-audit` in Play with the HUD visible (Hooligan and Police) | list of buttons under 48 dp is empty, or each entry is accepted by ui-design-lane | android-lane |
+| 7.4b | `ui-fit-audit` (edit mode), then in Play `ui-fit-audit-live:hooligan-L1:1`, `:hooligan-L4:4`, `:hooligan-L8:8`, and the same for police (`ui-fit-audit-live:police-L1:1` ...) | `Artifacts/Wp15/Playtest/ui-fit-audit.txt` and `ui-fit-live-*.txt`: 0 FAIL at all 7 sizes (2400x1080, 2340x1080, 2778x1284, 1920x1080, 2048x1536, 2960x1440, 1600x720) with the simulated notch and home bar; nothing off screen, outside the safe area or overlapping. WARN lines (button under 120 units, text overflow) go to ui-design-lane | unity-lane runs, ui-design-lane fixes |
 | 7.5 | `startup-time`: Play from Splash until the main menu, then run it | verdict PASS or informational; deferred SDK init starts after the first menu frame | android-lane |
 | 7.6 | Console during a scene change | "[ShaderWarmup] N variants warmed" appears; loading screen waits at most 3 s on warm-up | android-lane |
 | 7.7 | `max-define` / `max-test:on` / `max-test:off` (MAX branch) | compiles both ways | unity-lane |
@@ -113,3 +114,6 @@ Install the dev build and follow `Docs/Delivery/Phone_Test_Guide.md`. Until that
 - Settings: privacy policy URL is an empty placeholder; consent toggles write through `ConsentService`.
 - `shader-warmup:record` uses internal `ShaderUtil` calls; if the report says FAIL, keep the authored collection from 1.3.
 - The wp9/wp10 playtests use isolated saves; do not commit `wp9-save.json`, `wp10-save.json` or `ProjectSettings/QualitySettings.asset`.
+
+## 11. Sizes (24 Dec developer rule)
+One adult height (1.80 m), real vehicle classes, no vehicle zoom scale. Rebuild chain and the `scale-audit` command (RESULT PASS = 0 flagged), plus the Play-mode checks, are in `Docs/Delivery/Final_Round_Size_Rules.md`. Run it after section 1 (areas rebuilt) and before the screenshots.
