@@ -206,6 +206,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (NewCityLightProbes.Handles(command)) NewCityLightProbes.Run(command);   // 23 Dec perf-lane: per-area light probe grid
                 else if (NewCityBackdropKit.Handles(command)) NewCityBackdropKit.Run(command);   // 24 Dec perf-lane: kit-building backdrop ring
                 else if (NewCityFoliageDiag.Handles(command)) NewCityFoliageDiag.Run(command);
+                else if (NewCityRenderReport.Handles(command)) NewCityRenderReport.Run();
                 else if (command.StartsWith("gp-shots:")) HooliganManager.Frontend.EditorTools.Wp15GameplayShots.Begin(command.Substring(9));
                 else if (command == "wp15-shots") HooliganManager.Frontend.EditorTools.Wp15Shots.Run();
                 else if (command.StartsWith("loading-art:capture")) HooliganManager.Frontend.EditorTools.Wp15LoadingArtCapture.Begin(command.Length > 20 ? command.Substring(20) : "");   // 24 Dec: loading backgrounds from the game (loading-art:capture[:home|:police])
