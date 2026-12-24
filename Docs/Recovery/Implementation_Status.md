@@ -118,6 +118,35 @@ A8 gameplay layout + dressing pass (24 Dec, same rules; editor and player compil
   - Gravestones: 64.
 - **Not checked:** the visibility audit, the NavMesh and the model yaw, all in the editor.
 
+A5 gameplay layout + dressing pass (24 Dec, same rules; editor and player compile 0 errors; no renders):
+- **Borders:** A4 runs along the north edge, and A7 along the east edge for local z 10..70.
+  - The 3-floor "hotels E" row ran into the A7 band. It is now 1 hotel at x 109..119, plus a 2-floor shop row from there to the seam.
+  - The north back rows were already 2 floors.
+- **Parade:** the 3 m gaps beside the chippy (dead-end slots) are closed. The rows now abut the chippy, and the gaps left on the Parade are all at least 4 m wide.
+  - The seafront hotel rows are now the area's own 3-floor hotels: bay windows, balcony, glazed porch, 2.1 m door. They stand at the front with only backland behind them (north-east), so they hide no point.
+- **Backland:** the bare ground behind the Parade is now a hotel car park (bays + parked cars), B&B gardens with trees and picnic benches, and yards.
+- **Police at the kerb:**
+  - Parade bay at (-100, 7.2).
+  - The wheel bay moved off the promenade onto the Marine Parade kerb, at (118, 7.2).
+  - Police car on the Station Road kerb.
+  - Parked cars and the bus at the north kerb line.
+- **Points:** the other points are unchanged. The beach bar, promenade and arcade corners, the beach, the wheel and the chippy are all on the open promenade or Parade frontage, with the sea or the beach on the camera side.
+- **New Blender pieces in `Models/Seafront`, LOD0 tris:**
+  - Hotel_W10 A/B/C: 156
+  - ChipKiosk: 44 (2 placed, clear of the steps)
+  - PromShelter: 96 (2)
+  - Deckchairs: 156
+  - WindbreakParasol: 30
+  - SeaWallCorner: 42 (4 piers at the wheel plinth)
+- **Animated shoreline:** new `Assets/NewCity/Art/Shaders/HC_SeafrontWaves.shader`.
+  - Mobile URP, unlit, transparent.
+  - Vertex swell; procedural foam bands rolling in, plus a swash edge on the sand.
+  - No textures, no reflection, no depth texture.
+  - `SeafrontWaves()` lays 30 plane tiles (10 x 12 m) along the waterline. They are not static, so the combine step and static batching leave them alone.
+  - The material `Materials/Seafront_Waves.mat` is created on the first `build:A5`.
+  - The shader has not been compiled by Unity yet. Check the console on import.
+- **Not checked:** the visibility audit, the NavMesh, the model yaw, and the look and cost of the shader on a device.
+
 Not done (needs the editor, after the test round):
 - For each area: `build:A6`, then `stream-layout:apply`, then `stream-split`.
 - In the editor, check the yaw and footprints of the NorthEnd pieces, and that Unity creates `.meta` files on import (the FBX are committed without metas).

@@ -660,6 +660,126 @@ def gravestones(mb, *, seed=35):
         wbox(mb, 1.6, 3.4, 1.2, 2.0, 0.0, 0.75, STONE, (0.66, 0.64, 0.58), skip=("-z",))
 
 
+# ================================================================ A5 Seafront
+
+PASTELS = [(0.95, 0.93, 0.86), (0.78, 0.88, 0.9), (0.95, 0.86, 0.78)]
+SEA_GREEN = (0.12, 0.42, 0.4)
+
+
+def seafront_hotel(mb, *, variant=0, seed=41):
+    """Seaside hotel, 10 m front (-y) x 10 m deep, 3 floors (9.3 m) + parapet, painted render, two full-height
+    bay windows, a glazed porch canopy over a 2.1 m door and a first-floor balcony rail. Pivot front-left."""
+    W, D, H = 10.0, 10.0, 9.3
+    col = PASTELS[variant % 3]
+    wbox(mb, 0.0, W, 0.0, D, 0.0, H, PAINTED, col, skip=("-z",))
+    fr = Frame((0, 0, 0), (1, 0, 0))
+    fbox(mb, fr, -0.1, W + 0.1, H, H + 0.8, -0.1, 0.0, PAINTED, (0.97, 0.97, 0.95), skip=("back",))      # parapet
+    if mb.lod < 2:
+        for u0 in (0.8, 6.6):                                                                      # bays, 2.6 m wide
+            fbox(mb, fr, u0, u0 + 2.6, 0.0, 9.0, 0.0, 0.75, PAINTED, (0.97, 0.97, 0.95), skip=("back",))
+            for z0 in (0.8, 3.9, 7.0):
+                fquad(mb, fr, u0 + 0.25, u0 + 2.35, z0, z0 + 1.6, 0.77, GLASS, (0.2, 0.26, 0.3))
+        fbox(mb, fr, 3.9, 6.1, 3.0, 3.12, 0.0, 1.6, PAINTED, (0.97, 0.97, 0.95), skip=("back",))  # balcony
+        if mb.lod == 0:
+            for u in (4.0, 4.7, 5.4, 6.0):
+                fbox(mb, fr, u, u + 0.06, 3.12, 4.1, 1.54, 1.6, METAL, SEA_GREEN, skip=("back",))
+            fbox(mb, fr, 3.9, 6.1, 4.05, 4.12, 1.52, 1.62, METAL, SEA_GREEN, skip=("back",))
+    else:
+        for z0 in (0.8, 3.9, 7.0):
+            fquad(mb, fr, 0.8, 9.2, z0, z0 + 1.6, -0.02, GLASS, (0.2, 0.26, 0.3))
+    fbox(mb, fr, 4.4, 5.6, 0.0, 2.1, 0.0, 0.03, WOOD, SEA_GREEN, skip=("back",))                  # door 2.1 m
+    fbox(mb, fr, 3.6, 6.4, 2.7, 2.85, 0.0, 1.6, GLASS, (0.5, 0.6, 0.62), skip=("back",))         # porch canopy
+    if mb.lod < 2:
+        for u in (3.75, 6.25):
+            fbox(mb, fr, u - 0.06, u + 0.06, 0.0, 2.7, 1.43, 1.55, METAL, SEA_GREEN, skip=("back",))
+        fquad(mb, fr, 4.0, 4.8, 3.9, 5.5, -0.02, GLASS, (0.2, 0.26, 0.3))
+        fquad(mb, fr, 5.2, 6.0, 7.0, 8.6, -0.02, GLASS, (0.2, 0.26, 0.3))
+
+
+def chip_kiosk(mb, *, seed=42):
+    """Promenade chip kiosk 3 x 2.4 m, 2.6 m high, striped awning over a serving hatch on -y (no text); pivot centre."""
+    wbox(mb, -1.5, 1.5, -1.2, 1.2, 0.0, 2.6, PAINTED, (0.96, 0.96, 0.92), skip=("-z",))
+    wbox(mb, -1.65, 1.65, -1.35, 1.35, 2.6, 2.75, PAINTED, (0.15, 0.3, 0.55), skip=("-z",))
+    fr = Frame((-1.5, -1.2, 0), (1, 0, 0))
+    fquad(mb, fr, 0.4, 2.6, 1.0, 2.1, 0.02, GLASS, (0.55, 0.45, 0.25))                            # lit hatch
+    fbox(mb, fr, 0.3, 2.7, 0.95, 1.0, 0.0, 0.35, METAL, (0.7, 0.7, 0.7), skip=("back",))         # counter
+    n = 6 if mb.lod == 0 else 2
+    for k in range(n):
+        c = (0.85, 0.15, 0.12) if k % 2 == 0 else (0.97, 0.97, 0.95)
+        u0 = 3.0 * k / n
+        mb.face([fr.p(u0, 2.45, 0.0), fr.p(u0 + 3.0 / n, 2.45, 0.0), fr.p(u0 + 3.0 / n, 2.05, 0.8), fr.p(u0, 2.05, 0.8)],
+                FABRIC, c, Vector((0, -0.45, 0.9)).normalized())
+
+
+def prom_shelter(mb, *, seed=43):
+    """Victorian promenade shelter 6 x 3 m: hipped roof on 6 posts, glazed back screen, bench; pivot centre, open -y."""
+    for x in (-2.8, 0.0, 2.8):
+        for y in (-1.3, 1.3):
+            wbox(mb, x - 0.08, x + 0.08, y - 0.08, y + 0.08, 0.0, 2.6, METAL, SEA_GREEN, skip=("-z",))
+    mb.face([Vector((-3.3, -1.8, 2.6)), Vector((3.3, -1.8, 2.6)), Vector((2.2, 0.0, 3.6)), Vector((-2.2, 0.0, 3.6))], SLATE,
+            (0.5, 0.52, 0.56), Vector((0, -1, 1)).normalized())
+    mb.face([Vector((3.3, 1.8, 2.6)), Vector((-3.3, 1.8, 2.6)), Vector((-2.2, 0.0, 3.6)), Vector((2.2, 0.0, 3.6))], SLATE,
+            (0.5, 0.52, 0.56), Vector((0, 1, 1)).normalized())
+    for s in (-1, 1):
+        mb.face([Vector((3.3 * s, -1.8 * s, 2.6)), Vector((3.3 * s, 1.8 * s, 2.6)), Vector((2.2 * s, 0.0, 3.6))], SLATE,
+                (0.5, 0.52, 0.56), Vector((s, 0, 1)).normalized())
+    wbox(mb, -2.8, 2.8, 1.25, 1.33, 0.5, 2.3, GLASS, (0.45, 0.55, 0.58), skip=("-z",))
+    wbox(mb, -2.6, 2.6, 0.55, 1.2, 0.42, 0.5, WOOD, (0.45, 0.3, 0.18), skip=("-z",))
+    if mb.lod < 2:
+        wbox(mb, -2.6, 2.6, 1.1, 1.2, 0.5, 1.0, WOOD, (0.45, 0.3, 0.18), skip=("-z",))
+
+
+def deckchairs(mb, *, seed=44):
+    """Six striped deckchairs facing the sea (-y) over 5 x 2.5 m; pivot centre."""
+    rnd = random.Random(seed)
+    stripes = [(0.85, 0.15, 0.12), (0.15, 0.35, 0.75), (0.15, 0.6, 0.3), (0.95, 0.75, 0.1)]
+    n = 6 if mb.lod == 0 else (4 if mb.lod == 1 else 2)
+    for k in range(n):
+        x, y = -2.0 + (k % 3) * 2.0 + rnd.uniform(-0.2, 0.2), -0.6 + (k // 3) * 1.4
+        c = stripes[k % 4]
+        mb.face([Vector((x - 0.3, y - 0.5, 0.35)), Vector((x + 0.3, y - 0.5, 0.35)), Vector((x + 0.3, y + 0.25, 0.9)),
+                 Vector((x - 0.3, y + 0.25, 0.9))], FABRIC, c, Vector((0, -0.6, 0.8)).normalized())
+        if mb.lod < 2:
+            for s in (-1, 1):
+                wbox(mb, x + s * 0.32 - 0.02, x + s * 0.32 + 0.02, y - 0.55, y + 0.3, 0.0, 0.08, WOOD, (0.6, 0.45, 0.28))
+
+
+def windbreak_parasol(mb, *, seed=45):
+    """4 m striped windbreak (along x, at y +0.8) and a beach parasol; pivot centre."""
+    n = 6 if mb.lod == 0 else 3
+    for k in range(n):
+        c = (0.85, 0.15, 0.12) if k % 2 == 0 else (0.97, 0.97, 0.95)
+        x0 = -2.0 + 4.0 * k / n
+        mb.face([Vector((x0, 0.8, 0.0)), Vector((x0 + 4.0 / n, 0.8, 0.0)), Vector((x0 + 4.0 / n, 0.8, 1.2)), Vector((x0, 0.8, 1.2))],
+                FABRIC, c, Vector((0, -1, 0)))
+    cyl(mb, (0.6, -0.4, 0.0), (0.6, -0.4, 2.1), 0.03, 4, METAL, (0.85, 0.85, 0.85), smooth=False)
+    segs = 8 if mb.lod == 0 else 6
+    tip = Vector((0.6, -0.4, 2.25))
+    for i in range(segs):
+        a0, a1 = 2 * math.pi * i / segs, 2 * math.pi * (i + 1) / segs
+        p0 = Vector((0.6 + 1.1 * math.cos(a0), -0.4 + 1.1 * math.sin(a0), 1.85))
+        p1 = Vector((0.6 + 1.1 * math.cos(a1), -0.4 + 1.1 * math.sin(a1), 1.85))
+        c = (0.15, 0.35, 0.75) if i % 2 == 0 else (0.97, 0.97, 0.95)
+        mb.face([p0, p1, tip], FABRIC, c, (p1 - p0).cross(tip - p0).normalized())
+
+
+def seawall_corner(mb, *, seed=46):
+    """Stone pier at a sea-wall corner: 1.4 m square from the sand (-3 m) to 0.9 m above the promenade, with a
+    coping cap and ball finial; pivot at promenade level, centre."""
+    wbox(mb, -0.7, 0.7, -0.7, 0.7, -3.0, 0.75, STONE, (0.68, 0.66, 0.6), skip=("-z",))
+    wbox(mb, -0.85, 0.85, -0.85, 0.85, 0.75, 0.95, STONE, (0.8, 0.78, 0.72), skip=("-z",))
+    if mb.lod < 2:
+        cyl(mb, (0, 0, 0.95), (0, 0, 1.45), 0.25, 8 if mb.lod == 0 else 5, STONE, (0.8, 0.78, 0.72), smooth=False)
+
+
+for _v in range(3):
+    reg("A5", "Seafront", f"Seafront_Hotel_W10_{'ABC'[_v]}", seafront_hotel, MODULE, variant=_v)
+reg("A5", "Seafront", "Seafront_ChipKiosk", chip_kiosk, (400, 160, 40))
+reg("A5", "Seafront", "Seafront_PromShelter", prom_shelter, (400, 200, 100))
+reg("A5", "Seafront", "Seafront_Deckchairs", deckchairs, (200, 120, 40))
+reg("A5", "Seafront", "Seafront_WindbreakParasol", windbreak_parasol, (200, 100, 40))
+reg("A5", "Seafront", "Seafront_SeaWallCorner", seawall_corner, (120, 80, 24))
+
 reg("A8", "OldTown", "OldTown_ChurchyardWall_W10", churchyard_wall, (200, 60, 24))
 reg("A8", "OldTown", "OldTown_Gravestones", gravestones, (200, 100, 40))
 reg("A8", "OldTown", "OldTown_Church_StMarks", church_stmarks, MODULE)

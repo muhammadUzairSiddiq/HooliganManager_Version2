@@ -1847,6 +1847,8 @@ namespace HooliganManager.NewCity.EditorTools
         // level; a sea wall (kit promenade) drops 3 m to the beach (z -40..-8, sand, walkable, three flights of
         // steps with ramps); the sea beyond is not walkable. The big wheel (landmark) stands on a plinth at
         // the east end; hotels, arcade and the chippy face the sea; beach bars on the promenade.
+        // 24 Dec gameplay pass: own seaside hotels (3 floors) only outside the A7 border band, no 3 m gaps on the
+        // Parade, police vans at the kerb, dressed backland, kiosks/shelters/beach dressing, animated shoreline.
         // =====================================================================================
         const float Beach = -3f;
 
@@ -1857,7 +1859,8 @@ namespace HooliganManager.NewCity.EditorTools
             g.Slab("beach W", Rect.MinMaxRect(-150, -40, 110, -8), Beach, GB.Sand);
             g.Slab("beach S", Rect.MinMaxRect(110, -40, 140, -24), Beach, GB.Sand);
             g.Slab("beach E", Rect.MinMaxRect(140, -40, 150, -8), Beach, GB.Sand);
-            g.Slab("sea", Rect.MinMaxRect(-150, -70, 150, -40), -2.9f, GB.Water, true, 1f);
+            var sea = g.Slab("sea", Rect.MinMaxRect(-150, -70, 150, -40), -2.9f, GB.Water, true, 1f);
+            SeafrontWaves(sea.transform.parent);
 
             g.Road("Marine Parade", -150, 12, 150, 12, 12);
             g.Road("Brunel Street", 20, 18, 20, 70, 10);
@@ -1868,15 +1871,23 @@ namespace HooliganManager.NewCity.EditorTools
             g.Zone("Promenade", -150, -8, 150, 3, GB.Plaza, .03f);
 
             // seafront buildings (facades to the sea)
-            g.Row("Seafront hotels W", -150, 21, -66, 31, 3, 5f, Facing.South, RowEnds.Ends);
+            HotelRow(g, "Seafront hotels W", Rect.MinMaxRect(-150, 21, -66, 31), 0);
             LaterFacade(g, "Golden Mile Arcade", Rect.MinMaxRect(-62, 21, -46, 37), Facing.South, 11f, GB.Shop, KitA58, "Seafront_Arcade_W16");
-            g.Row("Seafront hotels M", -42, 21, -21, 31, 3, 5f, Facing.South, RowEnds.Ends);
+            HotelRow(g, "Seafront hotels M", Rect.MinMaxRect(-42, 21, -18, 31), 1);          // abuts the chippy: no 3 m gap
             LaterFacade(g, "Seafront chippy", Rect.MinMaxRect(-18, 21, -6.4f, 31.6f), Facing.South, 11.8f, GB.Shop, "Buildings", "CornerShop_Chippy_L");
-            g.Row("Parade shops", -3, 21, 12, 31, 2, 5f, Facing.South, RowEnds.None);
+            g.Row("Parade shops", -6.4f, 21, 12, 31, 2, 5f, Facing.South, RowEnds.None);
             g.Row("Seafront back W", -150, 61, 12, 70, 2, 5f, Facing.North, RowEnds.Ends);
             g.Row("Parade shops E", 28, 21, 91, 31, 2, 5f, Facing.South, RowEnds.Ends);
             g.Row("Seafront back M", 28, 61, 91, 70, 2, 5f, Facing.North, RowEnds.Ends);
-            g.Row("Seafront hotels E", 109, 21, 150, 31, 3, 5f, Facing.South, RowEnds.Ends);
+            HotelRow(g, "Seafront hotel E", Rect.MinMaxRect(109, 21, 119, 31), 2);
+            g.Row("Parade shops far E", 119, 21, 150, 31, 2, 5f, Facing.South, RowEnds.Ends);   // A7 border band: 2 floors
+
+            // backland behind the Parade: hotel car park, B&B gardens, yards (no bare ground)
+            g.Zone("Hotel car park", -140, 38, -70, 56, GB.Asphalt, .05f);
+            g.Zone("B&B gardens", -66, 36, 8, 57, GB.Grass, .05f);
+            g.Zone("Parade back yards", 28, 34, 91, 58, GB.Yard, .05f);
+            g.Zone("Hotel yard E", 109, 34, 150, 46, GB.Yard, .05f);
+            foreach (var x in new[] { -128f, -110f, -92f }) { NorthEndBays(g, x, 41f, 180f, (int)-x); NorthEndBays(g, x, 53f, 0f, (int)-x + 1); }
             g.Row("Harbour Road row", 109, 49, 150, 58, 2, 5f, Facing.South, RowEnds.Ends);
 
             // beach bars on the promenade (serving hatch to the promenade)
@@ -1938,8 +1949,8 @@ namespace HooliganManager.NewCity.EditorTools
             g.Point(A5_ShopChippy, P.Shop, "Seafront chippy", -12, 19.5f, 2.5f);
             g.Point(A5_Arrival, P.Arrival, "ARRIVAL (from the station)", 100, 64, 6f);
             g.Point(A5_Extraction, P.Extraction, "EXTRACTION (Brunel Street)", 20, 64, 6f);
-            g.Point(A5_PoliceBayParade, P.PoliceBay, "Police vans (Marine Parade)", -100, 9, 3f, new Vector3(8, 0, 3.2f));
-            g.Point(A5_PoliceBayWheel, P.PoliceBay, "Police vans (by the wheel)", 100, -3, 3f, new Vector3(8, 0, 3.2f));
+            g.Point(A5_PoliceBayParade, P.PoliceBay, "Police vans (Marine Parade)", -100, 7.2f, 3f, new Vector3(8, 0, 3.2f));
+            g.Point(A5_PoliceBayWheel, P.PoliceBay, "Police vans (by the wheel)", 118, 7.2f, 3f, new Vector3(8, 0, 3.2f));
             g.Point(A5_LaneEast, P.SpawnLane, "From EAST DOCKS", 146, 40, 6f);
             g.Point(A5_LaneWest, P.SpawnLane, "Marine Parade west", -146, 12, 6f);
             g.Point(A5_CameraStart, P.CameraStart, "Camera start", 0, 2, 2f);
@@ -1947,24 +1958,98 @@ namespace HooliganManager.NewCity.EditorTools
             g.Route(A5_RoutePromenade, "Promenade stroll", false, new[] { V(-145, 0), V(105, 0) }, A5_CornerPromenade);
             g.Route(A5_RouteParade, "Marine Parade shoppers", false, new[] { V(-145, 19.5f), V(145, 19.5f) }, A5_CornerArcade, A5_ShopChippy);
 
+            SeafrontPieces(g);
             if (d != null) DressSeafront(d);
+        }
+
+        const string KitSeafront = "Seafront";
+        const string WavesMaterialPath = "Assets/NewCity/Art/Materials/Seafront_Waves.mat";
+
+        /// <summary>Seaside hotels (10 m modules, 3 floors, bay windows) filling footprint r, fronts to the sea (south).</summary>
+        static void HotelRow(Greybox g, string name, Rect r, int seed)
+        {
+            var box = g.Building(name, r.xMin, r.yMin, r.xMax, r.yMax, 3 * Greybox.Storey, GB.TerraceAlt);
+            var d = g.Dress; if (d == null) return;
+            LaterFrame(Facing.South, r, out var origin, out var dir, out float yaw, out float length);
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / 10f));
+            float w = length / n; bool any = false;
+            for (int i = 0; i < n; i++)
+                if (d.KitPiece(KitSeafront, "Seafront_Hotel_W10_" + "ABC"[(seed + i) % 3], origin + dir * (i * w), yaw, new Vector3(w / 10f, 1f, 1f))) any = true;
+            if (any) Greybox.StripVisual(box);
+        }
+
+        static void SeafrontPiece(Greybox g, string name, string model, float x, float z, float yaw, Vector3 size, float y = 0f)
+        {
+            var d = g.Dress;
+            bool sideways = Mathf.Abs(Mathf.Abs(yaw) - 90f) < 1f;
+            var foot = sideways ? new Vector3(size.z, size.y, size.x) : size;
+            LaterBlocker(g, name, x, z, foot, y, d != null && d.KitPiece(KitSeafront, model, new Vector3(x, y, z), yaw, Vector3.one));
+        }
+
+        static void SeafrontDecor(Greybox g, string model, float x, float z, float yaw, float y = 0f) =>
+            g.Dress?.KitPiece(KitSeafront, model, new Vector3(x, y, z), yaw, Vector3.one);
+
+        static void SeafrontPieces(Greybox g)
+        {
+            // promenade: chip kiosks (hatch to the promenade), Victorian shelters (open to the sea)
+            foreach (var x in new[] { -120f, 75f }) SeafrontPiece(g, "Chip kiosk", "Seafront_ChipKiosk", x, -4.5f, 180f, new Vector3(3f, 2.7f, 2.4f));
+            foreach (var x in new[] { -130f, 60f }) SeafrontPiece(g, "Prom shelter", "Seafront_PromShelter", x, -1f, 0f, new Vector3(6f, 3.6f, 3f));
+            // sea-wall corner piers where the wheel plinth meets the wall (decor: the wall already blocks)
+            foreach (var p in new[] { V(110, -8), V(140, -8), V(110, -24), V(140, -24) }) SeafrontDecor(g, "Seafront_SeaWallCorner", p.x, p.y, 0f);
+            // beach: deckchairs and windbreaks on the sand, clear of the groynes, steps and the beach corner
+            foreach (var p in new[] { V(-102, -22), V(-44, -18), V(18, -22), V(96, -20) }) SeafrontDecor(g, "Seafront_Deckchairs", p.x, p.y, 0f, Beach);
+            foreach (var p in new[] { V(-118, -27), V(-72, -19), V(36, -27), V(4, -31) }) SeafrontDecor(g, "Seafront_WindbreakParasol", p.x, p.y, 0f, Beach);
+        }
+
+        /// <summary>Animated shoreline: 10 x 12 m plane tiles along the waterline with the HooliganCity/SeafrontWaves shader
+        /// (local +Z to the shore). Not static, so NewCityCombine and static batching leave the object-space mask intact.</summary>
+        static void SeafrontWaves(Transform parent)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(WavesMaterialPath);
+            if (!mat)
+            {
+                var shader = Shader.Find("HooliganCity/SeafrontWaves");
+                if (!shader) { Debug.LogWarning("[NewCity] SeafrontWaves shader not imported yet: shoreline waves skipped."); return; }
+                mat = new Material(shader) { name = "Seafront_Waves" };
+                AssetDatabase.CreateAsset(mat, WavesMaterialPath);
+            }
+            var root = new GameObject("Shoreline waves");
+            root.transform.SetParent(parent, false);
+            for (float x = -145f; x < 150f; x += 10f)
+            {
+                var tile = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                Object.DestroyImmediate(tile.GetComponent<Collider>());
+                tile.name = "Waves " + x;
+                tile.transform.SetParent(root.transform, false);
+                tile.transform.localPosition = new Vector3(x, -2.85f, -40f);
+                tile.transform.localScale = new Vector3(1f, 1f, 1.2f);
+                var mr = tile.GetComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
         }
 
         static void DressSeafront(Dresser d)
         {
-            d.Vehicle("PoliceVan", -100f, 9f, 90f);
-            d.Vehicle("PoliceVan", 100f, -3f, 90f);
-            d.Vehicle("PoliceCar", 97f, 40f, 0f);
-            d.Vehicle("Bus_SingleDeck", -30f, 15.4f, -90f);
+            d.Vehicle("PoliceVan", -100f, 7.2f, 90f);
+            d.Vehicle("PoliceVan", 118f, 7.2f, 90f);
+            d.Vehicle("PoliceCar", 95.05f, 40f, 0f);
+            d.Vehicle("Bus_SingleDeck", -30f, 16.7f, -90f);
+            d.Prop("Bus_Stop", -30f, 19.4f, 180f);
             string[] cars = { "Car_Hatchback_Orange", "Car_Saloon_Blue", "Car_Estate_Green", "Car_SUV_Silver", "Car_Hatchback_White", "Taxi_Cab" };
             int k = 0;
             for (float x = -144f; x < 146f; x += 12f, k++)
-                if (Mathf.Abs(x - 20f) > 9f && Mathf.Abs(x - 100f) > 10f && Mathf.Abs(x + 30f) > 9f && Mathf.Abs(x + 100f) > 8f && k % 4 != 3) d.Vehicle(cars[k % cars.Length], x, 15.4f, -90f);
+                if (Mathf.Abs(x - 20f) > 9f && Mathf.Abs(x - 100f) > 10f && Mathf.Abs(x + 30f) > 9f && k % 4 != 3) d.Vehicle(cars[k % cars.Length], x, 16.95f, -90f);
             for (float x = -140f; x < 140f; x += 20f) { if (x < 105f || x > 145f) d.Lamp(x, 4.5f); }
-            foreach (var x in new[] { -130f, -95f, -55f, -15f, 15f, 70f }) d.Prop("Bench", x, -6f, 180f);
+            foreach (var x in new[] { -95f, -55f, -15f, 15f, 90f }) d.Prop("Bench", x, -6f, 180f);
             foreach (var p in new[] { V(-84, -4), V(-66, -4), V(22, -4), V(40, -4) }) d.Prop("Cafe_TableSet", p.x, p.y, 0f);
             foreach (var p in new[] { V(-84, -4), V(40, -4) }) d.Prop("Cafe_Parasol", p.x, p.y, 0f);
             foreach (var x in new[] { -120f, -50f, 0f, 90f }) d.Prop("Bin", x, 2.5f, 0f);
+            foreach (var x in new[] { -116f, 79f }) d.Prop("Bin", x, -6.5f, 0f);
+            int seed = 131;
+            foreach (var t in new[] { V(-60, 46), V(-40, 52), V(-20, 44), V(0, 52), V(-145, 46), V(-68, 46) }) d.Tree(t.x, t.y, 1f, seed++);
+            foreach (var p in new[] { V(-50, 40), V(-10, 40) }) d.Prop("Picnic_Bench", p.x, p.y, 0f);
 
             int[] cheer = { 0, 1, 4, 5, 6, 7 }, idle = { 5, 1, 0 };
             d.Crowd("Drinkers: beach bar", CityCrowd.Kit.Rival, Rect.MinMaxRect(-82, -.5f, -67, 4), 14, new Vector3(-74.5f, 0, -4), cheer, 131);
