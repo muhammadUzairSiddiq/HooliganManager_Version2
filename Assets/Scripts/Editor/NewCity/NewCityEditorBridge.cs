@@ -201,6 +201,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (NewCityPerfBuild.Handles(command)) NewCityPerfBuild.Run(command);   // 23 Dec perf-lane: Windows dev build for perf-frames.txt
                 else if (NewCityLightProbes.Handles(command)) NewCityLightProbes.Run(command);   // 23 Dec perf-lane: per-area light probe grid
                 else if (command.StartsWith("gp-shots:")) HooliganManager.Frontend.EditorTools.Wp15GameplayShots.Begin(command.Substring(9));
+                else if (NewCityBackdropKit.Handles(command)) NewCityBackdropKit.Run(command);   // 24 Dec perf-lane: kit-building backdrop ring
                 else if (command == "wp15-shots") HooliganManager.Frontend.EditorTools.Wp15Shots.Run();
                 else if (command.StartsWith("loading-art:capture")) HooliganManager.Frontend.EditorTools.Wp15LoadingArtCapture.Begin(command.Length > 20 ? command.Substring(20) : "");   // 24 Dec: loading backgrounds from the game (loading-art:capture[:home|:police])
                 else if (command.StartsWith("motion-strip")) HooliganManager.Frontend.EditorTools.Wp15MotionStrip.Begin(command.Length > 13 ? command.Substring(13) : "");   // 24 Dec: 5-frame UI motion strip (motion-strip:menu / motion-strip:loading), Play mode

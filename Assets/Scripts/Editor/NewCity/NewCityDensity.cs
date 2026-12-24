@@ -364,13 +364,30 @@ namespace HooliganManager.NewCity.EditorTools
             }
         }
 
+        /// <summary>24 Dec: the ring is built from the real kit buildings (lowest LOD, combined per side, see NewCityBackdropKit); the procedural blocks stay as the fallback when the kit is not imported.</summary>
+        void BuildBackdrop()
+        {
+            if (!NewCityBackdropKit.Available) { BuildBackdropBlocks(); return; }
+            var g = groundRect;
+            var host = new GameObject("Backdrop ring (visual only)").transform; host.SetParent(root, false);
+            var exits = new List<(int side, float a, float b)>();
+            for (int i = 0; i < roads.Count; i++)
+            {
+                var r = roads[i];
+                if (roadAlongX[i]) { if (r.xMin <= g.xMin + 16f) exits.Add((0, r.yMin, r.yMax)); if (r.xMax >= g.xMax - 16f) exits.Add((1, r.yMin, r.yMax)); }
+                else { if (r.yMin <= g.yMin + 16f) exits.Add((2, r.xMin, r.xMax)); if (r.yMax >= g.yMax - 16f) exits.Add((3, r.xMin, r.xMax)); }
+            }
+            NewCityBackdropKit.Build(host, g, exits, BackdropMaterial(), DressFolder + "Backdrop", root.parent.name.Replace(" ", "_") + "_", out int mod, out int tris);
+            BackdropBlocks += mod; BackdropTris += tris;
+        }
+
         /// <summary>
         /// Cheap city all round the area (developer 19 Dec: no borders, void or mesh ends in frame): rows of terraces
         /// and rooftops on a pavement/road ground, one vertex-coloured mesh and one material per side (4 draw calls,
         /// no shadows cast, no colliders, under the NavMesh-ignored Dressing root). Roads that reach the area edge run
         /// on through gaps in the ring into the distance fog.
         /// </summary>
-        void BuildBackdrop()
+        void BuildBackdropBlocks()
         {
             var g = groundRect; float depth = CityArea.BackdropDepth;
             var host = new GameObject("Backdrop ring (visual only)").transform; host.SetParent(root, false);
