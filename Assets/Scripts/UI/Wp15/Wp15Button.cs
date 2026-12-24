@@ -124,12 +124,13 @@ namespace HooliganManager.UIKit.Wp15
                 if (accent == Wp15Accent.Steel && Wp15Glass.Round) Build3D(size, 6, Color.white, GlassDrop, 1f, Wp15Glass.Round);
                 else Build3D(size, 6, Wp15Style.Face(accent), Wp15Style.Base(accent), .85f);
                 content = Wp15Ui.Rect("Content", face); Wp15Ui.Fill(content);
-                if (Wp15Glass.Available && (iconId == "plus" || iconId == "back"))
+                if (Wp15Glass.Available && (iconId == "plus" || iconId == "back" || iconId == "close"))
                 {   // 24 Dec theme: "+" and back are bold white glyphs (the 3D medallion icons read as a small round icon on a button)
                     iconColor = Color.white;
                     icon = Wp15Ui.Image("Icon", content, null, Color.white); icon.enabled = false; Wp15Ui.Fill(icon.rectTransform);
                     float s = size - 6;
                     if (iconId == "plus") { Bar(s * .5f, s * .15f, 0, 0, 0); Bar(s * .5f, s * .15f, 0, 0, 90); }
+                    else if (iconId == "close") { Bar(s * .46f, s * .14f, 0, 0, 45); Bar(s * .46f, s * .14f, 0, 0, -45); }   // bold white X
                     else
                     {
                         float len = s * .36f, k = len * .3536f, vx = -s * .13f;

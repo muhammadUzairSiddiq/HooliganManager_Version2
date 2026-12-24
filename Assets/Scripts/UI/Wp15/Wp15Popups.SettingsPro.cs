@@ -21,13 +21,19 @@ namespace HooliganManager.UIKit.Wp15
 
         const float RowH = 120f, BodyW = 1450f;
         static readonly string[] ProTabs = { "Audio", "Graphics", "Controls", "Account", "Privacy", "About" };
-        static readonly string[] ProIcons = { "sound", "gear", "move", "user", "gear", "gear" };
+        static readonly string[] ProIcons = { "sound", "monitor", "move", "user", "shield", "info" };   // 24 Dec: own icon per tab
 
         public static void SettingsPro() => SettingsPro(0);
 
         public static void SettingsPro(int tab)
         {
             var panel = Frame("SettingsPopup", 2000, 980, 20, false);
+            if (!MobileLifecycle.InMatch && panel.transform.parent && panel.transform.parent.parent is Transform popupRoot)
+            {   // 24 Dec: blurred key art + dim behind the card, like the shop (in a match the game stays visible under the dim)
+                var cover = Wp15CoverImage.Create(popupRoot, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath), "SettingsBackdrop");
+                cover.image.color = new Color(.36f, .38f, .42f, 1f); cover.transform.SetAsFirstSibling();
+                if (popupRoot.Find("Dim") is Transform d && d.GetComponent<Image>() is Image di) di.color = new Color(.02f, .03f, .06f, .62f);
+            }
             Wp15Ui.Ribbon(panel.transform, "Settings", Wp15Accent.Reward, Wp15Anchor.Top, 0, -38, 640, 84, 52);
             CloseButton(panel);
             var tabs = Wp15Ui.Rect("Tabs", panel.transform, Wp15Anchor.TopLeft, 36, 70, 400, 860);
@@ -65,7 +71,6 @@ namespace HooliganManager.UIKit.Wp15
         static RectTransform ProRow(Transform parent, string label, string sub = null)
         {
             var card = Wp15Ui.Panel("Row_" + label, parent, Wp15Anchor.TopLeft, 0, 0, BodyW, RowH, null, null, true);
-            if (Wp15Glass.Row) { card.sprite = Wp15Glass.Row; card.type = Image.Type.Sliced; card.color = new Color(1, 1, 1, .9f); }   // 24 Dec theme: glass row inside the glass panel
             Wp15Ui.Size(card, BodyW, RowH);
             Wp15Ui.Text(card.transform, label, Wp15Anchor.Left, 30, sub != null ? 16 : 0, 520, 60, 34, T.text, true);
             if (sub != null) Wp15Ui.Text(card.transform, sub, Wp15Anchor.Left, 30, -26, 560, 40, 24, T.textMuted);
@@ -170,10 +175,8 @@ namespace HooliganManager.UIKit.Wp15
         {
             TogglePro(p, "Personalised ads", "Off = ads are not tailored to you", ConsentService.PersonalisedAds, on => ConsentService.Set(ConsentChoice.Custom, on, ConsentService.Analytics));
             TogglePro(p, "Analytics", "Anonymous usage data", ConsentService.Analytics, on => ConsentService.Set(ConsentChoice.Custom, ConsentService.PersonalisedAds, on));
-            ButtonPro(p, "Privacy policy", string.IsNullOrEmpty(PrivacyPolicyUrl) ? "Link not set yet" : "Opens in your browser", "Read policy", () =>
-            {
-                if (string.IsNullOrEmpty(PrivacyPolicyUrl)) Wp15Toast.Show("Privacy policy link not available yet"); else Application.OpenURL(PrivacyPolicyUrl);
-            });
+            if (!string.IsNullOrEmpty(PrivacyPolicyUrl))   // 24 Dec: the row only shows once a policy URL is set
+                ButtonPro(p, "Privacy policy", "Opens in your browser", "Read policy", () => Application.OpenURL(PrivacyPolicyUrl));
             ButtonPro(p, "Consent screen", MobileLifecycle.InMatch ? "Available from the main menu" : "Show the full consent choices again", "Review", () =>
             {
                 if (MobileLifecycle.InMatch) { Wp15Toast.Show("Open this from the main menu"); return; }

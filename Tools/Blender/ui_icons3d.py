@@ -335,6 +335,19 @@ def build(id, m):
     elif id == "flag_broken":   # 24 Dec: defeat (snapped pole, torn red flag)
         cyl(.05, 1.1, (-.55, 0, -.5), (0, -6, 0), m["brass"]); cyl(.05, .9, (.05, 0, .1), (0, 64, 0), m["brass"]); sph(.09, (.45, 0, .3), m=m["gold"])
         box((.9, .05, .55), (.0, -.02, -.25), (0, 20, 0), m["red"], .02); box((.35, .05, .3), (.42, -.02, -.5), (0, 35, 0), m["red"], .02)
+    elif id == "monitor":   # 24 Dec: settings Graphics tab (screen on a stand, sliders on the screen)
+        box((1.75, .16, 1.1), (0, 0, .25), m=m["black"], bevel=.08); box((1.55, .05, .9), (0, -.08, .25), m=m["screen"], bevel=.02)
+        for k, x in enumerate((-.25, .2, -.05)):
+            box((1.1, .03, .05), (0, -.12, .5 - k * .25), m=m["white"], bevel=0); cyl(.08, .06, (x, -.14, .5 - k * .25), (90, 0, 0), m["gold"], 24, .01)
+        cyl(.1, .45, (0, .02, -.5), m=m["dsteel"]); box((.95, .55, .09), (0, .02, -.75), m=m["dsteel"], bevel=.04)
+    elif id == "shield":   # 24 Dec: settings Privacy tab (blue shield, gold padlock)
+        sh = [(-.8, .8), (.8, .8), (.8, .1), (.45, -.5), (0, -.9), (-.45, -.5), (-.8, .1)]
+        prism(sh, .22, (0, .05, 0), m=m["silver"], bevel=.05)
+        prism([(x * .82, z * .82 + .01) for x, z in sh], .1, (0, -.12, 0), m=m["blue"], bevel=.03)
+        tor(.2, .055, (0, -.2, .23), (90, 0, 0), m["silver"]); box((.56, .14, .42), (0, -.22, -.08), m=m["gold"], bevel=.05)
+        cyl(.06, .06, (0, -.3, -.02), (90, 0, 0), m["black"], 24, .01); box((.05, .06, .14), (0, -.3, -.13), m=m["black"], bevel=0)
+    elif id == "info":   # 24 Dec: settings About tab (blue medallion with a white "i")
+        medallion(m, m["blue"]); sph(.13, (0, -.22, .4), m=m["white"]); box((.2, .1, .62), (0, -.22, -.15), m=m["white"], bevel=.04)
     elif id == "cur_cash":
         for k in range(5): box((1.5, .8, .08), (0, 0, -.45 + k * .1), (0, 0, k * 3 - 6), m["cash"], .01)
         box((.3, .82, .54), (0, 0, -.25), m=m["gold"], bevel=.01); box((1.5, .8, .08), (.1, -.1, .2), (0, 0, 8), m["cash"], .01)
@@ -356,7 +369,7 @@ ICONS = ["crew", "flag", "cart", "trophy", "gear", "play", "back", "close", "che
          "globe", "link", "medkit", "sound", "vibrate", "speed", "token", "ad", "move", "attack", "guard", "patrol", "retreat", "regroup",
          "special", "stop", "arrest", "cell", "intervene", "separate", "contain", "block", "disperse", "support", "backup", "escort", "van", "lock",
          "cur_cash", "cur_gems", "cur_supplies", "cur_intel", "scout", "split", "settle", "run", "leader",
-         "crest", "coach", "helmet", "radio", "flag_broken"]   # 24 Dec: emblems replace every UI portrait
+         "crest", "coach", "helmet", "radio", "flag_broken", "monitor", "shield", "info"]   # 24 Dec: emblems replace every UI portrait
 
 def build_lock(m):
     tor(.45, .11, (0, 0, .35), (90, 0, 0), m["steel"]); box((1.3, .55, 1.0), (0, 0, -.35), m=m["brass"], bevel=.1)

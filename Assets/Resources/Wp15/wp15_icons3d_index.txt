@@ -57,3 +57,6 @@ icon_coach
 icon_helmet
 icon_radio
 icon_flag_broken
+icon_monitor
+icon_shield
+icon_info

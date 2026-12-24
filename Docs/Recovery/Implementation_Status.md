@@ -23,6 +23,11 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - Rounded masked square with a navy-to-team gradient (green crew, red rival, steel-blue police), a soft bottom shadow and a 1 px gold hairline; selected adds a gold glow.
   - The registry portrait sits on the bottom edge; without one, the crest or helmet emblem is shown. The existing HP/STA bars and rings are kept.
   - Police rows use `policeRegistry.officerTypes` by team index (helmet until unity-lane fills it). Menus stay character-free.
+- **Manager review of the Unity captures (next commit):**
+  - Level complete (15 / 15b) rebuilt in the Victory style: blurred game snapshot (key art when there is no game camera), centred glass card, trophy over rays, 3 stars, "Level N complete", unlock card with its 3D icon, Continue (8 s safety close). The old opaque band is gone.
+  - Settings: key-art backdrop + dim outside a match, rows back to the navy glass panel (the glass-row tint read as grey), bold white X on close. Own tab icons (new 3D monitor, shield-lock and info). The privacy policy row only shows once a URL is set.
+  - Main menu and Mode Select: without a career (no save loaded, a new player, or no firm and no lads) they show Level 1, an empty bar and "Press Play to start your firm". Cause: `PlayerProgression.Level` returns "all done" when there is no save (so nothing is locked by accident), and the edit-mode shots have no save.
+  - wp15-shots adds 02_gdpr, 16_crew, 17_missions, 18_ranks (the last three open DashboardScene unsaved and call `LandscapeFrontEnd.Navigate`).
 - **Evidence:** offline runtime compile, plus `player-compile` with 0 errors on android/ios dev/release for every commit.
 - **Open:**
   - Play-mode check and captures by unity-lane: menu, Mode Select, shop, result, loading, both HUDs, crew / missions / ranks.

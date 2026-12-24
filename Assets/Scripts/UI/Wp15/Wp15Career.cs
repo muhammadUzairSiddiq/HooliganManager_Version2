@@ -117,12 +117,12 @@ namespace HooliganManager.UIKit.Wp15
     }
 
     /// <summary>
-    /// "LEVEL 3 COMPLETE": a full-width band with 3 stars and the next unlock's icon. 2.5 s or a tap closes it; then the unlock
+    /// "Level 3 complete": blurred game, centred glass card, trophy, 3 stars, the next unlock with its 3D icon, Continue (8 s safety close); then the unlock
     /// coach line (Wp15UnlockCoach) points at the new tile. One message at a time: it holds the coach and toasts while shown.
     /// </summary>
     public sealed class Wp15LevelBanner : MonoBehaviour
     {
-        public const float Hold = 2.5f;
+        public const float Hold = 8f;   // 24 Dec: Continue closes it; 8 s is only a safety so the coach is never held forever
         static Wp15LevelBanner open;
         public static bool Showing => open;
         float closeAt; CanvasGroup group; bool closing;
@@ -139,20 +139,45 @@ namespace HooliganManager.UIKit.Wp15
             var root = safe.parent; if (Application.isPlaying) DontDestroyOnLoad(root.gameObject);
             var b = root.gameObject.AddComponent<Wp15LevelBanner>(); open = b;
             b.group = Wp15Ui.Group(b); b.closeAt = Time.unscaledTime + Hold;
-            var hit = Wp15Ui.Dim(root, true); hit.color = new Color(0, 0, 0, .28f);
-            hit.gameObject.AddComponent<Button>().onClick.AddListener(b.Close);   // tap anywhere closes
-            var band = Wp15Ui.Image("Band", safe, Wp15Atlas.Get("panel"), T.ink1, false);
-            band.type = Image.Type.Sliced;
-            var brt = band.rectTransform; brt.anchorMin = new Vector2(0, .5f); brt.anchorMax = new Vector2(1, .5f); brt.sizeDelta = new Vector2(0, 300); brt.anchoredPosition = new Vector2(0, 60);
-            var edge = Wp15Ui.Image("Edge", band.transform, Wp15Atlas.Get("fadeV"), new Color(acc.r, acc.g, acc.b, .45f));
-            var ert = edge.rectTransform; ert.anchorMin = Vector2.zero; ert.anchorMax = Vector2.one; ert.offsetMin = ert.offsetMax = Vector2.zero;
-            Wp15Premium.Stars(band.transform, Wp15Anchor.Top, 0, -54, 3, 3, 84);
-            Wp15Ui.Text(band.transform, "LEVEL " + level + " COMPLETE", Wp15Anchor.Center, 0, -6, 1400, 110, T.d1, T.text, true, TextAlignmentOptions.Center);
+            // 24 Dec theme (manager review of the L3 capture): the Victory style instead of a full-width band. Blurred game behind, a
+            // centred glass card, trophy over gold rays, 3 stars, "Level 3 complete" in large Lilita, the unlock card with its 3D icon and
+            // Continue. A tap outside the card or Continue closes it.
+            bool policeMode = mode == PlayerProgression.Mode.Police;
+            Wp15Backdrop.Create(root, new Color(.62f, .66f, .74f, 1f));
+            var hit = Wp15Ui.Dim(root, true); hit.color = new Color(.02f, .03f, .07f, .55f); hit.transform.SetSiblingIndex(1);
+            hit.gameObject.AddComponent<Button>().onClick.AddListener(b.Close);   // tap outside closes
+            var card = Wp15Ui.Panel("Card", safe, Wp15Anchor.Center, 0, 60, 1180, 780);
+            var crt = card.rectTransform;
+            var rays = Wp15Ui.Image("Rays", card.transform, Wp15Anchor.Top, 0, -470, 900, 900, Wp15Atlas.Get("rays"), new Color(1f, .84f, .47f, .3f));
+            rays.raycastTarget = false; rays.transform.SetAsFirstSibling(); if (Application.isPlaying) rays.gameObject.AddComponent<Wp15Spin>().degreesPerSecond = 8f;
+            var halo = Wp15Ui.Image("Halo", card.transform, Wp15Anchor.Top, 0, -330, 620, 620, Wp15Atlas.Get("glow"), new Color(1f, .78f, .35f, .5f));
+            halo.raycastTarget = false; halo.transform.SetSiblingIndex(1);
+            var trophy = Wp15Ui.Image("Trophy", card.transform, Wp15Anchor.Top, 0, -250, 360, 360, Wp15Atlas.Icon("trophy"), Color.white);
+            trophy.preserveAspect = true; trophy.raycastTarget = false;
+            { var sh = trophy.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .55f); sh.effectDistance = new Vector2(0, -18); }
+            Wp15Premium.Stars(card.transform, Wp15Anchor.Top, 0, 130, 3, 3, 96);
+            var title = Wp15Ui.Text(card.transform, "Level " + level + " complete", Wp15Anchor.Top, 0, 240, 1080, 140, 120, Color.white, true, TextAlignmentOptions.Center);
+            title.enableAutoSizing = true; title.fontSizeMin = 70; title.textWrappingMode = TextWrappingModes.NoWrap; Wp15Style.Title(title, policeMode);
             Wp15Career.UnlockAt(mode, level + 1, out var name, out var icon);
-            var nextRow = Wp15Ui.Rect("Next", band.transform, Wp15Anchor.Bottom, 0, 30, 640, 64);
-            Wp15Ui.Icon(nextRow, icon, Wp15Anchor.Left, 0, 0, 60, T.reward);
-            Wp15Ui.Text(nextRow, "NEW: " + name, Wp15Anchor.Left, 76, 0, 560, 60, T.h3, T.reward, true);
-            if (Application.isPlaying) { Wp15Motion.SlideIn(brt, new Vector2(-2400, 0), 0f, .32f); Wp15Fx.WinMoment(); }   // edit-mode shots: static frame
+            if (!string.IsNullOrEmpty(name))
+            {
+                var unlock = Wp15Ui.Panel("Unlock", card.transform, Wp15Anchor.Top, 0, 400, 820, 170);
+                var ug = Wp15Glass.Hairline(unlock.transform, .7f); Wp15Ui.FillWidth(ug.rectTransform, 30, 30, 0, 2);
+                var ib = Wp15Ui.Image("IconGlow", unlock.transform, Wp15Anchor.Left, 10, 0, 180, 180, Wp15Atlas.Get("glow"), new Color(acc.r, acc.g, acc.b, .45f)); ib.raycastTarget = false;
+                var ic = Wp15Ui.Image("Icon", unlock.transform, Wp15Anchor.Left, 30, 0, 140, 140, Wp15Atlas.Icon(icon), Color.white); ic.preserveAspect = true; ic.raycastTarget = false;
+                var nw = Wp15Ui.Text(unlock.transform, "NEW", Wp15Anchor.Left, 200, -32, 560, 44, 34, Wp15Glass.Gold, true); nw.characterSpacing = 10;
+                var nm = Wp15Ui.Text(unlock.transform, name, Wp15Anchor.Left, 200, 26, 580, 80, 66, Color.white, true);
+                nm.enableAutoSizing = true; nm.fontSizeMin = 40; nm.textWrappingMode = TextWrappingModes.NoWrap;
+                if (Application.isPlaying) Wp15Motion.Pop((RectTransform)unlock.transform, .35f, .7f, .3f);
+            }
+            var go = Wp15Ui.Button(card.transform, "Continue", "play", policeMode ? Wp15Accent.Police : Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 50, 560);
+            go.Clicked += b.Close;
+            if (Application.isPlaying)
+            {   // edit-mode shots: static frame
+                Wp15Motion.Open(crt, Wp15Ui.Group(crt), 0f, .85f);
+                Wp15Motion.Pop(trophy.rectTransform, .1f, .3f, .3f); Wp15Motion.Burst(trophy.rectTransform, Wp15Glass.Gold, 18, .4f);
+                Wp15Motion.Punch(title.rectTransform, 1.12f); Wp15Fx.WinMoment();
+            }
             return b;
         }
 

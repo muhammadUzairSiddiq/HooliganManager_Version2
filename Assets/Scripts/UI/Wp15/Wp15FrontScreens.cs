@@ -215,11 +215,16 @@ namespace HooliganManager.UIKit.Wp15
             var p = d ?? (fresh ??= new PlayerData());
             string crew = d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Start your firm";
             UiText.Set(firm, crew); UiText.Set(crewName, crew);
-            int lv = PlayerProgression.Level(PlayerProgression.Mode.Hooligan), max = PlayerProgression.LevelCount(PlayerProgression.Mode.Hooligan);
+            // 24 Dec: no career yet (no save loaded, a new player, or an empty firm) = Level 1 with an empty bar. PlayerProgression.Level
+            // returns "all done" without a save so that nothing is ever locked by accident; that must not show as L7 here.
+            int ladsNow = d?.RecruitedAgents?.Count ?? 0;
+            bool noCareer = d == null || newPlayer || (ladsNow == 0 && string.IsNullOrEmpty(d.FirmName));
+            int max = PlayerProgression.LevelCount(PlayerProgression.Mode.Hooligan);
+            int lv = noCareer ? 1 : PlayerProgression.Level(PlayerProgression.Mode.Hooligan);
             int shownLv = Mathf.Min(lv, max);
             levelBadge.SetText("{0}", shownLv);
             UiText.Set(levelLine, $"Level {shownLv} / {max}");
-            xp.Set(Mathf.Clamp01((lv - 1) / (float)max + .04f));
+            xp.Set(noCareer ? 0f : Mathf.Clamp01((lv - 1) / (float)max + .04f));
             UiText.Set(matchday, $"Matchday {Mathf.Max(1, p.MatchDay)}  <color=#A9B6C8>vs</color>  {(string.IsNullOrEmpty(p.RivalClubName) ? "East Town FC" : p.RivalClubName)}");
 
             int lads = d?.RecruitedAgents?.Count ?? 0; float str = 0;
@@ -227,7 +232,7 @@ namespace HooliganManager.UIKit.Wp15
             UiText.Set(crewLads, lads == 1 ? "1 lad" : $"{lads} lads");
             UiText.Set(crewStr, $"Str {Mathf.RoundToInt(str)}");
             bool more = Wp15Career.NextUnlock(PlayerProgression.Mode.Hooligan, out var next, out _);
-            UiText.Set(crewNext, more ? $"Next unlock: {next} · Lv {Mathf.Min(lv + 1, max)}" : "Every feature unlocked");
+            UiText.Set(crewNext, noCareer ? "Press Play to start your firm" : more ? $"Next unlock: {next} · Lv {Mathf.Min(lv + 1, max)}" : "Every feature unlocked");
             UiText.Set(objDay, $"Matchday {Mathf.Max(1, p.MatchDay)}");
             FillObjectives(d);
             play.SetLabel(newPlayer ? "Start" : "Play");
@@ -325,11 +330,13 @@ namespace HooliganManager.UIKit.Wp15
             if (!locked)
             {   // career level + next unlock
                 var pm = police ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan;
-                int lv = Mathf.Min(PlayerProgression.Level(pm), PlayerProgression.LevelCount(pm)), max = PlayerProgression.LevelCount(pm);
+                var dd = GameManager.Data;   // 24 Dec: no save loaded = Level 1, empty bar (Level() reports "all done" without a save)
+                bool noCareer = dd == null || (police ? false : (dd.RecruitedAgents?.Count ?? 0) == 0 && string.IsNullOrEmpty(dd.FirmName));
+                int lv = noCareer ? 1 : Mathf.Min(PlayerProgression.Level(pm), PlayerProgression.LevelCount(pm)), max = PlayerProgression.LevelCount(pm);
                 Wp15Ui.Text(shape.transform, $"Lv {lv}", Wp15Anchor.TopLeft, 50, 752, 110, 44, 35, Wp15Glass.GoldLight, true);
-                Wp15Ui.Meter(shape.transform, Wp15Anchor.TopLeft, 160, 768, w - 440, 14, Mathf.Clamp01(lv / (float)max), police ? Wp15Theme.Hex(0x4F9BFF) : Wp15Glass.Gold);
+                Wp15Ui.Meter(shape.transform, Wp15Anchor.TopLeft, 160, 768, w - 440, 14, noCareer ? 0f : Mathf.Clamp01(lv / (float)max), police ? Wp15Theme.Hex(0x4F9BFF) : Wp15Glass.Gold);
                 bool more = Wp15Career.NextUnlock(pm, out var next, out _);
-                Wp15Ui.Text(shape.transform, more ? "Next: " + next : "All unlocked", Wp15Anchor.TopRight, 50, 752, 250, 44, 30, Wp15Glass.Body, false, TextAlignmentOptions.MidlineRight);
+                Wp15Ui.Text(shape.transform, noCareer ? "New career" : more ? "Next: " + next : "All unlocked", Wp15Anchor.TopRight, 50, 752, 250, 44, 30, Wp15Glass.Body, false, TextAlignmentOptions.MidlineRight);
             }
 
             // button
