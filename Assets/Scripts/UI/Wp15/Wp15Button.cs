@@ -322,7 +322,7 @@ namespace HooliganManager.UIKit.Wp15
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (!Interactable) { Wp15Motion.Shake((RectTransform)transform, 6f); Wp15Sfx.Error(); return; }
+            if (!Interactable) { Wp15Motion.Shake((RectTransform)transform, 6f); Wp15Sfx.Error(); if (kindTile) Wp15HudFx.FlashIcon((RectTransform)transform, Wp15Atlas.Icon("lock"), ((RectTransform)transform).rect.height * .55f); return; }   // HUD juice: lock flash
             pressed = true;
             if (styled)
             {

@@ -199,7 +199,7 @@ namespace HooliganManager.UIKit.Wp15
                 int row = j / cols, col = j % cols, inRow = Mathf.Min(cols, n - row * cols); j++;
                 var rt = (RectTransform)b.transform;
                 Wp15Ui.Place(rt, Wp15Anchor.TopLeft, (cols - inRow) * step * .5f + col * step + 8f, row * rowH, lastTile, lastTile);
-                if (!was) { b.gameObject.SetActive(true); Wp15Motion.SlideIn(rt, new Vector2(0, -160), 0f, .3f); Wp15Motion.PopNew(rt); if (b.button) { Wp15HudGate.LastRevealed = b.button; Wp15HudGate.LastRevealedAt = Time.unscaledTime; } }
+                if (!was) { b.gameObject.SetActive(true); Wp15Motion.SlideIn(rt, new Vector2(0, -160), 0f, .3f); Wp15Motion.PopNew(rt); Wp15HudFx.GlowOnce(rt, Wp15Glass.Gold, 36f, .25f); if (b.button) { Wp15HudGate.LastRevealed = b.button; Wp15HudGate.LastRevealedAt = Time.unscaledTime; } }
             }
         }
         int lastPerRow = 6; float lastTile = 144f;

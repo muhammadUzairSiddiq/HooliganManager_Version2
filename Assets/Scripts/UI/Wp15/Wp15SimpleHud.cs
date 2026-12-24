@@ -253,6 +253,11 @@ namespace HooliganManager.UIKit.Wp15
                 dot[i].color = s == Wp15GoalState.Done ? Wp15SimpleHud.Good : s == Wp15GoalState.Failed ? Wp15SimpleHud.Bad : s == Wp15GoalState.Current ? Wp15Theme.Current.firm : Wp15SimpleHud.Dim;
                 mark[i].sprite = s == Wp15GoalState.Done ? Wp15Atlas.Icon("check") : s == Wp15GoalState.Failed ? Wp15Atlas.Icon("close") : null;
                 mark[i].enabled = mark[i].sprite;
+                {   // HUD juice: a goal that completes flashes gold with its check popping; a goal that becomes current slides in
+                    var row = dot[i].transform.parent as RectTransform;
+                    if (s == Wp15GoalState.Done && was0 != Wp15GoalState.None) { Wp15HudFx.GlowOnce(row, Wp15Glass.Gold, 18f); if (mark[i].enabled) Wp15Motion.Pop(mark[i].rectTransform, .05f, .3f); }
+                    else if (s == Wp15GoalState.Current && was0 != Wp15GoalState.Current && row && Application.isPlaying && !Wp15Motion.Reduced) Wp15Motion.SlideIn(row, new Vector2(-60, 0), 0f, .25f);
+                }
                 if (s == Wp15GoalState.Done || s == Wp15GoalState.Failed) { Wp15Motion.Punch(dot[i].rectTransform, 1.35f); if (was0 != Wp15GoalState.None) GameAudio.Play(s == Wp15GoalState.Done ? "capture" : "impact"); }
             }
             if (target > 1 && s != Wp15GoalState.Done) { if (a != shownA[i] || target != shownB[i]) { shownA[i] = a; shownB[i] = target; count[i].SetText("{0}/{1}", a, target); } }
@@ -281,6 +286,7 @@ namespace HooliganManager.UIKit.Wp15
         const float Hold = 3.5f, Fade = .5f;
         RectTransform[] slot = new RectTransform[2]; CanvasGroup[] group = new CanvasGroup[2]; TextMeshProUGUI[] text = new TextMeshProUGUI[2]; Image[] icon = new Image[2];
         float[] born = { -100f, -100f };
+        float urgentAt;
         Func<bool> allowed; Action open;
 
         public static Wp15FeedToasts Attach(RectTransform feedPanel, float headerHeight, float width, Func<bool> allowed, Action openLog)
@@ -311,12 +317,19 @@ namespace HooliganManager.UIKit.Wp15
             text[0].text = message; born[0] = Time.unscaledTime;
             icon[0].sprite = Wp15Atlas.Icon(critical ? "heat" : "bell"); icon[0].color = critical ? Wp15SimpleHud.Bad : Color.white;
             if (gameObject.activeInHierarchy && (allowed == null || allowed())) Wp15Motion.SlideIn(slot[0], new Vector2(-60, 0), 0f, .22f);
+            if (critical && !Wp15Motion.Reduced) { urgentAt = Time.unscaledTime; Wp15Motion.Punch(slot[0], 1.06f, .22f); }   // HUD juice: urgent lines pulse red once
         }
 
         void Update()
         {
             bool on = (allowed == null || allowed()) && Wp15HudGate.ToastAllowed;   // one message at a time: coach > objective > toast
             float now = Time.unscaledTime;
+            if (urgentAt > 0f)
+            {
+                var bg = slot[0] ? slot[0].GetComponent<Image>() : null; float k = (now - urgentAt) / .7f;
+                if (bg) bg.color = k >= 1f ? Wp15SimpleHud.Ink : Color.Lerp(Wp15SimpleHud.Bad, Wp15SimpleHud.Ink, k * k);
+                if (k >= 1f) urgentAt = 0f;
+            }
             for (int i = 0; i < 2; i++)
             {
                 float age = now - born[i];

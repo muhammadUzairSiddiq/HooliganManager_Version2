@@ -207,6 +207,7 @@ namespace HooliganManager.UIKit.Wp15
             coach.Show(); coach.Veil(Wp15VeilMode.None); coach.SetHand(false); coach.ClearTarget();
             coach.SetSpeaker(m.face);
             if (m.body != null) coach.Card(Wp15Coach.CardKind.Do, null, m.head, m.body, null, false, false);
+            if (m.body != null && HooliganManager.NewCity.Police.PoliceMode.Active) Wp15HudFx.Static(coach.Safe ? coach.Safe.Find("CoachCard") as RectTransform : null);   // HUD juice: police radio static (the card already slides down)
             else
             {
                 coach.Card(Wp15Coach.CardKind.Compact, null, m.head, null, null, false, false);

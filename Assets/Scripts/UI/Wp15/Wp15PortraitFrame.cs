@@ -88,6 +88,13 @@ namespace HooliganManager.UIKit.Wp15
             selected = on;
             glow.enabled = on;
             rim.color = on ? new Color(1f, .88f, .54f, 1f) : new Color(Gold.r, Gold.g, Gold.b, .75f);
+            // HUD juice: a newly selected portrait pops and its gold ring pulses while selected
+            if (Application.isPlaying)
+            {
+                var pulse = glow.GetComponent<Wp15Pulse>(); if (!pulse && on) { pulse = glow.gameObject.AddComponent<Wp15Pulse>(); pulse.fade = glow; pulse.fadeMin = .45f; pulse.amount = .04f; pulse.speed = 3f; }
+                if (pulse) pulse.enabled = on;
+                if (on) Wp15Motion.Pop((RectTransform)transform, 0f, .85f, .22f);
+            }
         }
 
         public void SetTeam(Wp15PortraitTeam t)

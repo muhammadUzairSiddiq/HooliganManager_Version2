@@ -49,6 +49,14 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - Victory and level complete: trophy drop with bounce, reward tiles and the unlock card flip in, XP bar fill + count-up, level-up flash.
   - Loading unchanged: it already has the spark trail, ticking percent and sliding tips, and the developer asked to keep 08 exactly.
   - Not run in Unity yet; unity-lane to record a motion strip.
+- **Gameplay HUD juice (24 Dec, layout unchanged):**
+  - Command tiles: a locked tap shakes and flashes a lock; a newly unlocked tile glows once. Press squash and ripple were already in.
+  - Objective rail: a goal turning current slides in; a completed goal flashes gold and its check pops. No separate slide-out, because the HUD reuses the row for the next goal in the same refresh.
+  - Feed: urgent lines pulse red once (slide-in was already in).
+  - Status bar: money and rep count to the new value and bump; heat bumps when it rises, and the red bar pulses at 7 / 10 and above.
+  - Portraits: a newly selected frame pops and its gold ring pulses.
+  - Police radio: static flicker on new lines (the card already slides down). The order confirm ping and marker were already in.
+  - All overlays remove themselves; Reduce motion turns everything off. Not run in Unity.
 - **Evidence:** offline runtime compile, plus `player-compile` with 0 errors on android/ios dev/release for every commit.
 - **Open:**
   - Play-mode check and captures by unity-lane: menu, Mode Select, shop, result, loading, both HUDs, crew / missions / ranks.

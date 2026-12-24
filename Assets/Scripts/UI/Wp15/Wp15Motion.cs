@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace HooliganManager.UIKit.Wp15
 {
@@ -495,6 +496,61 @@ namespace HooliganManager.UIKit.Wp15
             k = Mathf.Clamp01(k); float u = k - 1f, e = 1f + 2.7f * u * u * u + 1.7f * u * u;   // ease-out-back
             var s = transform.localScale; transform.localScale = new Vector3(k >= 1f ? 1f : e, s.y, s.z);
             if (k >= 1f) Destroy(this);
+        }
+    }
+    /// <summary>
+    /// 24 Dec HUD juice: one-shot overlays on an existing element. A soft glow that swells and fades (newly unlocked tile,
+    /// completed goal), an icon that flashes (locked tile), and radio static (alpha flicker on an overlay, never on the card's own group).
+    /// The overlays remove themselves; nothing runs per frame once they are done. Reduced motion / edit mode: no overlay.
+    /// </summary>
+    public static class Wp15HudFx
+    {
+        public static void GlowOnce(RectTransform rt, Color color, float pad = 40f, float delay = 0f)
+        {
+            if (!rt || !Application.isPlaying || Wp15Motion.Reduced) return;
+            var g = Wp15Ui.Image("GlowOnce", rt, Wp15Atlas.Get("glow"), new Color(color.r, color.g, color.b, .85f)); g.raycastTarget = false;
+            Wp15Ui.Fill(g.rectTransform, -pad, -pad, -pad, -pad); g.transform.SetAsFirstSibling();
+            var cg = Wp15Ui.Group(g); cg.alpha = 0f;
+            Wp15Motion.FadeTo(cg, 0f, 1f, .15f, delay); Wp15Motion.FadeTo(cg, 1f, 0f, .5f, delay + .35f);
+            g.gameObject.AddComponent<Wp15DelayedDestroy>().At(delay + .9f);
+        }
+
+        public static void FlashIcon(RectTransform rt, Sprite icon, float size)
+        {
+            if (!rt || !icon || !Application.isPlaying || Wp15Motion.Reduced) return;
+            var old = rt.Find("FlashIcon"); if (old) Object.Destroy(old.gameObject);
+            var i = Wp15Ui.Image("FlashIcon", rt, Wp15Anchor.Center, 0, 0, size, size, icon, Color.white); i.preserveAspect = true; i.raycastTarget = false;
+            var cg = Wp15Ui.Group(i); Wp15Motion.Pop(i.rectTransform, 0f, .5f, .2f); Wp15Motion.FadeTo(cg, 1f, 0f, .3f, .35f);
+            i.gameObject.AddComponent<Wp15DelayedDestroy>().At(.7f);
+        }
+
+        public static void Static(RectTransform card)
+        {
+            if (!card || !Application.isPlaying || Wp15Motion.Reduced) return;
+            var t = card.Find("RadioStatic"); Wp15RadioStatic s;
+            if (t) s = t.GetComponent<Wp15RadioStatic>();
+            else
+            {
+                var img = Wp15Ui.Image("RadioStatic", card, null, new Color(.85f, .9f, 1f, 0f)); img.raycastTarget = false; Wp15Ui.Fill(img.rectTransform);
+                s = img.gameObject.AddComponent<Wp15RadioStatic>(); s.img = img;
+            }
+            if (s) s.Play();
+        }
+    }
+
+    /// <summary>0.4 s of radio static: the overlay flickers on a fixed pattern, then rests invisible and switches its Update off.</summary>
+    public sealed class Wp15RadioStatic : MonoBehaviour
+    {
+        public Image img; float t0;
+        public void Play() { t0 = Time.unscaledTime; enabled = true; transform.SetAsLastSibling(); }
+        void Update()
+        {
+            if (!img) { enabled = false; return; }
+            float k = Time.unscaledTime - t0; var c = img.color;
+            if (k >= .4f) { c.a = 0f; img.color = c; enabled = false; return; }
+            int step = (int)(k * 30f);
+            c.a = (step * 7 % 5) switch { 0 => .32f, 1 => .05f, 2 => .22f, 3 => 0f, _ => .14f } * (1f - k / .4f);
+            img.color = c;
         }
     }
 }

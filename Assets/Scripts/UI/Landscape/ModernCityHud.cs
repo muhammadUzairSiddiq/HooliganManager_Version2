@@ -842,6 +842,7 @@ sealed class ReferenceStatusBar
     static readonly Color Amber = new Color32(255, 183, 49, 255);
     readonly TextMeshProUGUI cash, income, crew, reputation, morale, heat, matchday;
     readonly Image heatFill;
+    int lastCash = int.MinValue, lastRep = int.MinValue, lastHeat = int.MinValue; float cashCountUntil, repCountUntil;   // HUD juice: count + bump
 
     public ReferenceStatusBar(RectTransform top)
     {
@@ -929,17 +930,39 @@ sealed class ReferenceStatusBar
 
     public void Refresh(PlayerData data)
     {
-        cash.text = $"£{data.Money:N0}";
+        // HUD juice: money / rep count to the new value and bump (no text writes while the count runs)
+        int money = data.Money, rep = data.Reputation; float now = Time.unscaledTime;
+        if (lastCash != int.MinValue && money != lastCash && !HooliganManager.UIKit.Wp15.Wp15Motion.Reduced)
+        {
+            HooliganManager.UIKit.Wp15.Wp15Motion.CountUp(cash, lastCash, money, .6f, 0f, "£{0:0}");
+            HooliganManager.UIKit.Wp15.Wp15Motion.Punch(cash.rectTransform, money > lastCash ? 1.2f : 1.1f, .22f); cashCountUntil = now + .65f;
+        }
+        lastCash = money;
+        if (now >= cashCountUntil) cash.text = $"£{money:N0}";
         // RTS economy readout: protection money per minute from held corners, else the supply stock.
         int perMinute = StreetTurfDirector.Instance ? StreetTurfDirector.Instance.IncomePerMinute : 0;
         income.text = perMinute > 0 ? $"+£{perMinute}/min · {data.CitySupplies:N0} sup" : $"{data.CitySupplies:N0} supplies";
         var battle = BattleManager.instance;
         crew.text = battle ? $"{battle.PlayerAgents.Count(member => member && member.IsAlive)} / {battle.maxPlayerAgents}" : "—";
-        reputation.text = data.Reputation.ToString("N0");
+        if (lastRep != int.MinValue && rep != lastRep && !HooliganManager.UIKit.Wp15.Wp15Motion.Reduced)
+        {
+            HooliganManager.UIKit.Wp15.Wp15Motion.CountUp(reputation, lastRep, rep, .6f, 0f, "{0:0}");
+            HooliganManager.UIKit.Wp15.Wp15Motion.Punch(reputation.rectTransform, 1.2f, .22f); repCountUntil = now + .65f;
+        }
+        lastRep = rep;
+        if (now >= repCountUntil) reputation.text = rep.ToString("N0");
         morale.text = $"{Mathf.Clamp(data.FanMorale, 0, 100)}%";
         heat.text = $"{data.PoliceHeat} / 10";
         heatFill.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp01(data.PoliceHeat / 10f) * 162);
         heatFill.color = data.PoliceHeat >= 7 ? new Color32(230, 72, 49, 255) : Amber;
+        if (lastHeat != data.PoliceHeat)
+        {   // HUD juice: heat bumps when it rises; at 7 / 10 (70 %) and above the red bar pulses
+            if (lastHeat != int.MinValue && data.PoliceHeat > lastHeat) HooliganManager.UIKit.Wp15.Wp15Motion.Punch(heat.rectTransform, 1.2f, .22f);
+            lastHeat = data.PoliceHeat;
+            var pulse = heatFill.GetComponent<HooliganManager.UIKit.Wp15.Wp15Pulse>();
+            if (!pulse && data.PoliceHeat >= 7) { pulse = heatFill.gameObject.AddComponent<HooliganManager.UIKit.Wp15.Wp15Pulse>(); pulse.amount = .1f; pulse.speed = 5f; }
+            if (pulse) pulse.enabled = data.PoliceHeat >= 7;
+        }
         var stadium = StadiumMatchdayActivity.Instance;
         if (stadium && stadium.HasStarted)
             matchday.text = stadium.IsAftermath ? "AFTERMATH" : "TODAY";
