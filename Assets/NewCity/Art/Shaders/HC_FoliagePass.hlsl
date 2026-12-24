@@ -28,7 +28,7 @@ struct Attributes
 {
     float4 positionOS : POSITION;
     float3 normalOS   : NORMAL;
-    half4  color      : COLOR;
+    float4 color      : COLOR;
     float2 uv         : TEXCOORD0;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
@@ -37,15 +37,15 @@ struct Varyings
 {
     float2 uv         : TEXCOORD0;
     float3 positionWS : TEXCOORD1;
-    half3  normalWS   : TEXCOORD2;
-    half4  tintAO     : TEXCOORD3;
-    half4  ambientFog : TEXCOORD4;
+    float3 normalWS   : TEXCOORD2;
+    float4 vcolor     : TEXCOORD3;   // raw vertex colour, decoded in the fragment
+    float  fogFactor  : TEXCOORD4;
     float4 positionCS : SV_POSITION;
     UNITY_VERTEX_INPUT_INSTANCE_ID
     UNITY_VERTEX_OUTPUT_STEREO
 };
 
-float3 HCFoliageWind(float3 p, half4 c)
+float3 HCFoliageWind(float3 p, float4 c)
 {
     float t = _Time.y * _WindSpeed;
     float phase = dot(p.xz, float2(0.11, 0.07));                 // a slow gust front across the city
@@ -63,12 +63,10 @@ Varyings FoliageVertex(Attributes input)
     UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
     o.positionWS = HCFoliageWind(TransformObjectToWorld(input.positionOS.xyz), input.color);
     o.positionCS = TransformWorldToHClip(o.positionWS);
-    o.normalWS = (half3)TransformObjectToWorldNormal(input.normalOS);
+    o.normalWS = TransformObjectToWorldNormal(input.normalOS);
     o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
-    o.tintAO.rgb = 1.0h + (input.color.b * 2.0h - 1.0h) * _TintSpread.rgb;
-    o.tintAO.a = lerp(1.0h, input.color.a, _AOStrength);
-    o.ambientFog.rgb = SampleSH(o.normalWS) * _AmbientScale;
-    o.ambientFog.a = ComputeFogFactor(o.positionCS.z);
+    o.vcolor = input.color;
+    o.fogFactor = ComputeFogFactor(o.positionCS.z);
     return o;
 }
 
@@ -88,14 +86,17 @@ half4 FoliageFragment(Varyings input) : SV_Target0
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
     half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
     half alpha = AlphaDiscard(tex.a, _Cutoff);
-    half3 albedo = tex.rgb * _BaseColor.rgb * input.tintAO.rgb;
+    float4 vc = saturate(input.vcolor);   // raw 0..1 vertex data: R sway, G flutter, B tint, A AO
+    half3 tintRGB = (half3)(1.0 + (vc.b * 2.0 - 1.0) * _TintSpread.rgb);
+    half3 albedo = tex.rgb * _BaseColor.rgb * tintRGB;
     half3 n = input.normalWS * rsqrt(max(dot(input.normalWS, input.normalWS), 1e-6h));   // zero-length interpolated normal must not give NaN
     if (_HCFoliageDebug > 0.5)
     {
-        half3 dbg = _HCFoliageDebug < 1.5 ? tex.rgb : _HCFoliageDebug < 2.5 ? input.tintAO.rgb : _HCFoliageDebug < 3.5 ? half3(0, 1, 0) : _HCFoliageDebug < 4.5 ? input.ambientFog.rgb : _HCFoliageDebug < 5.5 ? n * 0.5h + 0.5h : half3(frac(input.uv), 0);
+        half3 dbg = _HCFoliageDebug < 1.5 ? tex.rgb : _HCFoliageDebug < 2.5 ? tintRGB : _HCFoliageDebug < 3.5 ? half3(0, 1, 0) : _HCFoliageDebug < 4.5 ? (half3)(SampleSH(n) * _AmbientScale) : _HCFoliageDebug < 5.5 ? n * 0.5h + 0.5h : half3(frac(input.uv), 0);
         return half4(dbg, alpha);
     }
-    half ao = input.tintAO.a;
+    half ao = (half)lerp(1.0, vc.a, _AOStrength);
+    half3 ambientSH = (half3)(SampleSH(n) * _AmbientScale);
 
     // Shadows are read slightly outside the crown: the canopy shades its inside, not every leaf its neighbour.
     // 25 Dec: the realtime shadow lookup returns per-pixel garbage on these crowns (magenta/white noise; green with shadows off, 16:25 capture): trees do not receive realtime shadows, they still cast them.
@@ -104,7 +105,7 @@ half4 FoliageFragment(Varyings input) : SV_Target0
     // Shadows now only darken to 45 %, and the ambient keeps only half its hue.
     half shadow = 1.0h;
     half3 light = HCFoliageLight(mainLight, n, shadow) * lerp(1.0h, ao, 0.75h);
-    half3 amb = input.ambientFog.rgb; amb = lerp(amb, dot(amb, half3(0.3h, 0.59h, 0.11h)).xxx, 0.5h);
+    half3 amb = ambientSH; amb = lerp(amb, dot(amb, half3(0.3h, 0.59h, 0.11h)).xxx, 0.5h);
     light += amb * ao;
 
 #if defined(_ADDITIONAL_LIGHTS) || defined(_FORWARD_PLUS)
@@ -121,7 +122,7 @@ half4 FoliageFragment(Varyings input) : SV_Target0
     LIGHT_LOOP_END
 #endif
 
-    half3 color = MixFog(albedo * light, InitializeInputDataFog(float4(input.positionWS, 1.0), input.ambientFog.a));
+    half3 color = MixFog(albedo * light, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactor));
     color = isnan(color.r + color.g + color.b) ? half3(0, 0, 0) : min(color, 4.0h);   // never feed NaN/Inf to bloom
     return half4(color, alpha);
 }
