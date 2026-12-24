@@ -1,3 +1,38 @@
+# Areas A5-A8 greyboxed in code, 24 Dec (areas-lane, files only, NOT built in the editor, no device claim)
+
+Built from the kit in this order: A6 North End, A7 East Docks, A8 Old Town, A5 Seafront (`City_Layout_Design.md` step 7).
+- **Blender:** not installed on this PC, and nothing was downloaded.
+- **Kit:** the WP4d pieces from 12 Dec (34 FBX in `Models/Areas_A5_A8`) are used throughout.
+- **Missing models:** listed in `Docs/Recovery/New_City/A5_A8_Missing_Models.md`. Top items: an own church for A8, a moored ship for A7, beach dressing for A5.
+
+| Area | World rect (offset) | Seams that line up | Content |
+|---|---|---|---|
+| A6 North End | x 140..360, z 120..320 (250, 220), north of A2 | Stadium Road and Station Road | Terraces, estate yard + 2 deck-access blocks, tower block landmark (NE), North End Arms, lock-ups + rec ground, heavy police vans. 3 corners |
+| A7 East Docks | x 120..380, z -320..-120 (250, -220), south of A2 / east of A4 | Stadium/Terrace/Station Roads; A4 Station Approach = Bonded Street; the A4 rails run into the sidings | Sunken dock basin (water -2.5 m, not walkable), 3 quay cranes, quay edges, 2 warehouses, container yards, transit shed, Dockers' Rest, sidings with buffer stops. 2 split corners |
+| A8 Old Town | x -320..-120, z -90..90 (-220, 0), west of A1 | High Street = Westgate (14 m), Mill Lane, Victoria St = Southgate | Cobbled church square, market cross, St Mark's (St Mary's kit), the Shambles alley under an archway house, jettied timber rows. 3 corners |
+| A5 Seafront | x -180..120, z -400..-260 (-30, -330), south of A4 / west of A7 | Station Road, Brunel Street; A7 Dock Gate Road = Harbour Road | Promenade, sea wall, beach 3 m below (walkable, 3 stepped ramps), sea (not walkable), big wheel on a plinth (static rotor), arcade, chippy, hotels, beach bars, huts, groynes |
+
+Code:
+- `NewCityLayoutsLater.cs`: new partial layout file.
+- `CityPointIdsRivals.cs`: 60 point ids (16 + 14 + 15 + 15) plus the reachable pairs for each area.
+- `Greybox.Slab` and `Greybox.Ramp`: new methods for ground at any level.
+- Cobble, Sand and Water materials (mapped to `M_Cobble`, `M_Sand`, and a new `M_Water`).
+- `CityWorldLayout.Planned()` holds all 8 offsets. `Streamed()` stays A1-A4 until an area is added to `LiveLaterAreas`, so nothing new streams yet.
+- `stream-layout` and `stream-split` now use the planned offset.
+- `NewCityBuilder.LaterAreas`: `build:A6`..`build:A5` build one area. The full `build` and `checks` stay on A1-A4.
+
+Evidence:
+- `player-compile.ps1`: 0 errors in android/ios x dev/release.
+- New `Docs/ClaudeBrain/tools/editor-compile.ps1` (runtime-editor + editor assembly, from the working tree): 0 errors.
+
+Not done (needs the editor, after the test round):
+- For each area: `build:A6`, then `stream-layout:apply`, then `stream-split`.
+- Then a NavMesh review (agent radius 0.6), seam kerbs, and a capture.
+- Then add the area to `CityWorldLayout.LiveLaterAreas`.
+- `checks`, `nav-walls` and `NavIntegrity` do not cover A5-A8 yet.
+- The kit yaw for the WP4d pieces is taken from the doc convention plus `Dresser.Place`'s +180. Confirm on the first capture that crane jibs point over the water and promenade walls face the beach.
+- Gameplay (Away ch3-ch5, Seafront chapter) is not wired to these areas yet.
+
 # UI flair pass + loading redesign + music, 23/24 Dec (UI flair lane, editor only, NO device claim)
 Developer verdict "still basic, no shashka"; same layout, shared style layer. Handover: side notes `HANDOVER-ui-flair-24dec.md`.
 | Area | What changed |
