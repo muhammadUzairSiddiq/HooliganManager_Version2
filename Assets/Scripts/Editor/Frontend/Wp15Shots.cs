@@ -57,6 +57,7 @@ namespace HooliganManager.Frontend.EditorTools
                 ("17b_missions_campaign", () => Wp15MissionsScreen.Open(1)),
                 ("17c_missions_firm", () => Wp15MissionsScreen.Open(2)),
                 ("18_ranks", () => Wp15RanksScreen.Open()),
+                ("19_profile", () => Wp15ProfileScreen.Open()),   // 25 Dec profile page
                 ("09_hud_hooligan_empty", () => Wp15RtsHud.Create(Wp15HudMode.Hooligan)),
                 ("11_hud_police_empty", () => Wp15RtsHud.Create(Wp15HudMode.Police)),
             };

@@ -80,6 +80,19 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - Victory and level complete: trophy drop with bounce, reward tiles and the unlock card flip in, XP bar fill + count-up, level-up flash.
   - Loading unchanged: it already has the spark trail, ticking percent and sliding tips, and the developer asked to keep 08 exactly.
   - Not run in Unity yet; unity-lane to record a motion strip.
+- **Profile page, crest avatar, Exit (25 Dec, developer manual-test request):**
+  - The main-menu profile chip opens `Wp15ProfileScreen` (router `profile`/`club`; new `UI/Wp15/Wp15Profile.cs`). Floodlit Night glass. The left panel slides in and the picker tiles rise; the right panel slides in and the buttons rise. Crest taps rebuild without replaying the entry motion.
+  - Avatar = the firm crest (no faces in menus): `Wp15Crest` draws 10 shapes x 10 team colours (primary body, secondary sash, gold rim, firm initials) into cached 128 px textures, with a live preview. The chosen crest replaces the generic crest in the menu chip, the menu crew card, the Crew page side panel, card badges and empty state, and the player's Ranks row.
+  - Firm name: edited in place, 3-20 characters, letters/numbers/space/-.&' only, plus a basic profanity filter that folds look-alike characters. Stats: level/max with an animated bar, total stars, wins, reputation, join date.
+  - Account (over `PlayFabAuthService`, qa-lane's API from 19b5b5a7):
+    - Status: Guest / Email; the email is shown masked from `EmailPref`.
+    - Link email (guests only): popup with email, username and password.
+    - Log out: confirm; guests are warned that progress is only on this device. Then `SignOut()` and `Wp15LoginScreen.Open()`.
+    - Delete account: two confirms, then a full device wipe (`PlayerPrefs.DeleteAll`) and the GDPR/Login scene. Remote deletion runs only if `Wp15Account.DeleteRemote` is set (no server call exists yet); otherwise the toast says online data needs the privacy contact.
+    - Privacy policy: the button shows only when `Wp15Popups.PrivacyPolicyUrl` is set.
+  - Exit: an icon button at the bottom-left of the main menu opens a confirm, saves, then `Application.Quit()` (the editor stops Play mode). Hidden on iOS. `Wp15BackKey` (Escape = Android back) closes the top popup, then the top page; on the bare menu it opens the Exit confirm. It never dismisses the Login screen.
+  - Save: `PlayerData.CrestShape`, `CrestPrimary`, `CrestSecondary` (default 4 = white) and `JoinedUtc` (set on the first Profile open), all `OptionalField`; JsonUtility keeps these defaults for old saves.
+  - Capture shot `19_profile` in `Wp15Shots`. Evidence: player compile 0 errors (android/ios dev/release), offline editor compile 0 errors. Not run in Unity; not checked on a device.
 - **Double music fix (24 Dec, developer report):**
   - Cause: `GameFeedback` and `MusicDirector` both booted `BeforeSceneLoad`, in no fixed order. When GameFeedback came first, `MusicDirector.Handles` was still false, so it started the old `menuMusic` (UrbanTheme.ogg). Its Update then kept that clip playing for the whole session under the new frontend playlist.
   - Fix: the manager's 5f728dfd makes GameFeedback.SelectMusic stop and clear its own music sources once MusicDirector owns music (876234d7 had briefly replaced that and was restored to it). MusicDirector refuses a second copy, and with the playlists filled it never loads the old per-state tracks: frontend = Assets/Audio/Music/Frontend only; city, matchday, police and result = Assets/Audio/Music/Gameplay only.

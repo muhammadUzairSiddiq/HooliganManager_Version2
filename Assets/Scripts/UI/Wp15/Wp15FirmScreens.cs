@@ -103,7 +103,7 @@ namespace HooliganManager.UIKit.Wp15
             // ---- right: the firm (560 x full height)
             var side = Wp15Ui.Panel("Firm", content, Wp15Anchor.TopRight, 60, 220, 560, 1040);
             { var st = side.rectTransform; st.anchorMin = new Vector2(1, 0); st.anchorMax = new Vector2(1, 1); st.offsetMin = new Vector2(-620, 50); st.offsetMax = new Vector2(-60, -220); }
-            var crest = Wp15Ui.Image("Crest", side.transform, Wp15Anchor.Top, 0, 40, 250, 250, Wp15Atlas.Icon("crest"), Color.white); crest.preserveAspect = true;
+            var crest = Wp15Crest.Create(side.transform, Wp15Anchor.Top, 0, 40, 250, Data);   // 25 Dec: the player's chosen crest
             string firm = d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Unnamed firm";   // "YOUR FIRM" is the eyebrow under it
             var fn = Wp15Ui.Text(side.transform, firm, Wp15Anchor.Top, 0, 300, 500, 70, 55, Color.white, true, TextAlignmentOptions.Center);
             fn.enableAutoSizing = true; fn.fontSizeMin = 34; fn.textWrappingMode = TextWrappingModes.NoWrap;
@@ -156,7 +156,7 @@ namespace HooliganManager.UIKit.Wp15
             if (leader) { var o = card.gameObject.AddComponent<Outline>(); o.effectColor = new Color(Wp15Glass.Gold.r, Wp15Glass.Gold.g, Wp15Glass.Gold.b, .9f); o.effectDistance = new Vector2(2, -2); }
             var slot = Wp15Ui.Rect("Portrait", card.transform, Wp15Anchor.TopLeft, 20, 20, 350, 275);
             var frame = Wp15PortraitFrame.Build(slot, Wp15PortraitTeam.Crew);
-            frame.Set(Portrait(a, leader), Wp15Atlas.Icon("crest")); frame.SetSelected(false);
+            frame.Set(Portrait(a, leader), Wp15Crest.For(Data)); frame.SetSelected(false);
             if (leader) Wp15Ui.Tag(card.transform, "Leader", Wp15Glass.Gold, Wp15Theme.Hex(0x3A2205), Wp15Anchor.TopLeft, 34, 34, 44, 26);
             var lv = Wp15Ui.Image("Level", card.transform, Wp15Anchor.TopRight, 34, 250, 76, 76, Wp15Atlas.Get("circle"), Wp15Glass.Gold);
             { var s = lv.gameObject.AddComponent<Shadow>(); s.effectColor = Wp15Theme.Hex(0x7E4E0B); s.effectDistance = new Vector2(0, -5); }
@@ -193,7 +193,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             var box = Wp15Ui.Panel("Empty", content, Wp15Anchor.TopLeft, 60, 220, 1680, 1040);
             { var bt = box.rectTransform; bt.anchorMin = Vector2.zero; bt.anchorMax = Vector2.one; bt.offsetMin = new Vector2(60, 50); bt.offsetMax = new Vector2(-(60 + 560 + 40), -220); }
-            var crest = Wp15Ui.Image("Crest", box.transform, Wp15Anchor.Center, 0, -170, 340, 340, Wp15Atlas.Icon("crest"), Color.white); crest.preserveAspect = true;
+            var crest = Wp15Crest.Create(box.transform, Wp15Anchor.Center, 0, -170, 340, Data);
             Wp15Ui.Text(box.transform, "Recruit your first lads", Wp15Anchor.Center, 0, 60, 1200, 90, 70, Color.white, true, TextAlignmentOptions.Center);
             Wp15Ui.Text(box.transform, "Build the Firm HQ in Home, then bring fans inside to join the crew.", Wp15Anchor.Center, 0, 140, 1200, 50, 32, Wp15Glass.Muted, false, TextAlignmentOptions.Center);
             var b = Wp15Ui.Button(box.transform, "Recruit", "plus", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Center, 0, 260, 480);
@@ -467,7 +467,8 @@ namespace HooliganManager.UIKit.Wp15
                 Wp15Ui.Text(m.transform, r.rank.ToString(), Wp15Anchor.Center, 0, 0, 80, 80, 44, MedalInk[r.rank - 1], true, TextAlignmentOptions.Center);
             }
             else Wp15Ui.Text(row.transform, r.rank.ToString(), Wp15Anchor.Left, 40, 0, 150, 70, 44, Wp15Glass.Body, true, TextAlignmentOptions.Center);
-            Wp15Ui.Image("Crest", row.transform, Wp15Anchor.Left, 210, 0, 90, 90, Wp15Atlas.Icon("crest"), r.me ? Color.white : CrestTint[r.rank % CrestTint.Length]).preserveAspect = true;
+            if (r.me) Wp15Crest.Create(row.transform, Wp15Anchor.Left, 210, 0, 90, Data);   // 25 Dec: the player's crest
+            else Wp15Ui.Image("Crest", row.transform, Wp15Anchor.Left, 210, 0, 90, 90, Wp15Atlas.Icon("crest"), CrestTint[r.rank % CrestTint.Length]).preserveAspect = true;
             var nm = Wp15Ui.Text(row.transform, r.name, Wp15Anchor.Left, 320, 0, 820, 70, 44, Color.white, true);
             nm.enableAutoSizing = true; nm.fontSizeMin = 30; nm.textWrappingMode = TextWrappingModes.NoWrap;
             if (r.me) Wp15Ui.Tag(row.transform, "You", Wp15Glass.Gold, Wp15Theme.Hex(0x3A2205), Wp15Anchor.Right, 640, 0, 44, 26);

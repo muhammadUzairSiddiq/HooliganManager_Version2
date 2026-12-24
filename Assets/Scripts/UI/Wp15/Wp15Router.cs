@@ -25,6 +25,8 @@ namespace HooliganManager.UIKit.Wp15
             if (action == "squad" || action == "crew") { Wp15CrewScreen.Open(); Routed?.Invoke(action); return; }
             if (action == "missions") { Wp15MissionsScreen.Open(); Routed?.Invoke(action); return; }
             if (action == "rankings" || action == "ranks") { Wp15RanksScreen.Open(); Routed?.Invoke(action); return; }
+            if (action == "profile" || action == "club") { Wp15ProfileScreen.Open(); Routed?.Invoke(action); return; }   // 25 Dec: profile chip
+            if (action == "exit" || action == "quit") { Wp15Exit.Confirm(); Routed?.Invoke(action); return; }
             if (Requested != null)
                 foreach (Func<string, bool> h in Requested.GetInvocationList()) { if (h(action)) { handled = true; break; } }
             if (!handled) handled = Fallback(action);

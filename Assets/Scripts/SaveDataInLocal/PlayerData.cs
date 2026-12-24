@@ -94,6 +94,11 @@ public class PlayerData
     public string PrimaryColor    = "#D71920";
     public string SecondaryColor  = "#FFFFFF";
     public string FirmName        = "North City Crew";
+    // 25 Dec profile: crest avatar (shape 0-9, team colours 0-9) and the first-seen date; old saves get the defaults
+    [System.Runtime.Serialization.OptionalField] public int CrestShape;
+    [System.Runtime.Serialization.OptionalField] public int CrestPrimary;
+    [System.Runtime.Serialization.OptionalField] public int CrestSecondary = 4;
+    [System.Runtime.Serialization.OptionalField] public string JoinedUtc = "";
     public string RivalClubName   = "East Town FC";
 
     // ── Hooligan Manager — Runtime stats ─────────────────────────────────

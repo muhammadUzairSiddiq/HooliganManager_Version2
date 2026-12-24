@@ -44,7 +44,7 @@ namespace HooliganManager.UIKit.Wp15
         static bool toastShown;
 
         TextMeshProUGUI firm, levelBadge, levelLine, matchday, crewName, crewLads, crewStr, crewNext, objDay;
-        Wp15Meter xp; Wp15Button play; Image nextCard; Wp15Button shopTile, missionsTile; RectTransform objRows;
+        Wp15Meter xp; Wp15Button play; Image nextCard; Image chipCrest, crewCrest; Wp15Button shopTile, missionsTile; RectTransform objRows;
         bool newPlayer;
 
         static readonly Color Eyebrow = Wp15Glass.Gold, GreenEyebrow = Wp15Theme.Hex(0x7CF0AE);
@@ -62,14 +62,14 @@ namespace HooliganManager.UIKit.Wp15
             // ---- top-left: profile chip (560x120 px)
             var card = Wp15Ui.Panel("Profile", Safe, Wp15Anchor.TopLeft, 60, 50, 700, 150);
             var frame = Wp15Ui.Image("PortraitFrame", card.transform, Wp15Anchor.Left, 10, 0, 130, 130, Wp15Glass.Round, Color.white);
-            var face = Wp15Ui.Image("Crest", frame.transform, Emblem("crest"), Color.white); Wp15Ui.Fill(face.rectTransform, 14, 14, 14, 14); face.preserveAspect = true;
+            chipCrest = Wp15Crest.Create(frame.transform, Wp15Anchor.Center, 0, 0, 104, GameManager.Data);   // 25 Dec: the firm crest is the avatar (no faces in menus)
             var badge = Wp15Ui.Image("LevelBadge", frame.transform, Wp15Anchor.BottomRight, -10, -10, 60, 60, Wp15Atlas.Get("circle"), Wp15Glass.Gold);
             levelBadge = Wp15Ui.Text(badge.transform, "1", Wp15Anchor.Center, 0, 0, 56, 56, 33, Wp15Theme.Hex(0x3A2205), true, TextAlignmentOptions.Center);
             levelBadge.fontSharedMaterial = levelBadge.font ? levelBadge.font.material : levelBadge.fontSharedMaterial;
             firm = Wp15Ui.Text(card.transform, "", Wp15Anchor.TopLeft, 166, 22, 510, 60, 45, T.text, true);
             xp = Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 166, 100, 300, 15, 0, Wp15Glass.Gold);
             levelLine = Wp15Ui.Text(card.transform, "", Wp15Anchor.TopLeft, 482, 86, 200, 44, 30, Wp15Glass.GoldLight);
-            var cardBtn = card.gameObject.AddComponent<Button>(); cardBtn.transition = Selectable.Transition.None; cardBtn.onClick.AddListener(() => Go("club"));
+            var cardBtn = card.gameObject.AddComponent<Button>(); cardBtn.transition = Selectable.Transition.None; cardBtn.onClick.AddListener(() => Go("profile"));   // 25 Dec: profile page
             Enter(card, Wp15Enter.SlideRight, 0f);
 
             // ---- top-right: cash + gems, settings gear
@@ -86,6 +86,16 @@ namespace HooliganManager.UIKit.Wp15
             shopTile = Nav(nav, "cart", "Shop", "shop");
             Nav(nav, "trophy", "Ranks", "rankings");
             Enter(nav, Wp15Enter.SlideRight, .08f);
+
+            // ---- 25 Dec: Exit (Android / Windows; Apple rejects quit buttons, so none on iOS). Android back opens the same confirm.
+            if (Wp15Exit.Allowed)
+            {
+                var exit = Wp15Ui.IconButton(Safe, "close", "Exit game", Wp15Anchor.BottomLeft, 75, 44, 96, Wp15Accent.Steel);
+                exit.Clicked += Wp15Exit.Confirm;
+                Wp15Ui.Text(Safe, "Exit", Wp15Anchor.BottomLeft, 186, 68, 200, 48, 32, T.textMuted, true);
+                Enter(exit, Wp15Enter.SlideRight, .14f);
+            }
+            if (Application.isPlaying && !GetComponent<Wp15BackKey>()) gameObject.AddComponent<Wp15BackKey>();
 
             // ---- right block (888 px wide): next match strip, crew card + today's objectives, PLAY
             const float blockW = 1110f, right = 60f;
@@ -116,7 +126,7 @@ namespace HooliganManager.UIKit.Wp15
             const float w = 400, h = 450;
             var c = Wp15Ui.Panel("Crew", Safe, Wp15Anchor.TopRight, x, y, w, h);
             var glow = Wp15Ui.Image("Glow", c.transform, Wp15Anchor.Top, 0, 10, 360, 300, Wp15Atlas.Get("glow"), new Color(.16f, .78f, .43f, .3f));
-            var face = Wp15Ui.Image("Crest", c.transform, Wp15Anchor.Top, 0, 14, 230, 230, Emblem("crest"), Color.white); face.preserveAspect = true;
+            var face = crewCrest = Wp15Crest.Create(c.transform, Wp15Anchor.Top, 0, 14, 230, GameManager.Data);
             { var sh = face.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .55f); sh.effectDistance = new Vector2(0, -14); }
             face.gameObject.AddComponent<Wp15Breathe>().amount = .02f;
             EyebrowText(c.transform, "Your crew", Wp15Anchor.Top, 0, 246, w - 40, GreenEyebrow).alignment = TextAlignmentOptions.Center;
@@ -222,6 +232,7 @@ namespace HooliganManager.UIKit.Wp15
             var p = d ?? (fresh ??= new PlayerData());
             string crew = d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Start your firm";
             UiText.Set(firm, crew); UiText.Set(crewName, crew);
+            Wp15Crest.Refresh(chipCrest, d); Wp15Crest.Refresh(crewCrest, d);
             // 24 Dec: no career yet (no save loaded, a new player, or an empty firm) = Level 1 with an empty bar. PlayerProgression.Level
             // returns "all done" without a save so that nothing is ever locked by accident; that must not show as L7 here.
             int ladsNow = d?.RecruitedAgents?.Count ?? 0;
