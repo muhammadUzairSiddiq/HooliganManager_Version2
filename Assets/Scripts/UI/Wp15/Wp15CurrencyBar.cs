@@ -36,16 +36,19 @@ namespace HooliganManager.UIKit.Wp15
             for (int i = 0; i < 4; i++)
             {
                 if (compact && (Order[i] == Currency.Supplies || Order[i] == Currency.Intel)) continue;
-                var chip = Wp15Ui.Image("Chip_" + Keys[i], transform, Wp15Atlas.Get("pillFrame"), new Color(th.steel.r * .6f, th.steel.g * .6f, th.steel.b * .6f, .95f));
-                chip.pixelsPerUnitMultiplier = 1f;
+                var glassPill = Wp15Glass.Pill;
+                var chip = Wp15Ui.Image("Chip_" + Keys[i], transform, glassPill ? glassPill : Wp15Atlas.Get("pillFrame"), glassPill ? Color.white : new Color(th.steel.r * .6f, th.steel.g * .6f, th.steel.b * .6f, .95f));
+                chip.type = Image.Type.Sliced; chip.pixelsPerUnitMultiplier = 1f;
                 float w = showAdd ? 262 : 206;
                 Wp15Ui.Size(chip, w, 72);
                 chips[i] = chip.rectTransform;
-                // 23 Dec premium: chunky pill (inner gloss band + dark lip), glossy plate behind the currency icon
-                var gloss = Wp15Ui.Image("Gloss", chip.transform, Wp15Atlas.Get("pill"), new Color(1, 1, 1, .1f)); gloss.type = Image.Type.Sliced; Wp15Ui.FillWidth(gloss.rectTransform, 6, 6, 5, 30);
                 chip.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -5);
-                Wp15Premium.Plate(chip.transform, Wp15Anchor.Left, -34, 0, 120, Color.white);
-                var icon = Wp15Ui.Image("Icon", chip.transform, Wp15Anchor.Left, -14, 0, 80, 80, Wp15Atlas.Currency(Order[i]), Color.white);
+                if (!glassPill)
+                {   // 23 Dec premium: chunky pill (inner gloss band + dark lip), glossy plate behind the currency icon
+                    var gloss = Wp15Ui.Image("Gloss", chip.transform, Wp15Atlas.Get("pill"), new Color(1, 1, 1, .1f)); gloss.type = Image.Type.Sliced; Wp15Ui.FillWidth(gloss.rectTransform, 6, 6, 5, 30);
+                    Wp15Premium.Plate(chip.transform, Wp15Anchor.Left, -34, 0, 120, Color.white);
+                }
+                var icon = Wp15Ui.Image("Icon", chip.transform, Wp15Anchor.Left, -18, 0, glassPill ? 96 : 80, glassPill ? 96 : 80, Wp15Atlas.Currency(Order[i]), Color.white);   // 24 Dec theme: 3D currency icon overhangs the glass pill
                 values[i] = Wp15Ui.Text(chip.transform, "0", Wp15Anchor.Left, 74, 0, w - 74 - (showAdd ? 70 : 16), 72, 36, th.text, true);
                 values[i].fontStyle = values[i].font == Wp15Fonts.Display ? FontStyles.Normal : FontStyles.Bold; values[i].characterSpacing = 1; values[i].enableAutoSizing = true; values[i].fontSizeMin = 24;
                 if (showAdd)
