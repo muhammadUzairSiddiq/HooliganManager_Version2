@@ -93,8 +93,12 @@ half4 FoliageFragment(Varyings input) : SV_Target0
 
     // Shadows are read slightly outside the crown: the canopy shades its inside, not every leaf its neighbour.
     Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS + n * _ShadowOffset));
-    half3 light = HCFoliageLight(mainLight, n, mainLight.shadowAttenuation) * lerp(1.0h, ao, 0.75h);
-    light += input.ambientFog.rgb * ao;
+    // 25 Dec: trees came out dark purple with speckle (only the sun-shadow path did it; diag_noshadows was green): the crown self-shadows with cut-out acne and the lilac dusk ambient is all that is left.
+    // Shadows now only darken to 45 %, and the ambient keeps only half its hue.
+    half shadow = lerp(0.45h, 1.0h, saturate(mainLight.shadowAttenuation));
+    half3 light = HCFoliageLight(mainLight, n, shadow) * lerp(1.0h, ao, 0.75h);
+    half3 amb = input.ambientFog.rgb; amb = lerp(amb, dot(amb, half3(0.3h, 0.59h, 0.11h)).xxx, 0.5h);
+    light += amb * ao;
 
 #if defined(_ADDITIONAL_LIGHTS) || defined(_FORWARD_PLUS)
     InputData inputData = (InputData)0;
