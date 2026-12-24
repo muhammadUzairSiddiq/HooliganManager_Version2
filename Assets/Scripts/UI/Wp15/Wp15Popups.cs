@@ -59,7 +59,8 @@ namespace HooliganManager.UIKit.Wp15
             var inner = Wp15Ui.Rect("Safe", root); Wp15Ui.Fill(inner); inner.gameObject.AddComponent<SafeAreaFitter>();
             if (currencyBar) { var bar = Wp15CurrencyBar.Create(inner, Wp15Anchor.TopRight, 48, 28); }
             var panel = Wp15Ui.Panel("Panel", inner, Wp15Anchor.Center, 0, topOffset, w, h);
-            Wp15Motion.Open(panel.rectTransform, Wp15Ui.Group(panel.rectTransform), .03f, .9f);   // 24 Dec flair: 0.9 → 1 ease-out-back + fade
+            Wp15Motion.Open(panel.rectTransform, Wp15Ui.Group(panel.rectTransform), .03f, .8f);   // 24 Dec motion pass: card 0.8 → 1 ease-out-back + fade
+            Wp15Sfx.Pop();
             return panel;
         }
 
@@ -69,6 +70,8 @@ namespace HooliganManager.UIKit.Wp15
             var g = Wp15Ui.Group(current.GetComponent<RectTransform>());
             g.blocksRaycasts = false;
             Wp15Motion.FadeTo(g, 1f, 0f, .16f);
+            var card = current.transform.Find("Safe/Panel") as RectTransform;   // 24 Dec motion pass: the card shrinks away as it fades
+            if (card) Wp15Motion.ScaleTo(card, .86f, .16f, 0f, Wp15Motion.Ease.InCubic);
             var closer = current.GetComponent<Wp15DelayedDestroy>() ?? current.AddComponent<Wp15DelayedDestroy>();
             closer.At(Wp15Motion.Reduced ? 0f : .17f);
             current = null;
@@ -92,7 +95,7 @@ namespace HooliganManager.UIKit.Wp15
             var hero = Wp15Ui.Image("Hero", panel.transform, Wp15Anchor.Top, 0, -150, 200, 220, Wp15Atlas.Get(s.heroSprite), Color.white);
             Wp15Motion.Pop(hero.rectTransform, .12f, .3f, .42f);
             Wp15Motion.Shake(panel.rectTransform, 10f, .2f, .36f);
-            Wp15Motion.Burst(hero.rectTransform, T.reward, 18, .38f);
+            Wp15Motion.Burst(hero.rectTransform, T.reward, 18, .38f); Wp15Sfx.Sparkle(.38f);   // 24 Dec motion pass: sparkle on the burst
             Wp15Motion.ScreenShake(panel.transform, 8f, .2f, .38f);
             Wp15Ui.Ribbon(panel.transform, s.ribbon, s.accent, Wp15Anchor.Top, 0, 84, 760, 84, 52);
             var head = Wp15Ui.Text(panel.transform, s.headline, Wp15Anchor.Top, 0, 190, 1000, 80, s.items == null || s.items.Length == 0 ? 96 : 64, s.headlineColor.a > 0 ? s.headlineColor : T.text, true, TextAlignmentOptions.Center);
@@ -196,6 +199,7 @@ namespace HooliganManager.UIKit.Wp15
         void Update()
         {
             if (Wp15Motion.Reduced) { transform.localScale = Vector3.one; return; }
+            if (Wp15Motion.IsScaling(transform)) return;   // 24 Dec motion pass: never fight a press / pop / heartbeat on the same object
             float s = 1f + amount * (.5f + .5f * Mathf.Sin(Time.unscaledTime * (Mathf.PI * 2f / period)));
             transform.localScale = new Vector3(s, s, 1f);
         }

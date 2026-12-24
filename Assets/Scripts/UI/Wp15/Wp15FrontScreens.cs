@@ -97,6 +97,7 @@ namespace HooliganManager.UIKit.Wp15
             const float blockW = 930f, cardW = 296f, cardH = 330f;
             play = Wp15Ui.Button(Safe, "Play", "play", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.BottomRight, 48, 40, blockW);
             play.Primary(); play.Clicked += OnPlay; play.gameObject.AddComponent<Wp15Breathe>().amount = newPlayer ? .06f : .025f;
+            play.gameObject.AddComponent<Wp15Heartbeat>();   // 24 Dec motion pass: hero PLAY punches + wobbles every 3 s (shine from Primary)
             var row = Wp15Ui.Rect("Modes", Safe, Wp15Anchor.BottomRight, 48, 40 + T.buttonLarge + 26, blockW, cardH);
             Wp15Ui.Row(row, (blockW - 3 * cardW) / 2f, TextAnchor.MiddleCenter);
             ModeCard(row, 0, "Home", "firm", Wp15Accent.Firm, cardW, cardH);

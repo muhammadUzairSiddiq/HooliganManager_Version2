@@ -22,6 +22,9 @@ namespace HooliganManager.UIKit.Wp15
                 case "radio": d = Radio(); break;
                 case "whistle": d = Whistle(); break;
                 case "glass": d = Glass(); break;
+                case "whoosh": d = Whoosh(); break;
+                case "sparkle": d = Sparkle(); break;
+                case "pop": d = PopSound(); break;
                 default: return null;
             }
             c = AudioClip.Create("sfx_" + name, d.Length, 1, Rate, false);
@@ -84,6 +87,56 @@ namespace HooliganManager.UIKit.Wp15
                 ph += 2.0 * System.Math.PI * 2900.0 * trill / Rate;
                 float breath = (float)(rnd.NextDouble() * 2 - 1) * .06f;
                 d[i] = env * (.36f * (float)System.Math.Sin(ph) + breath);
+            }
+            return d;
+        }
+
+        /// <summary>UI whoosh: 0.3 s of noise through a low-pass that opens and closes (air moving past), bell envelope.</summary>
+        static float[] Whoosh()
+        {
+            const float len = .3f; int n = (int)(len * Rate); var d = new float[n]; var rnd = new System.Random(31); float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate, k = t / len;
+                float bell = Mathf.Sin(Mathf.PI * Mathf.Pow(k, .7f));
+                float cut = .04f + .3f * bell;                       // filter opens in the middle of the swipe
+                float w = (float)(rnd.NextDouble() * 2 - 1);
+                lp += cut * (w - lp); lp2 += cut * (lp - lp2);
+                d[i] = 1.9f * lp2 * bell * bell;
+            }
+            return d;
+        }
+
+        /// <summary>Reward sparkle: six bright pings rising (2.1-4.8 kHz), 55 ms apart, each ringing out.</summary>
+        static float[] Sparkle()
+        {
+            const float len = .75f; int n = (int)(len * Rate); var d = new float[n];
+            float[] f = { 2093f, 2637f, 3136f, 3520f, 4186f, 4699f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate, s = 0f;
+                for (int k = 0; k < f.Length; k++)
+                {
+                    float u = t - k * .055f; if (u < 0f) continue;
+                    float e = Mathf.Exp(-u * 9f) * Mathf.Clamp01(u / .003f);
+                    s += .11f * e * (Mathf.Sin(2f * Mathf.PI * f[k] * u) + .3f * Mathf.Sin(2f * Mathf.PI * f[k] * 2.01f * u));
+                }
+                d[i] = s * Env(t, len, .001f, .12f);
+            }
+            return d;
+        }
+
+        /// <summary>Pop: a short bubble pop, pitch drops 950 → 320 Hz in 90 ms, with a tiny click on the front.</summary>
+        static float[] PopSound()
+        {
+            const float len = .09f; int n = (int)(len * Rate); var d = new float[n]; double ph = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate, k = t / len;
+                float f = Mathf.Lerp(950f, 320f, Mathf.Sqrt(k));
+                ph += 2.0 * System.Math.PI * f / Rate;
+                float click = t < .002f ? (1f - t / .002f) * .4f : 0f;
+                d[i] = (.5f * (float)System.Math.Sin(ph) * Mathf.Exp(-t * 38f) + click) * Env(t, len, .0015f, .02f);
             }
             return d;
         }

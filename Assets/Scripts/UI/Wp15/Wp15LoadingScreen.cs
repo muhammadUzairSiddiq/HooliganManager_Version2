@@ -78,6 +78,8 @@ namespace HooliganManager.UIKit.Wp15
         readonly float[] slideBorn = new float[2]; readonly Vector2[] slidePan = new Vector2[2]; readonly string[] slidePath = new string[2];
         int front; float nextSwap, fadeT = -1f; string[] pool = new string[0]; int poolAt = -1, nextAt = -1;
         ResourceRequest nextLoad; Wp15Meter bar; RectTransform barTrack, shineRt, headRt, spinner; Image[] dots; Image headImg;
+        // 24 Dec motion pass: breathing crest that flips like a coin every 4.5 s, sparks off the bar head, sliding tips
+        RectTransform logoRt, tipRt; const int EdgeSparks = 12; RectTransform[] edgeRt; Image[] edgeImg; Vector2[] edgeVel; float[] edgeBorn; int edgeNext; float edgeEmitAt, tipSwapAt = -1f; Vector2 tipHome;
         TextMeshProUGUI percent, tip, status, areaCode, areaName; Image codeTag; CanvasGroup tipGroup;
 
         public static Wp15LoadingScreen Open(bool policeMode, string code, string area)
@@ -126,7 +128,7 @@ namespace HooliganManager.UIKit.Wp15
             tipGroup = Wp15Ui.Group(tipRt);
             tip = Wp15Ui.Text(tipRt, "", Wp15Anchor.Left, 0, 0, 1600, 48, 30, new Color(T.text.r, T.text.g, T.text.b, .85f));
             tip.textWrappingMode = TextWrappingModes.NoWrap;
-            Enter(tipRt, Wp15Enter.Fade, .2f);
+            Enter(tipRt, Wp15Enter.Fade, .2f); this.tipRt = tipRt; tipHome = tipRt.anchoredPosition;
 
             // status (small, left of the spinner) and percent (kept for callers, hidden)
             status = Wp15Ui.Text(Safe, "", Wp15Anchor.BottomRight, 160, 56, 600, 40, 24, T.textMuted, false, TextAlignmentOptions.MidlineRight);
@@ -153,6 +155,18 @@ namespace HooliganManager.UIKit.Wp15
                 var d = Wp15Ui.Image("Dot" + i, spinner, Wp15Anchor.Center, Mathf.Sin(a) * 30f, -Mathf.Cos(a) * 30f, 13, 13, circle, Color.white);
                 d.preserveAspect = false; dots[i] = d;
             }
+            // crest top-left: breathes, flips, light sweep
+            var logo = Wp15Ui.Image("Logo", Safe, Wp15Anchor.TopLeft, 56, 36, 150, 165, Wp15Atlas.Crest("logo"), Color.white);
+            logo.raycastTarget = false; logoRt = logo.rectTransform; Wp15Motion.LogoShine(logo, 3.6f, 1f);
+            Enter(logo, Wp15Enter.Pop, .08f);
+            // sparks thrown off the bar head (pooled, scale/alpha/position writes only)
+            edgeRt = new RectTransform[EdgeSparks]; edgeImg = new Image[EdgeSparks]; edgeVel = new Vector2[EdgeSparks]; edgeBorn = new float[EdgeSparks];
+            for (int i = 0; i < EdgeSparks; i++)
+            {
+                var sp = Wp15Ui.Image("Spark" + i, barTrack, circle, new Color(1, 1, 1, 0)); sp.raycastTarget = false; sp.preserveAspect = false;
+                var r = sp.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0, .5f); r.sizeDelta = new Vector2(9, 9);
+                edgeRt[i] = r; edgeImg[i] = sp; edgeBorn[i] = -9f;
+            }
             Pose(0f);
         }
 
@@ -168,6 +182,7 @@ namespace HooliganManager.UIKit.Wp15
             for (int i = 0; i < dots.Length; i++) dots[i].color = police ? new Color(.75f, .87f, 1f, 1f) : new Color(1f, .9f, .6f, 1f);
             Wp15MenuLife.Attach(Back, police, false);   // drift + beams + flares, once per screen (re-attach returns the same)
             UiText.Set(tip, tips[tipIndex]); nextTip = Time.unscaledTime + 5f;
+            if (tipRt) { Wp15Motion.Kill(tipRt); tipRt.anchoredPosition = tipHome; } tipSwapAt = -1f;
         }
 
         public void SetArea(string code, string name)
@@ -202,10 +217,18 @@ namespace HooliganManager.UIKit.Wp15
             Pose(clock);
             TickSlides(Time.unscaledTime);
             if (tips != null && Time.unscaledTime >= nextTip)
-            {
+            {   // 24 Dec motion pass: the old tip slides out left and fades, the new one slides in from the right
                 nextTip = Time.unscaledTime + 5f; tipIndex = (tipIndex + 1) % tips.Length;
+                if (tipRt && !Wp15Motion.Reduced) { Wp15Motion.Kill(tipRt); Wp15Motion.MoveTo(tipRt, tipHome - new Vector2(80, 0), .2f, 0f, Wp15Motion.Ease.InCubic); Wp15Motion.FadeTo(tipGroup, tipGroup.alpha, 0f, .2f); tipSwapAt = Time.unscaledTime + .21f; }
+                else { UiText.Set(tip, tips[tipIndex]); Wp15Motion.FadeTo(tipGroup, 0f, 1f, .3f); }
+            }
+            if (tipSwapAt > 0f && Time.unscaledTime >= tipSwapAt)
+            {
+                tipSwapAt = -1f;
                 UiText.Set(tip, tips[tipIndex]);       // one string assignment per 5 s
-                Wp15Motion.FadeTo(tipGroup, 0f, 1f, .3f);
+                Wp15Motion.Kill(tipRt); tipRt.anchoredPosition = tipHome + new Vector2(80, 0);
+                Wp15Motion.MoveTo(tipRt, tipHome, .3f, 0f, Wp15Motion.Ease.OutBack);
+                Wp15Motion.FadeTo(tipGroup, 0f, 1f, .25f);
             }
         }
 
@@ -353,6 +376,39 @@ namespace HooliganManager.UIKit.Wp15
                 shineRt.anchoredPosition = new Vector2(Mathf.Repeat(t * 700f, filled + 440f) - 220f, 0f);
                 headRt.anchoredPosition = new Vector2(filled, 0f);
                 var c = Wp15Style.TeamFace(police); c.a = bar.value > .002f ? .55f + .25f * Mathf.Sin(t * 6f) : 0f; headImg.color = c;
+            }
+            // 24 Dec motion pass: crest breathes and flips like a coin every 4.5 s (never looks frozen)
+            if (logoRt && !Wp15Motion.Reduced && !Wp15Motion.IsScaling(logoRt))
+            {
+                float b = 1f + .035f * Mathf.Sin(t * 2.3f);
+                float u = Mathf.Repeat(t, 4.5f) - 3.6f;   // 0.9 s flip at the end of each cycle
+                float x = u > 0f ? Mathf.Cos(u / .9f * Mathf.PI * 2f) : 1f;
+                logoRt.localScale = new Vector3(b * x, b, 1f);
+            }
+            // sparks off the bar head: one every 70 ms, fly back and up, fall, fade (pool of 12)
+            if (edgeRt != null && barTrack && !Wp15Motion.Reduced)
+            {
+                float now = Time.unscaledTime;
+                if (bar.value > .002f && now >= edgeEmitAt)
+                {
+                    edgeEmitAt = now + .07f;
+                    int i = edgeNext; edgeNext = (edgeNext + 1) % EdgeSparks;
+                    edgeBorn[i] = now; edgeRt[i].anchoredPosition = headRt.anchoredPosition;
+                    edgeVel[i] = new Vector2(Random.Range(-170f, -50f), Random.Range(-20f, 110f));
+                    var col = Wp15Style.TeamFace(police); col = Color.Lerp(col, Color.white, .45f); col.a = 0f; edgeImg[i].color = col;
+                }
+                float dt = Time.unscaledDeltaTime;
+                for (int i = 0; i < EdgeSparks; i++)
+                {
+                    float age = now - edgeBorn[i];
+                    var c = edgeImg[i].color;
+                    if (age > .55f) { if (c.a != 0f) { c.a = 0f; edgeImg[i].color = c; } continue; }
+                    edgeVel[i].y -= 320f * dt;
+                    edgeRt[i].anchoredPosition += edgeVel[i] * dt;
+                    float k = age / .55f;
+                    c.a = 1f - k; edgeImg[i].color = c;
+                    float s = Mathf.Lerp(1.2f, .3f, k); edgeRt[i].localScale = new Vector3(s, s, 1f);
+                }
             }
         }
     }

@@ -16,7 +16,7 @@ namespace HooliganManager.UIKit.Wp15
         const float SlideOvershoot = 1.15f;
         const int Capacity = 256;
 
-        enum Kind : byte { Scale, Position, Alpha, Punch, Shake, Count }
+        enum Kind : byte { Scale, Position, Alpha, Punch, Shake, Count, Bounce, Wobble }
         public enum Ease : byte { OutBack, OutCubic, InCubic, Linear, OutElastic }
 
         struct Tween
@@ -109,12 +109,12 @@ namespace HooliganManager.UIKit.Wp15
             Start(Kind.Shake, Ease.Linear, rt, null, delay, duration, home, home, pixels);
         }
 
-        /// <summary>Button squash: down = 0.94 fast, up = spring back with overshoot.</summary>
+        /// <summary>Button squash: down = 0.92 fast (the face also sinks, Wp15Button), up = bounce 1.05 → 1.0.</summary>
         public static void Press(RectTransform rt, bool down)
         {
             if (!rt) return;
-            if (down) Start(Kind.Scale, Ease.OutCubic, rt, null, 0f, PressTime, rt.localScale, new Vector3(.96f, .96f, 1f), 0f);   // 24 Dec flair: 0.96
-            else Start(Kind.Scale, Ease.OutBack, rt, null, 0f, .26f, rt.localScale, Vector3.one, 2.6f);
+            if (down) Start(Kind.Scale, Ease.OutCubic, rt, null, 0f, PressTime, rt.localScale, new Vector3(.92f, .92f, 1f), 0f);   // 24 Dec motion pass: 0.92 squash
+            else Start(Kind.Bounce, Ease.Linear, rt, null, 0f, .3f, rt.localScale, Vector3.one, 1.05f);   // release: 1.05 then settle at 1.0
         }
 
         /// <summary>Entry stagger: each item slides in by <paramref name="offset"/> and fades, <paramref name="step"/> seconds apart.</summary>
@@ -248,6 +248,54 @@ namespace HooliganManager.UIKit.Wp15
             if (big) ScreenShake(rt, 10f, .22f, delay + .7f);
         }
 
+        /// <summary>Rotation wobble around z that decays to 0 (hero button idle, unlock pops). <paramref name="degrees"/> = first swing.</summary>
+        public static void Wobble(RectTransform rt, float degrees = 5f, float duration = .5f, float delay = 0f)
+        {
+            if (!rt || Reduced) return;
+            Start(Kind.Wobble, Ease.Linear, rt, null, delay, duration, Vector3.zero, Vector3.zero, degrees);
+        }
+
+        /// <summary>Scale 0 → overshoot → 1 with a wobble: a new thing appears (HUD unlock, reward icon).</summary>
+        public static void PopNew(RectTransform rt, float delay = 0f)
+        {
+            if (!rt) return;
+            Start(Kind.Scale, Ease.OutBack, rt, null, delay, .42f, Vector3.one * .2f, Vector3.one, 2.4f);
+            Wobble(rt, 7f, .55f, delay + .12f);
+        }
+
+        /// <summary>
+        /// Light sweep across a logo / crest, clipped to the sprite's own shape (stencil mask on a copy of the sprite), every
+        /// <paramref name="period"/> s. One extra masked draw; off under reduced motion (Wp15Shine).
+        /// </summary>
+        public static Wp15Shine LogoShine(UnityEngine.UI.Image logo, float period = 3.2f, float delay = .5f)
+        {
+            if (!logo || !logo.sprite) return null;
+            var maskImg = Wp15Ui.Image("ShineMask", logo.transform, logo.sprite, Color.white);
+            Wp15Ui.Fill(maskImg.rectTransform); maskImg.preserveAspect = logo.preserveAspect; maskImg.raycastTarget = false;
+            maskImg.gameObject.AddComponent<UnityEngine.UI.Mask>().showMaskGraphic = false;
+            var band = Wp15Ui.Image("Shine", maskImg.transform, Wp15Atlas.Get("shine"), new Color(1, 1, 1, .6f));
+            band.raycastTarget = false;
+            var rt = band.rectTransform; rt.anchorMin = new Vector2(0, 0); rt.anchorMax = new Vector2(0, 1); rt.pivot = new Vector2(.5f, .5f);
+            rt.sizeDelta = new Vector2(110, 80); rt.localRotation = Quaternion.Euler(0, 0, -18f);
+            var s = maskImg.gameObject.AddComponent<Wp15Shine>(); s.band = rt; s.period = period; s.delay = delay; s.sweep = .8f;
+            return s;
+        }
+
+        /// <summary>Snaps every tween on the object (rect or group) to its end state (tap-to-skip).</summary>
+        public static void Complete(Object target)
+        {
+            for (int i = 0; i < highWater; i++)
+                if (tweens[i].active && ((Object)tweens[i].rt == target || (Object)tweens[i].group == target)) Finish(i, true);
+        }
+
+        /// <summary>True while a scale-type tween (pop, press, punch, bounce) runs on <paramref name="t"/>; idle loops skip those frames.</summary>
+        public static bool IsScaling(Transform t)
+        {
+            for (int i = 0; i < highWater; i++)
+                if (tweens[i].active && (Transform)tweens[i].rt == t && (tweens[i].kind == Kind.Scale || tweens[i].kind == Kind.Punch || tweens[i].kind == Kind.Bounce)) return true;
+            return false;
+        }
+
         /// <summary>Stops every tween on the object and leaves it where it is.</summary>
         public static void Kill(Object target)
         {
@@ -268,13 +316,13 @@ namespace HooliganManager.UIKit.Wp15
         static void Start(Kind kind, Ease ease, RectTransform rt, CanvasGroup g, float delay, float duration, Vector3 from, Vector3 to, float amount, TMPro.TMP_Text text = null, string format = null)
         {
             bool positional = kind == Kind.Position || kind == Kind.Shake;
-            bool scalar = kind == Kind.Scale || kind == Kind.Punch;
+            bool scalar = kind == Kind.Scale || kind == Kind.Punch || kind == Kind.Bounce;
             int slot = -1;
             for (int i = 0; i < highWater; i++)
             {
                 ref var t = ref tweens[i];
                 if (!t.active) { if (slot < 0) slot = i; continue; }
-                bool same = text ? t.text == text : g ? t.group == g : t.rt == rt && ((positional && (t.kind == Kind.Position || t.kind == Kind.Shake)) || (scalar && (t.kind == Kind.Scale || t.kind == Kind.Punch)));
+                bool same = text ? t.text == text : g ? t.group == g : t.rt == rt && ((positional && (t.kind == Kind.Position || t.kind == Kind.Shake)) || (scalar && (t.kind == Kind.Scale || t.kind == Kind.Punch || t.kind == Kind.Bounce)) || (kind == Kind.Wobble && t.kind == Kind.Wobble));
                 if (same) { t.active = false; if (slot < 0) slot = i; }
             }
             if (Reduced || !Application.isPlaying)
@@ -327,6 +375,16 @@ namespace HooliganManager.UIKit.Wp15
                     if (!rt) break;
                     float p = end ? 1f : 1f + (amount - 1f) * Mathf.Sin(k * Mathf.PI) * (1f - k * .35f);
                     rt.localScale = new Vector3(p, p, 1f); break;
+                case Kind.Bounce:
+                    if (!rt) break;
+                    if (end) { rt.localScale = v; break; }
+                    if (k < .35f) { float a = 1f - k / .35f; rt.localScale = Vector3.LerpUnclamped(v, Vector3.one * amount, 1f - a * a * a); }   // v = from (start pose)
+                    else { float b = Evaluate(Ease.OutBack, (k - .35f) / .65f, 1.2f); rt.localScale = Vector3.LerpUnclamped(Vector3.one * amount, Vector3.one, b); }
+                    break;
+                case Kind.Wobble:
+                    if (!rt) break;
+                    rt.localRotation = end ? Quaternion.identity : Quaternion.Euler(0f, 0f, amount * Mathf.Sin(k * Mathf.PI * 4f) * (1f - k));
+                    break;
                 case Kind.Shake:
                     if (!rt) break;
                     if (end) { rt.anchoredPosition = v; break; }
@@ -349,5 +407,26 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         void OnDestroy() { if (runner == this) runner = null; }
+    }
+
+    /// <summary>
+    /// 24 Dec motion pass: hero CTA heartbeat (PLAY, START). Every <see cref="period"/> seconds a punch 1 → 1.07 plus a small
+    /// wobble; the shine sweep comes from Wp15Button.Primary. Skips while the button is pressed or tweening; off under reduced motion.
+    /// </summary>
+    public sealed class Wp15Heartbeat : MonoBehaviour
+    {
+        public float period = 3f, punch = 1.07f, degrees = 3.5f;
+        float next;
+        void OnEnable() => next = Time.unscaledTime + 1.2f;
+        void Update()
+        {
+            if (Time.unscaledTime < next) return;
+            next = Time.unscaledTime + period;
+            if (Wp15Motion.Reduced || Wp15Motion.IsScaling(transform)) return;
+            var rt = (RectTransform)transform;
+            Wp15Motion.Punch(rt, punch, .34f);
+            Wp15Motion.Wobble(rt, degrees, .5f, .04f);
+        }
+        void OnDisable() { transform.localRotation = Quaternion.identity; }
     }
 }

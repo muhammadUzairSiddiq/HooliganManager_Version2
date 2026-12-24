@@ -158,8 +158,11 @@ namespace HooliganManager.UIKit.Wp15
             group.alpha = on ? 1f : 0f; group.blocksRaycasts = on; group.interactable = on;
             if (appearing && animate && transform is RectTransform rt)
             {
-                Wp15Motion.SlideIn(rt, new Vector2(0, -60), 0f, .28f);
-                Wp15Motion.Punch(rt, 1.08f);
+                // 24 Dec motion pass: a newly unlocked control pops in (0.2 -> overshoot -> 1, wobble) with a glow ring, sparks and a pop
+                Wp15Motion.PopNew(rt);
+                Wp15Juice.Ripple(rt, Wp15Theme.Current.reward);
+                Wp15Motion.Burst(rt, Wp15Theme.Current.reward, 10, .12f, 150f);
+                Wp15Sfx.Pop();
             }
         }
     }

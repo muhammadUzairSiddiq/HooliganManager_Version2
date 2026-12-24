@@ -66,7 +66,19 @@ namespace HooliganManager.Frontend
             foreach (var page in new[] { main, manage }) { HooliganManager.UIKit.ResponsiveLayout.AnchorChildren(page, null, .5f); HooliganManager.UIKit.ResponsiveLayout.AnchorChild(page); }
             manage.gameObject.SetActive(false);
             SkinKit();
+            Intro();
             Refresh();
+        }
+
+        /// <summary>24 Dec motion pass: the dim fades in, the card drops in from above with a soft bounce, the buttons pop in one by one.</summary>
+        void Intro()
+        {
+            if (transform.Find("Dim") is RectTransform dimRt) HooliganManager.UIKit.Wp15.Wp15Motion.FadeTo(HooliganManager.UIKit.Wp15.Wp15Ui.Group(dimRt), 0f, 1f, .2f);
+            HooliganManager.UIKit.Wp15.Wp15Motion.SlideIn(main, new Vector2(0, 240), .05f, .42f);
+            HooliganManager.UIKit.Wp15.Wp15Motion.FadeTo(HooliganManager.UIKit.Wp15.Wp15Ui.Group(main), 0f, 1f, .2f, .05f);
+            int i = 0;
+            foreach (var b in main.GetComponentsInChildren<Button>(true)) HooliganManager.UIKit.Wp15.Wp15Motion.Pop((RectTransform)b.transform, .3f + i++ * .06f, .7f, .3f);
+            HooliganManager.UIKit.Wp15.Wp15Sfx.Whoosh();
         }
 
         /// <summary>WP14 step 4: kit panels, primary / secondary buttons, vignette. Names and click hooks are unchanged.</summary>
@@ -98,7 +110,12 @@ namespace HooliganManager.Frontend
         {
             ConsentService.Set(choice, adsOn, analyticsOn);
             var cb = done; done = null; open = null;
-            Destroy(gameObject);
+            // 24 Dec motion pass: the card shrinks and the popup fades (0.18 s) instead of vanishing
+            var g = HooliganManager.UIKit.Wp15.Wp15Ui.Group(this); g.blocksRaycasts = false;
+            HooliganManager.UIKit.Wp15.Wp15Motion.FadeTo(g, 1f, 0f, .18f);
+            var page = main && main.gameObject.activeSelf ? main : manage;
+            if (page) HooliganManager.UIKit.Wp15.Wp15Motion.ScaleTo(page, .9f, .18f, 0f, HooliganManager.UIKit.Wp15.Wp15Motion.Ease.InCubic);
+            gameObject.AddComponent<HooliganManager.UIKit.Wp15.Wp15DelayedDestroy>().At(HooliganManager.UIKit.Wp15.Wp15Motion.Reduced ? 0f : .2f);
             cb?.Invoke();
         }
     }

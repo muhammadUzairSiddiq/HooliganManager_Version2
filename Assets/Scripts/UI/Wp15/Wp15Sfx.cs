@@ -37,6 +37,8 @@ namespace HooliganManager.UIKit.Wp15
             ("bin", "Presentation/metalLatch"), ("bin.thud", "Presentation/chop"),
             ("scuffle.a", "Presentation/footstep00"), ("scuffle.b", "Presentation/footstep01"), ("scuffle.hit", "impact"),
             ("chant.burst", "stadium_cheer"), ("chant.b", "stadium_cheer"), ("roar", "stadium_cheer"),
+            // 24 Dec motion pass: UI motion sounds
+            ("whoosh", "~whoosh"), ("sparkle", "~sparkle"), ("pop", "~pop"),
         };
 
         /// <summary>Minimum seconds between two plays of the same hook (anything not listed: none).</summary>
@@ -45,7 +47,7 @@ namespace HooliganManager.UIKit.Wp15
             ("siren", 2.5f), ("radio", .35f), ("whistle", 1.2f), ("glass", 4f), ("bin", 4f), ("bin.thud", 4f),
             ("cuff", .5f), ("van.door", 1.5f), ("van.thud", 1.5f), ("chant.burst", 4f), ("roar", 6f), ("rout.cheer", 2f),
             ("scuffle.a", .12f), ("scuffle.b", .12f), ("scuffle.hit", .5f), ("hit.light", .05f), ("hit.heavy", .08f), ("knockdown", .25f),
-            ("coin", .05f), ("error", .15f),
+            ("coin", .05f), ("error", .15f), ("whoosh", .12f), ("sparkle", .3f), ("pop", .08f),
         };
 
         static Wp15Sfx runner;
@@ -200,6 +202,15 @@ namespace HooliganManager.UIKit.Wp15
 
         /// <summary>Tutorial step complete chime (for the FTUE owner to call).</summary>
         public static void StepComplete() => Play("step", Group.Ui, .85f, .02f);
+
+        /// <summary>24 Dec motion pass: soft air whoosh when a screen / panel slides (exit = quieter, higher).</summary>
+        public static void Whoosh(bool exit = false) => Play("whoosh", Group.Ui, exit ? .3f : .42f, .07f, null, 0f, 0f, exit ? 1.25f : 1f);
+
+        /// <summary>Reward sparkle (rising chime), optionally after <paramref name="delay"/> seconds to land on a burst.</summary>
+        public static void Sparkle(float delay = 0f) { if (delay > 0f) PlayLater(delay, "sparkle", Group.Reward, .65f, .03f); else Play("sparkle", Group.Reward, .65f, .03f); }
+
+        /// <summary>Small pop: popup card, unlocked HUD button, toast.</summary>
+        public static void Pop() => Play("pop", Group.Ui, .55f, .08f);
 
         /// <summary>Invalid tap / blocked order.</summary>
         public static void Error() => Play("error", Group.Ui, .8f, .03f);

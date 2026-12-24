@@ -8,7 +8,14 @@ namespace HooliganManager.UIKit.Wp15
     public sealed class Wp15LoginScreen : Wp15Screen
     {
         public System.Action<bool> LoggedIn;   // integration: load MainMenu on success
-        Wp15Button guest; TextMeshProUGUI status;
+        Wp15Button guest; TextMeshProUGUI status; RectTransform logo;
+
+        protected override void OnShown()
+        {   // 24 Dec motion pass: the crest lands harder than a normal pop (0.4 -> 1.12 -> 1) with a short wobble
+            if (!logo) return;
+            Wp15Motion.Pop(logo, .02f, .4f, .46f);
+            Wp15Motion.Wobble(logo, 4f, .5f, .3f);
+        }
 
         protected override void Build()
         {
@@ -30,8 +37,11 @@ namespace HooliganManager.UIKit.Wp15
             var legal = Wp15Ui.Text(Safe, "By playing you accept the Terms of Service and Privacy Policy", Wp15Anchor.Bottom, 0, 48, 1400, 40, 24, T.textMuted, false, TextAlignmentOptions.Center);
             var settings = Wp15Ui.IconButton(Safe, "gear", "Settings", Wp15Anchor.TopRight, 48, 28);
             settings.Clicked += Route(Wp15Router.Settings);
-            Enter(crest, Wp15Enter.Pop, .05f); Enter(title, Wp15Enter.SlideUp, .15f); Enter(tag, Wp15Enter.Fade, .25f);
-            Enter(guest, Wp15Enter.Pop, .35f); Enter(legal, Wp15Enter.Fade, .45f); Enter(settings, Wp15Enter.Fade, .3f);
+            // 24 Dec motion pass: logo punch-in with a big overshoot + light sweep, then title, tagline and the buttons rise one by one
+            Wp15Motion.LogoShine(crest, 3.2f, .55f);
+            Enter(crest, Wp15Enter.Pop, .02f); Enter(title, Wp15Enter.SlideUp, .14f); Enter(tag, Wp15Enter.Fade, .22f);
+            Enter(guest, Wp15Enter.SlideUp, .3f); Enter(status, Wp15Enter.SlideUp, .35f); Enter(legal, Wp15Enter.SlideUp, .4f); Enter(settings, Wp15Enter.Pop, .3f);
+            logo = crest.rectTransform;
         }
 
         void Login()

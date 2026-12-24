@@ -14,7 +14,7 @@ namespace HooliganManager.UIKit.Wp15
     /// </summary>
     public abstract class Wp15Screen : MonoBehaviour
     {
-        struct Entry { public RectTransform rt; public Wp15Enter kind; public float delay; }
+        struct Entry { public RectTransform rt; public Wp15Enter kind; public float delay; public Vector2 home; public bool moved; }
         readonly List<Entry> entries = new List<Entry>(24);
         protected RectTransform Safe, Back;     // Back = full-bleed (behind safe area), Safe = interactive UI
         protected Canvas canvas;
@@ -60,40 +60,88 @@ namespace HooliganManager.UIKit.Wp15
         public virtual void Show()
         {
             EnsureBuilt();
+            RestoreHomes();   // a Show during the exit puts every element back first
             hideAt = -1f; gameObject.SetActive(true);
             group.alpha = 1f; group.blocksRaycasts = true; ((RectTransform)transform).localScale = Vector3.one;
             Wp15Motion.Open((RectTransform)transform, group, 0f, .97f);   // 23 Dec juice: whole screen scale-punch + fade in
-            if (!(this is Wp15RtsHud)) Wp15Juice.Wipe(HooliganManager.NewCity.Police.PoliceMode.Active);   // 24 Dec flair: diagonal team-colour wipe on screen changes
-            for (int i = 0; i < entries.Count; i++) Play(entries[i]);
+            bool hud = this is Wp15RtsHud;
+            if (!hud) { Wp15Juice.Wipe(HooliganManager.NewCity.Police.PoliceMode.Active); Wp15Sfx.Whoosh(); }   // 24 Dec flair: diagonal team-colour wipe on screen changes + whoosh
+            for (int i = 0; i < entries.Count; i++) Play(entries[i], !hud);
             OnShown();
         }
 
         protected virtual void OnShown() { }
 
-        static void Play(Entry e)
+        /// <summary>Direction each kind travels in from (and back out to).</summary>
+        static Vector2 Offset(Wp15Enter kind)
+        {
+            switch (kind)
+            {
+                case Wp15Enter.SlideLeft: return new Vector2(-260, 0);
+                case Wp15Enter.SlideRight: return new Vector2(260, 0);
+                case Wp15Enter.SlideUp: return new Vector2(0, -200);
+                case Wp15Enter.SlideDown: return new Vector2(0, 160);
+                default: return Vector2.zero;
+            }
+        }
+
+        static void Play(Entry e, bool fade)
         {
             switch (e.kind)
             {
                 case Wp15Enter.Pop: Wp15Motion.Pop(e.rt, e.delay); break;
-                case Wp15Enter.SlideLeft: Wp15Motion.SlideIn(e.rt, new Vector2(-260, 0), e.delay); break;
-                case Wp15Enter.SlideRight: Wp15Motion.SlideIn(e.rt, new Vector2(260, 0), e.delay); break;
-                case Wp15Enter.SlideUp: Wp15Motion.SlideIn(e.rt, new Vector2(0, -200), e.delay); break;
-                case Wp15Enter.SlideDown: Wp15Motion.SlideIn(e.rt, new Vector2(0, 160), e.delay); break;
-                default: var g = Wp15Ui.Group(e.rt); Wp15Motion.FadeTo(g, 0f, 1f, Wp15Motion.SlideTime, e.delay); break;
+                case Wp15Enter.Fade: var g = Wp15Ui.Group(e.rt); Wp15Motion.FadeTo(g, 0f, 1f, Wp15Motion.SlideTime, e.delay); break;
+                default:
+                    Wp15Motion.SlideIn(e.rt, Offset(e.kind), e.delay);
+                    // 24 Dec motion pass: slides also fade in (not on the HUD, where Wp15HudGate owns the element alpha)
+                    if (fade) Wp15Motion.FadeTo(Wp15Ui.Group(e.rt), 0f, 1f, Wp15Motion.SlideTime * .8f, e.delay);
+                    break;
+            }
+            // 24 Dec motion pass: rows / columns deal their children in one by one (scale only: layout groups own the positions)
+            var layout = e.rt.GetComponent<HorizontalOrVerticalLayoutGroup>();
+            if (layout && e.rt.childCount > 1)
+            {
+                int n = 0;
+                for (int c = 0; c < e.rt.childCount; c++)
+                    if (e.rt.GetChild(c) is RectTransform child && child.gameObject.activeSelf) Wp15Motion.Pop(child, e.delay + .06f + n++ * .05f, .7f, .3f);
             }
         }
 
         public virtual void Hide()
         {
-            if (!gameObject.activeSelf) return;
+            if (!gameObject.activeSelf || hideAt >= 0f) return;
             group.blocksRaycasts = false;
-            Wp15Motion.FadeTo(group, group.alpha, 0f, .16f);
-            hideAt = Time.unscaledTime + (Wp15Motion.Reduced ? 0f : .17f);
+            Wp15Motion.FadeTo(group, group.alpha, 0f, .18f);
+            // 24 Dec motion pass: the exit is the entry in reverse and faster: slides leave toward the edge they came from, pops shrink
+            bool hud = this is Wp15RtsHud;
+            if (!Wp15Motion.Reduced)
+            {
+                for (int i = entries.Count - 1, k = 0; i >= 0; i--)
+                {
+                    var e = entries[i]; if (!e.rt || !e.rt.gameObject.activeInHierarchy) continue;
+                    float d = Mathf.Min(.06f, k++ * .012f);
+                    if (e.kind == Wp15Enter.Pop) { Wp15Motion.Complete(e.rt); e.home = e.rt.anchoredPosition; e.moved = true; Wp15Motion.ScaleTo(e.rt, .8f, .15f, d, Wp15Motion.Ease.InCubic); }
+                    else if (e.kind != Wp15Enter.Fade) { Wp15Motion.Complete(e.rt); e.home = e.rt.anchoredPosition; e.moved = true; Wp15Motion.SlideOut(e.rt, Offset(e.kind) * .6f, d, .15f); }
+                    entries[i] = e;
+                }
+                if (!hud) Wp15Sfx.Whoosh(true);
+            }
+            hideAt = Time.unscaledTime + (Wp15Motion.Reduced ? 0f : .2f);
+        }
+
+        void RestoreHomes()
+        {
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var e = entries[i]; if (!e.moved) continue;
+                if (e.rt) { Wp15Motion.Kill(e.rt); e.rt.anchoredPosition = e.home; e.rt.localScale = Vector3.one; }
+                e.moved = false; entries[i] = e;
+            }
         }
 
         protected virtual void Update()
         {
-            if (hideAt >= 0f && Time.unscaledTime >= hideAt) { hideAt = -1f; gameObject.SetActive(false); }
+            if (hideAt >= 0f && Time.unscaledTime >= hideAt) { hideAt = -1f; RestoreHomes(); gameObject.SetActive(false); }
         }
 
         protected static void Go(string action) => Wp15Router.Request(action);
