@@ -21,10 +21,7 @@ public sealed class GameFeedback : MonoBehaviour
     readonly Dictionary<GameFeedbackEvent, GameFeedbackProfile.Cue> cues = new Dictionary<GameFeedbackEvent, GameFeedbackProfile.Cue>();
     readonly Dictionary<AudioClip, float> played = new Dictionary<AudioClip, float>();
     readonly Dictionary<string, AudioClip> legacyClips = new Dictionary<string, AudioClip>();
-    // 24 Dec: no music here any more. MusicDirector is the only music owner. Both booted BeforeSceneLoad in no fixed order: when this one
-    // came first, MusicDirector.Handles was still false, it started the old menuMusic (UrbanTheme) and its Update kept that track playing
-    // under the new frontend playlist for the rest of the session (developer report: old and new music at the same time).
-    readonly AudioSource[] music = new AudioSource[0];
+    readonly AudioSource[] music = new AudioSource[2];
     readonly AudioSource[] voices = new AudioSource[8];
     readonly float[] voiceGains = new float[8];
     (float, float, float, int, bool, bool, float) appliedMix = (-1, -1, -1, -1, false, false, -1);
@@ -126,7 +123,24 @@ public sealed class GameFeedback : MonoBehaviour
         for (int i = 0; i < music.Length; i++) if (!music[i]) { music[i] = MakeSource("Music " + i); music[i].loop = true; music[i].priority = 32; }
         for (int i = 0; i < voices.Length; i++) if (!voices[i]) voices[i] = MakeSource("SFX " + i);
     }
-    void SelectMusic() { }   // music: MusicDirector only (see the music field)
+    void SelectMusic()
+    {
+        if (HooliganManager.Audio.MusicDirector.Handles)   // WP17: MusicDirector owns music when its profile has tracks
+        {
+            // 24 Dec: the old menu track could start before MusicDirector existed and then kept looping under the new music.
+            for (int i = 0; i < music.Length; i++) if (music[i] && (music[i].isPlaying || music[i].clip)) { music[i].Stop(); music[i].clip = null; }
+            return;
+        }
+        if (!profile) return;
+        EnsureSources();
+        bool gameplay = SceneManager.GetActiveScene().name == GameManager.SCENE_GAME;
+        var clip = gameplay ? (StadiumMatchdayActivity.IsMatchdayActive ? profile.matchdayMusic : profile.explorationMusic) : profile.menuMusic;
+        if (!clip || music[activeMusic].clip == clip) return;
+        activeMusic = 1 - activeMusic;
+        var target = music[activeMusic]; target.Stop(); target.clip = clip; target.volume = 0;
+        if (!MusicMuted && MusicVolume > 0 && MasterVolume > 0) target.Play();
+        transition = 0;
+    }
     void Update()
     {
         EnsureSources();
@@ -160,7 +174,7 @@ public sealed class GameFeedback : MonoBehaviour
             if (!owner.bursts) owner.bursts = owner.gameObject.AddComponent<GameFeedbackBurst>();
             owner.bursts.Play(worldPoint, kind == GameFeedbackEvent.Loot || kind == GameFeedbackEvent.Reward ? LandscapeUI.Gold : LandscapeUI.Green);
         }
-        if (sounded&&(kind == GameFeedbackEvent.TaskComplete || kind == GameFeedbackEvent.TaskFailed)) HooliganManager.Audio.MusicDirector.Duck(1.8f, .35f);
+        if (sounded&&(kind == GameFeedbackEvent.TaskComplete || kind == GameFeedbackEvent.TaskFailed)) owner.duckUntil = Time.unscaledTime + 1.8f;
     }
     bool PlayClip(AudioClip clip, float gain, float cooldown, GameFeedbackEvent kind, Vector3? point)
     {

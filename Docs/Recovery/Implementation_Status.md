@@ -82,10 +82,10 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - Not run in Unity yet; unity-lane to record a motion strip.
 - **Double music fix (24 Dec, developer report):**
   - Cause: `GameFeedback` and `MusicDirector` both booted `BeforeSceneLoad`, in no fixed order. When GameFeedback came first, `MusicDirector.Handles` was still false, so it started the old `menuMusic` (UrbanTheme.ogg). Its Update then kept that clip playing for the whole session under the new frontend playlist.
-  - Fix: GameFeedback owns no music source any more (its ducking goes to `MusicDirector.Duck`). MusicDirector refuses a second copy, and with the playlists filled it never loads the old per-state tracks: frontend = Assets/Audio/Music/Frontend only; city, matchday, police and result = Assets/Audio/Music/Gameplay only.
+  - Fix: the manager's 5f728dfd makes GameFeedback.SelectMusic stop and clear its own music sources once MusicDirector owns music (876234d7 had briefly replaced that and was restored to it). MusicDirector refuses a second copy, and with the playlists filled it never loads the old per-state tracks: frontend = Assets/Audio/Music/Frontend only; city, matchday, police and result = Assets/Audio/Music/Gameplay only.
   - No scene or prefab holds an AudioSource, and menu_music.wav / gameplay_music.wav are referenced by no code, scene or asset (only editor import rules mention them), so the files stay for the Group B deletion.
   - New check: Hooligan > Checks > Music single source (`MusicSourceCheck`, also batch). It fails on a looping AudioSource with a music clip in any scene or prefab, or on a playlist clip from the wrong folder.
-  - `PresentationFeedbackPlaytest` now expects 8 SFX voices and exactly one MusicDirector.
+  - `PresentationFeedbackPlaytest` now expects exactly one MusicDirector and GameFeedback's two music sources stopped and empty.
   - Not run in Unity.
 - **Gameplay HUD juice (24 Dec, layout unchanged):**
   - Command tiles: a locked tap shakes and flashes a lock; a newly unlocked tile glows once. Press squash and ripple were already in.
