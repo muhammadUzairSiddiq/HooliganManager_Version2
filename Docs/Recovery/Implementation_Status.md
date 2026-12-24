@@ -25,8 +25,27 @@ Evidence:
 - `player-compile.ps1`: 0 errors in android/ios x dev/release.
 - New `Docs/ClaudeBrain/tools/editor-compile.ps1` (runtime-editor + editor assembly, from the working tree): 0 errors.
 
+Update 24 Dec (later):
+- Bridge `captures-a5`..`captures-a8` (commit 7bf35338). After `build:A#` each one writes 3 default-zoom shots and 1 high overview, Day, 2400x1080, into `Artifacts/NewCity/Areas/A#/`. Not run yet.
+- A6 unique pieces modelled headless in Blender (`Docs/ClaudeBrain/tools/blender/build_area_pieces.py`). FBX are in `Assets/NewCity/Art/Models/NorthEnd/`. LOD0/1/2 tris:
+  - GraffitiWall_W10: 230/90/10
+  - EstateWall_W10: 176/70/10
+  - BinStore: 328/138/50
+  - Playground: 688/298/62
+  - report: `Artifacts/NewCity/Areas/A6/tri_report.json`
+- Wired in `NewCityLayouts.NorthEndPieces`:
+  - 4 estate walls with a gate gap on Estate Road;
+  - 5 graffiti walls round the rec ground;
+  - a bin store in the estate yard;
+  - a playground on the green.
+
+  Each piece has a NavMesh-blocking footprint.
+- Blender previews (kit FBX, the Unity layout): 7 shots at 1920x1080 in `Artifacts/NewCity/Areas/A6/`. These are Blender renders, not Unity captures.
+- `editor-compile.ps1` now takes `HM_COMPILE_OVERRIDE`, so a scratchpad draft can be compiled before it is copied into `Assets/`. Both gates: 0 errors.
+
 Not done (needs the editor, after the test round):
 - For each area: `build:A6`, then `stream-layout:apply`, then `stream-split`.
+- In the editor, check the yaw and footprints of the NorthEnd pieces, and that Unity creates `.meta` files on import (the FBX are committed without metas).
 - Then a NavMesh review (agent radius 0.6), seam kerbs, and a capture.
 - Then add the area to `CityWorldLayout.LiveLaterAreas`.
 - `checks`, `nav-walls` and `NavIntegrity` do not cover A5-A8 yet.

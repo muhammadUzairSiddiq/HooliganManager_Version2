@@ -1295,7 +1295,34 @@ namespace HooliganManager.NewCity.EditorTools
             g.Route(A6_RouteLocals, "Locals to the pub", false, new[] { V(-58, -88), V(-58, -43), V(30, -43), V(34.5f, -32.5f) }, A6_Arrival, A6_PubNorthEnd);
             g.Route(A6_RouteEstate, "Estate yard loop", true, new[] { V(-45, -27), V(8, -27), V(8, 0), V(-45, 0) }, A6_CornerEstateYard);
 
+            NorthEndPieces(g);
             if (d != null) DressNorthEnd(d);
+        }
+
+        // 24 Dec: the A6 pieces modelled for this area (Assets/NewCity/Art/Models/NorthEnd, build_area_pieces.py), each with a
+        // greybox footprint that blocks the NavMesh (stripped when the model is placed). Pivot bottom centre; yaw 0 faces south.
+        const string KitNorthEnd = "NorthEnd";
+        static void NorthEndPiece(Greybox g, string name, string model, float x, float z, float yaw, Vector3 size)
+        {
+            var d = g.Dress;
+            bool sideways = Mathf.Abs(Mathf.Abs(yaw) - 90f) < 1f;
+            var foot = sideways ? new Vector3(size.z, size.y, size.x) : size;
+            LaterBlocker(g, name, x, z, foot, 0f, d != null && d.KitPiece(KitNorthEnd, model, new Vector3(x, 0, z), yaw, Vector3.one));
+        }
+
+        static void NorthEndPieces(Greybox g)
+        {
+            // estate yard frontage on Estate Road: low wall + railing, gate gap x -29..-9 for the yard crowd and the police line
+            foreach (var x in new[] { -44f, -34f, -4f, 6f })
+                NorthEndPiece(g, "Estate wall " + x, "NorthEnd_EstateWall_W10", x, -31.3f, 0f, new Vector3(10f, 2f, .45f));
+            // rec ground: graffiti walls on Hope Street (west side) and Estate Road (north side, entry gap x 50..70)
+            foreach (var z in new[] { -80f, -70f, -60f })
+                NorthEndPiece(g, "Graffiti wall W " + z, "NorthEnd_GraffitiWall_W10", 28.6f, z, 90f, new Vector3(10f, 2.5f, .55f));
+            foreach (var x in new[] { 40f, 80f })
+                NorthEndPiece(g, "Graffiti wall N " + x, "NorthEnd_GraffitiWall_W10", x, -49.5f, 180f, new Vector3(10f, 2.5f, .55f));
+            // estate yard bin store (in place of loose bins) and the playground on the estate green
+            NorthEndPiece(g, "Bin store", "NorthEnd_BinStore", -38f, -14f, 0f, new Vector3(6.2f, 2.2f, 3.3f));   // clear of the yard loop (x -45 / z 0) and crowd (x > -30)
+            NorthEndPiece(g, "Playground", "NorthEnd_Playground", -36f, 70f, 0f, new Vector3(12f, 1.2f, 10f));
         }
 
         static void DressNorthEnd(Dresser d)
@@ -1317,8 +1344,9 @@ namespace HooliganManager.NewCity.EditorTools
             for (float x = -100f; x < 100f; x += 14f, k++)
                 if (Mathf.Abs(x + 58f) > 10f && Mathf.Abs(x - 20f) > 10f && Mathf.Abs(x + 30f) > 8f && k % 3 != 0) d.Vehicle(cars[k % cars.Length], x, -44.6f, 90f);
             // estate yard and green: bins, bollards, a few trees
-            foreach (var p in new[] { V(-44, 0), V(-36, 0), V(4, 0), V(10, -28) }) d.Prop("Bin_Wheelie", p.x, p.y, 0f);
-            foreach (var x in new[] { -46f, -40f, -34f }) d.Prop("Bollard", x, -32.5f, 0f);
+            foreach (var p in new[] { V(4, 0), V(10, -28) }) d.Prop("Bin_Wheelie", p.x, p.y, 0f);   // -44/-36: now the bin store
+
+            foreach (var x in new[] { -26f, -19f, -12f }) d.Prop("Bollard", x, -31.3f, 0f);   // in the estate wall's gate gap
             int seed = 101;
             foreach (var t in new[] { V(-30, 60), V(-10, 70), V(20, 56), V(40, 66), V(0, 48) }) d.Tree(t.x, t.y, 1f, seed++);
             foreach (var b in new[] { V(-20, 50), V(30, 50) }) d.Prop("Bench", b.x, b.y, 0f);

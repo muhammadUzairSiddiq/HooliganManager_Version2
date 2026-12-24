@@ -1,0 +1,74 @@
+{
+ "NorthEnd_BinStore": {
+  "budget": [
+   2000,
+   700,
+   150
+  ],
+  "lods": [
+   328,
+   138,
+   50
+  ],
+  "size_m": [
+   6.2,
+   3.25,
+   2.22
+  ],
+  "within": true
+ },
+ "NorthEnd_EstateWall_W10": {
+  "budget": [
+   1200,
+   400,
+   60
+  ],
+  "lods": [
+   176,
+   70,
+   10
+  ],
+  "size_m": [
+   10.08,
+   0.44,
+   2.07
+  ],
+  "within": true
+ },
+ "NorthEnd_GraffitiWall_W10": {
+  "budget": [
+   1200,
+   400,
+   60
+  ],
+  "lods": [
+   230,
+   90,
+   10
+  ],
+  "size_m": [
+   10.1,
+   0.53,
+   2.52
+  ],
+  "within": true
+ },
+ "NorthEnd_Playground": {
+  "budget": [
+   2000,
+   700,
+   150
+  ],
+  "lods": [
+   688,
+   298,
+   62
+  ],
+  "size_m": [
+   12.3,
+   10.3,
+   2.28
+  ],
+  "within": true
+ }
+}
