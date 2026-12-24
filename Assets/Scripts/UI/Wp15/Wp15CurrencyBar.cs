@@ -17,13 +17,13 @@ namespace HooliganManager.UIKit.Wp15
         readonly int[] shown = new int[4], target = new int[4];
         readonly float[] countStart = new float[4];
         bool built; float nextPoll;
-        public bool showAdd = true;
+        public bool showAdd = true, compact;
 
         /// <summary>Builds the bar as a right-aligned row; width ≈ 4 x 262 + gaps.</summary>
-        public static Wp15CurrencyBar Create(Transform parent, Wp15Anchor a, float x, float y, bool showAdd = true)
-        {
-            var rt = Wp15Ui.Rect("CurrencyBar", parent, a, x, y, 1100, 72);
-            var bar = rt.gameObject.AddComponent<Wp15CurrencyBar>(); bar.showAdd = showAdd; bar.Build();
+        public static Wp15CurrencyBar Create(Transform parent, Wp15Anchor a, float x, float y, bool showAdd = true, bool compact = false)
+        {   // 24 Dec menu pass: compact = cash + gems only (the main menu top bar; supplies / intel live in the shop and the HUD)
+            var rt = Wp15Ui.Rect("CurrencyBar", parent, a, x, y, compact ? 560 : 1100, 72);
+            var bar = rt.gameObject.AddComponent<Wp15CurrencyBar>(); bar.showAdd = showAdd; bar.compact = compact; bar.Build();
             return bar;
         }
 
@@ -35,6 +35,7 @@ namespace HooliganManager.UIKit.Wp15
             row.reverseArrangement = false;
             for (int i = 0; i < 4; i++)
             {
+                if (compact && (Order[i] == Currency.Supplies || Order[i] == Currency.Intel)) continue;
                 var chip = Wp15Ui.Image("Chip_" + Keys[i], transform, Wp15Atlas.Get("pillFrame"), new Color(th.steel.r * .6f, th.steel.g * .6f, th.steel.b * .6f, .95f));
                 chip.pixelsPerUnitMultiplier = 1f;
                 float w = showAdd ? 262 : 206;
@@ -75,7 +76,7 @@ namespace HooliganManager.UIKit.Wp15
 
         void OnChanged(Currency c, int delta, int balance, string reason)
         {
-            int i = System.Array.IndexOf(Order, c); if (i < 0) return;
+            int i = System.Array.IndexOf(Order, c); if (i < 0 || !chips[i]) return;
             target[i] = balance; countStart[i] = Time.unscaledTime;
             Wp15Motion.Punch(chips[i], 1.15f);
             if (delta > 0) { Wp15Motion.Burst(chips[i], Wp15Theme.Current.reward, 10, .05f, 140f); Wp15Sfx.CoinCascade(); HooliganManager.Haptics.Light(); }   // 24 Dec flair: purchase / reward burst

@@ -216,7 +216,7 @@ namespace HooliganManager.UIKit.Wp15
         public static Wp15Button Button(Transform parent, string label, string icon, Wp15Accent accent, Wp15ButtonSize size, Wp15Anchor a, float x, float y, float w)
         {
             float h = size == Wp15ButtonSize.Small ? T.buttonSmall : size == Wp15ButtonSize.Large ? T.buttonLarge : T.buttonHeight;
-            float fs = size == Wp15ButtonSize.Small ? 30 : size == Wp15ButtonSize.Large ? 52 : 38;
+            float fs = size == Wp15ButtonSize.Small ? 36 : size == Wp15ButtonSize.Large ? 56 : 40;   // 24 Dec kit: never under 28 units at 1920x1080 (= 35 here)
             var rt = Rect("Btn_" + (label ?? icon), parent, a, x, y, w, h);
             var b = rt.gameObject.AddComponent<Wp15Button>();
             b.Build(label, icon, accent, fs, h);

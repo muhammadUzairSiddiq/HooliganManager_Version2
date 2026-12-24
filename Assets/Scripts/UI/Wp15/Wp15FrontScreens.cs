@@ -32,74 +32,79 @@ namespace HooliganManager.UIKit.Wp15
     }
 
     /// <summary>
-    /// Screen 02: Main Menu on the CURRENT background (Resources/M2Presentation/MainMenuBackground, as SimpleShellLayout loads it).
-    /// Firm card top-left, currency bar + settings top-right, nav tiles on the left, news bottom-left, next matchday + PLAY bottom-right.
+    /// Screen 02: Main Menu on the CURRENT background (Resources/M2Presentation/MainMenuBackground).
+    /// 24 Dec menu pass (developer: "no proper buttons, useless clutter"), mobile-strategy conventions:
+    /// top-left profile chip (crest, crew, level + XP bar) with a small next-match card under it; top-right cash + gems only and the
+    /// gear; left a column of 4 round icon buttons with short labels and badges; leader on the left third; right three big mode cards
+    /// (HOME / AWAY / POLICE, level or lock per PlayerProgression) over one hero PLAY button. News is one toast per session, no ticker.
     /// </summary>
     public sealed class Wp15MainMenuScreen : Wp15Screen
     {
-        TextMeshProUGUI firm, club, rank, matchday, opponent, payout; Wp15Meter rep, heat; Wp15Button play;
+        const string ModeKey = "wp15.menu.mode";
+        static readonly string[] Modes = { "home", "away", "police" };
+        static bool toastShown;
+
+        TextMeshProUGUI firm, level, matchday; Wp15Meter xp; Wp15Button play; Image nextCard;
         Wp15Button shopTile;
-        static PlayerData fresh;   // new-save defaults for the no-career card
+        readonly Image[] cardRing = new Image[3], cardLock = new Image[3];
+        readonly TextMeshProUGUI[] cardLine = new TextMeshProUGUI[3];
+        readonly RectTransform[] cards = new RectTransform[3];
+        int selected; bool newPlayer;
 
         protected override void Build()
         {
             Wp15CoverImage.Create(Back, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath));
-            Wp15MenuLife.Attach(Back, false);   // 24 Dec flair: drift, floodlight beams, smoke + flares (under the fades)
+            Wp15MenuLife.Attach(Back, false);
             Wp15Ui.Fade(Back, true, 280, .75f); Wp15Ui.Fade(Back, false, 420, .85f);
+            newPlayer = NewPlayer();
 
-            // Firm card
-            var card = Wp15Ui.Panel("FirmCard", Safe, Wp15Anchor.TopLeft, 48, 28, 720, 200);
-            Wp15Ui.Image("Crest", card.transform, Wp15Anchor.Left, 22, 0, 140, 156, Wp15Atlas.Crest("firm"), Color.white);
-            firm = Wp15Ui.Text(card.transform, "", Wp15Anchor.TopLeft, 186, 20, 500, 56, T.h2, T.text, true);
-            club = Wp15Ui.Text(card.transform, "", Wp15Anchor.TopLeft, 186, 74, 500, 36, 26, T.textMuted);
-            Wp15Ui.Icon(card.transform, "rep", Wp15Anchor.TopLeft, 186, 124, 34, T.reward);
-            rep = Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 230, 134, 200, 16, 0, T.reward);
-            Wp15Ui.Icon(card.transform, "heat", Wp15Anchor.TopLeft, 452, 124, 34, T.rival);
-            heat = Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 496, 134, 180, 16, 0, T.rival);
-            rank = Wp15Ui.Text(card.transform, "", Wp15Anchor.TopRight, 22, 18, 160, 40, 28, T.reward, true, TextAlignmentOptions.MidlineRight);
+            // ---- top-left: profile chip
+            var card = Wp15Ui.Panel("Profile", Safe, Wp15Anchor.TopLeft, 48, 28, 620, 150);
+            Wp15Ui.Image("Crest", card.transform, Wp15Anchor.Left, 14, 0, 112, 124, Wp15Atlas.Crest("firm"), Color.white);
+            firm = Wp15Ui.Text(card.transform, "", Wp15Anchor.TopLeft, 142, 16, 450, 56, T.h2, T.text, true);
+            firm.enableAutoSizing = true; firm.fontSizeMin = 36; firm.fontSizeMax = T.h2;
+            level = Wp15Ui.Text(card.transform, "", Wp15Anchor.TopLeft, 142, 80, 130, 48, 36, T.reward, true);
+            xp = Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 280, 96, 300, 18, 0, T.reward);
             var cardBtn = card.gameObject.AddComponent<Button>(); cardBtn.transition = Selectable.Transition.None; cardBtn.onClick.AddListener(() => Go("club"));
-            // 24 Dec: career per mode (level, progress through the levels, next unlock), under the firm card and right of the nav
-            var hc = Wp15CareerStrip.Create(Safe, PlayerProgression.Mode.Hooligan, Wp15Anchor.TopLeft, 300, 248, 720, 76, "Hooligan career");
-            var pc = Wp15CareerStrip.Create(Safe, PlayerProgression.Mode.Police, Wp15Anchor.TopLeft, 300, 336, 720, 76, "Police career");
-            Enter((RectTransform)hc.transform, Wp15Enter.SlideRight, .06f); Enter((RectTransform)pc.transform, Wp15Enter.SlideRight, .1f);
             Enter(card, Wp15Enter.SlideRight, 0f);
 
-            var bar = Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 160, 28);
-            var gear = Wp15Ui.IconButton(Safe, "gear", "Settings", Wp15Anchor.TopRight, 48, 28);
+            // ---- small next-match card under the profile
+            nextCard = Wp15Ui.Panel("NextMatch", Safe, Wp15Anchor.TopLeft, 48, 192, 620, 104, null, null, false);
+            Wp15Ui.Text(nextCard.transform, "Next match", Wp15Anchor.TopLeft, 24, 10, 300, 40, 30, T.rival, true);
+            matchday = Wp15Ui.Text(nextCard.transform, "", Wp15Anchor.TopLeft, 24, 50, 572, 44, 32, T.text);
+            matchday.enableAutoSizing = true; matchday.fontSizeMin = 35; matchday.fontSizeMax = 36;
+            if (newPlayer) nextCard.gameObject.SetActive(false);   // waits until the first career exists
+            Enter(nextCard, Wp15Enter.SlideRight, .05f);
+
+            // ---- top-right: cash + gems, settings gear
+            var bar = Wp15CurrencyBar.Create(Safe, Wp15Anchor.TopRight, 160, 28, true, true);
+            var gear = Wp15Ui.IconButton(Safe, "gear", "Settings", Wp15Anchor.TopRight, 48, 20, 88);
             gear.Clicked += Route(Wp15Router.Settings);
             Enter(bar, Wp15Enter.SlideLeft, .05f); Enter(gear, Wp15Enter.Pop, .1f);
 
-            // Nav tiles
-            var nav = Wp15Ui.Rect("Nav", Safe, Wp15Anchor.Left, 48, 40, 200, 660); Wp15Ui.Column(nav, 24);
-            NavTile(nav, "crew", "Crew", "squad", T.firm);
-            NavTile(nav, "flag", "Objectives", "missions", T.police);
-            NavTile(nav, "cart", "Shop", "shop", T.reward);
-            NavTile(nav, "trophy", "Ranks", "rankings", T.steelHi);
+            // ---- left: 4 round icon buttons with short labels
+            var nav = Wp15Ui.Rect("Nav", Safe, Wp15Anchor.TopLeft, 48, 330, 170, 4 * 172); Wp15Ui.Column(nav, 12);
+            Nav(nav, "crew", "Crew", "squad");
+            Nav(nav, "flag", "Missions", "missions");
+            Nav(nav, "cart", "Shop", "shop");
+            Nav(nav, "trophy", "Ranks", "rankings");
             Enter(nav, Wp15Enter.SlideRight, .08f);
-            Wp15MenuLife.Character(Safe, "leader", Wp15Anchor.BottomRight, 700, 36, 430);   // 24 Dec flair: posed firm leader between the news strip and the matchday card
 
-            // News strip
-            var news = Wp15Ui.Panel("News", Safe, Wp15Anchor.BottomLeft, 300, 40, 900, 150, null, null, false);
-            Wp15Ui.Tag(news.transform, "News", T.rival, Color.white, Wp15Anchor.TopLeft, 24, 20, 40, 24);
-            Wp15Ui.Text(news.transform, "Rival firm spotted near the docks. Police patrols doubled for matchday.", Wp15Anchor.TopLeft, 24, 70, 850, 64, 28, T.text);
-            payout = Wp15Ui.Text(news.transform, "", Wp15Anchor.TopRight, 24, 20, 420, 40, 24, T.firm, true, TextAlignmentOptions.MidlineRight);
-            Enter(news, Wp15Enter.SlideUp, .18f);
+            // ---- leader on the left third, between the nav column and the mode cards
+            Wp15MenuLife.Character(Safe, "leader", Wp15Anchor.BottomLeft, 250, 0, 520);
 
-            // Next matchday + PLAY
-            var next = Wp15Ui.Panel("NextMatch", Safe, Wp15Anchor.BottomRight, 48, 196, 620, 190, "Next matchday", T.rival);
-            matchday = Wp15Ui.Text(next.transform, "", Wp15Anchor.TopLeft, 46, 76, 540, 50, T.h3, T.text, true);
-            opponent = Wp15Ui.Text(next.transform, "", Wp15Anchor.TopLeft, 46, 126, 540, 40, 26, T.textMuted);
-            play = Wp15Ui.Button(Safe, "Play", "play", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.BottomRight, 48, 48, 620);
-            bool newPlayer = NewPlayer();
-            play.Primary(); play.Clicked += Route(newPlayer ? "mode:home" : Wp15Router.Play); play.gameObject.AddComponent<Wp15Breathe>().amount = .025f;
-            if (newPlayer)
-            {   // 24 Dec first launch: START goes straight into Hooligan level 1 (no mode select, no popups); Police is one tap away
-                play.SetLabel("START"); play.GetComponent<Wp15Breathe>().amount = .06f;
-                var police = Wp15Ui.Button(Safe, "Play Police instead", "van", Wp15Accent.Police, Wp15ButtonSize.Medium, Wp15Anchor.BottomRight, 48, 196, 620);
-                police.Clicked += Route("mode:police"); Enter(police, Wp15Enter.Pop, .36f);
-                next.gameObject.SetActive(false);   // the matchday card waits until the first career exists
-            }
-            Enter(next, Wp15Enter.SlideLeft, .2f); Enter(play, Wp15Enter.Pop, .3f);
+            // ---- right: three mode cards over the hero PLAY button
+            const float blockW = 930f, cardW = 296f, cardH = 330f;
+            play = Wp15Ui.Button(Safe, "Play", "play", Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.BottomRight, 48, 40, blockW);
+            play.Primary(); play.Clicked += OnPlay; play.gameObject.AddComponent<Wp15Breathe>().amount = newPlayer ? .06f : .025f;
+            var row = Wp15Ui.Rect("Modes", Safe, Wp15Anchor.BottomRight, 48, 40 + T.buttonLarge + 26, blockW, cardH);
+            Wp15Ui.Row(row, (blockW - 3 * cardW) / 2f, TextAnchor.MiddleCenter);
+            ModeCard(row, 0, "Home", "firm", Wp15Accent.Firm, cardW, cardH);
+            ModeCard(row, 1, "Away", "rival", Wp15Accent.Rival, cardW, cardH);
+            ModeCard(row, 2, "Police", "police", Wp15Accent.Police, cardW, cardH);
+            Enter(row, Wp15Enter.SlideLeft, .16f); Enter(play, Wp15Enter.Pop, .3f);
+
+            selected = newPlayer ? 0 : Mathf.Clamp(PlayerPrefs.GetInt(ModeKey, 0), 0, 2);
         }
 
         /// <summary>24 Dec: brand-new player = no Hooligan and no Police save yet. Returning players keep the normal menu.</summary>
@@ -109,11 +114,54 @@ namespace HooliganManager.UIKit.Wp15
             return mm && !mm.Wp15SaveExists(false) && !mm.Wp15SaveExists(true);
         }
 
-        void NavTile(Transform parent, string icon, string label, string action, Color c)
+        void Nav(RectTransform parent, string icon, string label, string action)
         {
-            var b = Wp15Ui.CommandTile(parent, icon, label, c, 144); Wp15Ui.Size(b, 200, 144);
+            var slot = Wp15Ui.Rect("Nav_" + label, parent); Wp15Ui.Size(slot, 170, 160);
+            var b = Wp15Ui.IconButton(slot, icon, label, Wp15Anchor.Top, 0, 0, 116, Wp15Accent.Police);
+            Wp15Ui.Text(slot, label, Wp15Anchor.Top, 0, 118, 170, 42, 35, T.text, true, TextAlignmentOptions.Center);
             if (action == "shop") shopTile = b;
             b.Clicked += Route(action);
+        }
+
+        static bool Locked(int i) => i == 1 && !PlayerProgression.IsUnlocked(PlayerProgression.F.AwayDay);
+
+        void ModeCard(RectTransform parent, int i, string name, string crest, Wp15Accent accent, float w, float h)
+        {
+            var c = Wp15Ui.Panel("Mode_" + crest, parent, Wp15Anchor.Center, 0, 0, w, h, null, null, true);
+            Wp15Ui.Size(c, w, h); cards[i] = c.rectTransform;
+            var ac = T.Accent(accent);
+            var band = Wp15Ui.Image("Band", c.transform, Wp15Atlas.Get("fadeV"), new Color(ac.r, ac.g, ac.b, .45f));
+            Wp15Ui.FillWidth(band.rectTransform, 2, 2, 2, 170);
+            Wp15Ui.Image("Crest", c.transform, Wp15Anchor.Top, 0, 18, 140, 156, Wp15Atlas.Crest(crest), Color.white);
+            var t = Wp15Ui.Text(c.transform, name, Wp15Anchor.Top, 0, 184, w - 24, 56, 44, T.text, true, TextAlignmentOptions.Center);
+            Wp15Style.Title(t, accent == Wp15Accent.Police);
+            cardLine[i] = Wp15Ui.Text(c.transform, "", Wp15Anchor.Top, 0, 246, w - 24, 44, 35, T.textMuted, false, TextAlignmentOptions.Center);
+            cardRing[i] = Wp15Ui.Image("Ring", c.transform, Wp15Atlas.Get("frame"), ac); Wp15Ui.Fill(cardRing[i].rectTransform, -8, -8, -8, -8);
+            cardRing[i].raycastTarget = false; cardRing[i].enabled = false;
+            cardLock[i] = Wp15Ui.Image("Lock", c.transform, Wp15Anchor.Top, 0, 40, 96, 96, Wp15Atlas.Icon("lock"), Color.white);
+            cardLock[i].raycastTarget = false; cardLock[i].enabled = false;
+            var hit = c.gameObject.AddComponent<Button>(); hit.transition = Selectable.Transition.None;
+            int k = i; hit.onClick.AddListener(() => Pick(k, true));
+        }
+
+        void Pick(int i, bool tapped)
+        {
+            if (Locked(i))
+            {
+                Wp15Motion.Shake(cards[i], 8f); Wp15Sfx.Error();
+                int at = PlayerProgression.UnlockLevel(PlayerProgression.F.AwayDay);
+                Wp15Toast.Show(at > 0 ? $"Away days unlock at Hooligan level {at}" : "Away days unlock later in your career");
+                return;
+            }
+            selected = i; PlayerPrefs.SetInt(ModeKey, i);
+            for (int k = 0; k < 3; k++) if (cardRing[k]) cardRing[k].enabled = k == selected;
+            if (tapped) { Wp15Motion.Punch(cards[i], 1.06f, .2f); Wp15Sfx.Play("tap", Wp15Sfx.Group.Ui, .7f); }
+        }
+
+        void OnPlay()
+        {
+            if (Locked(selected)) selected = 0;
+            Go("mode:" + Modes[selected]);
         }
 
         protected override void OnShown() => Refresh();
@@ -122,23 +170,42 @@ namespace HooliganManager.UIKit.Wp15
         public void Refresh()
         {
             var d = GameManager.Data;
-            // 23 Dec: before a career exists the card shows the new-save defaults (club, first fixture), never blanks
             var p = d ?? (fresh ??= new PlayerData());
             UiText.Set(firm, d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Start your firm");
-            UiText.Set(club, string.IsNullOrEmpty(p.ClubName) ? "North City FC" : p.ClubName);
-            rep.Set(Mathf.Clamp01(Mathf.Max(d != null ? 0f : .08f, p.Reputation / 100f))); heat.Set(Mathf.Clamp01(p.PoliceHeat / 5f));
-            if (d != null && d.Ranking > 0) rank.SetText("#{0}", d.Ranking); else UiText.Set(rank, "New");
-            matchday.SetText("Matchday {0}", Mathf.Max(1, p.MatchDay));
-            UiText.Set(opponent, "vs " + (string.IsNullOrEmpty(p.RivalClubName) ? "East Town FC" : p.RivalClubName));
+            int lv = PlayerProgression.Level(PlayerProgression.Mode.Hooligan), max = PlayerProgression.LevelCount(PlayerProgression.Mode.Hooligan);
+            level.SetText("Lv {0}", Mathf.Min(lv, max));
+            xp.Set(Mathf.Clamp01((lv - 1) / (float)max + .04f));
+            UiText.Set(matchday, $"Matchday {Mathf.Max(1, p.MatchDay)}  vs {(string.IsNullOrEmpty(p.RivalClubName) ? "East Town FC" : p.RivalClubName)}");
+            for (int i = 0; i < 3; i++)
+            {
+                bool locked = Locked(i);
+                var mode = i == 2 ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan;
+                int ml = Mathf.Min(PlayerProgression.Level(mode), PlayerProgression.LevelCount(mode));
+                if (locked) { int at = PlayerProgression.UnlockLevel(PlayerProgression.F.AwayDay); UiText.Set(cardLine[i], at > 0 ? $"Unlocks at Lv {at}" : "Locked"); }
+                else UiText.Set(cardLine[i], i == 1 ? "Take it to them" : $"Level {ml}");
+                if (cardLock[i]) cardLock[i].enabled = locked;
+                var g = cards[i] ? cards[i].GetComponent<CanvasGroup>() ?? cards[i].gameObject.AddComponent<CanvasGroup>() : null;
+                if (g) g.alpha = locked ? .6f : 1f;
+            }
+            if (Locked(selected)) selected = 0;
+            Pick(selected, false);
+            play.SetLabel(newPlayer ? "Start" : "Play");
+
             var s = DailyRewardService.Status(out _, out _);
             if (shopTile)
-            {   // 23 Dec premium: red badge = free things waiting in the shop (login claim + ads ready now)
+            {   // red badge = free things waiting in the shop (login claim + ads ready now)
                 int n = s == DailyStatus.Ready ? 1 : 0;
                 foreach (var v in AdOfferService.Views()) if (v.CanWatch) n++;
                 shopTile.SetBadge(n);
             }
-            UiText.Set(payout, s == DailyStatus.Ready ? "Daily reward ready" : "");
+            if (!toastShown && !newPlayer && Application.isPlaying)
+            {   // the old news ticker, now one line that slides in once per session
+                toastShown = true;
+                Wp15Toast.Show(s == DailyStatus.Ready ? "Daily reward ready in the Shop" : "Rival firm spotted near the docks");
+            }
         }
+
+        static PlayerData fresh;   // new-save defaults for the no-career card
     }
 
     /// <summary>Screen 03: Mode selection. Three cards: Home turf, Away day, Police. Routes "mode:home" / "mode:away" / "mode:police".</summary>

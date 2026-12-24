@@ -12,6 +12,9 @@ namespace HooliganManager.UIKit.Wp15
     public static class Wp15Fonts
     {
         public const string DisplayFile = "BarlowCondensed-Bold", BodyFile = "Barlow-Medium";
+        /// <summary>24 Dec button kit: heavy rounded display face for headings and buttons (Lilita One, SIL OFL, Google Fonts). Put
+        /// LilitaOne-Regular.ttf in Assets/Fonts/LilitaOne/Resources/; until then Barlow Condensed Bold is used.</summary>
+        public const string PreferredDisplayFile = "LilitaOne-Regular";
         static TMP_FontAsset display, body; static bool tried, missing; static Material displayFx;
 
         public static TMP_FontAsset Display { get { Load(); return display; } }
@@ -22,7 +25,7 @@ namespace HooliganManager.UIKit.Wp15
             // 23 Dec: re-make when Resources.UnloadUnusedAssets (scene loads, shot tools) destroyed the runtime assets;
             // that is why later screens fell back to LiberationSans while the first one showed Barlow
             if (tried && (display || missing)) return; tried = true; displayFx = null;
-            display = Make(DisplayFile); body = Make(BodyFile) ?? display; missing = !display;
+            display = Make(PreferredDisplayFile) ?? Make(DisplayFile); body = Make(BodyFile) ?? display; missing = !display;
         }
 
         /// <summary>Shared title material: thin dark outline + soft drop shadow (one instance for every title, no per-label material).</summary>
