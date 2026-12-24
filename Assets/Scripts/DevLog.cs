@@ -35,11 +35,14 @@ namespace HooliganManager
             catch (Exception e) { Debug.LogWarning("[DevLog] disabled: " + e.Message); }
         }
 
+        // 25 Dec: this handler runs on any thread (scene loading thread too): Time.* may only be read on the main thread, so a Stopwatch is used
+        static readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+
         static void OnLog(string condition, string stack, LogType type)
         {
             if (path == null) return;
             bool bad = type == LogType.Error || type == LogType.Exception || type == LogType.Assert;
-            var sb = new StringBuilder(); sb.Append(Time.realtimeSinceStartup.ToString("F1")).Append(' ').Append(type.ToString()[0]).Append(' ').AppendLine(condition);
+            var sb = new StringBuilder(); sb.Append(clock.Elapsed.TotalSeconds.ToString("F1")).Append(' ').Append(type.ToString()[0]).Append(' ').AppendLine(condition);
             if (bad && !string.IsNullOrEmpty(stack)) sb.AppendLine(stack);
             lock (gate)
             {

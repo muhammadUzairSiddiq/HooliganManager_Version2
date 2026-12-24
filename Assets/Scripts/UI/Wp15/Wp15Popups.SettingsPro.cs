@@ -52,16 +52,18 @@ namespace HooliganManager.UIKit.Wp15
                     Wp15Ui.Size(tb, 400, 124);
                     tb.Clicked += () => { current = idx; show(); };
                 }
-                var col = Wp15Ui.Column(body, 12); col.childControlHeight = false; col.childForceExpandHeight = false;
+                var sr = Wp15Ui.ScrollList(body, out var bc);   // 25 Dec: pages taller than the body scroll
+                var col = Wp15Ui.Column(bc, 12); col.childControlHeight = false; col.childForceExpandHeight = false;
                 switch (current)
                 {
-                    case 0: AudioPage(body); break;
-                    case 1: GraphicsPage(body, show); break;
-                    case 2: ControlsPage(body); break;
-                    case 3: AccountPage(body); break;
-                    case 4: PrivacyPage(body); break;
-                    default: AboutPage(body); break;
+                    case 0: AudioPage(bc); break;
+                    case 1: GraphicsPage(bc, show); break;
+                    case 2: ControlsPage(bc); break;
+                    case 3: AccountPage(bc); break;
+                    case 4: PrivacyPage(bc); break;
+                    default: AboutPage(bc); break;
                 }
+                Wp15Ui.ScrollRefresh(sr, true);
             };
             show();
         }

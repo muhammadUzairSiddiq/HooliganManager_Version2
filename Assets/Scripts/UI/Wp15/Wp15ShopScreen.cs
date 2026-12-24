@@ -215,12 +215,15 @@ namespace HooliganManager.UIKit.Wp15
                 Wp15Motion.Pop(empty.rectTransform, 0f, .85f);
                 return;
             }
-            var grid = page.gameObject.AddComponent<GridLayoutGroup>();
+            // 25 Dec: the page is a scroll viewport (a 4x3+ grid of offers did not fit and the 3rd row was unreachable)
+            var sr = Wp15Ui.ScrollList(page, out var list);
+            var grid = list.gameObject.AddComponent<GridLayoutGroup>(); grid.padding = new RectOffset(0, 0, 0, 40);
             bool wide = t == Wp15ShopTab.Offers && cards.Count <= 2;
             grid.cellSize = wide ? new Vector2(910, 1000) : cards.Count <= 3 ? new Vector2(597, 650) : new Vector2(445, 520);
             grid.spacing = new Vector2(30, 30); grid.childAlignment = TextAnchor.UpperLeft;
             var pops = new RectTransform[cards.Count];
-            for (int i = 0; i < cards.Count; i++) pops[i] = Card(page, cards[i]).transform as RectTransform;
+            for (int i = 0; i < cards.Count; i++) pops[i] = Card(list, cards[i]).transform as RectTransform;
+            Wp15Ui.ScrollRefresh(sr, true);
             Wp15Motion.StaggerPop(pops, .04f, .06f, .85f);
         }
 

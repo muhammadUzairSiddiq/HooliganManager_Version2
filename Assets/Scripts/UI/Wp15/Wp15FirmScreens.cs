@@ -125,20 +125,16 @@ namespace HooliganManager.UIKit.Wp15
             // 25 Dec (18:9 bug): viewport (mask + transparent raycast plate so a drag anywhere scrolls) -> content (grid + fitter).
             // Wp15FitGrid picks 3-5 columns from the real width and spreads them, so the cards fill the space up to the firm panel.
             var view = Wp15Ui.Rect("Cards", content); Wp15Ui.Fill(view, 60, 50, 60 + 560 + 40, 220);
-            view.gameObject.AddComponent<RectMask2D>();
-            var hit = view.gameObject.AddComponent<Image>(); hit.color = new Color(0, 0, 0, 0); hit.raycastTarget = true;
-            var grid = Wp15Ui.Rect("Grid", view); grid.anchorMin = new Vector2(0, 1); grid.anchorMax = new Vector2(1, 1); grid.pivot = new Vector2(.5f, 1); grid.offsetMin = grid.offsetMax = Vector2.zero;
+            var sr = Wp15Ui.ScrollList(view, out var grid, "Grid");   // 25 Dec: the shared scroll helper (mask + hit plate + top-stretch content + fitter)
             var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(390, 505); gl.spacing = new Vector2(40, 30); gl.startAxis = GridLayoutGroup.Axis.Horizontal;
             gl.padding = new RectOffset(0, 0, 8, 40); gl.childAlignment = TextAnchor.UpperCenter;
             gl.constraint = GridLayoutGroup.Constraint.FixedColumnCount; gl.constraintCount = 4;
-            grid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             view.gameObject.AddComponent<Wp15FitGrid>().grid = gl;
-            var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = grid; sr.horizontal = false; sr.vertical = true; sr.viewport = view;
-            sr.movementType = ScrollRect.MovementType.Elastic; sr.inertia = true; sr.decelerationRate = .135f; sr.scrollSensitivity = 40f;
             float maxStr = 1f; foreach (var a in roster) maxStr = Mathf.Max(maxStr, a.Strength);
             var pops = new List<RectTransform>();
             for (int i = 0; i < roster.Count; i++) pops.Add(Card(grid, roster[i], i == 0, maxStr));
             if (roster.Count < (BattleManager.instance ? BattleManager.instance.maxPlayerAgents : 12)) pops.Add(FreeSlot(grid));
+            Wp15Ui.ScrollRefresh(sr, true);
             Wp15Motion.Rise(pops.ToArray(), .1f, .05f);   // cards rise in, 50 ms apart
         }
 
@@ -248,9 +244,11 @@ namespace HooliganManager.UIKit.Wp15
                 var box = Wp15Ui.Panel("Objectives", content, Wp15Anchor.TopLeft, 0, 0, 1870, 790); Wp15Ui.FillWidth(box.rectTransform, 0, 0, 0, 790);
                 Wp15Ui.Text(box.transform, "Today's objectives", Wp15Anchor.TopLeft, 40, 26, 800, 60, 50, T.text, true);
                 Wp15Ui.Text(box.transform, d != null ? $"Matchday {Mathf.Max(1, d.MatchDay)}" : "", Wp15Anchor.TopRight, 40, 34, 600, 44, 32, Wp15Glass.Muted, false, TextAlignmentOptions.MidlineRight);
-                var rows = Wp15Ui.Rect("Rows", box.transform); Wp15Ui.Fill(rows, 30, 20, 30, 110); Wp15Ui.Column(rows, 12);
+                var view0 = Wp15Ui.Rect("View", box.transform); Wp15Ui.Fill(view0, 30, 20, 30, 110);
+                var sr = Wp15Ui.ScrollList(view0, out var rows, "Rows"); Wp15Ui.Column(rows, 12);
                 if (list.Length == 0) Wp15Ui.Text(rows, "Start a career to get objectives", Wp15Anchor.TopLeft, 0, 0, 1200, 60, 34, Wp15Glass.Muted);
                 foreach (var m in list) MissionRow(rows, d, m, true);
+                Wp15Ui.ScrollRefresh(sr, true);
                 RiseChildren(rows, .08f);
                 Campaign(content, 820, PlayerProgression.Mode.Hooligan, 250);
             }
@@ -267,12 +265,11 @@ namespace HooliganManager.UIKit.Wp15
                 var box = Wp15Ui.Panel("FirmMissions", content, Wp15Anchor.TopLeft, 0, 0, 1870, 1080);
                 { var bt = box.rectTransform; bt.anchorMin = Vector2.zero; bt.anchorMax = Vector2.one; bt.offsetMin = bt.offsetMax = Vector2.zero; }
                 Wp15Ui.Text(box.transform, "Firm missions", Wp15Anchor.TopLeft, 40, 26, 800, 60, 50, T.text, true);
-                var view = Wp15Ui.Rect("View", box.transform); Wp15Ui.Fill(view, 30, 30, 30, 110); view.gameObject.AddComponent<RectMask2D>();
-                var rows = Wp15Ui.Rect("Rows", view); rows.anchorMin = new Vector2(0, 1); rows.anchorMax = Vector2.one; rows.pivot = new Vector2(.5f, 1); rows.offsetMin = rows.offsetMax = Vector2.zero;
-                Wp15Ui.Column(rows, 12); rows.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-                var sr = view.gameObject.AddComponent<ScrollRect>(); sr.content = rows; sr.viewport = view; sr.horizontal = false;
+                var view = Wp15Ui.Rect("View", box.transform); Wp15Ui.Fill(view, 30, 30, 30, 110);
+                var sr = Wp15Ui.ScrollList(view, out var rows, "Rows"); Wp15Ui.Column(rows, 12);
                 if (list.Length == 0) Wp15Ui.Text(rows, "Start a career to see the firm's missions", Wp15Anchor.TopLeft, 0, 0, 1200, 60, 34, Wp15Glass.Muted);
                 foreach (var m in list) MissionRow(rows, d, m, false);
+                Wp15Ui.ScrollRefresh(sr, true);
                 RiseChildren(rows, .08f);
             }
         }

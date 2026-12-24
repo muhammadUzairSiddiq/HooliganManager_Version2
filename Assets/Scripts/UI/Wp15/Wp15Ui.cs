@@ -177,6 +177,35 @@ namespace HooliganManager.UIKit.Wp15
             return label;
         }
 
+        // ---------- scrolling lists (25 Dec: one helper for every Wp15 list; the Shop grid had no ScrollRect and its 3rd row could not be reached) ----------
+
+        /// <summary>Turns `view` into a vertical scroll viewport: RectMask2D, a transparent raycast plate (a drag anywhere scrolls, buttons inside still click), and a top-stretch
+        /// content child (pivot y=1) that grows with a ContentSizeFitter(vertical PreferredSize). The caller adds its VerticalLayoutGroup/GridLayoutGroup to `content`
+        /// (or uses Column) and calls ScrollRefresh after adding or removing children. Elastic, inertia, wheel sensitivity 40.</summary>
+        public static ScrollRect ScrollList(RectTransform view, out RectTransform content, string contentName = "Content")
+        {
+            if (!view.GetComponent<RectMask2D>()) view.gameObject.AddComponent<RectMask2D>();
+            var hit = view.GetComponent<Image>(); if (!hit) hit = view.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0); hit.raycastTarget = true;
+            content = Rect(contentName, view);
+            content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1); content.pivot = new Vector2(.5f, 1); content.offsetMin = content.offsetMax = Vector2.zero; content.anchoredPosition = Vector2.zero;
+            var fit = content.gameObject.AddComponent<ContentSizeFitter>(); fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize; fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            var sr = view.GetComponent<ScrollRect>(); if (!sr) sr = view.gameObject.AddComponent<ScrollRect>();
+            sr.content = content; sr.viewport = view; sr.horizontal = false; sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Elastic; sr.elasticity = .08f; sr.inertia = true; sr.decelerationRate = .135f; sr.scrollSensitivity = 40f;
+            sr.verticalScrollbar = null; sr.horizontalScrollbar = null;
+            return sr;
+        }
+
+        /// <summary>Recomputes the content height after cards were added or removed and keeps the scroll position inside the new range.</summary>
+        public static void ScrollRefresh(ScrollRect sr, bool toTop = false)
+        {
+            if (!sr || !sr.content) return;
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(sr.content);
+            if (toTop) sr.verticalNormalizedPosition = 1f; else sr.verticalNormalizedPosition = Mathf.Clamp01(sr.verticalNormalizedPosition);
+        }
+
         public static Image Dim(Transform parent, bool blocks = true)
         {
             var img = Image("Dim", parent, null, T.dim, blocks); Fill(img.rectTransform); return img;
