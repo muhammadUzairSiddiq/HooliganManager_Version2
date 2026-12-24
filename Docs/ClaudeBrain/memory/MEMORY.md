@@ -26,3 +26,4 @@
 - [Simple start + progression (23 Dec)](hooligan-simple-start-progression.md) — basic tasks first, features unlock level by level in both modes; HUD grows with level
 - [Usage pacing (23 Dec)](hooligan-usage-pacing.md) — slow when much time left, more parallel work as 5h reset nears; never waste the window
 - [Push back when wrong (24 Dec)](hooligan-push-back-when-wrong.md) — act as smart senior producer; say when his idea is wrong; short lines are often questions
+- [Designer + senior producer role (24 Dec)](hooligan-designer-producer-role.md) — Claude is game designer + senior producer, makes decisions itself; asks only for IDs, sign-ins, downloads/deletes
