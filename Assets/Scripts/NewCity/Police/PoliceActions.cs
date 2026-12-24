@@ -175,15 +175,30 @@ namespace HooliganManager.NewCity.Police
                 // beside him, ask for the nearest one again (a new van drives to him). The arrival tolerance grows with the wait so a crowded
                 // or off-mesh rear point cannot hold the pair for the whole 120 s.
                 float tWalk = Time.time, recheck = tWalk + 15f; bool summoned = false;
+                // 24 Dec bulk round (Tommo, wanted: 75 s = the hard limit, then placed at the doors from < 15 m): the pair stalled (crowd, kerb, a rear point off the
+                // NavMesh). Every 6 s the progress is measured; a stall re-paths to the NavMesh point nearest the rear doors, a second stall with the van parked within
+                // 15 m places him at the doors (the same hand-over the 75 s limit gave, 50 s sooner). The distance trace goes to the suspect's log for the report.
+                float stallAt = tWalk + 6f, stallDist = float.MaxValue; int stalls = 0; Vector3 repath = Vector3.zero; bool haveRepath = false;
                 while (p && van && Time.time - tWalk < 75f)
                 {
                     // 22 Dec: a van that already drove out (Gone) is never waited for: ask for another at once
                     if (van.Gone) { van.Escorts--; var fresh = op.VanFor(p.Position); if (!fresh || fresh.Gone) { van = null; break; } van = fresh; van.Escorts++; recheck = Time.time + 15f; }
-                    var rear = van.RearPoint;
+                    var rear = haveRepath ? repath : van.RearPoint;
                     p.Body.MoveTo(rear, 1.2f);   // 24 Dec: 1.2 m/s (clips play at 1.5x, the limit): FAN ZONE 1 took 74 s at 0.8
                     a.SnapTo(p.Body);
                     a.PairSpeed(p.Body.Speed / .8f); p.Body.PairSpeed(p.Body.Speed / .8f);
                     float tol = 1.2f + .05f * (Time.time - tWalk);
+                    if (Time.time >= stallAt)
+                    {
+                        stallAt = Time.time + 6f; float dNow = Vector3.Distance(p.Position, van.RearPoint);
+                        if (van.Parked && dNow > tol && stallDist - dNow < 1.5f)
+                        {   // moved less than 1.5 m closer in 6 s
+                            stalls++; p.Log($"stall {stalls} at {Time.time - tWalk:0} s, {dNow:0.0} m from the doors, van {(van.Parked ? "parked" : van.Driving ? "driving" : "idle")}");
+                            if (UnityEngine.AI.NavMesh.SamplePosition(van.RearPoint, out var rh, 4f, UnityEngine.AI.NavMesh.AllAreas)) { repath = rh.position; haveRepath = true; p.Body.Stop(); }
+                            if (stalls >= 2 && van.Parked && dNow < 15f) { p.Body.Place(van.RearPoint, van.transform.position); a.SnapTo(p.Body); break; }
+                        }
+                        stallDist = dNow;
+                    }
                     if (van.Parked && Vector3.Distance(p.Position, rear) < tol) break;
                     if (Time.time >= recheck)
                     {
