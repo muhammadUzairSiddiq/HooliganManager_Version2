@@ -6,8 +6,8 @@
    150
   ],
   "lods": [
-   328,
-   138,
+   692,
+   210,
    50
   ],
   "size_m": [
@@ -24,8 +24,8 @@
    150
   ],
   "lods": [
-   324,
-   126,
+   438,
+   190,
    54
   ],
   "size_m": [
@@ -94,8 +94,8 @@
    150
   ],
   "lods": [
-   218,
-   148,
+   246,
+   164,
    58
   ],
   "size_m": [
@@ -112,14 +112,14 @@
    60
   ],
   "lods": [
-   176,
-   70,
+   396,
+   262,
    10
   ],
   "size_m": [
    10.08,
-   0.44,
-   2.07
+   0.43,
+   2.23
   ],
   "within": true
  },
@@ -141,34 +141,82 @@
  },
  "NorthEnd_GraffitiDecal": {
   "budget": [
-   200,
-   60
+   400,
+   150
   ],
   "lods": [
-   32,
-   4
+   292,
+   140
   ],
   "size_m": [
-   3.17,
+   3.15,
    0.02,
-   1.69
+   2.14
+  ],
+  "within": true
+ },
+ "NorthEnd_GraffitiDecal_Mix": {
+  "budget": [
+   400,
+   150
+  ],
+  "lods": [
+   260,
+   112
+  ],
+  "size_m": [
+   2.81,
+   0.03,
+   1.35
+  ],
+  "within": true
+ },
+ "NorthEnd_GraffitiDecal_Stencil": {
+  "budget": [
+   200,
+   80
+  ],
+  "lods": [
+   62,
+   20
+  ],
+  "size_m": [
+   1.31,
+   0.0,
+   0.54
+  ],
+  "within": true
+ },
+ "NorthEnd_GraffitiDecal_Tags": {
+  "budget": [
+   200,
+   80
+  ],
+  "lods": [
+   50,
+   14
+  ],
+  "size_m": [
+   1.92,
+   0.0,
+   0.74
   ],
   "within": true
  },
  "NorthEnd_GraffitiWall_W10": {
   "budget": [
    1200,
-   400,
+   500,
    60
   ],
   "lods": [
-   230,
-   90,
+   736,
+   464,
    10
   ],
   "size_m": [
    10.1,
-   0.53,
+   0.52,
    2.52
   ],
   "within": true

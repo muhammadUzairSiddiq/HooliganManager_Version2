@@ -1409,6 +1409,11 @@ namespace HooliganManager.NewCity.EditorTools
             NorthEndPiece(g, "Bin store yard 2", "NorthEnd_BinStore", 3f, 12.5f, 0f, new Vector3(6.2f, 2.2f, 3.3f));
             NorthEndDecor(g, "NorthEnd_GraffitiDecal", -40f, 15.02f, 180f);
             NorthEndDecor(g, "NorthEnd_GraffitiDecal", -22f, 15.02f, 180f);
+            // spray paint on garage doors (pivot at the door line, facing out): throw-ups, crossed-out tags, stencils
+            foreach (var (m, x, z, yaw) in new[] { ("_Tags", -103.98f, -90f, -90f), ("_Stencil", -103.98f, -71f, -90f), ("_Mix", -31f, -90.98f, 180f),
+                                                   ("_Tags", -15f, -90.98f, 180f), ("", 40f, -90.98f, 180f), ("_Stencil", 70f, -90.98f, 180f),
+                                                   ("_Tags", -40f, 8.98f, 0f), ("_Mix", -24f, 8.98f, 0f) })
+                NorthEndDecor(g, "NorthEnd_GraffitiDecal" + m, x, z, yaw);
 
             // SW car park by the arrival point: bays, burnt-out car, chain-link on Stadium Road with an entrance gap
             NorthEndBays(g, -92.5f, -94.5f, 180f, 5); NorthEndBays(g, -77.5f, -94.5f, 180f, 6);
@@ -1651,6 +1656,8 @@ namespace HooliganManager.NewCity.EditorTools
             NorthEndDecor(g, "NorthEnd_GraffitiDecal", -46.02f, -82f, 90f);    // lock-up ends on Dock Gate Road
             NorthEndDecor(g, "NorthEnd_GraffitiDecal", -66.98f, -82f, -90f);
             NorthEndDecor(g, "NorthEnd_GraffitiDecal", -80.02f, 24f, -90f);   // warehouse east end
+            foreach (var (m, x) in new[] { ("", -122f), ("_Mix", -22f), ("_Tags", 26f), ("_Stencil", 90f) })   // lock-up doors on Dock Gate Road
+                NorthEndDecor(g, "NorthEnd_GraffitiDecal" + m, x, -78.98f, 180f);
         }
 
         static void DressEastDocks(Dresser d)

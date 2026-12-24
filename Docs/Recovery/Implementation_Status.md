@@ -147,6 +147,29 @@ A5 gameplay layout + dressing pass (24 Dec, same rules; editor and player compil
   - The shader has not been compiled by Unity yet. Check the console on import.
 - **Not checked:** the visibility audit, the NavMesh, the model yaw, and the look and cost of the shader on a device.
 
+Graffiti redo (24 Dec, manager review of the A6 preview; compile gates 0 errors; one Blender check render of the models only):
+- **The problem:** the old a58 `tag()` made coloured ovals.
+- **What replaces it:** a new spray-paint generator in `build_area_pieces.py`, drawn as geometry, vertex-tinted, with no textures. It makes:
+  - throw-ups: fat, merged bubble letters built from abstract letterforms;
+  - single-stroke cursive tags;
+  - crossed-out tags;
+  - stencil stars with bars.
+  - Every piece is partial and varies in size.
+- **The parts of a throw-up:**
+  - an offset dark outline that also gives the 3D drop;
+  - a two-tone fade fill;
+  - counters;
+  - a shine;
+  - drips;
+  - an overspray halo.
+- **No readable words:** the letters are tilted, fat and overlapping. The first check render showed a near-readable word, so the letters were made more abstract.
+- **Pieces rebuilt:** GraffitiWall, EstateWall, BinStore, BoardedHouse and CornerBookies.
+- **Decals:**
+  - GraffitiDecal: 292 tris.
+  - New variants: `_Tags` (crossed-out, 50), `_Stencil` (62), `_Mix` (throw-up + tag, 260).
+  - They are placed on the garage doors in A6 (SW, S mid, rec ground, estate: 8 placements) and on the lock-up doors in A7 (4).
+- **Trees:** they are the kit `Tree_Street_Lime` / WP6c pieces. The crumpled look comes only from the Blender preview, which has no foliage atlas. No change.
+
 Not done (needs the editor, after the test round):
 - For each area: `build:A6`, then `stream-layout:apply`, then `stream-split`.
 - In the editor, check the yaw and footprints of the NorthEnd pieces, and that Unity creates `.meta` files on import (the FBX are committed without metas).

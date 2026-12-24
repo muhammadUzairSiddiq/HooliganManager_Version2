@@ -30,7 +30,7 @@ import kitlib  # noqa: E402
 from kitlib import (BRICK, BRICK_BROWN, CONCRETE, FABRIC, FLAT, GALV, GLASS, LIGHT, METAL, PAINTED, SIGN, SLATE,  # noqa: E402
                     STONE, WOOD, ZUP, Frame, cyl,
                     fbox, fquad, wbox)
-from a58_modules import CONC_T, TAG_COLS, rail_run, tag  # noqa: E402
+from a58_modules import CONC_T, TAG_COLS, rail_run  # noqa: E402  (tag: own spray-paint version below)
 from parts import chimney  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -48,6 +48,158 @@ ONLY = [s for s in (arg("--only", "") or "").split(",") if s]
 MODULE = (2000, 700, 150)      # manager 24 Dec: < 2k tris per module
 WALL = (1200, 400, 60)
 BRICK_T = (0.95, 0.9, 0.85)
+
+# ================================================================ spray paint (24 Dec, replaces a58 `tag` blobs)
+# Geometry graffiti, vertex-tinted on M_Brick_Painted: bubble-letter throw-ups (capsule strokes: offset dark
+# outline, fill, fade band, counters, shine, drips, overspray halo), single-stroke tags with drips and swooshes,
+# crossed-out tags, stencil stars. Abstract letterforms only: no readable words (no-world-text rule).
+
+PAINT = [(0.95, 0.25, 0.55), (0.15, 0.65, 0.95), (0.98, 0.8, 0.1), (0.3, 0.85, 0.35), (0.95, 0.45, 0.1),
+         (0.6, 0.3, 0.85), (0.93, 0.93, 0.93), (0.85, 0.1, 0.1)]
+INK = [(0.04, 0.04, 0.05), (0.08, 0.1, 0.25), (0.22, 0.04, 0.08)]
+WALL_GREY = (0.45, 0.42, 0.4)
+# glyph skeletons in a unit box (u, z): fat capsule strokes read as bubble letters
+GLYPHS = [
+    [((0.5, 0.0), (0.5, 1.0))],
+    [((0.25, 0.0), (0.25, 1.0)), ((0.25, 0.0), (0.85, 0.05))],
+    [((0.1, 0.0), (0.5, 1.0)), ((0.5, 1.0), (0.9, 0.0))],
+    [((0.8, 0.9), (0.2, 0.7)), ((0.2, 0.7), (0.8, 0.3)), ((0.8, 0.3), (0.2, 0.1))],
+    [((0.2, 0.0), (0.2, 1.0)), ((0.2, 0.5), (0.85, 1.0)), ((0.2, 0.5), (0.85, 0.0))],
+    [((0.15, 0.0), (0.15, 1.0)), ((0.15, 1.0), (0.85, 0.0)), ((0.85, 0.0), (0.85, 1.0))],
+    [((0.5, 0.3), (0.5, 0.7))],                     # bubble O (fat, gets a counter)
+    [((0.2, 0.0), (0.2, 1.0)), ((0.2, 1.0), (0.8, 0.65)), ((0.8, 0.65), (0.2, 0.45))],
+]
+
+
+def _mix(a, b, t):
+    return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+
+
+def _capsule(fr, a, b, r, d, segs):
+    (ax, az), (bx, bz) = a, b
+    ang = math.atan2(bz - az, bx - ax) if (bx, bz) != (ax, az) else math.pi / 2
+    half = max(2, segs // 2)
+    pts = []
+    for (cx, cz), start in (((bx, bz), ang - math.pi / 2), ((ax, az), ang + math.pi / 2)):
+        for i in range(half + 1):
+            t = start + math.pi * i / half
+            pts.append(fr.p(cx + r * math.cos(t), cz + r * math.sin(t), d))
+    return pts
+
+
+def _ribbon(mb, fr, pts, wdt, d, col):
+    for (u0, z0), (u1, z1) in zip(pts, pts[1:]):
+        L = math.hypot(u1 - u0, z1 - z0) or 1e-4
+        nu, nz = -(z1 - z0) / L * wdt / 2, (u1 - u0) / L * wdt / 2
+        mb.face([fr.p(u0 - nu, z0 - nz, d), fr.p(u1 - nu, z1 - nz, d), fr.p(u1 + nu, z1 + nz, d), fr.p(u0 + nu, z0 + nz, d)],
+                PAINTED, col, fr.N)
+
+
+def _drip(mb, fr, u, z, length, wdt, d, col):
+    mb.face([fr.p(u - wdt / 2, z - length, d), fr.p(u + wdt / 2, z - length, d), fr.p(u + wdt / 2, z, d), fr.p(u - wdt / 2, z, d)],
+            PAINTED, col, fr.N)
+    mb.face([fr.p(u - wdt, z - length - wdt * 1.4, d), fr.p(u + wdt, z - length - wdt * 1.4, d), fr.p(u + wdt, z - length, d),
+             fr.p(u - wdt, z - length, d)], PAINTED, col, fr.N)
+
+
+def throwup(mb, fr, uc, zc, w, h, rnd, d=0.0):
+    lod0 = mb.lod == 0
+    segs = 8 if lod0 else 6
+    n = rnd.randint(3, 4)
+    fill = rnd.choice(PAINT)
+    fill2 = _mix(fill, (1.0, 1.0, 1.0), 0.45) if rnd.random() < 0.5 else rnd.choice(PAINT)
+    ink = rnd.choice(INK)
+    lh, step = h * 0.62, w / n
+    if lod0:   # overspray halo: a faint mist of the fill around the piece
+        mb.face([fr.p(uc + w * 0.56 * math.cos(2 * math.pi * i / 10), zc + h * 0.5 * math.sin(2 * math.pi * i / 10), d)
+                 for i in range(10)], PAINTED, _mix(fill, WALL_GREY, 0.72), fr.N)
+    letters = []
+    for i in range(n):
+        g = rnd.choice(GLYPHS)
+        s = rnd.uniform(0.85, 1.12)
+        x0 = uc - w / 2 + step * (i + 0.12)
+        zb = zc - lh * s / 2 + rnd.uniform(-0.1, 0.1) * h
+        tilt = rnd.uniform(-0.3, 0.3)
+        r = lh * s * (0.38 if len(g) == 1 and g[0][0][1] > 0.2 else rnd.uniform(0.25, 0.3))   # fat: strokes melt together
+        strokes = [tuple((x0 + gu * step * 1.05 + tilt * (gz - 0.5) * lh * 0.6, zb + gz * lh * s + tilt * (gu - 0.5) * lh) for gu, gz in seg) for seg in g]
+        letters.append((strokes, r, x0 + step * 0.42, zb + lh * s * 0.5, zb))
+    for strokes, r, *_ in letters:                       # offset outline = outline + 3D drop in one pass
+        for a, b in strokes:
+            mb.face(_capsule(fr, (a[0] + 0.03, a[1] - 0.04), (b[0] + 0.03, b[1] - 0.04), r * 1.32, d + 0.004, segs), PAINTED, ink, fr.N)
+    for strokes, r, *_ in letters:
+        for a, b in strokes:
+            mb.face(_capsule(fr, a, b, r, d + 0.008, segs), PAINTED, fill, fr.N)
+            if lod0:   # fade band: the upper part of each stroke in the second colour
+                mb.face(_capsule(fr, (a[0], a[1] + r * 0.38), (b[0], b[1] + r * 0.38), r * 0.5, d + 0.011, segs), PAINTED, fill2, fr.N)
+    for k, (strokes, r, cu, cz, zb) in enumerate(letters):
+        if len(strokes) == 1 or k % 2 == 1:              # counters
+            mb.face([fr.p(cu + r * 0.32 * math.cos(2 * math.pi * i / 6), cz + r * 0.55 * math.sin(2 * math.pi * i / 6), d + 0.014)
+                     for i in range(6)], PAINTED, ink, fr.N)
+        if lod0 and k % 2 == 0:                          # shine
+            mb.face([fr.p(cu - r * 0.5, cz + r * 0.5, d + 0.016), fr.p(cu - r * 0.3, cz + r * 0.5, d + 0.016),
+                     fr.p(cu - r * 0.35, cz + r * 0.95, d + 0.016), fr.p(cu - r * 0.55, cz + r * 0.95, d + 0.016)],
+                    PAINTED, (1.0, 1.0, 1.0), fr.N)
+        if lod0 and rnd.random() < 0.6:                  # drips
+            _drip(mb, fr, cu + rnd.uniform(-r, r) * 0.6, zb - r * 0.6, rnd.uniform(0.12, 0.45), 0.035, d + 0.008, fill)
+
+
+def tag_stroke(mb, fr, uc, zc, w, h, rnd, d=0.0, crossed=False):
+    col = rnd.choice(INK + PAINT[:3] + PAINT[6:7])
+    wdt = max(0.03, min(0.07, h * 0.06))
+    m = 18 if mb.lod == 0 else 7
+    pts, u, ph = [], uc - w / 2, rnd.uniform(0, 6.28)
+    for k in range(m):                                   # cursive handstyle: looping sine with drifting pace
+        amp = rnd.uniform(0.25, 0.45) * h
+        pts.append((u + 0.35 * w / m * math.cos(ph * 1.5), zc + amp * math.sin(ph)))
+        ph += rnd.uniform(1.1, 2.3)
+        u += w / m * rnd.uniform(0.6, 1.4)
+    _ribbon(mb, fr, pts, wdt, d + 0.006, col)
+    if mb.lod == 0:
+        sw = [(uc - w * 0.45, zc - h * 0.5), (uc, zc - h * 0.58), (uc + w * 0.45, zc - h * 0.45), (uc + w * 0.55, zc - h * 0.2)]
+        _ribbon(mb, fr, sw, wdt * 0.8, d + 0.006, col)
+        for _ in range(rnd.randint(1, 3)):
+            pu, pz = rnd.choice(pts)
+            _drip(mb, fr, pu, pz - wdt, rnd.uniform(0.1, 0.35), wdt * 0.6, d + 0.006, col)
+    if crossed:
+        strike = rnd.choice([(0.85, 0.1, 0.1), (0.04, 0.04, 0.05)])
+        _ribbon(mb, fr, [(uc - w * 0.55, zc - h * 0.25), (uc + w * 0.55, zc + h * 0.3)], wdt * 1.8, d + 0.01, strike)
+
+
+def stencil(mb, fr, uc, zc, s, rnd, d=0.0):
+    col = rnd.choice([(0.04, 0.04, 0.05), (0.93, 0.93, 0.93), (0.85, 0.1, 0.1)])
+    R, r = s * 0.5, s * 0.2
+    outer = [(uc + R * math.cos(math.pi / 2 + 2 * math.pi * i / 5), zc + R * math.sin(math.pi / 2 + 2 * math.pi * i / 5)) for i in range(5)]
+    inner = [(uc + r * math.cos(math.pi / 2 + math.pi / 5 + 2 * math.pi * i / 5), zc + r * math.sin(math.pi / 2 + math.pi / 5 + 2 * math.pi * i / 5))
+             for i in range(5)]
+    mb.face([fr.p(u, z, d + 0.006) for u, z in inner], PAINTED, col, fr.N)
+    for i in range(5):                                   # star points as triangles (no concave faces)
+        a, b = inner[i - 1], inner[i]
+        mb.face([fr.p(*a, d + 0.006), fr.p(*b, d + 0.006), fr.p(*outer[i], d + 0.006)], PAINTED, col, fr.N)
+    if mb.lod == 0:                                      # stencil bars (abstract, no letters)
+        for k in range(3):
+            u0 = uc - s * 0.5 + k * s * 0.36
+            mb.face([fr.p(u0, zc - s * 0.72, d + 0.006), fr.p(u0 + s * 0.28, zc - s * 0.72, d + 0.006),
+                     fr.p(u0 + s * 0.28, zc - s * 0.62, d + 0.006), fr.p(u0, zc - s * 0.62, d + 0.006)], PAINTED, col, fr.N)
+
+
+def tag(mb, fr, uc, zc, w, h, rnd, d=0.0, kind=None):
+    """Spray-paint piece inside a w x h box centred (uc, zc); partial coverage, varied mix per seed."""
+    if mb.lod == 2:
+        return
+    kind = kind or rnd.choice(["throwup", "throwup", "tag", "crossed", "mix", "stencil_tag"])
+    sz = rnd.uniform(0.7, 1.0)
+    w2, h2 = w * sz, h * sz
+    uc += rnd.uniform(-1, 1) * (w - w2) / 2
+    if kind == "throwup":
+        throwup(mb, fr, uc, zc, w2, h2, rnd, d)
+    elif kind in ("tag", "crossed"):
+        tag_stroke(mb, fr, uc, zc, w2 * 0.85, h2 * 0.5, rnd, d, crossed=kind == "crossed")
+    elif kind == "mix":
+        throwup(mb, fr, uc - w2 * 0.2, zc, w2 * 0.6, h2 * 0.85, rnd, d)
+        tag_stroke(mb, fr, uc + w2 * 0.33, zc + h2 * 0.2, w2 * 0.3, h2 * 0.25, rnd, d + 0.02, crossed=rnd.random() < 0.5)
+    else:
+        stencil(mb, fr, uc - w2 * 0.3, zc, min(h2 * 0.6, w2 * 0.3), rnd, d)
+        tag_stroke(mb, fr, uc + w2 * 0.15, zc - h2 * 0.1, w2 * 0.5, h2 * 0.35, rnd, d)
 REGISTRY = []
 
 
@@ -277,10 +429,11 @@ def wall_dish(mb, *, seed=7):
     dish(mb, Frame((0, 0, 0), (1, 0, 0)), 0.0, 5.2)
 
 
-def graffiti_decal(mb, *, seed=8):
-    """Tag for any wall face: pivot on the ground at the wall line, 3 x 1.6 m at 1.25 m, 2 cm proud."""
+def graffiti_decal(mb, *, seed=8, kind="throwup", W=3.0, H=1.6, zc=1.25):
+    """Spray paint for any wall, garage door or shutter: pivot on the ground at the wall line, W x H around zc,
+    2 cm proud. Variants: throw-up, crossed-out tags, stencil + tag, throw-up + tag."""
     rnd = random.Random(seed)
-    tag(mb, Frame((-1.5, 0, 0), (1, 0, 0)), 1.5, 1.25, 3.0, 1.6, rnd, d=0.02)
+    tag(mb, Frame((-W / 2, 0, 0), (1, 0, 0)), W / 2, zc, W, H, rnd, d=0.02, kind=kind)
 
 
 def chain_link(mb, *, L=5.0, H=2.0, seed=9):
@@ -799,12 +952,15 @@ reg("A7", "EastDocks", "Docks_Forklift", forklift, (500, 160))
 reg("A6", "NorthEnd", "NorthEnd_BoardedHouse_W5", boarded_house, MODULE)
 reg("A6", "NorthEnd", "NorthEnd_CornerBookies", corner_bookies, MODULE)
 reg("A6", "NorthEnd", "NorthEnd_SatelliteDish", wall_dish, (200, 80))
-reg("A6", "NorthEnd", "NorthEnd_GraffitiDecal", graffiti_decal, (200, 60))
+reg("A6", "NorthEnd", "NorthEnd_GraffitiDecal", graffiti_decal, (400, 150))
+reg("A6", "NorthEnd", "NorthEnd_GraffitiDecal_Tags", graffiti_decal, (200, 80), seed=81, kind="crossed", W=2.4, H=1.0, zc=1.3)
+reg("A6", "NorthEnd", "NorthEnd_GraffitiDecal_Stencil", graffiti_decal, (200, 80), seed=82, kind="stencil_tag", W=2.0, H=1.2, zc=1.35)
+reg("A6", "NorthEnd", "NorthEnd_GraffitiDecal_Mix", graffiti_decal, (400, 150), seed=83, kind="mix", W=3.2, H=1.5, zc=1.2)
 reg("A6", "NorthEnd", "NorthEnd_ChainLink_W5", chain_link, (400, 150, 30))
 reg("A6", "NorthEnd", "NorthEnd_BurntCar", burnt_car, (600, 200, 40))
 reg("A6", "NorthEnd", "NorthEnd_Goalposts", goalposts, (300, 100))
 reg("A6", "NorthEnd", "NorthEnd_CarParkBays_6", car_park_bays, (60, 30))
-reg("A6", "NorthEnd", "NorthEnd_GraffitiWall_W10", graffiti_wall, WALL)
+reg("A6", "NorthEnd", "NorthEnd_GraffitiWall_W10", graffiti_wall, (1200, 500, 60))
 reg("A6", "NorthEnd", "NorthEnd_EstateWall_W10", estate_wall, WALL)
 reg("A6", "NorthEnd", "NorthEnd_BinStore", bin_store, MODULE)
 reg("A6", "NorthEnd", "NorthEnd_Playground", playground, MODULE)
