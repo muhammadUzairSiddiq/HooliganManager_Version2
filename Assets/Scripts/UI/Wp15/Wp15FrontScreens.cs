@@ -153,6 +153,7 @@ namespace HooliganManager.UIKit.Wp15
             for (int i = objRows.childCount - 1; i >= 0; i--) Destroy(objRows.GetChild(i).gameObject);
             var list = d != null ? FirmMissions.Get(d, 1) : new FirmMissions.Mission[0];
             float rowW = 680 - 48; int shown = 0;
+            var risers = new System.Collections.Generic.List<RectTransform>();   // the old rows are only destroyed at frame end
             foreach (var m in list)
             {
                 if (shown == 3) break;
@@ -160,12 +161,13 @@ namespace HooliganManager.UIKit.Wp15
                 if (claimed && list.Length - shown > 3) continue;   // prefer open objectives when there are more than three
                 shown++;
                 var row = Wp15Ui.Image("Obj_" + m.id, objRows, ready ? Wp15Glass.Panel(false) : Wp15Glass.Row, Color.white);
+                risers.Add(row.rectTransform);
                 row.type = Image.Type.Sliced; Wp15Ui.Size(row, rowW, 100);
                 string ic = IconFor(m.id);
                 Wp15Ui.Image("Icon", row.transform, Wp15Anchor.Left, 4, 0, 90, 90, ic.StartsWith("cur_") ? Wp15Atlas.Get(ic) : Wp15Atlas.Icon(ic), Color.white).preserveAspect = true;
                 string title = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase((m.title ?? "").ToLowerInvariant());
                 Wp15Ui.Text(row.transform, title, Wp15Anchor.TopLeft, 110, 14, rowW - 290, 40, 30, claimed ? Wp15Glass.Muted : T.text);
-                Wp15Ui.Meter(row.transform, Wp15Anchor.TopLeft, 110, 66, rowW - 290, 12, m.target > 0 ? Mathf.Clamp01(m.progress / (float)m.target) : 1f, claimed ? Wp15Theme.Hex(0x22B862) : Wp15Glass.Gold);
+                { var mm = Wp15Ui.Meter(row.transform, Wp15Anchor.TopLeft, 110, 66, rowW - 290, 12, m.target > 0 ? Mathf.Clamp01(m.progress / (float)m.target) : 1f, claimed ? Wp15Theme.Hex(0x22B862) : Wp15Glass.Gold); mm.Animate(mm.value, .7f, .15f + shown * .05f); }   // motion pass 2: bars fill
                 if (ready)
                 {
                     var b = Wp15Ui.Button(row.transform, "Claim", null, Wp15Accent.Reward, Wp15ButtonSize.Small, Wp15Anchor.Right, 14, 0, 150);
@@ -174,9 +176,12 @@ namespace HooliganManager.UIKit.Wp15
                     {
                         if (!FirmMissions.Claim(GameManager.Data, id)) return;
                         GameManager.Save(); Wp15Toast.Show($"+{reward:N0} cash");
+                        Wp15Juice.FlyReward((RectTransform)b.transform, "cur_cash");   // coins fly to the cash pill, which bumps
+                        Wp15Motion.Burst((RectTransform)b.transform, Wp15Glass.Gold, 12, 0f, 140f);
                         Refresh();
                     };
                     b.Primary();
+                    if (Application.isPlaying) { var hb = b.gameObject.AddComponent<Wp15Heartbeat>(); hb.period = 2.4f; hb.punch = 1.06f; hb.degrees = 5f; }   // ready: wobbles
                 }
                 else
                 {
@@ -185,6 +190,7 @@ namespace HooliganManager.UIKit.Wp15
                 }
             }
             if (shown == 0) Wp15Ui.Text(objRows, "Start a career to get objectives", Wp15Anchor.TopLeft, 0, 0, rowW, 60, 30, Wp15Glass.Muted);
+            Wp15Motion.Rise(risers.ToArray(), .15f, .05f);
         }
 
         /// <summary>24 Dec: brand-new player = no Hooligan and no Police save yet. Returning players keep the normal menu.</summary>
@@ -224,7 +230,7 @@ namespace HooliganManager.UIKit.Wp15
             int shownLv = Mathf.Min(lv, max);
             levelBadge.SetText("{0}", shownLv);
             UiText.Set(levelLine, $"Level {shownLv} / {max}");
-            xp.Set(noCareer ? 0f : Mathf.Clamp01((lv - 1) / (float)max + .04f));
+            { float xv = noCareer ? 0f : Mathf.Clamp01((lv - 1) / (float)max + .04f); if (Mathf.Abs(xv - xp.value) > .001f) xp.Animate(xv, .8f, .35f); }   // motion pass 2: fills when it changes
             UiText.Set(matchday, $"Matchday {Mathf.Max(1, p.MatchDay)}  <color=#A9B6C8>vs</color>  {(string.IsNullOrEmpty(p.RivalClubName) ? "East Town FC" : p.RivalClubName)}");
 
             int lads = d?.RecruitedAgents?.Count ?? 0; float str = 0;
@@ -300,6 +306,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 var glow = Wp15Ui.Image("Glow", slot, Wp15Atlas.Get("glow"), new Color(Wp15Glass.Gold.r, Wp15Glass.Gold.g, Wp15Glass.Gold.b, .35f));
                 Wp15Ui.Fill(glow.rectTransform, -60, -60, -60, -60); glow.raycastTarget = false;
+                if (Application.isPlaying) { var gp = glow.gameObject.AddComponent<Wp15Pulse>(); gp.fade = glow; gp.amount = .02f; gp.fadeMin = .55f; gp.speed = 1.8f; }   // the selected card breathes a gold glow
             }
             // masked art: glass panel shape clips key art, mode tint and the bottom fade
             var shape = Wp15Ui.Image("Card", slot, Wp15Glass.Panel(false), Color.white, true); shape.type = Image.Type.Sliced; Wp15Ui.Fill(shape.rectTransform);
@@ -315,7 +322,7 @@ namespace HooliganManager.UIKit.Wp15
                 var em = Wp15Ui.Image("Emblem", shape.transform, Wp15Anchor.Top, 0, 60, 380, 380, Wp15MainMenuScreen.Emblem(police ? "helmet" : away ? "coach" : "crest"), locked ? new Color(.55f, .5f, .5f, 1f) : Color.white);
                 em.preserveAspect = true;
                 var sh = em.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .6f); sh.effectDistance = new Vector2(0, -20);
-                if (!locked) em.gameObject.AddComponent<Wp15Breathe>().amount = .025f;
+                if (!locked) { em.gameObject.AddComponent<Wp15Breathe>().amount = .025f; if (Application.isPlaying) em.gameObject.AddComponent<Wp15Float>(); }   // motion pass 2: emblems float
                 if (locked) Wp15Ui.Image("Lock", shape.transform, Wp15Anchor.Top, 150, 300, 170, 170, Wp15Atlas.Icon("lock"), Color.white).preserveAspect = true;
             }
 
@@ -363,9 +370,20 @@ namespace HooliganManager.UIKit.Wp15
             hit.onClick.AddListener(() =>
             {
                 if (locked) { Locked(slot, PlayerProgression.UnlockLevel(PlayerProgression.F.AwayDay)); return; }
-                Wp15Motion.Punch(slot, 1.03f); Go(action);
+                Lift(slot); Go(action);   // motion pass 2: the picked card lifts with a gold glow
             });
             Enter(slot, Wp15Enter.SlideUp, .08f + i * .07f);
+        }
+
+        /// <summary>Motion pass 2: the picked mode card lifts (scale punch, no position change, so the entry slide keeps its home) and flares a gold glow that removes itself.</summary>
+        static void Lift(RectTransform slot)
+        {
+            Wp15Motion.Punch(slot, 1.06f, .3f);
+            if (!Application.isPlaying || Wp15Motion.Reduced) return;
+            var g = Wp15Ui.Image("LiftGlow", slot, Wp15Atlas.Get("glow"), new Color(Wp15Glass.Gold.r, Wp15Glass.Gold.g, Wp15Glass.Gold.b, .6f)); g.raycastTarget = false;
+            Wp15Ui.Fill(g.rectTransform, -70, -70, -70, -70); g.transform.SetAsFirstSibling();
+            var cg = Wp15Ui.Group(g); Wp15Motion.FadeTo(cg, 0f, 1f, .15f); Wp15Motion.FadeTo(cg, 1f, 0f, .35f, .45f);
+            g.gameObject.AddComponent<Wp15DelayedDestroy>().At(.85f);
         }
 
         static void Locked(RectTransform card, int at)

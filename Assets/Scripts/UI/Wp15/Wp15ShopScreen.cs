@@ -156,6 +156,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 var glow = Wp15Ui.Image("Glow", rt, Wp15Atlas.Get("glow"), new Color(Wp15Glass.Gold.r, Wp15Glass.Gold.g, Wp15Glass.Gold.b, .45f));
                 Wp15Ui.Fill(glow.rectTransform, -40, -40, -40, -40); glow.raycastTarget = false; glow.transform.SetAsFirstSibling();
+                if (Application.isPlaying) { var gp = glow.gameObject.AddComponent<Wp15Pulse>(); gp.fade = glow; gp.fadeMin = .35f; gp.amount = .06f; }   // motion pass 2: Today pulses
             }
             if (today || big || d.owned)
             {
@@ -243,6 +244,13 @@ namespace HooliganManager.UIKit.Wp15
             {   // diagonal corner band, clipped by the card
                 var band = Wp15Ui.Image("Band", clip, Wp15Anchor.TopRight, -70, 40, 300, 50, null, Wp15Theme.Hex(0xD72633));
                 band.rectTransform.localEulerAngles = new Vector3(0, 0, -35f);
+                if (Application.isPlaying)
+                {   // motion pass 2: a shine sweeps across the ribbon
+                    var sh = Wp15Ui.Image("Shine", band.transform, null, new Color(1f, 1f, 1f, .45f)); sh.raycastTarget = false;
+                    var sr = sh.rectTransform; sr.anchorMin = new Vector2(0, .5f); sr.anchorMax = new Vector2(0, .5f); sr.sizeDelta = new Vector2(36, 90); sr.localEulerAngles = new Vector3(0, 0, 25f);
+                    band.gameObject.AddComponent<RectMask2D>();
+                    var shine = band.gameObject.AddComponent<Wp15Shine>(); shine.band = sr; shine.period = 3.2f; shine.delay = .8f;
+                }
                 var bt = Wp15Ui.Text(band.transform, System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(c.tag.ToLowerInvariant()), Wp15Anchor.Center, 0, 0, 280, 50, 30, Color.white, true, TextAlignmentOptions.Center);
                 bt.textWrappingMode = TextWrappingModes.NoWrap; bt.enableAutoSizing = true; bt.fontSizeMin = 18;
             }
@@ -268,6 +276,7 @@ namespace HooliganManager.UIKit.Wp15
                 if (c.priceCurrency.HasValue && btn.icon) { btn.icon.sprite = Wp15Atlas.Currency(c.priceCurrency.Value); btn.icon.color = Color.white; btn.icon.gameObject.SetActive(true); }
                 btn.Interactable = !c.locked || c.adButton;   // a locked ad card stays tappable and answers with a toast instead of a dead button
                 string id = c.id; bool ad = c.adButton;
+                if (ad && Application.isPlaying) btn.gameObject.AddComponent<Wp15Breathe>().amount = .03f;   // motion pass 2: Watch buttons pulse lightly
                 btn.Clicked += () => { if (ad) Source.WatchAd(id); else Source.Buy(id); };
             }
             { var br = (RectTransform)btn.transform; br.anchorMin = new Vector2(0, 0); br.anchorMax = new Vector2(1, 0); br.pivot = new Vector2(.5f, 0); br.offsetMin = new Vector2(36, btnBottom); br.offsetMax = new Vector2(-36, btnBottom + T.buttonHeight); }   // full card width

@@ -167,11 +167,12 @@ namespace HooliganManager.UIKit.Wp15
         public void Set(int n)
         {
             if (n == shown) return;
-            bool grew = n > shown && shown >= 0; shown = n;
+            bool grew = n > shown && shown >= 0, first = shown <= 0 && n > 0; shown = n;
             gameObject.SetActive(n > 0);
             if (n <= 0) return;
             if (label) { if (n > 9) label.SetText("9+"); else label.SetText("{0}", n); }
             if (grew) Wp15Motion.Punch((RectTransform)transform, 1.3f, .25f);
+            else if (first && Application.isPlaying) Wp15Motion.Pop((RectTransform)transform, .45f, .2f);   // motion pass 2: badges bounce in
         }
     }
 
