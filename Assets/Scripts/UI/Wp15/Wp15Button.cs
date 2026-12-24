@@ -90,9 +90,23 @@ namespace HooliganManager.UIKit.Wp15
             float inner = height - (styled ? depth : 0);
             if (!string.IsNullOrEmpty(iconId))
             {
+                if (Wp15Glass.Available && (iconId == "plus" || iconId == "play"))
+                {   // 24 Dec theme: "+" and "play" on labelled buttons are bold white glyphs like the currency pills (no medallion)
+                    float g = inner * .42f;
+                    icon = Wp15Ui.Image("Icon", content, null, Color.white); icon.enabled = false; Wp15Ui.Size(icon, g, g);
+                    if (iconId == "plus") { Bar(g * .78f, g * .26f, 0, 0, 0, icon.transform); Bar(g * .78f, g * .26f, 0, 0, 90, icon.transform); }
+                    else
+                    {
+                        var tri = Wp15Ui.Image("Glyph", icon.transform, Triangle, Color.white); tri.raycastTarget = false; Wp15Ui.Fill(tri.rectTransform);
+                        var sh = tri.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .45f); sh.effectDistance = new Vector2(0, -3);
+                    }
+                }
+                else
+                {
                 icon = Wp15Ui.Image("Icon", content, IconSprite(iconId), iconColor);
                 float s = inner * (styled ? .58f : .46f); Wp15Ui.Size(icon, s, s);
                 icon.preserveAspect = true;
+                }
             }
             if (!string.IsNullOrEmpty(text))
             {
@@ -107,10 +121,31 @@ namespace HooliganManager.UIKit.Wp15
             Hit();
         }
 
-        /// <summary>One rounded white bar of a vector glyph ("+" / back chevron), dark drop under it, centred at (x, y) and rotated.</summary>
-        void Bar(float len, float thick, float x, float y, float angle)
+        static Sprite triangle;
+        /// <summary>A soft-edged white "play" triangle (generated once).</summary>
+        static Sprite Triangle
         {
-            var b = Wp15Ui.Image("Glyph", content, Wp15Atlas.Get("pill"), Color.white); b.type = Image.Type.Sliced; b.raycastTarget = false;
+            get
+            {
+                if (triangle) return triangle;
+                const int n = 64; var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "Play glyph", wrapMode = TextureWrapMode.Clamp };
+                var px = new Color[n * n]; Vector2 a = new Vector2(14, 6), b = new Vector2(14, 58), c = new Vector2(58, 32);
+                for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+                {
+                    var p = new Vector2(x + .5f, y + .5f);
+                    float d = Mathf.Min(Edge(a, b, p), Mathf.Min(Edge(b, c, p), Edge(c, a, p)));   // distance inside the triangle
+                    px[y * n + x] = new Color(1, 1, 1, Mathf.Clamp01(d + .5f));
+                }
+                tex.SetPixels(px); tex.Apply(false, true);
+                return triangle = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f);
+            }
+        }
+        static float Edge(Vector2 a, Vector2 b, Vector2 p) { var e = b - a; return (e.x * (p.y - a.y) - e.y * (p.x - a.x)) / e.magnitude * -1f; }
+
+        /// <summary>One rounded white bar of a vector glyph ("+" / back chevron), dark drop under it, centred at (x, y) and rotated.</summary>
+        void Bar(float len, float thick, float x, float y, float angle, Transform parent = null)
+        {
+            var b = Wp15Ui.Image("Glyph", parent ? parent : content, Wp15Atlas.Get("pill"), Color.white); b.type = Image.Type.Sliced; b.raycastTarget = false;
             b.pixelsPerUnitMultiplier = 64f / Mathf.Max(8f, thick);
             var rt = b.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
             rt.sizeDelta = new Vector2(len + thick, thick); rt.anchoredPosition = new Vector2(x, y); rt.localEulerAngles = new Vector3(0, 0, angle);

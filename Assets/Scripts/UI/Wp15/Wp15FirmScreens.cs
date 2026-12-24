@@ -94,7 +94,7 @@ namespace HooliganManager.UIKit.Wp15
             var side = Wp15Ui.Panel("Firm", content, Wp15Anchor.TopRight, 60, 220, 560, 1040);
             { var st = side.rectTransform; st.anchorMin = new Vector2(1, 0); st.anchorMax = new Vector2(1, 1); st.offsetMin = new Vector2(-620, 50); st.offsetMax = new Vector2(-60, -220); }
             var crest = Wp15Ui.Image("Crest", side.transform, Wp15Anchor.Top, 0, 40, 250, 250, Wp15Atlas.Icon("crest"), Color.white); crest.preserveAspect = true;
-            string firm = d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Your firm";
+            string firm = d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Unnamed firm";   // "YOUR FIRM" is the eyebrow under it
             var fn = Wp15Ui.Text(side.transform, firm, Wp15Anchor.Top, 0, 300, 500, 70, 55, Color.white, true, TextAlignmentOptions.Center);
             fn.enableAutoSizing = true; fn.fontSizeMin = 34; fn.textWrappingMode = TextWrappingModes.NoWrap;
             var eb = Wp15Ui.Text(side.transform, "YOUR FIRM", Wp15Anchor.Top, 0, 372, 500, 34, 24, Wp15Glass.Gold, false, TextAlignmentOptions.Center); eb.characterSpacing = 12; eb.fontStyle = FontStyles.Bold;
@@ -309,9 +309,8 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Ui.Text(box.transform, $"{done} / {total} levels  ·  {(none ? 0 : PlayerProgression.TotalStars(mode))} / {total * PlayerProgression.MaxStars} stars", Wp15Anchor.TopRight, 40, 30, 700, 44, 32, Wp15Glass.Muted, false, TextAlignmentOptions.MidlineRight);
             var row = Wp15Ui.Rect("Tiles", box.transform); Wp15Ui.Fill(row, 40, 30, 40, 100);
             var hl = Wp15Ui.Row(row, 14, TextAnchor.MiddleLeft, true); hl.childControlHeight = true; hl.childForceExpandHeight = true; hl.childControlWidth = true; hl.childForceExpandWidth = true;
-            for (int n = 1; n <= 12; n++)
+            for (int n = 1; n <= total; n++)   // tiles share the full width (12 Hooligan, 10 Police)
             {
-                if (n > total) { var gap = Wp15Ui.Rect("Gap" + n, row); gap.gameObject.AddComponent<LayoutElement>(); continue; }
                 bool isDone = n <= done, next = n == done + 1;
                 var t = Wp15Ui.Image("L" + n, row, Wp15Glass.Panel(false), isDone ? new Color(.55f, 1f, .7f, 1f) : next ? new Color(1f, .8f, .4f, 1f) : new Color(1, 1, 1, .45f));
                 t.type = Image.Type.Sliced; t.pixelsPerUnitMultiplier = 2.2f;
