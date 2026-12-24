@@ -61,7 +61,7 @@ namespace HooliganManager.NewCity.Police
         {
             if (c == null || level <= c.lesson) return;
             c.lesson = Mathf.Clamp(level, 0, 7);
-            try { while (PlayerProgression.Level(PlayerProgression.Mode.Police) <= c.lesson && PlayerProgression.CompleteLevel(PlayerProgression.Mode.Police)) { } }   // mirror into the shared progression (unlock events for the UI)
+            try { for (int i = 0; i < 8 && PlayerProgression.Level(PlayerProgression.Mode.Police) <= c.lesson && PlayerProgression.CompleteLevel(PlayerProgression.Mode.Police); i++) { } }   // mirror into the shared progression (unlock events for the UI)
             catch (Exception e) { Debug.LogException(e); }
         }
         /// <summary>Playtests / dev: skip the ladder.</summary>

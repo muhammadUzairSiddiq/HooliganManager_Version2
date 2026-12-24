@@ -29,7 +29,7 @@ namespace HooliganManager.NewCity.EditorTools
             runner = new NewCityPlayRunner("HM.NewCityPoliceProgression", Run, error =>
             {
                 Application.logMessageReceived -= Log;
-                Time.timeScale = 1f; PoliceLessons.Force = null; PoliceSave.OverridePath = null; SaveDataInLocal.EditorSaveOverride = null;
+                Time.timeScale = 1f; PoliceLessons.Force = null; PoliceSave.OverridePath = null; SaveDataInLocal.EditorSaveOverride = null; UnityEditor.SessionState.SetBool("HM.Prog.UnlockAll", true);
                 if (error != null) { lines.Add("ERROR " + error); fail++; }
                 lines.Insert(0, $"RESULT {pass} PASS / {fail} FAIL, console errors {errors.Count}");
                 if (errors.Count > 0) { lines.Add("console errors:"); lines.AddRange(errors.Select(e => "  " + e)); }
@@ -41,18 +41,21 @@ namespace HooliganManager.NewCity.EditorTools
         {
             Directory.CreateDirectory(Folder);
             File.WriteAllText(Folder + "progression-police.txt", "RUNNING " + DateTime.Now.ToString("s"));
-            runner.Begin();
+            try { runner.Begin(); } catch (Exception e) { File.WriteAllText(Folder + "progression-police.txt", "ERROR " + e.Message); throw; }
         }
 
         static void Log(string msg, string trace, LogType type)
         {
             if ((type == LogType.Error || type == LogType.Exception) && errors.Count < 40) errors.Add(type + ": " + msg.Split('\n')[0] + " | " + (trace ?? "").Split('\n').FirstOrDefault());
         }
-        static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; }
+        static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; Progress((ok ? "PASS " : "FAIL ") + label); }
+        /// <summary>One line per step in a side file, so a hang shows the last step reached (the report itself is written only at the end).</summary>
+        static void Progress(string s) { try { File.AppendAllText(Folder + "progression-police.progress.txt", DateTime.Now.ToString("T") + " " + s + "\n"); } catch { } }
 
         static IEnumerator Level(int level)
         {
             int no = PoliceLessons.First + level - 1;
+            Progress("waiting for lesson " + level + " (mission " + no + ")");
             yield return NewCityPlayRunner.Until(() => Op && Op.MissionNo == no && PoliceMode.Hud && Op.Teams.Count > 0 && !AreaLoader.Instance.IsLoading, 120);
             Check(Op && Op.MissionNo == no, $"L{level} lesson {no} started (area {Op?.Area})");
             if (!Op) yield break;
@@ -61,6 +64,7 @@ namespace HooliganManager.NewCity.EditorTools
 
         static IEnumerator Finish(int level, string what)
         {
+            Progress("waiting for L" + level + " to finish (" + what + ")");
             yield return NewCityPlayRunner.Until(() => Op.Finished, 150);
             Check(Op.Finished && !Op.Failed, $"L{level} ended as a success after {what}");
             yield return 1f;
@@ -70,6 +74,8 @@ namespace HooliganManager.NewCity.EditorTools
         static IEnumerator Run()
         {
             Application.logMessageReceived += Log; lines.Clear(); errors.Clear(); pass = fail = 0;
+            try { File.Delete(Folder + "progression-police.progress.txt"); } catch { }
+            UnityEditor.SessionState.SetBool("HM.Prog.UnlockAll", false);   // the runner switches it on for every play test; this one runs with the real gating
             Directory.CreateDirectory(Folder);
             PoliceSave.OverridePath = Path.GetFullPath(SavePath); SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Folder + "progression-hooligan-save.json");   // PlayerProgression.CompleteLevel saves the game: keep it off the real save
             if (File.Exists(SavePath)) File.Delete(SavePath);
