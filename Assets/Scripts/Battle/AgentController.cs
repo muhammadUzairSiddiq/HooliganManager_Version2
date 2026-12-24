@@ -184,7 +184,7 @@ public class AgentController : MonoBehaviour
         modelPrefab = characterPrefab;
 
         GameObject spawnedCharacter = Instantiate(characterPrefab, transform.position, transform.rotation, transform);
-        if (wp6) { NewCityHooligan.RegisterDisplay(spawnedCharacter.transform, NewCityHooligan.CharacterScale); OutfitService.Apply(spawnedCharacter.transform); }
+        if (wp6) { NewCityHooligan.RegisterDisplay(spawnedCharacter.transform, HooliganManager.NewCity.CharacterSizing.Fit(spawnedCharacter, characterPrefab)); OutfitService.Apply(spawnedCharacter.transform); }
         else
         {
             GameplayTuning.ScaleModel(spawnedCharacter.transform);

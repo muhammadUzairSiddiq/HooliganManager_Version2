@@ -143,7 +143,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
     /// smaller than the people). A real car is ~2.4x a person's height long; characters are ~1.8 m x characterScale.
     /// Kept a little under that so it still fits the authored road lanes.
     /// </summary>
-    internal static float PoliceCarLength=>Mathf.Clamp(1.8f*GameplayTuning.Current.characterScale*1.9f,5.2f,10f);
+    internal static float PoliceCarLength=>HooliganManager.NewCity.VehicleSizing.PoliceCarTarget;   // 24 Dec: real class length 4.8 m (was tied to the old character scale, 5.2 m and up)
     static GameObject policeCar;
     static bool policeCarLoaded;
 
@@ -189,7 +189,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
         if(renderers.Length>0)
         {
             var bounds=renderers[0].bounds;foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
-            float span=Mathf.Max(bounds.size.x,bounds.size.z);if(span>.1f)model.transform.localScale*=(car?PoliceCarLength:5.2f)/span;
+            float span=Mathf.Max(bounds.size.x,bounds.size.z);if(span>.1f)model.transform.localScale*=(car?PoliceCarLength:5.35f)/span;
             bounds=renderers[0].bounds;foreach(var renderer in renderers)bounds.Encapsulate(renderer.bounds);
             model.transform.position+=new Vector3(host.position.x-bounds.center.x,host.position.y-bounds.min.y+.08f,host.position.z-bounds.center.z);
             return new Bounds(host.position+Vector3.up*(bounds.extents.y+.08f),bounds.size);
@@ -245,7 +245,7 @@ public sealed class PolicePatrolVehicle : MonoBehaviour
     public int EnteringCount=>entering.Count;
     /// <summary>Seat order: driver (front right, UK), front passenger, then the rear doors.</summary>
     static int DoorFor(int index)=>new[]{PoliceCarDoors.FrontRight,PoliceCarDoors.FrontLeft,PoliceCarDoors.RearRight,PoliceCarDoors.RearLeft}[Mathf.Abs(index)%4];
-    float ModelScale=>PoliceCarLength/5.19f;
+    float ModelScale=>PoliceCarLength/5.19f;   // door offsets were authored for a 5.19 m car
     /// <summary>The kerb spot beside a door: just behind the hinge, a step out from the body.</summary>
     public Vector3 DoorSpot(int door)
     {

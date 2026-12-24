@@ -85,7 +85,7 @@ public sealed class CrewVanSystem : MonoBehaviour
         var kitVan = NewCityHooligan.Active ? NewCityHooligan.KitModel("Vehicles/Van_Panel_White") : null;   // WP13 T10: the kit panel van, not the old camper van
         var prefab = kitVan ? kitVan : theme ? (theme.vanPrefab ? theme.vanPrefab : theme.taxiPrefab) : null;
         van = prefab ? Instantiate(prefab) : GameObject.CreatePrimitive(PrimitiveType.Cube);
-        if (kitVan) NewCityHooligan.RegisterDisplay(van.transform, van.transform.localScale.x, NewCityHooligan.VehicleMax);
+        if (kitVan) { HooliganManager.NewCity.VehicleSizing.Apply(van, "Van_Panel_White"); NewCityHooligan.RegisterDisplay(van.transform, van.transform.localScale.x, NewCityHooligan.VehicleMax); }
         van.name = "CREW VAN";
         Vector3 anchor = city.Home + new Vector3(-16f, 0f, 12f);
         van.transform.position = CityGameplay.ReachableApproach(city.Home, anchor);

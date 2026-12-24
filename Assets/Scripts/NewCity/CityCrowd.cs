@@ -54,6 +54,19 @@ namespace HooliganManager.NewCity
         public float displayScale = 1.5f;
         /// <summary>Scale drawn this frame: follows the zoom-dependent character display scale in the new city.</summary>
         public float Scale { get; private set; } = 1.5f;
+        // 24 Dec: one body height. crowdBase = scale that makes a pose mesh 1.8 m tall; bakedScale = the scale all stored matrices carry right now (they follow the zoom display scale like every body)
+        float crowdBase = -1f, bakedScale = 1.5f;
+        float TargetScale() => NewCityHooligan.Active && crowdBase > 0f ? crowdBase * NewCityHooligan.DisplayScale : displayScale;
+        void RescaleBaked()
+        {
+            float r = Scale / Mathf.Max(.01f, bakedScale); if (Mathf.Abs(r - 1f) < .004f) return;
+            foreach (var bk in buckets)
+            {
+                var l = bk.list;
+                for (int i = 0; i < l.Count; i++) { var m = l[i]; m.m00 *= r; m.m01 *= r; m.m02 *= r; m.m10 *= r; m.m11 *= r; m.m12 *= r; m.m20 *= r; m.m21 *= r; m.m22 *= r; l[i] = m; }
+            }
+            bakedScale = Scale;
+        }
         public Color home = new Color(.80f, .07f, .08f), rival = new Color(.10f, .24f, .78f), police = new Color(.86f, .95f, .10f), steward = new Color(.95f, .45f, .08f);
         [Tooltip("Per-kit pose libraries (WP6 characters, index = Kit); empty entries fall back to poseLibrary.")]
         public CrowdPoseLibrary[] kitLibraries = new CrowdPoseLibrary[0];
@@ -133,7 +146,7 @@ namespace HooliganManager.NewCity
             candidates.Clear();
             GeometryUtility.CalculateFrustumPlanes(cam, planes);
             var eye = cam.transform.position;
-            Scale = NewCityHooligan.Active ? Mathf.Max(displayScale, NewCityHooligan.CharacterScale * NewCityHooligan.DisplayScale) : displayScale;   // WP9b option A
+            Scale = TargetScale(); RescaleBaked();   // WP9b option A, 24 Dec: the crowd follows the same display scale as every body
             var size = new Vector3(Scale, Scale * 2f, Scale);
             for (int b = 0; b < buckets.Count; b++)
             {
@@ -184,6 +197,7 @@ namespace HooliganManager.NewCity
             }
             var first = libraries.FirstOrDefault(l => l && l.variants != null && l.variants.Length > 0 && l.variants[0] != null && l.variants[0].poses != null && l.variants[0].poses.Length > 0 && l.variants[0].poses[0]);
             if (!first) { Debug.LogWarning($"[CityCrowd] {name} disabled: no pose library with poses (kitLibraries {kitLibraries?.Length ?? 0}, poseLibrary {(poseLibrary ? poseLibrary.name : "none")})"); enabled = false; return; }
+            { float ph = first.variants[0].poses[0].bounds.size.y; crowdBase = ph > .3f ? HooliganManager.NewCity.CharacterSizing.TargetHeight / ph : -1f; Scale = bakedScale = TargetScale(); }   // 24 Dec: a crowd person is the same 1.8 m as a body
             VerticesPerPerson = first.variants[0].poses[0].vertexCount;
             TrianglesPerPerson = (int)(first.variants[0].poses[0].GetIndexCount(0) / 3);
             Population = 0;
@@ -246,7 +260,7 @@ namespace HooliganManager.NewCity
                         bucket = new Bucket { kit = (int)g.kit, mat = mats[(int)g.kit], impostor = impostorMats[(int)g.kit], variant = library.variants[action], action = action, phase = phase, still = g.still };
                         map.Add(key, bucket); buckets.Add(bucket);
                     }
-                    bucket.list.Add(Matrix4x4.TRS(pos, rot, Vector3.one * Scale));
+                    bucket.list.Add(Matrix4x4.TRS(pos, rot, Vector3.one * bakedScale));
                     Population++;
                     if (sw.Elapsed.TotalMilliseconds > BakeBudgetMs) { yield return null; sw.Restart(); }
                 }

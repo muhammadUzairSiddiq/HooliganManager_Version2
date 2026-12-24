@@ -338,7 +338,7 @@ public class EnemyController : MonoBehaviour
         cachedVisual=spawnedCharacter;cachedVisualPrefab=characterPrefab;
         spawnedCharacter.transform.localPosition=Vector3.zero;spawnedCharacter.transform.localRotation=Quaternion.identity;
         spawnedCharacter.name = "CrewModel";
-        if (wp6) NewCityHooligan.RegisterDisplay(spawnedCharacter.transform, NewCityHooligan.CharacterScale);   // WP6 kit colours stay
+        if (wp6) NewCityHooligan.RegisterDisplay(spawnedCharacter.transform, HooliganManager.NewCity.CharacterSizing.Fit(spawnedCharacter, characterPrefab));   // WP6 kit colours stay
         else
         {
             CityCharacterBudget.Apply(spawnedCharacter);

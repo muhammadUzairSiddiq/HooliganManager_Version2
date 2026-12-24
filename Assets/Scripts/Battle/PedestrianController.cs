@@ -52,7 +52,7 @@ public class PedestrianController : MonoBehaviour
             if (characterPrefab != null)
             {
                 GameObject spawnedCharacter = _animator?_animator.gameObject:Instantiate(characterPrefab, transform.position, transform.rotation, transform);
-                if (wp6) NewCityHooligan.RegisterDisplay(spawnedCharacter.transform, NewCityHooligan.CharacterScale);
+                if (wp6) NewCityHooligan.RegisterDisplay(spawnedCharacter.transform, HooliganManager.NewCity.CharacterSizing.Fit(spawnedCharacter, characterPrefab));
                 else
                 {
                     CityCharacterBudget.Apply(spawnedCharacter);

@@ -363,6 +363,7 @@ namespace HooliganManager.NewCity.Police
             if (model)
             {
                 var m = Instantiate(model, root.transform, false);
+                HooliganManager.NewCity.VehicleSizing.Apply(m, riot ? "PoliceRiotVan" : "PoliceVan");   // 24 Dec: van class length
                 m.name = "Model";
                 m.transform.localRotation = Quaternion.Euler(0, 180f, 0);
                 van.Rig(m.transform);

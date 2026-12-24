@@ -545,6 +545,7 @@ public sealed class CityActionSystem : MonoBehaviour
         var kitCab=NewCityHooligan.Active?NewCityHooligan.KitModel("Vehicles/Taxi_Cab"):null;   // WP9b: the kit black cab, not the old camper van
         var prefab=kitCab?kitCab:LandscapeTheme.Current?.taxiPrefab;
         taxi=prefab?Instantiate(prefab):new GameObject("Taxi Vehicle");
+        if(kitCab)HooliganManager.NewCity.VehicleSizing.Apply(taxi,"Taxi_Cab");   // 24 Dec: car class length
         taxi.name="MISSION TAXI";
         taxi.transform.position=CityGameplay.ReachableApproach(city.Home,city.Locations[0]+new Vector3(12,0,-8));
         bool cabBay=NewCityHooligan.Active&&NewCityHooligan.Area==HooliganManager.NewCity.CityAreaId.A1_MarketStreet;

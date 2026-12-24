@@ -119,7 +119,7 @@ public static class NewCityHooligan
     // ---- WP9b camera option A (Camera_Match.md): zoom-dependent DISPLAY scale, visual only.
     // Registered transforms are visual model children (people, horses, riders, rings) or vehicle models; agent roots,
     // colliders and NavMesh agents keep true scale. One update for all, and only when the zoom blend changes.
-    public const float DisplayNear = 28f, DisplayFar = 60f, DisplayMax = 1.3f, VehicleMax = 1.4f;   // 20 Dec: follows the 26-60 m zoom (was 38-84)
+    public const float DisplayNear = 28f, DisplayFar = 60f, DisplayMax = 1.3f, VehicleMax = 1.0f;   /* 24 Dec: ALL vehicles keep true scale (parked cars are static batches and cannot grow, so no vehicle does) */ //   // 20 Dec: follows the 26-60 m zoom (was 38-84)
     /// <summary>Hooligan-mode camera pitch (CityCameraRig.Design default pitch).</summary>
     public const float CameraPitch = 40f;
     public static float DisplayScale { get; private set; } = 1f;
@@ -204,6 +204,7 @@ public static class NewCityHooligan
     public static readonly List<float> ParkedCaps = new List<float>();
 
     /// <summary>Register a visual; its local scale becomes baseScale x (1 + (max - 1) x zoom blend).</summary>
+    public static bool IsDisplayRegistered(Transform visual) => displayedSet.Contains(visual);
     public static void RegisterDisplay(Transform visual, float baseScale, float max = DisplayMax)
     {
         if (!visual || !displayedSet.Add(visual)) return;

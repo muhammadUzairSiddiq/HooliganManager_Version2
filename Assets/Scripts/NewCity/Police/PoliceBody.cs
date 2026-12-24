@@ -30,7 +30,9 @@ namespace HooliganManager.NewCity.Police
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
         void OnDestroy() { All.Remove(this); }
 
-        public static PoliceBody Spawn(string name, GameObject prefab, Vector3 at, float yaw, Transform parent, float radius = .32f, float scale = NewCityHooligan.CharacterScale)
+        /// <summary>scale sentinels: measure the model and fit it to the adult height (FitPerson) or the horse + rider height (FitMounted), see CharacterSizing.</summary>
+        public const float FitPerson = -1f, FitMounted = -2f;
+        public static PoliceBody Spawn(string name, GameObject prefab, Vector3 at, float yaw, Transform parent, float radius = .32f, float scale = FitPerson)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -70,6 +72,7 @@ namespace HooliganManager.NewCity.Police
                 body.Id = nextId++;
                 if (body.parameters.Contains("CycleOffset")) body.Anim.SetFloat("CycleOffset", body.Id * .37f / 2.5f % 1f);
             }
+            if (scale <= 0f) scale = prefab ? HooliganManager.NewCity.CharacterSizing.Fit(model.gameObject, prefab, scale <= FitMounted ? HooliganManager.NewCity.CharacterSizing.MountedHeight : HooliganManager.NewCity.CharacterSizing.TargetHeight) : NewCityHooligan.CharacterScale;
             model.transform.localScale = Vector3.one * scale;
             NewCityHooligan.RegisterDisplay(model.transform, scale);
             return body;

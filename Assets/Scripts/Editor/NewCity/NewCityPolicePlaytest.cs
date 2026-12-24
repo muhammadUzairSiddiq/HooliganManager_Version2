@@ -329,10 +329,10 @@ namespace HooliganManager.NewCity.EditorTools
             if (horses.Count > 0)
             {
                 var footRef = teams.Where(t => t.Unit == UnitType.Foot || t.Unit == UnitType.Riot).SelectMany(t => t.Officers).FirstOrDefault(o => o && o.Model);
-                float ratio(PoliceBody h) => footRef ? h.Model.localScale.x / footRef.Model.localScale.x : 0f;   // the zoom display scale multiplies both alike
-                float want = PoliceScenarios.HorseScale;
-                Check(horses.All(h => Mathf.Abs(ratio(h) - want) < .01f && h.Rider.transform.IsChildOf(h.Model) && h.Anim.cullingMode == AnimatorCullingMode.AlwaysAnimate),
-                    $"P23 mounted unit at 50% (horse model / foot officer model {ratio(horses[0]):0.00} = {want:0.00}), rider seated under the horse, horse + rider always animate; foot ring radius .9");
+                float ratio(PoliceBody h) => HooliganManager.NewCity.CharacterSizing.Height(h.Model.gameObject) / Mathf.Max(.01f, NewCityHooligan.DisplayScale);   // 24 Dec: real height in metres (display scale divided out)
+                float want = HooliganManager.NewCity.CharacterSizing.MountedHeight;
+                Check(horses.All(h => Mathf.Abs(ratio(h) - want) < want * .06f && h.Rider.transform.IsChildOf(h.Model) && h.Anim.cullingMode == AnimatorCullingMode.AlwaysAnimate),
+                    $"P23 mounted unit real size (horse + rider {ratio(horses[0]):0.00} m = {want:0.00} m), rider seated under the horse, horse + rider always animate; foot ring radius .9");
             }
             // P3: input — a tap on an officer selects his team; a task + a world tap orders it
             var first = teams[0];
