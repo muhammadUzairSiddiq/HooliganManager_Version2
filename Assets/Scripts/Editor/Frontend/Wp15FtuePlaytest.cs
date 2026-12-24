@@ -41,7 +41,7 @@ namespace HooliganManager.Frontend.EditorTools
 
         static Wp15FtuePlaytest()
         {
-            runner = new NewCityPlayRunner("HM.Wp15FtuePlaytest", Run, Finish) { TimeoutSeconds = 1800 };
+            runner = new NewCityPlayRunner("HM.Wp15FtuePlaytest", Run, Finish) { TimeoutSeconds = 900 };   // 24 Dec: hard stop at 15 min (7 steps x 150 s fit); Finish then writes FAIL with the step it was in
             if (runner.Active && !Police) SaveDataInLocal.EditorSaveOverride = System.IO.Path.GetFullPath(HooliganSave);
         }
 
@@ -51,6 +51,8 @@ namespace HooliganManager.Frontend.EditorTools
             Directory.CreateDirectory(Folder);
             Mode = mode == "police" ? "police" : "hooligan";
             File.WriteAllText(Report, "RUNNING " + DateTime.Now.ToString("s"));
+            try { File.Delete(Folder + "ftue-" + Mode + ".progress.txt"); } catch (IOException) { }
+            Prog("Begin: entering Play mode");
             if (!Police)
             {
                 var old = SaveDataInLocal.EditorSaveOverride;
@@ -68,7 +70,7 @@ namespace HooliganManager.Frontend.EditorTools
         {
             Application.logMessageReceived -= Log;
             Wp15Ftue.Unlocked -= OnUnlocked;
-            if (error != null) { lines.Add("ERROR " + error); fail++; }
+            if (error != null) { lines.Add("FAIL hard stop / error in phase: " + phase + " :: " + error); lines.Add("ERROR " + error); fail++; }
             lines.Insert(Mathf.Min(1, lines.Count), $"RESULT {pass} PASS / {fail} FAIL, console errors {errors.Count}");
             if (errors.Count > 0) { lines.Add("console errors:"); lines.AddRange(errors.Select(e => "  " + e)); }
             File.WriteAllLines(Report, lines);
@@ -89,7 +91,10 @@ namespace HooliganManager.Frontend.EditorTools
                 errors.Add(type + ": " + msg.Split('\n')[0] + " | " + (trace ?? "").Split('\n').FirstOrDefault());
         }
         static void Check(bool ok, string label) { lines.Add((ok ? "PASS " : "FAIL ") + label); if (ok) pass++; else fail++; }
-        static void Info(string s) => lines.Add("     " + s);
+        static string phase = "not started";
+        /// <summary>Every line is also appended to ftue-<mode>.progress.txt at once, so a hang shows the last phase instead of a bare RUNNING.</summary>
+        static void Prog(string s) { try { phase = s; File.AppendAllText(Folder + "ftue-" + Mode + ".progress.txt", DateTime.Now.ToString("HH:mm:ss") + " " + s + "\n"); } catch (IOException) { } }
+        static void Info(string s) { lines.Add("     " + s); Prog(s.Length > 160 ? s.Substring(0, 160) : s); }
 
         // ---------------- real input ----------------
 
@@ -141,7 +146,9 @@ namespace HooliganManager.Frontend.EditorTools
             Wp15Ftue.MarkIntroSeen(id);   // the story intro cards are not steps; this run covers the 7 steps and the finish
             Info("story intro skipped (marked seen under the QA prefix)");
 
+            Prog("Run: starting " + Mode);
             if (Police) yield return StartPolice(); else yield return StartHooligan();
+            Prog("Run: FTUE started, stepping");
             var f = Wp15Ftue.Current;
             Check(f && f.name.EndsWith(id), $"FTUE '{id}' started by the game's own hook ({(f ? f.name : "none")})");
             if (!f) yield break;
@@ -154,6 +161,7 @@ namespace HooliganManager.Frontend.EditorTools
                 if (!f || f.Ended) { Check(false, $"FTUE ended before step {i + 1}"); yield break; }
                 if (f.StepIndex > i) { Check(false, $"step {i + 1} was skipped by the FTUE (now at {f.StepIndex + 1})"); continue; }
                 var step = f.CurrentStep;
+                Prog("step " + (i + 1) + " of " + n + " " + step.Goal + " started");
                 if (i == 0 || i == 2 || i == 4) { foreach (var sz in new[] { new Vector2Int(2400, 1080), new Vector2Int(2048, 1536), new Vector2Int(1920, 1080) }) { Wp15HudPlaytest.SetGameView(sz); yield return 1.4f; Directory.CreateDirectory("Artifacts/NewCity/Captures/Client_23Dec/tutorial"); ScreenCapture.CaptureScreenshot("Artifacts/NewCity/Captures/Client_23Dec/tutorial/" + (Police ? "police" : "hooligan") + "_step" + (i + 1) + "_" + sz.x + "x" + sz.y + ".png"); yield return 0.6f; } }
                 float limit = Police ? 150f : i == 2 || i == 3 ? 360f : 150f;   // capture and recruit include walking and HQ construction
                 double t0 = EditorApplication.timeSinceStartup, lastWorld = -100;
@@ -249,12 +257,16 @@ namespace HooliganManager.Frontend.EditorTools
             Directory.CreateDirectory(Folder);
             PoliceSave.OverridePath = System.IO.Path.GetFullPath(PoliceSavePath);
             var career = PoliceCareer.NewCareer(); career.tutorialDone = false; PoliceSave.Save(career);
+            Prog("StartPolice: waiting for AreaLoader and camera rig");
             yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && CityCameraRig.Instance, 60);
+            Prog("StartPolice: waiting for the area to load");
             yield return NewCityPlayRunner.Until(() => !AreaLoader.Instance.IsLoading && AreaLoader.Instance.CurrentArea, 120);
+            Prog("StartPolice: PoliceMode.Run A3");
             PoliceMode.Run(CityAreaId.A3_CivicSquare);
             yield return NewCityPlayRunner.Until(() => PoliceMode.Op && PoliceMode.Hud && PoliceMode.Op.Teams.Count > 0, 180);
             if (PoliceMode.LastError != null) throw new Exception(PoliceMode.LastError);
             Check(PoliceMode.Op, "Police mode running (A3 Civic Square, new career with the tutorial not done)");
+            Prog("StartPolice: waiting for the FTUE to start");
             yield return NewCityPlayRunner.Until(() => Wp15Ftue.Running, 30);   // PoliceTutorial.Attach -> Wp15PoliceFtue.TryStart
             if (!Wp15Ftue.Running && PoliceMode.Op) { Info("the FTUE did not start by itself within 30 s; starting it through TryStart"); Wp15PoliceFtue.TryStart(PoliceMode.Op, PoliceMode.Hud.transform); }
             yield return 1f;

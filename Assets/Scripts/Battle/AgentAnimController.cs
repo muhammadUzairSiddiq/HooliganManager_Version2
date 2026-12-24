@@ -53,7 +53,7 @@ public sealed class AgentAnimController
     Vector3 lastPosition;
     float lastSampleTime;
     bool hasLastPosition;
-    float worldSpeed;
+    float worldSpeed, yawRate, lastYaw, turnUntil;
     /// <summary>Test switch: false restores the old normalised-speed playback (used for before/after measurement).</summary>
     public static bool StrideMatching = true;
     /// <summary>Multiplier on the baked stride reference (calibration; 1 = as measured).</summary>
@@ -256,15 +256,18 @@ public sealed class AgentAnimController
             // 24 Dec animation audit: plain MX_Walk / MX_Run by the real speed (GaitBlend), never an idle-walk mix at low speed,
             // and the playback rate follows the ground speed so the feet do not skate.
             gaitMoving = GaitBlend.Moving(metres, gaitMoving) && moving;
-            animator.speed = gaitMoving ? GaitBlend.Rate(metres) : 1f;
-            animator.SetFloat(SpeedId, GaitBlend.Param(metres, gaitMoving), GaitBlend.Damp, Time.deltaTime);
+            // turn in place (no authored turn clip): a standing body turning faster than 60 degrees per second steps round, the walk at a low rate
+            if (!gaitMoving && yawRate > 60f && !fleeing && !isFighting && string.IsNullOrEmpty(IdleOverride)) turnUntil = Time.time + .3f;
+            bool stepTurn = !gaitMoving && Time.time < turnUntil;
+            animator.speed = gaitMoving ? GaitBlend.Rate(metres) : stepTurn ? GaitBlend.TurnRate : 1f;
+            animator.SetFloat(SpeedId, GaitBlend.Param(metres, gaitMoving || stepTurn), GaitBlend.Damp, Time.deltaTime);
             moving = gaitMoving;
             locomotion = moving ? (metres > GaitBlend.WalkTo ? 2 : 1) : 0;
             // WP13 S14: a beaten group or a RETREAT order runs looking back (in-place loop, rate follows the real speed)
             if (fleeing) { if (moving) fleeMoved = true; else if (fleeMoved || Time.time - fleeSince > 6f) fleeing = false; }
             bool flee = moving && ((fleeing && Time.time >= fleeFrom) || crew && crew.CurrentState == AgentController.State.Retreating) && Has("MX_Run_LookBack");
             if (flee) animator.speed = Mathf.Clamp(metres / 3.5f, .6f, 1.4f);
-            CrossFade(flee ? "MX_Run_LookBack" : moving ? "Locomotion" : IdleState(isFighting), .18f);
+            CrossFade(flee ? "MX_Run_LookBack" : moving || stepTurn ? "Locomotion" : IdleState(isFighting), .18f);
             return;
         }
         bool run = speedBlend > (locomotion == 2 ? .54f : .67f);
@@ -316,6 +319,7 @@ public sealed class AgentAnimController
             if (delta.sqrMagnitude > 25f) instant = worldSpeed;
             worldSpeed = Mathf.Lerp(worldSpeed, instant, 1 - Mathf.Exp(-14f * dt));
         }
+        float yaw = animator.transform.eulerAngles.y; yawRate = Mathf.Lerp(yawRate, Mathf.Abs(Mathf.DeltaAngle(lastYaw, yaw)) / dt, 1 - Mathf.Exp(-14f * dt)); lastYaw = yaw;
         lastPosition = position;
         hasLastPosition = true;
     }
