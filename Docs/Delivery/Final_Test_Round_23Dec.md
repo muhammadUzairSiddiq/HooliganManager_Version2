@@ -117,3 +117,42 @@ Install the dev build and follow `Docs/Delivery/Phone_Test_Guide.md`. Until that
 
 ## 11. Sizes (24 Dec developer rule)
 One adult height (1.80 m), real vehicle classes, no vehicle zoom scale. Rebuild chain and the `scale-audit` command (RESULT PASS = 0 flagged), plus the Play-mode checks, are in `Docs/Delivery/Final_Round_Size_Rules.md`. Run it after section 1 (areas rebuilt) and before the screenshots.
+
+---
+
+# BULK ROUND list (24 Dec, developer decision 08:20: testing stopped to save usage; one big round later, when the build work is done)
+
+The chain was stopped after the run that was in progress. Nothing below the "Done" table has been re-run on the final tree. All editor-only evidence, no device claim.
+
+## Results so far (editor, isolated saves)
+
+| Date/time | Command | Result |
+|---|---|---|
+| 23 Dec | section 1 applies (build:A1-A4, stream-split(+apply), stream-layout:apply, streamer-setup, mobile-import:apply, shader-warmup:build, probes-setup:apply, nav-walls) | all OK, nav-walls PASS |
+| 23 Dec | frontend-entry 63/0, wp9-matchday 45/0, wp9-away 45/0, wp13-away-strong 18/0, wp13-rts 23/0, economy-wp16 35/0, ftue-hooligan 19/0 | PASS |
+| 23 Dec | wp9-home 65/1 (display scale 1.0 at 28 m, people 2.0 / vehicles 1.4 at 60 m) | FAIL, perf-lane |
+| 23 Dec | wp9-fight 2/2, wp13-matchday 12/2 (T5), wp13-away 14/2 (T6), progression-hooligan 15/11, wp13-stream 3/1 (S1 no rig, test now drags Camera.main), ftue-police 9/1 (step 4 SEPARATE), wp10-stream 18/1 (S4 A2 522 ms editor frame) | FAIL before the lane fixes, need re-run |
+| 24 Dec 07:42 | wp10-a1 | 36 PASS / 0 FAIL (console errors 2) |
+| 24 Dec 07:44 | wp10-a2 | 41 PASS / 2 FAIL (P6 escort FAN ZONE 74 s over 60 s; P6 left-hand IK 0 samples). police-lane fixed both in 1d54b0b3, not re-run |
+| 24 Dec 07:47 | ftue-police | no result in 11 min (report stayed RUNNING). Unexplained, machine RAM bound |
+| 24 Dec 07:59 | hud-wp15 | no result (report header only, ~13 min). Unexplained, machine RAM bound |
+| 24 Dec 08:13 | wp10-a3 | started; see Implementation_Status if a result was recorded |
+
+Not run: wp10-a4, wp9-fight (re-run), wp13-matchday/away/stream (re-run), wp10-stream (re-run), progression-hooligan (re-run), progression-police (hung earlier; police-lane added try/catch, bounded loop, per-step progress file), anim-shots, scale-audit, wp13-seam, ui-gameview-169, ui-fit-audit, A5-A8, UI captures at all sizes, mobile checks, perf.
+
+Machine note: about 8 GB RAM, 0.4 to 1 GB free during the runs; the editor is paged out and Play runs can stall. For the bulk round close everything else first (free RAM at least 2 GB), and stop other lanes' tools.
+
+## Bulk round order (everything the lanes added on 24 Dec included)
+
+0. Freeze all lanes; `refresh`, 0 compile errors; `editor-prefs` (ScriptCompilationDuringPlay=1); free RAM check.
+1. Controllers + animation: `wp6b-build` (rebuilds controllers/prefabs, adds the Mixamo fight set to AC_Fan), then `anim-shots` -> `Artifacts/NewCity/Anims/anim-shots.txt` + `anim-<role>.png`. Send FAIL lines to police-lane; look at hooligan-crew, police-foot, police-riot sheets for arms-forward walks (limits: foot slide 0.30 m/s walk, 0.45 m/s run, T-pose frames 0).
+2. Rebuild for sizes: `build:A1`..`build:A4`, `stream-split:apply`, `stream-layout:apply`, `nav-walls`; then `scale-audit` (own poller: write `scale-audit` to `.utmp/scaleaudit-command.txt`; report `Artifacts/NewCity/scale-audit.txt`).
+3. Mounted officer check (qa-lane): mounted unit next to a foot officer at near and far zoom, capture both, log the rider's world height. If the rider is a child of the horse and both get the zoom scale it comes out about 1.3 squared too big. No command exists yet: needs a small playtest.
+4. Seam: `wp13-seam` (report `Artifacts/NewCity/wp13-seam.txt`, captures `Captures/SEAM_A1_to_A#.png`, pan captures).
+5. Hooligan (sections 3 of this doc): wp9-home (display scale rule), wp9-matchday, wp9-away, wp9-fight, wp13-matchday/away/away-strong/rts, wp13-stream (now Camera.main), economy-wp16, ftue-hooligan, progression-hooligan.
+6. Police (section 4): wp10-a1..a4, wp10-stream (send perf-lane the "[CityAreaStreamer] A#: integrate / Sync / worst frame" lines), ftue-police (if step 4 fails log tile Interactable, op.Selected.Available, UnlockAll, Lessons.Enabled), progression-police LAST (if it hangs over 15 min send police-lane the progress file + last 40 Editor.log lines).
+7. UI: hud-wp15, `wp15-shots` (all sizes incl. 1920x1080), `gp-shots:home`, `gp-shots:police`, settings tabs, loading screens, `ui-gameview-169` then `ui-fit-audit` (primary 1920x1080), responsive-check/responsive-wp15, tutorial captures (Client_23Dec/tutorial, police step 5 missing).
+8. New areas (areas-lane 7bf35338): per area in order A6, A7, A8, A5: `build:A#`, `stream-layout:apply`, `stream-split:apply`, then `captures-a#` (3 default-zoom shots + 1 overview into `Artifacts/NewCity/Areas/A#/`, report `captures.txt`). Check A7 crane jibs over the basin, A5 promenade walls facing the beach and ramps reaching the sand, A8 archway passage open, kerbs at the seams, NavMesh reachability of corners/arrival/extraction/pub points, water not walkable. A5-A8 stay out of streaming until added to `CityWorldLayout.LiveLaterAreas`.
+9. Mobile checks and perf: section 7 and 8 of this doc, shader-warmup:save after the Play sections, size-audit/build-audit, perf-render/cpu/gc, Windows dev build autoplay Low/Mid/High.
+10. Group B old-character deletion (manager procedure) and pink-material scan of police dog/horse FBXs, if still open.
+11. Commit results per area; update `Docs/Recovery/Implementation_Status.md` and `Client_Build_Notes_23Dec.md` with real numbers; lift the freeze.
