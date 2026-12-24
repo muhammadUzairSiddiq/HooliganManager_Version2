@@ -202,8 +202,48 @@ namespace HooliganManager.Frontend.EditorTools
                 if (hooligan) Save(pixels, "Hooligan", name);
                 if (police) Save(pixels, "Police", name);
                 P("shot " + name);
+                if (name.EndsWith("_Dusk") && !diagDone) { diagDone = true; FoliageDiag(rig, focus, dist, pitchDelta, yawDelta); }
             }
             catch (Exception e) { P("FAIL " + name + ": " + e.Message); }
+        }
+
+        static bool diagDone;
+
+        /// <summary>25 Dec foliage diagnosis (files in Artifacts/.../LoadingArt/diag_*.png, not in Resources): which shader/material the trees use, and the same view with
+        /// (a) every point/spot light off, (b) shadows off, (c) no 2x supersample. Whichever frame has green trees names the cause.</summary>
+        static void FoliageDiag(CityCameraRig rig, Vector3 focus, float dist, float pitchDelta, float yawDelta)
+        {
+            try
+            {
+                var mats = new Dictionary<string, int>();
+                foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+                {
+                    if (!r.sharedMaterial) continue;
+                    var n = r.gameObject.name.ToLowerInvariant();
+                    if (!(n.Contains("tree") || n.Contains("foliage") || n.Contains("crown") || n.Contains("hedge") || r.sharedMaterial.name.Contains("Foliage"))) continue;
+                    string k = r.gameObject.name + " | " + r.sharedMaterial.name + " | " + (r.sharedMaterial.shader ? r.sharedMaterial.shader.name : "null") + " | kw " + string.Join(",", r.sharedMaterial.shaderKeywords);
+                    mats[k] = mats.TryGetValue(k, out var c) ? c + 1 : 1;
+                }
+                foreach (var kv in mats.OrderByDescending(k => k.Value).Take(12)) P("diag tree-renderer x" + kv.Value + " " + kv.Key);
+                var lights = UnityEngine.Object.FindObjectsByType<UnityEngine.Light>(FindObjectsSortMode.None).Where(l => l.enabled && l.type != LightType.Directional).ToList();
+                P("diag non-directional lights: " + lights.Count);
+                SaveDiag("diag_normal", Render(rig, focus, dist, pitchDelta, yawDelta));
+                foreach (var l in lights) l.enabled = false;
+                SaveDiag("diag_nolights", Render(rig, focus, dist, pitchDelta, yawDelta));
+                foreach (var l in lights) l.enabled = true;
+                var sun = RenderSettings.sun; var sh = sun ? sun.shadows : LightShadows.None; if (sun) sun.shadows = LightShadows.None;
+                SaveDiag("diag_noshadows", Render(rig, focus, dist, pitchDelta, yawDelta));
+                if (sun) sun.shadows = sh;
+                P("diag frames written");
+            }
+            catch (Exception e) { P("diag failed: " + e.Message); }
+        }
+
+        static void SaveDiag(string name, Color32[] px)
+        {
+            if (px == null) return;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false); tex.SetPixels32(px); tex.Apply(false);
+            File.WriteAllBytes(LogDir + name + ".png", tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex);
         }
 
         /// <summary>
