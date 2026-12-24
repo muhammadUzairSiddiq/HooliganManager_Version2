@@ -1,3 +1,26 @@
+# UI theme "Floodlit Night", 24 Dec (ui-design-lane, code only, NOT run in Unity, no device claim)
+
+The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x1080). Afterwards he ruled that no characters appear anywhere in the UI; 3D emblems are used instead.
+- **Theme base (d7bc2ebc):** navy glass sprites (`Resources/Wp15/wp15_glass_*`, `Wp15Glass`). `Wp15Ui.Panel` / `Header` / Steel buttons / command tiles use them. Lilita display font, Barlow body.
+- **Main menu + Mode Select (c4844e62):**
+  - Main menu: the crew card and "Today's objectives" (this matchday's `FirmMissions` with Claim) replace the mode cards. PLAY opens Mode Select.
+  - Mode Select: tall masked cards; Away locked until `F.AwayDay`.
+- **Shop, reward / level-up popup, full-screen result (a0155eab).**
+- **No characters (bb298af1):**
+  - 5 new 3D icons: crest, coach, helmet, radio, flag_broken (`Tools/Blender/ui_icons3d.py`). The helmet and coach were polished in fcdb5e8f.
+  - The portraits in `Resources/Wp15/Portraits` were deleted. Emblems replace them on the menu, Mode Select, result, story intro, coach card, radio lines and squad rows.
+- **Loading (4f05b9fe):** follows mockup 08. Mode emblem + HOME / AWAY / POLICE (`NextMode`, set by `Wp15Bootstrap`), glass tip card, thick gold bar with a percentage. `Pool()` is owned by qa-lane.
+- **HUD re-skin, style only (995321a4):** `Wp15HudSkin` and `ReferenceHudSkin` turn the HUD cards, rail, top bar, rows and buttons into glass and the kit buttons. Layout and `Wp15HudGate` are unchanged.
+- **Remaining panels (this commit):**
+  - `Wp15Ui.Ribbon` is now a coloured title plate, used by settings and confirm.
+  - The Confirm popup uses a glass icon plate and pill.
+  - `LandscapeFrontEnd` (Crew / Missions / Ranks pages) gets `Wp15HudSkin`.
+- **Evidence:** offline runtime compile, plus `player-compile` with 0 errors on android/ios dev/release for every commit.
+- **Open:**
+  - Play-mode check and captures by unity-lane: menu, Mode Select, shop, result, loading, both HUDs, crew / missions / ranks.
+  - The old Landscape pages keep their own sprites where they use art; only flat boxes, fonts and buttons were converted.
+  - No device validation.
+
 # Areas A5-A8 greyboxed in code, 24 Dec (areas-lane, files only, NOT built in the editor, no device claim)
 
 Built from the kit in this order: A6 North End, A7 East Docks, A8 Old Town, A5 Seafront (`City_Layout_Design.md` step 7).

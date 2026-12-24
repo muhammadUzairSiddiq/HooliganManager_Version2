@@ -217,12 +217,13 @@ namespace HooliganManager.UIKit.Wp15
             var panel = Frame("ConfirmPopup", 1000, 580, 0);
             Wp15Motion.Pop(panel.rectTransform, 0f, .85f, .22f);
             Wp15Ui.Ribbon(panel.transform, question, Wp15Accent.Reward, Wp15Anchor.Top, 0, -38, 600, 80, 48);
-            var portrait = Wp15Ui.Image("Portrait", panel.transform, Wp15Anchor.TopLeft, 56, 96, 150, 150, Wp15Atlas.Get("frame"), T.firm);
-            Wp15Ui.Image("Icon", portrait.transform, Wp15Anchor.Center, 0, 0, 90, 90, Wp15Atlas.Icon(iconId), T.text);
+            var portrait = Wp15Ui.Image("IconPlate", panel.transform, Wp15Anchor.TopLeft, 56, 96, 150, 150, Wp15Glass.Round ?? Wp15Atlas.Get("frame"), Wp15Glass.Round ? Color.white : T.firm);
+            if (Wp15Glass.Round) portrait.type = Image.Type.Sliced;
+            Wp15Ui.Image("Icon", portrait.transform, Wp15Anchor.Center, 0, 0, 110, 110, Wp15Atlas.Icon(iconId), Wp15Icons3D.Is(Wp15Atlas.Icon(iconId)) ? Color.white : T.text).preserveAspect = true;
             Wp15Ui.Text(panel.transform, title, Wp15Anchor.TopLeft, 236, 100, 700, 60, 50, T.text, true);
             Wp15Ui.Text(panel.transform, detail, Wp15Anchor.TopLeft, 236, 166, 700, 84, 30, T.textMuted);
             bool afford = EconomyService.CanAfford(cost, amount);
-            var chip = Wp15Ui.Image("Cost", panel.transform, Wp15Anchor.Top, 0, 290, 420, 72, Wp15Atlas.Get("pillFrame"), new Color(.1f, .14f, .2f, .95f));
+            var chip = Wp15Ui.Image("Cost", panel.transform, Wp15Anchor.Top, 0, 290, 420, 72, Wp15Glass.Pill ?? Wp15Atlas.Get("pillFrame"), Wp15Glass.Pill ? Color.white : new Color(.1f, .14f, .2f, .95f)); chip.type = Image.Type.Sliced;   // 24 Dec theme: glass pill
             Wp15Ui.Image("Icon", chip.transform, Wp15Anchor.Left, -10, 0, 80, 80, Wp15Atlas.Currency(cost), Color.white);
             Wp15Ui.Text(chip.transform, amount.ToString("N0"), Wp15Anchor.Left, 84, 0, 140, 72, 36, afford ? T.text : T.rival, true);
             Wp15Ui.Text(chip.transform, "of " + (EconomyService.Ready ? EconomyService.Balance(cost) : 0).ToString("N0"), Wp15Anchor.Left, 220, 0, 190, 72, 26, T.textMuted);

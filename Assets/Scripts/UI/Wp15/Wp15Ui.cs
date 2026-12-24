@@ -255,6 +255,18 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>Accent ribbon with arrow ends (modal header band).</summary>
         public static Image Ribbon(Transform parent, string text, Wp15Accent accent, Wp15Anchor a, float x, float y, float w, float h, float size = 46)
         {
+            if (Wp15Glass.Available)
+            {   // 24 Dec theme "Floodlit Night": a bevelled title plate in the accent colour (gold for rewards), white Lilita, coloured lip
+                var face = Wp15Style.Face(accent); var lipCol = Wp15Style.Base(accent);
+                var plate = Image("Ribbon", parent, a, x, y, w, h, Wp15Atlas.Get("pill"), face); plate.type = UnityEngine.UI.Image.Type.Sliced;
+                var lip = plate.gameObject.AddComponent<Shadow>(); lip.effectColor = lipCol; lip.effectDistance = new Vector2(0, -8);
+                var drop = plate.gameObject.AddComponent<Shadow>(); drop.effectColor = new Color(0, 0, 0, .45f); drop.effectDistance = new Vector2(0, -20);
+                var hi = Image("Hi", plate.transform, Wp15Atlas.Get("pill"), new Color(1, 1, 1, .28f)); hi.type = UnityEngine.UI.Image.Type.Sliced; FillWidth(hi.rectTransform, 6, 6, 4, h * .48f);
+                var pt = Text(plate.transform, text, Wp15Anchor.Center, 0, 0, w - 60, h, size, Color.white, true, TextAlignmentOptions.Center);
+                pt.enableAutoSizing = true; pt.fontSizeMin = size * .6f; pt.textWrappingMode = TextWrappingModes.NoWrap;
+                var ts = pt.gameObject.AddComponent<Shadow>(); ts.effectColor = lipCol; ts.effectDistance = new Vector2(0, -4);
+                return plate;
+            }
             // 23 Dec premium: dark fold triangles under both ends (drawn first = behind the band)
             var fsp = Wp15Atlas.Get("fold");
             if (fsp) for (int i = 0; i < 2; i++)

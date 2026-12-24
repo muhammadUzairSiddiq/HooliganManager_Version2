@@ -38,6 +38,7 @@ public sealed class LandscapeFrontEnd : MonoBehaviour
         Application.targetFrameRate = PlayerPrefs.GetInt("HM.FrameRate", 60);
         motion = GetComponent<LandscapeScreenMotion>();
         SimpleShellLayout.Apply(this);
+        HooliganManager.UIKit.Wp15.Wp15HudSkin.Attach(transform);   // 24 Dec theme: Crew / Missions / Ranks pages take the menus' glass, Lilita / Barlow and button family
         Refresh();
         motion?.HighlightButtons(currentPage);
         if (PlayerPrefs.GetInt("OpenRankingsOnLoad", 0) == 1)
