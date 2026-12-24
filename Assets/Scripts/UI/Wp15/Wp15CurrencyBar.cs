@@ -71,6 +71,8 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         static Wp15CurrencyBar active;
+        /// <summary>25 Dec: true while a bar is already on screen (a popup then adds none).</summary>
+        public static bool AnyVisible => active && active.isActiveAndEnabled;
         /// <summary>24 Dec flair: the pill of <paramref name="c"/> on the newest visible bar (Wp15Juice.FlyToPill target). Null when none.</summary>
         public static RectTransform ChipFor(Currency c)
         {

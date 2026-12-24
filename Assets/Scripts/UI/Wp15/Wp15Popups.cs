@@ -47,7 +47,7 @@ namespace HooliganManager.UIKit.Wp15
         public static bool IsOpen => current;
 
         /// <summary>Opens an empty popup frame; returns the panel image (build content inside it).</summary>
-        public static Image Frame(string name, float w, float h, float topOffset = 0f, bool currencyBar = true)
+        public static Image Frame(string name, float w, float h, float topOffset = 0f, bool currencyBar = false)   // 25 Dec: no bar unless asked (it doubled the screen's own bar)
         {
             CloseNow();
             var safe = Host();
@@ -62,7 +62,7 @@ namespace HooliganManager.UIKit.Wp15
                 Wp15Motion.FadeTo(Wp15Ui.Group(blur), 0f, 1f, .2f);
             }
             var inner = Wp15Ui.Rect("Safe", root); Wp15Ui.Fill(inner); inner.gameObject.AddComponent<SafeAreaFitter>();
-            if (currencyBar) { var bar = Wp15CurrencyBar.Create(inner, Wp15Anchor.TopRight, 60, 64, true, true); }   // 25 Dec: compact (cash + gems) like every page; the 4-chip bar was cut at the right edge
+            if (currencyBar && !Wp15CurrencyBar.AnyVisible) { var bar = Wp15CurrencyBar.Create(inner, Wp15Anchor.TopRight, 60, 64, true, true); }   // 25 Dec: compact (cash + gems) like every page; the 4-chip bar was cut at the right edge
             var panel = Wp15Ui.Panel("Panel", inner, Wp15Anchor.Center, 0, topOffset, w, h);
             Wp15Motion.Open(panel.rectTransform, Wp15Ui.Group(panel.rectTransform), .03f, .8f);   // 24 Dec motion pass: card 0.8 → 1 ease-out-back + fade
             Wp15Sfx.Pop();
@@ -140,7 +140,7 @@ namespace HooliganManager.UIKit.Wp15
         /// display headline, body line, reward tiles, Collect (ghost) + Collect x2 (gold) when there is an ad option.</summary>
         public static void Reward(Wp15RewardSpec s)
         {
-            var panel = Frame("RewardPopup", 1100, 1000, 40);
+            var panel = Frame("RewardPopup", 1100, 1000, 40, true);   // the fly-to-pill target when the screen has no bar of its own
             var edge = Wp15Ui.Image("Edge", panel.transform, Wp15Glass.Ring, new Color(.95f, .71f, .27f, .75f)); edge.type = Image.Type.Sliced; edge.pixelsPerUnitMultiplier = 2f;
             Wp15Ui.Fill(edge.rectTransform); edge.raycastTarget = false;
             var rays = Wp15Ui.Image("Rays", panel.transform, Wp15Anchor.Top, 0, -320, 1000, 1000, Wp15Atlas.Get("rays"), new Color(1f, .84f, .47f, .2f));
@@ -219,19 +219,23 @@ namespace HooliganManager.UIKit.Wp15
 
         public static void Confirm(string question, string title, string detail, string iconId, Currency cost, int amount, string confirmLabel, Action onConfirm, Action onCancel = null)
         {
-            var panel = Frame("ConfirmPopup", 1000, 580, 0);
+            bool priced = amount > 0;   // 25 Dec: plain confirms (exit, log out, delete, new game) have no cost row and no currency bar
+            var panel = Frame("ConfirmPopup", 1000, 580, 0, priced);
             Wp15Motion.Pop(panel.rectTransform, 0f, .85f, .22f);
             Wp15Ui.Ribbon(panel.transform, question, Wp15Accent.Reward, Wp15Anchor.Top, 0, -38, 600, 80, 48);
             var portrait = Wp15Ui.Image("IconPlate", panel.transform, Wp15Anchor.TopLeft, 56, 96, 150, 150, Wp15Glass.Round ?? Wp15Atlas.Get("frame"), Wp15Glass.Round ? Color.white : T.firm);
             if (Wp15Glass.Round) portrait.type = Image.Type.Sliced;
             Wp15Ui.Image("Icon", portrait.transform, Wp15Anchor.Center, 0, 0, 110, 110, Wp15Atlas.Icon(iconId), Wp15Icons3D.Is(Wp15Atlas.Icon(iconId)) ? Color.white : T.text).preserveAspect = true;
             Wp15Ui.Text(panel.transform, title, Wp15Anchor.TopLeft, 236, 100, 700, 60, 50, T.text, true);
-            Wp15Ui.Text(panel.transform, detail, Wp15Anchor.TopLeft, 236, 166, 700, 84, 30, T.textMuted);
-            bool afford = EconomyService.CanAfford(cost, amount);
+            Wp15Ui.Text(panel.transform, detail, Wp15Anchor.TopLeft, 236, 166, 700, (priced ? 84 : 200), 30, T.textMuted);
+            if (priced)
+            {
+                bool afford = EconomyService.CanAfford(cost, amount);
             var chip = Wp15Ui.Image("Cost", panel.transform, Wp15Anchor.Top, 0, 290, 420, 72, Wp15Glass.Pill ?? Wp15Atlas.Get("pillFrame"), Wp15Glass.Pill ? Color.white : new Color(.1f, .14f, .2f, .95f)); chip.type = Image.Type.Sliced;   // 24 Dec theme: glass pill
             Wp15Ui.Image("Icon", chip.transform, Wp15Anchor.Left, -10, 0, 80, 80, Wp15Atlas.Currency(cost), Color.white);
             Wp15Ui.Text(chip.transform, amount.ToString("N0"), Wp15Anchor.Left, 84, 0, 140, 72, 36, afford ? T.text : T.rival, true);
             Wp15Ui.Text(chip.transform, "of " + (EconomyService.Ready ? EconomyService.Balance(cost) : 0).ToString("N0"), Wp15Anchor.Left, 220, 0, 190, 72, 26, T.textMuted);
+            }
             var cancel = Wp15Ui.Button(panel.transform, "Cancel", null, Wp15Accent.Steel, Wp15ButtonSize.Medium, Wp15Anchor.Bottom, -192, 40, 360);
             cancel.Clicked += () => { Close(); onCancel?.Invoke(); };
             var ok = Wp15Ui.Button(panel.transform, confirmLabel ?? "Confirm", "check", Wp15Accent.Firm, Wp15ButtonSize.Medium, Wp15Anchor.Bottom, 192, 40, 360);
