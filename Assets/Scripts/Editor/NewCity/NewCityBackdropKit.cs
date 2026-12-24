@@ -176,8 +176,19 @@ namespace HooliganManager.NewCity.EditorTools
             var sbLog = new StringBuilder();
             for (int side = 0; side < 4; side++)
             {
-                var sd = data[side]; var mats = new List<Material> { groundMat }; var buckets = new List<Bucket> { sd.ground };
-                foreach (var kv in sd.kit.OrderBy(x => x.Key.name)) { mats.Add(kv.Key); buckets.Add(kv.Value); }
+                // 24 Dec draw-call budget (wp10-a3 285 calls): the ring is a far backdrop, so every kit material is flattened to its average
+                // colour and merged with the ground into ONE submesh on the vertex-colour backdrop material = 1 draw call per ring side.
+                var sd = data[side]; var mats = new List<Material> { groundMat };
+                var merged = new Bucket();
+                void Append(Bucket src, Color mul)
+                {
+                    int o = merged.v.Count; merged.v.AddRange(src.v); merged.n.AddRange(src.n); merged.uv.AddRange(src.uv);
+                    foreach (var cc in src.c) merged.c.Add(cc * mul);
+                    foreach (int i in src.t) merged.t.Add(i + o);
+                }
+                Append(sd.ground, Color.white);
+                foreach (var kv in sd.kit.OrderBy(x => x.Key.name)) Append(kv.Value, AverageColour(kv.Key));
+                var buckets = new List<Bucket> { merged };
                 var mesh = new Mesh { name = "Backdrop ring " + Sides[side], indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var c = new List<Color>();
                 foreach (var b in buckets) { v.AddRange(b.v); n.AddRange(b.n); uv.AddRange(b.uv); c.AddRange(b.c); }
@@ -197,9 +208,30 @@ namespace HooliganManager.NewCity.EditorTools
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = true;
                 mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 int tr = buckets.Sum(b => b.t.Count) / 3; tris += tr;
-                sbLog.Append($"{Sides[side]}: {sd.modules} modules, {tr / 1000.0:0.0}k tris, {mats.Count} materials; ");
+                sbLog.Append($"{Sides[side]}: {sd.modules} modules, {tr / 1000.0:0.0}k tris, 1 draw call; ");
             }
             return sbLog.ToString();
+        }
+
+        static readonly Dictionary<Material, Color> avg = new Dictionary<Material, Color>();
+        /// <summary>Material base colour times the average colour of its albedo texture (GPU downsample), for the flattened far ring.</summary>
+        static Color AverageColour(Material m)
+        {
+            if (avg.TryGetValue(m, out var c)) return c;
+            c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : Color.white; c.a = 1f;
+            var tex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null;
+            if (tex)
+            {
+                var rt = RenderTexture.GetTemporary(8, 8, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+                var prev = RenderTexture.active;
+                Graphics.Blit(tex, rt); RenderTexture.active = rt;
+                var t2 = new Texture2D(8, 8, TextureFormat.RGBA32, false, true); t2.ReadPixels(new Rect(0, 0, 8, 8), 0, 0); t2.Apply();
+                RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+                Color s = Color.black; foreach (var p in t2.GetPixels()) s += p; s /= 64f; s.a = 1f;
+                Object.DestroyImmediate(t2);
+                c *= s;
+            }
+            avg[m] = c; return c;
         }
 
         static Material GroundMaterial()
