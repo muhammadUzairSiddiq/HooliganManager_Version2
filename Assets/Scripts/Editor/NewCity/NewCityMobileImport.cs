@@ -33,7 +33,7 @@ namespace HooliganManager.NewCity
         {
             string l = p.ToLowerInvariant();
             return ti.textureType == TextureImporterType.Sprite || ti.textureType == TextureImporterType.GUI
-                || l.Contains("/ui/") || l.Contains("/frontend/") || l.Contains("atlas") || l.Contains("/sprites/");
+                || l.Contains("/ui/") || l.Contains("/frontend/") || (l.Contains("atlas") && !l.Contains("/newcity/")) || l.Contains("/sprites/");
         }
         static bool IsKeyArt(string p)
         {
