@@ -40,6 +40,10 @@ namespace HooliganManager.NewCity.EditorTools
         public static Material Prop => Get("Prop", new Color(.50f, .50f, .52f));
         public static Material Marking => Get("Marking", new Color(.92f, .92f, .90f));
         public static Material Label => Get("Route", new Color(.15f, .85f, 1f), true);
+        // 24 Dec A5-A8: cobbled lanes (Old Town), beach sand, sea / dock water
+        public static Material Cobble => Get("Cobble", new Color(.52f, .49f, .45f));
+        public static Material Sand => Get("Sand", new Color(.86f, .78f, .58f));
+        public static Material Water => Get("Water", new Color(.16f, .30f, .36f));
 
         public static Material ForPoint(CityPointType t)
         {
@@ -176,6 +180,28 @@ namespace HooliganManager.NewCity.EditorTools
         public void Ground(Rect r)
         {
             Box("Ground (pavement level)", ground, new Vector3(r.center.x, -.5f, r.center.y), new Vector3(r.width, 1f, r.height), GreyboxMaterials.Pavement);
+        }
+
+        /// <summary>24 Dec A5-A8: a ground slab at any level (pavement pieces round a dock basin, sunken beach, sea or dock
+        /// water). The area then builds its ground from slabs instead of <see cref="Ground"/>. Not-walkable slabs (water) get
+        /// a NavMeshModifier, like the A4 track bed.</summary>
+        public GameObject Slab(string name, Rect r, float top, Material mat, bool notWalkable = false, float thickness = 1f)
+        {
+            var go = Box("Ground " + name, ground, new Vector3(r.center.x, top - thickness * .5f, r.center.y), new Vector3(r.width, thickness, r.height), mat);
+            if (notWalkable) { var m = go.AddComponent<NavMeshModifier>(); m.overrideArea = true; m.area = 1; }
+            return go;
+        }
+
+        /// <summary>24 Dec A5: walkable ramp collider (no visual) from <paramref name="top"/> to <paramref name="bottom"/>, e.g. under
+        /// kit steps from the promenade to the beach. The ramp runs along Z.</summary>
+        public GameObject Ramp(string name, Vector3 top, Vector3 bottom, float width)
+        {
+            var d = top - bottom; float run = new Vector2(d.x, d.z).magnitude, len = d.magnitude;
+            var go = Box("Ramp " + name, ground, (top + bottom) * .5f + Vector3.down * .1f, new Vector3(width, .2f, len), null);
+            go.transform.localRotation = Quaternion.LookRotation(new Vector3(-d.x, -d.y, -d.z).normalized, Vector3.up);
+            StripVisual(go);
+            log.Add($"ramp {name} {run:0.0} m run, {d.y:0.0} m rise");
+            return go;
         }
 
         /// <summary>Axis-aligned road between kerbs; (x1,z1)-(x2,z2) is the centre line.</summary>

@@ -111,6 +111,9 @@ namespace HooliganManager.NewCity.EditorTools
                 case "Industrial": case "Barrier": lib = "M_Metal_Galvanised"; break;
                 case "Fence": case "Rail": case "Prop": lib = "M_Metal_Dark"; break;
                 case "Shop": lib = "M_Wood_Paint"; break;
+                case "Cobble": lib = "M_Cobble"; break;   // 24 Dec A5-A8
+                case "Sand": lib = "M_Sand"; break;
+                case "Water": return Own("M_Water", new Color(.12f, .26f, .32f), .9f);
                 default: return greybox;
             }
             var m = Lib(lib);

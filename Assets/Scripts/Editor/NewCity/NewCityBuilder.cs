@@ -57,7 +57,7 @@ namespace HooliganManager.NewCity.EditorTools
                 GreyboxMaterials.ClearCache();
                 var s = EnsureSettings();
                 if (only == CityAreaId.None) BuildPersistent(s);
-                foreach (var id in GreyboxAreas)
+                foreach (var id in only == CityAreaId.None ? GreyboxAreas : GreyboxAreas.Concat(LaterAreas).ToArray())
                     if (only == CityAreaId.None || only == id) BuildArea(id);
                 AssetDatabase.SaveAssets();
                 report.Add("RESULT OK");
@@ -417,7 +417,13 @@ namespace HooliganManager.NewCity.EditorTools
         }
 
         /// <summary>Areas built with the WP7 dressing (kit buildings, props) instead of plain greybox.</summary>
-        public static readonly CityAreaId[] DressedAreas = { CityAreaId.A1_MarketStreet, CityAreaId.A2_StadiumQuarter, CityAreaId.A3_CivicSquare, CityAreaId.A4_RailwayStationYard };
+        public static readonly CityAreaId[] DressedAreas = { CityAreaId.A1_MarketStreet, CityAreaId.A2_StadiumQuarter, CityAreaId.A3_CivicSquare, CityAreaId.A4_RailwayStationYard,
+            CityAreaId.A6_NorthEnd, CityAreaId.A7_EastDocks, CityAreaId.A8_OldTown, CityAreaId.A5_Seafront };
+
+        /// <summary>24 Dec: the later areas (City_Layout_Design.md step 7, in build order). Built one at a time with build:A6 .. build:A5
+        /// (never by the full "build", and the checks/round stay on A1-A4) until each is baked, moved (stream-layout:apply), split
+        /// and listed in CityWorldLayout.LiveLaterAreas.</summary>
+        public static readonly CityAreaId[] LaterAreas = { CityAreaId.A6_NorthEnd, CityAreaId.A7_EastDocks, CityAreaId.A8_OldTown, CityAreaId.A5_Seafront };
 
         /// <summary>
         /// Per-preset lighting for a dressed area: a reflection cubemap baked under each preset (sun,

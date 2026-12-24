@@ -16,7 +16,7 @@ namespace HooliganManager.NewCity.EditorTools
     /// named facades the player must read (shops, HQ, pubs, gates, station, police station) face
     /// south or west. Streets 10-14 m between kerbs, 3 m pavements, junctions 58-73 m apart.
     /// </summary>
-    public static class NewCityLayouts
+    public static partial class NewCityLayouts
     {
         static Vector2 V(float x, float z) => new Vector2(x, z);
         const float S2 = 2 * Greybox.Storey + .4f, S3 = 3 * Greybox.Storey + .4f, Shop3 = Greybox.ShopStorey + 2 * Greybox.Storey;
@@ -35,12 +35,13 @@ namespace HooliganManager.NewCity.EditorTools
                 case CityAreaId.A2_StadiumQuarter: return A2_CameraStart;
                 case CityAreaId.A3_CivicSquare: return A3_CameraStart;
                 case CityAreaId.A4_RailwayStationYard: return A4_CameraStart;
-                default: return "";
+                default: return LaterCameraStartId(id);   // 24 Dec A5-A8 (NewCityLayoutsLater.cs)
             }
         }
 
         public static void Build(CityAreaId id, Greybox g)
         {
+            if (BuildLater(id, g)) return;   // 24 Dec A5-A8 build their own ground (dock basin, sunken beach)
             g.Ground(Ground(id));
             switch (id)
             {

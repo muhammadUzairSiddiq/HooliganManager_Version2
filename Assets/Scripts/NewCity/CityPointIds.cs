@@ -7,7 +7,7 @@ namespace HooliganManager.NewCity
     /// HOOLIGAN.md section 4). Gameplay code uses these constants; the new-city checks prove
     /// every id exists in its area scene with the right type.
     /// </summary>
-    public static class CityPointIds
+    public static partial class CityPointIds
     {
         public readonly struct Spec
         {
@@ -167,7 +167,7 @@ namespace HooliganManager.NewCity
                         S(A4_RouteCrossing, CityPointType.CrowdRoute, "Pedestrians over the level crossing"),
                         S(A4_CameraStart, CityPointType.CameraStart, "Camera focus on arrival"),
                     };
-                default: return new Spec[0];
+                default: return RivalExpected(area);   // 24 Dec A5-A8 (CityPointIdsRivals.cs)
             }
         }
 
@@ -190,7 +190,7 @@ namespace HooliganManager.NewCity
                 case CityAreaId.A4_RailwayStationYard:
                     return new[] { (A4_Arrival, A4_Extraction), (A4_Arrival, A4_LaneSouth), (A4_Platform2, A4_Platform1), (A4_LaneRival, A4_Corner),
                         (A4_LaneRival, A4_Extraction), (A4_Extraction, A4_TaxiRank), (A4_LaneWest, A4_Extraction), (A4_LevelCrossing, A4_AwayEnd) };
-                default: return new (string, string)[0];
+                default: return RivalPairs(area);
             }
         }
     }

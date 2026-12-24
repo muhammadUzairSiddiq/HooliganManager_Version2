@@ -11,7 +11,16 @@ namespace HooliganManager.NewCity
     public static class CityWorldLayout
     {
         /// <summary>World offset (XZ) of the area centre; NaN when the area is not part of the streamed city.</summary>
-        public static Vector2 Offset(CityAreaId id)
+        public static Vector2 Offset(CityAreaId id) => Streamed(id) ? Planned(id) : new Vector2(float.NaN, float.NaN);
+
+        /// <summary>
+        /// 24 Dec A5-A8: where every area sits in the world, built or not (editor builders bake new areas here). The ground
+        /// rects touch exactly on their shared edge and the streets meet across it:
+        /// A6 North End north of A2 (Stadium Road x 192 and Station Road x 350 run on), A7 East Docks south of A2 and east of A4
+        /// (A4 Station Approach = Bonded Street, the A4 railway runs into the A7 sidings), A8 Old Town west of A1 (High Street,
+        /// Mill Lane, Victoria Street run on), A5 Seafront south of A4 and west of A7 (Station Road, Brunel Street; Dock Gate Road).
+        /// </summary>
+        public static Vector2 Planned(CityAreaId id)
         {
             switch (id)
             {
@@ -19,16 +28,32 @@ namespace HooliganManager.NewCity
                 case CityAreaId.A2_StadiumQuarter: return new Vector2(250f, 0f);
                 case CityAreaId.A3_CivicSquare: return new Vector2(0f, 190f);
                 case CityAreaId.A4_RailwayStationYard: return new Vector2(0f, -180f);
+                case CityAreaId.A5_Seafront: return new Vector2(-30f, -330f);      // x -180..120, z -400..-260
+                case CityAreaId.A6_NorthEnd: return new Vector2(250f, 220f);       // x 140..360, z 120..320
+                case CityAreaId.A7_EastDocks: return new Vector2(250f, -220f);     // x 120..380, z -320..-120
+                case CityAreaId.A8_OldTown: return new Vector2(-220f, 0f);         // x -320..-120, z -90..90
                 default: return new Vector2(float.NaN, float.NaN);
             }
         }
 
-        public static bool Streamed(CityAreaId id) => !float.IsNaN(Offset(id).x);
+        /// <summary>
+        /// Areas the streamer loads. A1-A4 always; A5-A8 only once listed here, i.e. after their scene is built, moved to
+        /// <see cref="Planned"/> (stream-layout:apply), split and checked. Until then they never stream, so a missing or
+        /// unbaked scene cannot reach a test round or a device build.
+        /// </summary>
+        public static readonly CityAreaId[] LiveLaterAreas = { };
 
-        /// <summary>Ground rect in world XZ (x,y = min corner), from the catalogue sizes (they equal the baked groundRects).</summary>
+        public static bool Streamed(CityAreaId id)
+        {
+            if (id >= CityAreaId.A1_MarketStreet && id <= CityAreaId.A4_RailwayStationYard) return true;
+            return System.Array.IndexOf(LiveLaterAreas, id) >= 0 && !float.IsNaN(Planned(id).x);
+        }
+
+        /// <summary>Ground rect in world XZ (x,y = min corner), from the catalogue sizes (they equal the baked groundRects).
+        /// Uses the planned offset, so the editor tools can place an area before it goes live.</summary>
         public static Rect Ground(CityAreaId id)
         {
-            var s = CityAreaCatalog.Get(id).Size; var o = Offset(id);
+            var s = CityAreaCatalog.Get(id).Size; var o = Planned(id);
             return new Rect(o.x - s.x * .5f, o.y - s.y * .5f, s.x, s.y);
         }
 

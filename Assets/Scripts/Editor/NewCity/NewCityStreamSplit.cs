@@ -32,7 +32,7 @@ namespace HooliganManager.NewCity.EditorTools
             if (apply && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             foreach (var e in CityAreaCatalog.All)
             {
-                if (!CityWorldLayout.Streamed(e.Id)) continue;
+                if (float.IsNaN(CityWorldLayout.Planned(e.Id).x)) continue;   // 24 Dec: planned, so A5-A8 can be placed before they go live
                 try { Split(e, apply, sb); }
                 catch (System.Exception ex) { sb.AppendLine("  " + e.Code + " ERROR " + ex.Message); Debug.LogException(ex); }
             }
