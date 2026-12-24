@@ -58,8 +58,8 @@ namespace HooliganManager.UIKit.Wp15
 
         protected static Image GlassRow(Transform parent, string name, bool gold = false)
         {
-            var r = Wp15Ui.Image(name, parent, gold ? Wp15Glass.Panel(false) : Wp15Glass.Row, gold ? new Color(1f, .78f, .38f, 1f) : new Color(1f, 1f, 1f, .55f));
-            r.type = Image.Type.Sliced; return r;
+            var r = Wp15Ui.Image(name, parent, Wp15Glass.Panel(false), gold ? new Color(1f, .78f, .38f, 1f) : Color.white);   // navy glass like the shop cards (gold for the player)
+            r.type = Image.Type.Sliced; r.pixelsPerUnitMultiplier = 1.6f; return r;
         }
 
         protected static void Line(Transform parent, float left, float right, float top)
@@ -361,26 +361,36 @@ namespace HooliganManager.UIKit.Wp15
 
         struct Row { public int rank; public string name; public int rep, wins; public bool me; }
 
+        /// <summary>
+        /// The other 19 firms: a smooth spread from the top (about 4,000 rep early, about 12,500 late) down to the bottom (300 to 1,500),
+        /// with wins from 12-41 down to 1-5, all scaled by the player's campaign progress. Seeded by the season (10 matchdays each), so
+        /// the table stays the same within a season. Your rank comes from your real reputation among them.
+        /// </summary>
         List<Row> Table()
         {
             var d = Data;
-            int myRank = d == null ? Firms : Mathf.Clamp(showAllTime ? Mathf.Min(d.HighestRankingReached, d.Ranking) : d.Ranking, 1, Firms);
             int myRep = d != null ? Mathf.Max(0, d.Reputation) : 0, myWins = d != null ? Mathf.Max(0, d.Wins) : 0;
-            if (showAllTime) { myRep = myRep * 3 + myWins * 25; }
             string me = d != null && !string.IsNullOrEmpty(d.FirmName) ? d.FirmName : "Your firm";
-            float baseRep = Mathf.Max(60, myRep);
-            var rows = new List<Row>(); int k = 0;
-            for (int r = 1; r <= Firms; r++)
+            float p = d == null ? 0f : Mathf.Clamp01((PlayerProgression.Level(PlayerProgression.Mode.Hooligan) - 1 + PlayerProgression.CampaignStage()) / (float)PlayerProgression.MissionLevels(PlayerProgression.Mode.Hooligan));
+            int season = d == null ? 1 : 1 + Mathf.Max(0, d.MatchDay - 1) / 10;
+            var rng = new System.Random(season * 7919 + 17);
+            float top = Mathf.Lerp(4000f, 12480f, p), bottom = Mathf.Lerp(300f, 1500f, p), wTop = Mathf.Lerp(12f, 41f, p), wBot = Mathf.Lerp(1f, 5f, p);
+            if (showAllTime) { top *= 2.4f; bottom *= 2.4f; wTop *= 2.5f; wBot *= 2.5f; }
+            var names = new List<string>(Names);
+            for (int i = names.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (names[i], names[j]) = (names[j], names[i]); }   // a new order each season
+            var rows = new List<Row>();
+            for (int i = 0; i < Firms - 1; i++)
             {
-                if (r == myRank) { rows.Add(new Row { rank = r, name = me, rep = myRep, wins = myWins, me = true }); continue; }
-                int jitter = (r * 37 + 11) % 9;
-                int rep = r < myRank ? Mathf.RoundToInt(baseRep * (1f + .12f * (myRank - r)) + jitter * 7) : Mathf.Max(0, Mathf.RoundToInt(baseRep * Mathf.Max(.05f, 1f - .07f * (r - myRank)) - jitter * 5));
-                if (r < myRank && rep <= myRep) rep = myRep + (myRank - r) * 10;
-                int wins = Mathf.Max(0, myWins + (myRank - r) * 2 + jitter % 3);
-                if (showAllTime) wins = wins * 3 + jitter;
-                rows.Add(new Row { rank = r, name = Names[k++ % Names.Length], rep = rep, wins = wins });
+                float t = i / (float)(Firms - 2);
+                float rep = top * Mathf.Pow(bottom / top, t) * (1f + ((float)rng.NextDouble() - .5f) * .08f);
+                float wins = Mathf.Lerp(wTop, wBot, Mathf.Pow(t, .8f)) + rng.Next(-1, 2);
+                rows.Add(new Row { name = names[i], rep = Mathf.RoundToInt(rep / 10f) * 10, wins = Mathf.Max(0, Mathf.RoundToInt(wins)) });
             }
+            rows.Add(new Row { name = me, rep = myRep, wins = myWins, me = true });
+            rows.Sort((a, b) => b.rep != a.rep ? b.rep.CompareTo(a.rep) : b.wins.CompareTo(a.wins));
+            for (int i = 0; i < rows.Count; i++) { var r = rows[i]; r.rank = i + 1; rows[i] = r; }
             return rows;
+
         }
 
         protected override void Rebuild()

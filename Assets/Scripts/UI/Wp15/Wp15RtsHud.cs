@@ -41,6 +41,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             var hud = Create<Wp15RtsHud>(mode == Wp15HudMode.Police ? "WP15 Police HUD" : "WP15 Hooligan HUD", 20, parent);
             hud.Configure(mode); hud.Show();
+            Wp15Result.MarkStart();   // the result screen measures time and rewards from here
             return hud;
         }
 
@@ -386,19 +387,70 @@ namespace HooliganManager.UIKit.Wp15
             return "flag";
         }
 
+        // ---- start baseline (taken when a mission HUD is created) so the result can show real time and rewards
+        static float startTime = -1f; static int startCash, startRep, startIntel; static bool hasStart;
+        public static void MarkStart()
+        {
+            startTime = Time.time; var d = GameManager.Data; hasStart = d != null;
+            if (d != null) { startCash = d.Money; startRep = d.Reputation; startIntel = d.CityIntel; }
+        }
+
+        /// <summary>
+        /// Mockup 07 always shows a 2x2 scorecard and a rewards row. Callers that only pass text (the Matchday / Away ResultModal) or fewer
+        /// stats get the missing cells from the live game: objective, time since the HUD came up, lads home (alive / fielded) and police heat;
+        /// rewards = what the save gained since then (cash, rep, intel). Police results keep their own four stats.
+        /// </summary>
+        static void AutoFill(Wp15ResultSpec s, bool police)
+        {
+            if (string.IsNullOrEmpty(s.subtitle) && !string.IsNullOrEmpty(s.body)) s.subtitle = s.body.Split('\n')[0];
+            if (police) return;
+            var list = new System.Collections.Generic.List<(string label, string value)>();
+            if (s.stats != null) list.AddRange(s.stats);
+            bool Has(string key) { foreach (var st in list) if ((st.label ?? "").ToLowerInvariant().Contains(key)) return true; return false; }
+            if (list.Count < 4 && !Has("objective")) list.Insert(0, ("Objectives", s.victory ? "Done" : "Failed"));
+            if (list.Count < 4 && !Has("time"))
+            {
+                float t = startTime >= 0 ? Time.time - startTime : Time.timeSinceLevelLoad; int sec = Mathf.Max(0, Mathf.RoundToInt(t));
+                list.Add(("Time", $"{sec / 60:00}:{sec % 60:00}"));
+            }
+            var bm = BattleManager.instance;
+            if (list.Count < 4 && !Has("lad") && !Has("crew") && bm != null && bm.PlayerAgents != null && bm.PlayerAgents.Count > 0)
+            {
+                int alive = 0; foreach (var a in bm.PlayerAgents) if (a && a.IsAlive) alive++;
+                list.Add(("Lads home", $"{alive} / {bm.PlayerAgents.Count}"));
+            }
+            var d = GameManager.Data;
+            if (list.Count < 4 && !Has("heat") && d != null) list.Add(("Police heat", d.PoliceHeat <= 3 ? "Low" : d.PoliceHeat <= 6 ? "Medium" : "High"));
+            s.stats = list.ToArray();
+            if ((s.rewards == null || s.rewards.Length == 0) && hasStart && d != null)
+            {
+                int cash = d.Money - startCash, rep = d.Reputation - startRep, intel = d.CityIntel - startIntel;
+                if (cash > 0 || rep > 0 || intel > 0 || s.victory)
+                    s.rewards = new[]
+                    {
+                        new Wp15RewardItem("cur_cash", (cash >= 0 ? "+" : "") + cash.ToString("N0")),
+                        new Wp15RewardItem("icon_rep", (rep >= 0 ? "+" : "") + rep.ToString("N0") + " rep"),
+                        new Wp15RewardItem("cur_intel", (intel >= 0 ? "+" : "") + intel.ToString("N0") + " intel"),
+                    };
+            }
+        }
+
         public static void Show(Wp15ResultSpec s)
         {
             var T = Wp15Theme.Current;
             bool police = s.mode == Wp15HudMode.Police;
             Color verdict = s.victory ? (police ? Wp15Theme.Hex(0x9CC6FF) : Wp15Theme.Hex(0x7CF0AE)) : Wp15Theme.Hex(0xFF9BA1);
             Color verdictDeep = s.victory ? (police ? Wp15Theme.Hex(0x1A55B8) : Wp15Theme.Hex(0x0A5A2D)) : Wp15Theme.Hex(0x6E0F16);
-            var safe = Wp15Popups.FullScreen("ResultScreen", new Color(.02f, .03f, .06f, .78f));
+            var safe = Wp15Popups.FullScreen("ResultScreen", new Color(.02f, .03f, .06f, .55f));
             var screen = safe.parent;
+            // fully modal: an opaque blurred snapshot of the world (camera only, so the overlay HUD is not in it) under the dim
+            Wp15Backdrop.Create(screen, new Color(.8f, .82f, .86f, 1f)).transform.SetAsFirstSibling();
+            AutoFill(s, police);
 
             // left side wash in the verdict colour
             var wash = Wp15Ui.Image("Wash", screen, Wp15Atlas.Get("glow"), new Color(verdictDeep.r, verdictDeep.g, verdictDeep.b, .75f));
             { var w = wash.rectTransform; w.anchorMin = new Vector2(-.35f, -.2f); w.anchorMax = new Vector2(.55f, 1.2f); w.offsetMin = w.offsetMax = Vector2.zero; }
-            wash.raycastTarget = false; wash.transform.SetSiblingIndex(1);
+            wash.raycastTarget = false; wash.transform.SetSiblingIndex(2);   // backdrop, dim, wash
 
             // 24 Dec developer: no characters. Big 3D emblem: trophy on a win, broken flag on a defeat, over gold rays
             {
@@ -442,13 +494,14 @@ namespace HooliganManager.UIKit.Wp15
             int n = s.stats != null ? s.stats.Length : 0;
             if (n > 0)
             {
-                var grid = Wp15Ui.Rect("Stats", card.transform); int rowsN = Mathf.Min((n + 1) / 2, 3);
-                Wp15Ui.FillWidth(grid, 60, 60, y, rowsN * 130 + (rowsN - 1) * 20);
-                var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2((cw - 120 - 20) / 2f, 130); gl.spacing = new Vector2(20, 20);
+                // 2-column grid placed by hand: a GridLayoutGroup had not run yet when StaggerIn read each cell's home position,
+                // so every cell slid back to (0,0) and the labels / values were drawn on top of each other (Play capture 24 Dec)
+                int rowsN = Mathf.Min((n + 1) / 2, 3); const float cellW = (cw - 120 - 20) / 2f, cellH = 130;
                 var rows = new RectTransform[Mathf.Min(n, 6)];
                 for (int i = 0; i < rows.Length; i++)
                 {
-                    var row = Wp15Ui.Image("Stat" + i, grid, Wp15Glass.Row, new Color(1, 1, 1, .06f)); row.type = Image.Type.Sliced; rows[i] = row.rectTransform;
+                    var row = Wp15Ui.Image("Stat" + i, card.transform, Wp15Anchor.TopLeft, 60 + (i % 2) * (cellW + 20), y + (i / 2) * (cellH + 20), cellW, cellH, Wp15Glass.Row, new Color(1, 1, 1, .06f), false);
+                    row.type = Image.Type.Sliced; rows[i] = row.rectTransform;
                     string ic = StatIcon(s.stats[i].label);
                     Wp15Ui.Image("Icon", row.transform, Wp15Anchor.Left, 10, 0, 110, 110, ic.StartsWith("cur_") ? Wp15Atlas.Get(ic) : Wp15Atlas.Icon(ic), Color.white).preserveAspect = true;
                     var lt = Wp15Ui.Text(row.transform, s.stats[i].label, Wp15Anchor.Left, 136, 0, 260, 110, 35, Wp15Glass.Body); lt.fontStyle = FontStyles.Bold; lt.enableAutoSizing = true; lt.fontSizeMin = 22;
@@ -485,7 +538,7 @@ namespace HooliganManager.UIKit.Wp15
             }
             {   // career level bar
                 var pm = police ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan;
-                int max = PlayerProgression.LevelCount(pm), lv = Mathf.Min(PlayerProgression.Level(pm), max);
+                int max = PlayerProgression.MissionLevels(pm), lv = Mathf.Clamp(PlayerProgression.Level(pm) + (pm == PlayerProgression.Mode.Hooligan && PlayerProgression.Level(pm) > PlayerProgression.LevelCount(pm) ? PlayerProgression.CampaignStage() : 0), 1, max);   // Hooligan L8-12 = campaign
                 Wp15Ui.Text(card.transform, $"Lv {lv}", Wp15Anchor.TopLeft, 60, y, 120, 44, 35, Wp15Glass.GoldLight, true);
                 Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 190, y + 14, cw - 520, 18, Mathf.Clamp01(lv / (float)max), Wp15Glass.Gold);
                 Wp15Ui.Text(card.transform, $"Level {lv} / {max}", Wp15Anchor.TopRight, 60, y, 250, 44, 30, Wp15Glass.GoldLight, true, TextAlignmentOptions.MidlineRight);

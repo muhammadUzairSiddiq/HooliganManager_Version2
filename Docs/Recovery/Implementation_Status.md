@@ -34,6 +34,12 @@ The developer approved the mockups in `Artifacts/UI/Mockups/01-08.png` (1920x108
   - Ranks: a 20-firm table simulated around `Ranking` / `HighestRankingReached`, `Reputation` and `Wins` (no online board), medals 1-3, the player's row gold and pinned.
   - Shots: 16, 16b, 17, 17b, 17c, 18.
   - Open: the developer must confirm faces in the Crew menu (his earlier rule was no characters in menus).
+- **Result screen fix (Play capture 12, 24 Dec):** the stat cells overlapped because `StaggerIn` read each cell's home position before the GridLayoutGroup ran, so every cell slid back to (0,0). Cells are now placed by hand.
+  - The screen is fully modal: a blurred camera snapshot (overlay HUD excluded) under a .55 dim.
+  - A missing 2x2 cell or rewards row is filled from the live game: objectives, time since the HUD came up, lads home (alive / fielded), police heat, and rewards = cash / rep / intel gained since then.
+  - The level bar uses the 12 / 10 mission levels.
+  - Applies to victory, defeat and Matchday / Away (ResultModal). Police results keep their four stats.
+- **Ranks:** 19 firms seeded per season (10 matchdays), spread from about 4,000 to 12,480 rep at the top down to 300-1,500, with wins from 12-41 down to 1-5, scaled by campaign progress. Your rank comes from your real reputation. Rows are navy glass panels.
 - **Evidence:** offline runtime compile, plus `player-compile` with 0 errors on android/ios dev/release for every commit.
 - **Open:**
   - Play-mode check and captures by unity-lane: menu, Mode Select, shop, result, loading, both HUDs, crew / missions / ranks.
