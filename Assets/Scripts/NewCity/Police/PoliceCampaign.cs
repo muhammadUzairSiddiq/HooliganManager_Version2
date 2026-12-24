@@ -51,7 +51,7 @@ namespace HooliganManager.NewCity.Police
         {
             EndlessRequested = false; PoliceLessons.Replaying = false;
             var career = PoliceSave.Load();
-            var lesson = PoliceLessons.Next(career); if (lesson != null) return Current = lesson;   // 23 Dec: a new career starts on the lesson ladder
+            var lesson = PoliceLessons.Next(career) ?? PoliceLessons.NextLater(career); if (lesson != null) return Current = lesson;   // 23 Dec: a new career starts on the lesson ladder
             // review 24 Dec: an old Police career (progress, but the shared progression of a brand-new Hooligan save sits on level 1) would keep its HUD pieces/orders locked: open them (no events, saved with the next save)
             if (PoliceLessons.Enabled && PlayerProgression.Level(PlayerProgression.Mode.Police) <= PlayerProgression.LevelCount(PlayerProgression.Mode.Police)) PlayerProgression.SetLevel(PlayerProgression.Mode.Police, PlayerProgression.LevelCount(PlayerProgression.Mode.Police) + 1);
             var next = Get(career.mission);

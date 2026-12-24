@@ -39,7 +39,7 @@ namespace HooliganManager.NewCity.Police
         {
             int cur = op.MissionNo; var c = op.Career;
             if (cur == 0) return 0;
-            if (cur >= PoliceLessons.First) { if (op.Failed || c == null) return cur; return c.lesson >= 7 ? 1 : PoliceLessons.First + c.lesson; }   // 23 Dec: next lesson, then the campaign
+            if (cur >= PoliceLessons.First) { if (op.Failed || c == null) return cur; return c.lesson >= 7 && PoliceLessons.NextLater(c) == null ? 1 : PoliceLessons.First + c.lesson; }   // 23 Dec: next lesson, then the campaign
             if (c != null && !op.Failed && c.mission > cur) return cur + 1 > PoliceCampaign.All.Length ? 0 : cur + 1;
             return cur;
         }

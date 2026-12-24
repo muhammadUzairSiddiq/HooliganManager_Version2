@@ -621,7 +621,7 @@ namespace HooliganManager.NewCity.Police
         public void Finish(bool failed)
         {
             if (Finished) return;
-            if (MissionNo >= PoliceLessons.First && MissionNo < PoliceLessons.First + 6 && !LessonPassed) failed = true;   // 24 Dec: a lesson is passed only by doing it; the clock or a lost target means retry
+            if (PoliceLessons.MustBePassed(MissionNo) && !LessonPassed) failed = true;   // 24 Dec: a lesson is passed only by doing it; the clock or a lost target means retry
             Finished = true; Failed = failed;
             foreach (var o in Objectives) if (!o.Done && !o.Failed && o.Main && !failed) o.Done = EvaluateAtEnd?.Invoke(o) ?? true;
             int missed = Objectives.Count(o => o.Main && (o.Failed || !o.Done));
@@ -663,7 +663,7 @@ namespace HooliganManager.NewCity.Police
                 Debrief.Add(hurt > 0 ? $"INJURED  {hurt} officer(s) miss the next operation: {string.Join(", ", Career.teams.Where(t => t.injured > 0).Select(t => t.letter + " -" + t.injured))}" : "INJURED  none");
                 Debrief.Add($"CUSTODY  booked {Booked}, bailed {Bailed}, in vans to custody {inTransit}, cells {Career.cellsUsed}/{Career.cells}");
                 bool lessonOp = MissionNo >= PoliceLessons.First;
-                if (lessonOp && !failed) { PoliceLessons.Complete(Career, MissionNo - PoliceLessons.First + 1); Debrief.Add(Career.lesson >= 7 ? "NEXT  the full campaign is unlocked" : $"NEXT  lesson {Career.lesson + 1} of 7"); }
+                if (lessonOp && !failed) { PoliceLessons.Complete(Career, MissionNo - PoliceLessons.First + 1); Debrief.Add(PoliceLessons.NextLater(Career) != null ? $"NEXT  lesson {Career.lesson + 1} of 10: {PoliceLessons.NextLater(Career).Title}" : Career.lesson >= 7 ? "NEXT  the full campaign is unlocked" : $"NEXT  lesson {Career.lesson + 1} of 7"); }
                 else if (!failed && Grade != "D" && MissionNo > 0 && MissionNo < PoliceLessons.First && Career.mission == MissionNo) { Career.mission++; Debrief.Add($"NEXT  mission {Career.mission} unlocked"); }
                 else Debrief.Add(failed ? $"NEXT  retry {Title} from the checkpoint" : $"NEXT  mission {Career.mission}");
                 try { DebriefExtra?.Invoke(Debrief); } catch (Exception e) { Debug.LogException(e); }

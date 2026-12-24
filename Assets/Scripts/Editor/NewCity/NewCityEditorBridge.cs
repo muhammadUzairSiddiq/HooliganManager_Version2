@@ -73,6 +73,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "wp9-fight") NewCityHooliganPlaytest.BeginWp13("fight");   // 23 Dec: A1 Home crew attacks a rival corner, 3 captures, damage + rout asserted
                 else if (command == "progression-police") NewCityPoliceProgressionPlaytest.Begin();   // 23 Dec: fresh isolated Police save, lessons 1-3
                 else if (command == "anim-shots") NewCityAnimShotsPlaytest.Begin();   // 24 Dec animation audit: each role idle / walk / run / actions at close zoom, foot slide + T-pose measured
+                else if (command == "lessons-later") NewCityPoliceLaterPlaytest.Begin();   // 24 Dec: Police lessons L8-L10 smoke (skips areas that are not live)
                 else if (command == "mounted-scale-check") NewCityHooliganPlaytest.BeginWp13("mounted-scale");   // 24 Dec: rider must scale with its horse at every zoom
                 else if (command.StartsWith("wp13-")) NewCityHooliganPlaytest.BeginWp13(command.Substring(5));   // WP13 T5/T6/T8: matchday, away, rts
                 else if (command == "prefab-library") NewCityPrefabLibrary.Rebuild();   // WP13 T12: Resources/NewCityPrefabLibrary.asset

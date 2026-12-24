@@ -52,6 +52,24 @@ namespace HooliganManager.NewCity.Police
         static PoliceCampaign.Mission M(int n, string title, CityAreaId area, string brief) =>
             new PoliceCampaign.Mission { No = First + n - 1, Lesson = n, Title = title, Area = area, Kind = PoliceCampaign.Kind.Story, Brief = brief, ShiftMinutes = 40 };
 
+        /// <summary>24 Dec: the later lessons L8-L10 (missions 108-110) in the new areas, played after the seven basic lessons. They are offered only while their area is streamed (<see cref="CityWorldLayout.LiveLaterAreas"/>), so nothing reaches a build before the area is live.</summary>
+        public static readonly PoliceCampaign.Mission[] Later =
+        {
+            M(8, "CONTAINER YARD FIGHT", CityAreaId.A7_EastDocks, "A fight in the container yard has three entrances. BLOCK two with vans or barriers, then DISPERSE the fight through the third."),
+            M(9, "CHURCH SQUARE TO THE STATION", CityAreaId.A8_OldTown, "ESCORT the away fans from the church square through the narrow lanes. Hold the market cross with the mounted unit."),
+            M(10, "HOLD THE PROMENADE", CityAreaId.A5_Seafront, "Two firms come from the arcades and the beach. KETTLE them with lines and vans, then ARREST the ringleaders."),
+        };
+        public const int LaterLast = 110;
+        /// <summary>The later lesson the career plays next (ladder finished, area live), or null.</summary>
+        public static PoliceCampaign.Mission NextLater(PoliceCareer c)
+        {
+            if (!Enabled || c == null || c.lesson < 7 || c.lesson >= 10) return null;
+            var m = Later[c.lesson - 7];
+            return CityWorldLayout.Streamed(m.Area) ? m : null;
+        }
+        /// <summary>A lesson that is passed only by doing it (the clock or a lost target means retry): L1-L6 and L8-L10; L7 keeps its scenario end.</summary>
+        public static bool MustBePassed(int missionNo) => missionNo >= First && missionNo < First + 6 || missionNo >= First + 7;
+
         /// <summary>True while the career is still on the lesson ladder.</summary>
         public static bool Active(PoliceCareer c) =>
             Enabled && c != null && c.lesson < 7 && c.mission <= 1 && !c.tutorialDone && !c.missionGrades.Any(g => !string.IsNullOrEmpty(g));
@@ -60,7 +78,7 @@ namespace HooliganManager.NewCity.Police
         public static void Complete(PoliceCareer c, int level)
         {
             if (c == null || level <= c.lesson) return;
-            c.lesson = Mathf.Clamp(level, 0, 7);
+            c.lesson = Mathf.Clamp(level, 0, 10);
             try { for (int i = 0; i < 8 && PlayerProgression.Level(PlayerProgression.Mode.Police) <= c.lesson && PlayerProgression.CompleteLevel(PlayerProgression.Mode.Police); i++) { } }   // mirror into the shared progression (unlock events for the UI)
             catch (Exception e) { Debug.LogException(e); }
         }
@@ -69,7 +87,7 @@ namespace HooliganManager.NewCity.Police
 
         /// <summary>The lesson the next operation plays, or null when the ladder is over (or off).</summary>
         public static PoliceCampaign.Mission Next(PoliceCareer c) => Active(c) ? All[Mathf.Clamp(c.lesson, 0, 6)] : null;
-        public static PoliceCampaign.Mission ByNo(int no) => All.FirstOrDefault(m => m.No == no);
+        public static PoliceCampaign.Mission ByNo(int no) => All.FirstOrDefault(m => m.No == no) ?? Later.FirstOrDefault(m => m.No == no);
 
         /// <summary>Settings > Replay basics (Police): plays lesson 1 again as practice. Changes no progress (Complete never lowers a level, nothing re-locks); no-op while an operation is running. Returns true when the lesson started.</summary>
         public static bool ReplayAsPractice()
@@ -115,6 +133,7 @@ namespace HooliganManager.NewCity.Police
         {
             int level = mission.Lesson; curLevel = level;
             op.Allowed = PoliceLessons.Allowed(level);
+            if (level >= 8) { LaterLesson(op, area, root, vans, mission); return; }
             if (level == 7)
             {
                 TownHallProtest(op, root, vans);
@@ -146,7 +165,7 @@ namespace HooliganManager.NewCity.Police
         static int curLevel;   // the lesson being built (its story lines come from StoryLines, the one global table)
         static IEnumerator Say(PoliceOperation op, float after, string who, string line)
         {
-            var sl = curLevel > 0 ? StoryLines.Get(PlayerProgression.Mode.Police, curLevel) : default;   // 24 Dec: the intro is the table's; the how-to instruction is the toast hint
+            var sl = curLevel > 0 ? StoryFor(curLevel) : default;   // 24 Dec: the intro is the table's; the how-to instruction is the toast hint
             if (!string.IsNullOrEmpty(sl.intro)) { who = string.IsNullOrEmpty(sl.speaker) ? who : sl.speaker; line = sl.intro; }
             yield return new WaitForSeconds(after); if (op && !op.Finished) op.Radio(who, line, sl.portrait);
         }
@@ -156,7 +175,7 @@ namespace HooliganManager.NewCity.Police
         static IEnumerator Watch(PoliceOperation op, PoliceOperation.Objective obj, Func<bool> done, string endWho, string endLine, string story, string hint = null, Func<bool> lost = null)
         {
             float lastOrder = Time.time - 14f, lastHint = Time.time - 14f;   // the how-to hint shows after 6 s without an order, then every 20 s
-            var sl = StoryLines.Get(PlayerProgression.Mode.Police, Mathf.Clamp(op.MissionNo - PoliceLessons.First + 1, 1, 8));
+            var sl = StoryFor(Mathf.Clamp(op.MissionNo - PoliceLessons.First + 1, 1, 10));
             if (!string.IsNullOrEmpty(sl.outro)) { endWho = string.IsNullOrEmpty(sl.speaker) ? endWho : sl.speaker; endLine = sl.outro; }
             Action<PoliceTeam, TeamTask> onOrder = (t, k) => lastOrder = Time.time;
             op.OnOrder += onOrder;
