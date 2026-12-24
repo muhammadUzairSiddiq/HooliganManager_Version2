@@ -372,9 +372,45 @@ public class AgentController : MonoBehaviour
         return TryCommandMoveTo(point, float.PositiveInfinity);
     }
 
+    // ── 25 Dec: a move order into a streamed neighbour area that is still loading / unloading is queued, not refused ──
+    Vector3 _queuedMove; float _queuedUntil, _queuedNext; bool _hasQueuedMove;
+    const float QueueSeconds = 30f;
+
+    static HooliganManager.NewCity.CityAreaId StreamedAreaAt(Vector3 p)
+    {
+        foreach (var e in HooliganManager.NewCity.CityAreaCatalog.All)
+            if (HooliganManager.NewCity.CityWorldLayout.Streamed(e.Id) && HooliganManager.NewCity.CityWorldLayout.Contains(HooliganManager.NewCity.CityWorldLayout.Ground(e.Id), p)) return e.Id;
+        return HooliganManager.NewCity.CityAreaId.None;
+    }
+
+    /// <summary>The order goes to another streamed area that is not ready yet: hold that area loaded, remember the target and retry every half second (see <see cref="TickQueuedMove"/>).</summary>
+    bool TryQueueCrossArea(Vector3 point)
+    {
+        if (!(LastOrderFailure ?? "").StartsWith("no complete") && !(LastOrderFailure ?? "").StartsWith("destination has no")) return false;   // only route problems are queued
+        var st = HooliganManager.NewCity.CityAreaStreamer.Instance; if (!st || !NewCityHooligan.Active) return false;
+        var dest = StreamedAreaAt(point); if (dest == HooliganManager.NewCity.CityAreaId.None || dest == StreamedAreaAt(transform.position)) return false;
+        st.Hold(dest, QueueSeconds + 5f);
+        _queuedMove = point; _queuedUntil = Time.time + QueueSeconds; _queuedNext = Time.time + .5f; _hasQueuedMove = true;
+        LastOrderFailure = "queued: the next street is loading";
+        CityGameplay.Instance?.PostEvent("Route opens when the next street has loaded");
+        return true;
+    }
+
+    void TickQueuedMove()
+    {
+        if (!_hasQueuedMove || Time.time < _queuedNext) return;
+        _queuedNext = Time.time + .5f;
+        if (Time.time > _queuedUntil) { _hasQueuedMove = false; CityGameplay.Instance?.PostEvent("Order cancelled: no route to the next street"); return; }
+        var st = HooliganManager.NewCity.CityAreaStreamer.Instance; if (st) st.Hold(StreamedAreaAt(_queuedMove), 5f);
+        var p = _queuedMove; _hasQueuedMove = false;   // a successful (or newly queued) attempt sets the state again
+        if (TryNavigate(p)) { OrderRevision++; CurrentOrder = StandingOrder.None; if (_jobHold) EndJob(); }
+        else if (Time.time <= _queuedUntil) { _queuedMove = p; _hasQueuedMove = true; }
+    }
+
     public bool TryCommandMoveTo(Vector3 point, float maximumTargetOffset)
     {
-        if (!TryNavigate(point, maximumTargetOffset)) return false;
+        _hasQueuedMove = false;   // a new order replaces a queued one
+        if (!TryNavigate(point, maximumTargetOffset)) return TryQueueCrossArea(point);
         OrderRevision++;
         CurrentOrder = StandingOrder.None;
         if (_jobHold) EndJob();
@@ -694,6 +730,7 @@ public class AgentController : MonoBehaviour
     void Update()
     {
         if (!IsAlive) return;
+        TickQueuedMove();
         if (PoliceIntervention.HoldsCrew(this))
         {
             if (!heldByPolice) StopCombatForPolice(true);

@@ -19,7 +19,7 @@ public static partial class NewCityHooliganPlaytest
         yield return Until(() => CityAreaStreamer.Instance && (CityCameraRig.Instance || Camera.main) && !CityAreaStreamer.Instance.Busy, 90);
         var st = CityAreaStreamer.Instance; var rig = CityCameraRig.Instance; var mcam = Camera.main;
         System.Func<Vector3> camFocus = () => { if (rig) return rig.Focus; var ray = mcam.ViewportPointToRay(new Vector3(.5f, .5f, 0f)); float t = Mathf.Abs(ray.direction.y) < .01f ? 0f : -ray.origin.y / ray.direction.y; var p = ray.origin + ray.direction * t; p.y = 0f; return p; };
-        System.Action<Vector3> camMove = (v) => { if (rig) rig.FocusOn(v, true); else if (CameraPanTouchOnly.Instance) CameraPanTouchOnly.Instance.FocusOn(v); else mcam.transform.position += v - camFocus(); };   // 25 Dec: Home pans through the pan controller (it pulls a moved transform back to its own target, like it would a thumb drag)
+        System.Action<Vector3> camMove = (v) => { if (rig) rig.FocusOn(v, true); else if (CameraPanTouchOnly.Instance) CameraPanTouchOnly.Instance.PanWorld(v - camFocus()); else mcam.transform.position += v - camFocus(); };   // 25 Dec: Home pans through the pan controller (it pulls a moved transform back to its own target, like it would a thumb drag)
         Check(st && (rig || mcam), "S1 streamer and camera (rig or main camera) exist in Hooligan Home (streamer " + (st ? "yes" : "no") + ")");
         if (!st || !(rig || mcam)) yield break;
         rows.Add($"INFO start: focus area {st.FocusArea}, loaded {st.LoadedCount}, loads {st.Loads}, unloads {st.Unloads}");
@@ -50,6 +50,21 @@ public static partial class NewCityHooliganPlaytest
         var crew = Crew(); Check(crew.Count > 0, "S5 crew present");
         if (crew.Count == 0) yield break;
         var gA2 = CityWorldLayout.Ground(CityAreaId.A2_StadiumQuarter); var a = crew[0];
+        // S5b (25 Dec, game rule: a cross-border order is never refused because the next area is still loading / unloading): the camera is on the crew,
+        // A2 is not held; the order must be accepted (queued until the seam link is ready) and the member must then really cross.
+        {
+            var m = crew.Count > 1 ? crew[1] : a;
+            camMove(m.transform.position);
+            yield return 0.3;
+            var destB = new Vector3(gA2.xMin + 25f, 0, gA2.center.y + 12f);
+            bool okB = NavMesh.SamplePosition(destB, out var dhB, 20f, NavMesh.AllAreas);
+            bool accB = m.TryCommandMoveTo(okB ? dhB.position : destB);
+            Check(accB, $"S5b order across the A1/A2 border while A2 may still be loading or unloading: {(accB ? "accepted (" + (string.IsNullOrEmpty(m.LastOrderFailure) ? "direct" : m.LastOrderFailure) + ")" : "refused: " + m.LastOrderFailure)}");
+            float b0 = Vector3.Distance(m.transform.position, destB);
+            Time.timeScale = 3f; yield return 20.0; Time.timeScale = 1f;
+            float b1 = Vector3.Distance(m.transform.position, destB);
+            Check(!accB || b1 < b0 - 15f, $"S5b the queued member crosses the border: {b0:0} m -> {b1:0} m, now x={m.transform.position.x:0}, alive {m.IsAlive}");
+        }
         // 25 Dec: a player gives a cross-border order with the camera at the border (A2 loaded, seam links cut); with the camera on the crew A2 is unloading while the order is given
         camMove(new Vector3(gA2.xMin, 0f, gA2.center.y));
         System.Func<int> seamLinks = () => UnityEngine.Object.FindObjectsByType<Unity.AI.Navigation.NavMeshLink>(FindObjectsSortMode.None).Count(l => l && l.name.StartsWith("Seam link A1_MarketStreet-A2_StadiumQuarter"));

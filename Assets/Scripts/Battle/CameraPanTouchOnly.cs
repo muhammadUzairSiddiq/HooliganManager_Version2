@@ -184,7 +184,7 @@ public class CameraPanTouchOnly : MonoBehaviour
 
     private void UpdateBoundsFromMap()
     {
-        if (gameObject.scene.name == "Gameplay") return;
+        if (gameObject.scene.name == "Gameplay" || NewCityHooligan.Active) return;   // 25 Dec: the streamed city is wider than any one area map: keep the wide pan bounds
         var bounds = FindAnyObjectByType<Arikan.MiniMapBounds>(FindObjectsInactive.Include);
         if (bounds != null)
         {
@@ -449,6 +449,9 @@ public class CameraPanTouchOnly : MonoBehaviour
         PanBy(_inertia * dt);
         _inertia *= Mathf.Exp(-InertiaDecay * dt);
     }
+
+    /// <summary>The pan every input path ends in (touch drag, mouse drag, keyboard, inertia): world delta, clamped to the pan bounds. Public so the stream playtest drags through the real path.</summary>
+    public void PanWorld(Vector3 worldDelta) => PanBy(worldDelta);
 
     private void PanBy(Vector3 worldDelta)
     {

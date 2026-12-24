@@ -131,7 +131,7 @@ namespace HooliganManager.NewCity
             {
                 if (loaded.ContainsKey(id)) continue;
                 var g = CityWorldLayout.Ground(id);
-                if (!CityWorldLayout.Contains(CityWorldLayout.Grow(g, Mathf.Max(preloadMetres, 150f)), focus)) continue;   // 24 Dec: the neighbour (core + visual) must be complete before it enters the view
+                if (!Held(id) && !CityWorldLayout.Contains(CityWorldLayout.Grow(g, Mathf.Max(preloadMetres, 150f)), focus)) continue;   // 24 Dec: the neighbour (core + visual) must be complete before it enters the view
                 float d = Vector2.Distance(g.center, new Vector2(focus.x, focus.z));
                 if (d < best) { best = d; want = id; }
             }
@@ -142,12 +142,21 @@ namespace HooliganManager.NewCity
             {
                 var l = kv.Value;
                 if (CityWorldLayout.Contains(CityWorldLayout.Grow(l.ground, Mathf.Max(keepMetres, 190f)), focus)) continue;
-                if (CrewInside(l)) continue;
+                if (CrewInside(l) || Held(kv.Key)) continue;
                 if (loaded.Count <= 1) break;
                 StartCoroutine(UnloadRoutine(l));
                 return;
             }
         }
+
+        // 25 Dec: an order across a border may be given while the next area is not (or no longer) loaded. The agent asks the streamer to hold the area
+        // loaded for a while, then retries until the seam link exists.
+        readonly Dictionary<CityAreaId, float> holds = new Dictionary<CityAreaId, float>();
+        /// <summary>Keeps the area loaded (loads it when it is not) for <paramref name="seconds"/>; refreshed by every call.</summary>
+        public void Hold(CityAreaId id, float seconds) { if (id != CityAreaId.None) holds[id] = Mathf.Max(holds.TryGetValue(id, out var t) ? t : 0f, Time.unscaledTime + seconds); }
+        bool Held(CityAreaId id) => holds.TryGetValue(id, out var t) && t > Time.unscaledTime;
+        /// <summary>True when the area is loaded and its seam links are cut (no load or unload in progress).</summary>
+        public bool IsReady(CityAreaId id) => loaded.ContainsKey(id) && !busy;
 
         IEnumerable<CityAreaId> StreamedIds()
         {
