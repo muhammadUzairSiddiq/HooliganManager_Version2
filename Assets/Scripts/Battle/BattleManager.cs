@@ -90,6 +90,8 @@ public class BattleManager : MonoBehaviour
     // ── Kill counters (accumulated during the battle) ─────────────────────
     private int _enemiesKilled     = 0;
     private int _playerAgentsKilled = 0;
+    /// <summary>Own units lost this round (level rating).</summary>
+    public int PlayerAgentsKilled => _playerAgentsKilled;
 
     // ── Trip targets generated at battle start ────────────────────────────
     private BattleTripTarget[] _tripTargets;

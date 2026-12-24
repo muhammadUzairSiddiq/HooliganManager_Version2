@@ -36,7 +36,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             Hook();
             if (!campaignHooked) { campaignHooked = true; AgentSelectionManager.OrderIssued += (k, p) => { if (k == "GUARD") guardLog.Add(p); }; }
-            orders.Clear(); guardLog.Clear();
+            orders.Clear(); guardLog.Clear(); LevelRating.Begin(c.level);
             Wp15Ftue.ResetStep(IdOf(c.level));
             var sel = AgentSelectionManager.instance;
             Wp15Ftue.Config cfg;
@@ -62,7 +62,7 @@ namespace HooliganManager.UIKit.Wp15
                 if (c.gems > 0) EconomyService.Grant(Currency.Gems, c.gems, "campaign_l" + c.level);
                 var d = GameManager.Data; if (d != null && c.reputation > 0) d.Reputation += c.reputation;
             };
-            cfg.Finished = _ => { if (PlayerProgression.CampaignStage() == c.level - 8) PlayerProgression.CompleteCampaignStage(); };   // skipping still opens the next level: never stuck
+            cfg.Finished = done => { if (PlayerProgression.CampaignStage() == c.level - 8) PlayerProgression.CompleteCampaignStage(done ? -1 : 1); };   // skipping still opens the next level: never stuck
             return cfg;
         }
 

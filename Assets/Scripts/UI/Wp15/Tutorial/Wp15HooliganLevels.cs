@@ -73,14 +73,14 @@ namespace HooliganManager.UIKit.Wp15
                 Portrait = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).portrait, KeyArt = "M2Presentation/MainMenuBackground",
                 Story = new[] { new Wp15StoryCard("Level " + level + " \u00B7 " + chapter, StoryLines.Intro(PlayerProgression.Mode.Hooligan, level)) },
                 Alive = () => BattleManager.instance && BattleManager.instance.BattleActive,
-                Finished = completed => Finish(level),
+                Finished = completed => Finish(level, completed),
             };
         }
 
-        static void Finish(int level)
+        static void Finish(int level, bool completed = true)
         {   // skipping a level still opens the next one: a new player is never stuck
             if (PlayerProgression.Level(PlayerProgression.Mode.Hooligan) != level) return;
-            PlayerProgression.CompleteLevel(PlayerProgression.Mode.Hooligan);
+            PlayerProgression.CompleteLevel(PlayerProgression.Mode.Hooligan, completed ? -1 : 1);   // 25 Dec: real rating (LevelRating); a skipped level = 1 star
             if (PlayerProgression.IsComplete(PlayerProgression.Mode.Hooligan))
             {
                 var data = GameManager.Data;
@@ -92,7 +92,7 @@ namespace HooliganManager.UIKit.Wp15
 
         static void Start(int level, PlayerData d)
         {
-            Hook(); orders.Clear();
+            Hook(); orders.Clear(); LevelRating.Begin(level);
             Wp15Ftue.ResetStep(IdOf(level));   // keeps "intro seen": a restart after a scene change does not replay the story card
             var sel = AgentSelectionManager.instance;
             Wp15Ftue.Config cfg;
