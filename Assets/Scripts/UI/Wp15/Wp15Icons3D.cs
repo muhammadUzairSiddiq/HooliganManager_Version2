@@ -48,14 +48,15 @@ namespace HooliganManager.UIKit.Wp15
             cache[name] = s; return s;
         }
 
-        static Sprite panel; static bool panelTried;
+        static Sprite panel; static bool panelTried, missing;
         /// <summary>9-slice framed panel (dark leather fill, steel trim, rivets, inset inner shadow) from wp15_panel3d.png; null when missing.</summary>
         public static Sprite Panel
         {
             get
             {
-                if (panel || panelTried) return panel; panelTried = true;
-                var t = Resources.Load<Texture2D>("Wp15/wp15_panel3d"); if (!t) return null;
+                if (panel) return panel;   // 24 Dec: a runtime sprite dies with Play mode: with domain reload off the cached reference stays non-null-but-destroyed, which `??` hands to the Image (white panels). Rebuild it instead.
+                panel = null; if (panelTried && missing) return null; panelTried = true;
+                var t = Resources.Load<Texture2D>("Wp15/wp15_panel3d"); if (!t) { missing = true; return null; }
                 t.hideFlags |= HideFlags.DontUnloadUnusedAsset; float b = 34f * t.width / 256f;
                 panel = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(b, b, b, b));
                 panel.name = "wp15i3d_panel"; panel.hideFlags |= HideFlags.DontUnloadUnusedAsset; return panel;

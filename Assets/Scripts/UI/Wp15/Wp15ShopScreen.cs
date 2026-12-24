@@ -135,7 +135,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 var d = list[i]; bool today = i == Source.LoginDayIndex;
                 var card = Wp15Ui.Panel("Day" + i, days, Wp15Anchor.Center, 0, 0, 220, 260, null, null, today);
-                if (today) { var ring = Wp15Ui.Image("Ring", card.transform, Wp15Atlas.Get("frame"), Source.LoginReady ? T.reward : T.steelHi); Wp15Ui.Fill(ring.rectTransform, -4, -4, -4, -4); }
+                if (today) { var ring = Wp15Ui.Image("Ring", card.transform, Wp15Atlas.Get("frame"), Source.LoginReady ? T.reward : T.steelHi); Wp15Ui.Fill(ring.rectTransform, -4, -4, -4, -4); ring.raycastTarget = false; ring.transform.SetAsFirstSibling(); }
                 Wp15Ui.Text(card.transform, "Day " + (i + 1), Wp15Anchor.Top, 0, 14, 200, 40, 26, today ? T.reward : T.textMuted, true, TextAlignmentOptions.Center);
                 Wp15Ui.Image("Icon", card.transform, Wp15Anchor.Center, 0, 0, i == 6 ? 120 : 96, i == 6 ? 120 : 96, Wp15Atlas.Get(d.sprite), d.owned ? new Color(1, 1, 1, .35f) : Color.white);
                 // 23 Dec: a combined reward ("+3 +£500") wrapped and showed "+3 +£": main amount big, the extra on a small second line

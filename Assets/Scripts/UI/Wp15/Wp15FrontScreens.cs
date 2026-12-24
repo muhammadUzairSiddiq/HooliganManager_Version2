@@ -138,7 +138,7 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Style.Title(t, accent == Wp15Accent.Police);
             cardLine[i] = Wp15Ui.Text(c.transform, "", Wp15Anchor.Top, 0, 246, w - 24, 44, 35, T.textMuted, false, TextAlignmentOptions.Center);
             cardRing[i] = Wp15Ui.Image("Ring", c.transform, Wp15Atlas.Get("frame"), ac); Wp15Ui.Fill(cardRing[i].rectTransform, -8, -8, -8, -8);
-            cardRing[i].raycastTarget = false; cardRing[i].enabled = false;
+            cardRing[i].raycastTarget = false; cardRing[i].enabled = false; cardRing[i].transform.SetAsFirstSibling();   // 24 Dec: the ring is a solid slice sprite: behind the card it is a coloured outline, in front it was a flat box over the whole card (HOME card)
             cardLock[i] = Wp15Ui.Image("Lock", c.transform, Wp15Anchor.Top, 0, 40, 96, 96, Wp15Atlas.Icon("lock"), Color.white);
             cardLock[i].raycastTarget = false; cardLock[i].enabled = false;
             var hit = c.gameObject.AddComponent<Button>(); hit.transition = Selectable.Transition.None;
