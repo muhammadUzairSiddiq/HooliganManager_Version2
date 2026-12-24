@@ -95,7 +95,7 @@ half4 FoliageFragment(Varyings input) : SV_Target0
         half3 dbg = _HCFoliageDebug < 1.5 ? tex.rgb : _HCFoliageDebug < 2.5 ? tintRGB : _HCFoliageDebug < 3.5 ? half3(0, 1, 0) : _HCFoliageDebug < 4.5 ? (half3)(SampleSH(n) * _AmbientScale) : _HCFoliageDebug < 5.5 ? n * 0.5h + 0.5h : half3(frac(input.uv), 0);
         return half4(dbg, alpha);
     }
-    half ao = (half)lerp(1.0, vc.a, _AOStrength);
+    half ao = (half)lerp(1.0, lerp(0.55, 1.0, vc.a), _AOStrength);   // 25 Dec: vertex AO softened (crowns were near black on the shaded side)
     half3 ambientSH = (half3)(SampleSH(n) * _AmbientScale);
 
     // Shadows are read slightly outside the crown: the canopy shades its inside, not every leaf its neighbour.
@@ -105,7 +105,7 @@ half4 FoliageFragment(Varyings input) : SV_Target0
     // Shadows now only darken to 45 %, and the ambient keeps only half its hue.
     half shadow = 1.0h;
     half3 light = HCFoliageLight(mainLight, n, shadow) * lerp(1.0h, ao, 0.75h);
-    half3 amb = ambientSH; amb = lerp(amb, dot(amb, half3(0.3h, 0.59h, 0.11h)).xxx, 0.5h);
+    half3 amb = ambientSH; amb = max(amb, half3(0.34h, 0.38h, 0.30h));   // 25 Dec: floor so the lilac dusk ambient cannot turn the crowns brown-black amb = lerp(amb, dot(amb, half3(0.3h, 0.59h, 0.11h)).xxx, 0.5h);
     light += amb * ao;
 
 #if defined(_ADDITIONAL_LIGHTS) || defined(_FORWARD_PLUS)

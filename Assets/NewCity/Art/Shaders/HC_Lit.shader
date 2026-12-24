@@ -152,7 +152,7 @@ Shader "HooliganCity/Lit"
             #pragma multi_compile_instancing
 
             #include "HC_LitInput.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
+            #include "HC_LitDepthNormals.hlsl"
             ENDHLSL
         }
 
