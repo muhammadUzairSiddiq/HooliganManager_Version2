@@ -95,7 +95,7 @@ public class GameManager : MonoBehaviour
                 ResumeAwayCity();
                 break;
             case "Police":
-                LoadScene(SCENE_DASHBOARD, "POLICE COMMAND", "Deploy your unit and secure the city.");
+                StartNewPoliceGame();
                 break;
             default:
                 TryOpenAwayTrip(null);
@@ -114,8 +114,7 @@ public class GameManager : MonoBehaviour
                 ? "Start on your own streets and clear the home list."
                 : $"Home territory is {progress.complete}/{progress.total}. Finish that list before the firm travels.";
             // 24 Dec: WP15 confirm instead of the old GamePopup (developer report)
-            HooliganManager.UIKit.Wp15.Wp15Popups.Confirm("Home first", "Away trips locked",
-                "Finish every home territory mission first. " + detail, "lock", Currency.Cash, 0, "Play home",
+            HooliganManager.UIKit.Wp15.Wp15Popups.Confirm("Home first", "Away is locked", detail, "lock", Currency.Cash, 0, "Play home",
                 () => EnterHomeTerritoryOrStartNew(registry));
             return;
         }
@@ -139,8 +138,7 @@ public class GameManager : MonoBehaviour
             TryOpenAwayTrip(null);
             return;
         }
-        RememberSession("AwayPlan");
-        LoadScene(SCENE_DASHBOARD, "AWAY TRIP", "Pick a destination and take the crew.");
+        HooliganManager.UIKit.Wp15.Wp15AwayScreen.Open();   // 25 Dec: the new page, over the menu or over the city
     }
 
     /// <summary>
@@ -234,6 +232,8 @@ public class GameManager : MonoBehaviour
 
     public void OnEndMatchDay() => GameData.instance.EndMatchDay();
 
+    /// <summary>Main menu with one of its pages open: "crew", "recovery", "away", "rankings", "play".</summary>
+    public void ReturnToMenuPage(string page) { HooliganManager.UIKit.Wp15.Wp15Bootstrap.PendingPage = page; OnReturnToMainMenu(); }
     public void OnReturnToMainMenu()
     {
         if(PoliceCityMode.Active){PoliceCityMode.ExitToMenu();return;}
@@ -369,8 +369,8 @@ public class GameManager : MonoBehaviour
             PromptNoLivingCrew();
             return;
         }
-        PlayerPrefs.SetInt("OpenRecruitmentOnLoad", 1);
-        LoadScene(SCENE_DASHBOARD, "NO CREW", "Recruit members before returning to the streets.");
+        HooliganManager.UIKit.Wp15.Wp15Bootstrap.PendingPage = "recovery";
+        LoadScene(SCENE_MAIN_MENU, "NO CREW", "Get your lads back on their feet.");
     }
 
     void ResumeAwayCity()
@@ -516,8 +516,9 @@ public class GameManager : MonoBehaviour
         }
 
         // Main menu / gameplay: jump to HQ recruitment page (same four plans).
-        PlayerPrefs.SetInt("OpenRecruitmentOnLoad", 1);
-        LoadScene(SCENE_DASHBOARD, "RECRUIT CREW", "Choose a recruitment plan and rebuild the firm.");
+        if (IsInInteractiveMenuScene() || BattleManager.instance) { HooliganManager.UIKit.Wp15.Wp15CrewScreen.OpenTab(0); return; }
+        HooliganManager.UIKit.Wp15.Wp15Bootstrap.PendingPage = "crew";
+        LoadScene(SCENE_MAIN_MENU, "RECRUIT CREW", "Rebuild the firm.");
     }
 
     static bool IsInInteractiveMenuScene()
@@ -532,6 +533,14 @@ public class GameManager : MonoBehaviour
     /// <summary>Scene change with a themed loading title/subtitle.</summary>
     public static void LoadScene(string sceneName, string title, string subtitle)
     {
+        if (sceneName == SCENE_DASHBOARD)
+        {   // 25 Dec developer: the old town / away / rankings screens are gone. Whoever still asks for them lands on the matching new page.
+            var page = "crew";
+            if (PlayerPrefs.GetInt("OpenAwayPlannerOnLoad", 0) == 1) page = "away"; else if (PlayerPrefs.GetInt("OpenRankingsOnLoad", 0) == 1) page = "rankings";
+            foreach (var key in new[] { "OpenAwayPlannerOnLoad", "OpenRankingsOnLoad", "OpenRecruitmentOnLoad" }) PlayerPrefs.DeleteKey(key);
+            HooliganManager.UIKit.Wp15.Wp15Bootstrap.PendingPage = page; sceneName = SCENE_MAIN_MENU;
+        }
+        if (sceneName == SCENE_BATTLE && !PoliceCityMode.Active) NewCityHooligan.Retarget(SceneManager.GetActiveScene().name != SCENE_BATTLE);
         if (SceneTransitionManager.Instance != null)
             SceneTransitionManager.Instance.Transition(sceneName, title, subtitle);
         else

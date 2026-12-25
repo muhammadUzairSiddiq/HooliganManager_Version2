@@ -259,7 +259,7 @@ namespace HooliganManager.UIKit.Wp15
             if (shopTile)
             {   // red badge = free things waiting in the shop (login claim + ads ready now)
                 int n = s == DailyStatus.Ready ? 1 : 0;
-                foreach (var v in AdOfferService.Views()) if (v.CanWatch) n++;
+                foreach (var v in AdOfferService.Views()) if (v.CanWatch && !v.forCrew) n++;
                 shopTile.SetBadge(n);
             }
             if (missionsTile && d != null)
@@ -288,7 +288,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             var cover = Wp15CoverImage.Create(Back, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath));
             cover.image.color = new Color(.5f, .52f, .56f, 1f);   // darkened city behind the cards
-            var dim = Wp15Ui.Dim(Back, false); dim.color = new Color(.02f, .03f, .06f, .55f);
+            var dim = Wp15Ui.Dim(Back); dim.color = new Color(.02f, .03f, .06f, .55f);
             Wp15MenuLife.Attach(Back, false, true);
             var back = Wp15Ui.IconButton(Safe, "back", "Back", Wp15Anchor.TopLeft, 60, 50, 110); back.Clicked += Route(Wp15Router.Menu);
             var eyebrow = Wp15Ui.Text(Safe, "SEASON 1", Wp15Anchor.TopLeft, 200, 54, 400, 30, 23, Wp15Glass.Gold); eyebrow.characterSpacing = 18; eyebrow.fontStyle = FontStyles.Bold;
@@ -302,7 +302,7 @@ namespace HooliganManager.UIKit.Wp15
             Card(2, x0 + 2 * (w + gap), top, w, h, "police");
         }
 
-        static bool AwayLocked => !PlayerProgression.IsUnlocked(PlayerProgression.F.AwayDay);
+        static bool AwayLocked => !AwayTrips.Open(GameManager.Data);   // 25 Dec: opens with the finished Home chapter, nothing else
 
         void Card(int i, float x, float y, float w, float h, string mode)
         {
@@ -351,26 +351,29 @@ namespace HooliganManager.UIKit.Wp15
                 var pm = police ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan;
                 var dd = GameManager.Data;   // 24 Dec: no save loaded = Level 1, empty bar (Level() reports "all done" without a save)
                 bool noCareer = dd == null || (police ? false : (dd.RecruitedAgents?.Count ?? 0) == 0 && string.IsNullOrEmpty(dd.FirmName));
-                int lv = noCareer ? 1 : Mathf.Min(PlayerProgression.Level(pm), PlayerProgression.LevelCount(pm)), max = PlayerProgression.LevelCount(pm);
+                int max = away ? AwayTrips.Count : PlayerProgression.LevelCount(pm), lv = noCareer ? 1 : Mathf.Min(away ? AwayTrips.Level(dd) : PlayerProgression.Level(pm), max);   // 25 Dec: Away counts its own five trips, from level 1
+                string goals = null; float fill = lv / (float)max;
+                if (!police && !away && !noCareer && PlayerProgression.Level(pm) > 6 && !CampaignMissions.HomeCleared(dd)) { var p = CampaignMissions.Progress(dd, 1); goals = $"Goals {p.complete} of {p.total}"; fill = p.complete / (float)Mathf.Max(1, p.total); }
                 Wp15Ui.Text(shape.transform, $"Lv {lv}", Wp15Anchor.TopLeft, 50, 752, 110, 44, 35, Wp15Glass.GoldLight, true);
-                Wp15Ui.Meter(shape.transform, Wp15Anchor.TopLeft, 160, 768, w - 440, 14, noCareer ? 0f : Mathf.Clamp01(lv / (float)max), police ? Wp15Theme.Hex(0x4F9BFF) : Wp15Glass.Gold);
+                Wp15Ui.Meter(shape.transform, Wp15Anchor.TopLeft, 160, 768, w - 470, 14, noCareer ? 0f : Mathf.Clamp01(fill), police ? Wp15Theme.Hex(0x4F9BFF) : Wp15Glass.Gold);
                 bool more = Wp15Career.NextUnlock(pm, out var next, out _);
-                Wp15Ui.Text(shape.transform, noCareer ? "New career" : more ? "Next: " + next : "All unlocked", Wp15Anchor.TopRight, 50, 752, 250, 44, 30, Wp15Glass.Body, false, TextAlignmentOptions.MidlineRight);
+                if (away) { var trip = AwayTrips.Current(dd); more = trip != null; next = trip?.name; }
+                Wp15Ui.Text(shape.transform, noCareer ? "New career" : goals != null ? goals : more && next.Length > 3 && next == next.ToUpperInvariant() ? "Next: " + next[0] + next.Substring(1).ToLowerInvariant() : more ? "Next: " + next : away ? "All grounds won" : "All unlocked", Wp15Anchor.TopRight, 50, 752, 250, 44, 30, Wp15Glass.Body, false, TextAlignmentOptions.MidlineRight);
             }
 
             // button
             Wp15Button b;
             if (locked)
             {
-                int at = PlayerProgression.UnlockLevel(PlayerProgression.F.AwayDay);
-                b = Wp15Ui.Button(shape.transform, at > 0 ? $"Unlocks at level {at}" : "Locked", null, Wp15Accent.Steel, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 50, w - 100);
+                b = Wp15Ui.Button(shape.transform, "Finish Home first", null, Wp15Accent.Steel, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 50, w - 100);
                 if (b.label) b.label.color = Wp15Theme.Hex(0xFFD0D3);
-                b.Clicked += () => Locked(slot, at);
+                b.Clicked += () => Locked(slot);
             }
             else
             {
                 b = Wp15Ui.Button(shape.transform, "Play", null, police ? Wp15Accent.Police : Wp15Accent.Firm, Wp15ButtonSize.Large, Wp15Anchor.Bottom, 0, 50, w - 100);
                 b.Primary(); b.Clicked += Route(action);
+                if (!away && Wp15Bootstrap.HasSave(police)) { var fresh = Wp15Ui.Button(shape.transform, "New game", null, Wp15Accent.Steel, Wp15ButtonSize.Small, Wp15Anchor.TopRight, 28, 28, 210); fresh.Clicked += () => Wp15Bootstrap.NewGame(police); }
             }
 
             // border on top of the art (outside the mask)
@@ -381,7 +384,7 @@ namespace HooliganManager.UIKit.Wp15
             var hit = shape.gameObject.AddComponent<Button>(); hit.transition = Selectable.Transition.None;
             hit.onClick.AddListener(() =>
             {
-                if (locked) { Locked(slot, PlayerProgression.UnlockLevel(PlayerProgression.F.AwayDay)); return; }
+                if (locked) { Locked(slot); return; }
                 Lift(slot); Go(action);   // motion pass 2: the picked card lifts with a gold glow
             });
             Enter(slot, Wp15Enter.SlideUp, .08f + i * .07f);
@@ -398,10 +401,11 @@ namespace HooliganManager.UIKit.Wp15
             g.gameObject.AddComponent<Wp15DelayedDestroy>().At(.85f);
         }
 
-        static void Locked(RectTransform card, int at)
+        static void Locked(RectTransform card)
         {
             Wp15Motion.Shake(card, 8f); Wp15Sfx.Error();
-            Wp15Toast.Show(at > 0 ? $"Away days unlock at Hooligan level {at}" : "Away days unlock later in your career");
+            var d = GameManager.Data; if (d == null) { Wp15Toast.Show("Play Home first. Away opens when the town is yours"); return; }
+            var p = CampaignMissions.Progress(d, 1); Wp15Toast.Show($"Finish Home first: {p.complete} of {p.total} goals done");
         }
     }
 }

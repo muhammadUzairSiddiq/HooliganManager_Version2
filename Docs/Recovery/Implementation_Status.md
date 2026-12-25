@@ -1,3 +1,99 @@
+# 25 Dec 2026 (evening): Home first, then Away with its own levels; new trip page; Recovery, Power-ups and Upgrades (editor evidence only)
+
+Source: the developer's play test of 25 Dec about 18:45 ("7/10, it was 0/10"): the old AWAY MODE screen, thrown into Away after L7, dead Recruit / free slot, no progress on a second play, Away shown as level 7; and the wish for a recovery section, power-ups, upgrades and rewards by ad.
+
+| Area | Cause and change | Evidence (editor Play mode, isolated saves) |
+| --- | --- | --- |
+| After L7 | L7 sent the player to the away ground. L7 is now the list of Home goals, one at a time with the place marked; the last one shows "Home complete, AWAY unlocked" and the player stays at Home | `journey:home`, `tutorial-play:7-7` |
+| Home could never be finished | The DEFEND row was hidden from L7 on, raids opened only on level 8, one goal needed a gesture nobody was taught. All three fixed; older saves get the same goals guide (`CampaignMissions`, `PlayerProgression`, `ModernCityHud`) | `journey:return` (guide), `journey:home` (last goal) |
+| Away levels | Five trips with their own level 1-5 (`AwayTrips`), read from what the save already holds. Trip 1 starts with its own locked lesson, then its goals. The mode card shows "Finish Home first" until Home is done, then the Away level | `journey:away` |
+| Trip from the menu opened Home | `NewCityHooligan.BeginInScene` asked for an already active saved session; a new trip has none. Every trip started from the menu landed in the home street. And after the first load the city kept the LAST ground for the whole run of the app: a trip after Home showed Home, Home after a trip showed the away ground. `NewCityHooligan.Retarget` now picks the ground for every load | `journey:away` failed before, passes now; `journey:won` checks Home, trip, Home |
+| Trip won | The card says "Away level 1 complete" with NEXT TRIP (trip page) and GO HOME | `journey:won` |
+| Old AWAY MODE screen | Replaced by `Wp15AwayScreen`. Every way into the old DashboardScene now goes to the menu with the right new page (`GameManager.LoadScene`, `Wp15Bootstrap.PendingPage`) | `Captures/Journey/away_trips.png` |
+| Recruit / free slot dead | Going back to the menu switched off every canvas that lives across scenes: the question opened but could not be seen, and lessons waited for it for ever (this is also why a second play did not progress). Only canvases of the loaded scene are hidden now | `journey:return`: menu, city, menu, recruit 5 -> 6 |
+| Taps through pages | Empty places of Crew / Trips / Shop / Mode pages passed the tap to the page below; closed | found by `journey:away` |
+| PLAY | Goes straight on with the save. "New game" is a small button on the card with its own question (Cancel on the old question led to "start new") | `Captures/Journey/return_modes.png` |
+| Crew page | Tabs Crew, Recovery (heal one, heal all 15 % cheaper, full rest, field medic by ad), Power-ups (double health, double stamina, hard hitters, quick feet: 10 minutes of play each, cash or ad, all four for 15 gems), Upgrades (five stats, cash, or one free training by ad) | `journey:crew` 9/9 |
+| Economy | New ad offers (four power-ups, training, 3 gems), 12 ads per window, 60 s between ads; field medic 4 a day and also for a knocked-out lad. Everything can also be had without ads. Prices are a first setting | `EconomyBalance`, `AdOfferService`, `CrewBoosts` |
+| Station Cafe (A4) | Stood as a bare block: now a real terrace with shop fronts | `Captures/CafeDress_front.png` |
+| Tests | New bot `journey:crew\|return\|home\|away\|won`: real pointer, presses the word on the button, only if a finger can reach it | `NewCityJourneyBot` |
+
+Results, 25 Dec 19:12-19:47 (one editor Play session per line, isolated saves). Runs marked * are after the very last code change (two fonts, two tests); the others ran on the code just before it.
+
+| Check | Result |
+| --- | --- |
+| `journey:crew` / `return` / `home` / `away`* / `won` | 9 / 6 / 6 / 6 / 6 passed, 0 failed |
+| `tutorial-play:7-7` (Home goals), `progression-hooligan` | finished, 0 locks, player stays at Home; 14 / 0 |
+| `campaign-play:8` (Away level 2 ground) | passed, no lad lost |
+| `ui-crawl:home:panels`, `ui-crawl:away:places` | 80 buttons: 2 old fonts left (damage number, test-ad label), replaced afterwards, not crawled again; 37 buttons: 0 old |
+| `wp9-home`, `wp9-away`, `sqa:matchday`, `sqa:police` | 66 / 0, 45 / 0, 0 people in buildings, 0 errors |
+| `ftue-police` | 16 / 0 |
+| `economy-wp16`*, `shop-wp16`* | 35 / 0, 81 / 0. Both tests now start in the menu, because Login waits for the player's own choice |
+| `ui-fit-audit`, offline Android / iOS script compile* | 0 FAIL; 0 errors |
+
+Open:
+- `journey:won` sets the goals of trip 1 as done and checks what follows; nobody has played trip 1 or trips 2-5 from the first to the last goal through the new trip page. L8-L11 fights were played by `campaign-play` only.
+- In `journey:home` the last attack was ended by the test, not fought.
+- Prices of heals, power-ups, upgrades and the ad limits are a first setting and need the developer's feel. Ads are the simulated ones in the editor.
+- No phone was used.
+
+---
+
+# 25 Dec 2026 (afternoon): tutorial locked to its step, natural idle/walk, thin outlines, missions L7-L12 played (editor evidence only)
+
+Source: the developer's own play test ("the hand says select all, I tap somewhere else and he walks there"; "idle and walk still look like carrying"; "green and red too thick").
+
+| Area | Cause and change | Evidence (editor Play mode, isolated saves) |
+| --- | --- | --- |
+| Tutorial lock | While a step is on, raw taps, drags, box select, keys and camera are dead except on the spot under the hand (`Wp15Ftue.Locked/BlocksTap`, asked by selection, gestures, camera, police HUD). Pauses between lessons are locked too. L6 and the first step of L7 are locked now | `tutorial-play` presses a real pointer in wrong places at every step: L1-3 41, L4-6 42, L7 9 wrong taps/drags, 0 had an effect |
+| Skip | On screen from the first second. "Skip tutorial" ends every lesson L1-L7 (it used to end only the current one) | `tutorial-play:skip`: level 8, nothing locked |
+| Why the developer saw it | A play test left "everything unlocked" on in the editor session, so his Play got the retired 7-step tutorial without a lock. The switch now ends with the test and that tutorial cannot start for a player | `NewCityPlayRunner.ResetSwitches`, `Wp15HooliganFtue.Takeover` |
+| Carrying pose | The upper-body animator layer stood at weight 1 with nothing to play and wrote Unity's zero pose: both hands up on every person, idle and walking. It now rests at 0 and rises only during its own action (`UpperBodyLayer`). Idle and walk clips also have the arms beside the body (`HM_Idle_Natural`, `HM_Walk_Natural`) | hands were 0.27-0.31 m above the hips, now 0.06-0.11 m below (walk: right hand up to 0.02 above); radio and cuffing still raise the layer and return to rest; `Artifacts/NewCity/Anims/idle-walk-ingame.png` |
+| Outlines | Green / red / blue 2.2 -> 1.25 px and 60 % strength, softer colours; hidden silhouette 55 -> 34 % | same picture |
+| Trees | A tree that covers a person opens a dithered window (`HC_FoliagePass`, `NewCityOccluderFade` second list) | L9 captures |
+| A2 corner house | Not the NavMesh: the seam link A1/A2 ran straight through the bay window. Links are cut only where the strip is clear of walls (`CityAreaStreamer.StripClear`) | `sqa:matchday`: 9 people inside before, 0 after (16,410 samples) |
+| L8 could not be won | The card asked for SCOUT but the button opened only after the mission, and the order was never reported. Each mission's tool now opens for its own mission | `campaign-play:8` stuck before, passed after |
+| L9 could not be won | Two causes. A police stop calmed every rival near it for good; and a fallen rival's pooled body came back as a corner guard that the mission still counted. Rivals fight on after the stop, only the life spawned for the mission counts, and a rival who met the crew and ran more than 45 m away for 8 s is beaten. L2 has the same body check | `campaign-play:9` stuck three times, then passed; its log lists "down, body reused" |
+| L10 PAY | Opening the truce card already counted as paid; now only a paid truce counts | `campaign-play:10` |
+| Missions L8-L12 | Camera starts on the crew and goes with them until the player moves the map; rivals hold the named place (L8, L10) instead of the map edge; roof over the marked street opens; card no longer covers FIGHT / PAY; "Skip mission"; the banner names the next tool | `campaign-play:8..12` |
+| Tests | New bots `campaign-play:8..12`, `tutorial-play:7-7`, `tutorial-play:skip`; `nav-edge` report | `NewCityCampaignBot`, `NewCityTutorialBot`, `NewCityNavEdge` |
+| Smoke test of all modes (user, then QA) | Matchday started behind a dark house: the crew now meets outside the firm's own pub (`PlayerEntry` A2). Away: the travelling fans at the station are ours (green) and nobody of the crowd stands inside the crew (`CityCrowd`). Command row no longer sits under the squad panel on the first seconds (`Wp15RtsHud`). The stray little box over the street (old select-all button) is gone. Goal column has a title and numbers. Police: the camera follows a real officer, not the empty middle of a split team over a roof (`PoliceTeam.Eye`); team card says "2 ON A CALL"; minimap has its own title bar. Consent card uses the game's letters | `sqa:<mode>` captures and reports |
+| Roof over a fight | The sight test used the nav box, which ends at the wall; the drawn roof hangs over it, so the window opened late or not at all. The test box now has the roof's size (`NewCityOccluderFade.Roofed`) | `sqa:matchday` |
+| Outline cost | Passers-by have a rim only within 45 m (`NewCityOutlines.PasserByDistance`). The perf-render scene has no outlines at all, so its 230 / 344 draws (A1 / A4) are city content, not outlines | `perf-render-rims.txt` |
+| Police L4 and L8 | The two groups to keep apart were both "ours": same green kit, not enemies (`Firm` against `Home`), so there was nobody to separate. The second group is now the other side, in blue | `progression-police`, `lessons-later` |
+| Tutorial target in a corner | L2 "tap a red rival" could sit in the top corner under the menu button. A target outside the comfortable middle of the screen now brings the camera to it first (`Wp15Ftue.Comfortable`) | `tutorial-play:1-3` |
+| Shop ribbon, consent card | "Best value" showed only as a red triangle (band turned round its corner and clipped by a mask that cannot turn); consent card had the old letters | `wp15-shots` |
+| Two police tests never started | `progression-police` and `lessons-later` missed `InitializeOnLoad`: Play ran, the test did not | reports have a date of today |
+| Old UI (developer found the RECOVERY box) | One shared old dialog (`GamePopup`) was behind 35 call sites and had never been rebuilt: it is now the WP15 card with an icon and place-specific text. For everything else: every canvas not built by the kit is dressed the same frame something is added to it (`Wp15SkinEverywhere`, `Wp15HudSkin.OldArt`), so a forgotten panel cannot show the old art. The tests before this never pressed these buttons | new bot `ui-crawl:<mode>[:hud\|places\|panels]` presses every button and names every old font / art / flat box; results below |
+| Found by that bot | Shop opened inside the city lay UNDER the minimap and squad list; the old PAUSE button came back over the menu button after every pause; Squad / Ward board under the minimap and blank when empty; text of the sheet behind showed through; "Following Lad" bar had no plate | `Captures/Ui_*` |
+| Tactical camera | Removed on the developer's order: panel, sliders, both menu rows; old slider values are reset at start. Finger pan, zoom and rotate unchanged | `CityGameplay`, `ModernCityHud`, `CityMissionHUD`, `CameraPanTouchOnly` |
+| Police briefing card | Ends where its text ends (half of it was empty) | `ui-crawl:police` |
+| Contact shade | Unity 6000.7 ignores the old renderer-asset SSAO settings and draws the whole city a second time (A1 375 draws / 868k triangles against 250 / 574k without it). The project's own depth-based settings are restored through a volume (`ContactShade`); off on phones unless Vulkan + High | `wp10-a1` P19 |
+| Prisoner and van | The escort asked for a new path every frame and could stall behind a wall; now it asks when the goal moves, and a van that cannot be reached on foot drives to an open spot | `wp10-a2` |
+
+Results of the last round, 25 Dec 16:40-17:15 (one editor Play session per line, isolated saves):
+
+| Check | Result |
+| --- | --- |
+| `ui-crawl` (every button pressed) | Home 95 buttons / 64 screens (before the last fixes: 1 old font left, on the minimap pin; fixed since), Matchday HUD 47 / 18, Away HUD 10 / 4, Police 14 / 4: 0 screens in the old look, 0 errors |
+| `tutorial-play` | L1-L3 3 of 3 runs, L4-L6, L7, Skip: 0 of 215 wrong taps had an effect, 0 errors |
+| `sqa:*` | people inside a building 0, ground holes 0, errors 0 in Home, Matchday, Away and Police |
+| `wp9-fight` | 9 / 0 for the first time. The test crew looked for hostile rivals only, and corner holders stay calm until they are attacked; the test now picks a holder like a player does |
+| `wp10-a2` | 43 / 1: every prisoner walks to the van, no snap. Cause of the stall: the shared path queue starts again whenever a vehicle cuts the NavMesh, so his route never came; the escort now works out its own (`PoliceBody.WalkNow`), and the last steps to the doors are walked too |
+| `wp10-a1` | 36 / 1 (draw calls 257, limit 250) |
+| `campaign-play:8` | passed, no lad lost (L9-L12 passed earlier the same day) |
+| `wp9-home` / `matchday` / `away`, `progression-police`, `lessons-later`, `progression-campaign` | 66 / 45 / 45, 41, 27, 32 passed, 0 failed |
+| Offline Android / iOS script compile | 0 errors (run again at 19:47, after the evening round) |
+
+Open:
+- Phone test by the developer. Nothing here was run on a device.
+- Draw calls in the Police view: A1 257, A2 about 319 with 20 live officers on screen (limit 250, before today 375 / 437).
+- `tutorial-play:1-3` stopped once at 15:58 ("8 taps did nothing", L1 step 1) and passed in the 4 runs after it. Cause not found; the bot now writes down what blocked the tap if it happens again.
+- "TEST AD" and "TEST 4.99" in the shop are the editor's stand-ins for real ads and purchases.
+
+
+---
+
 # 25 Dec 2026 (night to morning): tutorial rebuilt, one new UI in every mode, fights that work (editor evidence only)
 
 Source: the developer's 9 screenshots of the Hooligan tutorial ("0/10") and "fix it in all modes, also after the tutorial".
@@ -22,8 +118,8 @@ Source: the developer's 9 screenshots of the Hooligan tutorial ("0/10") and "fix
 Final round (25 Dec, 10:11-10:21, all after the last code change): `tutorial-play:1-3` and `4-6` complete, 0 wrong taps, 0 errors; `sqa:home`, `sqa:away`, `sqa:police` 0 people in buildings, 0 off the NavMesh, 0 errors; `progression-hooligan` 14/14; player compile android/ios dev/release 0 errors; editor compile OK. `sqa:matchday` (10:09) 0 errors. Not re-run: `wp9-*`, `perf`, `ftue-police` after the last fight changes.
 
 Open:
-- One corner house in A2 (`NB Terrace_3S_W5_Corner_Bay_R`, z -120): people brush 10-20 cm (at most 60 cm) into the bay window. Needs a NavMesh re-bake of A2.
-- L7 (away day) and later campaign levels were not played by the bot. Trees are not cut by the see-through window (the silhouette shows).
+- (closed 25 Dec afternoon, see the entry above) One corner house in A2 (`NB Terrace_3S_W5_Corner_Bay_R`, z -120): people brush 10-20 cm (at most 60 cm) into the bay window. Needs a NavMesh re-bake of A2.
+- (closed 25 Dec afternoon, see the entry above) L7 (away day) and later campaign levels were not played by the bot. Trees are not cut by the see-through window (the silhouette shows).
 - `HC_Lit` has one more keyword (`_SEETHROUGH`): more shader variants, watch build time and size.
 - Bigger-fight damage and matchday difficulty (8 against 9 is about even) need the developer's feel. No phone was used: nothing here is a device result.
 

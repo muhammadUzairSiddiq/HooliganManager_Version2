@@ -1,4 +1,4 @@
-UI FIT AUDIT (edit mode) 2026-12-25 09:48  sizes: 1920x1080, 2400x1080, 2340x1080, 2778x1284, 2048x1536, 2960x1440, 1600x720
+UI FIT AUDIT (edit mode) 2026-12-25 19:38  sizes: 1920x1080, 2400x1080, 2340x1080, 2778x1284, 2048x1536, 2960x1440, 1600x720
 PASS  Login @ 1920x1080 [PRIMARY 16:9]  (2 warn)
   warn  small button (496x77 px < 96): A Login/SafeArea/Btn_Sign in with email
   warn  small button (496x77 px < 96): A Login/SafeArea/Btn_Create account
@@ -53,37 +53,37 @@ PASS  GDPR @ 1600x720  (3 warn)
   warn  small button (672x53 px < 80): GDPR Popup/SafeArea/Frame/Main/Accept
   warn  small button (329x46 px < 80): GDPR Popup/SafeArea/Frame/Main/Manage
   warn  small button (329x46 px < 80): GDPR Popup/SafeArea/Frame/Main/Decline
-PASS  Main menu @ 1920x1080 [PRIMARY 16:9]  (5 warn)
+PASS  Main menu @ 1920x1080 [PRIMARY 16:9]  (4 warn)
   warn  small button (43x43 px < 96): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 96): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (70x70 px < 96): A MainMenu/SafeArea/IconBtn_Settings
   warn  small button (77x77 px < 96): A MainMenu/SafeArea/IconBtn_Exit game
-PASS  Main menu @ 2400x1080  (10 warn)
+PASS  Main menu @ 2400x1080  (9 warn)
   warn  small button (43x43 px < 120): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 120): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (70x70 px < 120): A MainMenu/SafeArea/IconBtn_Settings
   warn  small button (112x112 px < 120): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 2340x1080  (10 warn)
+PASS  Main menu @ 2340x1080  (9 warn)
   warn  small button (43x43 px < 117): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 117): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (70x70 px < 117): A MainMenu/SafeArea/IconBtn_Settings
   warn  small button (112x112 px < 117): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 2778x1284  (10 warn)
+PASS  Main menu @ 2778x1284  (9 warn)
   warn  small button (51x51 px < 139): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (51x51 px < 139): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (84x84 px < 139): A MainMenu/SafeArea/IconBtn_Settings
   warn  small button (133x133 px < 139): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 2048x1536  (5 warn)
+PASS  Main menu @ 2048x1536  (4 warn)
   warn  small button (46x46 px < 102): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (46x46 px < 102): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (75x75 px < 102): A MainMenu/SafeArea/IconBtn_Settings
   warn  small button (82x82 px < 102): A MainMenu/SafeArea/IconBtn_Exit game
-PASS  Main menu @ 2960x1440  (6 warn)
+PASS  Main menu @ 2960x1440  (5 warn)
   warn  small button (58x58 px < 148): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (58x58 px < 148): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (94x94 px < 148): A MainMenu/SafeArea/IconBtn_Settings
   warn  small button (102x102 px < 148): A MainMenu/SafeArea/IconBtn_Exit game
-PASS  Main menu @ 1600x720  (10 warn)
+PASS  Main menu @ 1600x720  (9 warn)
   warn  small button (29x29 px < 80): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (29x29 px < 80): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (47x47 px < 80): A MainMenu/SafeArea/IconBtn_Settings
@@ -121,37 +121,37 @@ PASS  Mode select @ 1600x720  (6 warn)
   warn  small button (29x29 px < 80): A ModeSelect/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (29x29 px < 80): A ModeSelect/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (320x66 px < 80): A ModeSelect/SafeArea/Mode_home/Card/Btn_Play
-PASS  Shop daily @ 1920x1080 [PRIMARY 16:9]  (12 warn)
+PASS  Shop daily @ 1920x1080 [PRIMARY 16:9]  (13 warn)
   warn  small button (88x88 px < 96): WP15 Shop/SafeArea/IconBtn_Back
   warn  small button (43x43 px < 96): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 96): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (264x88 px < 96): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
-PASS  Shop daily @ 2400x1080  (12 warn)
+PASS  Shop daily @ 2400x1080  (13 warn)
   warn  small button (88x88 px < 120): WP15 Shop/SafeArea/IconBtn_Back
   warn  small button (43x43 px < 120): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 120): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (264x88 px < 120): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
-PASS  Shop daily @ 2340x1080  (12 warn)
+PASS  Shop daily @ 2340x1080  (13 warn)
   warn  small button (88x88 px < 117): WP15 Shop/SafeArea/IconBtn_Back
   warn  small button (43x43 px < 117): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 117): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (264x88 px < 117): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
-PASS  Shop daily @ 2778x1284  (12 warn)
+PASS  Shop daily @ 2778x1284  (13 warn)
   warn  small button (105x105 px < 139): WP15 Shop/SafeArea/IconBtn_Back
   warn  small button (51x51 px < 139): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (51x51 px < 139): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (314x105 px < 139): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
-PASS  Shop daily @ 2048x1536  (12 warn)
+PASS  Shop daily @ 2048x1536  (13 warn)
   warn  small button (94x94 px < 102): WP15 Shop/SafeArea/IconBtn_Back
   warn  small button (46x46 px < 102): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (46x46 px < 102): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (282x94 px < 102): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
-PASS  Shop daily @ 2960x1440  (12 warn)
+PASS  Shop daily @ 2960x1440  (13 warn)
   warn  small button (117x117 px < 148): WP15 Shop/SafeArea/IconBtn_Back
   warn  small button (58x58 px < 148): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (58x58 px < 148): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (352x117 px < 148): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
-PASS  Shop daily @ 1600x720  (12 warn)
+PASS  Shop daily @ 1600x720  (13 warn)
   warn  small button (59x59 px < 80): WP15 Shop/SafeArea/IconBtn_Back
   warn  small button (29x29 px < 80): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (29x29 px < 80): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems

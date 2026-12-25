@@ -1,7 +1,27 @@
-WP13 FIGHT FAIL  (3 passed, 2 failed, 0 console errors, 0 known)  2026-12-24 20:06:30
-FAIL FIGHT F1 A1 Home has rival corners
-FAIL FIGHT F1 a rival-held corner to attack
+WP13 FIGHT PASS  (9 passed, 0 failed, 0 console errors, 0 known)  2026-12-25 16:53:04
+PASS FIGHT F1 A1 Home has rival corners
+PASS FIGHT F1 a rival-held corner to attack
+PASS FIGHT F2 4 crew in the field
+PASS FIGHT F2 rival holders appeared at MARKET CROSS (3)
+INFO crowd Crowds (instanced, visual only) [A8_OldTown]: pop 48, streamSkip True, cam Main Camera (-29, 22, -49), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-131, 0, 9) (area offset (-220, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 71, streamSkip False, cam Main Camera (-29, 22, -49), in frustum 11, mesh 0, impostor 11, instances queued 6, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.41
+INFO crowd Crowds (instanced, visual only) [A4_RailwayStationYard]: pop 186, streamSkip False, cam Main Camera (-29, 22, -49), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 4 instances, first at (-69, 0, -107) (area offset (0, 0, -180)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.41
+INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 71, streamSkip False, cam Main Camera (-29, 22, -49), in frustum 11, mesh 0, impostor 11, instances queued 6, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.41
+INFO capture WP13_fight_1_charge
+INFO crowd Crowds (instanced, visual only) [A2_StadiumQuarter]: pop 702, streamSkip True, cam Main Camera (-12, 14, -22), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 7 instances, first at (135, 0, -72) (area offset (250, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only) [A8_OldTown]: pop 48, streamSkip True, cam Main Camera (-12, 14, -22), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-127, 0, 9) (area offset (-220, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 71, streamSkip False, cam Main Camera (-12, 14, -22), in frustum 4, mesh 2, impostor 2, instances queued 3, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 0.99
+INFO crowd Crowds (instanced, visual only) [A3_CivicSquare]: pop 126, streamSkip True, cam Main Camera (-12, 14, -22), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-48, 0, 181) (area offset (0, 0, 190)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only): not running
+INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 71, streamSkip False, cam Main Camera (-12, 14, -22), in frustum 5, mesh 2, impostor 3, instances queued 4, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 0.99
+INFO crowd Crowds (instanced, visual only) [A4_RailwayStationYard]: pop 186, streamSkip False, cam Main Camera (-12, 14, -22), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 4 instances, first at (-80, 0, -107) (area offset (0, 0, -180)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 0.99
+INFO crowd Crowds (instanced, visual only) [A7_EastDocks]: pop 44, streamSkip True, cam Main Camera (-12, 14, -22), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 3 instances, first at (146, 0, -222) (area offset (250, 0, -220)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO capture WP13_fight_2_melee
+PASS FIGHT F3 rout: MARKET CROSS cleared (3 holders -> 0 standing)
+PASS FIGHT F4 damage was dealt (rival hp 210 -> 0, crew hp 240 -> 211)
+INFO capture WP13_fight_3_fleeing
+INFO fight at MARKET CROSS: 3 holders, 4 crew, rout after the crew took 29 damage
 PASS No 3D world-space UI (0 found, see world-scan.txt)
 PASS No old character source (0 found, see world-scan.txt)
-PASS No agent entered a building, wall or blocker (13818 agent samples, 1767 solids)
+PASS No agent entered a building, wall or blocker (761 agent samples, 1968 solids)
 -- console errors --

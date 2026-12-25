@@ -21,6 +21,12 @@ public sealed class AdOfferDef
     public bool healsOne;
     [Tooltip("Reward is a share of the last claimed login reward instead of a fixed amount.")]
     public bool doublesDailyLogin;
+    [Tooltip("Reward is one crew power-up (CrewBoosts id) instead of currency.")]
+    public string boost;
+    [Tooltip("Reward is one free upgrade on the Crew page.")]
+    public bool training;
+    /// <summary>Lives on the Crew page (recovery, power-ups, upgrades), not in the shop list.</summary>
+    public bool ForCrew => training || !string.IsNullOrEmpty(boost);
 }
 
 /// <summary>
@@ -38,8 +44,8 @@ public sealed class EconomyBalanceTable : ScriptableObject
 
     [Header("Rewarded ads (optional, player-initiated)")]
     public List<AdOfferDef> adOffers = DefaultAdOffers();
-    [Min(1)] public int adsPerWindow = 8;
-    [Min(0)] public int adGlobalCooldownSeconds = 90;
+    [Min(1)] public int adsPerWindow = 12;
+    [Min(0)] public int adGlobalCooldownSeconds = 60;
     [Tooltip("Rolling window for the daily caps, seconds from the first offer.")]
     [Min(3600)] public int windowSeconds = 24 * 3600;
     [Range(0, 1)] public float dailyDoubleShare = .5f;
@@ -60,9 +66,16 @@ public sealed class EconomyBalanceTable : ScriptableObject
     public static List<AdOfferDef> DefaultAdOffers() => new List<AdOfferDef>
     {
         new AdOfferDef { id = "ad_cash",     label = "COLLECTION MONEY", currency = Currency.Cash,     amount = 600, levelScale = .2f, dailyCap = 4, cooldownSeconds = 600 },
-        new AdOfferDef { id = "ad_care",     label = "FIELD MEDIC",      currency = Currency.Cash,     amount = 1,   levelScale = 0,   dailyCap = 2, cooldownSeconds = 900, needsInjured = true, healsOne = true },
+        new AdOfferDef { id = "ad_care",     label = "FIELD MEDIC",      currency = Currency.Cash,     amount = 1,   levelScale = 0,   dailyCap = 4, cooldownSeconds = 300, needsInjured = true, healsOne = true },
         new AdOfferDef { id = "ad_supplies", label = "SUPPLY RUN",       currency = Currency.Supplies, amount = 2,   levelScale = 0,   dailyCap = 2, cooldownSeconds = 1200 },
         new AdOfferDef { id = "ad_intel",    label = "STREET INTEL",     currency = Currency.Intel,    amount = 2,   levelScale = 0,   dailyCap = 2, cooldownSeconds = 1200 },
+        new AdOfferDef { id = "ad_gems",     label = "FREE GEMS",        currency = Currency.Gems,     amount = 3,   levelScale = 0,   dailyCap = 3, cooldownSeconds = 1200 },
+        // 25 Dec developer: the Crew page (power-ups and a free upgrade)
+        new AdOfferDef { id = "ad_boost_health",  label = "DOUBLE HEALTH",  amount = 1, levelScale = 0, dailyCap = 2, cooldownSeconds = 600, boost = "health" },
+        new AdOfferDef { id = "ad_boost_stamina", label = "DOUBLE STAMINA", amount = 1, levelScale = 0, dailyCap = 2, cooldownSeconds = 600, boost = "stamina" },
+        new AdOfferDef { id = "ad_boost_punch",   label = "HARD HITTERS",   amount = 1, levelScale = 0, dailyCap = 2, cooldownSeconds = 600, boost = "punch" },
+        new AdOfferDef { id = "ad_boost_speed",   label = "QUICK FEET",     amount = 1, levelScale = 0, dailyCap = 2, cooldownSeconds = 600, boost = "speed" },
+        new AdOfferDef { id = "ad_training",      label = "FREE TRAINING",  amount = 1, levelScale = 0, dailyCap = 2, cooldownSeconds = 900, training = true },
         new AdOfferDef { id = "ad_daily_double", label = "DOUBLE TODAY'S LOGIN", currency = Currency.Cash, amount = 0, levelScale = 0, dailyCap = 1, cooldownSeconds = 0, doublesDailyLogin = true },
     };
 

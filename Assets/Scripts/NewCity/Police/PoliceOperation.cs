@@ -126,7 +126,7 @@ namespace HooliganManager.NewCity.Police
             Note("begin " + Title);
             Stage = Phase.Briefing;
             BuildBriefing();
-            if (!SkipBriefing && Teams.Count > 0 && Teams[0] && CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(Teams[0].Centre, true);   // 25 Dec: the shift opens on the player's own officers, not on an empty yard
+            if (!SkipBriefing && Teams.Count > 0 && Teams[0] && CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(Teams[0].Eye, true);   // 25 Dec: the shift opens on the player's own officers, not on an empty yard
             Note("briefing");
             if (SkipBriefing) { Stage = Phase.Live; started = Time.time; Minute = StartMinute; Note("live (lesson, no briefing)"); }   // 23 Dec: lessons start on the street
         }
@@ -195,7 +195,7 @@ namespace HooliganManager.NewCity.Police
         {
             if (!g) return null;
             if (g.Title != null && g.Title.Contains("NORTH END")) return "North End";
-            if (g.Side == GroupSide.Firm) return "Riverside";
+            if (g.Side == GroupSide.Firm || g.Title != null && (g.Title.Contains("RIVERSIDE") || g.Title.Contains("QUAY"))) return "Riverside";
             if (g.Side == GroupSide.Away) return "Portgate*";
             return null;
         }
@@ -242,7 +242,7 @@ namespace HooliganManager.NewCity.Police
                 if (m.Pin) m.Pin.transform.position = p + Vector3.up * (2.8f * NewCityHooligan.DisplayScale);
                 if (m.Ring) m.Ring.transform.position = p + Vector3.up * .05f;
             }
-            if (Following && FollowTeam && CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(FollowTeam.Centre);
+            if (Following && FollowTeam && CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(FollowTeam.Eye);
             NewCityHooligan.RefreshDisplayScale();
             if (Minute >= EndMinute)
             {   // 23 Dec: the clock never ends the shift while a prisoner is still being walked to the van (grace of 60 s, then it ends anyway)

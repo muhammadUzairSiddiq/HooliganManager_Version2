@@ -89,7 +89,7 @@ public sealed class RecruitPackagePanel : MonoBehaviour
             var button = card.gameObject.AddComponent<Button>(); button.targetGraphic = card; Colors(button);
             button.onClick.AddListener(() => Select(index));
             var highlight = Image("Selection", card.transform, 0, 0, 290, 5, null, Red).gameObject; highlight.SetActive(false);
-            Image("Icon", card.transform, 22, 24, 60, 56, LandscapeTheme.Current?.crew, Color.white, true);
+            Image("Icon", card.transform, 22, 24, 60, 56, HooliganManager.UIKit.Wp15.Wp15Atlas.Icon("crew") ?? LandscapeTheme.Current?.crew, Color.white, true);
             Text("Title", card.transform, p.Title, 22, 96, 250, 60, 24, null, true);
             Text("Description", card.transform, p.Description, 22, 160, 250, 62, 18, Muted);
             costLabels.Add(Text("Cost", card.transform, $"£{p.Cost:N0}", 22, 236, 150, 38, 27, Gold, true));

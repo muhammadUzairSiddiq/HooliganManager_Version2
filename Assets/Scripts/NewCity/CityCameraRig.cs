@@ -217,7 +217,7 @@ namespace HooliganManager.NewCity
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            if (InputEnabled) ReadInput(dt); else CancelGesture();
+            if (InputEnabled && !HooliganManager.UIKit.Wp15.Wp15Ftue.Locked) ReadInput(dt); else CancelGesture();
 
             if (glideT < 1)
             {
@@ -334,14 +334,18 @@ namespace HooliganManager.NewCity
         void PanBetween(Vector2 from, Vector2 to, float dt)
         {
             if (!GroundPoint(from, out var a) || !GroundPoint(to, out var b)) return;
-            Vector3 delta = a - b; delta.y = 0;
+            Vector3 delta = a - b; delta.y = 0; HandAt = Time.unscaledTime;
             focus = Clamp(focus + delta);
             if (dt > 0) inertia = Vector3.Lerp(inertia, delta / dt, .5f);
             ApplyPose();
         }
 
+        /// <summary>When the player last moved or zoomed the map by hand: anything that follows the crew waits until the hand is off.</summary>
+        public float HandAt { get; private set; } = -99f;
+
         void ZoomAround(Vector2 pointer, float factor)
         {
+            HandAt = Time.unscaledTime;
             glideT = 1;
             float before = targetDistance;
             targetDistance = Mathf.Clamp(targetDistance * factor, minDistance, MaxZoom);

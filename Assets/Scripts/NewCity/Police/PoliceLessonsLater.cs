@@ -103,7 +103,7 @@ namespace HooliganManager.NewCity.Police
             var yardFrom = PA(Ids.A7_PoliceBayQuay, 0, 0);
             foreach (var gt in gates) if (!Reaches(yardFrom, gt)) Debug.LogWarning("[PoliceLater] L8 gate not reachable from the quay bay: " + gt);   // a baked gate the teams cannot walk to
             var a = SpawnGroup(op, root, "DOCK LADS", GroupSide.Home, 5, Open(yard, yardFrom, -3, 0), .6f, null, .25f);
-            var b = SpawnGroup(op, root, "QUAY LADS", GroupSide.Firm, 5, Open(yard, yardFrom, 3, 0), .6f, null, .25f);
+            var b = SpawnGroup(op, root, "QUAY LADS", GroupSide.Away, 5, Open(yard, yardFrom, 3, 0), .6f, null, .25f);
             op.ObjectiveArrow("CONTAINER YARD · THREE GATES", () => { foreach (var g in gates) if (!Covered(op, g)) return g; return a ? a.Centre : yard; });
             op.StartCoroutine(Heat(op, a, b));
             float held = 0f, goneAt = -1f;

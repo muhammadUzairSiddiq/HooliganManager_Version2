@@ -66,6 +66,7 @@ namespace HooliganManager.UIKit.Wp15
                   : currencyKey == "offers" ? Wp15ShopTab.Offers
                   : currencyKey == "items" ? Wp15ShopTab.Items
                   : currencyKey == "daily" ? Wp15ShopTab.Daily : Wp15ShopTab.Currency;
+            instance.canvas.sortingOrder = MobileLifecycle.InMatch || BattleManager.instance || HooliganManager.NewCity.Police.PoliceMode.Active ? 30420 : 400;   // 25 Dec: in a match above the city HUD (minimap and squad list drew over the shop) and the Crew page, below the popups
             instance.Show(); instance.SelectTab(t, false);
             return instance;
         }
@@ -74,7 +75,7 @@ namespace HooliganManager.UIKit.Wp15
         {   // 24 Dec approved "Floodlit Night" mockup 03 (units = px x 1.25): blurred dark city, glass tab rail, glass cards
             var cover = Wp15CoverImage.Create(Back, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath));
             cover.image.color = new Color(.36f, .38f, .42f, 1f);
-            var dim = Wp15Ui.Dim(Back, false); dim.color = new Color(.02f, .03f, .06f, .62f);
+            var dim = Wp15Ui.Dim(Back); dim.color = new Color(.02f, .03f, .06f, .62f);
             var back = Wp15Ui.IconButton(Safe, "back", "Back", Wp15Anchor.TopLeft, 60, 50, 110);
             back.Clicked += Hide;
             var title = Wp15Ui.Text(Safe, "Shop", Wp15Anchor.TopLeft, 200, 50, 500, 110, 80, T.text, true);
@@ -245,19 +246,21 @@ namespace HooliganManager.UIKit.Wp15
             }
             if (!string.IsNullOrEmpty(c.tag))
             {   // diagonal corner band, clipped by the card
-                var band = Wp15Ui.Image("Band", clip, Wp15Anchor.TopRight, -70, 40, 300, 50, null, Wp15Theme.Hex(0xD72633));
-                band.rectTransform.localEulerAngles = new Vector3(0, 0, -35f);
+                // 25 Dec: turned round its corner only a small red triangle stayed on the card and the words were cut; now its middle sits on the card
+                var band = Wp15Ui.Image("Band", clip, Wp15Anchor.TopRight, 0, 0, 340, 44, null, Wp15Theme.Hex(0xD72633));
+                band.rectTransform.pivot = new Vector2(.5f, .5f); band.rectTransform.anchoredPosition = new Vector2(-66, -66);
+                band.rectTransform.localEulerAngles = new Vector3(0, 0, -45f);
                 if (Application.isPlaying)
                 {   // motion pass 2: a shine sweeps across the ribbon
                     var sh = Wp15Ui.Image("Shine", band.transform, null, new Color(1f, 1f, 1f, .45f)); sh.raycastTarget = false;
                     var sr = sh.rectTransform; sr.anchorMin = new Vector2(0, .5f); sr.anchorMax = new Vector2(0, .5f); sr.sizeDelta = new Vector2(36, 90); sr.localEulerAngles = new Vector3(0, 0, 25f);
-                    band.gameObject.AddComponent<RectMask2D>();
+                    band.gameObject.AddComponent<Mask>();   // RectMask2D cannot clip a turned rectangle
                     var shine = band.gameObject.AddComponent<Wp15Shine>(); shine.band = sr; shine.period = 3.2f; shine.delay = .8f;
                 }
-                var bt = Wp15Ui.Text(band.transform, System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(c.tag.ToLowerInvariant()), Wp15Anchor.Center, 0, 0, 280, 50, 30, Color.white, true, TextAlignmentOptions.Center);
-                bt.textWrappingMode = TextWrappingModes.NoWrap; bt.enableAutoSizing = true; bt.fontSizeMin = 18;
+                var bt = Wp15Ui.Text(band.transform, System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(c.tag.ToLowerInvariant()), Wp15Anchor.Center, 0, 0, 146, 44, 26, Color.white, true, TextAlignmentOptions.Center);
+                bt.textWrappingMode = TextWrappingModes.NoWrap; bt.enableAutoSizing = true; bt.fontSizeMin = 15;
             }
-            var eb = Wp15Ui.Text(card.transform, c.adButton ? "FREE REWARD" : c.owned ? "OWNED" : "OFFER", Wp15Anchor.Top, 0, 34, 380, 30, 23, Wp15Glass.Gold, false, TextAlignmentOptions.Center);
+            var eb = Wp15Ui.Text(card.transform, c.adButton ? "FREE REWARD" : c.owned ? "OWNED" : string.IsNullOrEmpty(c.tag) ? "OFFER" : "", Wp15Anchor.Top, 0, 34, 380, 30, 23, Wp15Glass.Gold, false, TextAlignmentOptions.Center);
             eb.characterSpacing = 18; eb.fontStyle = FontStyles.Bold;
             bool sub = !string.IsNullOrEmpty(c.subtitle);
             float btnBottom = 36, subBottom = btnBottom + T.buttonHeight + 22, titleBottom = subBottom + (sub ? 44 : 0), iconBottom = titleBottom + 78;

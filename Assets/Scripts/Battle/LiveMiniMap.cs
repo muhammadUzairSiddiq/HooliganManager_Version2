@@ -1582,6 +1582,7 @@ public class LiveMiniMap : MonoBehaviour
         textGo.transform.SetParent(go.transform, false);
         Stretch(textGo.GetComponent<RectTransform>());
         var tmp = textGo.AddComponent<TextMeshProUGUI>();
+        if (HooliganManager.UIKit.Wp15.Wp15Fonts.Display) tmp.font = HooliganManager.UIKit.Wp15.Wp15Fonts.Display;   // 25 Dec: the pin count uses the game font from its first frame
         if (!tmp.font && TMP_Settings.defaultFontAsset) tmp.font = TMP_Settings.defaultFontAsset;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.raycastTarget = false;

@@ -31,7 +31,7 @@ public static partial class NewCityHooliganPlaytest
         Check(corner.Standing > 0, $"FIGHT F2 rival holders appeared at {corner.name} ({corner.Standing})"); if (corner.Standing == 0) yield break;
         float hp0 = corner.lads.Where(l => l && l.IsAlive).Sum(l => l.CurrentHp); int standing0 = corner.Standing;
         // charge: every crew member goes for the nearest rival
-        foreach (var a in Crew()) { var t = BattleManager.instance.GetNearestEnemy(a.transform.position); if (t) a.CommandAttackTarget(t); else a.CommandAttack(); }
+        foreach (var a in Crew()) { var t = corner.lads.Where(l => l && l.IsAlive).OrderBy(l => (l.transform.position - a.transform.position).sqrMagnitude).FirstOrDefault();   /* the player taps a holder; they are calm until then, so GetNearestEnemy (hostile only) found nobody */ if (t) a.CommandAttackTarget(t); else a.CommandAttack(); }
         yield return 0.4;
         Cap("fight", "1_charge", (Centroid(Crew()) + corner.point) * .5f, 34f);
         // melee: first blow landed on either side

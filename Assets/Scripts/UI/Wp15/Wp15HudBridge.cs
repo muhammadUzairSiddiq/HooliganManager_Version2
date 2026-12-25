@@ -108,7 +108,7 @@ namespace HooliganManager.UIKit.Wp15
                 {
                     var a = sel.SelectedAgents.Count > 0 ? sel.SelectedAgents[0] : null;
                     if (!a) { Wp15Toast.Show("Select your crew, then tap PAY near the rivals"); break; }
-                    RivalSettlement.Offer(a.transform); AgentSelectionManager.RaiseOrder("PAY", a.transform.position);
+                    RivalSettlement.Offer(a.transform);
                     break;
                 }
                 case 3: sel.CommandSelectedRetreat(); break;

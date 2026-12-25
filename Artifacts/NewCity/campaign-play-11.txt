@@ -1,0 +1,20 @@
+CAMPAIGN L11  passed, off-nav 0, crew lost at worst 1, errors 0, runner ok  2026-12-25T14:08:27
+   0.0  in A5_Seafront, crew 8, stage 3
+   0.1  STEP 1/2 Hit the arcade | Move the crew to the arcade
+   1.7  shot step1
+   4.0  tap (960.00, 540.00) for Move the crew to the arcade (armed Move, selected 8, 160 m away)
+   4.7  shot order1
+  13.7  shot step1
+  25.8  shot step1
+  37.9  shot step1
+  50.0  shot step1
+  50.6  STEP 2/2 Run for the extraction | Follow the path to the exit, stay ahead
+  52.2  shot step2
+  54.6  tap (964.16, 546.07) for Follow the path to the exit, stay ahead (armed Move, selected 8, 70 m away)
+  55.9  shot order2
+  59.7  tap (960.00, 540.00) for Follow the path to the exit, stay ahead (armed Move, selected 8, 70 m away)
+  60.3  shot order2
+  64.3  shot step2
+  76.4  shot step2
+  79.2  DONE stage 4
+  81.2  shot end

@@ -16,6 +16,7 @@ namespace HooliganManager.NewCity.EditorTools
     /// errors and no failure over 25 s of play. Solving each lesson (gates, escort, kettle) needs the area's baked geometry: done in the bulk round once the area is live.
     /// Report: Artifacts/NewCity/Police/lessons-later.txt (progress next to it).
     /// </summary>
+    [UnityEditor.InitializeOnLoad]   // without this the test is not there after the reload into Play mode: Play ran, the test never started
     public static class NewCityPoliceLaterPlaytest
     {
         const string Folder = "Artifacts/NewCity/Police/";

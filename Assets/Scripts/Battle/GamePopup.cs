@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using HooliganManager.UIKit.Wp15;
 using static LandscapeUI;
 
 /// <summary>Landscape modal shared by gameplay and HQ. Long lists scroll inside the dialog.</summary>
@@ -19,10 +20,8 @@ public class GamePopup : MonoBehaviour
         get { if(!instance) {instance=new GameObject("GamePopup").AddComponent<GamePopup>();instance.Build();}return instance; }
     }
     GameObject root;
-    Image dialog,accent,dimmer;
-    TextMeshProUGUI title,body;
-    RectTransform buttons;
-    ScrollRect scroll;
+    GameObject card;
+    RectTransform safe;
     public static bool AnyOpen => instance && instance.IsOpen;
     public bool IsOpen => root && root.activeSelf;
     public static void ResetForSceneChange()
@@ -87,36 +86,9 @@ public class GamePopup : MonoBehaviour
         CityUiSheets.Open(this,Hide);
         if(autoHide!=null){StopCoroutine(autoHide);autoHide=null;}
         hideCallback=onCancel;
-        Color tone=ToneFor(heading);
-        GameAudio.Play("popup");root.SetActive(true);title.text=heading;body.text=message;body.richText=true;body.overflowMode=TextOverflowModes.Overflow;Clear(buttons);
-        if(accent)accent.color=tone;
-        if(title)title.color=tone;
-        if(dimmer)dimmer.color=new Color(tone.r*.20f,tone.g*.20f,tone.b*.20f,.44f);
-        var outline=dialog?dialog.GetComponent<Outline>():null;
-        if(outline)outline.effectColor=new Color(tone.r,tone.g,tone.b,.65f);
         if(options==null || options.Length==0) options=new[]{new Option("CLOSE",PanelColor,null)};
-        bool longList=options.Length>3;
-        var grid=buttons.GetComponent<GridLayoutGroup>();grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount=longList?2:Mathf.Max(1,options.Length);
-        float optionWidth=longList?681f:(1376f-14f*Mathf.Max(0,options.Length-1))/Mathf.Max(1,options.Length);
-        grid.cellSize=new Vector2(optionWidth,72);
-        foreach(var item in options)
-        {
-            var captured=item;var b=Button("Option_"+item.Label,buttons,item.Label,0,0,grid.cellSize.x,68);
-            b.interactable=captured.Interactable;
-            var image=b.GetComponent<Image>();
-            if(image)
-            {
-                var theme=LandscapeTheme.Current;
-                if(theme&&item.Color.r>item.Color.g*1.25f)image.sprite=theme.redButton;
-                else if(theme&&item.Color.g>item.Color.r*1.15f)image.sprite=theme.greenButton;
-                else if(theme&&item.Color.b>item.Color.r*1.15f)image.sprite=theme.outlineButton;
-                if(image.sprite)image.type=UnityEngine.UI.Image.Type.Sliced;
-                image.color=Color.white;
-            }
-            b.onClick.AddListener(()=>{var act=captured.Action;hideCallback=null;Hide();act?.Invoke();});
-        }
-        Canvas.ForceUpdateCanvases();scroll.verticalNormalizedPosition=1;
+        GameAudio.Play("popup");root.SetActive(true);
+        BuildCard(heading??string.Empty,message??string.Empty,options);
     }
     public void Hide()
     {
@@ -125,37 +97,81 @@ public class GamePopup : MonoBehaviour
         if(root) root.SetActive(false);
         cancel?.Invoke();
     }
+    // 25 Dec (developer: the old RECOVERY box still opened from a button): the view is the WP15 glass card. The API and every rule above are unchanged,
+    // so all callers (locations, story, shop, firm select, results) got the new look at once.
+    const float CardW=1180f;
     void Build()
     {
-        var canvas=new GameObject("GamePopupCanvas",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));canvas.transform.SetParent(transform,false);
-        var c=canvas.GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=30000;
-        LandscapeUI.ConfigureLandscapeScaler(canvas.GetComponent<CanvasScaler>());
-        var safe=Rect("SafeArea",canvas.transform,0,0,1600,900);Stretch(safe);
-        var frame=Rect("Frame",safe,0,0,1600,900);var viewport=safe.gameObject.AddComponent<LandscapeViewport>();viewport.frame=frame;viewport.Fit();
-        root=Rect("Modal",frame,0,0,1600,900).gameObject;
-        dimmer=Image("Dimmer",root.transform,0,0,1600,900,null,new Color(.04f,.08f,.12f,.44f));dimmer.raycastTarget=true;
-        dimmer.gameObject.AddComponent<UiWorldTapBlocker>();
-        dialog=Panel("Dialog",root.transform,48,36,1504,828,true);
-        dialog.gameObject.AddComponent<PanelRevealFeedback>();
-        Image("TitleBand",dialog.transform,28,20,1448,96,null,new Color(.01f,.02f,.03f,.52f));
-        accent=Image("Accent",dialog.transform,28,20,1448,8,null,Red);
-        title=Text("Title",dialog.transform,"",48,36,1320,64,46,Red,true,TextAlignmentOptions.Center);
-        var closeX=Button("CloseX",dialog.transform,"X",1416,28,64,60,"red");
-        closeX.onClick.AddListener(Hide);
-        body=Text("Body",dialog.transform,"",64,140,1376,400,30,White,false,TextAlignmentOptions.Center);
-        body.richText=true;body.overflowMode=TextOverflowModes.Overflow;body.textWrappingMode = TextWrappingModes.Normal;body.fontSizeMin=20;
-        scroll=Scroll("Options",dialog.transform,64,560,1376,230,grid:true);buttons=scroll.content;
-        var grid=buttons.gameObject.AddComponent<GridLayoutGroup>();grid.spacing=new Vector2(14,14);grid.padding=new RectOffset(6,6,6,6);
+        safe=Wp15Ui.CanvasRoot("WP15 GamePopup",transform,30000,out var canvas);
+        root=Wp15Ui.Rect("Modal",canvas.transform).gameObject;
+        var full=(RectTransform)root.transform;Wp15Ui.Fill(full);full.SetAsFirstSibling();
+        var dim=Wp15Ui.Dim(full);dim.gameObject.AddComponent<UiWorldTapBlocker>();
+        safe.SetParent(full,false);Wp15Ui.Fill(safe);
         root.SetActive(false);
     }
 
-    static Color ToneFor(string heading)
+    static string IconFor(string heading,string body)
     {
-        string value=(heading??string.Empty).ToUpperInvariant();
-        if(value.Contains("DEFEAT")||value.Contains("FAILED")||value.Contains("POLICE")||value.Contains("RIVAL"))return Red;
-        if(value.Contains("COMPLETE")||value.Contains("SECURED")||value.Contains("SUCCESS")||value.Contains("RECOVERY")||value.Contains("CONFIRMED")||value.Contains("JOINED"))return Green;
-        if(value.Contains("WARNING")||value.Contains("HEAT")||value.Contains("ESCALATION")||value.Contains("POWER")||value.Contains("FUNDS"))return Gold;
-        return new Color(.20f,.78f,1f);
+        string s=heading.ToUpperInvariant();
+        (string word,string icon)[] map={("RECOVERY","medkit"),("TRAIN","rep"),("SQUAD","crew"),("CREW","crew"),("RECRUIT","crew"),("HEAD","flag"),("HQ","flag"),("PUB","crew"),("STADIUM","trophy"),("MATCH","trophy"),
+            ("COMPLETE","trophy"),("CAMPAIGN","trophy"),("FUNDS","token"),("SHOP","cart"),("SUPPLIES","cart"),("PURCHASE","cart"),("AD ","ad"),("POLICE","guard"),("ARREST","guard"),("DEFEAT","attack"),("RIVAL","attack"),
+            ("INTEL","scout"),("DISTRICT","scout"),("LOCKED","lock"),("FIRM","crew"),("AUDIO","sound"),("CAREER","rep"),("PERFORMANCE","gear")};
+        foreach(var m in map)if(s.Contains(m.word)&&Wp15Atlas.Icon(m.icon))return m.icon;
+        return "info";
+    }
+
+    void BuildCard(string heading,string message,Option[] options)
+    {
+        if(card)Destroy(card);
+        var T=Wp15Theme.Current;
+        const float pad=56f,head=150f,gap=22f;
+        int n=options.Length;bool list=n>3;
+        float w=list||message.Length>260?1400f:CardW,inner=w-pad*2;
+        var panel=Wp15Ui.Panel("PopupCard",safe,Wp15Anchor.Center,0,0,w,600);
+        card=panel.gameObject;var p=panel.transform;
+        var back=Wp15Ui.Image("SheetBacking",p,panel.sprite,Color.white);back.type=UnityEngine.UI.Image.Type.Sliced;back.pixelsPerUnitMultiplier=panel.pixelsPerUnitMultiplier;back.raycastTarget=false;Wp15Ui.Fill(back.rectTransform);
+        var plate=Wp15Ui.Image("IconPlate",p,Wp15Anchor.TopLeft,pad-8,30,100,100,Wp15Glass.Round,Color.white);plate.type=UnityEngine.UI.Image.Type.Sliced;
+        var icon=Wp15Atlas.Icon(IconFor(heading,message));
+        if(icon)Wp15Ui.Image("Icon",plate.transform,Wp15Anchor.Center,0,0,70,70,icon,Color.white).preserveAspect=true;
+        var title=Wp15Ui.Text(p,heading,Wp15Anchor.TopLeft,pad+114,30,w-pad*2-114-90,100,50,T.text,true);title.name="Title";title.textWrappingMode=TextWrappingModes.NoWrap;
+        var x=Wp15Ui.IconButton(p,"close","Close",Wp15Anchor.TopRight,28,36,84);x.name="CloseX";x.button.onClick.AddListener(Hide);
+
+        var body=Wp15Ui.Text(p,message,Wp15Anchor.TopLeft,0,0,inner-24,100,34,T.text,false,TextAlignmentOptions.TopLeft);body.name="Body";
+        body.richText=true;body.enableAutoSizing=false;body.overflowMode=TextOverflowModes.Overflow;
+        float textH=string.IsNullOrEmpty(message)?0f:Mathf.Ceil(body.GetPreferredValues(message,inner-24,5000).y)+8f;
+        float rowH=T.buttonHeight,rowsH=list?Mathf.Ceil(n/2f)*(rowH+gap)-gap:rowH;
+        float maxButtons=list?Mathf.Min(rowsH,(rowH+gap)*4f+rowH*.4f):rowsH;
+        float maxText=980f-head-maxButtons-pad*2;
+        float bodyH=Mathf.Min(textH,maxText);
+        float h=head+bodyH+34f+maxButtons+pad+12f;
+        panel.rectTransform.sizeDelta=new Vector2(w,h);
+        var view=Wp15Ui.Rect("BodyView",p,Wp15Anchor.TopLeft,pad,head,inner,bodyH);
+        if(textH>maxText)
+        {
+            var sr=Wp15Ui.ScrollList(view,out var content);content.GetComponent<ContentSizeFitter>().enabled=false;content.sizeDelta=new Vector2(0,textH);
+            body.transform.SetParent(content,false);sr.verticalNormalizedPosition=1f;
+        }
+        else body.transform.SetParent(view,false);
+        body.rectTransform.sizeDelta=new Vector2(inner-24,textH);
+
+        var area=Wp15Ui.Rect("Options",p,Wp15Anchor.TopLeft,pad,head+bodyH+34f,inner,maxButtons+12f);
+        Transform parent=area;
+        if(rowsH>maxButtons)
+        {
+            Wp15Ui.ScrollList(area,out var content);content.GetComponent<ContentSizeFitter>().enabled=false;content.sizeDelta=new Vector2(0,rowsH+16f);parent=content;
+        }
+        int cols=list?2:Mathf.Max(1,n);
+        float bw=cols==1?Mathf.Min(520f,inner):(inner-gap*(cols-1))/cols,x0=cols==1?(inner-bw)*.5f:0f;
+        for(int i=0;i<n;i++)
+        {
+            var captured=options[i];
+            var b=Wp15Ui.Button(parent,captured.Label,Wp15ChoiceCard.IconFor(captured.Label),Wp15ChoiceCard.AccentFor(captured.Color),
+                Wp15ButtonSize.Medium,Wp15Anchor.TopLeft,x0+(i%cols)*(bw+gap),(i/cols)*(rowH+gap),bw);
+            b.name="Option_"+captured.Label;b.button.interactable=captured.Interactable;
+            if(b.label){b.label.enableAutoSizing=true;b.label.fontSizeMin=24;b.label.fontSizeMax=38;b.label.textWrappingMode=TextWrappingModes.NoWrap;}
+            b.button.onClick.AddListener(()=>{var act=captured.Action;hideCallback=null;Hide();act?.Invoke();});
+        }
+        Wp15Motion.Open(panel.rectTransform,Wp15Ui.Group(panel.rectTransform),.03f,.86f);
     }
 
     static bool CriticalGameplayModal(string heading)

@@ -1,0 +1,2 @@
+nav-edge:A2  2026-12-25T12:51:41
+A2 root at (250.00, 0.00, 0.00)  mesh inside solids: 0 spots in 0 kinds

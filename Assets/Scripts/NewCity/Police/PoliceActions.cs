@@ -14,6 +14,30 @@ namespace HooliganManager.NewCity.Police
     /// </summary>
     public static class PoliceActions
     {
+        static readonly UnityEngine.AI.NavMeshPath probe = new UnityEngine.AI.NavMeshPath();
+        /// <summary>There is a way on foot (a whole path, not one that ends at a fence) and it is not a long way round.</summary>
+        static bool Reaches(Vector3 from, Vector3 to)
+        {
+            const int all = UnityEngine.AI.NavMesh.AllAreas;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(from, out var a, 2f, all) || !UnityEngine.AI.NavMesh.SamplePosition(to, out var b, 2f, all)) return false;
+            if (!UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, all, probe) || probe.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) return false;
+            float len = 0f; var c = probe.corners; for (int i = 1; i < c.Length; i++) len += Vector3.Distance(c[i - 1], c[i]);
+            return len < Vector3.Distance(from, to) * 2f + 14f;
+        }
+        /// <summary>An open place 7-16 m from the prisoner that he can walk to and the van can drive to.</summary>
+        static bool OpenStop(Vector3 man, Vector3 van, out Vector3 stop)
+        {
+            const int all = UnityEngine.AI.NavMesh.AllAreas; stop = man; float best = float.MaxValue;
+            for (int i = 0; i < 24; i++)
+            {
+                var at = man + Quaternion.Euler(0, i * 45f, 0) * Vector3.forward * (7f + i / 8 * 4.5f);
+                if (!UnityEngine.AI.NavMesh.SamplePosition(at, out var h, 2f, all) || UnityEngine.AI.NavMesh.FindClosestEdge(h.position, out var edge, all) && edge.distance < 2.6f) continue;
+                float cost = Vector3.Distance(h.position, man) + Vector3.Distance(h.position, van) * .5f; if (cost >= best || !Reaches(man, h.position)) continue;
+                if (!UnityEngine.AI.NavMesh.CalculatePath(van, h.position, all, probe) || probe.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                best = cost; stop = h.position;
+            }
+            return best < float.MaxValue;
+        }
         /// <summary>25 Dec: true while the main camera can see this ground point (a snap may only happen out of view).</summary>
         static bool OnScreen(Vector3 p) { var c = Camera.main; if (!c) return false; var v = c.WorldToViewportPoint(p + Vector3.up); return v.z > 0f && v.x > -.05f && v.x < 1.05f && v.y > -.05f && v.y < 1.05f; }
         static IEnumerator Until(System.Func<bool> done, float timeout)
@@ -180,13 +204,14 @@ namespace HooliganManager.NewCity.Police
                 // 24 Dec bulk round (Tommo, wanted: 75 s = the hard limit, then placed at the doors from < 15 m): the pair stalled (crowd, kerb, a rear point off the
                 // NavMesh). Every 6 s the progress is measured; a stall re-paths to the NavMesh point nearest the rear doors, a second stall with the van parked within
                 // 15 m places him at the doors (the same hand-over the 75 s limit gave, 50 s sooner). The distance trace goes to the suspect's log for the report.
-                float stallAt = tWalk + 6f, stallDist = float.MaxValue; int stalls = 0; Vector3 repath = Vector3.zero; bool haveRepath = false;
+                float stallAt = tWalk + 6f, stallDist = float.MaxValue; int stalls = 0; Vector3 repath = Vector3.zero, repathRear = Vector3.zero; bool haveRepath = false;
                 while (p && van && Time.time - tWalk < 75f)
                 {
                     // 22 Dec: a van that already drove out (Gone) is never waited for: ask for another at once
                     if (van.Gone) { van.Escorts--; var fresh = op.VanFor(p.Position); if (!fresh || fresh.Gone) { van = null; break; } van = fresh; van.Escorts++; recheck = Time.time + 15f; }
+                    if (haveRepath && (van.RearPoint - repathRear).sqrMagnitude > 2f) haveRepath = false;   // 25 Dec: the van has moved since: that spot is no longer at its doors
                     var rear = haveRepath ? repath : van.RearPoint;
-                    p.Body.MoveTo(rear, 1.2f);   // 24 Dec: 1.2 m/s (clips play at 1.5x, the limit): FAN ZONE 1 took 74 s at 0.8
+                    p.Body.WalkNow(rear, 1.2f);   // 24 Dec: 1.2 m/s (clips play at 1.5x, the limit): FAN ZONE 1 took 74 s at 0.8
                     a.SnapTo(p.Body);
                     a.PairSpeed(p.Body.Speed / .8f); p.Body.PairSpeed(p.Body.Speed / .8f);
                     float tol = 1.2f + .05f * (Time.time - tWalk);
@@ -195,9 +220,13 @@ namespace HooliganManager.NewCity.Police
                         stallAt = Time.time + 6f; float dNow = Vector3.Distance(p.Position, van.RearPoint);
                         if (van.Parked && dNow > tol && stallDist - dNow < 1.5f)
                         {   // moved less than 1.5 m closer in 6 s
-                            stalls++; p.Log($"stall {stalls} at {Time.time - tWalk:0} s, {dNow:0.0} m from the doors, van {(van.Parked ? "parked" : van.Driving ? "driving" : "idle")}");
+                            stalls++; repathRear = van.RearPoint; p.Log($"stall {stalls} at {Time.time - tWalk:0} s, {dNow:0.0} m from the doors, van {(van.Parked ? "parked" : van.Driving ? "driving" : "idle")} at {van.transform.position:F0} ({van.Escorts} escorts), he is at {p.Position:F0}; {p.Body.Unstick()}");
                             if (UnityEngine.AI.NavMesh.SamplePosition(van.RearPoint, out var rh, 4f, UnityEngine.AI.NavMesh.AllAreas)) { repath = rh.position; haveRepath = true; p.Body.Stop(); }
-                            if (stalls >= 2)
+                            if (van.Escorts <= 1 && !Reaches(p.Position, haveRepath ? repath : van.RearPoint) && OpenStop(p.Position, van.transform.position, out var stop))
+                            {   // 25 Dec: the van stands behind a fence or a row of stalls: there is no way on foot, so it comes round to his side
+                                p.Log($"no way on foot, the van drives to {stop:F0}"); haveRepath = false; op.StartCoroutine(van.DriveTo(stop, true));
+                            }
+                            else if (stalls >= 2)
                             {   // 25 Dec: never a snap: a second stall tries the other side of the doors (alternating), still on foot
                                 var doorSide = van.transform.right * (stalls % 2 == 0 ? 2.2f : -2.2f);
                                 if (UnityEngine.AI.NavMesh.SamplePosition(van.RearPoint + doorSide, out var sh, 3f, UnityEngine.AI.NavMesh.AllAreas)) { repath = sh.position; haveRepath = true; }
@@ -215,13 +244,25 @@ namespace HooliganManager.NewCity.Police
                         }
                     }
                     // 23 Dec: 6 s in (was 30 s: FAN ZONE 4 took 63 s) and the van is parked but still far from the prisoner (blocked road, off-mesh stop): it drives to him once
-                    if (!summoned && Time.time - tWalk > 6f && !van.Driving && Vector3.Distance(van.transform.position, p.Position) > 12f)
+                    if (!summoned && Time.time - tWalk > 6f && !van.Driving && van.Escorts <= 1 /* 25 Dec: two escorts called the same van back and forth and neither reached it */ && Vector3.Distance(van.transform.position, p.Position) > 12f)
                     {
                         summoned = true;
                         var near = p.Position + (van.transform.position - p.Position).normalized * 6f;
                         if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 6f, UnityEngine.AI.NavMesh.AllAreas)) op.StartCoroutine(van.DriveTo(nh.position, true));
                     }
                     yield return null;
+                }
+                if (p && van && !van.Gone && !van.Driving && Vector3.Distance(p.Position, van.RearPoint) < 4.6f)
+                {   // 25 Dec: the van cuts its own hole in the NavMesh, so the walk ends up to 4 m from the doors. The last steps are walked too: the pair never jumps to the van
+                    p.Body.PairSteer(false); float tLast = Time.time;
+                    while (p && van && !van.Driving && Time.time - tLast < 5f)
+                    {
+                        var to = van.RearPoint - p.transform.position; to.y = 0; if (to.magnitude < .06f) break;
+                        p.transform.position += Vector3.ClampMagnitude(to, 1.2f * Time.deltaTime);
+                        p.transform.rotation = Quaternion.RotateTowards(p.transform.rotation, Quaternion.LookRotation(to), 240f * Time.deltaTime);
+                        a.SnapTo(p.Body); a.PairSpeed(1.5f); p.Body.PairSpeed(1.5f);
+                        yield return null;
+                    }
                 }
                 // 75 s is the hard limit; a parked van within 15 m takes him anyway (he is placed at the doors), otherwise he waits cuffed
                 if (p && van && !van.Gone && !van.Driving && Vector3.Distance(p.Position, van.RearPoint) > 3f && Vector3.Distance(p.Position, van.RearPoint) < 15f)
@@ -230,7 +271,7 @@ namespace HooliganManager.NewCity.Police
                     if (!OnScreen(p.Position)) p.Body.Place(van.RearPoint, van.transform.position);
                     else
                     {   // in view: keep walking him for up to 30 s more, the doors only take him once he is there
-                        float tMore = Time.time; while (p && Time.time - tMore < 30f && Vector3.Distance(p.Position, van.RearPoint) > 3f) { p.Body.MoveTo(van.RearPoint, 1.2f); a.SnapTo(p.Body); yield return null; }
+                        float tMore = Time.time; while (p && Time.time - tMore < 30f && Vector3.Distance(p.Position, van.RearPoint) > 3f) { p.Body.WalkNow(van.RearPoint, 1.2f); a.SnapTo(p.Body); yield return null; }
                         if (p && Vector3.Distance(p.Position, van.RearPoint) > 3f && !OnScreen(p.Position)) p.Body.Place(van.RearPoint, van.transform.position);
                     }
                 }

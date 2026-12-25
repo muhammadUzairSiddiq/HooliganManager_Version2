@@ -27,6 +27,7 @@ public static class RivalSettlement
         data.Money-=quotedCost;data.SettledRivalFirms??=new System.Collections.Generic.List<string>();data.SettledRivalFirms.Add(firm);
         foreach(var enemy in battle.EnemyAgents)if(enemy&&enemy.firmName==firm)enemy.StandDown();
         foreach(var agent in battle.PlayerAgents)if(agent&&agent.IsTargetingFirm(firm))agent.CommandRetreat();
+        AgentSelectionManager.RaiseOrder("PAY",battle.PlayerAgents.FirstOrDefault(a=>a)?.transform.position??Vector3.zero);   // only a paid truce counts, not opening the card
         GameManager.Save();CityGameplay.Instance?.PostEvent("TRUCE · "+firm+" stood down");return true;
     }
 }

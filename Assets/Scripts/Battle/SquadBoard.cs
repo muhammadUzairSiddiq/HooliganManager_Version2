@@ -38,6 +38,7 @@ public sealed class SquadBoard : MonoBehaviour
     {
         var panel = LandscapeUI.Panel("SquadBoard", frame, 280, 120, 1040, 680, true);
         _root = panel.gameObject;
+        var over = _root.AddComponent<Canvas>(); over.overrideSorting = true; over.sortingOrder = 19000; _root.AddComponent<UnityEngine.UI.GraphicRaycaster>();   // 25 Dec: above the minimap (it covered the board's corner)
         LandscapeUI.Text("Title", panel.transform, "SQUAD", 24, 16, 520, 36, 28, null, true);
         LandscapeUI.Button("Close", panel.transform, "CLOSE", 880, 14, 136, 42)
             .onClick.AddListener(() => _root.SetActive(false));
@@ -59,9 +60,11 @@ public sealed class SquadBoard : MonoBehaviour
         if (!_list) return;
         var title = _root.transform.Find("Title")?.GetComponent<TextMeshProUGUI>();
         if (title) title.text = _ward ? "RECOVERY WARD" : "SQUAD";
+        foreach (var t in new[] { "active", "injured", "fallen", "upgrades" }) _root.transform.Find("Tab" + t)?.GetComponent<LandscapeButtonPolish>()?.SetSelected((_ward ? "injured" : _tab) == t);
         LandscapeUI.Clear(_list);
         var d = GameManager.Data;
         if (d?.RecruitedAgents == null) return;
+        int rows = 0;   // (childCount still holds the rows Clear is about to destroy)
         foreach (var agent in d.RecruitedAgents)
         {
             if (agent == null) continue;
@@ -77,10 +80,10 @@ public sealed class SquadBoard : MonoBehaviour
             {
                 if (!agent.IsAlive || agent.CurrentHp < agent.MaxHp) continue;
             }
-            AddRow(agent, d);
+            AddRow(agent, d); rows++;
         }
-        if (_list.childCount == 0)
-            LandscapeUI.Text("Empty", _list, _tab == "upgrades" ? "NO CREW TO TRAIN" : "NOBODY IN THIS SECTION", 12, 12, 900, 48, 22, LandscapeUI.Muted);
+        if (rows == 0)
+            LandscapeUI.Text("Empty", _list, _tab == "upgrades" ? "NO CREW TO TRAIN" : _ward || _tab == "injured" ? "Everyone is fit. Hurt lads show up here." : _tab == "fallen" ? "Nobody is down." : "No fit lads right now.", 12, 12, 900, 48, 22, LandscapeUI.Muted);
     }
 
     void AddRow(AgentData agent, PlayerData d)

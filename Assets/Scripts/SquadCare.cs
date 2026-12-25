@@ -54,9 +54,10 @@ public static class SquadCare
             _ => 99
         };
         if (rank >= 8) return false;
-        int cost = UpgradeCost(rank);
+        bool free = d.FreeTraining > 0;   // a free training from a rewarded ad goes first
+        int cost = free ? 0 : UpgradeCost(rank);
         if (d.Money < cost) return false;
-        d.Money -= cost;
+        d.Money -= cost; if (free) d.FreeTraining--;
         switch (stat)
         {
             case "health":
@@ -100,6 +101,12 @@ public static class SquadCare
         BattleManager.instance?.RestoreRecoveredAgent(agent);
         GameData.instance.SyncFanCountWithAgents(); GameManager.Save(); GameAudio.Play("recovery");
         return true;
+    }
+    /// <summary>Everybody at once: 15% cheaper than one by one.</summary>
+    public static int HealAllCost(PlayerData d)
+    {
+        int sum = 0; if (d?.RecruitedAgents != null) foreach (var a in d.RecruitedAgents) sum += RecoveryCost(a, d);
+        return sum <= 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(sum * .85f));
     }
     public static bool RecoverAll(int cost)
     {

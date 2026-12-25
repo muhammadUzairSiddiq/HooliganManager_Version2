@@ -27,7 +27,7 @@ namespace HooliganManager.Frontend.EditorTools
 
         static EconomyChecks()
         {
-            runner = new NewCityPlayRunner(Key, Run, Finish) { StartScenePath = "Assets/Scenes/Login.unity", TimeoutSeconds = 240 };
+            runner = new NewCityPlayRunner(Key, Run, Finish) { StartScenePath = "Assets/Scenes/MainMenu.unity", TimeoutSeconds = 240 };
             if (SessionState.GetBool(Key, false)) SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(SavePath);
         }
 

@@ -1,0 +1,26 @@
+CAMPAIGN L9  passed, off-nav 1, crew lost at worst 1, errors 0, runner ok  2026-12-25T14:37:35
+   0.0  in A7_EastDocks, crew 8, stage 1
+   0.1  STEP 1/2 Cover the entrances | Split the crew: GUARD each marked entrance
+   1.6  shot step1
+   4.0  tap (960.00, 540.00) for Split the crew: GUARD each marked entrance (armed Move, selected 2, 33 m away)
+   4.7  shot order1
+   9.1  tap (960.18, 539.98) for Split the crew: GUARD each marked entrance (armed Move, selected 2, 62 m away)
+   9.7  shot order1
+  14.2  tap (959.98, 539.81) for Split the crew: GUARD each marked entrance (armed Move, selected 2, 75 m away)
+  14.8  shot order1
+  14.8  shot step1
+  15.7  STEP 2/2 Hold the yard | Beat the Dock Rats at every entrance
+  17.2  shot step2
+  17.7  attack Dock Rats, 6 left, crew 8, distance 1
+  27.9  attack Dock Rats, 5 left, crew 8, distance 1
+  29.4  shot step2
+  30.3    mission rivals: down; up 46hp hostile True police False escort False at (147, 0, -222); up 60hp hostile True police False escort False at (153, 0, -231); up 17hp hostile True police False escort False at (148, 0, -218); up 51hp hostile True police False escort False at (148, 0, -220); up 60hp hostile True police False escort False at (154, 0, -238)
+  41.4  shot step2
+  43.1  attack Dock Rats, 2 left, crew 7, distance 6
+  45.3    mission rivals: down; down; up 49hp hostile True police False escort False at (147, 0, -206); down; down; up 14hp hostile True police False escort False at (150, 0, -216)
+  53.5  shot step2
+  58.4  attack Dock Rats, 1 left, crew 7, distance 3
+  60.4  OFFNAV EnemyAgent Variant(Clone) (119.97, 0.10, -159.15)
+  60.4    mission rivals: down, body reused; down, body reused; up 7hp hostile True police False escort False at (147, 0, -206); down, body reused; down; down
+  62.8  DONE stage 2
+  64.8  shot end

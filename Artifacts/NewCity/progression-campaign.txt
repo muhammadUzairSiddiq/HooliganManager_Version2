@@ -1,4 +1,4 @@
-PROGRESSION CAMPAIGN DATA PASS (33 passed, 0 failed) 2026-12-24 12:35:47
+PROGRESSION CAMPAIGN DATA PASS (32 passed, 0 failed) 2026-12-25 18:06:48
 Data only, no Play mode.
 
 PASS 5 campaign levels
@@ -32,5 +32,4 @@ PASS L12 key points set
 PASS L12 rivals set (hp 75, dmg 5.5, count 8)
 PASS L12 difficulty and reward do not drop
 PASS five different firm names
-PASS dormant: no campaign level while LiveLaterAreas is empty (stage 0)
 PASS away trip still goes to A4 while the new areas are dormant

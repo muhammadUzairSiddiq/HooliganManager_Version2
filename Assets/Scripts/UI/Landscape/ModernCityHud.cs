@@ -14,7 +14,7 @@ public sealed class ModernCityHud : MonoBehaviour
     public bool SheetOpen=>sheet&&sheet.activeSelf;
     public string CurrentInstruction=>goal?goal.text:"";
     static bool AwayReady(PlayerData data) => CityGameplay.HomeMode&&CampaignMissions.HomeCleared(data)&&
-        !CampaignMissions.Completed(data,CampaignMissions.MissionCount);
+        AwayTrips.Current(data)!=null;
     static bool ShowMatchday(PlayerData data)
     {
         var stadium=StadiumMatchdayActivity.Instance;
@@ -109,7 +109,7 @@ public sealed class ModernCityHud : MonoBehaviour
         if(matchday&&MatchdayStrategySystem.Instance){phase.text="MATCHDAY · "+StadiumMatchdayActivity.Instance.CurrentPhase;goal.text=MatchdayStrategySystem.Instance.CurrentPurpose;}
         else if(awayReady)
         {
-            phase.text="AWAY READY · "+CampaignMissions.Get(d.CurrentLevel).destination.ToUpperInvariant();
+            phase.text="AWAY READY · "+AwayTrips.Current(d).name.ToUpperInvariant();
             goal.text=d.MatchdayTravelCredit>0?$"£{d.MatchdayTravelCredit} MATCHDAY TRAVEL CREDIT":
                 d.LastAwayStockMission>1?$"{CampaignMissions.Get(d.LastAwayStockMission).destination.ToUpperInvariant()} SUPPLIES DELIVERED TO HOME":
                 "CHOOSE TRAVELLERS AND HOME RESERVES";
@@ -246,7 +246,6 @@ public sealed class ModernCityHud : MonoBehaviour
         else if(!CityGameplay.HomeMode)
             Row("EXTRACTION","Regroup surviving travellers at ARRIVAL once the rival objective is complete.","EXTRACT",()=>{CloseSheet();legacy.OpenTripPlanner();});
         Row("HOME · AWAY · POLICE","Defend headquarters to unlock Away.","GAME MODES",()=>{CloseSheet();SimpleShellLayout.ReturnToModes();});
-        Row("CAMERA & MAP","Free pan and zoom. Recenter deliberately; other groups keep working.","CAMERA",()=>{CloseSheet();CityGameplay.Instance?.ToggleCameraSettings();});
         Row("SOUND, PACE & MOTION","Set separate music/effects volume, faster travel and decorative motion. Your campaign stays open.","SETTINGS",()=>{CloseSheet();GameFeedback.OpenSettings();});
         Row("HOW TO PLAY","Selection, groups, training and Matchday explained in one short guide.","HELP",OpenHelp);
         Row("OPTIONAL STORE","Optional purchases. Every core command, recovery and campaign goal remains playable without buying.","STORE",()=>{CloseSheet();GamePurchasesService.OpenShop();});
@@ -274,13 +273,13 @@ public sealed class ModernCityHud : MonoBehaviour
             TutorialAnchor.Tag(Row(HomeTerritorySystem.Names[i]+$" · LEVEL {level}/3",benefit+(level>=3?"\nMAXIMUM LEVEL":$"\n£{HomeTerritorySystem.Cost(d,i)} + {HomeTerritorySystem.SuppliesCost(d,i)} supplies · {HomeTerritorySystem.WorkDuration(d,i):0}s crew work"),level>=3?"MAX LEVEL":level==0?"BUILD":"UPGRADE",()=>{if(HomeTerritorySystem.Instance&&HomeTerritorySystem.Instance.BeginBuild(site))CloseSheet();},level<3&&HomeTerritorySystem.Instance&&!HomeTerritorySystem.Instance.IsBuilding),"firm.build"+i);
         }
         // 24 Dec developer: the same Crew page as the menu. The tutorial step keeps its one-tap row (it points at this exact button).
-        bool lesson=HooliganManager.UIKit.Wp15.Wp15Ftue.Running||GuidedCityTutorial.BlocksInput;
+        bool lesson=HooliganManager.UIKit.Wp15.Wp15Ftue.Locked||GuidedCityTutorial.BlocksInput;   // 25 Dec: only a locked lesson keeps the one-tap rows
         if(!lesson&&HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled)
             Row($"RECRUIT · £{HomeTerritorySystem.RecruitCost(d)} PER LAD","Open your crew and add a new lad. He joins straight away; an upgraded HQ reduces the price.","OPEN CREW",()=>{CloseSheet();HooliganManager.UIKit.Wp15.Wp15CrewScreen.OpenInCity(HomeTerritorySystem.Instance?HomeTerritorySystem.Instance.Sites[0]:CityGameplay.Instance.Home);});
         if(HomeTerritorySystem.Built(d,0))
         {
             if(lesson||!HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled)TutorialAnchor.Tag(Row($"RECRUIT ONE MEMBER · £{HomeTerritorySystem.RecruitCost(d)}","Bring selected crew inside Home to meet one new member. They join immediately; upgraded HQ reduces the price.","RECRUIT ONE",()=>{HomeTerritorySystem.Instance?.RecruitOne();OpenHome();}),"firm.recruit");
-            Row("CREW RECOVERY","Inspect injuries and help unavailable members recover.","SQUAD",()=>{CloseSheet();SquadBoard.Instance?.ShowWard();});
+            Row("CREW RECOVERY","Inspect injuries and help unavailable members recover.","RECOVER",()=>{CloseSheet();if(HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled)HooliganManager.UIKit.Wp15.Wp15CrewScreen.OpenTab(1);else SquadBoard.Instance?.ShowWard();});
         }
     }
     public void OpenCrew()
@@ -356,7 +355,7 @@ public sealed class ModernCityHud : MonoBehaviour
         Row("3 · BUILD AND TRAIN","Use selected crew to build HQ and a training ground. Recruit at HQ. A supply yard or optional supply runs help pay for upgrades.","HOME",OpenHome);
         Row("4 · DEFEND HEADQUARTERS","After Matchday, open Home to defend headquarters. Keep a group nearby and regroup if a member needs help.","HOME",OpenHome);
         Row("5 · HOME TO AWAY","Matchday runs while you build Home. Guard the stadium approach to protect fans and earn more Away fare credit.","SHOW STADIUM",()=>{CloseSheet();StadiumMatchdayControl.Instance?.Focus();});
-        Row("REPLAY GUIDED TUTORIAL","Paused, focused lessons. Skip any part. Existing buildings, cash and campaign progress stay saved.","REPLAY",()=>{CloseSheet();GuidedCityTutorial.Replay(false);});
+        Row("REPLAY GUIDED TUTORIAL","Paused, focused lessons. Skip any part. Existing buildings, cash and campaign progress stay saved.","REPLAY",()=>{CloseSheet();HooliganManager.UIKit.Wp15.Wp15HooliganFtue.Replay();});
     }
 }
 

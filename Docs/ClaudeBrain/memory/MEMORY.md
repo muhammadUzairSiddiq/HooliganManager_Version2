@@ -27,3 +27,5 @@
 - [Usage pacing (23 Dec)](hooligan-usage-pacing.md) — slow when much time left, more parallel work as 5h reset nears; never waste the window
 - [Push back when wrong (24 Dec)](hooligan-push-back-when-wrong.md) — act as smart senior producer; say when his idea is wrong; short lines are often questions
 - [Designer + senior producer role (24 Dec)](hooligan-designer-producer-role.md) — Claude is game designer + senior producer, makes decisions itself; asks only for IDs, sign-ins, downloads/deletes
+- [Tutorial strict lock (25 Dec)](hooligan-tutorial-strict-lock.md) — only the shown step or Skip reacts; natural idle/walk; thin outlines
+- [Home first, then Away level 1 (25 Dec)](hooligan-home-then-away-crew-care.md) — never auto-move to a new mode; Crew page = recovery, power-ups, upgrades, some by reward ad

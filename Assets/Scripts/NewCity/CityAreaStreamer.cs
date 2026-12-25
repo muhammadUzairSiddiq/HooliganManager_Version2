@@ -41,6 +41,7 @@ namespace HooliganManager.NewCity
             public CityAreaId id; public CityArea area; public Scene scene, visual; public Rect ground;
             public Transform[] ringSides = new Transform[4];   // E, W, N, S (child "Backdrop ring E" ... under "Backdrop ring (visual only)")
             public List<GameObject> links = new List<GameObject>();
+            List<NavIntegrity.Solid> walls; public List<NavIntegrity.Solid> Walls => walls ??= NavIntegrity.Solids(area ? area.transform : null);
         }
 
         readonly Dictionary<CityAreaId, Loaded> loaded = new Dictionary<CityAreaId, Loaded>();
@@ -431,22 +432,54 @@ namespace HooliganManager.NewCity
         void CutLinks(Loaded a, Loaded b, Vector2 from, Vector2 to, Vector2 nAtoB)
         {
             float len = Vector2.Distance(from, to); int count = Mathf.Max(1, Mathf.FloorToInt(len / linkSpacing));
-            var n3 = new Vector3(nAtoB.x, 0, nAtoB.y);
+            var n3 = new Vector3(nAtoB.x, 0, nAtoB.y); borderWalls.Clear();
+            foreach (var side in new[] { a.Walls, b.Walls }) foreach (var s in side)
+            {   // only the walls that can touch a link of this border
+                var m = s.toLocal.inverse; var c = m.MultiplyPoint3x4(s.local.center) - new Vector3(from.x, 0f, from.y);
+                float reach = m.MultiplyVector(s.local.extents).magnitude + 3f; if (Mathf.Abs(Vector3.Dot(c, n3)) < reach) borderWalls.Add(s);
+            }
             for (int i = 0; i < count; i++)
             {
                 var p2 = Vector2.Lerp(from, to, (i + .5f) / count); var p = new Vector3(p2.x, 0, p2.y);
                 // pavement/road both count; reach back 2.5 m into each side to find the eroded NavMesh edge
                 if (!NavMesh.SamplePosition(p - n3 * 1.2f, out var ha, 2.2f, NavMesh.AllAreas)) continue;
                 if (!NavMesh.SamplePosition(p + n3 * 1.2f, out var hb, 2.2f, NavMesh.AllAreas)) continue;
-                var go = new GameObject("Seam link " + a.id + "-" + b.id);
-                go.transform.SetParent(transform, false); go.transform.position = (ha.position + hb.position) * .5f;
-                var link = go.AddComponent<NavMeshLink>();
-                link.startPoint = go.transform.InverseTransformPoint(ha.position);
-                link.endPoint = go.transform.InverseTransformPoint(hb.position);
-                link.width = linkSpacing * .9f; link.bidirectional = true; link.area = 0; link.agentTypeID = 0; link.autoUpdate = false;
-                link.UpdateLink();
-                a.links.Add(go); b.links.Add(go);
+                // 25 Dec: a link is a straight bridge as wide as its spacing. Beside the corner house on the A1/A2 border it ran through the bay window and
+                // people brushed through the wall. Only the strips that are clear of walls (plus a shoulder) become links.
+                var flat = hb.position - ha.position; flat.y = 0f; var across = flat.sqrMagnitude > .01f ? Vector3.Cross(Vector3.up, flat.normalized) : new Vector3(-n3.z, 0f, n3.x);
+                int strips = Mathf.Max(1, Mathf.RoundToInt(linkSpacing * .9f / .5f)); float w = linkSpacing * .9f / strips; int run = -1;
+                for (int k = 0; k <= strips; k++)
+                {
+                    bool open = k < strips && StripClear(ha.position, hb.position, across * ((k + .5f) * w - linkSpacing * .45f));
+                    if (open) { if (run < 0) run = k; continue; }
+                    if (run >= 0) AddLink(a, b, ha.position, hb.position, across * ((run + k) * .5f * w - linkSpacing * .45f), (k - run) * w);
+                    run = -1;
+                }
             }
+        }
+
+        readonly List<NavIntegrity.Solid> borderWalls = new List<NavIntegrity.Solid>();
+        bool StripClear(Vector3 from, Vector3 to, Vector3 off)
+        {
+            int n = Mathf.Max(2, Mathf.CeilToInt(Vector3.Distance(from, to) / .3f));
+            for (int i = 0; i <= n; i++)
+            {
+                var p = Vector3.Lerp(from, to, i / (float)n) + off;
+                if (NavIntegrity.Inside(borderWalls, p, -.3f) != null) return false;
+            }
+            return true;
+        }
+
+        void AddLink(Loaded a, Loaded b, Vector3 from, Vector3 to, Vector3 off, float width)
+        {
+            var go = new GameObject("Seam link " + a.id + "-" + b.id);
+            go.transform.SetParent(transform, false); go.transform.position = (from + to) * .5f + off;
+            var link = go.AddComponent<NavMeshLink>();
+            link.startPoint = go.transform.InverseTransformPoint(from + off);
+            link.endPoint = go.transform.InverseTransformPoint(to + off);
+            link.width = width; link.bidirectional = true; link.area = 0; link.agentTypeID = 0; link.autoUpdate = false;
+            link.UpdateLink();
+            a.links.Add(go); b.links.Add(go);
         }
 
         void DestroyLinks(Loaded l)

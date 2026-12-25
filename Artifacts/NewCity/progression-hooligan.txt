@@ -1,4 +1,4 @@
-PROGRESSION HOOLIGAN PASS  (14 passed, 0 failed)  2026-12-25 10:21:22
+PROGRESSION HOOLIGAN PASS  (14 passed, 0 failed)  2026-12-25 19:20:45
 Editor Play mode, brand-new isolated save Artifacts/NewCity/progression-save.json, real orders. Editor evidence only, no device claim.
 
 PASS old campaign starts fully unlocked

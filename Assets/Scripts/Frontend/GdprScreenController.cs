@@ -101,6 +101,11 @@ namespace HooliganManager.Frontend
             foreach (var page in new[] { main, manage })   // 24 Dec theme "Floodlit Night": the consent card is navy glass like the menus
                 if (page && page.Find("Card") is RectTransform glassCard && glassCard.GetComponent<Image>() is Image ci && HooliganManager.UIKit.Wp15.Wp15Glass.Available)
                 { ci.sprite = HooliganManager.UIKit.Wp15.Wp15Glass.Panel(false); ci.type = Image.Type.Sliced; ci.pixelsPerUnitMultiplier = 1.4f; ci.color = Color.white; var o = ci.GetComponent<Outline>(); if (o) o.enabled = false; }
+            foreach (var t in GetComponentsInChildren<TextMeshProUGUI>(true))
+            {   // 25 Dec: the first card a new player sees uses the same letters as every other screen
+                bool head = (t.fontStyle & FontStyles.Bold) != 0 || t.GetComponentInParent<Button>(true); var f = head ? HooliganManager.UIKit.Wp15.Wp15Fonts.Display : HooliganManager.UIKit.Wp15.Wp15Fonts.Body;
+                if (f) { t.font = f; if (head) t.fontStyle &= ~FontStyles.Bold; }
+            }
             HooliganManager.UIKit.UiKitSkin.Vignette(transform, .85f);
         }
 

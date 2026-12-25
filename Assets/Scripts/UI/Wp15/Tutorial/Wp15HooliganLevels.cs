@@ -11,19 +11,21 @@ namespace HooliganManager.UIKit.Wp15
     /// Hooligan progression levels (24 Dec): ONE objective on screen, 1 to 3 minutes, one new thing per level, one story line at the
     /// start and one at the end. Each level is a light <see cref="Wp15Ftue"/> run; finishing it calls PlayerProgression.CompleteLevel(Hooligan),
     /// which opens the next order/system. L1 select + move to the pub, L2 attack (3 rivals), L3 guard a corner, L4 HQ + recruit,
-    /// L5 patrol + retreat, L6 first matchday, L7 away day, then the full game. The level table (what opens when) lives in PlayerProgression.
+    /// L5 patrol + retreat, L6 first matchday, L7 the Home goals; then Away opens at its own level 1. The level table (what opens when) lives in PlayerProgression.
     /// Campaigns that already have progress, and playtests (UnlockAll), never see these levels.
     /// </summary>
     public static partial class Wp15HooliganLevels
     {
         public static string IdOf(int level) => "hlevel" + level;
         static readonly List<EnemyController> rivals = new List<EnemyController>();
+        static readonly Dictionary<EnemyController, int> rivalLife = new Dictionary<EnemyController, int>();   // a fallen body is reused for somebody else: only the life spawned for the lesson counts
+        static bool Up(EnemyController r) => r && r.IsAlive && r.gameObject.activeInHierarchy && rivalLife.TryGetValue(r, out var l) && l == r.LifeRevision;
         static readonly Dictionary<string, Vector3> orders = new Dictionary<string, Vector3>();
         static bool hooked;
         static float nextTry;
 
         /// <summary>QA/status: the level that is running now (0 = none).</summary>
-        public static int Running { get { var c = Wp15Ftue.Current; return c && c.name.Contains("hlevel") ? int.Parse(c.name.Substring(c.name.LastIndexOf("hlevel") + 6)) : 0; } }
+        public static int Running { get { var c = Wp15Ftue.Current; return c && c.name.Contains("hlevel") ? int.TryParse(c.name.Substring(c.name.LastIndexOf("hlevel") + 6), out var n) ? n : 8 : 0; } }
 
         /// <summary>
         /// Called from Wp15HooliganFtue.Takeover each time the old tutorial asks if it may start: true while the levels own the Hooligan teaching
@@ -32,7 +34,15 @@ namespace HooliganManager.UIKit.Wp15
         public static bool Takeover(PlayerData d)
         {
             if (d == null || PlayerProgression.UnlockAll) return false;
-            if (PlayerProgression.IsComplete(PlayerProgression.Mode.Hooligan)) return TakeoverCampaign(d);   // basics done: rival-area campaign levels (only once their area is live)
+            if (!CityGameplay.HomeMode && TakeoverAway(d)) return true;   // the first trip has its own lesson, whatever the Home level says
+            if (PlayerProgression.IsComplete(PlayerProgression.Mode.Hooligan))
+            {   // basics done: rival-area campaign levels (only once their area is live)
+                if (TakeoverCampaign(d)) return true;
+                if (!CityGameplay.HomeMode || CampaignMissions.HomeCleared(d) || guideOff || !d.RecoveryGuidedStart) return false;   // Home unfinished (an older save, or Skip): the goals guide helps
+                if (Wp15Ftue.Running || Time.unscaledTime < nextTry || Wp15LevelBanner.Showing || !BattleManager.instance || !BattleManager.instance.BattleActive || !AgentSelectionManager.instance || !CityGameplay.Instance) return true;
+                nextTry = Time.unscaledTime + 1f; Start(7, d); return true;
+            }
+            if (!CityGameplay.HomeMode) return false;
             if (Wp15Ftue.Running) return true;                      // a level (or another FTUE) is on screen: the old tutorial stays off
             if (Time.unscaledTime < nextTry || Wp15LevelBanner.Showing || Wp15UnlockCoach.Showing) return true;   // one card at a time: banner first, then the next lesson
             var bm = BattleManager.instance;
@@ -40,6 +50,31 @@ namespace HooliganManager.UIKit.Wp15
             nextTry = Time.unscaledTime + 1f;
             Start(PlayerProgression.Level(PlayerProgression.Mode.Hooligan), d);
             return true;
+        }
+
+        /// <summary>The short pause from the end of one lesson to the start of the next (and before the very first): nothing may be ordered in it. Ends by itself.</summary>
+        public static bool BetweenLessons
+        {
+            get
+            {
+                var d = GameManager.Data;
+                if (d == null || PlayerProgression.UnlockAll || PoliceCityMode.Active || HooliganManager.NewCity.Police.PoliceMode.Active || !NewCityHooligan.Active || !CityGameplay.HomeMode || PlayerProgression.Level(PlayerProgression.Mode.Hooligan) > 6) { pauseFrom = -1f; return false; }
+                if (Wp15LevelBanner.Showing || Wp15UnlockCoach.Showing) { pauseFrom = Time.unscaledTime; return true; }
+                if (pauseFrom < 0f || Time.unscaledTime - pauseSeen > 1f) pauseFrom = Time.unscaledTime;
+                pauseSeen = Time.unscaledTime;
+                return Time.unscaledTime - pauseFrom < 12f;
+            }
+        }
+        static float pauseFrom = -1f, pauseSeen = -9f;
+
+        /// <summary>"Skip tutorial": every lesson at once. The whole game is open, without six banners in a row.</summary>
+        static void SkipAll()
+        {
+            var d = GameManager.Data; if (d == null || PlayerProgression.IsComplete(PlayerProgression.Mode.Hooligan)) return;
+            guideOff = true;
+            PlayerProgression.SetLevel(PlayerProgression.Mode.Hooligan, PlayerProgression.LevelCount(PlayerProgression.Mode.Hooligan) + 1);   // L7 too: after Skip no lesson comes back
+            d.MobileTutorialRequired = false; d.MatchdayTutorialPending = false; d.LearnedSelection = true; d.LearnedMoveOrders = Mathf.Max(2, d.LearnedMoveOrders); GameManager.Save();
+            Wp15HudGate.Reapply();
         }
 
         static void Hook()
@@ -111,7 +146,7 @@ namespace HooliganManager.UIKit.Wp15
             var d = GameManager.Data;
             return new Wp15Ftue.Config
             {
-                Id = IdOf(level), Accent = Wp15Accent.Firm, Light = true,
+                Id = IdOf(level), Accent = Wp15Accent.Firm, Light = true, SkipAll = level <= 6 ? SkipAll : (Action)null,
                 Speaker = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).speaker, Role = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).role + " \u00B7 " + (string.IsNullOrEmpty(d?.FirmName) ? "North City Crew" : d.FirmName),
                 Portrait = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).portrait, KeyArt = "M2Presentation/MainMenuBackground",
                 Story = level > 1 ? null : new[] { new Wp15StoryCard("Level " + level + " \u00B7 " + chapter, StoryLines.Intro(PlayerProgression.Mode.Hooligan, level)) },   // 25 Dec: one story card at the very start; later levels go straight to the action
@@ -129,7 +164,7 @@ namespace HooliganManager.UIKit.Wp15
                 var data = GameManager.Data;
                 if (data != null) { data.MobileTutorialRequired = false; data.MatchdayTutorialPending = false; data.LearnedSelection = true; data.LearnedMoveOrders = Mathf.Max(2, data.LearnedMoveOrders); GameManager.Save(); }
                 Wp15Ftue.ResetProgress("hooligan"); PlayerPrefs.SetInt("HM_WP15_FTUE_hooligan_done", 1);   // the old 7-step FTUE is replaced by the levels
-                { var sl = StoryLines.Get(PlayerProgression.Mode.Hooligan, 8); Wp15UnlockCoach.Speak(sl.speaker, sl.intro, sl.portrait); }   // level 8: the full game, one line with the speaker portrait (24 Dec)
+                { var sl = StoryLines.Get(PlayerProgression.Mode.Hooligan, 8); Wp15UnlockCoach.Speak(sl.speaker, StoryLines.FullGame, sl.portrait); }   // level 8: the full game, one line with the speaker portrait (24 Dec)
             }
         }
 
@@ -198,14 +233,14 @@ namespace HooliganManager.UIKit.Wp15
         static Vector3? NearestRival()
         {
             var c = CrewCentre(); EnemyController best = null; float bd = float.MaxValue;
-            foreach (var r in rivals) if (r && r.IsAlive && r.gameObject.activeInHierarchy) { float d = c.HasValue ? (r.transform.position - c.Value).sqrMagnitude : 0f; if (d < bd) { bd = d; best = r; } }
+            foreach (var r in rivals) if (Up(r)) { float d = c.HasValue ? (r.transform.position - c.Value).sqrMagnitude : 0f; if (d < bd) { bd = d; best = r; } }
             return best ? best.transform.position + Vector3.up : (Vector3?)null;
         }
         static void AttackRivals(AgentSelectionManager sel)
         {
             if (!AllSelected(sel)) sel.SelectAll(false);
-            foreach (var r in rivals) if (r && r.IsAlive) r.isHostile = true;   // a lesson fight: no police call
-            var t = rivals.FirstOrDefault(r => r && r.IsAlive && r.gameObject.activeInHierarchy); if (t) sel.CommandSelectedAttackTarget(t);
+            foreach (var r in rivals) if (Up(r)) r.isHostile = true;   // a lesson fight: no police call
+            var t = rivals.FirstOrDefault(Up); if (t) sel.CommandSelectedAttackTarget(t);
             l2Nudge = Time.unscaledTime + 6f;
         }
         static Wp15Ftue.Config L2(AgentSelectionManager sel)
@@ -217,7 +252,7 @@ namespace HooliganManager.UIKit.Wp15
                 Enter = () => { HealCrew(); sel.SelectAll(false); l2Ordered = false; SpawnRivals(3); l2Spawns = 1; l2Pending = 0f; },
                 Exit = ClearRivals,
                 Zoom = 22f, WorldSize = 210f,
-                Say = () => l2Ordered ? "Your lads fight on their own. Watch!" : sel.PendingCommand == AgentSelectionManager.TargetCommand.Attack ? "Now tap a red rival" : "Tap ATTACK",
+                Say = () => l2Ordered ? "Your lads fight on their own. Watch!" : sel.PendingCommand == AgentSelectionManager.TargetCommand.Attack ? "Now tap a rival in blue" : "Tap ATTACK",
                 CameraFocus = () => { var a = CrewCentre(); var b = RivalCentre(); return a.HasValue && b.HasValue ? (a.Value + b.Value) * .5f : a; },
                 Button = () => l2Ordered || sel.PendingCommand == AgentSelectionManager.TargetCommand.Attack ? null : Hud("rts.cmd1"),
                 WorldTarget = () => l2Ordered ? null : NearestRival(),
@@ -267,7 +302,7 @@ namespace HooliganManager.UIKit.Wp15
                 l2Pending = 0f; l2Spawns++; HealCrew(); l2Ordered = false; orders.Remove("ATTACK"); SpawnRivals(3);
             }
             if (rivals.Count == 0) { if (l2Spawns >= 4) return true; l2Pending = Time.unscaledTime + 2f; return false; }
-            if (rivals.All(r => !r || !r.IsAlive || !r.gameObject.activeInHierarchy)) return true;   // beaten (or gone: the target despawned)
+            if (!rivals.Any(Up)) return true;   // beaten (or gone: the target despawned)
             if (Time.unscaledTime < l2Check) return false;
             l2Check = Time.unscaledTime + 1f;
             float hp = 0f, max = 0f; int alive = 0;
@@ -298,19 +333,19 @@ namespace HooliganManager.UIKit.Wp15
                 if (!r) continue;
                 r.isHostile = false;   // 25 Dec: they stand and wait until the player gives the order (they rushed the crew before the lesson was read)
                 { var look = lead.transform.position - r.transform.position; look.y = 0f; if (look.sqrMagnitude > .1f) r.transform.rotation = Quaternion.LookRotation(look); }
-                rivals.Add(r);
+                rivals.Add(r); rivalLife[r] = r.LifeRevision;
             }
         }
         static Vector3? RivalCentre()
         {
-            var alive = rivals.Where(r => r && r.IsAlive && r.gameObject.activeInHierarchy).ToList();
+            var alive = rivals.Where(Up).ToList();
             if (alive.Count == 0) return null;
             var c = Vector3.zero; foreach (var r in alive) c += r.transform.position; return c / alive.Count + Vector3.up;
         }
         static void ClearRivals()
         {
-            foreach (var r in rivals) if (r && r.IsAlive && r.gameObject.activeInHierarchy) RivalBodyPool.Release(r.gameObject);
-            rivals.Clear();
+            foreach (var r in rivals) if (Up(r)) RivalBodyPool.Release(r.gameObject);
+            rivals.Clear(); rivalLife.Clear();
         }
 
         // ── L3: walk to a corner, then guard it ──────────────────────────────
@@ -427,7 +462,7 @@ namespace HooliganManager.UIKit.Wp15
             Action soon = () => { var d = GameManager.Data; if (d != null && d.MatchdayLastClosedDay == 0) d.HomeMatchdayWait = Mathf.Max(d.HomeMatchdayWait, StadiumMatchdayActivity.FirstMatchdayDelay - 10f); };
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Start the matchday", Result = "Fans in. Keep it small, keep it ours.", Free = true,   // the map stays open: a matchday can take a while to begin
+                Goal = "Start the matchday", Result = "Fans in. Keep it small, keep it ours.",   // 25 Dec: locked like every lesson (the match starts within seconds)
                 Enter = () => { soon(); if (noHq()) { TopUpCash(); if (!AllSelected(sel)) sel.SelectAll(false); } else if (StadiumMatchdayControl.Instance) StadiumMatchdayControl.Instance.FocusTutorial(); },
                 Say = () => noHq() ? building() ? "The lads build your HQ. The match comes next." : Hud("firm.build0") ? "No match without an HQ. Tap BUILD" : "Build your HQ first: tap HOOLIGAN MANAGER" : auto() ? "The match starts soon. Watch the stadium." : Hud("world.matchday.start") ? "Tap START MATCHDAY" : "Tap MATCHDAY at the stadium",
                 Button = () => noHq() ? building() ? null : Hud("firm.build0") ?? Hud("firm.home") : auto() ? null : Hud("world.matchday.start") ?? Hud("world.matchday"),
@@ -437,22 +472,83 @@ namespace HooliganManager.UIKit.Wp15
             return cfg;
         }
 
-        // ── L7: a real away day, then the full game ──────────────────────────
+        // ── L7: finish the Home chapter. Open play: one goal at a time from the Home list, the place is marked on the street ──
+        static bool guideOff;
         static Wp15Ftue.Config L7(AgentSelectionManager sel)
         {
-            var cfg = Cfg(7, "Away day", "Next stop: their ground. Plan the trip and take the lads.", 1);
-            cfg.GrantRewards = () => { EconomyService.Grant(Currency.Cash, 500, "levels_complete"); EconomyService.Grant(Currency.Gems, 20, "levels_complete"); };
-            Func<bool> open = () => CampaignMissions.HomeCleared(GameManager.Data);
-            cfg.Steps.Add(new Wp15FtueStep
-            {
-                Goal = "Play the away day", Result = "That's the firm. The whole city is open.", Free = true,
-                NeedsScene = false,   // the trip changes the scene; the level finishes on arrival at the away ground
-                Say = () => !open() ? "Finish the HOME goals on the left first" : Hud("firm.away") ? "Tap PLAN TRIP" : Hud("firm.home") ? "Tap HOOLIGAN MANAGER, top left" : "Pick the lads and go",
-                Button = () => !open() ? null : Hud("firm.away") ?? Hud("firm.home"),   // no hand while the Home chapter is still running: it pointed at HOME for the whole chapter
-                Done = () => !CityGameplay.HomeMode && BattleManager.instance && BattleManager.instance.BattleActive,
-            });
+            var cfg = Cfg(7, "Our town", "This town isn't ours yet. Finish the job.", 1);
+            cfg.Free = true;   // no lock and no hand: these are real goals
+            if (PlayerProgression.Level(PlayerProgression.Mode.Hooligan) == 7) cfg.GrantRewards = () => { EconomyService.Grant(Currency.Cash, 500, "levels_complete"); EconomyService.Grant(Currency.Gems, 20, "levels_complete"); };
+            cfg.Finished = done => { if (!done) guideOff = true; Finish(7, done); };
+            foreach (var s in CampaignMissions.Steps(GameManager.Data, 1)) if (!s.Complete) cfg.Steps.Add(HomeGoal(s.id));
+            if (cfg.Steps.Count == 0) cfg.Steps.Add(HomeGoal("defence"));
             return cfg;
         }
+
+        static bool StepDone(int mission, string id) { foreach (var s in CampaignMissions.Steps(GameManager.Data, mission)) if (s.id == id) return s.Complete; return true; }
+        static string Count(int mission, string id) { foreach (var s in CampaignMissions.Steps(GameManager.Data, mission)) if (s.id == id && s.target > 1) return $" ({Mathf.Min(s.progress, s.target)} of {s.target})"; return ""; }
+        static Vector3? NextCorner() => StreetTurfDirector.Instance && StreetTurfDirector.Instance.TryNextTarget(out var p) ? p : (Vector3?)null;
+
+        static Wp15FtueStep HomeGoal(string id)
+        {
+            var st = new Wp15FtueStep { Free = true, WorldSize = 240f, Result = "Done. Next one.", Done = () => StepDone(1, id) };
+            switch (id)
+            {
+                case "homebuild": st.Goal = "Build the HQ"; st.Instruction = "HOOLIGAN MANAGER, then build the HQ"; break;
+                case "turf": st.Goal = "Take a corner"; st.Instruction = "Beat the crew on the marked corner, then stand on it"; st.WorldTarget = NextCorner; break;
+                case "crew": st.Goal = "Six lads"; st.Say = () => "Recruit until you have six lads" + Count(1, id); break;
+                case "training": st.Goal = "Train the crew"; st.Instruction = "HOOLIGAN MANAGER, then build the training ground"; break;
+                case "matchday": st.Goal = "Play a matchday"; st.Instruction = "It starts by itself. Keep lads near the HQ"; break;
+                case "hold": st.Goal = "Hold two corners"; st.Say = () => "Take the marked corner and leave a lad on GUARD" + Count(1, id); st.WorldTarget = NextCorner; break;
+                case "repel": st.Goal = "Beat three raids"; st.Say = () => "Rivals raid you on matchday. Beat them" + Count(1, id); break;
+                case "defence": st.Goal = "Defend the HQ"; st.Instruction = "HOOLIGAN MANAGER, then DEFEND. Hold the HQ"; st.Result = StoryLines.Outro(PlayerProgression.Mode.Hooligan, 7); break;
+                default: st.Goal = "Know your crew"; st.Say = () => RecoveryProgression.OrientationHint(GameManager.Data); break;
+            }
+            return st;
+        }
+
+        // ── Away level 1 (Riverside): Away starts again from step 1 with its own short lesson, then the trip itself as open play ──
+        public const string AwayId = "hlevelaway";
+        static bool TakeoverAway(PlayerData d)
+        {
+            if (CityGameplay.HomeMode || NewCityHooligan.Area != CityAreaId.A4_RailwayStationYard || AwayTrips.Level(d) != 1 || guideOff) return false;
+            if (Wp15Ftue.Running) return true;
+            var bm = BattleManager.instance;
+            if (Time.unscaledTime < nextTry || Wp15LevelBanner.Showing || !bm || !bm.BattleActive || !AgentSelectionManager.instance || !CityGameplay.Instance) return true;
+            nextTry = Time.unscaledTime + 1f; Hook(); orders.Clear(); LevelRating.Begin(8);
+            Wp15Ftue.ResetStep(AwayId); Wp15Ftue.Run(Away1(AgentSelectionManager.instance, d)).name = "WP15 FTUE " + AwayId;
+            return true;
+        }
+
+        static Wp15Ftue.Config Away1(AgentSelectionManager sel, PlayerData d)
+        {
+            var cfg = Cfg(7, "Riverside", StoryLines.AwayIntro, 6);
+            cfg.Id = AwayId; cfg.SkipAll = null; cfg.Finished = done => { d.ProgAway = 1; GameManager.Save(); if (!done) guideOff = true; };
+            if (d.ProgAway < 1)
+            {   // the lesson: locked like every lesson, only the shown button and the shown street react
+                cfg.Story = new[] { new Wp15StoryCard("Away level 1 \u00B7 Riverside", StoryLines.AwayIntro) };
+                cfg.Steps.Add(new Wp15FtueStep
+                {
+                    Goal = "Get the lads together", Instruction = "Tap SELECT ALL", Result = "Everybody is here.",
+                    Enter = () => sel.DeselectAll(), CameraFocus = () => CrewCentre(), Zoom = 25f, Button = () => Hud("firm.selectAll"),
+                    WorldTarget = () => Hud("firm.selectAll") || !Lead() ? null : Lead().transform.position + Vector3.up, WorldTap = () => sel.SelectAll(), Done = () => AllSelected(sel),
+                });
+                cfg.Steps.Add(WalkStep(sel, "Leave the station", "Tap the street", "Their ground now. Stay together.", () =>
+                {
+                    var c = CrewCentre(); if (!c.HasValue) return null; var corner = NextCorner();
+                    if (!corner.HasValue) return StreetNear(c.Value, 14f);
+                    var way = corner.Value - c.Value; way.y = 0f; return StreetNear(c.Value, 14f, Mathf.Atan2(way.z, way.x) * Mathf.Rad2Deg);   // towards the first corner
+                }));
+            }
+            var turf = AwayGoal("turf", "Take a corner", "Beat the crew on the marked corner, then stand on it", "Corner taken."); turf.WorldTarget = NextCorner; turf.Follow = CrewBusy;
+            turf.Enter = () => { d.ProgAway = 1; };
+            cfg.Steps.Add(turf);
+            var firms = AwayGoal("rivals", "Beat their lads", "Fight the rival firm on the streets", "They know your name now."); firms.Say = () => "Fight the rival firm on the streets" + Count(2, "rivals"); firms.Follow = CrewBusy; cfg.Steps.Add(firms);
+            cfg.Steps.Add(AwayGoal("awaymatchday", "Win the away end", "Walk to the away end and GUARD it", "The end is yours."));
+            cfg.Steps.Add(AwayGoal("extraction", "Bring them home", "Tap EXTRACT. Everybody goes back to the station", StoryLines.AwayOutro));
+            return cfg;
+        }
+        static Wp15FtueStep AwayGoal(string id, string goal, string line, string result) => new Wp15FtueStep { Free = true, Goal = goal, Instruction = line, Result = result, WorldSize = 240f, Done = () => StepDone(2, id) };
 
         // ── Settings › Replay basics ─────────────────────────────────────────
         /// <summary>True once the player is past level 1 (or the campaign is old/complete): "Replay basics" is worth showing.</summary>

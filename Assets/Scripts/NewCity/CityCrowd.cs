@@ -219,10 +219,15 @@ namespace HooliganManager.NewCity
         System.Collections.IEnumerator Bake()
         {
             var map = new Dictionary<(int, int, int), Bucket>();
+            for (float until = Time.unscaledTime + 3f; NewCityHooligan.Active && !CityPointRegistry.Get(NewCityHooligan.PlayerEntry) && Time.unscaledTime < until;) yield return null;   // the entry point loads with its area
             var sw = System.Diagnostics.Stopwatch.StartNew();
             foreach (var g in GroupsNearestFirst())
             {
-                var library = libraries[(int)g.kit];
+                // 25 Dec: on our own away trip the travelling fans at the station are OURS (green); in Home and Police they stay the visitors (blue)
+                bool ours = NewCityHooligan.Active && NewCityHooligan.Area == CityAreaId.A4_RailwayStationYard && !CityGameplay.HomeMode && g.kit == Kit.Rival && g.name != null && g.name.StartsWith("Away:");
+                int kit = ours ? (int)Kit.Home : (int)g.kit;
+                var clear = NewCityHooligan.Active && !g.walk ? CityPointRegistry.Get(NewCityHooligan.PlayerEntry) : null;   // the crew steps out here: nobody of the crowd stands inside them
+                var library = libraries[kit];
                 if (!library || library.variants == null || library.variants.Length == 0) continue;
                 var random = new System.Random(g.seed);
                 if (g.walk && g.line)
@@ -252,12 +257,13 @@ namespace HooliganManager.NewCity
                 }
                 foreach (var (pos, rot) in Spots(g, random))
                 {
+                    if (clear && (pos.x - clear.transform.position.x) * (pos.x - clear.transform.position.x) + (pos.z - clear.transform.position.z) * (pos.z - clear.transform.position.z) < 64f) continue;
                     int action = g.actions[random.Next(g.actions.Length)] % library.variants.Length;
                     int phase = g.still ? 0 : random.Next(3);
-                    var key = ((int)g.kit, action, g.still ? -1 : phase);
+                    var key = (kit, action, g.still ? -1 : phase);
                     if (!map.TryGetValue(key, out var bucket))
                     {
-                        bucket = new Bucket { kit = (int)g.kit, mat = mats[(int)g.kit], impostor = impostorMats[(int)g.kit], variant = library.variants[action], action = action, phase = phase, still = g.still };
+                        bucket = new Bucket { kit = kit, mat = mats[kit], impostor = impostorMats[kit], variant = library.variants[action], action = action, phase = phase, still = g.still };
                         map.Add(key, bucket); buckets.Add(bucket);
                     }
                     bucket.list.Add(Matrix4x4.TRS(pos, rot, Vector3.one * bakedScale));

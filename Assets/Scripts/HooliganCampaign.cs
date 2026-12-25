@@ -63,8 +63,13 @@ public static class HooliganCampaign
     /// <summary>Away area for the session: the campaign level's area when it is live and the player picked its destination, else the classic A4.</summary>
     public static CityAreaId AwayArea(PlayerData d)
     {
-        var c = Next();
-        if (c != null && c.level != 12 && d != null && string.Equals(d.LastSelectedDestination, c.destination, System.StringComparison.OrdinalIgnoreCase)) return c.area;
+        // 25 Dec: the ground follows the destination (a won chapter too: the crew still has to bring the trip home)
+        if (d != null && !string.IsNullOrEmpty(d.LastSelectedDestination))
+            for (int i = 0; i < All.Length; i++)
+            {
+                var c = All[i]; if (c.level == 12 || c.level - 8 > PlayerProgression.CampaignStage()) continue;
+                if (string.Equals(d.LastSelectedDestination, c.destination, System.StringComparison.OrdinalIgnoreCase) && Live(c)) return c.area;
+            }
         return CityAreaId.A4_RailwayStationYard;
     }
 }

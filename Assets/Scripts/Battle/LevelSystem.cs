@@ -491,7 +491,7 @@ public class LevelSystem : MonoBehaviour
         if(gameObject.scene.name=="Gameplay")
         {
             var data=GameManager.Data;var mission=CampaignMissions.Active(data);var progress=CampaignMissions.Progress(data);
-            if(_levelTitle)_levelTitle.text=$"MISSION {mission.number:00}";
+            if(_levelTitle)_levelTitle.text=CampaignMissions.Label(mission.number);
             if(_objectiveText)_objectiveText.text=$"{mission.title}  {progress.complete}/{progress.total}";
             if(_objectiveFill)_objectiveFill.fillAmount=progress.total>0?(float)progress.complete/progress.total:0;
             return;

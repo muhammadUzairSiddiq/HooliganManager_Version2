@@ -143,6 +143,10 @@ namespace HooliganManager.UIKit.Wp15
             nudgeAt = Time.unscaledTime;
         }
         float nudgeAt = -9f;
+        /// <summary>Open play: the card stays at the top (at the bottom it covered the FIGHT / PAY choice).</summary>
+        public bool KeepTop;
+        /// <summary>True when the lesson hands a tap at this point to the game: inside the ring of a target whose tap is not taken by the veil.</summary>
+        public bool LetsThrough(Vector2 screen) => Canvas.gameObject.activeInHierarchy && HasTarget && passThrough && Grow(TargetScreenRect, 12f * Mathf.Max(.01f, Canvas.scaleFactor)).Contains(screen);
 
         static void Fixed(RectTransform rt, float w, float h)
         {
@@ -319,7 +323,7 @@ namespace HooliganManager.UIKit.Wp15
             // 23 Dec: a world target must never sit under the card. Ftue pans once; if it is still under it 1.5 s later the card docks bottom-centre
             bool under = visible && !ui && card.gameObject.activeSelf && CardScreenRect().Overlaps(new Rect(sr.x - 24f, sr.y - 24f, sr.width + 48f, sr.height + 48f));
             TargetUnderCard = under;
-            if (!under) underSince = -1f; else if (underSince < 0f) underSince = Time.unscaledTime;
+            if (!under || KeepTop) underSince = -1f; else if (underSince < 0f) underSince = Time.unscaledTime;
             else if (!dockBottom && Time.unscaledTime - underSince > 1.5f) { dockBottom = true; Dock(); }
             if (visible && ui && card.gameObject.activeSelf)
             {   // 24 Dec layout audit: a UI target is never under the card. Top slot by default; a target in the top half that the

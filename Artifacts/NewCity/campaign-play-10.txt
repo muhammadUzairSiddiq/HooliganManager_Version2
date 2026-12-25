@@ -1,0 +1,17 @@
+CAMPAIGN L10  passed, off-nav 0, crew lost at worst 0, errors 0, runner ok  2026-12-25T14:06:18
+   0.0  in A8_OldTown, crew 8, stage 2
+   0.1  STEP 1/2 Win the Shambles yard | Attack the Old Town Elite
+   1.7  shot step1
+   2.2  attack Old Town Elite, 3 left, crew 8, distance 50
+  12.2  attack Old Town Elite, 3 left, crew 8, distance 2
+  13.8  shot step1
+  15.2    mission rivals: up 49hp hostile True police False escort False at (-152, 0, -56); up 23hp hostile True police False escort False at (-150, 0, -58); up 54hp hostile True police False escort False at (-151, 0, -56)
+  25.9  shot step1
+  26.9  STEP 2/2 Settle the square | Beat them, or tap PAY to settle
+  28.5  shot step2
+  29.0  PAY offered: True
+  30.5  shot pay
+  30.5  paid: True
+  31.5    mission rivals: up 70hp hostile True police False escort False at (-207, 0, 10); up 70hp hostile True police False escort False at (-204, 0, 16); up 70hp hostile True police False escort False at (-217, 0, 22)
+  31.8  DONE stage 3
+  33.8  shot end

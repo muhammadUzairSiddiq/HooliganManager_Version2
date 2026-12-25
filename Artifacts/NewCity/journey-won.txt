@@ -1,0 +1,26 @@
+JOURNEY won: 6 passed, 0 failed, errors 0, runner ok  2026-12-25T19:24:09
+Editor Play mode, isolated save, real pointer presses.
+   3.9  tap Play
+   4.1     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1408.08, 99.83), mice 1, selected none
+   5.3  tap Home
+  19.4  PASS Home opens the home streets: A1_MarketStreet
+  28.3  tap Play
+  28.5     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1417.33, 98.79), mice 1, selected none
+  29.7  tap Away
+  31.9  tap Start trip
+  32.2     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1581.12, 123.78), mice 1, selected none
+  44.4  PASS a trip after Home opens the away ground: A4_RailwayStationYard
+  44.4  tap Btn_Next
+  44.7     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1715.14, 163.61), mice 1, selected none
+  45.9  tap Skip tutorial
+  49.6  PASS the card says Away level 1 complete
+  49.6  PASS Away is on level 2
+  49.6  tap Next trip
+  49.8     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (750.50, 472.44), mice 1, selected none
+  57.8  PASS NEXT TRIP opens the trip page
+  58.2  tap IconBtn_Back
+  58.4     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (92.00, 996.02), mice 1, selected none
+  59.5  tap Play
+  59.7     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1418.40, 89.44), mice 1, selected none
+  61.2  tap Home
+  73.9  PASS Home after a trip opens the home streets: A1_MarketStreet

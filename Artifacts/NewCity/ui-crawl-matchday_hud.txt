@@ -1,0 +1,69 @@
+UI CRAWL matchday_hud: buttons 47, screens 18, shots 18, screens with old UI 0, old graphics 0, errors 0, runner ok  2026-12-25T16:38:59
+Editor Play mode, isolated save.
+OLD GRAPHICS:
+LOG:
+  34.2  screen 01_start: 0 old
+  34.5  press NewsFeed/FeedToasts/Toast0 "The crew is at Home Territory."
+  35.9  screen 02_hud-The-crew-is-at-Home-Territory: 0 old
+  36.1  press Landscape/NewsFeed/NewsToggle "EVENT FEED"
+  36.9  press SafeArea/Landscape/Frame "8"
+  37.5  press Landscape/Border/LocateSelected ""
+  38.0  screen 03_hud-LocateSelected: 0 old
+  38.2  press Landscape/Border/ZoomOut ""
+  38.7  press Landscape/Border/ZoomIn ""
+  39.3  press Viewport/Content/SelectedMember2 "L"
+  39.8  press Landscape/Journey/Next "SHOW ME"
+  40.3  screen 04_hud-SHOW-ME: 0 old
+  40.8  press Landscape/SelectionCoach/CrewAccess "CREW"
+  41.9  screen 05_hud-CREW: 0 old
+  42.1  press Content/CrewRow/Action "DESELECT"
+  42.8  press Content/CrewRow/Follow "FOLLOW"
+  43.3  screen 06_hud-FOLLOW: 0 old
+  43.5  press Landscape/SelectionCoach/DeselectAll "DESELECT"
+  44.0  screen 07_hud-DESELECT: 0 old
+  44.2  press Landscape/CityTop/Manage ""
+  45.5  screen 08_hud-Manage: 0 old
+  45.6  not pressed (leaves the mode): Content/Row/Action ENTER HOME
+  45.6  press Content/Row/Action "PAUSE"
+  46.2  screen 09_hud-PAUSE: 0 old
+  46.5  not pressed (leaves the mode): PauseOverlay/PauseCard/Abort ABORT BATTLE
+  46.5  press PauseOverlay/PauseCard/SoundMotion "SOUND & MOTION"
+  47.1  screen 10_hud-SOUND-MOTION: 0 old
+  47.2  not pressed (leaves the mode): SettingsOverlay/Settings/TravelPace PACE: BRISK
+  47.2  press SettingsOverlay/Settings/MusicMute "MUSIC: ON"
+  47.8  press SettingsOverlay/Settings/MusicMute "MUSIC: MUTED"
+  48.3  press SettingsOverlay/Settings/AudioCredits "AUDIO CREDITS"
+  48.9  press SettingsOverlay/Settings/MovementMode "TAP: WALK"
+  49.4  press SettingsOverlay/Settings/MovementMode "TAP: RUN"
+  50.0  press SettingsOverlay/Settings/Performance "TOGGLE 30 / 60 FPS"
+  50.5  press SettingsOverlay/Settings/Performance "FRAME LIMIT: 30 FPS"
+  51.1  press SettingsOverlay/Settings/ReducedMotion "MOTION: FULL"
+  51.6  press SettingsOverlay/Settings/ReducedMotion "MOTION: REDUCED"
+  52.2  press SettingsOverlay/Settings/SfxMute "EFFECTS: ON"
+  52.7  press SettingsOverlay/Settings/SfxMute "EFFECTS: MUTED"
+  53.2  press SettingsOverlay/Settings/CloseSettings "SAVE & CLOSE"
+  53.8  press PauseOverlay/PauseCard/Resume "BACK TO THE STREETS"
+  54.3  press NewsFeed/FeedToasts/Toast0 "AUDIO CREDITS · MUSIC (CC0 1."
+  54.9  screen 11_hud-AUDIO-CREDITS-MUSIC-CC0-1: 0 old
+  55.1  press Journey/GoalIcons/Tap ""
+  55.6  press Landscape/SelectionCoach/SelectAll "SELECT ALL"
+  56.1  screen 12_hud-SELECT-ALL: 0 old
+  56.3  press Landscape/CityTop/Base "HOOLIGAN MANAGER"
+  56.9  press Content/Row/Action "UPGRADE"
+  57.5  press Content/Row/Action "BUILD"
+  58.1  screen 13_hud-BUILD: 0 old
+  58.3  press Safe/Frame/RecruitmentPin ""
+  59.3  screen 14_hud-RecruitmentPin: 0 old
+  59.5  press CurrencyBar/Chip_cash/IconBtn_Add_cash ""
+  60.8  screen 15_hud-IconBtn-Add-cash: 0 old
+  60.9  press WP15 Shop/SafeArea/Btn_Restore "Restore"
+  61.6  screen 16_hud-Restore: 0 old
+  61.8  press Panel/Buttons/Btn_OK "OK"
+  62.3  press Content/Card_gems_medium/Btn_TEST · £4.99 "TEST · £4.99"
+  62.9  screen 17_hud-TEST-4-99: 0 old
+  63.1  press Safe/Panel/Btn_Buy (test) "Buy (test)"
+  63.9  screen 18_hud-Buy-test: 0 old
+  64.0  press Panel/Buttons/Btn_Nice "Nice"
+  64.6  press Content/Card_cash_pack/Btn_TEST · £4.99 "TEST · £4.99"
+  65.1  press Safe/Panel/Btn_Cancel "Cancel"
+  65.7  press Content/Card_gems_large/Btn_TEST · £9.99 "TEST · £9.99"

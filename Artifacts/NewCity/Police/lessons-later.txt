@@ -1,0 +1,28 @@
+RESULT 27 PASS / 0 FAIL / 0 SKIP (area not live), console errors 0
+PASS L8: the career with 7 lessons done is offered CONTAINER YARD FIGHT
+PASS L8 lesson 108 started in A7_EastDocks
+PASS L8 no briefing, the clock is live (Live)
+PASS L8 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
+PASS L8 every team has a position
+PASS L8 group DOCK LADS is on the street
+PASS L8 group QUAY LADS is on the street
+PASS L8 one objective (1)
+PASS L8 still running after 25 s, not failed
+PASS L9: the career with 8 lessons done is offered CHURCH SQUARE TO THE STATION
+PASS L9 lesson 109 started in A8_OldTown
+PASS L9 no briefing, the clock is live (Live)
+PASS L9 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
+PASS L9 every team has a position
+PASS L9 group AWAY FANS is on the street
+PASS L9 group LOCAL LADS is on the street
+PASS L9 one objective (1)
+PASS L9 still running after 25 s, not failed
+PASS L10: the career with 9 lessons done is offered HOLD THE PROMENADE
+PASS L10 lesson 110 started in A5_Seafront
+PASS L10 no briefing, the clock is live (Live)
+PASS L10 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
+PASS L10 every team has a position
+PASS L10 group ARCADE FIRM is on the street
+PASS L10 group BEACH FIRM is on the street
+PASS L10 one objective (1)
+PASS L10 still running after 25 s, not failed

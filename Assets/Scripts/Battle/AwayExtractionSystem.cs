@@ -81,6 +81,6 @@ public sealed class AwayExtractionSystem : MonoBehaviour
         IsExtracting=false;
         CampaignMissions.RecordAction(d,"extraction","departed");
         BattleManager.instance.PersistBattleProgress();
-        CityGameplay.Instance.CheckCampaignCompletion();
+        if(!CityGameplay.Instance.CheckCampaignCompletion())GameManager.instance?.ReturnToDashboard();   // 25 Dec: a trip without a reward left (Seafront, a repeat) still goes home
     }
 }

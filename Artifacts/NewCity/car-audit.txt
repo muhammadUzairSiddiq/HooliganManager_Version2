@@ -1,0 +1,55 @@
+CAR AUDIT: 0 vehicles, 0 sunk more than 3 cm, 0 floating more than 5 cm
+MODEL Bus_SingleDeck pivot to wheel bottom 0.000 size 3.06 x 3.07 x 11.11 parts 7 tris 4172 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Estate_Green pivot to wheel bottom 0.000 size 2.10 x 1.51 x 4.89 parts 12 tris 4164 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Estate_Red pivot to wheel bottom 0.000 size 2.10 x 1.51 x 4.89 parts 12 tris 4164 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Estate_Silver pivot to wheel bottom 0.000 size 2.10 x 1.51 x 4.89 parts 12 tris 4164 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Estate_Teal pivot to wheel bottom 0.000 size 2.10 x 1.51 x 4.89 parts 12 tris 4164 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Hatchback_Blue pivot to wheel bottom 0.000 size 2.02 x 1.50 x 4.17 parts 11 tris 3914 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Hatchback_Orange pivot to wheel bottom 0.000 size 2.02 x 1.50 x 4.17 parts 11 tris 3914 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Hatchback_Red pivot to wheel bottom 0.000 size 2.02 x 1.50 x 4.17 parts 11 tris 3914 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Hatchback_Silver pivot to wheel bottom 0.000 size 2.02 x 1.50 x 4.17 parts 11 tris 3914 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Hatchback_White pivot to wheel bottom 0.000 size 2.02 x 1.50 x 4.17 parts 11 tris 3914 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Hatchback_Yellow pivot to wheel bottom 0.000 size 2.02 x 1.50 x 4.17 parts 11 tris 3914 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Saloon_Black pivot to wheel bottom 0.000 size 2.10 x 1.47 x 4.86 parts 11 tris 4094 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Saloon_Blue pivot to wheel bottom 0.000 size 2.10 x 1.47 x 4.86 parts 11 tris 4094 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Saloon_Grey pivot to wheel bottom 0.000 size 2.10 x 1.47 x 4.86 parts 11 tris 4094 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Saloon_Maroon pivot to wheel bottom 0.000 size 2.10 x 1.47 x 4.86 parts 11 tris 4094 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_Saloon_White pivot to wheel bottom 0.000 size 2.10 x 1.47 x 4.86 parts 11 tris 4094 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_SUV_Black pivot to wheel bottom 0.000 size 2.18 x 1.77 x 4.66 parts 12 tris 4314 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_SUV_Blue pivot to wheel bottom 0.000 size 2.18 x 1.77 x 4.66 parts 12 tris 4314 mats M_Livery_Police,M_Emissive_Lights
+MODEL Car_SUV_Silver pivot to wheel bottom 0.000 size 2.18 x 1.77 x 4.66 parts 12 tris 4314 mats M_Livery_Police,M_Emissive_Lights
+MODEL PoliceCar pivot to wheel bottom 0.000 size 2.10 x 1.65 x 4.89 parts 18 tris 4472 mats M_Livery_Police,M_Emissive_Lights
+MODEL PoliceRiotVan pivot to wheel bottom 0.000 size 2.42 x 2.80 x 6.18 parts 18 tris 5785 mats M_Livery_Police,M_Emissive_Lights
+MODEL PoliceVan pivot to wheel bottom 0.000 size 2.42 x 2.80 x 6.08 parts 18 tris 4747 mats M_Livery_Police,M_Emissive_Lights
+MODEL PoliceWaterCannon pivot to wheel bottom -2.720 size 3.02 x 6.46 x 8.15 parts 17 tris 5331 mats M_Livery_Police,M_Emissive_Lights
+MODEL Taxi_Cab pivot to wheel bottom 0.000 size 2.24 x 1.99 x 4.70 parts 12 tris 4202 mats M_Livery_Police,M_Emissive_Lights
+MODEL Van_Panel_Blue pivot to wheel bottom 0.000 size 2.42 x 2.64 x 6.08 parts 12 tris 4331 mats M_Livery_Police,M_Emissive_Lights
+MODEL Van_Panel_Silver pivot to wheel bottom 0.000 size 2.42 x 2.64 x 6.08 parts 12 tris 4331 mats M_Livery_Police,M_Emissive_Lights
+MODEL Van_Panel_White pivot to wheel bottom 0.000 size 2.42 x 2.64 x 6.08 parts 12 tris 4331 mats M_Livery_Police,M_Emissive_Lights
+  A1 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A1_MarketStreet_0_0_lod0 (as local 0.020)
+  A1 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A1_MarketStreet_0_0_lod0 (as local 0.020)
+  A1 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A1_MarketStreet_0_0_lod0 (as local 0.020)
+A1: 0 parked, worst gap 0.000 ()
+  A2 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A2_StadiumQuarter_0_-2_lod1 (as local none)
+  A2 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A2_StadiumQuarter_0_-2_lod1 (as local none)
+A2: 0 parked, worst gap 0.000 ()
+  A3 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A3_CivicSquare_0_0_lod2 (as local none)
+  A3 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A3_CivicSquare_0_-1_lod1 (as local none)
+  A3 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A3_CivicSquare_0_-1_lod1 (as local none)
+A3: 0 parked, worst gap 0.000 ()
+  A4 lane y 0.000 -> 0.000 ground under it 0.045 Zebra crossings (as local none)
+A4: 0 parked, worst gap 0.000 ()
+  A5 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A5_Seafront_0_0_lod0 (as local none)
+A5: 0 parked, worst gap 0.000 ()
+  A6 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A6_NorthEnd_-1_0_lod2 (as local none)
+  A6 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A6_NorthEnd_-1_0_lod2 (as local none)
+  A6 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A6_NorthEnd_1_0_lod1 (as local none)
+A6: 0 parked, worst gap 0.000 ()
+  A7 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A7_EastDocks (as local none)
+  A7 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A7_EastDocks (as local none)
+  A7 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A7_EastDocks_0_-2_lod0 (as local none)
+A7: 0 parked, worst gap 0.000 ()
+  A8 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A8_OldTown_0_-1_lod0 (as local none)
+  A8 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A8_OldTown_0_-1_lod0 (as local none)
+  A8 lane y 0.000 -> 0.000 ground under it 0.020 NewCity_A8_OldTown_-1_0_lod1 (as local none)
+A8: 0 parked, worst gap 0.000 ()

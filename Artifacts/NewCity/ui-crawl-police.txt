@@ -1,0 +1,22 @@
+UI CRAWL police: buttons 14, screens 4, shots 4, screens with old UI 0, old graphics 0, errors 0, runner ok  2026-12-25T16:41:57
+Editor Play mode, isolated save.
+OLD GRAPHICS:
+LOG:
+  18.0  screen 01_briefing: 0 old
+  20.6  not pressed (leaves the mode): Safe/Frame/Menu SAVE & MENU
+  20.6  press Police HUD (WP10)/SafeArea/Btn_DEPLOY "DEPLOY"
+  21.3  screen 02_briefing-DEPLOY: 0 old
+  21.6  press Frame/NewsFeed/NewsToggle "EVENT FEED"
+  22.2  press Frame/Officers/SelectAll "SELECT ALL"
+  22.8  screen 03_briefing-SELECT-ALL: 0 old
+  23.8  press Minimap/Frame/MapZoomOut "-"
+  24.5  press Frame/Officers/DeselectAll "DESELECT"
+  25.0  press Viewport/Content/TeamB "Team B (Standby) <size=80%>4/4</size>"
+  25.6  press Minimap/Frame/MapZoomIn "+"
+  26.1  press Frame/Transport/Follow "FOLLOW"
+  26.7  press Frame/Transport/Follow "FOLLOWING"
+  27.2  press Viewport/Content/TeamA "Team A (Standby) <size=80%>4/4</size>"
+  27.8  press Safe/Frame/Dispatch "DISPATCH"
+  28.4  press Viewport/Content/TeamA "Team A (Standby) <size=80%>2/4 · 2 ON A CALL</size>"
+  28.9  screen 04_briefing-Team-A-Standby-size-80-2-4-2-ON-A-CALL-size: 0 old
+  29.1  press Minimap/Frame/Feed ""

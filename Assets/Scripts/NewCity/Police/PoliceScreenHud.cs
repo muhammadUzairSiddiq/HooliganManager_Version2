@@ -289,7 +289,9 @@ namespace HooliganManager.NewCity.Police
             var wash = LandscapeUI.Rect("TacticalWash", mapFrame, 0, 0, 330, 220).gameObject.AddComponent<Image>();
             wash.color = new Color(.01f, .02f, .03f, .08f); wash.raycastTarget = false;
             iconLayer = LandscapeUI.Rect("Icons", mapFrame, 0, 0, 330, 220); HooliganManager.UIKit.Wp15.Wp15MinimapLook.Outline(iconLayer);   // 23 Dec: 1 px dark outline on dots
-            var heading = LandscapeUI.Text("MapHeading", mapFrame, "MINIMAP                         N", 8, 5, 294, 23, 14, LandscapeUI.White, true); heading.raycastTarget = false;
+            var strip = LandscapeUI.Rect("MapHeader", mapFrame, 0, 0, 330, 30).gameObject.AddComponent<Image>(); strip.color = new Color(.03f, .07f, .10f, .92f); strip.raycastTarget = false;   // 25 Dec: the title has its own bar, as on the Hooligan map
+            var heading = LandscapeUI.Text("MapHeading", mapFrame, "MINIMAP", 10, 4, 200, 23, 15, LandscapeUI.White, true); heading.raycastTarget = false;
+            var north = LandscapeUI.Text("MapNorth", mapFrame, "N", 300, 4, 22, 23, 15, LandscapeUI.White, true); north.raycastTarget = false;
             LandscapeUI.Button("MapZoomIn", mapFrame, "+", 290, 36, 32, 32).onClick.AddListener(() => zoom = Mathf.Clamp(zoom * .8f, .35f, 1f));
             LandscapeUI.Button("MapZoomOut", mapFrame, "-", 290, 74, 32, 32).onClick.AddListener(() => zoom = Mathf.Clamp(zoom * 1.25f, .35f, 1f));
             foreach (var n in new[] { "MapZoomIn", "MapZoomOut" }) { var t = mapFrame.Find(n)?.GetComponentInChildren<TextMeshProUGUI>(); if (t) { LandscapeUI.Place(t.rectTransform, 0, 0, 32, 32); t.enableAutoSizing = false; t.fontSize = 24; t.overflowMode = TextOverflowModes.Overflow; } }   // 25 Dec: the standard side margins left no room for the sign on a 32 px button
@@ -469,7 +471,7 @@ namespace HooliganManager.NewCity.Police
             foreach (var (b, t, team) in rows)
             {
                 if (!team) continue;
-                string note = team.Note.Length > 0 ? " · " + team.Note : "";
+                string note = team.Note.Length > 0 ? " · " + team.Note : team.Busy.Count > 0 ? $" · {team.Busy.Count} ON A CALL" : "";
                 if (rings.TryGetValue(team, out var ring)) { ring.Set(team.HealthPercent / 100f, team.Stamina / 100f); Set(t, $"{team.TeamTitle}\n<size=80%>{team.Available}/{team.Strength}{note}</size>"); }
                 else                 Set(t, $"{team.TeamTitle} · {team.UnitName}\n<size=80%>{team.Available}/{team.Strength} on duty · HP {team.HealthPercent:0}% · STA {team.Stamina:0}%{note}</size>");
                 if (bars.TryGetValue(team, out var br)) { br.hp.anchorMax = new Vector2(Mathf.Clamp01(team.HealthPercent / 100f), 1); br.sta.anchorMax = new Vector2(Mathf.Clamp01(team.Stamina / 100f), 1); }

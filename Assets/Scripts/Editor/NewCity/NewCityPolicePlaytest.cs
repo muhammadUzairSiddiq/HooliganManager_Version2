@@ -245,6 +245,9 @@ namespace HooliganManager.NewCity.EditorTools
             foreach (var c in UnityEngine.Object.FindObjectsByType<CityCrowd>(FindObjectsInactive.Include, FindObjectsSortMode.None)) c.enabled = true;
             var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
             if (urp) { float sd = urp.shadowDistance; urp.shadowDistance = 0; yield return .2f; parts.Add(Probe("no shadows at all")); urp.shadowDistance = sd; }
+            var ao = Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>().Where(x => x && x.isActive && x.GetType().Name.Contains("AmbientOcclusion")).ToList();
+            foreach (var x in ao) x.SetActive(false); yield return .2f; parts.Add(Probe($"no SSAO ({ao.Count})")); foreach (var x in ao) x.SetActive(true);
+            NewCityOutlines.Enabled = false; yield return .8f; parts.Add(Probe("no passer-by outlines")); NewCityOutlines.Enabled = true;
             var area = UnityEngine.Object.FindObjectsByType<CityArea>(FindObjectsSortMode.None).FirstOrDefault(a => a.Id == target);
             if (area)
                 foreach (var name in new[] { "Traffic (moving, visual only)", "Dusk light pools", "Signs", "Props", "Vehicles", "Trees", "Crowds" })

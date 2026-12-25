@@ -20,7 +20,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             var cover = Wp15CoverImage.Create(Back, Resources.Load<Texture2D>(Wp15CoverImage.MenuBackgroundPath));
             cover.image.color = new Color(.36f, .38f, .42f, 1f);
-            var dim = Wp15Ui.Dim(Back, false); dim.color = new Color(.02f, .03f, .06f, .62f);
+            var dim = Wp15Ui.Dim(Back, false); dim.color = new Color(.02f, .03f, .06f, .62f); dim.raycastTarget = true;   // 25 Dec: a tap on an empty place must not press the menu page below
             var back = Wp15Ui.IconButton(Safe, "back", "Back", Wp15Anchor.TopLeft, 60, 50, 110);
             back.Clicked += Hide;
             var title = Wp15Ui.Text(Safe, Title, Wp15Anchor.TopLeft, 200, 50, 700, 110, 80, T.text, true);
@@ -80,20 +80,22 @@ namespace HooliganManager.UIKit.Wp15
 
     // =====================================================================================================================
     /// <summary>Mockup 09: the crew as cards (unit portrait in the team frame, name, role, level, HP / STR) and the firm's stats.</summary>
-    public sealed class Wp15CrewScreen : Wp15FirmPage
+    public sealed partial class Wp15CrewScreen : Wp15FirmPage
     {
-        static Wp15CrewScreen instance;
+        static Wp15CrewScreen instance; Wp15Button[] tabs; int tab;
         protected override string Title => "Crew";
 
         public static Wp15CrewScreen Open()
         {
             if (!instance) { instance = Create<Wp15CrewScreen>("WP15 Crew", 400); if (Application.isPlaying) DontDestroyOnLoad(instance.gameObject); }
-            instance.spawnAt = null; instance.closed = null;
+            instance.spawnAt = null; instance.closed = null; instance.tab = 0;
             instance.canvas.sortingOrder = BattleManager.instance ? 30400 : 400;   // in a match: above the city HUD, below the popups
             instance.Show(); return instance;
         }
 
         /// <summary>24 Dec developer: the same page in Home territory. New lads appear at <paramref name="at"/>; <paramref name="onClosed"/> runs on Back.</summary>
+        /// <summary>Opens on a tab: 0 Crew, 1 Recovery, 2 Power-ups, 3 Upgrades.</summary>
+        public static Wp15CrewScreen OpenTab(int t) { var s = Open(); s.tab = Mathf.Clamp(t, 0, 3); s.Rebuild(); return s; }
         public static Wp15CrewScreen OpenInCity(Vector3 at, System.Action onClosed = null)
         { var s = Open(); s.spawnAt = at; s.closed = onClosed; return s; }
 
@@ -102,11 +104,20 @@ namespace HooliganManager.UIKit.Wp15
         public override void Hide() { base.Hide(); var c = closed; closed = null; c?.Invoke(); }
         void OnDestroy() { if (instance == this) instance = null; }
 
-        protected override void Build() => Header();
+        protected override void Build()
+        {
+            Header();
+            tabs = Rail(Safe, new[] { "Crew", "Recovery", "Power-ups", "Upgrades" }, new[] { "crew", "medkit", "special", "attack" }, i => { if (i == tab) return; tab = i; Rebuild(); });
+        }
 
         protected override void Rebuild()
         {
-            NewContent(0, 0, 0, 0);
+            for (int i = 0; i < tabs.Length; i++) tabs[i].SetAccent(i == tab ? Wp15Accent.Reward : Wp15Accent.Steel);
+            { int hurt = 0; if (Data?.RecruitedAgents != null) foreach (var a in Data.RecruitedAgents) if (a != null && a.NeedsCare) hurt++; tabs[1].SetBadge(hurt); }
+            if (tab == 1) { BuildRecovery(); return; }
+            if (tab == 2) { BuildBoosts(); return; }
+            if (tab == 3) { BuildUpgrades(); return; }
+            NewContent(410, 0, 0, 0);
             var d = Data; var roster = new List<AgentData>();
             if (d?.RecruitedAgents != null) foreach (var a in d.RecruitedAgents) if (a != null) roster.Add(a);
 
@@ -360,7 +371,7 @@ namespace HooliganManager.UIKit.Wp15
                 { var le = t.gameObject.AddComponent<LayoutElement>(); le.minWidth = 0; le.preferredWidth = 0; le.flexibleWidth = 1; }   // 25 Dec: every tile gets the same share of the row (locked tiles were squeezed)
                 if (next) { var o = t.gameObject.AddComponent<Outline>(); o.effectColor = Wp15Glass.Gold; o.effectDistance = new Vector2(3, -3); }
                 if (!isDone && !next) { Wp15Ui.Image("Lock", t.transform, Wp15Anchor.Center, 0, 0, 70, 70, Wp15Atlas.Icon("lock"), new Color(1, 1, 1, .75f)).preserveAspect = true; continue; }
-                Wp15Ui.Text(t.transform, n.ToString(), Wp15Anchor.Center, 0, -14, 120, 70, 56, Color.white, true, TextAlignmentOptions.Center);
+                Wp15Ui.Text(t.transform, police || n <= 7 ? n.ToString() : n == 12 ? "HQ" : "A" + (n - 6), Wp15Anchor.Center, 0, -14, 120, 70, 56, Color.white, true, TextAlignmentOptions.Center);
                 if (isDone) Wp15Premium.Stars(t.transform, Wp15Anchor.Center, 0, 40, PlayerProgression.GetStars(mode, n), PlayerProgression.MaxStars, 34);   // best stars (cc4358f1)
                 else { var nx = Wp15Ui.Text(t.transform, "NEXT", Wp15Anchor.Center, 0, 40, 120, 30, 20, Wp15Glass.GoldLight, false, TextAlignmentOptions.Center); nx.fontStyle = FontStyles.Bold; nx.characterSpacing = 6; if (Application.isPlaying) nx.gameObject.AddComponent<Wp15Pulse>().amount = .12f; }
             }

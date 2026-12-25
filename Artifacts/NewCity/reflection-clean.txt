@@ -1,0 +1,16 @@
+Assets/NewCity/Scenes/NewCity_A1_MarketStreet/Reflection_Day.exr: cleaned 487 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A1_MarketStreet/Reflection_MatchdayDusk.exr: cleaned 470 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter/Reflection_Day.exr: cleaned 2261 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A2_StadiumQuarter/Reflection_MatchdayDusk.exr: cleaned 2168 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A3_CivicSquare/Reflection_Day.exr: cleaned 1813 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A3_CivicSquare/Reflection_MatchdayDusk.exr: cleaned 1684 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/Reflection_Day.exr: cleaned 612 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A4_RailwayStationYard/Reflection_MatchdayDusk.exr: cleaned 553 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A5_Seafront/Reflection_Day.exr: cleaned 648 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A5_Seafront/Reflection_MatchdayDusk.exr: cleaned 632 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A6_NorthEnd/Reflection_Day.exr: cleaned 1728 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A6_NorthEnd/Reflection_MatchdayDusk.exr: cleaned 1678 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A7_EastDocks/Reflection_Day.exr: cleaned 117 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A7_EastDocks/Reflection_MatchdayDusk.exr: cleaned 36 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A8_OldTown/Reflection_Day.exr: cleaned 2164 of 98304 pixels (768x128, RGBAFloat), highest was 65504
+Assets/NewCity/Scenes/NewCity_A8_OldTown/Reflection_MatchdayDusk.exr: cleaned 2060 of 98304 pixels (768x128, RGBAFloat), highest was 65504

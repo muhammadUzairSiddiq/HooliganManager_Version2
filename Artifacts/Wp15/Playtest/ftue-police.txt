@@ -1,26 +1,27 @@
-WP15 FTUE PLAYTEST POLICE 2026-12-25 09:16:19  (editor Play mode, real buttons and events, isolated saves, QA PlayerPrefs prefix; no device claim)
-RESULT 14 PASS / 1 FAIL, console errors 0
+WP15 FTUE PLAYTEST POLICE 2026-12-25 19:38:52  (editor Play mode, real buttons and events, isolated saves, QA PlayerPrefs prefix; no device claim)
+RESULT 16 PASS / 0 FAIL, console errors 0
      story intro skipped (marked seen under the QA prefix)
 PASS Police mode running (A3 Civic Square, new career with the tutorial not done)
      the FTUE did not start by itself within 30 s; starting it through TryStart
 PASS FTUE 'police' started by the game's own hook (WP15 FTUE police)
 PASS 7 steps (expected 7)
-     DIAG step 1 Teams: world target null; op.Selected , PendingTask Standby, Allowed==null True, buttons Button PATROL inactive,TeamA active,Button PATROL inactive; coach HasTarget True TargetScreenRect (x:33.60, y:255.60, width:326.40, height:60.00); veil activeSelf True alpha 0.50
+     DIAG step 1 Teams: world target null; op.Selected , PendingTask Standby, Allowed==null True, buttons Button PATROL inactive,Button PATROL inactive,TeamA active; coach HasTarget True TargetScreenRect (x:33.60, y:255.60, width:326.40, height:60.00); veil activeSelf True alpha 0.50
 PASS step 1/7 'Teams' completed by its real event in 3 s via: tap Btn_DEPLOY [blocked on screen by nothing (no raycast hit)] > tap TeamA
-     DIAG step 2 Patrol: world target (80.25, 0.08, 185.12); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Patrol, Allowed==null True, buttons Button PATROL active,TeamA active,Button PATROL inactive; coach HasTarget True TargetScreenRect (x:1280.72, y:601.19, width:160.00, height:160.00); veil activeSelf True alpha 0.50
-PASS step 2/7 'Patrol' completed by its real event in 3 s via: tap Button PATROL > tap screen 1361,681 (PoliceHud.Tap -> ground 80,185)
-     DIAG step 3 Intervene: world target (90.57, 0.08, 207.17); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Intervene, Allowed==null True, buttons Button PATROL active,TeamA active,Button PATROL inactive; coach HasTarget True TargetScreenRect (x:839.51, y:276.00, width:208.00, height:208.00); veil activeSelf True alpha 0.50
-PASS step 3/7 'Intervene' completed by its real event in 3 s via: tap Button INTERVENE > tap screen 942,379 (PoliceHud.Tap -> group NORTH LADS)
-     DIAG step 4 Separate the groups: world target (89.46, 0.08, 207.17); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Separate, Allowed==null True, buttons Button PATROL active,TeamA active,Button PATROL inactive; coach HasTarget True TargetScreenRect (x:832.02, y:248.77, width:208.00, height:208.00); veil activeSelf True alpha 0.50
-PASS step 4/7 'Separate the groups' completed by its real event in 3 s via: tap Button SEPARATE > tap screen 935,352 (PoliceHud.Tap -> ground 90,207)
-     DIAG step 5 Arrest: world target (85.20, 1.08, 213.40); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Arrest, Allowed==null True, buttons Button PATROL active,TeamA active,Button PATROL inactive; coach HasTarget True TargetScreenRect (x:884.00, y:339.92, width:152.00, height:152.00); veil activeSelf True alpha 0.50
-PASS step 5/7 'Arrest' completed by its real event in 31 s via: tap Button ARREST > tap screen 960,416 (PoliceHud.Tap -> person troublemaker) > wait (officers busy / van driving)
+     DIAG step 2 Patrol: world target (80.25, 0.08, 185.12); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Patrol, Allowed==null True, buttons Button PATROL inactive,Button PATROL active,TeamA active; coach HasTarget True TargetScreenRect (x:880.00, y:312.13, width:160.00, height:160.00); veil activeSelf True alpha 0.50
+PASS step 2/7 'Patrol' completed by its real event in 3 s via: tap Button PATROL > tap screen 960,392 (PoliceHud.Tap -> ground 80,185)
+     DIAG step 3 Intervene: world target (92.42, 0.08, 200.54); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Intervene, Allowed==null True, buttons Button PATROL inactive,Button PATROL active,TeamA active; coach HasTarget True TargetScreenRect (x:907.37, y:250.54, width:208.00, height:208.00); veil activeSelf True alpha 0.50
+PASS step 3/7 'Intervene' completed by its real event in 3 s via: tap Button INTERVENE > tap screen 1017,351 (PoliceHud.Tap -> ground 92,201)
+PASS step 3 result card moved on by itself
+     DIAG step 4 Separate the groups: world target (92.38, 0.08, 197.23); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Separate, Allowed==null True, buttons Button PATROL inactive,Button PATROL active,TeamA active; coach HasTarget True TargetScreenRect (x:928.93, y:211.87, width:208.00, height:208.00); veil activeSelf True alpha 0.50
+PASS step 4/7 'Separate the groups' completed by its real event in 3 s via: tap Button SEPARATE > tap screen 1033,316 (PoliceHud.Tap -> ground 92,197)
+     DIAG step 5 Arrest: world target (86.57, 1.08, 213.40); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Arrest, Allowed==null True, buttons Button PATROL inactive,Button PATROL active,TeamA active; coach HasTarget True TargetScreenRect (x:884.00, y:339.93, width:152.00, height:152.00); veil activeSelf True alpha 0.50
+PASS step 5/7 'Arrest' completed by its real event in 62 s via: tap Button ARREST > tap screen 960,416 (PoliceHud.Tap -> person troublemaker) > wait (officers busy / van driving)
 PASS step 5 result card moved on by itself
-     DIAG step 6 Van: world target null; op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Standby, Allowed==null True, buttons Button PATROL active,TeamA active,Button PATROL inactive; coach HasTarget True TargetScreenRect (x:1116.80, y:190.40, width:208.00, height:57.60); veil activeSelf True alpha 0.50
-PASS step 6/7 'Van' completed by its real event in 46 s via: wait (officers busy / van driving) > tap Btn_Got it > wait (officers busy / van driving) > tap Btn_Got it > card button 'Send van' > tap Btn_Got it > card button 'Send van' > tap Btn_Got it
+     DIAG step 6 Van: world target null; op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), PendingTask Standby, Allowed==null True, buttons Button PATROL inactive,Button PATROL active,TeamA active; coach HasTarget True TargetScreenRect (x:1116.80, y:777.27, width:208.00, height:57.60); veil activeSelf True alpha 0.50
+PASS step 6/7 'Van' completed by its real event in 47 s via: wait (officers busy / van driving) > tap Btn_Got it > wait (officers busy / van driving) > tap Btn_Got it > card button 'Send van' > tap Btn_Got it > card button 'Send van' > tap Btn_Got it
 PASS step 6 result card moved on by itself
 PASS step 7/7 'End shift' completed by its real event in 1 s via: tap Btn_Got it
-FAIL step 7 result card moved on by itself
+PASS step 7 result card moved on by itself
 PASS FTUE 'police' saved as done (QA prefix)
      DIAG finish: Wp15Popups.IsOpen True, IsDone True
 PASS finish: WP15 reward / badge popup shown

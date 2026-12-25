@@ -41,7 +41,7 @@ public sealed class SimulatedAdOverlay : MonoBehaviour
     {
         var go = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)); go.transform.SetParent(parent, false);
         var rt = (RectTransform)go.transform; rt.sizeDelta = new Vector2(1500, size * 1.4f); rt.anchoredPosition = pos;
-        var t = go.GetComponent<TextMeshProUGUI>(); t.text = text; t.fontSize = size; t.alignment = TextAlignmentOptions.Center; t.color = color; t.raycastTarget = false;
+        var t = go.GetComponent<TextMeshProUGUI>(); if (HooliganManager.UIKit.Wp15.Wp15Fonts.Display) t.font = HooliganManager.UIKit.Wp15.Wp15Fonts.Display; t.text = text; t.fontSize = size; t.alignment = TextAlignmentOptions.Center; t.color = color; t.raycastTarget = false;
         return t;
     }
 }

@@ -518,6 +518,7 @@ public class AgentSelectionManager : MonoBehaviour
         if(PendingCommand==TargetCommand.Scout)
         {
             LastAcceptedOrderCount=RtsOrderVisual.Scout(worldPoint,_selected);PendingCommand=TargetCommand.Move;
+            if(LastAcceptedOrderCount>0)RaiseOrder("SCOUT",worldPoint);   // 25 Dec: the button never reported it, so mission L8 could not finish
             NotifyCommand(LastAcceptedOrderCount>0?$"SCOUT CONFIRMED: {LastAcceptedOrderCount} crew. Reach the marker to gain local intel.":"SCOUT BLOCKED - no available selected crew has a complete route");return;
         }
         // Use a roomy two-row formation so affiliation rings remain distinct.
@@ -550,6 +551,7 @@ public class AgentSelectionManager : MonoBehaviour
         if (accepted == 0) { NotifyCommand("ORDER BLOCKED - "+blockedReason.ToUpperInvariant()); return; }
         if (RecoveryProgression.RecordOrder(GameManager.Data, label)) GameManager.Save();
         CreateCommandMarker(worldPoint, new Color(.25f, 1f, .55f, .9f), label);
+        if (label == "GUARD" || label == "PATROL") RaiseOrder(label, worldPoint);
         NotifyCommand(label + " CONFIRMED: " + accepted + "/" + _selected.Count + " SELECTED MEMBERS");
         PendingCommand = TargetCommand.Move;
     }
@@ -651,6 +653,7 @@ public class AgentSelectionManager : MonoBehaviour
 
     public bool IsPointerOverUI(Vector2 screenPos)
     {
+        if (HooliganManager.UIKit.Wp15.Wp15Ftue.BlocksTap(screenPos)) return true;   // 25 Dec: a lesson is on
         if (UnityEngine.EventSystems.EventSystem.current == null) return false;
         if (_pointerData == null || _pointerEventSystem != EventSystem.current)
         {

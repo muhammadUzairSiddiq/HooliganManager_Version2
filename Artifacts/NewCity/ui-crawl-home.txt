@@ -1,0 +1,7 @@
+UI CRAWL home: buttons 0, screens 1, shots 0, screens with old UI 0, old graphics 0, errors 0, runner System.NullReferenceException: Object reference not set to an instance of an object
+  at HooliganManager.NewCity.EditorTools.NewCityUiCrawler.WhyOld (UnityEngine.UI.Graphic g) [0x0000d] in D:\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityUiCrawler.cs:71 
+  at HooliganManager.NewCity.EditorTools.NewCityUiCrawler+<Look>d__30.MoveNext () [0x0006e] in D:\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityUiCrawler.cs:96 
+  at HooliganManager.NewCity.EditorTools.NewCityPlayRunner.Tick () [0x000b2] in D:\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityPlayRunner.cs:103   2026-12-25T16:12:58
+Editor Play mode, isolated save.
+OLD GRAPHICS:
+LOG:

@@ -36,6 +36,9 @@ public class PlayerData
     [System.Runtime.Serialization.OptionalField] public int ProgVersion;
     [System.Runtime.Serialization.OptionalField] public int ProgHooligan;
     [System.Runtime.Serialization.OptionalField] public int ProgPolice;
+    [System.Runtime.Serialization.OptionalField] public int ProgAway;   // 1 = the first away lesson was done (AwayTrips)
+    [System.Runtime.Serialization.OptionalField] public List<float> CrewBoostSeconds;   // CrewBoosts: seconds left per power-up
+    [System.Runtime.Serialization.OptionalField] public int FreeTraining;   // free upgrades from rewarded ads
     [System.Runtime.Serialization.OptionalField] public int ProgCampaign;   // rival-area campaign levels L8-L12 completed (0..5), see HooliganCampaign
     [System.Runtime.Serialization.OptionalField] public List<int> StarsHooligan, StarsPolice;   // best stars 0-3 per campaign level (index = level-1), see PlayerProgression.GetStars
     [System.Runtime.Serialization.OptionalField] public List<CityBusinessState> CityBusinesses;

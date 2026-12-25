@@ -1,0 +1,19 @@
+UI CRAWL home_hud: buttons 10, screens 5, shots 5, screens with old UI 0, old graphics 0, errors 0, runner ok  2026-12-25T17:43:31
+Editor Play mode, isolated save.
+OLD GRAPHICS:
+LOG:
+  29.0  screen 01_start: 0 old
+ 133.3  press NewsFeed/FeedToasts/Toast0 "The crew is at Home Territory."
+ 134.3  screen 02_hud-The-crew-is-at-Home-Territory: 0 old
+ 134.5  press Landscape/NewsFeed/NewsToggle "EVENT FEED"
+ 135.1  press Landscape/Border/ZoomIn ""
+ 135.6  press Landscape/Border/ZoomOut ""
+ 136.2  press Landscape/Border/LocateSelected ""
+ 136.9  press SafeArea/Landscape/Frame "3"
+ 139.2  press Landscape/SelectionCoach/CrewAccess "CREW"
+ 140.2  screen 03_hud-CREW: 0 old
+ 141.8  press Landscape/CityTop/Manage ""
+ 142.8  screen 04_hud-Manage: 0 old
+ 143.0  not pressed (leaves the mode): Content/Row/Action ENTER HOME
+ 143.0  press Content/Row/Action "PAUSE"
+ 143.8  screen 05_hud-PAUSE: 0 old

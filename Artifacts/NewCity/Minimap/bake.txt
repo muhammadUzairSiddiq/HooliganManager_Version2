@@ -1,0 +1,10 @@
+PLANE -301.9138 506.9748 -367.176 450.9132 SIZE 4096 4144
+NewCity_A6_NorthEnd ground (x:140.00, y:120.00, width:220.00, height:200.00) pixels 1068984 renderers 65
+NewCity_A2_StadiumQuarter ground (x:120.00, y:-120.00, width:260.00, height:240.00) pixels 1439725 renderers 148
+NewCity_A3_CivicSquare ground (x:-100.00, y:100.00, width:200.00, height:180.00) pixels 841091 renderers 131
+NewCity_A7_EastDocks ground (x:120.00, y:-320.00, width:260.00, height:200.00) pixels 1186103 renderers 68
+NewCity_A1_MarketStreet ground (x:-120.00, y:-100.00, width:240.00, height:200.00) pixels 1115513 renderers 141
+NewCity_A4_RailwayStationYard ground (x:-120.00, y:-260.00, width:240.00, height:160.00) pixels 901122 renderers 135
+NewCity_A8_OldTown ground (x:-320.00, y:-90.00, width:200.00, height:180.00) pixels 831618 renderers 65
+NewCity_A5_Seafront ground (x:-180.00, y:-400.00, width:300.00, height:140.00) pixels 976902 renderers 105
+took 23 s

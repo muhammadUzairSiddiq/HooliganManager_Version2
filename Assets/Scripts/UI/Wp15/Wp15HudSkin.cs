@@ -28,11 +28,35 @@ namespace HooliganManager.UIKit.Wp15
             s.Scan(); return s;
         }
 
-        void Update()
-        {
-            if (Time.unscaledTime < next) return;
+        int seen = -1;
+        void LateUpdate()
+        {   // 25 Dec: anything the old builder made this frame is dressed before it is drawn
+            if (Time.unscaledTime < next && seen == LandscapeUI.Version) return;
             next = Time.unscaledTime + 1f;
             Scan();
+        }
+
+        // 25 Dec (developer: "the old UI still opens from a button"): the old art itself. A panel or button that shows one of these sprites, whenever it
+        // gets it (selected tabs swap sprites), is changed to the WP15 face with the same meaning.
+        static Sprite oldPanel, oldCard, oldRed, oldGreen, oldDark, oldOutline; static bool artLoaded;
+        static bool OldArt(Sprite s, out Wp15Accent role, out bool button)
+        {
+            role = Wp15Accent.Steel; button = false; if (!s) return false;
+            if (!artLoaded && LandscapeTheme.Current) { artLoaded = true; var t = LandscapeTheme.Current; oldPanel = t.panel; oldCard = t.card; oldRed = t.redButton; oldGreen = t.greenButton; oldDark = t.darkButton; oldOutline = t.outlineButton; }
+            if (s == oldPanel || s == oldCard || s.texture && s.texture.name == "TacticalPanel") return true;
+            button = true;
+            if (s == oldRed) { role = Wp15Accent.Rival; return true; }
+            if (s == oldGreen) { role = Wp15Accent.Firm; return true; }
+            if (s == oldOutline) { role = Wp15Accent.Police; return true; }
+            return s == oldDark;
+        }
+        static bool OnSheet(Transform t) { for (var p = t.parent; p; p = p.parent) { var i = p.GetComponent<Image>(); if (i && i.sprite && i.color.a > .3f) return true; } return false; }
+        static void Redress(Image img, Wp15Accent role, bool button)
+        {
+            var r = img.rectTransform.rect; float w = r.width, h = r.height;
+            if (button && img.GetComponent<Selectable>()) { KitButton(img, Mathf.Max(24f, h), role); return; }
+            if (w >= 1300 && h >= 760 && !Wp15Glass.Available) return;
+            img.color = new Color(.05f, .08f, .12f, .96f); Glass(img, w, h); if (img.sprite == Wp15Glass.Row) { img.sprite = Wp15Glass.Panel(HooliganManager.NewCity.Police.PoliceMode.Active); img.pixelsPerUnitMultiplier = Mathf.Clamp(150f / Mathf.Max(40f, h), 1f, 3f); img.color = Color.white; }   // a bar of its own (pinned lad): the clear list-row glass would leave its text on the bare street
         }
 
         static void Load()
@@ -45,11 +69,13 @@ namespace HooliganManager.UIKit.Wp15
         void Scan()
         {
             Load();
-            GetComponentsInChildren(true, graphics);
+            seen = LandscapeUI.Version; GetComponentsInChildren(true, graphics);
             for (int i = 0; i < graphics.Count; i++)
             {
                 var g = graphics[i];
-                if (!g || !done.Add(g)) continue;
+                if (!g) continue;
+                if (g is Image old && OldArt(old.sprite, out var oldRole, out bool oldButton)) { Redress(old, oldRole, oldButton); done.Add(g); continue; }
+                if (!done.Add(g)) continue;
                 switch (g)
                 {
                     case TextMeshProUGUI t: Skin(t); break;
@@ -90,7 +116,7 @@ namespace HooliganManager.UIKit.Wp15
             if (w < 40 || h < 24) return;   // bars, rules, dots and icons stay as they are
             if (img.name == "Dim" || img.name.EndsWith("Background") || (w >= 1300 && h >= 760)) return;   // 24 Dec: full-screen dims / backdrops are not panels
             bool button = img.GetComponent<Selectable>();
-            if (button && w <= 240 && h <= 96)   // list rows (crew, teams) are wider: they get the panel look below
+            if (button && h <= 96 && (w <= 240 || w <= 700 && PlainButton(img)))   // list rows (crew, teams) are wider: they get the panel look below
             {
                 if (Wp15Style.Enabled && Wp15StyleAtlas.Get("btnBody")) { KitButton(img, h); return; }
                 img.sprite = Wp15Atlas.Get("pill"); img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1f;
@@ -116,19 +142,31 @@ namespace HooliganManager.UIKit.Wp15
         {
             var c = img.color; Color.RGBToHSV(c, out _, out float sat, out float val);
             bool meaning = sat > .35f && val > .3f;
-            bool row = h <= 90f && w > h * 2.2f;
+            bool row = h <= 90f && w > h * 2.2f && OnSheet(img.transform);   // a bar of its own (pinned lad) needs a real plate
             img.sprite = row ? Wp15Glass.Row : Wp15Glass.Panel(HooliganManager.NewCity.Police.PoliceMode.Active); img.type = Image.Type.Sliced;
             img.pixelsPerUnitMultiplier = row ? 1f : Mathf.Clamp(150f / Mathf.Max(60f, Mathf.Min(w, h)), 1f, 2.4f);
             img.color = row ? (meaning ? new Color(c.r, c.g, c.b, .35f) : new Color(1, 1, 1, .07f)) : meaning ? Color.Lerp(Color.white, new Color(c.r, c.g, c.b, 1f), .35f) : Color.white;
             var o = img.GetComponent<Outline>(); if (o) o.enabled = false;
+            if (!row && w >= 480f && h >= 280f && !img.transform.Find("SheetBacking"))
+            {   // 25 Dec: a sheet over another sheet (Sound over Pause) must not let the one behind show through its glass
+                var back = Wp15Ui.Image("SheetBacking", img.transform, img.sprite, Color.white); back.type = Image.Type.Sliced; back.pixelsPerUnitMultiplier = img.pixelsPerUnitMultiplier; back.raycastTarget = false;   // the same glass twice: 98 % solid, same look
+                Wp15Ui.Fill(back.rectTransform); back.transform.SetAsFirstSibling(); back.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            }
         }
 
         /// <summary>24 Dec button kit: an old flat HUD button joins the one button family (bevelled face, gloss, dark depth under it,
         /// press sink). Its colour keeps its meaning, snapped to the kit roles: green confirm, blue secondary, red danger, gold premium,
         /// grey neutral.</summary>
-        public static void KitButton(Image img, float h)
+        public static void KitButton(Image img, float h) => KitButton(img, h, Role(img.color));
+        /// <summary>A button of the old builder that carries only its caption (not a list row with a face or a price).</summary>
+        static bool PlainButton(Image img)
         {
-            var role = Role(img.color);
+            int texts = 0;
+            foreach (Transform c in img.transform) { if (c.name is "Shine" or "SelectedGlow" or "ResponseRim" or "KitGloss") continue; if (c.GetComponent<TMP_Text>()) texts++; else return false; }
+            return texts == 1;
+        }
+        public static void KitButton(Image img, float h, Wp15Accent role)
+        {
             if (role == Wp15Accent.Steel && Wp15Glass.Round)
             {   // 24 Dec theme: neutral buttons are glass, like the menu's round buttons
                 img.sprite = Wp15Glass.Round; img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = Mathf.Clamp(110f / Mathf.Max(40f, h), .8f, 2.4f); img.color = Color.white;

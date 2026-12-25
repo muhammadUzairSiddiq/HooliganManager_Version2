@@ -46,7 +46,7 @@ $dirty = @{}
 if (-not $Head) { git status --porcelain 2>$null | ForEach-Object { $f = $_.Substring(3).Trim('"').Replace("\", "/"); $dirty[$f] = $true } }
 
 $base = Get-Content $rspSrc.FullName | Where-Object {
-    $_ -notmatch '^"?Assets[/\\]' -and $_ -notmatch '^-out:' -and
+    $_ -notmatch '^"?Assets[/\\]' -and $_ -notmatch '^-(out|refout|pdb|doc|generatedfilesout):' -and
     $_ -notmatch '^-define:(UNITY_EDITOR|UNITY_STANDALONE|PLATFORM_STANDALONE|PLATFORM_ANDROID|PLATFORM_IOS|UNITY_ANDROID|UNITY_IOS|UNITY_IPHONE|DEVELOPMENT_BUILD|ENABLE_MONO|ENABLE_IL2CPP)'
 }
 $tmp = Join-Path $env:TEMP "hm-player-compile"; New-Item -ItemType Directory -Force $tmp | Out-Null

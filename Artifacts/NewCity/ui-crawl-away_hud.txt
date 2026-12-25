@@ -1,0 +1,18 @@
+UI CRAWL away_hud: buttons 10, screens 4, shots 4, screens with old UI 0, old graphics 0, errors 0, runner ok  2026-12-25T16:50:41
+Editor Play mode, isolated save.
+OLD GRAPHICS:
+LOG:
+  29.0  screen 01_start: 0 old
+  30.7  press NewsFeed/FeedToasts/Toast0 "The crew has arrived for the away trip."
+  31.5  screen 02_hud-The-crew-has-arrived-for-the-away-trip: 0 old
+  35.9  press Landscape/NewsFeed/NewsToggle "EVENT FEED"
+  36.5  press Landscape/Border/LocateSelected ""
+  37.0  screen 03_hud-LocateSelected: 0 old
+  41.5  press SafeArea/Landscape/Frame "4"
+  42.0  press Landscape/Border/ZoomOut ""
+  42.6  press Landscape/Border/ZoomIn ""
+  43.1  press Viewport/Content/SelectedMember5 "L"
+  43.7  press Landscape/SelectionCoach/SelectAll "SELECT ALL"
+  44.3  press Journey/GoalIcons/Tap ""
+  44.8  press Landscape/Journey/Next "SHOW ME"
+  45.5  screen 04_hud-SHOW-ME: 0 old

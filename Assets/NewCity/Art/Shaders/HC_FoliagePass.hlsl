@@ -24,6 +24,27 @@ CBUFFER_START(UnityPerMaterial)
     half _WindSpeed;
 CBUFFER_END
 
+// 25 Dec: a crown never hides a person. The leaves on the line from the camera to him go away (NewCityOccluderFade fills the array for everyone who matters).
+// Worked out per vertex: leaf cards are small, and a pixel loop would be too dear on a phone. xyz = feet, w = radius in metres.
+float4 _HC_SeeTree[16];
+float _HC_SeeTreeCount;
+half HCTreeKeep(float3 p)
+{
+    float keep = 1.0; float3 eye = _WorldSpaceCameraPos; int n = (int)_HC_SeeTreeCount;
+    for (int i = 0; i < n; i++)
+    {
+        float4 u = _HC_SeeTree[i]; float3 d = u.xyz + float3(0, 1.0, 0) - eye; float len2 = max(dot(d, d), 1.0); float t = dot(p - eye, d) / len2;
+        if (p.y < u.y + 0.9 || t <= 0.02 || t > 1.0) continue;                  // hedges, flower beds and trees behind him stay whole
+        keep = min(keep, saturate((length((p - eye) / t - d) - u.w * 0.65) / max(u.w * 0.35, 0.01)));
+    }
+    return (half)keep;
+}
+void HCTreeClip(half keep, float2 px)
+{
+    static const float bayer[16] = { 0.03, 0.53, 0.16, 0.66, 0.78, 0.28, 0.91, 0.41, 0.22, 0.72, 0.09, 0.59, 0.97, 0.47, 0.84, 0.34 };
+    uint2 c = (uint2)px & 3; clip(keep - bayer[c.y * 4 + c.x]);
+}
+
 struct Attributes
 {
     float4 positionOS : POSITION;
@@ -39,7 +60,7 @@ struct Varyings
     float3 positionWS : TEXCOORD1;
     float3 normalWS   : TEXCOORD2;
     float4 vcolor     : TEXCOORD3;   // raw vertex colour, decoded in the fragment
-    float  fogFactor  : TEXCOORD4;
+    float2 fogKeep    : TEXCOORD4;   // x fog, y 1 = leaf stays, 0 = cut away in front of a person
     float4 positionCS : SV_POSITION;
     UNITY_VERTEX_INPUT_INSTANCE_ID
     UNITY_VERTEX_OUTPUT_STEREO
@@ -66,7 +87,7 @@ Varyings FoliageVertex(Attributes input)
     o.normalWS = TransformObjectToWorldNormal(input.normalOS);
     o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
     o.vcolor = input.color;
-    o.fogFactor = ComputeFogFactor(o.positionCS.z);
+    o.fogKeep = float2(ComputeFogFactor(o.positionCS.z), HCTreeKeep(o.positionWS));
     return o;
 }
 
@@ -84,6 +105,7 @@ half4 FoliageFragment(Varyings input) : SV_Target0
 {
     UNITY_SETUP_INSTANCE_ID(input);
     UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+    HCTreeClip((half)input.fogKeep.y, input.positionCS.xy);
     half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
     half alpha = AlphaDiscard(tex.a, _Cutoff);
     float4 vc = saturate(input.vcolor);   // raw 0..1 vertex data: R sway, G flutter, B tint, A AO
@@ -122,19 +144,21 @@ half4 FoliageFragment(Varyings input) : SV_Target0
     LIGHT_LOOP_END
 #endif
 
-    half3 color = MixFog(albedo * light, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogFactor));
+    half3 color = MixFog(albedo * light, InitializeInputDataFog(float4(input.positionWS, 1.0), input.fogKeep.x));
     color = isnan(color.r + color.g + color.b) ? half3(0, 0, 0) : min(color, 4.0h);   // never feed NaN/Inf to bloom
     return half4(color, alpha);
 }
 
 half4 FoliageDepthFragment(Varyings input) : SV_Target0
 {
+    HCTreeClip((half)input.fogKeep.y, input.positionCS.xy);
     clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
     return input.positionCS.z;
 }
 
 half4 FoliageDepthNormalsFragment(Varyings input) : SV_Target0
 {
+    HCTreeClip((half)input.fogKeep.y, input.positionCS.xy);
     clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
     return half4(NormalizeNormalPerPixel(input.normalWS), 0.0h);
 }
@@ -156,6 +180,7 @@ Varyings FoliageShadowVertex(Attributes input)
 #endif
     o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(o.positionWS, n, dir)));
     o.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+    o.fogKeep = float2(0, 1);   // the shadow on the street stays whole
     return o;
 }
 

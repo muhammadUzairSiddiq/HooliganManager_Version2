@@ -1,0 +1,24 @@
+JOURNEY crew: 9 passed, 0 failed, errors 0, runner ok  2026-12-25T19:12:02
+Editor Play mode, isolated save, real pointer presses.
+   3.8  tap Crew
+   5.2  PASS crew page opens in the menu
+   5.2  tap Recruit
+   6.5  PASS recruit question is visible and can be pressed in the menu
+   6.9     popup buttons: Btn_Recruit | Btn_Cancel
+   6.9  tap Recruit
+   8.2  PASS recruit adds a lad in the menu: 5 -> 6
+   8.7  tap Recovery
+  10.4  tap Heal £
+  11.7  PASS heal one lad costs cash
+  11.7  tap Free
+  13.5  PASS field medic ad heals one lad
+  14.5  tap Power-ups
+  15.8  tap £
+  17.2  PASS a power-up bought with cash runs
+  17.6  tap Upgrades
+  18.9  tap £
+  20.2  PASS an upgrade raises a rank
+  72.7  tap Free training
+  74.4  PASS training ad gives one free upgrade
+  75.4  tap Btn_Free
+  76.8  PASS the free upgrade costs nothing

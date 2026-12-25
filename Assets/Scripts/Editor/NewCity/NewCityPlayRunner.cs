@@ -36,6 +36,16 @@ namespace HooliganManager.NewCity.EditorTools
             EditorApplication.update += Tick;
         }
 
+        /// <summary>25 Dec: the "everything unlocked" switch of a playtest stayed on in the editor session, so the developer's own Play got the old tutorial and no lock.
+        /// It now ends with the run.</summary>
+        [InitializeOnLoadMethod]
+        static void ResetSwitches()
+        {
+            if (!EditorApplication.isPlayingOrWillChangePlaymode) Off();
+            EditorApplication.playModeStateChanged += s => { if (s == PlayModeStateChange.EnteredEditMode) Off(); };
+            void Off() { SessionState.SetBool("HM.Prog.UnlockAll", false); SessionState.SetBool("HM.Prog.RealGates", false); }
+        }
+
         public bool Active => SessionState.GetBool(key, false);
 
         public void Begin()

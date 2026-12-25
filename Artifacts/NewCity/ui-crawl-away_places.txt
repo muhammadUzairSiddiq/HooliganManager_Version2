@@ -1,0 +1,72 @@
+UI CRAWL away_places: buttons 37, screens 22, shots 22, screens with old UI 0, old graphics 0, errors 0, runner ok  2026-12-25T19:29:52
+Editor Play mode, isolated save.
+OLD GRAPHICS:
+LOG:
+  20.6  == place TRAIN ARRIVAL
+  21.2  screen 01_place-TRAIN-ARRIVAL: 0 old
+  21.4  press NewsFeed/FeedToasts/Toast0 "The crew has arrived for the away trip."
+  22.0  screen 02_place-TRAIN-ARRIVAL-The-crew-has-arrived-for-the-away-tri: 0 old
+  22.1  press Landscape/NewsFeed/NewsToggle "EVENT FEED"
+  22.7  press Landscape/Border/ZoomOut ""
+  23.3  press Landscape/Border/ZoomIn ""
+  23.8  press Landscape/Border/LocateSelected ""
+  24.3  screen 03_place-TRAIN-ARRIVAL-LocateSelected: 0 old
+  24.5  press SafeArea/Landscape/Frame "4"
+  25.1  press Landscape/Journey/Next "SHOW ME"
+  25.6  screen 04_place-TRAIN-ARRIVAL-SHOW-ME: 0 old
+  25.8  press Viewport/Content/SelectedMember3 "L"
+  26.4  press Landscape/SelectionCoach/CrewAccess "CREW"
+  27.0  screen 05_place-TRAIN-ARRIVAL-CREW: 0 old
+  27.2  press Content/CrewRow/Action "DESELECT"
+  27.8  press Content/CrewRow/Follow "FOLLOW"
+  28.3  screen 06_place-TRAIN-ARRIVAL-FOLLOW: 0 old
+  29.3  == place STATION CAFE
+  29.8  screen 07_place-STATION-CAFE: 0 old
+  30.0  press Landscape/SelectionCoach/SelectAll "SELECT ALL"
+  30.6  press Landscape/SelectionCoach/DeselectAll "DESELECT"
+  31.1  screen 08_place-STATION-CAFE-DESELECT: 0 old
+  31.3  press Landscape/CityTop/Manage ""
+  32.0  screen 09_place-STATION-CAFE-Manage: 0 old
+  32.1  press Content/Row/Action "JOURNAL"
+  32.7  screen 10_place-STATION-CAFE-JOURNAL: 0 old
+  32.8  press Content/extraction/Action "SHOW GUIDE"
+  33.4  screen 11_place-STATION-CAFE-SHOW-GUIDE: 0 old
+  33.6  press Landscape/CityTop/Base "HOOLIGAN MANAGER"
+  34.1  press Journey/GoalIcons/Tap ""
+  34.7  screen 12_place-STATION-CAFE-Tap: 0 old
+  34.8  press Frame/IndividualTracking/StopFollow "UNPIN"
+  35.4  screen 13_place-STATION-CAFE-UNPIN: 0 old
+  35.5  press Safe/Frame/LocationPin7 ""
+  36.1  screen 14_place-STATION-CAFE-LocationPin7: 0 old
+  36.2  press Landscape/NewsFeed/NewsToggle "EVENT FEED  ·  1 NEW"
+  36.8  press SafeArea/ChoiceCard/Choice0 "MOVE"
+  37.3  screen 15_place-STATION-CAFE-MOVE: 0 old
+  38.4  == place TAXI RANK
+  38.9  screen 16_place-TAXI-RANK: 0 old
+  39.1  press PopupCard/Options/Option_SEND CREW "SEND CREW"
+  40.4  == place PLATFORM 2
+  41.0  press SafeArea/ChoiceCard/ChoiceClose ""
+  42.3  == place CLOCK TOWER
+  42.9  screen 17_place-CLOCK-TOWER: 0 old
+  43.1  press Safe/Frame/RecoveryWardPin ""
+  43.6  screen 18_place-CLOCK-TOWER-RecoveryWardPin: 0 old
+  43.8  press Landscape/SquadBoard/Tabactive "ACTIVE"
+  44.3  screen 19_place-CLOCK-TOWER-ACTIVE: 0 old
+  44.5  press Content/Member/FocusHit ""
+  45.1  press Landscape/SquadBoard/Tabfallen "FALLEN"
+  45.6  press Landscape/SquadBoard/Tabupgrades "UPGRADES"
+  46.2  screen 20_place-CLOCK-TOWER-UPGRADES: 0 old
+  46.3  press Content/Member/health "HEALTH  £400"
+  47.0  press Content/Member/stamina "STAMINA  £400"
+  47.6  press Content/Member/speed "SPEED  £400"
+  48.2  press Content/Member/power "POWER  £400"
+  48.8  press Content/Member/intel "INTEL  £400"
+  49.4  press Landscape/SquadBoard/Tabinjured "RECOVERING"
+  49.9  press Landscape/SquadBoard/Close "CLOSE"
+  50.4  screen 21_place-CLOCK-TOWER-CLOSE: 0 old
+  51.4  == place TO THE AWAY END
+  52.0  press SafeArea/Landscape/Frame ""
+  53.4  == place LEVEL CROSSING
+  54.7  == place PLATFORM 1
+  55.4  screen 22_place-PLATFORM-1: 0 old
+  56.5  == place CROSSING CORNER

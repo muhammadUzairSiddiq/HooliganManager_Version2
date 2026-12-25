@@ -113,6 +113,10 @@ public class CameraPanTouchOnly : MonoBehaviour
 
     static void ApplyCityCameraDefaults()
     {
+        {   // 25 Dec (developer: no tactical camera): the sliders are gone, so an old setting of theirs must not stay behind
+            var fixedView = GameplayTuning.Current;
+            PlayerPrefs.SetFloat("CityCameraHeight", fixedView.explorationHeight); PlayerPrefs.SetFloat("CityCameraPitch", fixedView.cameraPitch); PlayerPrefs.SetFloat("CityCameraFov", fixedView.cameraFov);
+        }
         const string version = "HM.CameraProfile.v8";
         if (PlayerPrefs.HasKey(version)) return;
         var tuning = GameplayTuning.Current;
@@ -207,7 +211,7 @@ public class CameraPanTouchOnly : MonoBehaviour
     {
 #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         var mouse = Mouse.current;
-        if (mouse == null || LiveMiniMap.IsExpanded || HudModalFocus.CentreModalOpen) return;
+        if (mouse == null || LiveMiniMap.IsExpanded || HudModalFocus.CentreModalOpen || HooliganManager.UIKit.Wp15.Wp15Ftue.Locked) return;
         float scroll = mouse.scroll.ReadValue().y;
         if (Mathf.Abs(scroll) <= 0.01f || IsPointerOverScrollableUI(mouse.position.ReadValue())) return;
         // Windows reports ~120 per notch (legacy scroll setting) or ~1 (Unity 6 uniform setting).
@@ -359,7 +363,7 @@ public class CameraPanTouchOnly : MonoBehaviour
     {
 #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         var keyboard = Keyboard.current;
-        if (keyboard != null)
+        if (keyboard != null && !HooliganManager.UIKit.Wp15.Wp15Ftue.Locked)
         {
             Vector3 move = Vector3.zero;
             if (keyboard.wKey.isPressed) move += Vector3.forward;
@@ -756,6 +760,7 @@ public class CameraPanTouchOnly : MonoBehaviour
 
     private static bool IsPointerOverUI(Vector2 screenPos)
     {
+        if (HooliganManager.UIKit.Wp15.Wp15Ftue.Locked) return true;   // the lesson holds the camera
         var es = UnityEngine.EventSystems.EventSystem.current;
         if (es == null) return false;
         var eventData = new UnityEngine.EventSystems.PointerEventData(es) { position = screenPos };

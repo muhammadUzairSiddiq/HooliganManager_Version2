@@ -57,11 +57,23 @@ namespace HooliganManager.UIKit.Wp15
             public Action<bool> Finished;             // true = completed, false = skipped
             public Func<bool> Alive;                  // false = the scene that owns the steps is gone: stop quietly, keep the saved step
             public bool Free;                         // whole tutorial without the tap lock (campaign fights)
+            public Action SkipAll;                    // "Skip tutorial": what is skipped besides this run (the Hooligan lessons: all of them)
             public bool Light;                        // one-objective progression level: no "Tutorial complete" modal, no skip-all unlocks (Wp15HooliganLevels)
         }
 
         public static Wp15Ftue Current { get; private set; }
         public static bool Running => Current;
+
+        // ---- 25 Dec: while a lesson is on, the lesson is the only thing that reacts ----
+        /// <summary>True while a locked lesson (or the short pause between two lessons) owns the screen: no order, no selection, no camera, no key.</summary>
+        public static bool Locked => Current ? !Current.IsFree : Wp15HooliganLevels.BetweenLessons;
+        /// <summary>Every place that reads the raw finger / mouse asks this first. Only the spot under the hand passes, and only when the step hands the tap to the game.</summary>
+        public static bool BlocksTap(Vector2 screen)
+        {
+            if (!Locked) return false;
+            var c = Current ? Current.coach : null;
+            return !(c && Current.doneHold < 0f && !Current.away && c.LetsThrough(screen));
+        }
         public static event Action<string> Unlocked;
 
         const string RealPrefix = "HM_WP15_FTUE_";
@@ -116,7 +128,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             coach = Wp15Coach.Create("WP15 FTUE coach", 30000, transform);
             coach.SkipStepPressed = () => Advance(true);
-            coach.SkipAllPressed = () => End(false);
+            coach.SkipAllPressed = () => { var all = cfg.SkipAll; End(false, all != null); all?.Invoke(); };
             coach.PrimaryPressed = () => { if (doneHold >= 0f) doneHold = 0f; else if (step != null && step.Primary != null) step.Primary(); };
             coach.WorldTapped = () => { if (step != null && doneHold < 0f && step.WorldTap != null) { GameAudio.Play("click"); try { step.WorldTap(); } catch (Exception e) { Debug.LogException(e); } searchAt = 0f; } };
             coach.SetSpeaker(Wp15Atlas.Icon(cfg.Accent == Wp15Accent.Police ? "radio" : "crest"));   // 24 Dec developer: emblems, no characters
@@ -136,11 +148,12 @@ namespace HooliganManager.UIKit.Wp15
             try { step.Enter?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
             coach.SetStep(index + 1, cfg.Steps.Count, cfg.Accent); banner.Hide();   // 23 Dec coach redo: step pill + dots live in the one coach card
             coach.Gesture = step.Gesture;
-            coach.Card(Wp15Coach.CardKind.Do, cfg.Speaker, step.Goal, Instruction(step), step.PrimaryLabel, IsFree, IsFree);   // locked steps: nothing but the target is tappable; Skip shows only after 20 s without progress
-            said = Instruction(step); cardUntil = Time.unscaledTime + FreeCardSeconds; helpShown = false;
+            coach.Card(Wp15Coach.CardKind.Do, cfg.Speaker, step.Goal, Instruction(step), step.PrimaryLabel, cfg.Steps.Count > 1, true);   // 25 Dec: do the step or skip; Skip is on screen from the first second
+            said = Instruction(step); cardUntil = Time.unscaledTime + FreeCardSeconds;
             BindTyper();
             veilState = 0; VeilFor(false);   // Retarget below sets the dim when the step has a target
-            coach.SetHand(true);
+            coach.KeepTop = IsFree; coach.SkipAllButton.SetLabel(IsFree ? "Skip mission" : "Skip tutorial");
+            coach.SetHand(!IsFree);   // a hand always means a lock: open play shows a marker on the street, never a hand
             var focus = (step.CameraFocus ?? step.WorldTarget ?? step.Follow)?.Invoke();
             if (focus.HasValue) Focus(focus.Value, step.Zoom);
             Retarget();
@@ -150,7 +163,7 @@ namespace HooliganManager.UIKit.Wp15
         public bool Free => IsFree;
         bool IsFree => cfg.Free || step != null && step.Free;
         const float FreeCardSeconds = 7f;
-        string said; float cardUntil; bool helpShown, away;
+        string said; float cardUntil; bool away;
 
         /// <summary>A popup the tutorial did not ask for (police stop, result card, settings): the guide steps aside until it closes, so
         /// two cards are never on screen together and the lock can never cover a popup's own buttons.</summary>
@@ -194,10 +207,9 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>Gentle idle hint: the instruction line types again, the card pulses, the target is searched again and the hand shows. Repeats every 20 s until the step is done.</summary>
         void Hint()
         {
-            if (!IsFree && !helpShown) { helpShown = true; coach.Card(Wp15Coach.CardKind.Do, cfg.Speaker, step.Goal, Instruction(step), step.PrimaryLabel, true, true); }   // never stuck: Skip appears after 20 s
             if (IsFree) { cardUntil = Time.unscaledTime + FreeCardSeconds; coach.Card(Wp15Coach.CardKind.Do, cfg.Speaker, step.Goal, Instruction(step), step.PrimaryLabel, true, true); }
             try { step.OnHint?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
-            BindTyper(); coach.SetHand(true); Retarget();
+            BindTyper(); coach.SetHand(!IsFree); Retarget();
             if (coach.Safe) Wp15Motion.Punch(coach.Safe, 1.04f);
         }
 
@@ -208,13 +220,26 @@ namespace HooliganManager.UIKit.Wp15
             said = now; hintAt = Time.unscaledTime + HintSeconds; BindTyper();
         }
 
+        static bool Comfortable(Vector3 p)
+        {
+            var cam = Camera.main; if (!cam) return true; var v = cam.WorldToViewportPoint(p + Vector3.up);
+            return v.z > 0f && v.x > .24f && v.x < .88f && v.y > .22f && v.y < .66f && !(v.x > .70f && v.y < .38f);
+        }
         float cutAt;
         /// <summary>The camera never stands still while the crew goes somewhere: it follows the step's subject, and a target that is off screen is brought in.</summary>
         void FollowCamera()
         {
-            if (IsFree) { if (cardUntil > 0f && Time.unscaledTime > cardUntil && step.PrimaryLabel == null) { cardUntil = 0f; coach.HideCard(); } return; }
+            if (IsFree) { if (cardUntil > 0f && Time.unscaledTime > cardUntil && step.PrimaryLabel == null) { cardUntil = 0f; coach.HideCard(); }
+                // missions: the camera goes with the crew while they run or fight, until the player moves the map himself
+                var rig = CityCameraRig.Instance; if (rig && step.Follow != null && doneHold < 0f && Time.unscaledTime - rig.HandAt > 6f) { var go = step.Follow(); if (go.HasValue) Track(go.Value, step.Zoom); }
+                return;
+            }
             // The place to tap comes first: with the crew first, a target off screen never came into view, so there was no hand and no way on (25 Dec, level 3).
             var w = found == null && !coach.HasTarget && doneHold < 0f ? step.WorldTarget?.Invoke() : null;
+            if (!w.HasValue && found == null && coach.HasTarget && doneHold < 0f)
+            {   // 25 Dec: a target in a corner of the screen, under the menu button, the card or the map is no place to send a new player's finger
+                var t = step.WorldTarget?.Invoke(); if (t.HasValue && !Comfortable(t.Value)) w = t;
+            }
             if (w.HasValue) { if (Time.unscaledTime > cutAt) { cutAt = Time.unscaledTime + 1f; Focus(w.Value, step.Zoom); } return; }
             if (!coach.HasTarget || doneHold >= 0f)
             {
@@ -222,8 +247,25 @@ namespace HooliganManager.UIKit.Wp15
             }
         }
 
+        Transform spot; bool spotOn;
+        /// <summary>The street point the step points at (null = none): NewCityOccluderFade opens the roof over it, so the ring is never on a chimney.</summary>
+        public Transform StreetSpot => spotOn && !away ? spot : null;
+        void Spot(Vector3? p)
+        {
+            spotOn = p.HasValue; if (!spotOn) return;
+            if (!spot) { spot = new GameObject("Street spot").transform; spot.SetParent(transform, false); }
+            spot.position = new Vector3(p.Value.x, 0.1f, p.Value.z);
+        }
+
         void Retarget()
         {
+            Spot(step.WorldTarget?.Invoke());
+            if (IsFree)
+            {   // open play: no spotlight on buttons, only the place on the street
+                found = null; var open = step.WorldTarget?.Invoke();
+                if (open.HasValue) { coach.TargetWorldPoint(open.Value, step.WorldSize); VeilFor(true); } else { coach.ClearTarget(); VeilFor(false); }
+                return;
+            }
             if (step.PointAtPrimary != null && step.PointAtPrimary())
             {
                 found = (RectTransform)coach.Primary.transform; coach.Target(found); VeilFor(true); return;
@@ -253,13 +295,11 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>unity-lane 23 Dec: with no target the 0.55 veil dimmed the whole screen with no hole (steps 3 and 5). Dim only around a real target; light tint otherwise.</summary>
         void VeilFor(bool hasTarget)
         {
-            bool watch = !hasTarget && step.Follow != null;
-            int want = IsFree ? (hasTarget ? 1 : 2) : hasTarget ? (step.WorldTap != null && found == null ? 3 : 4) : watch ? 5 : 2;
+            int want = IsFree ? 1 : hasTarget ? (step.WorldTap != null && found == null ? 3 : 4) : 5;
             if (veilState == want) return; veilState = want;
             switch (want)
             {
                 case 1: coach.Veil(Wp15VeilMode.None); break;                         // free play: ring + hand only
-                case 2: coach.Veil(Wp15VeilMode.Soft, 0f, false, true); break;        // nothing to point at: the game stays open
                 case 3: coach.Veil(Wp15VeilMode.Block, .4f, false, false); break;     // locked, world target: the veil itself takes the tap
                 case 4: coach.Veil(Wp15VeilMode.Block, .5f, false, true); break;      // locked, real button: only that button is reachable
                 default: coach.Veil(Wp15VeilMode.Block, 0f, false, true); break;      // locked, watching the crew walk / fight

@@ -1,1 +1,42 @@
-RUNNING 2026-12-24T12:37:24
+RESULT 41 PASS / 0 FAIL, console errors 0
+PASS fresh career: the ladder starts at level 1
+PASS L1 lesson 101 started (area A1_MarketStreet)
+PASS L1 no briefing and no DEPLOY: the clock is live (Live)
+PASS L1 one team on the street (1: A 4)
+PASS L1 only MOVE is open (SEPARATE and PATROL refused: NOT YET: A LATER LESSON)
+PASS L1 the shopkeeper is on the street
+PASS L1 ended as a success after moving the team to the shopkeeper
+PASS L1 saved: 1 of 7 levels done
+PASS L2 lesson 102 started (area A1_MarketStreet)
+PASS L2 INTERVENE opened, ARREST still locked
+PASS L2 two locals are arguing
+PASS L2 ended as a success after calming the argument
+PASS L2 saved: 2 of 7 levels done
+PASS L3 lesson 103 started (area A1_MarketStreet)
+PASS L3 a shoplifter runs from the shop
+PASS L3 ended as a success after the arrest
+PASS L3 saved: 3 of 7 levels done
+PASS L3 arrests 1, booked 0 (the van came by itself)
+PASS the ladder moves on to level 4 (KEEP THEM APART)
+PASS L4 lesson 104 started (area A1_MarketStreet)
+PASS L4 two teams (A, B)
+PASS L4 SEPARATE opened, PATROL still locked
+PASS L4 two hostile small groups
+PASS L4 the point between the groups is reachable on the NavMesh
+PASS L4 a SEPARATE order was accepted (2)
+PASS L4 ended as a success after holding the line
+PASS L4 saved: 4 of 7 levels done
+PASS L5 lesson 105 started (area A1_MarketStreet)
+PASS L5 three teams, PATROL/GUARD open, DISPERSE locked
+PASS L5 after the patrol the rowdy lads gather (no earlier incident)
+PASS L5 ended as a success after patrol and guard
+PASS L5 saved: 5 of 7 levels done
+PASS L6 lesson 106 started (area A2_StadiumQuarter)
+PASS L6 plays at the stadium (A2_StadiumQuarter)
+PASS L6 DISPERSE/SUPPORT open, ESCORT still locked
+PASS L6 a restless group by the fan zone
+PASS L6 ended as a success after disperse and support
+PASS L6 saved: 6 of 7 levels done
+PASS L7 lesson 107 started (area A3_CivicSquare)
+PASS L7 every team on the street, nothing locked (7 teams)
+PASS L7 done: the ladder is over, the full campaign is open

@@ -80,6 +80,8 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "prefab-library") NewCityPrefabLibrary.Rebuild();   // WP13 T12: Resources/NewCityPrefabLibrary.asset
                 else if (command == "old-char-scan") NewCityOldCharacterScan.Run();   // 19 Dec: no old character in the new city (report Artifacts/NewCity/old-character-scan.txt)
                 else if (command == "world-scan") NewCityWorldScan.RunNow("bridge");   // 22 Dec: world UI + old characters in the current Play state
+                else if (NewCityNavEdge.Handles(command)) { NewCityNavEdge.Run(command); WriteStatus(DateTime.Now.ToString("s") + " OK " + command); return; }   // 25 Dec: does the walk mesh reach into a wall?
+                else if (command == "natural-anims") { WriteStatus(DateTime.Now.ToString("s") + " OK " + NewCityNaturalAnims.Run()); return; }   // 25 Dec: idle and walk with hanging arms
                 else if (command == "nav-walls") NewCityNavWallCheck.Run();   // 22 Dec: paths/NavMesh inside buildings, target 0 (Artifacts/NewCity/nav-walls.txt)
                 else if (command == "wp6b-portraits") { WriteStatus(DateTime.Now.ToString("s") + " OK wp6b-portraits " + NewCityPortraits.Build()); return; }   // 22 Dec: squad-panel faces from the WP6b bodies
                 else if (command == "zoom-limits") NewCityZoomLimits.Begin();
@@ -174,6 +176,8 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "shop-wp16") HooliganManager.Frontend.EditorTools.ShopChecks.Begin();   // 23 Dec WP16 shop/ads/IAP/login playtest
                 else if (command == "progression-hooligan") HooliganManager.Frontend.EditorTools.ProgressionChecks.Begin();   // 24 Dec progression levels L1-L3 from a brand-new save
                 else if (NewCitySqaBot.Handles(command)) NewCitySqaBot.Begin(command);   // 25 Dec: a minute of free play per mode, everyone checked against the buildings
+                else if (NewCityUiCrawler.Handles(command)) NewCityUiCrawler.Begin(command);   // 25 Dec: presses every button, names every old-looking graphic
+                else if (NewCityCampaignBot.Handles(command)) NewCityCampaignBot.Begin(command);   // 25 Dec: plays missions L8-L12
                 else if (NewCityTutorialBot.Handles(command)) NewCityTutorialBot.Begin(command);   // 25 Dec: plays the levels by tapping only what the hand points at
                 else if (command == "progression-campaign") HooliganManager.Frontend.EditorTools.ProgressionChecks.CampaignDataCheck();   // 24 Dec campaign levels L8-L12 data check
                 else if (command == "music-profile") WriteStatus(DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
@@ -222,6 +226,18 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "ftue-police") HooliganManager.Frontend.EditorTools.Wp15FtuePlaytest.Begin("police");
                 else if (command == "hud-wp15") HooliganManager.Frontend.EditorTools.Wp15HudPlaytest.Begin();
                 else if (command == "hud-progression") HooliganManager.Frontend.EditorTools.Wp15HudProgressionCheck.Run();   // 23 Dec: HUD grows by level (edit mode)
+                else if (NewCityJourneyBot.Handles(command)) NewCityJourneyBot.Begin(command);   // 25 Dec: menu -> game -> menu like a player
+                else if (command == "cafe-dress") NewCityStationCafe.Run();   // 25 Dec: A4 Station Cafe gets a building
+                else if (command == "plain-boxes") NewCityPlainBoxes.Run();   // 25 Dec: unfinished looking blocks per area (edit mode)
+                else if (command == "free-memory:restore") { EditorUserSettings.standbyImportWorkerCount = 2; EditorUserSettings.idleImportWorkerShutdownDelayMilliseconds = 60000; }   // Unity defaults, also after a script reload dropped the timer below
+                else if (command == "free-memory")
+                {   // 25 Dec: after hours of play tests the editor and its idle import workers fill the 8 GB PC and every number gets slow. The worker setting is put back.
+                    int standby = EditorUserSettings.standbyImportWorkerCount, idle = EditorUserSettings.idleImportWorkerShutdownDelayMilliseconds; double back = EditorApplication.timeSinceStartup + 25;
+                    EditorUserSettings.standbyImportWorkerCount = 0; EditorUserSettings.idleImportWorkerShutdownDelayMilliseconds = 1000;
+                    void Restore() { if (EditorApplication.timeSinceStartup < back) return; EditorApplication.update -= Restore; EditorUserSettings.standbyImportWorkerCount = standby; EditorUserSettings.idleImportWorkerShutdownDelayMilliseconds = idle; }
+                    EditorApplication.update += Restore;
+                    EditorUtility.UnloadUnusedAssetsImmediate(true); GC.Collect();
+                }
                 else if (command == "ui-fit-audit") HooliganManager.Frontend.EditorTools.UiFitAudit.Run();   // 24 Dec: device matrix + notch, edit mode
                 else if (command == "ui-gameview-169") HooliganManager.Frontend.EditorTools.UiFitAudit.GameView169();   // 24 Dec: Game view = Android landscape 16:9 reference
                 else if (command.StartsWith("ui-fit-audit-live")) { var fitArgs = command.Split(':'); HooliganManager.Frontend.EditorTools.UiFitAudit.RunLive(fitArgs.Length > 1 ? fitArgs[1] : "live", fitArgs.Length > 2 && int.TryParse(fitArgs[2], out var fitLevel) ? fitLevel : 0); }   // Play mode: ui-fit-audit-live:police-L1:1

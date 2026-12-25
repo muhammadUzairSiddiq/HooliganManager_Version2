@@ -19,6 +19,7 @@ public sealed class AdOfferView
     public AdOfferStatus status;
     public long waitSeconds;        // for the cooldown statuses
     public int usedToday, capToday, windowUsed, windowCap;
+    public bool forCrew;            // power-up or free upgrade: drawn on the Crew page only
     public bool CanWatch => status == AdOfferStatus.Available;
     public string Reason => AdOfferService.Describe(this);
 }
@@ -64,9 +65,9 @@ public static class AdOfferService
         var v = new AdOfferView { id = id, label = def?.label ?? id, currency = def?.currency ?? Currency.Cash, windowCap = bal.adsPerWindow };
         if (def == null) { v.status = AdOfferStatus.UnknownOffer; return v; }
         var d = GameManager.Data; var s = EconomyService.Shop;
-        v.capToday = def.dailyCap;
+        v.capToday = def.dailyCap; v.forCrew = def.ForCrew;
         if (d == null || s == null) { v.status = AdOfferStatus.NoSave; return v; }
-        v.amount = def.doublesDailyLogin ? 0 : bal.AmountFor(def, d.CurrentLevel);
+        v.amount = def.doublesDailyLogin || def.ForCrew ? 0 : bal.AmountFor(def, d.CurrentLevel);
         if (def.doublesDailyLogin)
         {
             v.currency = s.lastClaimCurrency; v.amount = Mathf.RoundToInt(s.lastClaimAmount * bal.dailyDoubleShare);
@@ -88,6 +89,7 @@ public static class AdOfferService
         if (PoliceCityMode.Active) return AdOfferStatus.PoliceActive;
         if (DailyRewardService.UtcNow() + ClockToleranceSeconds < s.highestSeenUtc) { wait = s.highestSeenUtc - DailyRewardService.UtcNow(); return AdOfferStatus.ClockError; }
         if (def.needsInjured && !(d.RecruitedAgents?.Any(a => a != null && a.CurrentHp < a.MaxHp) ?? false)) return AdOfferStatus.NotNeeded;
+        if (!string.IsNullOrEmpty(def.boost) && !CrewBoosts.CanAdd(CrewBoosts.IndexOf(def.boost))) return AdOfferStatus.NotNeeded;
         if (def.doublesDailyLogin)
         {
             if (s.lastClaimNo <= 0 || s.lastClaimNo != s.totalClaims) return AdOfferStatus.NeedsLoginClaim;
@@ -159,10 +161,10 @@ public static class AdOfferService
         return started;
     }
 
-    /// <summary>Rewarded "field medic": fully recovers the most injured living crew member (the care offer speeds recovery up for real).</summary>
+    /// <summary>Rewarded "field medic": fully recovers the crew member who needs it most, a knocked-out one first (the care offer speeds recovery up for real).</summary>
     static bool HealMostInjured(PlayerData d)
     {
-        var worst = d.RecruitedAgents?.Where(a => a != null && a.MaxHp > 0f && a.CurrentHp > 0f && a.CurrentHp < a.MaxHp)
+        var worst = d.RecruitedAgents?.Where(a => a != null && a.MaxHp > 0f && a.CurrentHp < a.MaxHp)
             .OrderBy(a => a.CurrentHp / a.MaxHp).FirstOrDefault();
         if (worst == null) return false;
         BattleManager.instance?.PersistBattleProgress();
@@ -194,6 +196,8 @@ public static class AdOfferService
             if (amount <= 0 && bonus <= 0) return false;
         }
         else if (def.healsOne) { amount = 0; if (!HealMostInjured(d)) return false; }
+        else if (def.training) { amount = 0; d.FreeTraining++; }
+        else if (!string.IsNullOrEmpty(def.boost)) { amount = 0; if (!CrewBoosts.Add(CrewBoosts.IndexOf(def.boost))) return false; }
         else amount = bal.AmountFor(def, d.CurrentLevel);
         if (amount > 0 && EconomyService.Balance(currency) > EconomyService.MaxBalance - amount) return false;
         if (bonus > 0 && EconomyService.Balance(bonusCurrency) > EconomyService.MaxBalance - bonus - (bonusCurrency == currency ? amount : 0)) return false;

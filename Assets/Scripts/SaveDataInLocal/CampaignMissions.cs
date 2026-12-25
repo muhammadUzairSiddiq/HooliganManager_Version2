@@ -78,6 +78,8 @@ public static class CampaignMissions
             foreach(var zone in d.CityCapturedZones.Take(3))d.CampaignTerritoryKeys.Add($"M{d.CurrentLevel}:{zone}");
     }
 
+    /// <summary>What the player reads: "HOME" or "AWAY 2" (Away has its own numbers since 25 Dec).</summary>
+    public static string Label(int number)=>number<=1?"HOME":"AWAY "+(number-1);
     public static Mission Get(int number)=>Missions[Math.Max(0,Math.Min(MissionCount-1,number-1))];
     /// <summary>Home tasks always save on mission 1. An away trip saves on that destination's mission.</summary>
     public static int ContextMission(PlayerData d)
@@ -100,7 +102,7 @@ public static class CampaignMissions
         Ensure(d);if(d==null){reason="Campaign data unavailable.";return false;}int mission=MissionForDestination(destination);
         if(mission==0){reason="Unknown campaign destination.";return false;}
         if(d.CompletedCampaignMissions.Count>=MissionCount){reason="Campaign complete. Return to Home or start a new campaign from the main menu.";return false;}
-        if(mission!=d.CurrentLevel)
+        if(mission!=d.CurrentLevel&&(PlayerProgression.UnlockAll||!AwayTrips.CanTravel(d,AwayTrips.ByMission(mission))))
         {
             reason=mission<d.CurrentLevel?"Mission complete. Continue with the active destination.":$"Locked - complete Mission {d.CurrentLevel:00} first.";
             return false;
@@ -147,6 +149,17 @@ public static class CampaignMissions
     {
         Ensure(d);if(d==null)return Array.Empty<Step>();if(mission<=0)mission=ContextMission(d);
         if (mission == 1) return HomeSteps(d);
+        // 25 Dec: a rival area has ONE job (its chapter), then the way home. Riverside keeps the classic away day.
+        var trip = PlayerProgression.UnlockAll ? null : AwayTrips.ByMission(mission);
+        var chapter = mission == ContextMission(d) && AwayTrips.ChapterHere(d) != null ? AwayTrips.ChapterHere(d) : trip != null && trip.chapter > 0 ? HooliganCampaign.ForLevel(trip.chapter) : null;
+        if (chapter != null)
+            return new[]
+            {
+                new Step("chapter", chapter.title.ToUpperInvariant(), chapter.objective + ".", d.ProgCampaign > chapter.level - 8 ? 1 : 0, 1),
+                chapter.level == 11   // the Seafront run ends at the extraction point, there is no campaign mission behind it
+                    ? new Step("extraction", "BRING THE LADS HOME", "Tap EXTRACT. Everybody goes back to ARRIVAL.", 0, 1)
+                    : new Step("extraction", "BRING THE LADS HOME", "Tap EXTRACT. Everybody goes back to ARRIVAL.", ActionCount(d, mission, "extraction"), 1)
+            };
         int rivalTarget = mission == 2 ? 2 : mission == 5 ? 4 : 3;
         int cornerTarget = mission >= 4 ? 2 : 1;
         return new[]
@@ -226,7 +239,6 @@ public static class CampaignMissions
     {
         Ensure(d);
         if(d==null)return false;
-        if(d.RecoveryGuidedStart&&d.ProgHooligan>=7)return true;   // progression: a brand-new firm that finished level 6 may plan its first away day (level 7)
         return Completed(d,1)||d.CurrentLevel>1;
     }
 

@@ -90,7 +90,7 @@ public sealed class FightFeel : MonoBehaviour
         for (int i = 0; i < 12; i++)
         {
             var g = new GameObject("tick", typeof(RectTransform), typeof(TextMeshProUGUI)); g.transform.SetParent(root, false);
-            var t = g.GetComponent<TextMeshProUGUI>(); t.raycastTarget = false; t.alignment = TextAlignmentOptions.Center; t.fontStyle = FontStyles.Bold; t.outlineWidth = .25f; t.outlineColor = new Color32(0, 0, 0, 255);
+            var t = g.GetComponent<TextMeshProUGUI>(); if (HooliganManager.UIKit.Wp15.Wp15Fonts.Display) t.font = HooliganManager.UIKit.Wp15.Wp15Fonts.Display; t.raycastTarget = false; t.alignment = TextAlignmentOptions.Center; t.fontStyle = FontStyles.Bold; t.outlineWidth = .25f; t.outlineColor = new Color32(0, 0, 0, 255);
             g.SetActive(false);
             fx.Add(new Fx { rt = g.GetComponent<RectTransform>(), text = t, kind = 1 });
         }

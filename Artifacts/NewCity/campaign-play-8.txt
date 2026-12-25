@@ -1,0 +1,20 @@
+CAMPAIGN L8  passed, off-nav 1, crew lost at worst 0, errors 0, runner ok  2026-12-25T19:25:39
+   0.0  in A6_NorthEnd, crew 8, stage 0
+   0.2  STEP 1/2 Scout the estate | Tap SCOUT, then the estate street
+   1.8  shot step1
+   4.8  tap (960.00, 540.00) for Tap SCOUT, then the estate street (armed Scout, selected 8, 87 m away)
+   5.4  shot order1
+   6.2  STEP 2/2 Clear the rec ground | Attack the Bramley Boys
+   7.8  shot step2
+   8.3  attack Bramley Boys, 4 left, crew 8, distance 119
+  14.3  OFFNAV PlayerAgent(Clone) (197.33, 0.09, 120.05)
+  15.2    mission rivals: up 55hp hostile True police False escort False at (277, 0, 123); up 55hp hostile True police False escort False at (277, 0, 125); up 55hp hostile True police False escort False at (277, 0, 118); up 55hp hostile True police False escort False at (276, 0, 120)
+  18.6  attack Bramley Boys, 4 left, crew 8, distance 30
+  19.9  shot step2
+  30.4    mission rivals: up 25hp hostile True police False escort False at (234, 0, 117); up 55hp hostile True police False escort False at (235, 0, 117); up 48hp hostile True police False escort False at (238, 0, 118); up 55hp hostile True police False escort False at (239, 0, 119)
+  32.0  shot step2
+  33.9  attack Bramley Boys, 3 left, crew 8, distance 2
+  44.0  shot step2
+  45.4    mission rivals: down; down; down; up 37hp hostile True police False escort False at (241, 0, 119)
+  49.7  DONE stage 1
+  51.7  shot end

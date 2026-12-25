@@ -1,0 +1,14 @@
+1 HM:Crouch_Idle len 2.93 loop True human True src HM_Anims.fbx reach 0.42 at 0.73 LeftHand
+2 HM:Idle len 2.50 loop True human True src HM_Anims.fbx reach 0.40 at 0.50 LeftHand
+3 HM:Idle_FoldArms len 2.50 loop True human True src HM_Anims.fbx reach 0.04 at 0.80 LeftHand
+4 HM:Idle_No len 2.50 loop True human True src HM_Anims.fbx reach 0.40 at 0.50 LeftHand
+5 HM:Idle_Phone len 2.93 loop True human True src HM_Anims.fbx reach 0.25 at 0.93 LeftHand
+6 HM:Idle_Talk len 2.93 loop True human True src HM_Anims.fbx reach 0.25 at 0.93 LeftHand
+7 HM:Sit_Idle len 1.67 loop True human True src HM_Anims.fbx reach 0.57 at 0.00 RightFoot
+8 male03_2@Bouncing Fight Idle len 2.97 loop True human True src male03_2@Bouncing Fight Idle.fbx reach 0.34 at 0.18 LeftHand
+9 MX_Injured_Idle len 6.03 loop True human True src MX_Injured_Idle.fbx reach 0.52 at 0.70 RightHand
+10 MX_Injured_Walk len 1.63 loop True human True src MX_Injured_Walk.fbx reach 0.68 at 0.50 RightHand
+11 MX_Kneel_Idle len 4.67 loop True human True src MX_Kneel_Idle.fbx reach 0.36 at 0.20 LeftFoot
+12 MX_Walk len 1.03 loop True human True src MX_Walk.fbx reach 0.39 at 0.23 RightHand
+13 MX_Walk_Back len 1.20 loop True human True src MX_Walk_Back.fbx reach 0.36 at 0.73 LeftHand
+14 Suspect Cuffed Walk len 1.03 loop True human True src Suspect Cuffed Walk.anim reach 0.46 at 0.28 RightHand

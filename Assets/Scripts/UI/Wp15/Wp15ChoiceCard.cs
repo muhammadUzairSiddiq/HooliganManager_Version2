@@ -25,16 +25,16 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         /// <summary>Icon by what the button does (labels come from many systems, so the first known word decides).</summary>
-        static string IconFor(string label)
+        internal static string IconFor(string label)
         {
             string s = label.ToUpperInvariant();
             (string word, string icon)[] map = { ("CANCEL", "close"), ("FIGHT", "attack"), ("ATTACK", "attack"), ("RUSH", "attack"), ("PAY", "token"), ("TRUCE", "settle"), ("SETTLE", "settle"), ("FINE", "token"), ("BUY", "cart"),
                 ("START PATROL", "check"), ("PATROL", "patrol"), ("GUARD", "guard"), ("HOLD", "guard"), ("PROTECT", "guard"), ("RETREAT", "retreat"), ("RUN", "run"), ("MOVE ON", "move"), ("MOVE", "move"), ("LEAVE", "back"), ("SCOUT", "scout"), ("MORE", "plus"),
-                ("ARREST", "arrest"), ("TALK", "crew"), ("RECRUIT", "crew"), ("SEND", "move"), ("COMPLY", "check"), ("CONTINUE", "play"), ("OPEN", "play"), ("ACCEPT", "check"), ("WAIT", "clock"), ("CLOSE", "close") };
+                ("ARREST", "arrest"), ("TALK", "crew"), ("RECRUIT", "crew"), ("RECOVERY", "medkit"), ("TRAIN", "rep"), ("DEFEND", "guard"), ("BACK", "back"), ("STAY", "flag"), ("RETURN", "flag"), ("SEND", "move"), ("COMPLY", "check"), ("CONTINUE", "play"), ("OPEN", "play"), ("ACCEPT", "check"), ("WAIT", "clock"), ("CLOSE", "close") };
             foreach (var (word, icon) in map) if (s.Contains(word)) return Wp15Atlas.Icon(icon) ? icon : null;
             return null;
         }
-        static Wp15Accent AccentFor(Color c)
+        internal static Wp15Accent AccentFor(Color c)
         {
             float max = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), min = Mathf.Min(c.r, Mathf.Min(c.g, c.b));
             if (max < .36f || max - min < .12f) return Wp15Accent.Steel;
@@ -47,6 +47,7 @@ namespace HooliganManager.UIKit.Wp15
             int n = options == null ? 0 : Mathf.Min(options.Length, 4);
             var widths = new float[n]; float row = 0f;
             for (int i = 0; i < n; i++) { widths[i] = Mathf.Clamp(150f + options[i].label.Length * 19f, 250f, 430f); row += widths[i] + (i > 0 ? 18f : 0f); }
+            if (!wide && title.Length < 30 && title.IndexOf('<') < 0 && title.IndexOf('\n') < 0) title = title.ToUpperInvariant();   // a name on a card always reads the same way
             int lines = Mathf.Max(1, title.Split('\n').Length + title.Length / (wide ? 62 : 46));
             float titleH = wide ? Mathf.Clamp(lines * 42f, 60f, 230f) : Mathf.Clamp(lines * 40f, 64f, 124f);
             float w = Mathf.Clamp(Mathf.Max(row + 64f, wide ? 980f : 760f), 760f, 1840f), h = titleH + 96f + 62f;

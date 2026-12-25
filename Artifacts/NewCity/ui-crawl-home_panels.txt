@@ -1,0 +1,161 @@
+UI CRAWL home_panels: buttons 80, screens 45, shots 47, screens with old UI 2, old graphics 2, errors 0, runner ok  2026-12-25T19:28:34
+Editor Play mode, isolated save.
+OLD GRAPHICS:
+  Fight Feel/Fight Feel Canvas/tick  font LiberationSans SDF "2"
+  Simulated Ad/Back/Label  font LiberationSans SDF "TEST AD"
+LOG:
+  22.0  == intel
+  22.7  screen 01_intel: 0 old
+  22.9  press PopupCard/Options/Option_OPEN OPERATIONS "OPEN OPERATIONS"
+  23.5  screen 02_intel-OPEN-OPERATIONS: 0 old
+  23.7  press Content/MARKET CROSS GATHERING/Start "START"
+  24.4  screen 03_intel-START: 0 old
+  25.9  press NewsFeed/FeedToasts/Toast0 "MARKET CROSS GATHERING CREW ON THE WAY"
+  26.5  screen 04_intel-MARKET-CROSS-GATHERING-CREW-ON-THE-WAY: 0 old
+  26.9  press Landscape/NewsFeed/NewsToggle "EVENT FEED"
+  28.4  screen 05_intel-EVENT-FEED: 0 old
+  31.1  == destinations
+  31.7  screen 06_destinations: 0 old
+  31.9  not pressed (leaves the mode): Landscape/DistrictLocations/Location0 HEADQUARTERS
+  31.9  press Landscape/Border/ZoomIn ""
+  32.6  press Landscape/Border/LocateSelected ""
+  33.1  screen 07_destinations-LocateSelected: 0 old
+  34.8  press SafeArea/Landscape/Frame "3"
+  35.4  screen 08_destinations-Frame: 0 old
+  35.6  press Landscape/Border/ZoomOut ""
+  36.2  press Landscape/DistrictLocations/Location4 "RECOVERY"
+  36.8  screen 09_destinations-RECOVERY: 0 old
+  37.1  press NewsFeed/FeedToasts/Toast0 "MOVING TO RECOVERY"
+  37.7  screen 10_destinations-MOVING-TO-RECOVERY: 0 old
+  37.9  press Viewport/Content/SelectedMember0 "L"
+  38.5  press Landscape/Journey/Next "SHOW ME"
+  40.4  screen 11_destinations-SHOW-ME: 0 old
+  42.1  == ward
+  42.8  screen 12_ward: 0 old
+  43.1  press Landscape/SquadBoard/Tabupgrades "UPGRADES"
+  43.9  screen 13_ward-UPGRADES: 0 old
+  44.2  press Content/Member/intel "INTEL  £400"
+  45.1  press Content/Member/speed "SPEED  £400"
+  45.9  press Content/Member/stamina "STAMINA  £400"
+  46.6  press Content/Member/FocusHit ""
+  47.2  press Journey/GoalIcons/Tap ""
+  47.8  press Landscape/SquadBoard/Tabinjured "RECOVERING"
+  48.5  press Landscape/SquadBoard/Tabactive "ACTIVE"
+  49.1  screen 14_ward-ACTIVE: 0 old
+  49.3  press Landscape/CityTop/Manage ""
+  50.2  screen 15_ward-Manage: 0 old
+  52.9  == squad
+  53.6  press Landscape/SelectionCoach/DeselectAll "DESELECT"
+  54.2  screen 16_squad-DESELECT: 0 old
+  54.5  press Landscape/SquadBoard/Tabfallen "FALLEN"
+  55.1  screen 17_squad-FALLEN: 0 old
+  55.3  press Landscape/CityTop/Base "HOOLIGAN MANAGER"
+  55.9  press Content/Row/Action "UPGRADE"
+  56.6  press Content/Row/Action "BUILD"
+  57.2  press Landscape/FocusedSheet/Close "CLOSE"
+  57.8  screen 18_squad-CLOSE: 0 old
+  58.1  press Landscape/SelectionCoach/SelectAll "SELECT ALL"
+  58.8  screen 19_squad-SELECT-ALL: 0 old
+  59.1  press Landscape/SelectionCoach/CrewAccess "CREW"
+  59.9  screen 20_squad-CREW: 0 old
+  63.8  == operations
+  64.4  screen 21_operations: 0 old
+  64.7  press Content/ST MARY'S LOOKOUT/Focus "FOCUS"
+  65.5  screen 22_operations-FOCUS: 0 old
+  65.8  press SafeArea/ChoiceCard/Choice1 "START"
+  66.3  press Landscape/NewsFeed/NewsToggle "EVENT FEED  ·  2 NEW"
+  66.9  press NewsFeed/FeedToasts/Toast0 "ST MARY'S LOOKOUT CREW ON THE WAY"
+  67.5  press Safe/Frame/CrewOffscreen0 ""
+  68.0  screen 23_operations-CrewOffscreen0: 0 old
+  69.3  press Safe/Frame/RecoveryWardPin ""
+  70.0  screen 24_operations-RecoveryWardPin: 0 old
+  70.4  press Landscape/SquadBoard/Close "CLOSE"
+  70.9  screen 25_operations-CLOSE: 0 old
+  71.2  press Safe/Frame/LocationPin2 ""
+  72.1  screen 26_operations-LocationPin2: 0 old
+  73.3  == development
+  74.2  screen 27_development: 0 old
+  78.8  press Frame/DevelopmentBoard/ViewSite0 "VIEW SITE"
+  79.5  screen 28_development-VIEW-SITE: 0 old
+  81.2  == businesses
+  82.8  == matchday board
+  83.8  screen 29_matchday-board: 0 old
+  87.0  == actions
+  88.7  == van
+  90.3  == overview
+  91.0  screen 30_overview: 0 old
+  91.3  press CityHeatmap/SafeArea/SupportPackage0 "PROMOTE"
+  91.9  press CityHeatmap/SafeArea/CloseHeatmap "X"
+  93.4  == journal
+  94.0  screen 31_journal: 0 old
+  98.0  press Content/turf/Action "SHOW GUIDE"
+  99.5  == trip
+ 100.1  press Frame/CityMissionLedger/Close "CLOSE"
+ 101.6  == management
+ 102.2  not pressed (leaves the mode): Content/Row/Action ENTER HOME
+ 102.2  press Content/Row/Action "OPERATIONS"
+ 102.8  screen 32_management-OPERATIONS: 0 old
+ 106.0  press Content/ST MARY'S LOOKOUT/Start "START"
+ 107.8  == home
+ 109.3  == crew
+ 109.9  screen 33_crew: 0 old
+ 110.2  press Content/CrewRow/Action "DESELECT"
+ 111.0  screen 34_OLD_crew-DESELECT: 1 old
+ 111.0       Fight Feel/Fight Feel Canvas/tick  font LiberationSans SDF "2"
+ 112.7  press Content/CrewRow/Follow "FOLLOW"
+ 114.3  == help
+ 115.0  press Content/Row/Action "ORDERS"
+ 115.6  screen 35_help-ORDERS: 0 old
+ 115.9  press Landscape/ContextOrders/Order3 "PATROL · choose two route points"
+ 117.3  == orders
+ 118.0  press Landscape/ContextOrders/Order1 "ATTACK · choose a rival"
+ 119.6  == support packages
+ 120.2  screen 36_support-packages: 0 old
+ 120.5  press PopupCard/Options/Option_POWER · £1000 "POWER · £1000"
+ 122.0  == shop
+ 122.8  screen 37_shop: 0 old
+ 123.1  press Ads/Card_ad_care/Btn_Watch "Watch"
+ 123.6  screen 38_OLD_shop-Watch: 1 old
+ 123.6       Simulated Ad/Back/Label  font LiberationSans SDF "TEST AD"
+ 124.7  == recruit panel
+ 125.3  screen 39_recruit-panel: 0 old
+ 125.6  press Tabs/List/Btn_Power-ups "Power-ups"
+ 126.2  screen 40_recruit-panel-Power-ups: 0 old
+ 126.5  press Tabs/List/Btn_Crew "Crew"
+ 127.1  screen 41_recruit-panel-Crew: 0 old
+ 127.3  press Tabs/List/Btn_Upgrades "Upgrades"
+ 127.9  screen 42_recruit-panel-Upgrades: 0 old
+ 128.2  press Upgrades/Stat_intel/Btn_£650 "£650"
+ 128.8  press Upgrades/Stat_health/Btn_£400 "£400"
+ 129.4  press View/Rows/Pick_Lad 6 "Lad 6"
+ 130.1  press Upgrades/Stat_speed/Btn_£400 "£400"
+ 130.7  press Upgrades/Stat_stamina/Btn_£400 "£400"
+ 131.3  press Upgrades/Stat_power/Btn_£400 "£400"
+ 131.9  press Content/Upgrades/Btn_Free training: in 54 s "Free training: in 53 s"
+ 132.6  press CurrencyBar/Chip_cash/IconBtn_Add_cash ""
+ 133.4  screen 43_recruit-panel-IconBtn-Add-cash: 0 old
+ 134.5  == talk
+ 136.0  == map
+ 137.7  == settings
+ 138.3  screen 44_settings: 0 old
+ 138.6  not pressed (leaves the mode): SettingsOverlay/Settings/TravelPace PACE: BRISK
+ 138.6  press SettingsOverlay/Settings/SfxMute "EFFECTS: ON"
+ 139.2  press SettingsOverlay/Settings/SfxMute "EFFECTS: MUTED"
+ 139.8  press SettingsOverlay/Settings/Performance "TOGGLE 30 / 60 FPS"
+ 140.5  press SettingsOverlay/Settings/Performance "FRAME LIMIT: 30 FPS"
+ 141.1  press SettingsOverlay/Settings/ReducedMotion "MOTION: FULL"
+ 141.7  press SettingsOverlay/Settings/ReducedMotion "MOTION: REDUCED"
+ 142.3  press SettingsOverlay/Settings/AudioCredits "AUDIO CREDITS"
+ 143.0  press SettingsOverlay/Settings/MusicMute "MUSIC: ON"
+ 143.6  press SettingsOverlay/Settings/MusicMute "MUSIC: MUTED"
+ 144.2  press SettingsOverlay/Settings/MovementMode "TAP: WALK"
+ 144.8  press SettingsOverlay/Settings/MovementMode "TAP: RUN"
+ 145.4  press SettingsOverlay/Settings/CloseSettings "SAVE & CLOSE"
+ 146.9  == pause
+ 147.5  screen 45_pause: 0 old
+ 147.8  not pressed (leaves the mode): PauseOverlay/PauseCard/Abort ABORT BATTLE
+ 147.8  press PauseOverlay/PauseCard/SoundMotion "SOUND & MOTION"
+ 148.3  screen 46_pause-SOUND-MOTION: 0 old
+ 149.6  == long popup
+ 150.2  screen 47_long-popup: 0 old
+ 150.4  press Options/Content/Option_FIRM 6 "FIRM 6"

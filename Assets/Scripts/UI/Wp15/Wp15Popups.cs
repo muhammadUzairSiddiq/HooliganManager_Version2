@@ -38,7 +38,7 @@ namespace HooliganManager.UIKit.Wp15
 
         static RectTransform Host()
         {
-            if (host) return host;
+            if (host) { if (hostCanvas) hostCanvas.enabled = true; return host; }   // 25 Dec: never an invisible popup
             host = Wp15Ui.CanvasRoot("WP15 Popups", null, 30500, out hostCanvas);   // 23 Dec: above the legacy HUD and world-label canvases (12000-30000), below transitions (31000+)
             if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(hostCanvas.gameObject);
             return host;

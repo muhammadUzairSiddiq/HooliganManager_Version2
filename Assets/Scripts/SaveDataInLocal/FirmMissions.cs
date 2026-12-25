@@ -25,7 +25,7 @@ public static class FirmMissions
         {
             var campaign=CampaignMissions.Get(number);var p=CampaignMissions.Progress(d,number);
             string state=CampaignMissions.Completed(d,number)?"COMPLETE":number==d.CurrentLevel?"ACTIVE":number>d.CurrentLevel?"LOCKED":"COMPLETE";
-            return new Mission("campaign_"+number,$"MISSION {number:00} · {campaign.title}",campaign.briefing+"  ["+state+"]",p.complete,p.total,campaign.reward,0);
+            return new Mission("campaign_"+number,$"{CampaignMissions.Label(number)} · {campaign.title}",campaign.briefing+"  ["+state+"]",p.complete,p.total,campaign.reward,0);
         }).ToArray();
     }
     public static bool Claimed(PlayerData d,string id)

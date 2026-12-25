@@ -476,6 +476,8 @@ namespace HooliganManager.NewCity.EditorTools
                     if (zoom == "default" && GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp)
                     {
                         int msWas = urp.msaaSampleCount; float rsWas = urp.renderScale, sdWas = urp.shadowDistance;
+                        float pbWas = NewCityOutlines.PasserByDistance; NewCityOutlines.PasserByDistance = 0f; yield return .8f; yield return Sample($"{z} + passer-by rims off (probe)"); NewCityOutlines.PasserByDistance = 999f; yield return .8f; yield return Sample($"{z} + passer-by rims everywhere (probe)"); NewCityOutlines.PasserByDistance = pbWas;
+                        NewCityOutlines.Enabled = false; yield return .8f; yield return Sample($"{z} + all outlines off (probe)"); NewCityOutlines.Enabled = true; yield return .8f;
                         urp.msaaSampleCount = 1; yield return .3f; yield return Sample($"{z} + MSAA off (GPU probe)"); urp.msaaSampleCount = msWas;
                         urp.renderScale = .7f; yield return .3f; yield return Sample($"{z} + render scale 0.7 (GPU probe)"); urp.renderScale = rsWas;
                         urp.shadowDistance = 0f; yield return .3f; yield return Sample($"{z} + shadows off (GPU probe)"); urp.shadowDistance = sdWas;

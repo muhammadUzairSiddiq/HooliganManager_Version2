@@ -15,6 +15,7 @@ namespace HooliganManager.NewCity.EditorTools
     /// L2 (INTERVENE ends it); then L3 (ARREST, booked). After each lesson the saved career says how many levels are done.
     /// Report: Artifacts/NewCity/Police/progression-police.txt. Lessons are forced on here (isolated saves leave them off so the A1-A4 scenario tests stay intact).
     /// </summary>
+    [UnityEditor.InitializeOnLoad]   // without this the test is not there after the reload into Play mode: Play ran, the test never started
     public static class NewCityPoliceProgressionPlaytest
     {
         const string Folder = "Artifacts/NewCity/Police/";

@@ -286,6 +286,8 @@ namespace HooliganManager.NewCity.Police
             {
                 if (!briefPanel.activeSelf) briefPanel.SetActive(true);
                 Set(briefText, $"<size=34><b>{op.Title}</b></size>   BRIEFING · {op.Clock}\n\n" + string.Join("\n", op.Briefing));
+                var card = (RectTransform)briefPanel.transform; float fit = Mathf.Clamp(briefText.preferredHeight + 52f, 200f, 440f);   // 25 Dec: the card ends where its text ends (half of it was empty)
+                if (deployButton && Mathf.Abs(card.sizeDelta.y - fit) > 4f) card.sizeDelta = new Vector2(card.sizeDelta.x, fit);
             }
             string esc = op.Escalation > 0 ? $"  ·  <color=#{(op.Escalation >= 2 ? "FF4A3A" : "FFAE1A")}>{PoliceOperation.EscalationNames[op.Escalation]}</color>" : "";
             Set(cardSubText, $"{op.Stage.ToString().ToUpperInvariant()}  ·  {op.Card}{esc}");
@@ -391,7 +393,7 @@ namespace HooliganManager.NewCity.Police
             {
                 pressing = false;
                 bool tap = (pos - pressAt).magnitude < Screen.height * .02f && Time.unscaledTime - pressTime < .45f;
-                if (tap && !pressOverUi) Tap(pos);
+                if (tap && !pressOverUi && !HooliganManager.UIKit.Wp15.Wp15Ftue.BlocksTap(pos)) Tap(pos);
             }
         }
 

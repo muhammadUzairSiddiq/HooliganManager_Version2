@@ -9,6 +9,8 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace HooliganManager.NewCity.EditorTools
 {
@@ -25,7 +27,7 @@ namespace HooliganManager.NewCity.EditorTools
         public const string Report = "Artifacts/NewCity/tutorial-play.txt", Shots = "Artifacts/NewCity/Captures/Tutorial/";
         static readonly NewCityPlayRunner runner;
         static readonly List<string> log = new List<string>(), errors = new List<string>();
-        static int leaks, shots, taps, offNav; static float t0;
+        static int leaks, shots, taps, offNav, openFrames, wrongTries; static float t0; static InputSettings.EditorInputBehaviorInPlayMode keepInput;
 
         static NewCityTutorialBot()
         {
@@ -36,6 +38,7 @@ namespace HooliganManager.NewCity.EditorTools
         public static bool Handles(string c) => c == "tutorial-play" || c.StartsWith("tutorial-play:");
         public static void Begin(string c)
         {
+            SessionState.SetBool(Key + ".skip", c.EndsWith("skip")); if (c.EndsWith("skip")) c = "tutorial-play:1-1";   // presses "Skip tutorial" on the first step
             SessionState.SetString(LastKey, c.Contains(":") ? c.Substring(c.IndexOf(':') + 1) : "1-5");
             foreach (var p in new[] { Save, Save + ".police.json", Save + ".police.json.bak" }) if (File.Exists(p)) File.Delete(p);
             Directory.CreateDirectory(Shots); foreach (var f in Directory.GetFiles(Shots, "*.png")) File.Delete(f);
@@ -67,6 +70,33 @@ namespace HooliganManager.NewCity.EditorTools
             e.pointerPress = down ? down : click; if (down) ExecuteEvents.Execute(down, e, ExecuteEvents.pointerUpHandler);
             if (click) ExecuteEvents.Execute(click, e, ExecuteEvents.pointerClickHandler);
             return PathOf(go);
+        }
+        static void MouseAt(Vector2 p, bool down) => InputSystem.QueueStateEvent(Mouse.current, new MouseState { position = p }.WithButton(MouseButton.Left, down));
+        /// <summary>A real press and release through the input system (what a finger does), with a drag when the two points differ.</summary>
+        static IEnumerator Press(Vector2 a, Vector2 b)
+        {
+            MouseAt(a, false); yield return .05f; MouseAt(a, true); yield return .06f;
+            if (a != b) for (int i = 1; i <= 6; i++) { MouseAt(Vector2.Lerp(a, b, i / 6f), true); yield return .03f; }
+            MouseAt(b, false); yield return .12f;
+        }
+        static string World()
+        {   // everything a wrong tap could change
+            var sel = AgentSelectionManager.instance; var bm = BattleManager.instance; var g = RtsGestureController.Instance;
+            return string.Join(",", bm.PlayerAgents.Where(x => x).Select(x => x.OrderRevision + (x.IsSelected ? "s" : ""))) + "|" + sel.PendingCommand + "|" + (g ? g.Mode.ToString() : "") + "|" + (ModernCityHud.Instance && ModernCityHud.Instance.SheetOpen);
+        }
+        /// <summary>Taps, drags and keys in wrong places with the real pointer: nothing in the game may change.</summary>
+        static IEnumerator WrongForReal(Rect target)
+        {
+            float w = Screen.width, h = Screen.height; var cam = Camera.main.transform;
+            foreach (var pair in new[] { (new Vector2(.5f, .42f), new Vector2(.5f, .42f)), (new Vector2(.62f, .55f), new Vector2(.62f, .55f)), (new Vector2(.35f, .5f), new Vector2(.62f, .4f)), (new Vector2(.1f, .08f), new Vector2(.1f, .08f)), (new Vector2(.3f, .3f), new Vector2(.3f, .3f)) })
+            {
+                Vector2 a = Vector2.Scale(pair.Item1, new Vector2(w, h)), b = Vector2.Scale(pair.Item2, new Vector2(w, h));
+                var keep = new Rect(target.x - 50, target.y - 50, target.width + 100, target.height + 100); if (keep.Contains(a) || keep.Contains(b)) continue;
+                var was = World(); var at = cam.position; wrongTries++; yield return Press(a, b);
+                if (World() != was) { leaks++; Say($"LEAK real tap {pair.Item1} -> {pair.Item2}: {was} became {World()}"); }
+                if (a != b && Vector3.Distance(cam.position, at) > 4f)   // the lesson camera itself eases 1-2 m after the crew; a drag that gets through moves it 10 m and more
+                    { leaks++; Say($"LEAK drag moved the camera {Vector3.Distance(cam.position, at):0.0} m"); }
+            }
         }
         static Vector2 Centre(RectTransform rt) { var c = new Vector3[4]; rt.GetWorldCorners(c); return (c[0] + c[2]) * .5f; }
 
@@ -100,9 +130,35 @@ namespace HooliganManager.NewCity.EditorTools
             }
         }
 
+        /// <summary>L7 is the Home goals list now (25 Dec): the goals are set done one by one, the guide must move on, finish and leave the player at Home.</summary>
+        static IEnumerator HomeGoals()
+        {
+            var d = GameManager.Data; int before = -1; float until = Time.realtimeSinceStartup + 90f;
+            while (PlayerProgression.Level(PlayerProgression.Mode.Hooligan) == 7 && Time.realtimeSinceStartup < until)
+            {
+                var f = Wp15Ftue.Current; if (!f || f.StepIndex == before || f.CurrentStep == null || f.Celebrating || !f.CurrentStep.Free) { yield return .2f; continue; }
+                before = f.StepIndex; Say("HOME GOAL " + f.CurrentStep.Goal); d.CityCapturedZones ??= new List<string>(); CampaignMissions.Ensure(d); File.WriteAllLines(Report + ".live", log); if (Wp15Ftue.Locked) { leaks++; Say("LEAK the goals guide locks the game"); }
+                yield return 1.5f; Shot("goal_" + (before + 1)); yield return .4f;
+                switch (f.CurrentStep.Goal)
+                {
+                    case "Build the HQ": { var hq = d.HomeBuildings.Find(b => b.site == 0); if (hq == null) d.HomeBuildings.Add(hq = new HomeBuildingState { site = 0 }); hq.level = 1; hq.complete = true; break; }
+                    case "Take a corner": d.CityCapturedZones.Add("M1:BARBER CORNER"); break;
+                    case "Six lads": while (d.RecruitedAgents.Count < 6) d.RecruitedAgents.Add(new AgentData("New Lad " + d.RecruitedAgents.Count, d.RecruitedAgents.Count)); break;
+                    case "Train the crew": d.HomeTrainingLevel = 1; break;
+                    case "Play a matchday": d.CampaignActionKeys.Add("M1:matchday:1"); break;
+                    case "Hold two corners": d.CityCapturedZones.Add("M1:CHURCH STREET"); break;
+                    case "Beat three raids": for (int i = 0; i < 3; i++) d.CampaignActionKeys.Add("M1:repel:" + i); break;
+                    case "Defend the HQ": d.HomeDefenceCompleted = true; break;
+                    default: d.LearnedPatrol = d.LearnedGuard = d.LearnedSplitSelection = true; break;
+                }
+            }
+            yield return NewCityPlayRunner.Until(() => Wp15LevelBanner.Showing, 12); yield return 2f; Shot("home_complete"); yield return 1f;
+            if (!BattleManager.instance || !CityGameplay.HomeMode) { leaks++; Say("LEAK the player was taken away from Home"); }
+        }
+
         static IEnumerator Run()
         {
-            log.Clear(); errors.Clear(); last.Clear(); leaks = shots = taps = offNav = 0; t0 = Time.realtimeSinceStartup;
+            log.Clear(); errors.Clear(); last.Clear(); leaks = shots = taps = offNav = openFrames = wrongTries = 0; keepInput = InputSystem.settings.editorInputBehaviorInPlayMode; InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView; if (Mouse.current == null) InputSystem.AddDevice<Mouse>(); t0 = Time.realtimeSinceStartup;
             Application.logMessageReceived += OnLog;
             Wp15Ftue.QaPrefix = Qa; for (int i = 1; i <= 7; i++) Wp15Ftue.ResetProgress("hlevel" + i);
             PlayerProgression.EditorRealGates = true; PlayerProgression.UnlockAll = false; GuidedCityTutorial.EditorExerciseTutorial = true;
@@ -113,8 +169,10 @@ namespace HooliganManager.NewCity.EditorTools
             string stage = null; float stageAt = 0f; bool shot = false; int tapsHere = 0; float shotAt = 0f; float idleSince = Time.realtimeSinceStartup;
             while (PlayerProgression.Level(PlayerProgression.Mode.Hooligan) <= end || Wp15LevelBanner.Showing)
             {
+                if (PlayerProgression.Level(PlayerProgression.Mode.Hooligan) == 7 && Wp15Ftue.Current && Wp15Ftue.Current.Free) { yield return HomeGoals(); break; }
                 float now = Time.realtimeSinceStartup; if (now - t0 > 330f) { Say("STOP time budget"); break; }
                 Bodies();
+                if (PlayerProgression.Level(PlayerProgression.Mode.Hooligan) <= 6 && !Wp15Ftue.Locked && ++openFrames < 6) Say("OPEN: a lesson is due but the game takes orders, stage " + stage);
                 var intro = UnityEngine.Object.FindFirstObjectByType<Wp15StoryIntro>(); var banner = Wp15LevelBanner.Showing ? UnityEngine.Object.FindFirstObjectByType<Wp15LevelBanner>() : null;
                 if (intro || banner)
                 {
@@ -139,10 +197,21 @@ namespace HooliganManager.NewCity.EditorTools
                     yield return .1f; continue;
                 }
                 if (now - stageAt < 1.3f) { yield return .1f; continue; }
-                if (!shot) { shot = true; Shot("tap_L" + PlayerProgression.Level(PlayerProgression.Mode.Hooligan) + "_" + (f.StepIndex + 1)); if (!step.Free) Wrong(coach.TargetScreenRect); yield return .3f; continue; }
+                if (!shot) { shot = true; Shot("tap_L" + PlayerProgression.Level(PlayerProgression.Mode.Hooligan) + "_" + (f.StepIndex + 1)); if (!f.Free) { Wrong(coach.TargetScreenRect); yield return WrongForReal(coach.TargetScreenRect); } stageAt = now; yield return .3f; continue; }
+                if (SessionState.GetBool(Key + ".skip", false))
+                {
+                    var c2 = Centre((RectTransform)coach.SkipAllButton.transform); taps++; Say("real tap " + PathOf(Top(c2))); yield return Press(c2, c2); yield return 2.5f; Shot("skipped");
+                    int lv = PlayerProgression.Level(PlayerProgression.Mode.Hooligan); bool gone = lv == 8 && !Wp15Ftue.Running && !Wp15Ftue.Locked; Say((gone ? "SKIP ok" : "LEAK skip failed") + ", level " + lv + ", running " + (Wp15Ftue.Current ? Wp15Ftue.Current.name : "none") + ", locked " + Wp15Ftue.Locked); if (!gone) leaks++; break;
+                }
                 if (!coach.HasTarget) continue;
+                if (tapsHere >= 1)
+                {   // 25 Dec: a tap that did nothing says who took it
+                    var g = RtsGestureController.Instance; var at0 = coach.TargetScreenRect.center; string flags = "";
+                    if (g) foreach (var n in new[] { "down", "dragged", "suppressed", "held" }) flags += n + "=" + typeof(RtsGestureController).GetField(n, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(g) + " ";
+                    Say($"tap {tapsHere} did nothing: gesture {(g ? g.isActiveAndEnabled + " " + g.Mode : "none")} {flags}| world blocked {AgentSelectionManager.BlocksWorldTap()} | over UI {AgentSelectionManager.instance.IsPointerOverUI(at0)} | lets through {coach.LetsThrough(at0)} | mouse {Mouse.current.position.ReadValue():F0} for {at0:F0} | focus {Application.isFocused} | selected {AgentSelectionManager.instance.SelectedAgents.Count} | frame {Time.unscaledDeltaTime * 1000f:0} ms");
+                }
                 if (++tapsHere > 8) { Say("STOP 8 taps did nothing at " + st); Shot("stuck"); break; }
-                Say("tap " + Click(coach.TargetScreenRect.center)); yield return 1f;
+                { var at = coach.TargetScreenRect.center; taps++; Say("real tap " + PathOf(Top(at))); yield return Press(at, at); } yield return 1f;
             }
             Say("level now " + PlayerProgression.Level(PlayerProgression.Mode.Hooligan));
             if (!Wp15Ftue.Running) { yield return 3f; Shot("after"); yield return 1f; }
@@ -151,10 +220,10 @@ namespace HooliganManager.NewCity.EditorTools
         static void OnLog(string m, string trace, LogType type) { if ((type == LogType.Error || type == LogType.Exception) && errors.Count < 20) errors.Add(type + ": " + m.Split('\n')[0] + " @ " + (trace ?? "").Split('\n').FirstOrDefault(x => x.Contains("Assets/"))); }
         static void Finish(string error)
         {
-            Application.logMessageReceived -= OnLog; Time.timeScale = 1f; Wp15Ftue.QaPrefix = null;
+            Application.logMessageReceived -= OnLog; Time.timeScale = 1f; InputSystem.settings.editorInputBehaviorInPlayMode = keepInput; Wp15Ftue.QaPrefix = null;
             GuidedCityTutorial.EditorExerciseTutorial = false; PlayerProgression.EditorRealGates = false; PlayerProgression.UnlockAll = true; SaveDataInLocal.EditorSaveOverride = null;
             int end = int.Parse(SessionState.GetString(LastKey, "1-5").Split('-').Last());
-            var head = new List<string> { $"TUTORIAL PLAY  leaks {leaks}, taps {taps}, off-nav {offNav}, errors {errors.Count}, runner {(error ?? "ok")}  {DateTime.Now:s}", "Editor Play mode, isolated save, only the hand's target is tapped.", "" };
+            var head = new List<string> { $"TUTORIAL PLAY  leaks {leaks} in {wrongTries} wrong taps/drags, open {openFrames}, taps {taps}, off-nav {offNav}, errors {errors.Count}, runner {(error ?? "ok")}  {DateTime.Now:s}", "Editor Play mode, isolated save, only the hand's target is tapped.", "" };
             File.WriteAllLines(Report, head.Concat(errors).Concat(log));
         }
     }

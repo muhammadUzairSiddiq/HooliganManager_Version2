@@ -1,0 +1,19 @@
+JOURNEY away: 6 passed, 0 failed, errors 0, runner ok  2026-12-25T19:45:01
+Editor Play mode, isolated save, real pointer presses.
+   3.9  tap Play
+   4.1     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1408.76, 99.75), mice 1, selected none
+   5.6  tap Away
+   7.9  PASS Away card opens the trip page
+   8.3  tap Trip_3
+  10.0  tap Trip_1
+  11.3  tap Start trip
+  11.5     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1580.61, 123.88), mice 1, selected none
+  26.9  PASS trip 1 opens Riverside
+  27.3  tap Btn_Next
+  27.7     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1717.15, 162.78), mice 1, selected none
+  30.5  PASS the Away lesson starts on step 1 and is locked
+  30.9  step 1 Get the lads together
+  33.4  PASS step 1 done by the shown tap
+  35.8  step 2 Leave the station
+  41.1  PASS step 2 done by the shown tap
+  43.5  PASS then free play with a goal: Take a corner

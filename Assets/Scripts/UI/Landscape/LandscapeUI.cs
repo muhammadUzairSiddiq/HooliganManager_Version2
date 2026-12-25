@@ -6,6 +6,8 @@ using TMPro;
 public static class LandscapeUI
 {
     static Sprite tacticalPanel;
+    /// <summary>25 Dec: grows with every element built here, so Wp15HudSkin dresses it in the same frame (no flash of the old look).</summary>
+    public static int Version { get; private set; }
     public static readonly Color Ink = new Color32(9, 15, 20, 255);
     public static readonly Color PanelColor = new Color32(18, 27, 34, 255);
     public static readonly Color Muted = new Color32(155, 173, 181, 255);
@@ -25,7 +27,7 @@ public static class LandscapeUI
     public static RectTransform Rect(string name, Transform parent, float x, float y, float w, float h)
     {
         var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-        rt.SetParent(parent, false);
+        rt.SetParent(parent, false); Version++;
         Place(rt, x, y, w, h);
         return rt;
     }

@@ -15,7 +15,7 @@ public sealed class CityGameplay : MonoBehaviour
     public Vector3 StadiumEntrance { get; private set; }
     bool stadiumEntranceConnected;
     RectTransform frame;
-    GameObject cameraPanel, districtPanel;
+    GameObject districtPanel;
     TextMeshProUGUI status;
     bool defending;
     public bool IsDefendingHome => defending;
@@ -180,7 +180,7 @@ public sealed class CityGameplay : MonoBehaviour
             else ToggleDestinations();
         });
         status=null;
-        BuildCameraPanel(); BuildDistrictPanel();
+        BuildDistrictPanel();
         yield return null;
         gameObject.AddComponent<CityMissionHUD>().Build(frame);
         yield return null;
@@ -249,9 +249,6 @@ public sealed class CityGameplay : MonoBehaviour
     void BuildCompactCameraControls()
     {
         // Stacked under the minimap (bottom-right), matching map width with real padding.
-        var camera = CameraTextButton("CameraSetup", "CAMERA", 24f, 796f, 130f, 44f);
-        camera.onClick.AddListener(() => cameraPanel.SetActive(!cameraPanel.activeSelf));
-
         var recenter = CameraTextButton("RecenterCamera", "RECENTRE", 162f, 796f, 130f, 44f);
         recenter.onClick.AddListener(() => CameraPanTouchOnly.Instance?.CenterOnSelection());
     }
@@ -490,41 +487,7 @@ public sealed class CityGameplay : MonoBehaviour
         Debug.LogWarning("No connected city approach near "+destination+"; using headquarters fallback.");
         return origin;
     }
-    void BuildCameraPanel()
-    {
-        cameraPanel=LandscapeUI.Panel("CameraSettings",frame,970,300,350,500,true).gameObject;
-        LandscapeUI.Text("Heading",cameraPanel.transform,"TACTICAL CAMERA",22,14,270,36,24,null,true);
-        var tuning=GameplayTuning.Current;
-        float fov=PlayerPrefs.GetFloat("CityCameraFov",tuning.cameraFov),
-            height=PlayerPrefs.GetFloat("CityCameraHeight",tuning.explorationHeight),
-            pitch=PlayerPrefs.GetFloat("CityCameraPitch",tuning.cameraPitch),
-            yaw=PlayerPrefs.GetFloat("CityCameraYaw",CameraPanTouchOnly.CityDefaultYaw);
-        SliderRow(cameraPanel.transform,"FIELD OF VIEW",65,40,85,fov,v=>{fov=v;Apply();});
-        SliderRow(cameraPanel.transform,"HEIGHT",135,18,120,height,v=>{height=v;Apply();});
-        SliderRow(cameraPanel.transform,"ANGLE",205,38,85,pitch,v=>{pitch=v;Apply();});
-        SliderRow(cameraPanel.transform,"360 ROTATE",275,0,360,yaw,v=>{yaw=v;Apply();});
-        LandscapeUI.Button("ResetCamera",cameraPanel.transform,"RESET",20,365,145,48).onClick.AddListener(()=>
-        {
-            var tune=GameplayTuning.Current;
-            fov=tune.cameraFov; height=tune.explorationHeight; pitch=tune.cameraPitch; yaw=CameraPanTouchOnly.CityDefaultYaw;
-            Apply();
-            SetSlider("FIELD OF VIEW", fov);
-            SetSlider("HEIGHT", height);
-            SetSlider("ANGLE", pitch);
-            SetSlider("360 ROTATE", yaw);
-        });
-        LandscapeUI.Button("Center",cameraPanel.transform,"RECENTRE",182,365,145,48).onClick.AddListener(()=>CameraPanTouchOnly.Instance?.CenterOnSelection());
-        LandscapeUI.Button("Close",cameraPanel.transform,"DONE",20,425,307,48).onClick.AddListener(()=>{PlayerPrefs.Save();cameraPanel.SetActive(false);});
-        cameraPanel.SetActive(false);
-        void Apply()=>CameraPanTouchOnly.Instance?.ConfigureCity(fov,height,pitch,yaw);
-        void SetSlider(string name,float value)
-        {
-            var slider=cameraPanel.transform.Find(name+" Slider")?.GetComponent<UnityEngine.UI.Slider>();
-            if(slider)slider.value=value;
-        }
-    }
-    public void CloseCityPanels(){if(cameraPanel)cameraPanel.SetActive(false);if(districtPanel)districtPanel.SetActive(false);}
-    public void ToggleCameraSettings(){if(cameraPanel){bool open=!cameraPanel.activeSelf;CityUiSheets.Open(this,CloseCityPanels);cameraPanel.SetActive(open);}}
+    public void CloseCityPanels(){if(districtPanel)districtPanel.SetActive(false);}
     public void ShowIntelReport()
     {
         var d=GameManager.Data;if(d==null)return;
@@ -532,16 +495,6 @@ public sealed class CityGameplay : MonoBehaviour
             $"Intel: {d.CityIntel}/10\nSupplies: {d.CitySupplies}\nTickets: {d.MatchTickets}\nSocial momentum: {d.SocialMomentum}\nTransport: {(d.TransportPrepared?"READY":"NOT PREPARED")}\nPolice heat: {d.PoliceHeat}/10\n\nScouting unlocks ticket, police and transport decisions. Use the mission plan to see what each resource enables.",
             new GamePopup.Option("OPEN OPERATIONS",LandscapeUI.Green,()=>CityOperationsSystem.Instance?.OpenBoard()),
             new GamePopup.Option("CLOSE",LandscapeUI.PanelColor,null));
-    }
-    static void SliderRow(Transform p,string name,float y,float min,float max,float value,UnityEngine.Events.UnityAction<float> changed)
-    {
-        var text=LandscapeUI.Text(name,p,name+"  "+value.ToString("0"),22,y,300,30,19);
-        var rt=LandscapeUI.Rect(name+" Slider",p,26,y+37,294,25);
-        var background=rt.gameObject.AddComponent<Image>();background.color=new Color(.18f,.21f,.23f);
-        var slider=rt.gameObject.AddComponent<Slider>();slider.minValue=min;slider.maxValue=max;
-        var handle=LandscapeUI.Image("Handle",rt,0,0,24,30,null,LandscapeUI.Green);
-        slider.handleRect=handle.rectTransform;slider.targetGraphic=handle;slider.value=value;
-        slider.onValueChanged.AddListener(v=>{text.text=name+"  "+v.ToString("0");changed(v);});
     }
     void BuildDistrictPanel()
     {
@@ -609,26 +562,26 @@ public sealed class CityGameplay : MonoBehaviour
             }
         }
         var options=new System.Collections.Generic.List<GamePopup.Option>();
-        options.Add(new GamePopup.Option("MOVE SELECTED",LandscapeUI.Green,()=>AgentSelectionManager.instance?.CommandSelectedMoveTo(Locations[index])));
+        options.Add(new GamePopup.Option("SEND CREW",LandscapeUI.Green,()=>AgentSelectionManager.instance?.CommandSelectedMoveTo(Locations[index])));
         if(HomeMode && index==0)
         {
             options.Add(new GamePopup.Option("RECRUIT", LandscapeUI.Green, () => OpenRecruitment(Locations[0], "HEADQUARTERS")));
             options.Add(new GamePopup.Option("TRAINING", LandscapeUI.Green, () => OpenLocation(3)));
-            options.Add(new GamePopup.Option("RECOVERY", LandscapeUI.Green, () => GetComponent<SquadBoard>()?.ShowWard()));
-            options.Add(new GamePopup.Option("MANAGE / AWAY TRIPS",LandscapeUI.PanelColor,()=>{BattleManager.instance.PersistBattleProgress();GameManager.LoadScene(GameManager.SCENE_DASHBOARD);}));
+            options.Add(new GamePopup.Option("RECOVERY", LandscapeUI.Green, () => HooliganManager.UIKit.Wp15.Wp15CrewScreen.OpenTab(1)));
+            options.Add(new GamePopup.Option("CREW",LandscapeUI.PanelColor,()=>HooliganManager.UIKit.Wp15.Wp15CrewScreen.OpenTab(0)));
             options.Add(new GamePopup.Option("DEFEND HOME",LandscapeUI.Red,BeginDefence));
         }
-        if(HomeMode && index==1)options.Add(new GamePopup.Option("RALLY CREW - 100",LandscapeUI.Green,()=>Service(index,100)));
+        if(HomeMode && index==1)options.Add(new GamePopup.Option("RALLY · £100",LandscapeUI.Green,()=>Service(index,100)));
         if(HomeMode && index==2)
         {
             OpenRecruitment(Locations[index],LocationNames[index]);
             return;
         }
-        if(HomeMode && index==3)options.Add(new GamePopup.Option("TRAIN SQUAD - 300",LandscapeUI.Green,()=>Service(index,300)));
-        if(HomeMode && index==4)options.Add(new GamePopup.Option("RECOVERY WARD",LandscapeUI.Green,()=>GetComponent<SquadBoard>()?.ShowWard()));
-        options.Add(new GamePopup.Option("CLOSE",LandscapeUI.PanelColor,null));
+        if(HomeMode && index==3)options.Add(new GamePopup.Option("TRAIN · £300",LandscapeUI.Green,()=>Service(index,300)));
+        if(HomeMode && index==4)options.Add(new GamePopup.Option("OPEN WARD",LandscapeUI.Green,()=>GetComponent<SquadBoard>()?.ShowWard()));
+        if(options.Count<2)options.Add(new GamePopup.Option("CLOSE",LandscapeUI.PanelColor,null));   // a lone option would run by itself (GamePopup.Show)
         string description=HomeMode
-            ? index==0?"Prepare the firm, organize the crew and protect your headquarters.":index<5?"Services are available to your crew here.":"Send a group to guard the stadium approach on Matchday."
+            ? index==0?"Prepare the firm, organize the crew and protect your headquarters.":index==1?"The firm's pub. Bring the lads and buy a round: morale goes up.":index==3?"Bring the lads and train: the whole crew gets stronger.":index==4?"Hurt lads get back on their feet here. Open the ward to see who needs care.":index<5?"Send the crew over and see what is going on.":"Send a group to guard the stadium approach on Matchday."
             : index==5?"Scout the stadium approach before engaging rival firms.":"Choose your route through the district and keep a way back to ARRIVAL.";
         GamePopup.Instance.Show(LocationNames[index],description,options.ToArray());
     }
@@ -747,26 +700,27 @@ public sealed class CityGameplay : MonoBehaviour
         if(!CampaignMissions.TryComplete(d,out var mission))return false;
         BattleManager.instance?.PersistBattleProgress();GameManager.Save();
         bool campaignComplete=d.CompletedCampaignMissions!=null&&d.CompletedCampaignMissions.Count>=CampaignMissions.MissionCount;
-        string next=campaignComplete?"The five-mission campaign is complete.":$"Mission {d.CurrentLevel:00} is now unlocked: {CampaignMissions.Get(d.CurrentLevel).title}.";
+        var nextTrip=AwayTrips.Current(d);
+        string next=nextTrip==null?"Every away ground is won.":"Next trip: "+nextTrip.name+".";
         string stock=mission.number>1?$" · {CampaignMissions.AwayStockDelivery} supplies delivered to Home.":"";
-        PostEvent($"MISSION {mission.number:00} COMPLETE +£{mission.reward:N0}"+stock);
+        PostEvent($"{CampaignMissions.Label(mission.number)} COMPLETE +£{mission.reward:N0}"+stock);
         if(!showPopup)return true;
         if(mission.number==1)
         {
-            GamePopup.Instance.Show("HEADQUARTERS SECURED",
-                $"Home defended. £{mission.reward:N0} saved. Riverside is now available.",
-                new GamePopup.Option("PLAN AWAY",LandscapeUI.Green,()=>GetComponent<CityMissionHUD>()?.OpenTripPlanner()),
-                new GamePopup.Option("STAY AT HOME",LandscapeUI.PanelColor,()=>CameraPanTouchOnly.Instance?.FocusOn(Home)));
+            // 25 Dec developer: Away only unlocks here. The player stays at Home and travels when he wants (HOOLIGAN MANAGER or the menu).
+            if(PlayerProgression.UnlockAll||PlayerProgression.IsComplete(PlayerProgression.Mode.Hooligan))   // else the level 7 banner says it
+                HooliganManager.UIKit.Wp15.Wp15Popups.Confirm("Home complete","Away unlocked",$"£{mission.reward:N0} earned. Riverside is your first trip. Go when you are ready.","van",Currency.Cash,0,"Plan trip",
+                    ()=>HooliganManager.UIKit.Wp15.Wp15AwayScreen.Open());
             return true;
         }
-        GamePopup.Instance.Show(
-            campaignComplete?"CAMPAIGN COMPLETE":$"MISSION {mission.number:00} COMPLETE",
-            mission.title+"\n\nReward £"+mission.reward.ToString("N0")+stock+"\n"+next,
-            new GamePopup.Option("RETURN TO HQ",LandscapeUI.Green,()=>
-            {
-                BattleManager.instance?.PersistBattleProgress();
-                GameManager.instance?.ReturnToDashboard();
-            }));
+        System.Action home=()=>{BattleManager.instance?.PersistBattleProgress();GameManager.instance?.ReturnToDashboard();};
+        var won=AwayTrips.ByMission(mission.number);
+        string title=won!=null?$"Away level {won.no} complete":"Trip complete";
+        string text=$"£{mission.reward:N0} earned. "+(stock.Length>0?$"{CampaignMissions.AwayStockDelivery} supplies go Home. ":"")+next;
+        if(nextTrip==null)GamePopup.Instance.Show(title,text,new GamePopup.Option("GO HOME",LandscapeUI.Green,()=>home()));
+        else GamePopup.Instance.Show(title,text,
+            new GamePopup.Option("NEXT TRIP",LandscapeUI.Green,()=>{GameManager.instance?.ReturnToMenuPage("away");}),
+            new GamePopup.Option("GO HOME",LandscapeUI.PanelColor,()=>home()));
         return true;
     }
 }

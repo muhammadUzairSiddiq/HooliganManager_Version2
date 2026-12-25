@@ -169,9 +169,9 @@ namespace HooliganManager.UIKit.Wp15
         public const float CollapsedWidth = 92f, ExpandSeconds = 6f;
         RectTransform rail, keep, column; Vector2 fullSize, keepPos, keepSize;
         readonly List<GameObject> hide = new List<GameObject>();
-        Image[] dot, mark; TextMeshProUGUI[] count; Graphic[] oldTicks;
+        Image[] dot, mark; TextMeshProUGUI[] count, number; Graphic[] oldTicks;
         Wp15GoalState[] state; int[] shownA, shownB;
-        GameObject keepIcon; TMP_Text keepLabel; bool collapsed; float expandedUntil;
+        Image flag; TextMeshProUGUI head; GameObject keepIcon; TMP_Text keepLabel; bool collapsed; float expandedUntil;
         public bool Collapsed => collapsed;
 
         /// <summary>
@@ -186,8 +186,9 @@ namespace HooliganManager.UIKit.Wp15
             if (keep) { c.keepPos = keep.anchoredPosition; c.keepSize = keep.sizeDelta; }
             foreach (Transform t in rail) if (t != keep) c.hide.Add(t.gameObject);
             c.column = Wp15SimpleHud.Rect("GoalIcons", rail, 0, 0, CollapsedWidth, rowTop + rows * rowStep);
-            Wp15SimpleHud.Img("Flag", c.column, 14, 8, 28, 28, Wp15Atlas.Icon("flag"), Color.white);
-            c.dot = new Image[rows]; c.mark = new Image[rows]; c.count = new TextMeshProUGUI[rows];
+            c.flag = Wp15SimpleHud.Img("Flag", c.column, 14, 8, 28, 28, Wp15Atlas.Icon("flag"), Color.white);
+            c.head = Wp15SimpleHud.Label("Head", c.column, 42, 10, CollapsedWidth - 44, 26, 15, Color.white); c.head.text = "GOALS";   // 25 Dec: a column of bare dots said nothing to a new player
+            c.dot = new Image[rows]; c.mark = new Image[rows]; c.count = new TextMeshProUGUI[rows]; c.number = new TextMeshProUGUI[rows];
             c.state = new Wp15GoalState[rows]; c.shownA = new int[rows]; c.shownB = new int[rows];
             for (int i = 0; i < rows; i++)
             {
@@ -196,6 +197,7 @@ namespace HooliganManager.UIKit.Wp15
                 c.mark[i] = Wp15SimpleHud.Img("Mark", c.dot[i].transform, 4, 4, 18, 18, null, Color.white);
                 c.count[i] = Wp15SimpleHud.Label("Count" + i, c.column, 40, y, CollapsedWidth - 44, 26, 18, Color.white);
                 c.dot[i].gameObject.SetActive(false); c.count[i].text = "";
+                c.number[i] = Wp15SimpleHud.Label("No", c.dot[i].transform, 0, 0, 26, 26, 17, new Color(.04f, .08f, .10f), true, TextAlignmentOptions.Center); c.number[i].SetText("{0}", i + 1);
                 c.shownA[i] = c.shownB[i] = int.MinValue;
             }
             if (ticks != null) foreach (var g in ticks) if (g) g.color = Color.clear;   // the old tick is replaced by the icon on the same spot
@@ -224,6 +226,7 @@ namespace HooliganManager.UIKit.Wp15
             rail.sizeDelta = new Vector2(collapse ? CollapsedWidth : fullSize.x, fullSize.y);
             for (int i = 0; i < hide.Count; i++) if (hide[i] && hide[i].name != "GoalIcons") Show(hide[i], !collapse, i);
             for (int i = 0; i < count.Length; i++) count[i].enabled = collapse;
+            if (flag) flag.enabled = collapse; if (head) head.enabled = collapse;   // open: the mission name stands there
             if (keep)
             {
                 keep.anchoredPosition = collapse ? new Vector2(8, keepPos.y) : keepPos;
@@ -254,7 +257,7 @@ namespace HooliganManager.UIKit.Wp15
                 dot[i].gameObject.SetActive(s != Wp15GoalState.None);
                 dot[i].color = s == Wp15GoalState.Done ? Wp15SimpleHud.Good : s == Wp15GoalState.Failed ? Wp15SimpleHud.Bad : s == Wp15GoalState.Current ? Wp15Theme.Current.firm : Wp15SimpleHud.Dim;
                 mark[i].sprite = s == Wp15GoalState.Done ? Wp15Atlas.Icon("check") : s == Wp15GoalState.Failed ? Wp15Atlas.Icon("close") : null;
-                mark[i].enabled = mark[i].sprite;
+                mark[i].enabled = mark[i].sprite; number[i].enabled = !mark[i].sprite;
                 {   // HUD juice: a goal that completes flashes gold with its check popping; a goal that becomes current slides in
                     var row = dot[i].transform.parent as RectTransform;
                     if (s == Wp15GoalState.Done && was0 != Wp15GoalState.None) { Wp15HudFx.GlowOnce(row, Wp15Glass.Gold, 18f); if (mark[i].enabled) Wp15Motion.Pop(mark[i].rectTransform, .05f, .3f); }

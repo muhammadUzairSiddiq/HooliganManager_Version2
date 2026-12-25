@@ -1,0 +1,21 @@
+CAMPAIGN L12  passed, off-nav 0, crew lost at worst 0, errors 0, runner ok  2026-12-25T13:34:42
+   0.0  in A1_MarketStreet, crew 8, stage 4
+   0.2  STEP 1/1 Hold the HQ | Beat every firm at the gates
+   1.9  shot step1
+   2.3  attack The Four Firms, 8 left, crew 8, distance 145
+  12.3  attack The Four Firms, 8 left, crew 8, distance 49
+  13.9  shot step1
+  26.0  shot step1
+  27.6  attack The Four Firms, 8 left, crew 8, distance 1
+  38.0  shot step1
+  42.9  attack The Four Firms, 4 left, crew 8, distance 1
+  50.0  shot step1
+  58.3  attack The Four Firms, 2 left, crew 8, distance 2
+  62.1  shot step1
+  73.7  attack The Four Firms, 2 left, crew 8, distance 1
+  74.2  shot step1
+  86.3  shot step1
+  89.0  attack The Four Firms, 1 left, crew 8, distance 1
+  98.3  shot step1
+  98.6  DONE stage 5
+ 100.6  shot end

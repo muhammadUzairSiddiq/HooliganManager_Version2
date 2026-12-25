@@ -67,6 +67,8 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         internal static event Action Refresh;
+        /// <summary>Re-reads every gate now (a jump of several levels at once: Skip tutorial).</summary>
+        public static void Reapply() => Refresh?.Invoke();
 
         public static void NotifyUnlocked(string feature)
         {
@@ -85,7 +87,7 @@ namespace HooliganManager.UIKit.Wp15
             { PlayerProgression.F.Hq, "New: HQ, CASH and CREW. Build your base." },
             { PlayerProgression.F.Patrol, "New: PATROL, RETREAT and the FEED." },
             { PlayerProgression.F.Matchday, "New: MATCHDAY. Morale and heat count now." },
-            { PlayerProgression.F.AwayDay, "New: AWAY DAY. Take the firm on the road." },
+            { PlayerProgression.F.AwayDay, "AWAY is open. Travel when you are ready." },
             { PlayerProgression.F.PoliceIntervene, "New: INTERVENE + MINIMAP. Step in fast." },
             { PlayerProgression.F.PoliceArrest, "New: ARREST. Take one in." },
             { PlayerProgression.F.PoliceSeparate, "New: SEPARATE. Keep the groups apart." },

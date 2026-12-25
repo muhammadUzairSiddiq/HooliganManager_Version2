@@ -64,6 +64,7 @@ public class RecruitDialogBox : MonoBehaviour
             });
             _buttons.Add(btn);
         }
+        HooliganManager.UIKit.Wp15.Wp15HudSkin.Attach(_root.transform.parent);   // 25 Dec: WP15 faces in the same frame
     }
 
     public void Hide()

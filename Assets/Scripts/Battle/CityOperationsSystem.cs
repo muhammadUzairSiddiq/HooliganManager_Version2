@@ -120,7 +120,7 @@ public static class CityOperationsLedger
     {
         if(d==null)return "";Ensure(d);
         var progress=CampaignMissions.Progress(d);
-        return $"MISSION {d.CurrentLevel:00}  {progress.complete}/{progress.total}     INTEL {d.CityIntel}/10     SUPPLIES {d.CitySupplies}     TICKETS {d.MatchTickets}     SOCIAL {d.SocialMomentum}";
+        return $"{CampaignMissions.Label(CampaignMissions.ContextMission(d))}  {progress.complete}/{progress.total}     INTEL {d.CityIntel}/10     SUPPLIES {d.CitySupplies}     TICKETS {d.MatchTickets}     SOCIAL {d.SocialMomentum}";
     }
 }
 
@@ -299,7 +299,7 @@ public sealed class CityOperationsSystem : MonoBehaviour
         foreach(var member in members)
         {
             if(!member||member.Data==null)continue;
-            member.Data.Stamina=Mathf.Max(0,member.Data.Stamina-node.StaminaCost);
+            member.Data.Stamina=Mathf.Max(0,member.Data.Stamina-node.StaminaCost*CrewBoosts.StaminaUse);
             member.Data.OperationsExperience+=RoleMatches(member.Data.ManagementRole,node.RecommendedRole)?2:1;
             if(node.Type==CityOperationType.FirstAid)member.HealAmount(20f);
         }

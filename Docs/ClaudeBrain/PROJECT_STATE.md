@@ -3,6 +3,17 @@
 Last update: 20 Dec 2026, about 07:45 PKT. **Work stopped for the PC move; read `GLOBAL_HANDOFF.md` first** (the 20 Dec developer issues, what is done and what is pending). Update this file whenever state changes.
 
 
+## 25 Dec evening: Home first, then Away level 1-5; trip page; Recovery / Power-ups / Upgrades (local commit, not pushed)
+Developer play test 18:45: 7/10. Orders: after L7 stay at Home and finish it, Away unlocks and starts at its own step 1; no old Away screen; recruit must work after a match; recovery, power-ups and upgrades on the Crew page, some of it by reward ad.
+Done and played in the editor (`journey:crew|return|home|away|won`). Code: `AwayTrips`, `CrewBoosts`, `Wp15AwayScreen`, `Wp15CrewCare`, `Wp15HooliganLevels` (L7 = Home goals, `Away1`), `NewCityHooligan.Retarget`.
+Prices of heals, power-ups and ads are a first setting (`EconomyBalance`, `CrewBoosts`).
+
+## 25 Dec afternoon: tutorial lock, natural idle/walk, old UI gone, missions L7-L12 (local commit, not pushed)
+Developer orders: only the shown step or Skip reacts; no carrying pose; thinner green/red outline; no old UI screen anywhere; tactical camera and its UI removed; test every mode like a user.
+Done and played in the editor. Evidence and open items: top entry of `Docs/Recovery/Implementation_Status.md`.
+New bridge commands: `ui-crawl:home|matchday|away|police[:hud|:places|:panels]` (presses every button, names old art), `campaign-play:8` .. `:12` (report `campaign-play-<n>.txt`), `tutorial-play:7-7`, `tutorial-play:skip`, `natural-anims`, `nav-edge:A2`, `free-memory` (never two at once).
+Next: developer's phone test, draw calls in the Police view (A1 257, A2 319, limit 250), balance by feel.
+
 ## 25 Dec morning: tutorial + UI + fights round (done, local commit, not pushed)
 Developer order (9 screenshots): simple hand-holding tutorial, new UI everywhere, bigger people, normal walk/fight, no walking through buildings, in ALL modes and after the tutorial.
 Done and played in the editor: tutorial L1-L6, Home, Matchday, Away, Police. Details, evidence and open items: top entry of `Docs/Recovery/Implementation_Status.md`.

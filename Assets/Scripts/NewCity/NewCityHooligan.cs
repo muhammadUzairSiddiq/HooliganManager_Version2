@@ -100,7 +100,7 @@ public static class NewCityHooligan
             if (!string.IsNullOrEmpty(arrivalLane)) return arrivalLane;
             switch (Area)
             {
-                case CityAreaId.A2_StadiumQuarter: return CityPointIds.A2_LaneWestHome;
+                case CityAreaId.A2_StadiumQuarter: return CityPointIds.A2_PubFirm;   // 25 Dec: matchday opens outside the firm's own pub (the west lane start lay behind a dark house wall)
                 case CityAreaId.A4_RailwayStationYard: return CityPointIds.A4_Arrival;
                 case CityAreaId.A6_NorthEnd: return CityPointIds.A6_Arrival;
                 case CityAreaId.A7_EastDocks: return CityPointIds.A7_Arrival;
@@ -628,18 +628,19 @@ public static class NewCityHooligan
     /// <summary>Turns the mode on and opens the Gameplay scene (Home). Call instead of loading "Gameplay" directly.</summary>
     public static void Begin(CityAreaId area = CityAreaId.A1_MarketStreet)
     {
-        Area = area; Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear(); arrivalLane = null;
+        picked = true; Area = area; Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear(); arrivalLane = null;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
         GameManager.LoadScene("Gameplay");   // 23 Dec: through the loading transition (real progress bar)
     }
 
     /// <summary>WP13 T7: player-facing entry. Turns the mode on for a Gameplay scene that is ALREADY loaded (the normal
-    /// game flow loaded it), instead of reloading it. Area follows the saved session: Away trip -> A4, otherwise A1.</summary>
+    /// game flow loaded it), instead of reloading it. Area follows CityGameplay.HomeMode, which every entry
+    /// sets before the load (25 Dec: it asked for an ACTIVE saved session, a new trip has none yet, so every trip from the menu opened Home).</summary>
     public static void BeginInScene(Scene scene)
     {
         var d = GameManager.Data;
-        Area = d != null && d.BattleSessionActive && !d.BattleStartHomeMode ? HooliganCampaign.AwayArea(d) : CityAreaId.A1_MarketStreet;   // A4 unless a campaign level 8-12 area is live
+        Area = d != null && !CityGameplay.HomeMode ? HooliganCampaign.AwayArea(d) : CityAreaId.A1_MarketStreet;   // A4 unless a campaign level 8-12 area is live
         Active = true; Ready = false; LastError = null; Stage = "begin"; TaskPins.Clear(); arrivalLane = null;
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -736,6 +737,18 @@ public static class NewCityHooligan
                 else if (anyNear && armed.Contains(id) && Travel(target)) return;
             }
         }
+    }
+
+    /// <summary>25 Dec: called for every normal load of the city (menu, trip, back home, try again). The mode stays on for the whole run of the app, so
+    /// without this the city reopened on the LAST ground: a trip after a visit Home showed Home, and Home after a trip showed the away ground.</summary>
+    static bool picked;
+    public static void Retarget(bool fromMenu)
+    {
+        if (picked) { picked = false; return; }   // Begin(area) chose it
+        if (!Active) return;   // first load: BeginInScene picks the ground
+        if (!CityGameplay.HomeMode) Area = HooliganCampaign.AwayArea(GameManager.Data);
+        else if (fromMenu || AwayArea) Area = CityAreaId.A1_MarketStreet;   // a reload in the stadium quarter (matchday) stays there
+        Ready = false; LastError = null; TaskPins.Clear(); arrivalLane = null;
     }
 
     public static void End()
@@ -842,6 +855,7 @@ public static class NewCityHooligan
             Light sun = RenderSettings.sun;
             if (!sun) foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; break; }
             if (!sun) { var s = new GameObject("New city sun"); s.transform.SetParent(transform, false); sun = s.AddComponent<Light>(); sun.type = LightType.Directional; }
+            HooliganManager.NewCity.ContactShade.Ensure(transform, true);
             var go = new GameObject("New city lighting"); go.transform.SetParent(transform, false);
             var volume = go.AddComponent<UnityEngine.Rendering.Volume>(); volume.isGlobal = true; volume.priority = 100;
             var mgr = go.AddComponent<HooliganManager.NewCity.CityLightingManager>();

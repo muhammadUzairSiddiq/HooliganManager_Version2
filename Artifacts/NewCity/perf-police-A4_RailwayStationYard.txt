@@ -1,29 +1,29 @@
-PERF police-A4_RailwayStationYard  2026-12-24T11:47:50  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
-main thread ms: avg 16.40  p95 18.91  max 27.39  spikes >33 ms: 0
-GC alloc per frame: avg 24.8 KB  max 1445.0 KB  allocations avg 421
+PERF police-A4_RailwayStationYard  2026-12-25T15:45:34  304 frames (editor Play mode, editor overhead included; ranks costs, not a device frame time)
+main thread ms: avg 22.62  p95 29.33  max 761.48  spikes >33 ms: 14
+GC alloc per frame: avg 44.2 KB  max 3759.9 KB  allocations avg 534
 top markers (avg ms per frame, max ms):
-    2.534     3.10  IMGUIContainer
-    2.427     2.98  OnGUI
-    0.512     0.99  Animators.Update
-    0.219     0.26  Animator.ProcessGraph
-    0.212     0.33  Animator.EvaluateRetargeter
-    0.201     0.21  AnimatorControllerPlayable.PrepareFrame
-    0.169     0.21  Animator.ProcessAnimations
-    0.161     0.22  NavMeshManager
-    0.152     0.19  ClipperRegistry.Cull
-    0.116     0.16  Animator.EvaluateTwistBone
-    0.091     0.16  Animators.ProcessGraphJob
-    0.083     0.24  Animators.IKAndTwistBoneJob
-    0.081     0.11  Animators.WriteJob
-    0.080     0.16  Animators.ProcessAnimationsJob
-    0.061     0.08  Animator.WriteTransforms
-    0.035     0.05  Crowd.Proximity.Collect
-    0.032     0.04  AnimationClipPlayable.EvaluateClip
-    0.031     0.06  Animator.EvaluateIK
-    0.024     0.03  VolumeManager.Update
-    0.024     0.03  SynchronizeAgentTransformsToSimulation
-    0.022     0.03  InputUpdate
-    0.018     0.02  Animator.PrepareAnimationEvents
-    0.017     0.02  Animators.PrepareFirstPass
-    0.014     0.02  PhysicsCore2D.DrawWorlds
-    0.013     0.06  Animators.RetargeterJob
+    2.955     3.20  IMGUIContainer
+    2.824     3.09  OnGUI
+    0.684     0.90  Animators.Update
+    0.343     0.40  Animator.ProcessGraph
+    0.342     0.41  AnimatorControllerPlayable.PrepareFrame
+    0.303     0.48  Animator.EvaluateRetargeter
+    0.214     0.24  Animator.ProcessAnimations
+    0.195     0.28  ClipperRegistry.Cull
+    0.167     0.21  NavMeshManager
+    0.140     0.16  Animator.EvaluateTwistBone
+    0.130     0.16  Animators.WriteJob
+    0.115     0.18  Animators.IKAndTwistBoneJob
+    0.107     0.15  Animators.ProcessGraphJob
+    0.105     0.12  Animator.WriteTransforms
+    0.083     0.11  Animators.ProcessAnimationsJob
+    0.057     0.10  Animator.EvaluateIK
+    0.053     0.07  AnimationClipPlayable.EvaluateClip
+    0.034     0.04  Crowd.Proximity.Collect
+    0.027     0.04  VolumeManager.Update
+    0.024     0.04  Animators.PrepareFirstPass
+    0.024     0.03  Animator.FireStateMachineBehaviours
+    0.023     0.03  SynchronizeAgentTransformsToSimulation
+    0.020     0.03  InputUpdate
+    0.018     0.02  Animators.FireAnimationEventsAndBehaviours
+    0.017     0.02  Animator.PrepareAnimationEvents

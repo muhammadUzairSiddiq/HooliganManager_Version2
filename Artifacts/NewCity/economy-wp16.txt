@@ -1,4 +1,4 @@
-ECONOMY WP16 PASS  (35 passed, 0 failed)  2026-12-24 12:36:43
+ECONOMY WP16 PASS  (35 passed, 0 failed)  2026-12-25 19:43:28
 Editor Play mode, isolated save Artifacts/NewCity/economy-save.json. Editor evidence only, no device claim.
 
 PASS reached MainMenu  [MainMenu]

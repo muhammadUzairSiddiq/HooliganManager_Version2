@@ -8,6 +8,31 @@ namespace HooliganManager.NewCity
     public enum CityQualityTier { High = 0, Medium = 1 }
 
     /// <summary>
+    /// 25 Dec: Unity 6000.7 takes the contact shade (SSAO) settings from the volumes and ignores those in the renderer asset. Without a volume it ran its default (GTAO),
+    /// which draws the whole city a second time for normals (police view A1: 375 draws / 868k triangles, without it 250 / 574k). These are the settings the renderer asset
+    /// always had: depth only, after the opaques. Used by the city framework (Police) and by the Hooligan host.
+    /// </summary>
+    public static class ContactShade
+    {
+        public static void Ensure(Transform parent, bool on)
+        {
+            var old = parent.Find("Contact shade volume"); Volume v;
+            if (old) v = old.GetComponent<Volume>();
+            else { var go = new GameObject("Contact shade volume"); go.transform.SetParent(parent, false); v = go.AddComponent<Volume>(); v.isGlobal = true; v.priority = 150f; }
+            var p = v.profile;   // the volume owns this copy and destroys it with itself
+            if (!p.TryGet<ScreenSpaceAmbientOcclusionVolumeOverride>(out var ao)) ao = p.Add<ScreenSpaceAmbientOcclusionVolumeOverride>(false);
+            bool phone = Application.isMobilePlatform;
+            // GLES cannot copy a multisampled depth (it would need the second drawing again); middle and weak phones save the pass
+            if (phone && (SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLES3 || MobileQualityTier.Current != MobileQualityTier.Tier.High)) on = false;
+            ao.mode = ScreenSpaceAmbientOcclusionMode.SSAO; ao.quality = ScreenSpaceAmbientOcclusionQuality.Custom; ao.depthSource = ScreenSpaceAmbientOcclusionDepthSource.Depth;
+            ao.afterOpaque = true; ao.intensity = on ? 1.4f : 0f; ao.radius = .6f; ao.directLightingStrength = .3f; ao.falloffDistance = 220f; ao.downsample = phone;
+            ao.sampleCount = ScreenSpaceAmbientOcclusionSampleCount.Medium; ao.normalQuality = ScreenSpaceAmbientOcclusionNormalQuality.Medium;
+            ao.blurQuality = phone ? ScreenSpaceAmbientOcclusionBlurQuality.Medium : ScreenSpaceAmbientOcclusionBlurQuality.High;
+            ao.SetAllOverridesTo(true);
+        }
+    }
+
+    /// <summary>
     /// High / Medium tiers from the design's budget table (City_Layout_Design.md section 7).
     /// Each tier is its own URP asset under Assets/NewCity/Settings; the tier also sets LOD bias,
     /// the frame-rate target on phones and whether the sun casts a realtime shadow.
@@ -102,6 +127,7 @@ namespace HooliganManager.NewCity
             if (Application.isMobilePlatform) Application.targetFrameRate = tier == CityQualityTier.High ? 60 : 30;
             if (!lighting) lighting = CityLightingManager.Instance;
             if (lighting) lighting.SetTierFeatures(sunShadows: tier == CityQualityTier.High, useVignette: tier == CityQualityTier.High);
+            ContactShade.Ensure(transform, tier == CityQualityTier.High);
             Current = tier; Applied = true;
             if (remember) PlayerPrefs.SetInt(PrefKey, (int)tier);
             Changed?.Invoke(tier);

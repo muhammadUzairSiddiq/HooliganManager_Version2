@@ -166,7 +166,7 @@ namespace HooliganManager.Frontend.EditorTools
                 float limit = Police ? 150f : i == 2 || i == 3 ? 360f : 150f;   // capture and recruit include walking and HQ construction
                 double t0 = EditorApplication.timeSinceStartup, lastWorld = -100;
                 var how = new List<string>(); int attempt = 0;
-                while (f && !f.Ended && f.StepIndex == i && !f.Celebrating && EditorApplication.timeSinceStartup - t0 < limit)
+                while (f && !f.Ended && f.StepIndex == i && !f.Celebrating && !(i == n - 1 && Wp15Ftue.IsDone(id)) && EditorApplication.timeSinceStartup - t0 < limit)
                 {
                     // 23 Dec: while officers are busy with an arrest or escort the real tap already worked; acting again only produced
                     // "NOT interactable" presses and FALLBACK taps (steps 5/6). Wait instead, without spending attempts.
@@ -181,7 +181,7 @@ namespace HooliganManager.Frontend.EditorTools
                     yield return 1.25f;
                 }
                 double secs = EditorApplication.timeSinceStartup - t0;
-                bool done = f && (f.Ended || f.StepIndex > i || f.Celebrating);
+                bool done = f && (f.Ended || f.StepIndex > i || f.Celebrating) || i == n - 1 && Wp15Ftue.IsDone(id);   // the last step opens the shift report: the tutorial is saved and waits behind it
                 Check(done, $"step {i + 1}/{n} '{step.Goal}' completed by its real event in {secs:0} s via: {string.Join(" > ", how.Take(8))}");
                 if (!done)
                 {
@@ -191,7 +191,7 @@ namespace HooliganManager.Frontend.EditorTools
                 if (f.Celebrating)
                 {
                     yield return NewCityPlayRunner.Until(() => !f || f.Ended || f.StepIndex > i, 10);
-                    Check(!f || f.Ended || f.StepIndex > i, $"step {i + 1} result card moved on by itself");
+                    Check(!f || f.Ended || f.StepIndex > i || i == n - 1 && Wp15Ftue.IsDone(id), $"step {i + 1} result card moved on by itself");
                 }
             }
 

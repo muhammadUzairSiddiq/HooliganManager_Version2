@@ -50,7 +50,7 @@ public sealed class RtsGestureController : MonoBehaviour
     void Update()
     {
         if (!view) view = Camera.main;
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Cancel();
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !HooliganManager.UIKit.Wp15.Wp15Ftue.Locked) Cancel();
         if (AgentSelectionManager.BlocksWorldTap()) { if (down) suppressed = true; return; }
         var touches = Touch.activeTouches;
         if (touches.Count > 1) { suppressed = true; down = false; finger = -1; return; }
@@ -155,7 +155,7 @@ public sealed class RtsGestureController : MonoBehaviour
         if (attack) more.Add(("ATTACK", LandscapeUI.Red, () => { Cancel(); selection.CommandSelectedAttack(); }));
         if (retreat) more.Add(("RETREAT", LandscapeUI.PanelColor, () => { Cancel(); selection.CommandSelectedRetreat(); }));
         if (patrol) more.Add(("SCOUT", LandscapeUI.PanelColor, () => { Cancel(); RtsOrderVisual.Scout(point,selection.SelectedAgents); AgentSelectionManager.RaiseOrder("SCOUT", point); }));
-        if (pay) more.Add(("PAY", LandscapeUI.Gold, () => { Cancel(); RivalSettlement.Offer(anchor); AgentSelectionManager.RaiseOrder("PAY", point); }));
+        if (pay) more.Add(("PAY", LandscapeUI.Gold, () => { Cancel(); RivalSettlement.Offer(anchor); }));
         var items = new List<(string label, Color color, System.Action action)> { ("MOVE", LandscapeUI.Green, () => { Cancel(); selection.CommandSelectedMoveTo(point); }) };
         if (guard) items.Add(("GUARD", LandscapeUI.Green, BeginGuard));
         if (patrol) items.Add(("PATROL", LandscapeUI.Green, BeginPatrol));

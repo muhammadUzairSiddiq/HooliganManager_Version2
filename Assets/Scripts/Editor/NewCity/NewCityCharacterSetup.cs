@@ -316,8 +316,8 @@ namespace HooliganManager.NewCity.EditorTools
             }
 
             public bool HasClip(string name) => clips.ContainsKey(name);
-            public AnimationClip Clip(string name) =>
-                clips.TryGetValue(name, out var c) ? c : throw new InvalidOperationException($"Clip {name} missing");
+            public AnimationClip Clip(string name) => NewCityNaturalAnims.For(name) ??
+                (clips.TryGetValue(name, out var c) ? c : throw new InvalidOperationException($"Clip {name} missing"));
 
             AnimatorState Configure(AnimatorState s, bool desync)
             {
@@ -503,14 +503,14 @@ namespace HooliganManager.NewCity.EditorTools
             {
                 upper = new AnimatorStateMachine { name = "Upper", hideFlags = HideFlags.HideInHierarchy };
                 AssetDatabase.AddObjectToAsset(upper, Controller);
-                Controller.AddLayer(new AnimatorControllerLayer { name = "Upper", avatarMask = mask, defaultWeight = 1f, blendingMode = AnimatorLayerBlendingMode.Override, stateMachine = upper });
+                Controller.AddLayer(new AnimatorControllerLayer { name = "Upper", avatarMask = mask, defaultWeight = 0f, blendingMode = AnimatorLayerBlendingMode.Override, stateMachine = upper });
                 upperEmpty = upper.AddState("Empty"); upperEmpty.writeDefaultValues = false; upper.defaultState = upperEmpty;
             }
 
             public AnimatorState UpperOneShot(string clip, float speed = 1f)
             {
                 Param(clip, AnimatorControllerParameterType.Trigger);
-                var s = upper.AddState(clip); s.motion = Clip(clip); s.writeDefaultValues = false; s.speed = speed;
+                var s = upper.AddState(clip); s.motion = Clip(clip); s.writeDefaultValues = false; s.speed = speed; s.AddStateMachineBehaviour<UpperBodyLayer>();   // weight only while it plays
                 Fast(upper.AddAnyStateTransition(s), .15f).AddCondition(AnimatorConditionMode.If, 0, clip);
                 var t = s.AddTransition(upperEmpty); t.hasExitTime = true; t.exitTime = .95f; t.duration = .25f; t.hasFixedDuration = true;
                 return s;
@@ -519,7 +519,7 @@ namespace HooliganManager.NewCity.EditorTools
             public AnimatorState UpperHold(string clip, string param)
             {
                 Param(param, AnimatorControllerParameterType.Bool);
-                var s = upper.AddState(clip); s.motion = Clip(clip); s.writeDefaultValues = false;
+                var s = upper.AddState(clip); s.motion = Clip(clip); s.writeDefaultValues = false; s.AddStateMachineBehaviour<UpperBodyLayer>();
                 Fast(upperEmpty.AddTransition(s), .25f).AddCondition(AnimatorConditionMode.If, 0, param);
                 Fast(s.AddTransition(upperEmpty), .25f).AddCondition(AnimatorConditionMode.IfNot, 0, param);
                 return s;

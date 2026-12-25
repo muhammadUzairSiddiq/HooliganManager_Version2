@@ -14,7 +14,7 @@ public static class SimpleShellLayout
     static bool openWhenReady;
 
     public static void ReturnToModes()
-    {openWhenReady=true;GameManager.instance?.OnReturnToMainMenu();}
+    {openWhenReady=true;HooliganManager.UIKit.Wp15.Wp15Bootstrap.PendingPage="play";GameManager.instance?.OnReturnToMainMenu();}
     public static void RefreshModes()
     {
         if(!modePanel||!awayMode)return;

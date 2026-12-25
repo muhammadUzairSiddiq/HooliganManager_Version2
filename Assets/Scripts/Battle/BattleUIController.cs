@@ -405,6 +405,7 @@ public class BattleUIController : MonoBehaviour
             _selectAllSquadLabel.fontSizeMax = 18;
         }
         _selectAllSquadToggle.onClick.AddListener(ToggleAllSquadSelection);
+        if (NewCityHooligan.Active) _selectAllSquadToggle.gameObject.SetActive(false);   // 25 Dec: the squad panel has SELECT ALL; the old little box hung alone over the street
     }
 
     private void RefreshSquadSelectToggle(List<AgentController> selected)
@@ -693,7 +694,7 @@ public class BattleUIController : MonoBehaviour
     {
         if(!isPaused) gameObject.SetActive(true); // Ensure HUD is visible when unpausing
         if (!pauseButton) return;
-        pauseButton.gameObject.SetActive(true);
+        pauseButton.gameObject.SetActive(!ModernCityHud.Instance);   // 25 Dec: the city HUD has its own menu button; the old PAUSE came back over it after every pause
         pauseButton.interactable = true;
         var mask = pauseButton.GetComponent<RectMask2D>();
         if (mask) mask.enabled = false;
@@ -828,6 +829,7 @@ public class BattleUIController : MonoBehaviour
 
     private bool IsPointerOverUI(Vector2 screenPos)
     {
+        if (HooliganManager.UIKit.Wp15.Wp15Ftue.BlocksTap(screenPos)) return true;
         if (UnityEngine.EventSystems.EventSystem.current == null) return false;
         var eventData = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current)
         {

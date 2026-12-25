@@ -1,0 +1,85 @@
+SHOP WP16 PASS  (81 passed, 0 failed)  2026-12-25 19:46:15
+Editor Play mode, isolated save Artifacts/NewCity/shop-save.json. Simulated ads / test purchases / offline PlayFab. Editor evidence only, no device claim.
+
+PASS reached MainMenu from Login  [MainMenu]
+PASS no PlayFab title id in the repo config (placeholders empty)
+PASS guest login without title id continues offline, never blocks  [offline]
+PASS cloud push is a safe no-op while offline
+PASS isolated campaign, start purse 5000
+PASS editor simulation reports rewarded ads available
+PASS ad_cash available, counter 0/4  [Available 0/4]
+PASS fake TEST AD overlay shown during the ad
+PASS reward callback paid ad_cash  [+600]
+PASS counter 1/4 and a cooldown is running  [OfferCooldown wait 600]
+PASS second ad is refused during the cooldown
+PASS ad_supplies paid  [+2]
+PASS ad_intel paid  [+2]
+PASS field medic offered while someone is injured
+PASS field medic fully heals the injured member  [63.37495/63.37495]
+PASS field medic hidden once everyone is fit
+PASS cancelled ad grants nothing and uses no counter
+PASS day-1 login claimed  [DAY 1]
+PASS second claim the same day refused
+PASS +50% login ad offered right after the claim  [Available]
+PASS +50% paid once for this claim
+PASS 7 consecutive daily claims saved  [7/7]
+PASS editor uses the labelled test store
+PASS test purchase gems_small delivered once with a receipt  [cash 0 gems 50]
+PASS same transaction of gems_small delivered a second time grants nothing
+PASS test purchase gems_medium delivered once with a receipt  [cash 0 gems 280]
+PASS same transaction of gems_medium delivered a second time grants nothing
+PASS test purchase gems_large delivered once with a receipt  [cash 0 gems 600]
+PASS same transaction of gems_large delivered a second time grants nothing
+PASS test purchase gems_huge delivered once with a receipt  [cash 0 gems 1400]
+PASS same transaction of gems_huge delivered a second time grants nothing
+PASS test purchase gems_vault delivered once with a receipt  [cash 0 gems 3800]
+PASS same transaction of gems_vault delivered a second time grants nothing
+PASS test purchase cash_small delivered once with a receipt  [cash 6000 gems 0]
+PASS same transaction of cash_small delivered a second time grants nothing
+PASS test purchase cash_pack delivered once with a receipt  [cash 15000 gems 0]
+PASS same transaction of cash_pack delivered a second time grants nothing
+PASS test purchase cash_large delivered once with a receipt  [cash 42000 gems 0]
+PASS same transaction of cash_large delivered a second time grants nothing
+PASS test purchase supplies_pack delivered once with a receipt  [cash 0 gems 0]
+PASS same transaction of supplies_pack delivered a second time grants nothing
+PASS test purchase intel_pack delivered once with a receipt  [cash 0 gems 0]
+PASS same transaction of intel_pack delivered a second time grants nothing
+PASS test purchase starter_bundle delivered once with a receipt  [cash 15000 gems 150]
+PASS same transaction of starter_bundle delivered a second time grants nothing
+PASS test purchase limited_weekend delivered once with a receipt  [cash 12000 gems 60]
+PASS same transaction of limited_weekend delivered a second time grants nothing
+INFO not purchasable now: remove_ads
+PASS test purchase cos_outfit_ultras delivered once with a receipt  [cash 0 gems 0]
+PASS same transaction of cos_outfit_ultras delivered a second time grants nothing
+PASS test purchase cos_outfit_casuals delivered once with a receipt  [cash 0 gems 0]
+PASS same transaction of cos_outfit_casuals delivered a second time grants nothing
+PASS test purchase cos_banner_pack delivered once with a receipt  [cash 0 gems 0]
+PASS same transaction of cos_banner_pack delivered a second time grants nothing
+PASS at least 10 catalogue products purchasable and delivered  [15 bought, 1 not purchasable now]
+PASS starter bundle cannot be bought a second time
+PASS restore re-applies ownership, re-grants nothing  [SIMULATED RESTORE: 3 owned item(s) checked, nothing re-granted.]
+PASS restore button visible (editor / iOS)
+PASS gem exchange works up to its cap, then refuses  [3 done]
+PASS outfit bought above is owned
+PASS owned outfit can be equipped and is saved
+PASS an outfit that is not owned cannot be equipped
+PASS outfit tints the clothing renderer and leaves the head alone  [RGBA(0.300, 0.340, 0.460, 1.000)]
+PASS default kit restores the authored look
+PASS ad not ready / no network: nothing starts, nothing granted, no counter
+PASS unavailable ad answers 'Ad not available, try later'
+PASS toast builds (no dead button)
+PASS SDK exception: refused cleanly, the next attempt is not blocked
+PASS SDK repeating the reward callback 3 times grants exactly once
+PASS full wallet: reward refused whole, counter not used
+PASS closed early: no reward, no counter
+PASS unknown product / null product / empty transaction refused
+PASS cancel/fail notifies the shop (toast), grants nothing
+PASS pending order with a full wallet: not delivered, no receipt (stays pending in the store)
+PASS pending order retried later: delivered once, receipt saved once, repeat is a no-op  [cash +15000]
+PASS restored (already owned) outfit: no popup event, no currency
+PASS offline resume without a title id stays offline and silent
+PASS no upload before the cloud copy has been read
+PASS Police career raw json round-trips for the cloud copy
+PASS a broken cloud Police save is refused, the local career stays
+PASS no newer cloud save flagged while offline
+PASS Use cloud / Keep local popup builds

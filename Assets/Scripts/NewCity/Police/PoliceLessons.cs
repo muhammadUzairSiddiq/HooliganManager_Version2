@@ -232,7 +232,7 @@ namespace HooliganManager.NewCity.Police
         {
             var cross = P(Ids.A1_CornerMarketCross, -8, -14);
             var a = SpawnGroup(op, root, "LOCAL LADS", GroupSide.Home, 3, Snap(cross + D(-9, 0)), .5f, null, .2f);
-            var b = SpawnGroup(op, root, "RIVERSIDE LADS", GroupSide.Firm, 3, Snap(cross + D(9, 0)), .5f, null, .2f);
+            var b = SpawnGroup(op, root, "RIVERSIDE LADS", GroupSide.Away /* 25 Dec: Firm and Home are friends in the same green, there was nobody to separate */, 3, Snap(cross + D(9, 0)), .5f, null, .2f);
             op.StartCoroutine(Say(op, 1.5f, "Control", ""));
             op.ObjectiveArrow("MARKET CROSS", () => cross);
             op.StartCoroutine(Heat(op, a, b));

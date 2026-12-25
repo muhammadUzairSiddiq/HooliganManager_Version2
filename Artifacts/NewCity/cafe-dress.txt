@@ -1,0 +1,9 @@
+CAFE DRESS 2026-12-25T18:59:15
+Shop_TwinDoor_W6 side 0: (-58.1, 0.0, -198.9) .. (-52.0, 4.7, -189.0)
+Upper_1F_W6_Brick side 0: (-58.1, 0.0, -198.5) .. (-52.1, 10.7, -188.9)
+Shop_Classic_W6 side 1: (-46.0, 0.0, -189.0) .. (-39.9, 4.7, -178.5)
+Upper_1F_W6_Brick side 1: (-45.9, 0.0, -189.1) .. (-39.9, 10.7, -179.5)
+whole building (-58.1, 0.0, -199.5) .. (-39.9, 10.7, -178.5)
+combine: 36 renderers / 12 LODGroups -> 8 cell meshes (64 m cells, 24 material draws in total, cell LODs e.g. 0.254/0.045/0.013)
+after merge: 8 renderers, bounds (-58.1, 0.0, -199.5) .. (-39.9, 10.6, -178.5)
+saved True

@@ -1,18 +1,24 @@
-12:24:48 Begin: entering Play mode
-12:25:15 story intro skipped (marked seen under the QA prefix)
-12:25:15 Run: starting police
-12:25:18 StartPolice: waiting for AreaLoader and camera rig
-12:25:23 StartPolice: waiting for the area to load
-12:25:28 StartPolice: PoliceMode.Run A3
-12:25:34 StartPolice: waiting for the FTUE to start
-12:26:04 the FTUE did not start by itself within 30 s; starting it through TryStart
-12:26:05 Run: FTUE started, stepping
-12:26:05 step 1 of 7 Teams started
-12:26:43 DIAG step 1 Teams: world target null; op.Selected , PendingTask Standby, Allowed==null True, buttons Button PATROL inactive,Button PATROL inactive,TeamA active;
-12:26:44 step 2 of 7 Patrol started
-12:26:46 DIAG step 2 Patrol: world target (80.25, 0.08, 185.12); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Patrol, Allowed==null True, 
-12:26:47 step 3 of 7 Intervene started
-12:27:08 DIAG step 3 Intervene: world target (92.45, 0.08, 207.69); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Intervene, Allowed==null 
-12:27:10 step 4 of 7 Separate the groups started
-12:27:11 DIAG step 4 Separate the groups: world target (92.45, 0.08, 207.69); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam), PendingTask Standby, Allowe
-12:29:41 STUCK at 'Separate the groups': spotlit OfficerRoster/Viewport/Content/TeamA, world target (92.12, 0.08, 208.31), card button none
+19:38:45 Begin: entering Play mode
+19:38:52 story intro skipped (marked seen under the QA prefix)
+19:38:52 Run: starting police
+19:38:53 StartPolice: waiting for AreaLoader and camera rig
+19:38:54 StartPolice: waiting for the area to load
+19:38:56 StartPolice: PoliceMode.Run A3
+19:39:04 StartPolice: waiting for the FTUE to start
+19:39:34 the FTUE did not start by itself within 30 s; starting it through TryStart
+19:39:35 Run: FTUE started, stepping
+19:39:36 step 1 of 7 Teams started
+19:39:43 DIAG step 1 Teams: world target null; op.Selected , PendingTask Standby, Allowed==null True, buttons Button PATROL inactive,Button PATROL inactive,TeamA active;
+19:39:44 step 2 of 7 Patrol started
+19:39:45 DIAG step 2 Patrol: world target (80.25, 0.08, 185.12); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused:
+19:39:47 step 3 of 7 Intervene started
+19:39:54 DIAG step 3 Intervene: world target (92.42, 0.08, 200.54); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refus
+19:39:55 step 4 of 7 Separate the groups started
+19:39:57 DIAG step 4 Separate the groups: world target (92.38, 0.08, 197.23); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Sepa
+19:39:58 step 5 of 7 Arrest started
+19:40:05 DIAG step 5 Arrest: world target (86.57, 1.08, 213.40); op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused:
+19:41:06 step 6 of 7 Van started
+19:41:25 DIAG step 6 Van: world target null; op.Selected Team A (HooliganManager.NewCity.Police.PoliceTeam) (available 4/4, busy 0, Separate refused: no, Ctx None), Pend
+19:41:53 step 7 of 7 End shift started
+19:42:19 DIAG finish: Wp15Popups.IsOpen True, IsDone True
+19:42:19 unlocked: team_cards, patrol, event_feed, contain, arrest, vans, shift_report, police_shift2

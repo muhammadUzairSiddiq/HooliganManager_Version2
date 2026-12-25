@@ -68,24 +68,32 @@ namespace HooliganManager.UIKit.Wp15
         }
 
         // ── one rival group of a chapter: spawn, leader taunt, clean retry (same rules as L2) ──
+#if UNITY_EDITOR
+        public static string FightReport = "";   // campaign-play reads who is still in the fight
+#endif
         sealed class Skirmish
         {
             readonly HooliganCampaign.Chapter c; readonly Func<int, Vector3> at; readonly int count; readonly string group;
             readonly List<EnemyController> list = new List<EnemyController>();
+            readonly Dictionary<EnemyController, float> met = new Dictionary<EnemyController, float>();
+            // 25 Dec: a fallen body goes back to the pool and comes back as somebody else (a corner guard). Only the life that was spawned here counts,
+            // otherwise the mission waited for a stranger and could never be won.
+            readonly Dictionary<EnemyController, int> life = new Dictionary<EnemyController, int>();
+            bool Up(EnemyController r) => r && r.IsAlive && r.gameObject.activeInHierarchy && life.TryGetValue(r, out var l) && l == r.LifeRevision;
             int spawns; float pending, check; public bool Chase;   // Chase: pursue the crew a little slower than a crew sprint
             static float CrewSprint() { var bm = BattleManager.instance; if (!bm) return 0f; float s = 0f; int n = 0; foreach (var a in bm.PlayerAgents) if (a && a.IsAlive) { s += a.CurrentTravelSpeed; n++; } return n == 0 ? 0f : s / n; }
             public Skirmish(HooliganCampaign.Chapter chapter, int count, string group, Func<int, Vector3> at) { c = chapter; this.count = count; this.group = group; this.at = at; }
 
             public Vector3? Centre()
             {
-                var alive = list.Where(r => r && r.IsAlive && r.gameObject.activeInHierarchy).ToList();
+                var alive = list.Where(Up).ToList();
                 if (alive.Count == 0) return null;
                 var s = Vector3.zero; foreach (var r in alive) s += r.transform.position; return s / alive.Count + Vector3.up;
             }
             public void Clear()
             {
-                foreach (var r in list) if (r && r.IsAlive && r.gameObject.activeInHierarchy) RivalBodyPool.Release(r.gameObject);
-                list.Clear();
+                foreach (var r in list) if (Up(r)) RivalBodyPool.Release(r.gameObject);
+                list.Clear(); met.Clear(); life.Clear();
             }
             public void Spawn()
             {
@@ -95,7 +103,7 @@ namespace HooliganManager.UIKit.Wp15
                     var p = at(i);
                     var r = bm.SpawnMatchdayFighter(p, c.firm, c.colour, c.hp, c.dmg, MatchdayUnitRole.RivalSupporter, c.firm + " \u00B7 " + group, true, true);
                     if (!r) continue;
-                    r.isHostile = true; if (Chase) r.CapChaseSpeed(CrewSprint() * .92f); r.AlertToTarget(lead); list.Add(r);
+                    r.isHostile = true; if (Chase) r.CapChaseSpeed(CrewSprint() * .92f); r.AlertToTarget(lead); list.Add(r); life[r] = r.LifeRevision;
                 }
                 if (list.Count > 0 && spawns == 0) Wp15Toast.Show(c.leader + ": " + c.taunt);
                 spawns++;
@@ -106,9 +114,25 @@ namespace HooliganManager.UIKit.Wp15
                 var bm = BattleManager.instance; if (!bm) return false;
                 if (pending > 0f) { if (Time.unscaledTime < pending) return false; pending = 0f; HealCrew(); Spawn(); }
                 if (list.Count == 0) { if (spawns >= 4) return true; pending = Time.unscaledTime + 2f; return false; }
-                if (list.All(r => !r || !r.IsAlive || !r.gameObject.activeInHierarchy)) return true;
+                if (!list.Any(Up)) return true;
                 if (Time.unscaledTime < check) return false;
                 check = Time.unscaledTime + 1f;
+                // 25 Dec: a police stop calms every rival near it for good, so the mission could never end. Once the officers let go, they fight on.
+                var lead = Lead();
+                if (lead && !PoliceIntervention.HoldsCrew(lead) && !RivalSettlement.IsSettled(c.firm))
+                    foreach (var r in list)
+                        if (Up(r) && !r.isHostile && !r.IsEscorting && !PoliceIntervention.HoldsRival(r)) { r.HoldFire(false); r.isHostile = true; r.AlertToTarget(lead); }
+                // Who met the crew and is now far away for 8 s has run: he is beaten (nobody should have to search the map for the last one).
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var r = list[i]; if (!Up(r)) continue;
+                    float d = float.MaxValue; foreach (var a in bm.PlayerAgents) if (a && a.IsAlive) d = Mathf.Min(d, CityBusinessSystem.HorizontalDistance(a.transform.position, r.transform.position));
+                    if (d < 12f) met[r] = 0f;
+                    else if (d > 45f && met.TryGetValue(r, out var gone)) { if (gone >= 8f) RivalBodyPool.Release(r.gameObject); else met[r] = gone + 1f; }
+                }
+#if UNITY_EDITOR
+                FightReport = string.Join("; ", list.Select(r => !r ? "gone" : !r.IsAlive ? "down" : !Up(r) ? "down, body reused" : !r.gameObject.activeInHierarchy ? "left" : $"up {r.CurrentHp:0}hp hostile {r.isHostile} police {PoliceIntervention.HoldsRival(r)} escort {r.IsEscorting} at {r.transform.position:0}"));
+#endif
                 float hp = 0f, max = 0f; int alive = 0;
                 foreach (var a in bm.PlayerAgents) if (a && a.Data != null) { max += a.Data.MaxHp; if (a.IsAlive) { alive++; hp += a.CurrentHp; } }
                 if (alive == 0 || max > 0f && hp < max * .25f) { Clear(); pending = Time.unscaledTime + 3f; }
@@ -122,6 +146,24 @@ namespace HooliganManager.UIKit.Wp15
             var ids = NewCityHooligan.RivalReinforcements; var p = Point(ids[i % ids.Length]) ?? (Lead() ? Lead().transform.position : Vector3.zero);
             return Ring(p, i, 6, 3f);
         }
+
+        /// <summary>Where the crew stands: the camera starts a fight on them (the rivals start up to 190 m away and come running).</summary>
+        static Vector3? CrewSpot() => Lead() ? Lead().transform.position : (Vector3?)null;
+        /// <summary>The same, only while they run or fight: standing still, the map stays where the player left it.</summary>
+        static Vector3? CrewBusy()
+        {
+            var bm = BattleManager.instance; if (!bm) return null; Vector3 s = Vector3.zero; int n = 0; AgentController first = null;
+            foreach (var a in bm.PlayerAgents)
+            {
+                if (!a || !a.IsAlive || a.CurrentState == AgentController.State.Idle) continue;
+                if (!first) first = a; if (CityBusinessSystem.HorizontalDistance(a.transform.position, first.transform.position) > 14f) continue;
+                s += a.transform.position; n++;
+            }
+            return n == 0 ? (Vector3?)null : s / n;
+        }
+
+        /// <summary>25 Dec: rivals hold the place the card names. They used to enter at the edge of the map, up to 190 m away, where the camera cannot follow the fight.</summary>
+        static Func<int, Vector3> At(Vector3? place) => i => place.HasValue ? Ring(place.Value, i, 6, 3f) : Entry(i);
 
         static Vector3? PointOrStreet(string id, float fallbackDistance)
             => Point(id) ?? (Lead() ? StreetNear(Lead().transform.position, fallbackDistance) : null);
@@ -148,8 +190,8 @@ namespace HooliganManager.UIKit.Wp15
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Clear the rec ground", Instruction = "Attack the " + c.firm, Waiting = "Tap ATTACK, then a rival", Line = "Show them the door.", Result = "Rec ground cleared.",
-                Enter = () => { HealCrew(); rec = PointOrStreet(CityPointIds.A6_CornerRecGround, 30f); fight = new Skirmish(c, c.rivals, "rec ground", Entry); fight.Spawn(); },
-                Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
+                Enter = () => { HealCrew(); rec = PointOrStreet(CityPointIds.A6_CornerRecGround, 30f); fight = new Skirmish(c, c.rivals, "rec ground", At(rec)); fight.Spawn(); },
+                Exit = () => fight?.Clear(), CameraFocus = CrewSpot, Follow = CrewBusy, OnHint = () => Reselect(sel),
                 WorldTarget = () => fight?.Centre() ?? rec, WorldSize = 260f, Done = () => fight != null && fight.Watch(),
             });
             return cfg;
@@ -178,7 +220,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 Goal = "Hold the yard", Instruction = "Beat the " + c.firm + " at every entrance", Waiting = "Hold the yard", Line = "They come from all three sides.", Result = "Yard held.",
                 Enter = () => { HealCrew(); fight = new Skirmish(c, c.rivals, "yard", i => Ring(gates[i % 3], i, 6, 2f)); fight.Spawn(); },
-                Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
+                Exit = () => fight?.Clear(), CameraFocus = CrewSpot, Follow = CrewBusy, OnHint = () => Reselect(sel),
                 WorldTarget = () => fight?.Centre(), WorldSize = 260f, Done = () => fight != null && fight.Watch(),
             });
             return cfg;
@@ -191,15 +233,15 @@ namespace HooliganManager.UIKit.Wp15
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Win the Shambles yard", Instruction = "Attack the " + c.firm, Waiting = "Tap ATTACK, then a rival", Line = "The yard first.", Result = "Yard won. Now the square.",
-                Enter = () => { HealCrew(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); yard = PointOrStreet(CityPointIds.A8_CornerShambles, 30f); a = new Skirmish(c, c.rivals / 2, "Shambles", Entry); a.Spawn(); },
-                Exit = () => a?.Clear(), OnHint = () => Reselect(sel),
+                Enter = () => { HealCrew(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); yard = PointOrStreet(CityPointIds.A8_CornerShambles, 30f); a = new Skirmish(c, c.rivals / 2, "Shambles", At(yard)); a.Spawn(); },
+                Exit = () => a?.Clear(), CameraFocus = CrewSpot, Follow = CrewBusy, OnHint = () => Reselect(sel),
                 WorldTarget = () => a?.Centre() ?? yard, WorldSize = 260f, Done = () => a != null && a.Watch(),
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
                 Goal = "Settle the square", Instruction = "Beat them, or tap PAY to settle", Waiting = "Beat them or tap PAY", Line = "Fight, or pay them off. Your call.", Result = "Square settled.",
-                Enter = () => { orders.Remove("PAY"); HealCrew(); square = PointOrStreet(CityPointIds.A8_Square, 30f); b = new Skirmish(c, c.rivals - c.rivals / 2, "square", Entry); b.Spawn(); },
-                Exit = () => b?.Clear(), OnHint = () => Reselect(sel),
+                Enter = () => { orders.Remove("PAY"); HealCrew(); square = PointOrStreet(CityPointIds.A8_Square, 30f); b = new Skirmish(c, c.rivals - c.rivals / 2, "square", At(square)); b.Spawn(); },
+                Exit = () => b?.Clear(), CameraFocus = CrewSpot, Follow = CrewBusy, OnHint = () => Reselect(sel),
                 WorldTarget = () => b?.Centre() ?? square, WorldSize = 260f, Done = () => b != null && (orders.ContainsKey("PAY") || b.Watch()),
             });
             return cfg;
@@ -220,7 +262,7 @@ namespace HooliganManager.UIKit.Wp15
             {
                 Goal = "Hit the arcade", Instruction = "Move the crew to the arcade", Waiting = "Tap the arcade street", Line = "In and out. Be quick.", Result = "Arcade hit. They're on to you.",
                 Enter = () => { if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); arcade = PointOrStreet(CityPointIds.A5_CornerArcade, 30f); },
-                OnHint = () => Reselect(sel), WorldTarget = () => arcade, WorldSize = 240f,
+                Follow = CrewBusy, OnHint = () => Reselect(sel), WorldTarget = () => arcade, WorldSize = 240f,
                 Done = () => arcade.HasValue && Crew(arcade.Value, 12f),
             });
             cfg.Steps.Add(new Wp15FtueStep
@@ -241,7 +283,7 @@ namespace HooliganManager.UIKit.Wp15
                     }
                 },
                 Exit = () => { chase?.Clear(); if (line) UnityEngine.Object.Destroy(line.gameObject); },
-                OnHint = () => Reselect(sel), WorldTarget = () => exit, WorldSize = 260f,
+                CameraFocus = CrewSpot, Follow = CrewBusy, OnHint = () => Reselect(sel), WorldTarget = () => exit, WorldSize = 260f,
                 Done = () =>
                 {
                     if (Time.unscaledTime >= nextSample && BattleManager.instance)
@@ -272,7 +314,7 @@ namespace HooliganManager.UIKit.Wp15
                     var home = CityGameplay.Instance ? CityGameplay.Instance.Home : Vector3.zero;
                     fight = new Skirmish(c, c.rivals, "siege", Entry); fight.Spawn();
                 },
-                Exit = () => fight?.Clear(), OnHint = () => Reselect(sel),
+                Exit = () => fight?.Clear(), CameraFocus = CrewSpot, Follow = CrewBusy, OnHint = () => Reselect(sel),
                 WorldTarget = () => fight?.Centre(), WorldSize = 280f, Done = () => fight != null && fight.Watch(),
             });
             return cfg;

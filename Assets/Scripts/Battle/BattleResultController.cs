@@ -408,9 +408,9 @@ public class BattleResultController : MonoBehaviour
     {
         Time.timeScale = 1f;
         // Return to dashboard and auto-open Rankings panel
-        PlayerPrefs.SetInt("OpenRankingsOnLoad", 1);
+        HooliganManager.UIKit.Wp15.Wp15Bootstrap.PendingPage = "rankings";
         GameData.instance?.EndMatchDay();
-        GameManager.instance?.ReturnToDashboard();
+        GameManager.instance?.OnReturnToMainMenu();
     }
 
     private void OnNextMatchday()

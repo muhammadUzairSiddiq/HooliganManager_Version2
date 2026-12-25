@@ -137,11 +137,42 @@ namespace HooliganManager.NewCity.Police
             if (Anim && parameters.Contains("IdleStyle")) Anim.SetFloat("IdleStyle", index);
         }
 
+        Vector3 asked = new Vector3(1e6f, 0, 0); float askedAt;
         public void MoveTo(Vector3 target, float speed)
         {
             if (Frozen || !Agent || !Agent.isOnNavMesh) return;
             Agent.isStopped = false; Agent.speed = speed;
-            if ((Agent.destination - target).sqrMagnitude > .04f || !Agent.hasPath) Agent.SetDestination(target);
+            // 25 Dec: called every frame. The agent's own destination lies on the NavMesh, the target often a little beside it, so a new route was asked every frame and a longer
+            // one never got ready: the prisoner stood still for 40 s. Now by what was asked last and how long ago.
+            float since = Time.time - askedAt, moved = (asked - target).sqrMagnitude;
+            bool ask = moved > 2.25f || (moved > .04f ? since >= (Agent.pathPending ? 1f : .25f) : since > .3f && !Agent.pathPending && (!Agent.hasPath && (Agent.nextPosition - target).sqrMagnitude > .09f || (Agent.destination - target).sqrMagnitude > 9f));
+            if (ask) { asked = target; askedAt = Time.time; Agent.SetDestination(target); }
+        }
+        NavMeshPath ownPath;
+        /// <summary>25 Dec: the escort's walk. The shared route queue starts again whenever a parked vehicle cuts the NavMesh, and a prisoner next to the van waited in it for a
+        /// minute ("path none pending"). His route is worked out at once instead: when the goal moved, or twice a second while he has none.</summary>
+        public void WalkNow(Vector3 target, float speed)
+        {
+            if (Frozen || !Agent || !Agent.isOnNavMesh) return;
+            Agent.isStopped = false; Agent.speed = speed;
+            float since = Time.time - askedAt;
+            if ((asked - target).sqrMagnitude < .25f && (since < .5f || Agent.hasPath && !Agent.isPathStale) || since < .1f) return;
+            asked = target; askedAt = Time.time;
+            if (!NavMesh.SamplePosition(target, out var to, 4f, Agent.areaMask)) { Agent.SetDestination(target); return; }
+            if (ownPath == null) ownPath = new NavMeshPath();
+            if (NavMesh.CalculatePath(Agent.nextPosition, to.position, Agent.areaMask, ownPath) && ownPath.corners.Length > 1) Agent.SetPath(ownPath); else Agent.SetDestination(to.position);
+        }
+        public string OwnRoute => ownPath == null ? "none" : $"{ownPath.status} {ownPath.corners.Length} corners, ends {(ownPath.corners.Length > 0 ? ownPath.corners[ownPath.corners.Length - 1].ToString("F0") : "-")}";
+
+        /// <summary>25 Dec: an agent that lost the NavMesh under its feet (the van that stopped beside it cuts its own hole) or is held by the crowd starts again from
+        /// the nearest walkable spot, at most one step away, and no longer waits for others. Returns what was wrong, for the log.</summary>
+        public string Unstick()
+        {
+            if (!Agent) return "no agent";
+            string was = $"mesh {Agent.isOnNavMesh}, frozen {Frozen}, path {(Agent.isOnNavMesh ? Agent.pathStatus + (Agent.hasPath ? "" : " none") + (Agent.pathPending ? " pending" : "") : "-")}, v {Agent.velocity.magnitude:0.0}, route {OwnRoute}, blocked {(Agent.isOnNavMesh && NavMesh.SamplePosition(Agent.nextPosition + transform.forward, out _, .3f, Agent.areaMask) ? "no" : "ahead")}";
+            Agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+            if (!Agent.isOnNavMesh && NavMesh.SamplePosition(transform.position, out var h, 3f, NavMesh.AllAreas)) { Agent.enabled = false; Agent.enabled = true; Agent.Warp(h.position); }
+            asked = new Vector3(1e6f, 0, 0); return was;
         }
         public void Walk(Vector3 target) => MoveTo(target, WalkSpeed);
         public void Run(Vector3 target) => MoveTo(target, RunSpeed);
@@ -149,6 +180,7 @@ namespace HooliganManager.NewCity.Police
 
         public void Stop()
         {
+            asked = new Vector3(1e6f, 0, 0);
             if (Agent && Agent.isOnNavMesh) { Agent.isStopped = true; Agent.ResetPath(); Agent.velocity = Vector3.zero; }
         }
 

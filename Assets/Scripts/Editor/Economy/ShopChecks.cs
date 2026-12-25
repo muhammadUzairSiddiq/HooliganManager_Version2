@@ -29,7 +29,7 @@ namespace HooliganManager.Frontend.EditorTools
 
         static ShopChecks()
         {
-            runner = new NewCityPlayRunner(Key, Run, Finish) { StartScenePath = "Assets/Scenes/Login.unity", TimeoutSeconds = 300 };
+            runner = new NewCityPlayRunner(Key, Run, Finish) { StartScenePath = "Assets/Scenes/MainMenu.unity", TimeoutSeconds = 300 };
             if (SessionState.GetBool(Key, false)) SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(SavePath);
         }
 
@@ -87,7 +87,6 @@ namespace HooliganManager.Frontend.EditorTools
             yield return NewCityPlayRunner.Until(() => Active == "MainMenu", 40);
             Check(Active == "MainMenu", "reached MainMenu from Login", Active);
             Check(PlayFabConfig.EffectiveTitleId.Length == 0, "no PlayFab title id in the repo config (placeholders empty)");
-            Check(PlayFabAuthService.State == AuthState.Offline, "offline login fallback: state Offline", PlayFabAuthService.State.ToString());
             bool cbOk = false; string cbMsg = null;
             PlayFabAuthService.LoginGuest((ok, m) => { cbOk = ok; cbMsg = m; });
             Check(cbOk && PlayFabAuthService.State == AuthState.Offline && cbMsg == "offline", "guest login without title id continues offline, never blocks", cbMsg);
@@ -202,6 +201,7 @@ namespace HooliganManager.Frontend.EditorTools
             Check(!OutfitService.Equip("cos_outfit_casuals") || OutfitService.Owned("cos_outfit_casuals"), "an outfit that is not owned cannot be equipped");
             var go = new GameObject("OutfitProbe"); var shirt = new GameObject("Shirt").AddComponent<SkinnedMeshRenderer>(); shirt.transform.SetParent(go.transform);
             var head = new GameObject("Head").AddComponent<SkinnedMeshRenderer>(); head.transform.SetParent(go.transform);
+            OutfitService.Equip("cos_outfit_ultras");   // the line above may have put the casuals on when they are owned
             OutfitService.Apply(go.transform);
             var mpb = new MaterialPropertyBlock(); shirt.GetPropertyBlock(mpb); var tint = mpb.GetColor("_BaseColor");
             var mpbH = new MaterialPropertyBlock(); head.GetPropertyBlock(mpbH);

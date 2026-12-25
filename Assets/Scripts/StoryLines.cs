@@ -21,8 +21,8 @@ public static class StoryLines
         new Line("Big Ray", "The gaffer", "leader", "A corner's only ours while we stand on it.", "Held it. Time we had our own place."),
         new Line("Big Ray", "The gaffer", "leader", "Every firm needs a front door. Build the HQ.", "HQ's up. Now walk the streets."),
         new Line("Big Ray", "The gaffer", "leader", "Walk the streets. Know when to pull back.", "The streets know you. Saturday's coming."),
-        new Line("Big Ray", "The gaffer", "leader", "Matchday. Keep it tidy, keep it ours.", "Good day's work. Next, we travel."),
-        new Line("Big Ray", "The gaffer", "leader", "Away day. Their ground, their rules. Stay tight.", "That's a proper firm. It's yours now."),
+        new Line("Big Ray", "The gaffer", "leader", "Matchday. Keep it tidy, keep it ours.", "Good day's work. Now finish the job here."),
+        new Line("Big Ray", "The gaffer", "leader", "This town isn't ours yet. Finish the job.", "Town's ours. Now they know our name."),
         // 8-12: campaign levels in the rival areas (HooliganCampaign), each hooks the next
         new Line("Big Ray", "The gaffer", "leader", "North End next. Bramley Boys hold the estate.", "Estate's ours. The docks are next."),
         new Line("Big Ray", "The gaffer", "leader", "Dock Rats set a trap. Cover every entrance.", "Trap sprung on them. Old Town calls."),
@@ -45,7 +45,9 @@ public static class StoryLines
 
     public const int Levels = 12;
     /// <summary>Shown once when the 7 basic levels are done (the full game opens).</summary>
-    public const string FullGame = "You run this firm now, gaffer.";
+    public const string FullGame = "Town's ours. Away days are open when you are ready.";
+    /// <summary>The first away trip (Riverside): its own level 1.</summary>
+    public const string AwayIntro = "Their ground, their rules. Stay tight.", AwayOutro = "First ground ticked off. North End next.";
 
     /// <summary>Row for level 1..8 of the mode (clamped); never null fields.</summary>
     public static Line Get(PlayerProgression.Mode mode, int level)

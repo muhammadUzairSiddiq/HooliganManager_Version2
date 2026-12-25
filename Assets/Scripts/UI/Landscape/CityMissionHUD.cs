@@ -462,9 +462,8 @@ public sealed class CityMissionHUD : MonoBehaviour
     {
         if(!CityGameplay.HomeMode){AwayExtractionSystem.Instance?.RequestExtraction();return;}
         if(!CampaignMissions.HomeCleared(GameManager.Data)){CityGameplay.Instance?.PostEvent("AWAY TRIPS LOCKED - finish the Home chapter first.");OpenJournal();return;}
-        BattleManager.instance?.PersistBattleProgress();GameManager.Data.LastSessionMode="AwayPlan";GameManager.Save();
-        UnityEngine.PlayerPrefs.SetInt("OpenAwayPlannerOnLoad",1);
-        GameManager.LoadScene(GameManager.SCENE_DASHBOARD,"AWAY TRIPS","Choose travellers and Home reserves.");
+        BattleManager.instance?.PersistBattleProgress();
+        HooliganManager.UIKit.Wp15.Wp15AwayScreen.Open();   // 25 Dec: the planner opens over the city, Back returns to the street
     }
 
     void GuideNext()
@@ -489,7 +488,7 @@ public sealed class CityMissionHUD : MonoBehaviour
         var d = GameManager.Data;
         if (d == null) return;
         var mission=CampaignMissions.Active(d);var missionProgress=CampaignMissions.Progress(d);
-        if(missionHeading)missionHeading.text=$"MISSION {mission.number:00}  ·  {mission.title}";
+        if(missionHeading)missionHeading.text=$"{CampaignMissions.Label(mission.number)}  ·  {mission.title}";
         if(missionBriefing)missionBriefing.text=$"{mission.briefing}   PROGRESS {missionProgress.complete}/{missionProgress.total}   REWARD £{mission.reward:N0}";
         foreach (var step in CampaignMissions.Steps(d))
         {
@@ -629,7 +628,7 @@ public sealed class CityMissionHUD : MonoBehaviour
         managementDrawer=drawer.gameObject;
         LandscapeUI.Text("Title",drawer,"MANAGE YOUR FIRM",20,18,330,36,24,LandscapeUI.White,true);
         LandscapeUI.Button("Close",drawer,"CLOSE",370,16,120,44).onClick.AddListener(()=>managementDrawer.SetActive(false));
-        string[] names={CityGameplay.HomeMode?"HEADQUARTERS":"ARRIVAL","MISSION JOURNAL","CREW PREPARATION","MATCHDAY","DISTRICT LOCATIONS","INTELLIGENCE","TACTICAL CAMERA","STRATEGIC MAP",CityGameplay.HomeMode?"AWAY TRIPS":"EXTRACT / RETURN HOME"};
+        string[] names={CityGameplay.HomeMode?"HEADQUARTERS":"ARRIVAL","MISSION JOURNAL","CREW PREPARATION","MATCHDAY","DISTRICT LOCATIONS","INTELLIGENCE","STRATEGIC MAP",CityGameplay.HomeMode?"AWAY TRIPS":"EXTRACT / RETURN HOME"};
         System.Action[] actions={
             ()=>CityGameplay.Instance?.OpenLocation(0),
             ()=>{OpenJournal();},
@@ -637,7 +636,6 @@ public sealed class CityMissionHUD : MonoBehaviour
             ()=>StadiumMatchdayActivity.Instance?.OpenBriefing(),
             ()=>CityGameplay.Instance?.ToggleDestinations(),
             ()=>CityGameplay.Instance?.ShowIntelReport(),
-            ()=>CityGameplay.Instance?.ToggleCameraSettings(),
             ()=>frame.GetComponent<CityStrategyOverview>()?.Toggle(),
             OpenAwayPlanner
         };

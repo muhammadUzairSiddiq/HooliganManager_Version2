@@ -38,6 +38,7 @@ namespace HooliganManager.UIKit.Wp15
                 long best = -1;
                 foreach (var v in AdOfferService.Views())
                 {
+                    if (v.forCrew) continue;
                     if (v.CanWatch) return 0;
                     if ((v.status == AdOfferStatus.GlobalCooldown || v.status == AdOfferStatus.OfferCooldown) && (best < 0 || v.waitSeconds < best)) best = v.waitSeconds;
                 }
@@ -65,7 +66,7 @@ namespace HooliganManager.UIKit.Wp15
                 adCards.Clear();
                 foreach (var v in AdOfferService.Views())
                 {
-                    if (v.status == AdOfferStatus.NotNeeded) continue;                                   // care offer only when someone is injured
+                    if (v.forCrew || v.status == AdOfferStatus.NotNeeded) continue;                                   // care offer only when someone is injured
                     if (v.id == "ad_daily_double" && v.status != AdOfferStatus.Available) continue;      // shown only right after a login claim
                     adCards.Add(new Wp15ShopCard
                     {
@@ -191,6 +192,7 @@ namespace HooliganManager.UIKit.Wp15
 
         void OnAdFinished(AdOfferView v, bool rewarded)
         {
+            if (v.forCrew || Wp15CrewScreen.IsUp) { Changed?.Invoke(); return; }   // the Crew page answers for its own ads
             if (!rewarded) { Wp15Toast.Show("Ad not completed. No reward given."); Changed?.Invoke(); return; }   // cancelled / failed / refused grant: nothing was granted, no cap used
             var after = AdOfferService.View(v.id);
             if (IsMedic(v.id))

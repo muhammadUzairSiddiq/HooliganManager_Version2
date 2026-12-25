@@ -260,6 +260,16 @@ namespace HooliganManager.NewCity.Police
                 return full * Effort * Mathf.Clamp01((float)Available / Mathf.Max(1, Strength));
             }
         }
+        /// <summary>Where a camera should look: the officer nearest to the middle of the team. The plain average of a split team lies on a roof between them.</summary>
+        public Vector3 Eye
+        {
+            get
+            {
+                var c = Centre; var best = c; float d = float.MaxValue;
+                foreach (var o in Officers) if (o) { float k = (o.transform.position - c).sqrMagnitude; if (k < d) { d = k; best = o.transform.position; } }
+                return best;
+            }
+        }
         public Vector3 Centre
         {
             get

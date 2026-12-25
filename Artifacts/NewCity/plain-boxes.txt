@@ -1,0 +1,20 @@
+PLAIN BOXES 2026-12-25T18:13:51
+Edit mode, scenes opened and closed without saving.
+
+== NewCity_A1_MarketStreet  visual True  renderers 145
+
+== NewCity_A2_StadiumQuarter  visual True  renderers 152
+
+== NewCity_A3_CivicSquare  visual True  renderers 135
+
+== NewCity_A4_RailwayStationYard  visual True  renderers 139
+  covered Area A4 Railway Station Yard/Buildings/Station Cafe at (-49, 2, -189) size (18, 4, 18): A4 Visual/Combined static (64 m cells)/Cell -1,-1/Shadow caster (lowest LOD) (62, 10, 67) M_Brick_Red; A4 Visual/Combined static (64 m cells)/Cell -2,-1/LOD1 (106, 13, 66) M_Brick_Red; A4 Visual/Combined static (64 m cells)/Cell -2,-1/LOD2 (106, 13, 66) M_Combined_Flat; A4 Visual/Combined static (64 m cells)/Cell -2,-1/LOD0 (106, 14, 67) M_Brick_Red; A4 Visual/Combined static (64 m cells)/Cell -1,0/LOD0 (184, 21, 65) M_Brick_Red; A4 Visual/Combined static (64 m cells)/Cell -1,0/LOD0 (184, 21, 65) M_Brick_Red
+
+== NewCity_A5_Seafront  visual True  renderers 109
+  PLAIN A5 Visual/Combined static (64 m cells)/Cell -3,-2/LOD2  at (-162, 4, -394) size (7, 7, 6) tris 136 mats M_Combined_Flat/HooliganCity/Lit
+
+== NewCity_A6_NorthEnd  visual True  renderers 69
+
+== NewCity_A7_EastDocks  visual True  renderers 72
+
+== NewCity_A8_OldTown  visual True  renderers 69

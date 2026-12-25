@@ -190,7 +190,7 @@ namespace HooliganManager.UIKit.Wp15
         }
         /// <summary>Top edge of the command tiles (canvas units from the bottom): cards and edge avatars stay above it.</summary>
         public static float CommandsTop = 180f;
-        const float MinimapReach = 665f;
+        const float MinimapReach = 665f; float laidWidth = -1f;
         Func<int, bool> lastFilter;
         void Reflow() { if (lastFilter != null) Lay(lastFilter); }
         void Lay(Func<int, bool> visible)
@@ -200,7 +200,7 @@ namespace HooliganManager.UIKit.Wp15
             int cols = Mathf.Clamp(Mathf.Min(lastPerRow, Mathf.Max(1, n)), 1, 12), rowsN = Mathf.Max(1, Mathf.CeilToInt(n / (float)cols));
             float step = lastTile + 16f, rowH = lastTile + 12f;
             barRt.sizeDelta = new Vector2(cols * step, rowsN * rowH);
-            CommandsTop = 32f + rowsN * rowH;
+            CommandsTop = 32f + rowsN * rowH; laidWidth = Safe.rect.width;
             // 25 Dec: on 16:9 the wide first row ran under the minimap: slide the bar left just enough (MinimapReach = its width + margin on this canvas)
             float over = cols * step * .5f + MinimapReach - Safe.rect.width * .5f;
             barRt.anchoredPosition = new Vector2(-Mathf.Max(0f, over), barRt.anchoredPosition.y);
@@ -297,6 +297,7 @@ namespace HooliganManager.UIKit.Wp15
         protected override void Update()
         {
             base.Update();
+            if (lastFilter != null && Mathf.Abs(Safe.rect.width - laidWidth) > 2f) Lay(lastFilter);   // 25 Dec: laid out before the canvas had its size = the row sat under the squad panel
             if (timeLeft >= 0f)
             {
                 timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);   // game time: pauses with the match
@@ -563,7 +564,8 @@ namespace HooliganManager.UIKit.Wp15
             }
             {   // career level bar
                 var pm = police ? PlayerProgression.Mode.Police : PlayerProgression.Mode.Hooligan;
-                int max = PlayerProgression.MissionLevels(pm), lv = Mathf.Clamp(PlayerProgression.Level(pm) + (pm == PlayerProgression.Mode.Hooligan && PlayerProgression.Level(pm) > PlayerProgression.LevelCount(pm) ? PlayerProgression.CampaignStage() : 0), 1, max);   // Hooligan L8-12 = campaign
+                bool trip = !police && !CityGameplay.HomeMode;   // 25 Dec: Home counts 1-7, a trip counts its own five Away levels
+                int max = trip ? AwayTrips.Count : PlayerProgression.LevelCount(pm), lv = Mathf.Clamp(trip ? AwayTrips.Level(GameManager.Data) : PlayerProgression.Level(pm), 1, max);
                 var lvText = Wp15Ui.Text(card.transform, $"Lv {lv}", Wp15Anchor.TopLeft, 60, y, 120, 44, 35, Wp15Glass.GoldLight, true);
                 float fillTo = Mathf.Clamp01(lv / (float)max);
                 var bar = Wp15Ui.Meter(card.transform, Wp15Anchor.TopLeft, 190, y + 14, cw - 520, 18, fillTo, Wp15Glass.Gold);

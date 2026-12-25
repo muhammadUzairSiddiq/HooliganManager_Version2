@@ -19,3 +19,4 @@ manifest 24 images
 manifest 24 images
 manifest 8 images
 manifest 8 images
+manifest 8 images

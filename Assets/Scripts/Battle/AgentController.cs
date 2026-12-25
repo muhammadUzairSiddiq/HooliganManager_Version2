@@ -53,7 +53,7 @@ public class AgentController : MonoBehaviour
     static readonly Color SelectedRing = new Color(.12f, 1f, .36f, 1f);
     static readonly Color BusyRing = new Color(1f, .78f, .12f, 1f);
     public Vector3 CommandDestination => _moveTarget;
-    public float CurrentTravelSpeed=>Data==null?0:Data.Speed*CrewMovementPreference.SpeedMultiplier*_speedMultiplier;
+    public float CurrentTravelSpeed=>Data==null?0:Data.Speed*CrewMovementPreference.SpeedMultiplier*_speedMultiplier*CrewBoosts.Pace;
     public bool IsTargetingFirm(string firm)=>_target&&_target.firmName==firm;
 
     // ── Inspector ─────────────────────────────────────────────────────────
@@ -676,7 +676,7 @@ public class AgentController : MonoBehaviour
         float guard = Data != null ? Mathf.Clamp(Data.Intelligence, 0, 8) * 0.03f : 0f;
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
         float hpBefore = CurrentHp;
-        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * Mathf.Clamp(FightPace, 0.2f, 1.6f) * GameplayTuning.FightScale);
+        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * CrewBoosts.DamageTaken * Mathf.Clamp(FightPace, 0.2f, 1.6f) * GameplayTuning.FightScale);
         DamageTaken?.Invoke(this, hpBefore - CurrentHp, attacker);   // diagnostics hook (playtests: damage by attacker kind); no listener in normal play
         float lostHp = hpBefore - CurrentHp, maxHp = Mathf.Max(1f, Data != null ? Data.MaxHp : 100f); bool heavyBlow = lostHp >= maxHp * .18f;
         FightFeel.Hit(transform.position, lostHp, lostHp / maxHp, heavyBlow || (_hitsTaken + 1) % 4 == 0, true, GetHashCode());   // screen-space flash, sparks, tick, red vignette, hit-stop on a heavy blow
@@ -918,8 +918,8 @@ public class AgentController : MonoBehaviour
         if(!_pendingTarget.gameObject.activeInHierarchy||_pendingTarget.LifeRevision!=_pendingTargetLife)return;
         if (DistanceTo(_pendingTarget.transform) > GameplayTuning.MeleeRange(Data.AttackRange) + .35f) return;
         float staminaCap = Data != null && Data.MaxStamina > 1f ? Data.MaxStamina : 100f;
-        float tired = Data != null && Data.Stamina / staminaCap < 0.35f ? 0.75f : 1f;
-        _pendingTarget.TakeDamage(Mathf.Max(1, (Data.Strength + HooliganManager.NewCity.Police.SimRandom.Range(-1f, 1f)) * GameplayTuning.Current.playerDamageMultiplier * _strengthMultiplier * tired), this);
+        float tired = Data != null && !CrewBoosts.NeverTired && Data.Stamina / staminaCap < 0.35f ? 0.75f : 1f;
+        _pendingTarget.TakeDamage(Mathf.Max(1, (Data.Strength + HooliganManager.NewCity.Police.SimRandom.Range(-1f, 1f)) * GameplayTuning.Current.playerDamageMultiplier * _strengthMultiplier * tired * CrewBoosts.DamageDealt), this);
         GameAudio.Play("impact");
     }
     public void RestoreFromData()

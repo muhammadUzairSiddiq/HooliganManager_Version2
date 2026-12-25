@@ -27,6 +27,8 @@ namespace HooliganManager.UIKit.Wp15
         public static bool Takeover(PlayerData d)
         {
             if (Wp15HooliganLevels.Takeover(d)) return true;   // 24 Dec: progression levels own the teaching for a brand-new campaign
+            // 25 Dec: the first tutorial (7 open steps) and the guide before it are retired. A player only ever meets the locked lessons; the old one runs in its own playtest.
+            if (!PlayerProgression.UnlockAll) return true;
             if (!Enabled || d == null) return false;
             if (Wp15Ftue.Running) return Wp15Ftue.Current.name.EndsWith(Id);
             if (Wp15Ftue.IsDone(Id) || !d.MobileTutorialRequired) return false;
@@ -37,8 +39,7 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>Settings › Replay tutorial (Hooligan).</summary>
         public static void Replay()
         {
-            Wp15Ftue.ResetProgress(Id);
-            GuidedCityTutorial.Replay(false);   // sets MobileTutorialRequired again so Takeover starts it in the city
+            Wp15HooliganLevels.Replay(1);
         }
 
         static void Hook()
@@ -197,7 +198,7 @@ namespace HooliganManager.UIKit.Wp15
                 PrimaryLabel = "Got it",
                 Primary = () => awaySeen = true,
                 Button = () => awayReady ? Wp15Ftue.FindButton("firm.home") : null,
-                Done = () => awaySeen || PlayerPrefs.GetInt("OpenAwayPlannerOnLoad", 0) == 1 || GameManager.Data.LastSessionMode == "AwayPlan",
+                Done = () => awaySeen || Wp15AwayScreen.IsUp,
             });
             cfg.Steps.Add(new Wp15FtueStep
             {

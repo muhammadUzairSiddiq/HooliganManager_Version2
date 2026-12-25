@@ -1,0 +1,10 @@
+RESULT 0 PASS / 1 FAIL
+== hooligan-crew: prefab WP6b_Remy_Home, controller AC_Fan
+ERROR UnityEngine.MissingReferenceException: The object of type 'UnityEngine.Animator' has been destroyed but you are still trying to access it.
+Your script should either check if it is null or you should not destroy the object.
+  at UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) [0x00065] in <963f55b863434a4ab59ccb8d2d00b098>:0 
+  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x0000a] in <963f55b863434a4ab59ccb8d2d00b098>:0 
+  at UnityEngine.Animator.get_parameters () [0x00006] in <0e5bcdf8503e471ab84bcea2ad58975a>:0 
+  at HooliganManager.NewCity.EditorTools.NewCityAnimShotsPlaytest.Set (UnityEngine.Animator an, System.Boolean human, System.Single v, System.Boolean wasMoving) [0x00000] in D:\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityAnimShotsPlaytest.cs:150 
+  at HooliganManager.NewCity.EditorTools.NewCityAnimShotsPlaytest+<Role>d__16.MoveNext () [0x0022e] in D:\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityAnimShotsPlaytest.cs:87 
+  at HooliganManager.NewCity.EditorTools.NewCityPlayRunner.Tick () [0x000b2] in D:\HooliganManager_Version2\Assets\Scripts\Editor\NewCity\NewCityPlayRunner.cs:93 

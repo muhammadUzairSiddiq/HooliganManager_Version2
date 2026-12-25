@@ -39,9 +39,10 @@ public static class PlayerProgression
         (F.Patrol, Mode.Hooligan, 5), (F.Retreat, Mode.Hooligan, 5),
         (F.Minimap, Mode.Hooligan, 2), (F.Stats, Mode.Hooligan, 4), (F.Feed, Mode.Hooligan, 5), (F.HudFull, Mode.Hooligan, 6),   // HUD pieces (Wp15HudGate)
         (F.Matchday, Mode.Hooligan, 6),
-        (F.AwayDay, Mode.Hooligan, 7),
+        (F.RivalRaids, Mode.Hooligan, 7),   // the Home chapter (level 7) asks for three beaten raids
+        (F.AwayDay, Mode.Hooligan, 8),      // 25 Dec: Away opens when the Home chapter is finished
         (F.ShopOffers, Mode.Hooligan, 8), (F.Heat, Mode.Hooligan, 8), (F.Morale, Mode.Hooligan, 8),
-        (F.Events, Mode.Hooligan, 8), (F.RivalRaids, Mode.Hooligan, 8), (F.Popups, Mode.Hooligan, 8),
+        (F.Events, Mode.Hooligan, 8), (F.Popups, Mode.Hooligan, 8),
 
         (F.PoliceSelect, Mode.Police, 1), (F.PoliceMove, Mode.Police, 1),
         (F.PoliceIntervene, Mode.Police, 2),
@@ -53,7 +54,7 @@ public static class PlayerProgression
         (F.PoliceFull, Mode.Police, 8),
     };
 
-    /// <summary>Number of levels per mode. Hooligan: 7 (L7 = away day, then the full game). Police: 7 lessons (PoliceLessons), then the full campaign.</summary>
+    /// <summary>Number of levels per mode. Hooligan: 7 (L7 = finish the Home chapter, then Away opens at its own level 1, see AwayTrips). Police: 7 lessons (PoliceLessons), then the full campaign.</summary>
     public static int LevelCount(Mode mode) => mode == Mode.Hooligan ? 7 : 7;   // Police: the 7 lessons
 
     /// <summary>Raised when a feature opens (after <see cref="CompleteLevel"/>), with the feature id.</summary>
@@ -122,7 +123,7 @@ public static class PlayerProgression
                 return Level(Table[i].mode) >= Table[i].level;
             }
         for (int i = 0; i < CampaignTable.Length; i++)
-            if (CampaignTable[i].feature == feature) return CampaignStage() >= CampaignTable[i].stage;
+            if (CampaignTable[i].feature == feature) return IsComplete(Mode.Hooligan) && CampaignStage() >= CampaignTable[i].stage;
         return true;
     }
 
@@ -138,6 +139,7 @@ public static class PlayerProgression
     {
         var l = new List<string>();
         for (int i = 0; i < Table.Length; i++) if (Table[i].mode == mode && Table[i].level == level) l.Add(Table[i].feature);
+        if (mode == Mode.Hooligan && level > 8) for (int i = 0; i < CampaignTable.Length; i++) if (CampaignTable[i].stage + 8 == level) l.Add(CampaignTable[i].feature);   // missions L9-L12: the new tool of each
         return l;
     }
 
@@ -205,10 +207,10 @@ public static class PlayerProgression
         return Mathf.Clamp(d.ProgCampaign, 0, CampaignCount);
     }
 
-    /// <summary>Features earned by finishing a campaign level (stage needed to have them): extra orders/lessons, never locks for old play.</summary>
+    /// <summary>The one new tool of each mission (stage needed to have it). 25 Dec: it opens FOR its own mission, not after it: L8 asked for SCOUT while the button was still locked.</summary>
     static readonly (string feature, int stage)[] CampaignTable =
     {
-        (F.Scout, 1), (F.Split, 2), (F.Settle, 3), (F.Run, 4), (F.Leader, 5),
+        (F.Scout, 0), (F.Split, 1), (F.Settle, 2), (F.Run, 3), (F.Leader, 4),
     };
 
     /// <summary>The current campaign level is won: rewards are the caller's job, this opens the next level and its feature, saves, raises the events.</summary>

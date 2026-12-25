@@ -1,4 +1,4 @@
-WP9 HOME PASS  (66 passed, 0 failed, 0 console errors, 0 known)  2026-12-24 22:26:23
+WP9 HOME PASS  (66 passed, 0 failed, 0 console errors, 0 known)  2026-12-25 19:31:11
 PASS Old city root off: Demonstration
 PASS Old city root off: Splines
 PASS Old city root off: Traffic
@@ -38,32 +38,32 @@ PASS HOME TERRITORY WP12 label over Gate 1
 PASS No translucent territory wash in the new city
 PASS Police road route ready on the area roads
 PASS 20 Dec: no floating 3D task pins or world labels drawn (0 pins)
-INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 77, streamSkip False, cam Main Camera (-55, 35, -81), in frustum 26, mesh 0, impostor 26, instances queued 14, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.17
-INFO crowd Crowds (instanced, visual only) [A4_RailwayStationYard]: pop 186, streamSkip False, cam Main Camera (-55, 35, -81), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 4 instances, first at (-84, 0, -107) (area offset (0, 0, -180)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.17
-INFO crowd Crowds (instanced, visual only) [A8_OldTown]: pop 48, streamSkip False, cam Main Camera (-55, 35, -81), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-134, 0, 9) (area offset (-220, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.17
+INFO crowd Crowds (instanced, visual only) [A8_OldTown]: pop 48, streamSkip False, cam Main Camera (-48, 24, -72), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-132, 0, 9) (area offset (-220, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only) [A4_RailwayStationYard]: pop 186, streamSkip False, cam Main Camera (-48, 24, -72), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 4 instances, first at (-84, 0, -107) (area offset (0, 0, -180)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 71, streamSkip False, cam Main Camera (-48, 24, -72), in frustum 13, mesh 6, impostor 7, instances queued 8, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
 INFO A1 renderers 439, enabled+active 75, layers Default:439, cullingMask -1, shaders GUI/Text Shader,HooliganManager/NewCity/LightPool,HooliganCity/Lit,Universal Render Pipeline/Lit,HM/WorldUI,TextMeshPro/Mobile/Distance Field Overlay, disabled rendererOff Sign PATEL'S x1; rendererOff Sign BAKERY x1; rendererOff Sign SAL'S PIZZA x1; rendererOff Sign LAUNDERETTE x1; rendererOff Sign THE CROWN x1; rendererOff Sign GOLDEN FRY x1; rendererOff Sign CORNER CAFE x1; rendererOff Sign LADBROOK x1; rendererOff Sign FIRM HQ x1; rendererOff Sign FIRM YARD x1; inactiveGO Flag x6; inactiveGO Sign RIVERSIDE FIRM x1, urp renderer UniversalRenderer
-INFO camera Main Camera at (-54.73, 34.71, -81.38) fov 42 rot (42.00, 38.00, 0.00); fog True RGBA(0.560, 0.600, 0.740, 1.000); ambient RGBA(0.550, 0.580, 0.680, 1.000)
-INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 77, streamSkip False, cam Main Camera (-57, 40, -73), in frustum 43, mesh 0, impostor 43, instances queued 24, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.22
-INFO crowd Crowds (instanced, visual only) [A4_RailwayStationYard]: pop 186, streamSkip False, cam Main Camera (-57, 40, -73), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 4 instances, first at (-82, 0, -107) (area offset (0, 0, -180)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.22
-INFO crowd Crowds (instanced, visual only) [A8_OldTown]: pop 48, streamSkip False, cam Main Camera (-57, 40, -73), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-137, 0, 9) (area offset (-220, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.22
+INFO camera Main Camera at (-47.70, 24.43, -72.38) fov 42 rot (42.00, 38.00, 0.00); fog True RGBA(0.560, 0.600, 0.740, 1.000); ambient RGBA(0.550, 0.580, 0.680, 1.000)
+INFO crowd Crowds (instanced, visual only) [A8_OldTown]: pop 48, streamSkip False, cam Main Camera (-57, 40, -73), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-135, 0, 9) (area offset (-220, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.64
+INFO crowd Crowds (instanced, visual only) [A4_RailwayStationYard]: pop 186, streamSkip False, cam Main Camera (-57, 40, -73), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 4 instances, first at (-83, 0, -107) (area offset (0, 0, -180)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.64
+INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 71, streamSkip False, cam Main Camera (-57, 40, -73), in frustum 38, mesh 0, impostor 38, instances queued 21, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.64
 INFO capture WP9b_home_flow1_yard
 PASS Crew are WP6 home fans (4/4)
 PASS No old green gear circles on the crew
 PASS WP12 team ring under every selected member
 PASS No old-city characters in the new city (0)
-PASS P20 no old character in Hooligan mode: 93 skinned people + 15 crowd pose sets are WP6b
+PASS P20 no old character in Hooligan mode: 147 skinned people + 15 crowd pose sets are WP6b
 PASS P22 old screen UI in Hooligan mode: EVENT FEED shown, 1 entries; minimap live over the new-city area Area A1 Market Street (camera inside the area); recent task lines: The crew is at Home Territory.
 PASS WP12 squad label over the crew
-PASS Character display scale 1.25 at the play camera (visual only, agent roots at true scale); body WP6b_Josh_Home(Clone) height 2.39 m / scale = 1.91 m (target 1.80), body localScale 1.19, root localScales 1.00/1.00/1.00/1.00
-PASS Display scale 1.0 at 28 m, people 1.3 (cap 1.3) / vehicles 1.0 at 60 m and beyond
+PASS Character display scale 1.60 at the play camera (visual only, agent roots at true scale); body WP6b_Josh_Home(Clone) height 3.04 m / scale = 1.90 m (target 1.80), body localScale 1.52, root localScales 1.00/1.00/1.00/1.00
+PASS Display scale 1.0 at 18 m, people 1.8 (cap 1.8, bigger people since 25 Dec) / vehicles 1.0 at 44 m and beyond
 PASS HQ build order accepted (crew go to the kit HQ)
-PASS WP6 locomotion driven by Speed while walking (max 3.5 m/s)
-INFO crowd Crowds (instanced, visual only) [A3_CivicSquare]: pop 126, streamSkip True, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-48, 0, 181) (area offset (0, 0, 190)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.17
-INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 77, streamSkip False, cam Main Camera (-53, 27, -63), in frustum 24, mesh 5, impostor 19, instances queued 14, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.05
-INFO crowd Crowds (instanced, visual only) [A4_RailwayStationYard]: pop 186, streamSkip False, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 4 instances, first at (-71, 0, -107) (area offset (0, 0, -180)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.05
-INFO crowd Crowds (instanced, visual only) [A8_OldTown]: pop 48, streamSkip False, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-136, 0, 9) (area offset (-220, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.05
-INFO crowd Crowds (instanced, visual only) [A7_EastDocks]: pop 44, streamSkip True, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 3 instances, first at (146, 0, -222) (area offset (250, 0, -220)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.17
-INFO crowd Crowds (instanced, visual only) [A2_StadiumQuarter]: pop 702, streamSkip True, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 7 instances, first at (135, 0, -72) (area offset (250, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.17
+PASS WP6 locomotion driven by Speed while walking (max 1.4 m/s)
+INFO crowd Crowds (instanced, visual only) [A8_OldTown]: pop 48, streamSkip False, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-139, 0, 9) (area offset (-220, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.63
+INFO crowd Crowds (instanced, visual only) [A4_RailwayStationYard]: pop 186, streamSkip False, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 4 instances, first at (-75, 0, -107) (area offset (0, 0, -180)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.63
+INFO crowd Crowds (instanced, visual only) [A7_EastDocks]: pop 44, streamSkip True, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 3 instances, first at (146, 0, -222) (area offset (250, 0, -220)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only) [A2_StadiumQuarter]: pop 702, streamSkip True, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 7 instances, first at (135, 0, -72) (area offset (250, 0, 0)), mesh WP6b_Brian_Home_MX_Walk_00 958v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only) [A3_CivicSquare]: pop 126, streamSkip True, cam Main Camera (-53, 27, -63), in frustum 0, mesh 0, impostor 0, instances queued 0, impostor mats 4, layer 0, first bucket kit 0: 1 instances, first at (-48, 0, 181) (area offset (0, 0, 190)), mesh WP6b_Megan_Home_MX_Walk_00 1335v, material CityCrowd Home, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.50
+INFO crowd Crowds (instanced, visual only) [A1_MarketStreet]: pop 71, streamSkip False, cam Main Camera (-53, 27, -63), in frustum 19, mesh 7, impostor 12, instances queued 11, impostor mats 4, layer 0, first bucket kit 2: 1 instances, first at (-24, 0, 6) (area offset (0, 0, 0)), mesh WP6b_Police_Foot_MX_Look_Around_00 1226v, material CityCrowd Police, shader Hooligan/Supplied Instanced Supporter supported True instancing True, scale 1.63
 INFO capture WP9b_home_flow2_build_hq
 PASS HQ outline shown while building
 PASS HQ construction under way or done (level 0)
@@ -72,9 +72,9 @@ INFO capture WP9b_home_flow4_close
 INFO capture WP9b_scale_before_default
 INFO capture WP9b_scale_after_default
 INFO capture WP9b_home_flow3_reference
-PASS WP13 T1 home: 123 skinned people + 30 crowd pose sets, 0 non-WP6b
+PASS WP13 T1 home: 156 skinned people + 30 crowd pose sets, 0 non-WP6b
 PASS WP13 T1 home: crew bodies by name 4/4, leader WP9 Member 1 M_WP6b_Josh_Home
-PASS WP13 T1 home: kits by role: 0 police, 37 fans/rivals, 0 pedestrians (0 stewards)
+PASS WP13 T1 home: kits by role: 0 police, 48 fans/rivals, 0 pedestrians (0 stewards)
 PASS WP13 T3 AC_Fan: Hooligan-mode states with their clips, no bool exit; Police bool states kept
 PASS 3 turf dressing sets in home (3)
 PASS Corners use new-city names (MARKET CROSS, CHURCH STREET, ALBERT ROAD)
@@ -83,9 +83,9 @@ PASS Taking MARKET CROSS swaps the dressing
 INFO capture WP9b_turf_home_ours
 INFO capture WP9b_turf_home_rival
 PASS One turf set per corner (TurfSet_MarketCross, TurfSet_ChurchStreet, TurfSet_AlbertRoad)
-PASS WP12 crowd disc + tension label on rival crews (3 held corners)
+PASS WP12 crowd disc + tension label on rival crews (1 held corners)
 INFO turf pieces: TurfSet_MarketCross kerb 3 tags 2, TurfSet_ChurchStreet kerb 5 tags 6, TurfSet_AlbertRoad kerb 4 tags 6
 PASS No 3D world-space UI (0 found, see world-scan.txt)
 PASS No old character source (0 found, see world-scan.txt)
-PASS No agent entered a building, wall or blocker (3923 agent samples, 1310 solids)
+PASS No agent entered a building, wall or blocker (5714 agent samples, 1968 solids)
 -- console errors --

@@ -1,0 +1,13 @@
+JOURNEY home: 6 passed, 0 failed, errors 0, runner ok  2026-12-25T19:15:25
+Editor Play mode, isolated save, real pointer presses.
+   3.9  tap Play
+   4.1     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1407.72, 99.87), mice 1, selected none
+   5.3  tap Home
+  22.5  PASS last Home goal shown: Defend the HQ
+  25.5  PASS HQ defended
+  29.2  PASS Home complete banner
+  29.2  PASS the banner says Away is open
+  29.2  tap Btn_Continue
+  29.4     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (960.00, 238.28), mice 1, selected none
+  32.3  PASS the player is still at Home
+  32.3  PASS Away is open at its level 1

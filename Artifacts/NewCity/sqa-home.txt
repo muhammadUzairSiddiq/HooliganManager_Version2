@@ -1,73 +1,117 @@
-SQA home: people 59, samples 9225, people inside a building 0, ground holes 0, errors 0, runner ok  2026-12-25T10:12:55
+SQA home: people 15, samples 2230, people inside a building 0, ground holes 0, errors 0, runner ok  2026-12-25T17:21:36
 Editor Play mode, isolated save.
 
 INSIDE A BUILDING:
 OFF THE NAVMESH (> 1 m):
    0.0  running home 1920x1080
-   2.4  shot start
-   7.2  shot walk
-  11.5  shot edge_avatars
-  13.0  nearest rival EAST END CREW 48 m
-  13.0    firm East End Crew None: 9 up, 0 in a closed yard at (-72, 0, -206)
-  13.0    firm West Lions None: 9 up, 0 in a closed yard at (-46, 0, -166)
-  13.0    firm Green Street Boys None: 9 up, 0 in a closed yard at (-112, 0, -208)
-  13.0    firm Northside Boys None: 9 up, 0 in a closed yard at (20, 0, -201)
-  13.0    firm South City Firm None: 9 up, 0 in a closed yard at (-113, 0, -210)
-  13.0    firm EAST END CREW RivalSupporter: 3 up, 0 in a closed yard at (2, 0, 4)
-  13.0    path mask -1 (-17, 0, -51) -> (1, 0, 2): True PathComplete 8 corners: (-17, 0, -51) (-17, 0, -50) (-15, 0, -50) (-15, 0, -49) (-3, 0, -29) (-3, 0, -22) (-4, 0, -8) (1, 0, 2)
-  13.0    path mask -1 (1, 0, 2) -> (-17, 0, -51): True PathComplete 8 corners: (1, 0, 2) (-1, 0, -7) (-3, 0, -17) (-3, 0, -29) (-15, 0, -49) (-15, 0, -50) (-17, 0, -50) (-17, 0, -51)
-  13.0    path mask -1 (-17, 0, -51) -> (1, 0, 2): True PathComplete 8 corners: (-17, 0, -51) (-17, 0, -50) (-15, 0, -50) (-15, 0, -49) (-3, 0, -29) (-3, 0, -22) (-4, 0, -8) (1, 0, 2)
-  13.0    path mask -1 (1, 0, 2) -> (-17, 0, -51): True PathComplete 8 corners: (1, 0, 2) (-1, 0, -7) (-3, 0, -17) (-3, 0, -29) (-15, 0, -49) (-15, 0, -50) (-17, 0, -50) (-17, 0, -51)
-  13.0    loaded Area A6 North End at (250, 0, 220), Area A1 Market Street at (0, 0, 0), Area A8 Old Town at (-220, 0, 0), Area A2 Stadium Quarter at (250, 0, 0), Area A7 East Docks at (250, 0, -220), Area A1 Market Street at (0, 0, 0), Area A3 Civic Square at (0, 0, 190), Area A4 Railway Station Yard at (0, 0, -180)
-  13.0     map z 010 ooo...........oooooo.................xxxxxxxxxxxxxxx...oooooo
-  13.0     map z 005 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooooo
-  13.1     map z 000 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooooo
-  13.1     map z -005 oooooooooooooooooooooooooooooooooo.....................oooooo
-  13.1     map z -010 ..............oooooo...................................oooooo
-  13.1     map z -015 ..............oooooo..............xxxxxxooooooooooooooooooooo
-  13.1     map z -020 .xxxxxxxxxx...oooooo...xxxxxxxx...ooooooooooooooooooooooooooo
-  13.2     map z -025 .xxxxxxxxxx...oooooo...xxxxxxxx...ooooooo...ooooooooooooooooo
-  13.2     map z -030 .xxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
-  13.2     map z -035 .xxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
-  13.2     map z -040 .xxxxxxxxxx...oooooo...xxxxxxxx......xxxxxxxxxxxxxxx...oooooo
-  13.3     map z -045 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
-  13.3     map z -050 ooooooooooooooooooooooooo.oooooooo...xxxxxxxxxxxxxxx...oooooo
-  13.3     map z -055 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooo..
-  13.3     map z -060 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooo..
-  13.3     map z -065 oooooooooooooooooooooooooooooooooo.....................oooooo
-  13.3     map z -070 ..............oooooo...................................oooooo
-  13.3     map z -075 ..............oooooo..............oooooo....o.ooooooooooooooo
-  13.4     map z -080 xxxxxxxxxxx...oooooo...xxxxxxxx...ooooooooooooooooooooooooooo
-  13.4     map z -085 xxxxxxxxxxx...oooooo...xxxxxxxx...oo.ooo.ooo.oooo.o.ooooooooo
-  13.4     map z -090 xxxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
-  13.4     map z -095 ..............oooooo...................................oooooo
-  13.4     map z -100 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
-  13.4     map z -105 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
-  13.5     map z -110 ooooooooooooooooooooooo.o.o....ooo...xxxxxxxxxxxxxxx...oooooo
-  13.5     map z -115 oooooooooooooooooooooooooooooooooo.....................oooooo
-  13.5     map z -120 ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
-  13.5     map z -125 ...............oooo...................................ooooooo
-  13.5     map z -130 ...............oooo...................................ooooooo
-  13.5    costs 1 1 2 3 1 1 1 1 on area 1
-  13.5     line (-17, 0, -51) (-17, 0, -51) area 1 PathComplete
-  13.5     line (-9, 0, -26) (-9, 0, -26) area 1 PathComplete
-  13.5     line (-1, 0, -2) (-1, 0, -2) area 8 PathComplete
-  15.3  shot choice_card
-  18.3  shot fight0
-  19.7    rival 19 m from the crew, speed 8.1, crew AutoAttacking speed 4.1, rivals up 3 | crew at (-6, 0, -35) to (-2, 0, -12) path PathComplete left Infinity, rival at (-4, 0, -8) to (-3, 0, -21) PathComplete | hp rivals 210/70 each, crew 480 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
-  21.4  shot fight1
-  24.3    rival 6 m from the crew, speed 4.6, crew AutoAttacking speed 4.1, rivals up 3 | crew at (-3, 0, -29) to (-2, 0, -12) path PathComplete left 22, rival at (-5, 0, -16) to (-2, 0, -16) PathComplete | hp rivals 207/70 each, crew 478 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
-  26.1  shot fight2
-  27.4    rival 2 m from the crew, speed 2.8, crew AutoAttacking speed 2.5, rivals up 3 | crew at (-2, 0, -24) to (-4, 0, -18) path PathComplete left 3, rival at (-3, 0, -18) to (-1, 0, -22) PathComplete | hp rivals 201/70 each, crew 475 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
-  29.2  shot fight3
-  30.4    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 3 | crew at (-3, 0, -21) to (-3, 0, -21) path PathComplete left 0, rival at (-3, 0, -20) to (-3, 0, -20) PathComplete | hp rivals 173/70 each, crew 472 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
-  32.1  shot fight4
-  33.4    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 3 | crew at (-4, 0, -21) to (-4, 0, -21) path PathComplete left 0, rival at (-3, 0, -20) to (-3, 0, -20) PathComplete | hp rivals 114/70 each, crew 472 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
-  35.2  shot fight5
-  36.5    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 3 | crew at (-4, 0, -21) to (-4, 0, -21) path PathComplete left 0, rival at (-3, 0, -20) to (-2, 0, -20) PathComplete | hp rivals 46/70 each, crew 472 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
-  38.2  shot fight6
-  39.6    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 2 | crew at (-4, 0, -21) to (-4, 0, -21) path PathComplete left 0, rival at (-3, 0, -20) to (-3, 0, -20) PathComplete | hp rivals 12/70 each, crew 472 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
-  41.2  shot cross0
-  44.4  shot cross1
-  47.5  shot cross2
-  50.4  shot cross3
+   2.8  shot start
+   6.4    mark: SceneTransitionManager/TransitionCanvas/Readability Image (1600.00, 900.00) a 0.30
+   6.4    mark: SceneTransitionManager/TransitionCanvas/BackgroundBlackout Image (1600.00, 900.00) a 1.00
+   9.8  shot walk
+  14.2  shot edge_avatars
+  17.0  nearest rival THE DOCKERS 49 m
+  17.0    firm THE DOCKERS RivalSupporter: 7 up, 0 in a closed yard at (1, 0, 0)
+  17.0    path mask -1 (-26, 0, -51) -> (-1, 0, -4): True PathComplete 6 corners: (-26, 0, -51) (-15, 0, -50) (-15, 0, -49) (-3, 0, -29) (-3, 0, -17) (-1, 0, -4)
+  17.0    path mask -1 (-1, 0, -4) -> (-26, 0, -51): True PathComplete 6 corners: (-1, 0, -4) (-3, 0, -17) (-3, 0, -29) (-15, 0, -49) (-15, 0, -50) (-26, 0, -51)
+  17.0    path mask -1 (-26, 0, -51) -> (-1, 0, -4): True PathComplete 6 corners: (-26, 0, -51) (-15, 0, -50) (-15, 0, -49) (-3, 0, -29) (-3, 0, -17) (-1, 0, -4)
+  17.0    path mask -1 (-1, 0, -4) -> (-26, 0, -51): True PathComplete 6 corners: (-1, 0, -4) (-3, 0, -17) (-3, 0, -29) (-15, 0, -49) (-15, 0, -50) (-26, 0, -51)
+  17.0    loaded Area A1 Market Street at (0, 0, 0), Area A2 Stadium Quarter at (250, 0, 0), Area A4 Railway Station Yard at (0, 0, -180), Area A3 Civic Square at (0, 0, 190), Area A8 Old Town at (-220, 0, 0), Area A1 Market Street at (0, 0, 0), Area A7 East Docks at (250, 0, -220)
+  17.0     map z 010 ooo...........oooooo.................xxxxxxxxxxxxxxx...oooooo
+  17.1     map z 005 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooooo
+  17.1     map z 000 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooooo
+  17.1     map z -005 oooooooooooooooooooooooooooooooooo.....................oooooo
+  17.1     map z -010 ..............oooooo...................................oooooo
+  17.1     map z -015 ..............oooooo..............ooooooooooooooooooooooooooo
+  17.1     map z -020 .xxxxxxxxxx...oooooo...xxxxxxxx...ooooooooooooooooooooooooooo
+  17.2     map z -025 .xxxxxxxxxx...oooooo...xxxxxxxx...ooooooo...ooooooooooooooooo
+  17.2     map z -030 .xxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
+  17.2     map z -035 .xxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
+  17.3     map z -040 .xxxxxxxxxx...oooooo...xxxxxxxx......xxxxxxxxxxxxxxx...oooooo
+  17.3     map z -045 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
+  17.3     map z -050 ooooooooooooooooooooooooo.oooooooo...xxxxxxxxxxxxxxx...oooooo
+  17.3     map z -055 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooo..
+  17.3     map z -060 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooo..
+  17.4     map z -065 oooooooooooooooooooooooooooooooooo.....................oooooo
+  17.4     map z -070 ..............oooooo...................................oooooo
+  17.4     map z -075 ..............oooooo..............oooooo....o.ooooooooooooooo
+  17.4     map z -080 xxxxxxxxxxx...oooooo...xxxxxxxx...ooooooooooooooooooooooooooo
+  17.4     map z -085 xxxxxxxxxxx...oooooo...xxxxxxxx...oo.ooo.ooo.oooo.o.ooooooooo
+  17.5     map z -090 xxxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
+  17.5     map z -095 ..............oooooo...................................oooooo
+  17.5     map z -100 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
+  17.5     map z -105 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
+  17.5     map z -110 ooooooooooooooooooooooo.o.o....ooo...xxxxxxxxxxxxxxx...oooooo
+  17.5     map z -115 oooooooooooooooooooooooooooooooooo.....................oooooo
+  17.5     map z -120 ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+  17.5     map z -125 ...............oooo...................................ooooooo
+  17.5     map z -130 ...............oooo...................................ooooooo
+  17.6    costs 1 1 2 3 1 1 1 1 on area 1
+  17.6     line (-26, 0, -51) (-26, 0, -51) area 1 PathComplete
+  17.6     line (-18, 0, -36) (-18, 0, -36) area 1 PathComplete
+  17.6     line (-10, 0, -21) (-10, 0, -23) area 1 PathComplete
+  17.6     line (-2, 0, -7) (-2, 0, -7) area 8 PathComplete
+  19.6  shot choice_card
+  31.4  shot fight0
+  36.5    rival 45 m from the crew, speed 0.0, crew AutoAttacking speed 2.5, rivals up 7 | crew at (-19, 0, -51) to (1, 0, -3) path PathComplete left Infinity, rival at (-1, 0, -4) to (-15, 0, -38) PathComplete | hp rivals 490/70 each, crew 480 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  38.4  shot fight1
+  40.2    rival 24 m from the crew, speed 8.7, crew AutoAttacking speed 3.7, rivals up 7 | crew at (-14, 0, -49) to (-1, 0, -13) path PathComplete left Infinity, rival at (-3, 0, -18) to (-6, 0, -32) PathComplete | hp rivals 490/70 each, crew 480 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  41.9  shot fight2
+  45.4    rival 11 m from the crew, speed 3.4, crew AutoAttacking speed 4.1, rivals up 7 | crew at (-11, 0, -44) to (-3, 0, -25) path PathComplete left 22, rival at (-3, 0, -27) to (-3, 0, -27) PathComplete | hp rivals 490/70 each, crew 480 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  47.2  shot fight3
+  48.6    rival 6 m from the crew, speed 1.1, crew AutoAttacking speed 4.1, rivals up 7 | crew at (-7, 0, -37) to (-2, 0, -27) path PathComplete left 11, rival at (-3, 0, -27) to (-2, 0, -28) PathComplete | hp rivals 490/70 each, crew 475 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  50.3  shot fight4
+  51.8    view: covered True windows 4 targets 11 solids 7451: 
+        PlayerAgent(Clone) (-4, 0, -31) covered True:
+        PlayerAgent(Clone) (-4, 0, -30) covered False:
+        PlayerAgent(Clone) (-3, 0, -29) covered True:
+        PlayerAgent(Clone) (-1, 0, -30) covered True:
+        PlayerAgent(Clone) (-5, 0, -33) covered False:
+        PlayerAgent(Clone) (-2, 0, -30) covered True:
+        PlayerAgent(Clone) (-2, 0, -28) covered True:
+        PlayerAgent(Clone) (0, 0, -29) covered True:
+        EnemyAgent Variant(Clone) (-2, 0, -27) covered True:
+        EnemyAgent Variant(Clone) (-1, 0, -27) covered True:
+        EnemyAgent Variant(Clone) (-3, 0, -28) covered True: [NB Gate 2 post N top 2.6 line 2.0] [NB Gate 2 post N top 2.6 line 2.0]
+        NewCity_A1_MarketStreet_Visual/Cell -1,0/LOD0 at 0 m, M_Combined_Flat window(HooliganCity/Lit)+M_Window_Glass window(HooliganCity/Lit)+M_Roof_Slate window(HooliganCity/Lit)+M_Brick_Red window(HooliganCity/Lit)+M_Brick_Brown window(HooliganCity/Lit)+M_Brick_Painted window(HooliganCity/Lit)+M_Emissive_Lights window(HooliganCity/Lit)+M_Livery_Police window(HooliganCity/Lit)+M_Foliage(HooliganCity/Foliage) known True cut True size (67, 15, 200)
+        NewCity_A1_MarketStreet_Visual/Cell 0,0/LOD0 at 0 m, M_Combined_Flat window(HooliganCity/Lit)+M_Window_Glass window(HooliganCity/Lit)+M_Brick_Red window(HooliganCity/Lit)+M_Brick_Brown window(HooliganCity/Lit)+M_Roof_Slate window(HooliganCity/Lit)+M_Brick_Painted window(HooliganCity/Lit)+M_Emissive_Lights window(HooliganCity/Lit)+M_Livery_Police window(HooliganCity/Lit)+M_Foliage(HooliganCity/Foliage)+M_Pavement window(HooliganCity/Lit) known True cut True size (240, 16, 200)
+        NewCity_A1_MarketStreet_Visual/Cell 0,-1/LOD0 at 1 m, M_Brick_Red window(HooliganCity/Lit)+M_Combined_Flat window(HooliganCity/Lit)+M_Window_Glass window(HooliganCity/Lit)+M_Roof_Slate window(HooliganCity/Lit)+M_Brick_Brown window(HooliganCity/Lit)+M_Emissive_Lights window(HooliganCity/Lit)+M_Livery_Police window(HooliganCity/Lit)+M_Foliage(HooliganCity/Foliage) known True cut True size (240, 14, 57)
+        NewCity_A1_MarketStreet_Visual/Cell -1,-1/LOD1 at 2 m, M_Brick_Red window(HooliganCity/Lit)+M_Combined_Flat window(HooliganCity/Lit)+M_Window_Glass window(HooliganCity/Lit)+M_Roof_Slate window(HooliganCity/Lit)+M_Brick_Brown window(HooliganCity/Lit)+M_Emissive_Lights window(HooliganCity/Lit)+M_Livery_Police window(HooliganCity/Lit)+M_Foliage(HooliganCity/Foliage)+M_Pavement window(HooliganCity/Lit)+M_Pad_Yellow(Universal Render Pipeline/Lit)+M_Gate_Green(Universal Render Pipeline/Lit) known True cut True size (63, 14, 60)
+        NewCity_A1_MarketStreet_Visual/Cell -1,-1/Shadow caster (lowest LOD) at 2 m, M_Brick_Red(HooliganCity/Lit) known False cut False size (55, 14, 44)
+  51.8    rival 2 m from the crew, speed 0.0, crew AutoAttacking speed 1.4, rivals up 7 | crew at (-4, 0, -31) to (-1, 0, -28) path PathComplete left 5, rival at (-3, 0, -28) to (-3, 0, -28) PathComplete | hp rivals 473/70 each, crew 469 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  53.7  shot fight5
+  55.0    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.9, rivals up 7 | crew at (-1, 0, -31) to (-1, 0, -27) path PathComplete left 3, rival at (-3, 0, -27) to (-3, 0, -27) PathComplete | hp rivals 444/70 each, crew 462 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  56.8  shot fight6
+  58.2    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 1.3, rivals up 6 | crew at (0, 0, -29) to (0, 0, -27) path PathComplete left 3, rival at (-3, 0, -26) to (-1, 0, -26) PathComplete | hp rivals 409/70 each, crew 455 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  59.9  shot fight7
+  61.3    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.8, rivals up 6 | crew at (2, 0, -29) to (0, 0, -27) path PathComplete left 3, rival at (-2, 0, -25) to (-2, 0, -25) PathComplete | hp rivals 352/70 each, crew 448 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  63.0  shot fight8
+  64.4    rival 5 m from the crew, speed 8.7, crew AutoAttacking speed 0.0, rivals up 5 | crew at (1, 0, -29) to (1, 0, -29) path PathComplete left 0, rival at (1, 0, -22) to (44, 0, 8) PathComplete | hp rivals 310/70 each, crew 433 | called True hostile True aggro True target PlayerAgent(Clone) held True escort True sim True arriving False cine False police False role RivalSupporter
+  66.2  shot fight9
+  68.4    view: covered False windows 1 targets 13 solids 7451: 
+        PlayerAgent(Clone) (1, 0, -29) covered False:
+        PlayerAgent(Clone) (1, 0, -21) covered False:
+        PlayerAgent(Clone) (3, 0, -21) covered False:
+        PlayerAgent(Clone) (0, 0, -28) covered False:
+        PlayerAgent(Clone) (2, 0, -20) covered False:
+        PlayerAgent(Clone) (0, 0, -29) covered False:
+        PlayerAgent(Clone) (-1, 0, -29) covered True:
+        PlayerAgent(Clone) (2, 0, -28) covered False:
+        EnemyAgent Variant(Clone) (10, 0, -12) covered False:
+        EnemyAgent Variant(Clone) (-1, 0, -31) covered False:
+        EnemyAgent Variant(Clone) (3, 0, -29) covered False:
+        EnemyAgent Variant(Clone) (1, 0, -30) covered False:
+        EnemyAgent Variant(Clone) (3, 0, -27) covered False:
+        NewCity_A1_MarketStreet_Visual/Cell -1,0/LOD0 at 0 m, M_Combined_Flat window(HooliganCity/Lit)+M_Window_Glass window(HooliganCity/Lit)+M_Roof_Slate window(HooliganCity/Lit)+M_Brick_Red window(HooliganCity/Lit)+M_Brick_Brown window(HooliganCity/Lit)+M_Brick_Painted window(HooliganCity/Lit)+M_Emissive_Lights window(HooliganCity/Lit)+M_Livery_Police window(HooliganCity/Lit)+M_Foliage(HooliganCity/Foliage) known True cut True size (67, 15, 200)
+        NewCity_A1_MarketStreet_Visual/Cell 0,0/LOD0 at 0 m, M_Combined_Flat window(HooliganCity/Lit)+M_Window_Glass window(HooliganCity/Lit)+M_Brick_Red window(HooliganCity/Lit)+M_Brick_Brown window(HooliganCity/Lit)+M_Roof_Slate window(HooliganCity/Lit)+M_Brick_Painted window(HooliganCity/Lit)+M_Emissive_Lights window(HooliganCity/Lit)+M_Livery_Police window(HooliganCity/Lit)+M_Foliage(HooliganCity/Foliage)+M_Pavement window(HooliganCity/Lit) known True cut True size (240, 16, 200)
+        NewCity_A1_MarketStreet_Visual/Cell 0,-1/LOD0 at 0 m, M_Brick_Red window(HooliganCity/Lit)+M_Combined_Flat window(HooliganCity/Lit)+M_Window_Glass window(HooliganCity/Lit)+M_Roof_Slate window(HooliganCity/Lit)+M_Brick_Brown window(HooliganCity/Lit)+M_Emissive_Lights window(HooliganCity/Lit)+M_Livery_Police window(HooliganCity/Lit)+M_Foliage(HooliganCity/Foliage) known True cut True size (240, 14, 57)
+        NewCity_A1_MarketStreet_Visual/Cell -1,-1/LOD1 at 2 m, M_Brick_Red window(HooliganCity/Lit)+M_Combined_Flat window(HooliganCity/Lit)+M_Window_Glass window(HooliganCity/Lit)+M_Roof_Slate window(HooliganCity/Lit)+M_Brick_Brown window(HooliganCity/Lit)+M_Emissive_Lights window(HooliganCity/Lit)+M_Livery_Police window(HooliganCity/Lit)+M_Foliage(HooliganCity/Foliage)+M_Pavement window(HooliganCity/Lit)+M_Pad_Yellow(Universal Render Pipeline/Lit)+M_Gate_Green(Universal Render Pipeline/Lit) known True cut True size (63, 14, 60)
+        NewCity_A1_MarketStreet_Visual/Cell -1,-1/Shadow caster (lowest LOD) at 2 m, M_Brick_Red(HooliganCity/Lit) known False cut False size (55, 14, 44)
+  68.4    rival 16 m from the crew, speed 8.7, crew AutoAttacking speed 0.0, rivals up 5 | crew at (1, 0, -29) to (1, 0, -29) path PathComplete left 0, rival at (10, 0, -12) to (44, 0, 8) PathComplete | hp rivals 299/70 each, crew 421 | called True hostile True aggro True target PlayerAgent(Clone) held True escort True sim True arriving False cine False police False role RivalSupporter
+  70.2  shot fight10
+  71.6    rival 34 m from the crew, speed 8.7, crew AutoAttacking speed 0.0, rivals up 5 | crew at (1, 0, -29) to (1, 0, -29) path PathComplete left 0, rival at (29, 0, 0) to (44, 0, 8) PathComplete | hp rivals 263/70 each, crew 409 | called True hostile True aggro True target PlayerAgent(Clone) held True escort True sim True arriving False cine False police False role RivalSupporter
+  73.6  shot fight11
+  74.9    rival 48 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 4 | crew at (1, 0, -30) to (1, 0, -30) path PathComplete left 0, rival at (44, 0, 8) to (44, 0, 8) PathComplete | hp rivals 246/70 each, crew 391 | called True hostile True aggro True target PlayerAgent(Clone) held True escort True sim True arriving False cine False police False role RivalSupporter
+  76.6  shot cross0
+  79.8  shot cross1
+  83.2  shot cross2
+  86.2  shot cross3

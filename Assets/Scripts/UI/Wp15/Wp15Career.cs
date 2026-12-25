@@ -27,6 +27,7 @@ namespace HooliganManager.UIKit.Wp15
         public static void UnlockAt(PlayerProgression.Mode mode, int level, out string name, out string icon)
         {
             name = mode == PlayerProgression.Mode.Police ? "FULL FORCE" : "FULL GAME"; icon = "trophy";
+            if (mode == PlayerProgression.Mode.Hooligan && level > 12) name = "THE CITY IS YOURS";
             var list = PlayerProgression.FeaturesOf(mode, level);
             for (int i = 0; i < list.Count; i++)
                 if (Describe(list[i], out name, out icon)) return;
@@ -41,11 +42,13 @@ namespace HooliganManager.UIKit.Wp15
             switch (k)
             {
                 case "move": case "attack": case "guard": case "patrol": case "retreat": case "arrest": case "disperse": case "escort": icon = k; return true;
+                case "scout": case "split": case "run": case "leader": icon = k; return true;
+                case "settle": icon = k; name = "PAY"; return true;
                 case "select": icon = "crew"; name = "SELECT"; return true;
                 case "hq": icon = "flag"; name = "HQ"; return true;
                 case "recruit": icon = "crew"; return true;
                 case "matchday": icon = "trophy"; return true;
-                case "awayday": icon = "van"; name = "AWAY DAY"; return true;
+                case "awayday": icon = "coach"; name = "AWAY"; return true;
                 case "intervene": icon = "backup"; return true;
                 case "separate": icon = "contain"; return true;
                 case "full": icon = "special"; name = "FULL FORCE"; return true;
@@ -96,10 +99,15 @@ namespace HooliganManager.UIKit.Wp15
             if (seg == null) return;
             int count = PlayerProgression.LevelCount(mode), lv = PlayerProgression.UnlockAll ? count + 1 : PlayerProgression.Level(mode);
             bool done = lv > count;
-            level.text = done ? "MAX" : "LEVEL " + lv;
+            bool trip = mode == PlayerProgression.Mode.Hooligan && !CityGameplay.HomeMode && !PlayerProgression.UnlockAll;
+            if (trip) { count = AwayTrips.Count; lv = AwayTrips.Level(GameManager.Data); done = lv > count; }   // 25 Dec: on a trip the chip counts the Away levels
+            level.text = done ? "MAX" : trip ? "AWAY " + lv : "LEVEL " + lv;
+            for (int i = 0; i < seg.Length; i++)
+                if (seg[i].gameObject.activeSelf != i < count) seg[i].gameObject.SetActive(i < count);
             for (int i = 0; i < seg.Length; i++)
                 seg[i].color = i < lv - 1 ? Wp15Career.Accent(mode) : i == lv - 1 ? new Color(T.reward.r, T.reward.g, T.reward.b, .9f) : T.track;
             bool more = Wp15Career.NextUnlock(mode, out var name, out var icon);
+            if (trip) { var t2 = lv < count ? AwayTrips.All[lv] : null; more = t2 != null; name = more ? t2.name : "All grounds won"; icon = "coach"; }
             next.text = more ? "Next: " + name : name;
             nextIcon.sprite = Wp15Atlas.Icon(icon);
             if (shown >= 0 && shown != lv) Wp15Motion.Punch((RectTransform)transform, 1.05f);
@@ -156,7 +164,7 @@ namespace HooliganManager.UIKit.Wp15
             trophy.preserveAspect = true; trophy.raycastTarget = false;
             { var sh = trophy.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, .55f); sh.effectDistance = new Vector2(0, -18); }
             Wp15Premium.Stars(card.transform, Wp15Anchor.Top, 0, 130, Mathf.Clamp(PlayerProgression.LastStars, 1, PlayerProgression.MaxStars), 3, 96);   // 25 Dec: the real rating of this run (LevelRating)
-            var title = Wp15Ui.Text(card.transform, "Level " + level + " complete", Wp15Anchor.Top, 0, 240, 1080, 140, 120, Color.white, true, TextAlignmentOptions.Center);
+            var title = Wp15Ui.Text(card.transform, level == 7 && !policeMode ? "Home complete" : AwayTrips.Title(mode, level) + " complete", Wp15Anchor.Top, 0, 240, 1080, 140, 120, Color.white, true, TextAlignmentOptions.Center);
             title.enableAutoSizing = true; title.fontSizeMin = 70; title.textWrappingMode = TextWrappingModes.NoWrap; Wp15Style.Title(title, policeMode);
             { var why = Wp15Ui.Text(card.transform, LevelRating.Line(), Wp15Anchor.Top, 0, 384, 1100, 44, 30, Color.white, false, TextAlignmentOptions.Center); why.richText = true; why.enableAutoSizing = true; why.fontSizeMin = 16; why.textWrappingMode = TextWrappingModes.NoWrap; why.raycastTarget = false; }   // 25 Dec: a reason per star
             Wp15Career.UnlockAt(mode, level + 1, out var name, out var icon);
@@ -166,7 +174,7 @@ namespace HooliganManager.UIKit.Wp15
                 var ug = Wp15Glass.Hairline(unlock.transform, .7f); Wp15Ui.FillWidth(ug.rectTransform, 30, 30, 0, 2);
                 var ib = Wp15Ui.Image("IconGlow", unlock.transform, Wp15Anchor.Left, 10, 0, 180, 180, Wp15Atlas.Get("glow"), new Color(acc.r, acc.g, acc.b, .45f)); ib.raycastTarget = false;
                 var ic = Wp15Ui.Image("Icon", unlock.transform, Wp15Anchor.Left, 30, 0, 140, 140, Wp15Atlas.Icon(icon), Color.white); ic.preserveAspect = true; ic.raycastTarget = false;
-                var nw = Wp15Ui.Text(unlock.transform, "NEW", Wp15Anchor.Left, 200, -32, 560, 44, 34, Wp15Glass.Gold, true); nw.characterSpacing = 10;
+                var nw = Wp15Ui.Text(unlock.transform, level == 7 && !policeMode ? "UNLOCKED" : "NEW", Wp15Anchor.Left, 200, -32, 560, 44, 34, Wp15Glass.Gold, true); nw.characterSpacing = 10;
                 var nm = Wp15Ui.Text(unlock.transform, name, Wp15Anchor.Left, 200, 26, 580, 80, 66, Color.white, true);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 40; nm.textWrappingMode = TextWrappingModes.NoWrap;
                 Wp15Flip.In((RectTransform)unlock.transform, .45f);   // motion pass 2: the unlock card flips in

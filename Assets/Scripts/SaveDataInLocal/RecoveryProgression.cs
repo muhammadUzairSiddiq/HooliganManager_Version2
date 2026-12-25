@@ -34,7 +34,8 @@ public static class RecoveryProgression
     }
 
     public static bool OrientationComplete(PlayerData d) => d != null &&
-        (!d.RecoveryGuidedStart || d.LearnedSelection && d.LearnedMoveOrders >= 2 &&
+        (!d.RecoveryGuidedStart || d.ProgHooligan >= 7 ||   // 25 Dec: the lessons taught it; "take one lad out of the group" was never asked, so the Home chapter could not end
+         d.LearnedSelection && d.LearnedMoveOrders >= 2 &&
          d.LearnedMultiSelection && d.LearnedSplitSelection);
 
     public static bool DutiesComplete(PlayerData d) => d != null &&
