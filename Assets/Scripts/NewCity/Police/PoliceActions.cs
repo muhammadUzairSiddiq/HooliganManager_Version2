@@ -461,6 +461,7 @@ namespace HooliganManager.NewCity.Police
                 }
                 var mesh = new Mesh { name = "Live van merged " + key.GetHashCode(), indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 mesh.CombineMeshes(perMat.ToArray(), false, true);
+                mesh.RecalculateUVDistributionMetrics();   // 25 Dec: texture streaming needs it
                 foreach (var c in perMat) Destroy(c.mesh);
                 built = (mesh, matList.ToArray());
                 merged[key] = built;

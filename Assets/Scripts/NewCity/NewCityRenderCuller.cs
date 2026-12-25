@@ -99,6 +99,7 @@ namespace HooliganManager.NewCity
         static bool Eligible(Renderer r)
         {
             if (r.gameObject.layer == 5) return false;                       // UI
+            if (r.GetComponentInParent<CityTraffic>(true)) return false;     // 25 Dec: moving cars were hidden by the distance of their START position
             if (r.bounds.extents.magnitude > HugeRadius) return false;       // ground, road slabs, merged blocks
             if (r.GetComponentInParent<Animator>(true) || r.GetComponentInParent<NavMeshAgent>(true) || r.GetComponentInParent<Rigidbody>(true)) return false;
             if (r.GetComponentInParent<UI.WorldUIElement>(true)) return false;

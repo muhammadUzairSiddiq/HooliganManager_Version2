@@ -858,7 +858,7 @@ public class LiveMiniMap : MonoBehaviour
         if(_rt&&_rt.width==width&&_rt.height==height)return;
         var previous=_rt;_miniCam.targetTexture=null;
         _rt=new RenderTexture(width,height,16,RenderTextureFormat.ARGB32){name="Tactical map bounded feed",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear,antiAliasing=1,useMipMap=false,autoGenerateMips=false};
-        _rt.Create();_miniCam.targetTexture=_rt;if(_raw)_raw.texture=_rt;
+        _rt.Create();_miniCam.targetTexture=_rt;if(_raw&&!cityPicture)_raw.texture=_rt;
         _miniCam.aspect=_frame.rect.width/Mathf.Max(1,_frame.rect.height);
         renderedHalfHeight=0;_nextMapRender=0;
         if(previous){previous.Release();Destroy(previous);}
@@ -1088,6 +1088,7 @@ public class LiveMiniMap : MonoBehaviour
         if (!_expanded && !_compactVisible) return;
         if(gameObject.scene.name=="Gameplay")
         {
+            if(NewCityHooligan.Active){ShowCityPicture();return;}   // 25 Dec: the approved city picture
             RenderCompactPatch();
             return;
         }
@@ -1111,6 +1112,24 @@ public class LiveMiniMap : MonoBehaviour
         float scale=half/renderedHalfHeight;
         _raw.uvRect=new Rect(.5f+(pos.x-renderedFocus.x)/(2*renderedHalfHeight*renderedAspect)-scale*.5f,
             .5f+(pos.z-renderedFocus.z)/(2*renderedHalfHeight)-scale*.5f,scale,scale);
+    }
+
+    bool cityPicture;
+    /// <summary>25 Dec: the baked city picture (<see cref="HooliganManager.NewCity.CityMinimapPicture"/>) under the same icons. No live render: only the crop follows the camera.</summary>
+    void ShowCityPicture()
+    {
+        var picture=HooliganManager.NewCity.CityMinimapPicture.Texture;
+        if(!cityPicture)
+        {
+            cityPicture=true;compactZoom=_miniCam.orthographicSize=HooliganManager.NewCity.CityMinimapPicture.DefaultHalf;
+            _washRt.GetComponent<Image>().color=Color.clear;var lift=_raw.transform.Find("WP15 Lift");if(lift)lift.gameObject.SetActive(false);
+            _raw.color=new Color(.047f,.07f,.10f,1);
+        }
+        if(!picture)return;   // still loading: plain dark plate with the icons
+        if(_raw.texture!=picture){_raw.texture=picture;_raw.color=Color.white;}
+        renderedWorldToClip=HooliganManager.NewCity.CityMinimapPicture.WorldToClip;renderedHalfHeight=_miniCam.orthographicSize;renderedAspect=_miniCam.aspect;
+        var crop=HooliganManager.NewCity.CityMinimapPicture.Crop(HooliganManager.NewCity.CityMinimapPicture.Plane(_miniCam.transform.position),_miniCam.orthographicSize,_miniCam.aspect);
+        if(_raw.uvRect!=crop)_raw.uvRect=crop;
     }
 
     // The display camera follows the actual gameplay camera each frame. Shift a

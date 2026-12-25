@@ -43,6 +43,7 @@ namespace HooliganManager.NewCity
                 }
                 var mesh = new Mesh { name = "Merged " + key, indexFormat = IndexFormat.UInt32 };
                 mesh.CombineMeshes(perMat.ToArray(), false, true);
+                mesh.RecalculateUVDistributionMetrics();   // 25 Dec: without it texture streaming keeps the blurriest mip (cars showed the atlas neighbours' green and white)
                 foreach (var c in perMat) Object.Destroy(c.mesh);
                 built = (mesh, matList.ToArray());
                 cache[key] = built;

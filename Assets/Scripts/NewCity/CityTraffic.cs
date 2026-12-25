@@ -93,10 +93,11 @@ namespace HooliganManager.NewCity
             return false;
         }
 
+        const float RoadLift = .025f;   // 25 Dec: the asphalt lies at 0.02 m, the lanes at 0: tyres stand on the road, not in it
         void Pose(Car c)
         {
             var l = lanes[c.lane]; var dir = (l.b - l.a).normalized;
-            c.t.SetPositionAndRotation(l.a + dir * c.s, Quaternion.LookRotation(-dir, Vector3.up));   // kit vehicles: headlights at -Z
+            c.t.SetPositionAndRotation(l.a + dir * c.s + Vector3.up * RoadLift, Quaternion.LookRotation(-dir, Vector3.up));   // kit vehicles: headlights at -Z
         }
 
         CityArea ownArea;

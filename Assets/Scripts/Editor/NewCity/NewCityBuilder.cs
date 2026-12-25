@@ -463,6 +463,7 @@ namespace HooliganManager.NewCity.EditorTools
                 bool ok = UnityEditor.Lightmapping.BakeReflectionProbe(probe, path);
                 UnityEngine.Object.DestroyImmediate(sun.gameObject);
                 if (!ok) { report.Add("  reflection bake FAILED for " + name); return null; }
+                report.Add("  " + NewCityReflectionClean.Clean(path));   // 25 Dec: no specular fireflies in the cubemap
                 AssetDatabase.ImportAsset(path);
                 return AssetDatabase.LoadAssetAtPath<Texture>(path);
             }
