@@ -15,7 +15,7 @@ public static class CrewBoosts
     public static readonly string[] Names = { "Double health", "Double stamina", "Hard hitters", "Quick feet" };
     public static readonly string[] Lines = { "Every hit on your lads hurts half as much.", "Jobs cost half the stamina. Nobody gets tired.", "Your lads hit 50% harder.", "Your lads run 20% faster." };
     public static readonly string[] Icons = { "medkit", "clock", "attack", "run" };
-    public static readonly int[] Price = { 900, 500, 900, 600 };
+    public static readonly int[] Price = { 300, 200, 300, 200 };
 
     static readonly bool[] on = new bool[Count];   // read by the fight code many times a frame
 

@@ -40,6 +40,7 @@ namespace HooliganManager.NewCity.Police
                 case CityAreaId.A4_RailwayStationYard: AwayTrain(op, root, vans, area); break;
                 default: FirstShift(op, root, vans); break;
             }
+            if (mission != null) op.Title = mission.Title;   // 25 Dec: mission 7 "Derby Day" was called KICK-OFF on every screen
             if (area.Id != CityAreaId.A1_MarketStreet) { int breaches = 0; op.OnBreach += l => breaches++; op.DebriefExtra += d => Scorecard(op, d, breaches); }   // 22 Dec: matchday scorecard (section 2.5)
         }
 
@@ -74,7 +75,7 @@ namespace HooliganManager.NewCity.Police
             foreach (var o in offsets)
             {
                 var c = at + rot * o;
-                if (!UnityEngine.AI.NavMesh.SamplePosition(c, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(c, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas) || !Reaches(at, hit.position)) continue;   // 25 Dec: not on the beach behind the sea wall
                 bool clear = parked.All(s => (s - hit.position).sqrMagnitude > 36f) && op.Vans.All(v => !v || (v.transform.position - hit.position).sqrMagnitude > 36f);
                 if (clear) { best = hit.position; break; }
             }
@@ -138,6 +139,7 @@ namespace HooliganManager.NewCity.Police
                 var p = place(rec);
                 if (p == null) continue;
                 var van = rec.unit == UnitType.Riot ? LiveVan(op, root, p.Value.at, p.Value.yaw, true) : null;   // 19 Dec: only riot units bring a van (barriers)
+                CityCrowd.KeepClear(p.Value.at, 6f);
                 teams.Add(SpawnTeam(op, root, rec, p.Value.at, p.Value.yaw, van));
             }
             return teams;
@@ -145,8 +147,23 @@ namespace HooliganManager.NewCity.Police
 
         static string[] Protesters => NewCityHooligan.Neutral;   // 20 Dec: a civic protest is townspeople in their own clothes (WP6b Neutral)
 
+        /// <summary>26 Dec: the home fans had 145 m to walk in the 45 seconds before kick-off, so "All fans in before kick-off" could not be won.</summary>
+        static List<Vector3> LastPart(List<Vector3> way, float metres)
+        {
+            float left = 0f; for (int i = way.Count - 1; i > 0; i--) { left += Vector3.Distance(way[i], way[i - 1]); if (left >= metres) return way.GetRange(i - 1, way.Count - i + 1); }
+            return way;
+        }
+        static string Hhmm(float minute) => $"{(int)minute / 60:00}:{(int)minute % 60:00}";
+        static System.Collections.IEnumerator CallWhenSeen(PoliceOperation op, CrowdGroup g, System.Action call)
+        {
+            float end = Time.time + 12f; while (Time.time < end && g && !PoliceOpenGround.Seen(g.Centre)) yield return new WaitForSeconds(.4f);
+            if (g && op && !op.Finished) call();
+        }
+
         public static CrowdGroup SpawnGroup(PoliceOperation op, Transform root, string title, GroupSide side, int count, Vector3 at, float anger, string ringleader = null, float temper = .22f)
         {
+            at = Street(at);   // 25 Dec: every group stands in the open
+            CityCrowd.KeepClear(at, 8f + Mathf.Sqrt(count) * 1.2f);
             var go = new GameObject("Group " + title);
             go.transform.SetParent(root, false);
             go.transform.position = at;
@@ -175,7 +192,7 @@ namespace HooliganManager.NewCity.Police
         static int Turnout(PoliceOperation op, string firm, int authored)
         {
             if (op.Career == null) return authored;
-            int baseline = firm == "Riverside" ? 16 : firm == "Portgate*" ? 14 : 10;
+            int baseline = firm == "Riverside" ? 16 : firm == "Portgate" ? 14 : 10;
             return Mathf.Clamp(Mathf.RoundToInt(authored * op.Career.Firm(firm).strength / (float)baseline * op.Difficulty), Mathf.Max(1, authored / 2), authored * 3);   // 22 Dec: campaign difficulty scales the turnout
         }
 
@@ -200,20 +217,31 @@ namespace HooliganManager.NewCity.Police
             }
         }
 
+        static Material puff;
         static GameObject Flare(Transform holder)
         {
             var go = new GameObject("Flare (red smoke)");
             go.transform.SetParent(holder, false);
             go.transform.localPosition = new Vector3(.3f, 2.1f, .2f);
             var ps = go.AddComponent<ParticleSystem>();
-            var main = ps.main; main.startLifetime = 2.4f; main.startSpeed = 1.2f; main.startSize = 1.1f; main.maxParticles = 36;
+            var main = ps.main; main.startLifetime = 2.6f; main.startSpeed = 1.1f; main.startSize = new ParticleSystem.MinMaxCurve(.5f, .9f); main.maxParticles = 36; main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
             main.startColor = new Color(.95f, .12f, .08f, .75f); main.simulationSpace = ParticleSystemSimulationSpace.World;
             var em = ps.emission; em.rateOverTime = 14f;
             var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 12f; shape.radius = .05f;
             go.transform.localRotation = Quaternion.Euler(-90, 0, 0);
             var r = go.GetComponent<ParticleSystemRenderer>();
-            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (sh) { var m = new Material(sh); m.SetColor("_BaseColor", new Color(1, .2f, .15f, .6f)); r.sharedMaterial = m; }
+            // 25 Dec: soft round puffs that grow and fade (it was a stack of solid red squares)
+            var grow = ps.sizeOverLifetime; grow.enabled = true; grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, .5f, 1, 2.2f));
+            var fade = ps.colorOverLifetime; fade.enabled = true; var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, .75f, .55f), 0f), new GradientColorKey(Color.white, .15f), new GradientColorKey(new Color(.75f, .7f, .7f), 1f) }, new[] { new GradientAlphaKey(.9f, 0f), new GradientAlphaKey(.55f, .4f), new GradientAlphaKey(0f, 1f) }); fade.color = g;
+            if (!puff)
+            {
+                var tex = new Texture2D(64, 64, TextureFormat.RGBA32, true) { name = "Soft puff", wrapMode = TextureWrapMode.Clamp }; var px = new Color32[64 * 64];
+                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) { float d = Mathf.Clamp01(1f - new Vector2(x - 31.5f, y - 31.5f).magnitude / 31.5f); px[y * 64 + x] = new Color32(255, 255, 255, (byte)(255 * d * d * (3 - 2 * d))); }
+                tex.SetPixels32(px); tex.Apply(true, true);
+                puff = new Material(Shader.Find("Sprites/Default")) { name = "Flare smoke", mainTexture = tex };
+            }
+            r.sharedMaterial = puff;
             return go;
         }
 
@@ -221,7 +249,7 @@ namespace HooliganManager.NewCity.Police
 
         static void KickOff(PoliceOperation op, Transform root, List<PoliceVanUnit> vans)
         {
-            op.Title = "KICK-OFF"; op.Card = "RIVERSIDE v PORTGATE* · KO 15:00"; op.SetMatch("RIVERSIDE FC", "PORTGATE*", 15 * 60);
+            op.Title = "KICK-OFF"; op.Card = "RIVERSIDE v PORTGATE · KO 15:00"; op.SetMatch("RIVERSIDE FC", "PORTGATE", 15 * 60);
             op.StartMinute = 14 * 60 + 30; op.EndMinute = 16 * 60 + 50; op.SecondsPerMinute = 1.5f;
             op.ExitLane = P(Ids.A2_LaneWestHome, -125, -20);
             var teams = SpawnForce(op, root, vans, r =>
@@ -231,11 +259,11 @@ namespace HooliganManager.NewCity.Police
             var A = teams.FirstOrDefault(t => t.Letter == "A"); var C = teams.FirstOrDefault(t => t.Letter == "C");
             var M = teams.FirstOrDefault(t => t.Unit == UnitType.Mounted);
 
-            var homeRoute = PoliceMode.RoutePoints(Ids.A2_RouteHomeMain);
-            var awayRoute = PoliceMode.RoutePoints(Ids.A2_RouteAway);
+            var homeRoute = LastPart(PoliceOpenGround.SeenWay(PoliceMode.RoutePoints(Ids.A2_RouteHomeMain)), 40f);   // 25 Dec: the away fans came from behind the stadium, their flare call was a wall on the screen
+            var awayRoute = PoliceOpenGround.SeenWay(PoliceMode.RoutePoints(Ids.A2_RouteAway));
             var home = SpawnGroup(op, root, "HOME FANS", GroupSide.Home, 10, homeRoute.Count > 0 ? homeRoute[0] : V(-120, -15), .1f);
             var away = SpawnGroup(op, root, "AWAY FANS", GroupSide.Away, 12, awayRoute.Count > 0 ? awayRoute[0] : V(100, 112), .3f, null, .3f);
-            var firm = SpawnGroup(op, root, "RIVERSIDE FIRM", GroupSide.Firm, Turnout(op, "Riverside", 14), P(Ids.A2_PubFirm, -66, 63.5f) + D(4, 2), .38f, "Big Col*", .3f);
+            var firm = SpawnGroup(op, root, "RIVERSIDE FIRM", GroupSide.Firm, Turnout(op, "Riverside", 14), Street(P(Ids.A2_PubFirm, -66, 63.5f) + D(4, 2)), .38f, "Big Col", .3f);
             var pen = P(Ids.A2_GateEast, 70, 18.5f);
             op.EscortDestination[away] = pen;
             var split = P(Ids.A2_BarrierFanZone, 50, 4);
@@ -267,6 +295,7 @@ namespace HooliganManager.NewCity.Police
                 firm.Anger = Mathf.Max(firm.Anger, .55f);
                 firm.SetRoute(new[] { V(-50, 76), V(-46, 84), V(30, 86), V(96, 80), V(96, 34) }.Select(Snap));
                 op.Feed("Firm leaving the pub", "icon_alert", firm.Centre);
+                op.StartCoroutine(CallWhenSeen(op, firm, () => op.GroupCall("FIRM", "icon_people", () => firm.Centre, () => firm.Moving && !firm.Dispersed && firm.LiveCount > 0 && !firm.BlockedBy, t => op.HoldGroup(t, firm), UnitType.Riot)));   // 26 Dec: they come out behind the pub; the call waits until the camera can see them
             });
             Transform barrier = null; bool barrierUp = false;
             op.At("14:48", "barrier dragged over", () =>
@@ -287,10 +316,11 @@ namespace HooliganManager.NewCity.Police
                 {
                     if (barrier) op.StartCoroutine(PoliceActions.ResetBarrier(op, t, barrier, () => { barrierUp = true; op.Order(+2, "barrier reset"); op.Feed("Barrier reset", "icon_check"); }));
                 }, () => op.NearestFreeTeam(at, t => t.Unit == UnitType.Foot));
+                mk.Live = () => !barrierUp;   // 25 Dec: the call stayed open after the barrier was back up
                 op.Urgent("BARRIER DOWN · FAN ZONE", () => at, () => !barrierUp && op.Minute < 15 * 60, 4);
                 op.StartCoroutine(AutoReset(op, at, () => barrierUp, t => { mk.Done = true; mk.Send(t); }));
             });
-            op.At("14:55", "flare in the away queue", () =>
+            op.At("14:55", "flare in the away queue", () => op.StartCoroutine(CallWhenSeen(op, away, () =>   // 26 Dec: the call came while they walked behind the stadium
             {
                 if (!barrierUp) { op.Feed("Home and away routes mixing at the split", "icon_alert"); home.Anger += .15f; away.Anger += .2f; }
                 var holder = away.Members.Where(m => m && m.Free && !m.Ringleader).OrderBy(m => SimRandom.Value).FirstOrDefault();
@@ -300,10 +330,11 @@ namespace HooliganManager.NewCity.Police
                 Flare(holder.transform);
                 op.Missiles++; op.Order(-3, "flare");
                 op.Radio("Control", "Pyro, East Gate queue.");
-                op.AddMarker(holder.transform, "icon_alert", "FLARE", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, holder, false)));
+                var flare = op.AddMarker(holder.transform, "icon_alert", "FLARE", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, holder, false)));
                 op.Urgent("FLARE · EAST GATE QUEUE", () => holder ? holder.Position : pen, () => holder && holder.Free, 5);
-                op.At("15:05", "flare left alone", () => { if (holder && holder.Free) { op.Order(-5, "flare left"); away.Anger = Mathf.Min(1, away.Anger + .25f); } });
-            });
+                op.At(Hhmm(op.Minute + 10), "flare left alone", () => { if (holder && holder.Free && !(flare.Sent && flare.Sent.Available < flare.Sent.Strength)) {   // 25 Dec: no penalty while officers are on their way to him
+                    op.Order(-5, "flare left"); away.Anger = Mathf.Min(1, away.Anger + .25f); } });
+            })));
             op.At("15:00", "kick-off", () =>
             {
                 op.Radio("Control", "Kick-off. Late ones running for the gates.");
@@ -316,7 +347,7 @@ namespace HooliganManager.NewCity.Police
             });
             op.At("15:20", "fight at the Matchday Grill", () =>
             {
-                var grill = P(Ids.A2_ShopGrill, 0, 2.2f) + D(0, -3);
+                var grill = Street(P(Ids.A2_ShopGrill, 0, 2.2f) + D(0, -3));
                 var h = SpawnGroup(op, root, "GRILL QUEUE", GroupSide.Home, 2, grill, .6f);
                 var a = SpawnGroup(op, root, "LATE AWAY FAN", GroupSide.Away, 1, grill + D(1.2f, 0), .6f);
                 var p1 = h.Members[0]; var p2 = a.Members[0];
@@ -329,6 +360,11 @@ namespace HooliganManager.NewCity.Police
             {
                 op.Radio("Bronze", "Half-time. Watch the pub.");
                 if (firm.LiveCount > 0 && !firm.Dispersed) { firm.Anger = Mathf.Min(1, firm.Anger + .15f); foreach (var m in firm.Members) if (m && m.Free) m.Body.SetBoolOnce("Chanting", true); }
+            });
+            op.At("15:58", "hold the split", () =>
+            {
+                op.Radio("Bronze", "Put a line at the fan zone before they score.");
+                op.GroupCall("FAN ZONE", "icon_block", () => split, () => op.Minute < 16 * 60 + 20 && !PoliceOperation.Lines.Any(l => l && !l.Breached && Vector3.Distance(l.Centre, split) < 20f), t => op.Issue(t, TeamTask.Separate, split, null, null));
             });
             op.At("16:20", "goal Riverside", () =>
             {
@@ -365,6 +401,8 @@ namespace HooliganManager.NewCity.Police
         }
 
         static Vector3 Snap(Vector3 p) => PoliceMode.StreetSnap(p, 10f);
+        /// <summary>25 Dec developer: "no task inside or behind a building". The nearest open ground the camera sees and the first team can walk to.</summary>
+        static Vector3 Street(Vector3 p) { var t = PoliceMode.Op ? PoliceMode.Op.Teams.FirstOrDefault(x => x) : null; return PoliceOpenGround.Near(Snap(p), t ? t.Eye : (Vector3?)null); }
 
         // ------------------------------------------------------------------ A3 Civic Square: Muster + "Town Hall Protest" (7.1, 7.6)
 
@@ -381,10 +419,10 @@ namespace HooliganManager.NewCity.Police
                 r.letter == "K9" ? (Bay(6) + D(2, 0), 0f) : r.unit == UnitType.Rapid ? (Bay(2), 0f) : r.unit == UnitType.Traffic ? (Bay(4), 0f) : r.unit == UnitType.Mounted ? (P(Ids.A3_Stable, 86, -5) + D(-5, -6), 270f) : ((Vector3, float)?)null);
             var C = teams.FirstOrDefault(t => t.Letter == "C"); var A = teams.FirstOrDefault(t => t.Letter == "A");
 
-            var march = PoliceMode.RoutePoints(Ids.A3_RouteProtest);
-            var bus = PoliceMode.RoutePoints(Ids.A3_RouteBus);
+            var march = PoliceOpenGround.SeenWay(PoliceMode.RoutePoints(Ids.A3_RouteProtest));
+            var bus = PoliceOpenGround.SeenWay(PoliceMode.RoutePoints(Ids.A3_RouteBus));
             var protest = SpawnGroup(op, root, "TOWN HALL PROTEST", GroupSide.Protest, 14, march.Count > 0 ? march[0] : V(95, 30), .22f, null, .2f);
-            var counter = SpawnGroup(op, root, "COUNTER-PROTEST", GroupSide.Counter, 10, bus.Count > 0 ? bus[0] : V(-60, -8), .42f, "Dazza*", .3f);
+            var counter = SpawnGroup(op, root, "COUNTER-PROTEST", GroupSide.Counter, 10, bus.Count > 0 ? bus[0] : V(-60, -8), .42f, "Dazza", .3f);
             var westRoad = Snap(V(-32, -8));
 
             var o1 = op.AddObjective("Keep the march and the counter-protest apart");
@@ -421,6 +459,7 @@ namespace HooliganManager.NewCity.Police
             {
                 counter.SetRoute(bus.Skip(1));
                 op.Radio("Control", "Counter-group leaving the bus station. Twenty yards from trouble.");
+                op.GroupCall("COUNTER", "icon_people", () => counter.Centre, () => counter.LiveCount > 0 && !counter.Dispersed && !counter.BlockedBy, t => op.HoldGroup(t, counter), UnitType.Riot);
             });
             op.At("11:18", "bottle thrown", () =>
             {
@@ -438,8 +477,9 @@ namespace HooliganManager.NewCity.Police
                 var r = counter.Ringleader;
                 if (!r || !r.Free) return;
                 r.Spotted = true; r.ForcedMood = (int)PersonMood.Violent;
-                op.Radio("Bronze", "That's Dazza*. Lift him and the rest go home.");
-                op.Urgent("RINGLEADER · DAZZA*", () => r ? r.Position : counter.Centre, () => r && r.Free, 6);
+                op.Radio("Bronze", "That's Dazza. Lift him and the rest go home.");
+                op.AddMarker(r.transform, "icon_alert", "RINGLEADER", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, r, false)));
+                op.Urgent("RINGLEADER · DAZZA", () => r ? r.Position : counter.Centre, () => r && r.Free, 6);
             });
             op.At("11:35", "counter pushes", () =>
             {
@@ -462,15 +502,16 @@ namespace HooliganManager.NewCity.Police
 
         static void AwayTrain(PoliceOperation op, Transform root, List<PoliceVanUnit> vans, CityArea area)
         {
-            op.Title = "AWAY TRAIN"; op.Card = "PORTGATE* TRAIN DUE 13:45";
+            op.Title = "AWAY TRAIN"; op.Card = "PORTGATE TRAIN DUE 13:45";
             op.StartMinute = 13 * 60 + 44; op.EndMinute = 14 * 60 + 30; op.SecondsPerMinute = 2.4f;
             op.ExitLane = P(Ids.A4_LaneWest, -115, -34);
             var teams = SpawnForce(op, root, vans, r =>
                 r.letter == "A" ? (V(20, -16), 0f) : r.letter == "B" ? (V(26, -16), 0f) : r.letter == "C" ? (V(34, -17), 0f) :
                 r.letter == "K9" ? (V(46, -16), 0f) : r.unit == UnitType.Rapid ? (V(52, -16), 0f) : r.unit == UnitType.Traffic ? (V(14, -16), 0f) : r.unit == UnitType.Mounted ? (V(12, -20), 0f) : ((Vector3, float)?)null);
             var train = PoliceTrain.Create(area, root, op);
-            var route = PoliceMode.RoutePoints(Ids.A4_RouteAway);
-            var south = P(Ids.A4_LaneSouth, 67, -76);
+            var route = PoliceOpenGround.SeenWay(PoliceMode.RoutePoints(Ids.A4_RouteAway));   // 25 Dec: they waited for their escort behind the station building
+            var arrival = route.Count > 0 ? Snap(route[0]) : Snap(P(Ids.A4_Arrival, 0, 25));
+            var south = Snap(PoliceOpenGround.SeenEnd(route, P(Ids.A4_LaneSouth, 67, -76)));
             CrowdGroup away = null, core = null, ambush = null, north = null;
 
             var o1 = op.AddObjective("Get the away fans to the stadium road: no clash");
@@ -482,26 +523,28 @@ namespace HooliganManager.NewCity.Police
             op.Urgent("AWAY TRAIN · PLATFORM 1", () => P(Ids.A4_Arrival, 0, 25), () => away == null, 1);
             op.At("13:44", "crossing alarm", () =>
             {
-                op.Radio("Control", "Portgate* train in. Big lot.");
+                op.Radio("Control", "Portgate train in. Big lot.");
                 train.Arrive(-8f, () =>
                 {
-                    away = SpawnGroup(op, root, "AWAY FANS", GroupSide.Away, 12, Snap(P(Ids.A4_Arrival, 0, 25)), .35f, null, .3f);
+                    away = SpawnGroup(op, root, "AWAY FANS", GroupSide.Away, 12, arrival, .35f, null, .3f);
                     foreach (var m in away.Members) if (m) m.Body.SetBoolOnce("Chanting", true);
                     away.SetRoute(route.Skip(1).Take(2));
-                    away.OnArrived = g => { if (g.Route.Count > 0 && g.Route.Last().z - areaShift.z < -60) g.Hold = true; }; // area-local z (A4 is shifted by -180)
+                    away.OnArrived = g => { if (g.Route.Count > 0 && (g.Route.Last().z - areaShift.z < -60 || Vector3.Distance(g.Centre, south) < 12f)) g.Hold = true; }; // area-local z (A4 is shifted by -180)
                     op.EscortDestination[away] = south;
                     op.Urgent("AWAY FANS · FORECOURT", () => away.Centre, () => away && !away.Escort && !away.Arrived, 2);
                     op.Feed("Away fans off the train", "icon_people", away.Centre);
+                    op.GroupCall("ESCORT", "icon_people", () => away.Centre, () => away && away.LiveCount > 0 && !away.Escort && !away.Arrived, t => op.Issue(t, TeamTask.Escort, south, away, null), UnitType.Foot);
                 });
-                core = SpawnGroup(op, root, "AWAY CORE", GroupSide.Away, Turnout(op, "Portgate*", 4), Snap(P(Ids.A4_ShopCafe, -49, -19.5f) + D(3, 3)), .5f, "Portgate* leader", .32f);
+                core = SpawnGroup(op, root, "AWAY CORE", GroupSide.Away, Turnout(op, "Portgate", 4), Snap(P(Ids.A4_ShopCafe, -49, -19.5f) + D(3, 3)), .5f, "Portgate leader", .32f);
             });
             op.At("13:50", "core hangs back", () => op.Radio("Mike 1", "Their lads aren't moving with the rest."));
             op.At("13:55", "Riverside ambush", () =>
             {
                 int size = Mathf.Clamp(op.Career.Firm("Riverside").strength / 2, 4, 10);
-                ambush = SpawnGroup(op, root, "RIVERSIDE FIRM", GroupSide.Firm, size, Snap(P(Ids.A4_LaneWest, -115, -34) + D(6, 0)), .55f, op.Career.intel ? null : "Big Col*", .3f);
+                ambush = SpawnGroup(op, root, "RIVERSIDE FIRM", GroupSide.Firm, size, PoliceOpenGround.SeenStart(Snap(P(Ids.A4_LaneWest, -115, -34) + D(6, 0)), Snap(V(-8, -10))), .55f, op.Career.intel ? null : "Big Col", .3f);
                 ambush.Go(Snap(V(-8, -10)), false);
                 op.Radio("Bronze", "Here they come. Keep them apart.");
+                op.GroupCall("FIRM", "icon_people", () => ambush.Centre, () => ambush.LiveCount > 0 && !ambush.Dispersed && !ambush.BlockedBy, t => op.HoldGroup(t, ambush), UnitType.Riot);
                 op.Urgent("RIVERSIDE FIRM · STATION APPROACH", () => ambush.Centre, () => ambush.LiveCount > 0 && !ambush.Dispersed && !ambush.BlockedBy, 4);
             });
             op.At("14:00", "North End at the crossing", () =>
@@ -509,6 +552,7 @@ namespace HooliganManager.NewCity.Police
                 north = SpawnGroup(op, root, "NORTH END", GroupSide.Firm, Turnout(op, "North End", 6), Snap(P(Ids.A4_Corner, 59.5f, 59.6f)), .5f, null, .3f);
                 north.SetRoute(new[] { Snap(V(66, 44)), Snap(V(66, 10)), Snap(P(Ids.A4_TaxiRank, 58.5f, -9)) });
                 op.Radio("Control", "North End lads at the crossing. Train due.");
+                op.GroupCall("NORTH END", "icon_people", () => north.Centre, () => north.LiveCount > 0 && north.Moving && !north.Dispersed && !north.BlockedBy, t => op.HoldGroup(t, north));
                 op.Urgent("NORTH END · LEVEL CROSSING", () => north.Centre, () => north.LiveCount > 0 && north.Moving && !north.BlockedBy, 3);
             });
             op.At("14:02", "train in three", () => op.Radio("Alpha", "Train in three. Hold them or run them?"));
@@ -519,7 +563,7 @@ namespace HooliganManager.NewCity.Police
                 if (!r || !r.Free) return;
                 r.ForcedMood = (int)PersonMood.Violent;
                 r.Current = CrowdPerson.State.Fleeing;
-                r.Body.Sprint(Snap(P(Ids.A4_TaxiRank, 58.5f, -9)));
+                r.Body.Sprint(Street(P(Ids.A4_TaxiRank, 58.5f, -9)));
                 core.Go(Snap(P(Ids.A4_TaxiRank, 58.5f, -9)), true);
                 op.Radio("Dog 1", "Runner, taxi rank.");
                 op.AddMarker(r.transform, "icon_alert", "RUNNER", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, r, false)));
@@ -553,7 +597,7 @@ namespace HooliganManager.NewCity.Police
                 Call();
                 var g = SpawnGroup(op, root, "SHOPLIFTER", GroupSide.Home, 1, Snap(P(Ids.A1_ShopPatels, -49, 8.5f) + D(0, -3)), .9f);
                 var p = g.Members[0]; p.ForcedMood = (int)PersonMood.Violent; p.Current = CrowdPerson.State.Fleeing; p.Nickname = "shoplifter";
-                p.Body.Sprint(Snap(P(Ids.A1_LaneNorth, -62, 95)));
+                p.Body.Sprint(PoliceOpenGround.Run(p.Position, Vector3.right, 45f));   // 25 Dec: along the high street, never through the back yards
                 op.Radio("Control", "Shoplifter running from Patel's.");
                 op.AddMarker(p.transform, "icon_alert", "RUNNER", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, p, false)));
                 op.Urgent("RUNNER · PATEL'S", () => p ? p.Position : V(-49, 8), () => p && p.Arrestable, 6);
@@ -569,7 +613,7 @@ namespace HooliganManager.NewCity.Police
             op.At("12:18", "fight in the chippy queue", () =>
             {
                 Call();
-                var at = Snap(P(Ids.A1_ShopGoldenFry, 41.5f, 8.5f) + D(0, -3));
+                var at = Street(P(Ids.A1_ShopGoldenFry, 41.5f, 8.5f) + D(0, -3));
                 var g = SpawnGroup(op, root, "CHIPPY QUEUE", GroupSide.Home, 2, at, .8f);
                 op.Fights.Add((g.Members[0], g.Members[1], Time.time)); op.FightsStarted++; op.Order(-8, "fight in the queue");
                 foreach (var m in g.Members) m.ForcedMood = (int)PersonMood.Violent;
@@ -579,7 +623,7 @@ namespace HooliganManager.NewCity.Police
             op.At("12:26", "wanted ringleader", () =>
             {
                 Call();
-                var g = SpawnGroup(op, root, "MARKET CROSS LADS", GroupSide.Firm, Turnout(op, "Riverside", 5), Snap(P(Ids.A1_CornerMarketCross, -8, -14)), .4f, "Tommo* (wanted)", .2f);
+                var g = SpawnGroup(op, root, "MARKET CROSS LADS", GroupSide.Firm, Turnout(op, "Riverside", 5), Snap(P(Ids.A1_CornerMarketCross, -8, -14)), .4f, "Tommo (wanted)", .2f);
                 var r = g.Ringleader; r.Spotted = true;
                 op.Radio("Bronze", "Wanted man at the Market Cross. Lift him while his mates watch.");
                 op.Urgent("WANTED · MARKET CROSS", () => r ? r.Position : g.Centre, () => r && r.Free, 7);

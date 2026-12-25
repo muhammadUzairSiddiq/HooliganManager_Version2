@@ -133,6 +133,13 @@ namespace HooliganManager.UIKit.Wp15
         public const float Hold = 8f;   // 24 Dec: Continue closes it; 8 s is only a safety so the coach is never held forever
         static Wp15LevelBanner open;
         public static bool Showing => open;
+        /// <summary>25 Dec: the banner is the only card after a guided level: closing it goes straight on (two cards lay on top of each other, "Continue" and "Next level").</summary>
+        public static bool TakeOver(System.Action next)
+        {
+            if (!open || open.closing) return false;
+            open.after = next; open.closeAt = float.MaxValue; return true;
+        }
+        System.Action after;
         float closeAt; CanvasGroup group; bool closing;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -195,7 +202,7 @@ namespace HooliganManager.UIKit.Wp15
             if (closing) return; closing = true;
             if (open == this) open = null;   // the unlock coach line may start now
             if (group) { group.blocksRaycasts = false; }   // destroyed in Update on unscaled time: Destroy(obj, delay) would wait forever under timeScale 0
-            fadeFrom = Time.unscaledTime;
+            fadeFrom = Time.unscaledTime; var go = after; after = null; go?.Invoke();
         }
         float fadeFrom = -1f;
 

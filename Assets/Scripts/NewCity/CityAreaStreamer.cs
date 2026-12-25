@@ -209,11 +209,19 @@ namespace HooliganManager.NewCity
             return null;
         }
 
+        static Transform Deep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            if (t.name.StartsWith("Combined static") || t.name == "Buildings") return null;   // thousands of children, never the ring
+            for (int i = 0; i < t.childCount; i++) { var f = Deep(t.GetChild(i), name); if (f) return f; }
+            return null;
+        }
+
         static void CacheRing(Loaded l)
         {
-            Transform host = l.area.transform.Find("Backdrop ring (visual only)");
+            Transform host = Deep(l.area.transform.root, "Backdrop ring (visual only)");   // 25 Dec: it sits under "Dressing", a plain Find never saw it and the fake houses stood on the neighbour's streets
             if (!host && l.visual.IsValid() && l.visual.isLoaded)
-                foreach (var root in l.visual.GetRootGameObjects()) { host = root.transform.Find("Backdrop ring (visual only)"); if (host) break; }
+                foreach (var root in l.visual.GetRootGameObjects()) { host = Deep(root.transform, "Backdrop ring (visual only)"); if (host) break; }
             if (!host) return;
             string[] names = { "Backdrop ring E", "Backdrop ring W", "Backdrop ring N", "Backdrop ring S" };
             for (int i = 0; i < 4; i++) l.ringSides[i] = host.Find(names[i]);

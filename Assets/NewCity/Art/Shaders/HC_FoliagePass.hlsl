@@ -35,7 +35,7 @@ half HCTreeKeep(float3 p)
     {
         float4 u = _HC_SeeTree[i]; float3 d = u.xyz + float3(0, 1.0, 0) - eye; float len2 = max(dot(d, d), 1.0); float t = dot(p - eye, d) / len2;
         if (p.y < u.y + 0.9 || t <= 0.02 || t > 1.0) continue;                  // hedges, flower beds and trees behind him stay whole
-        keep = min(keep, saturate((length((p - eye) / t - d) - u.w * 0.65) / max(u.w * 0.35, 0.01)));
+        keep = min(keep, saturate((length((p - eye) / t - d) - u.w * (0.65 + 0.27 / t)) / max(u.w * 0.35, 0.01)));   // 26 Dec: + 0.8 m at the leaf: with a low camera a leaf card is wider than the hole, its corners all stood outside and it closed the view
     }
     return (half)keep;
 }

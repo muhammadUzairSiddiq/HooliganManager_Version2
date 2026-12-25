@@ -25,13 +25,13 @@ public sealed class DailyRewardTable : ScriptableObject
 
     public static DailyReward[] Defaults() => new[]
     {
-        new DailyReward { label = "DAY 1", currency = Currency.Cash,     amount = 1000 },
-        new DailyReward { label = "DAY 2", currency = Currency.Cash,     amount = 1500 },
-        new DailyReward { label = "DAY 3", currency = Currency.Supplies, amount = 3, bonusCurrency = Currency.Cash, bonusAmount = 500 },
-        new DailyReward { label = "DAY 4", currency = Currency.Cash,     amount = 2000 },
-        new DailyReward { label = "DAY 5", currency = Currency.Intel,    amount = 3, bonusCurrency = Currency.Cash, bonusAmount = 500 },
-        new DailyReward { label = "DAY 6", currency = Currency.Cash,     amount = 3000 },
-        new DailyReward { label = "DAY 7", currency = Currency.Gems,     amount = 20, bonusCurrency = Currency.Cash, bonusAmount = 3000 },
+        new DailyReward { label = "DAY 1", currency = Currency.Cash,     amount = 100 },
+        new DailyReward { label = "DAY 2", currency = Currency.Cash,     amount = 120 },
+        new DailyReward { label = "DAY 3", currency = Currency.Supplies, amount = 3, bonusCurrency = Currency.Cash, bonusAmount = 50 },
+        new DailyReward { label = "DAY 4", currency = Currency.Cash,     amount = 150 },
+        new DailyReward { label = "DAY 5", currency = Currency.Intel,    amount = 3, bonusCurrency = Currency.Cash, bonusAmount = 50 },
+        new DailyReward { label = "DAY 6", currency = Currency.Cash,     amount = 180 },
+        new DailyReward { label = "DAY 7", currency = Currency.Gems,     amount = 20, bonusCurrency = Currency.Cash, bonusAmount = 200 },
     };
 
     static DailyRewardTable cached;

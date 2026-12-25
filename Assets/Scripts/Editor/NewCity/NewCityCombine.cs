@@ -113,7 +113,8 @@ namespace HooliganManager.NewCity.EditorTools
             int levels = Mathf.Clamp(groups.Count == 0 ? 1 : groups.Max(g => g.lodCount) - First, 1, 3);
             int removedGroups = 0;
 
-            bool Usable(Renderer r) => r is MeshRenderer && r.enabled && r.gameObject.activeInHierarchy &&
+            bool Ring(Transform t) { for (; t; t = t.parent) if (t.name.StartsWith("Backdrop ring")) return true; return false; }   // 25 Dec: never merged, the streamer hides its sides at a neighbour
+            bool Usable(Renderer r) => !Ring(r.transform) && r is MeshRenderer && r.enabled && r.gameObject.activeInHierarchy &&
                 GameObjectUtility.AnyStaticEditorFlagsSet(r.gameObject, StaticEditorFlags.BatchingStatic) &&
                 r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh;
             (int, int) CellOf(Vector3 p) => (Mathf.FloorToInt(p.x / cell), Mathf.FloorToInt(p.z / cell));

@@ -82,7 +82,7 @@ namespace HooliganManager.NewCity.EditorTools
             PoliceSave.OverridePath = Path.GetFullPath(SavePath); SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Folder + "progression-hooligan-save.json");   // PlayerProgression.CompleteLevel saves the game: keep it off the real save
             if (File.Exists(SavePath)) File.Delete(SavePath);
             PoliceSave.Save(PoliceCareer.NewCareer());
-            PoliceLessons.Force = true; Time.timeScale = 3f;
+            PoliceLessons.Force = true; HooliganManager.UIKit.Wp15.Wp15PoliceLevels.Off = true; Time.timeScale = 3f;
             Check(PoliceLessons.Next(PoliceSave.Load())?.Lesson == 1, "fresh career: the ladder starts at level 1");
             yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && CityCameraRig.Instance, 60);
             yield return NewCityPlayRunner.Until(() => !AreaLoader.Instance.IsLoading && AreaLoader.Instance.CurrentArea, 120);

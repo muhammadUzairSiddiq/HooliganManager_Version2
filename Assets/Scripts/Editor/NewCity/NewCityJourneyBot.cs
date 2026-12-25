@@ -48,6 +48,7 @@ namespace HooliganManager.NewCity.EditorTools
             d.HomeBuildings = new List<HomeBuildingState> { new HomeBuildingState { site = 0, level = 1, complete = true }, new HomeBuildingState { site = 1, level = 1, complete = true }, new HomeBuildingState { site = 2, level = 1, complete = true } };
             PlayerProgression.Ensure(d); d.ProgHooligan = 8;
             if (part == "crew") { d.RecruitedAgents[0].CurrentHp = 0; d.RecruitedAgents[1].CurrentHp = d.RecruitedAgents[1].MaxHp * .3f; d.RecruitedAgents[2].Stamina = 20; }
+            if (part == "shop") { d.Money = 4200; CampaignMissions.Ensure(d); d.CompletedCampaignMissions.Add(1); d.CurrentLevel = 2; d.HomeDefenceCompleted = true; for (int i = 0; i < 3; i++) d.RecruitedAgents.Add(new AgentData("Lad " + (i + 6), i + 5)); }
             if (part == "home")
             {   // everything but the last goal
                 d.ProgHooligan = 7; d.CityCapturedZones ??= new List<string>(); d.CityCapturedZones.Add("M1:BARBER CORNER"); d.CityCapturedZones.Add("M1:CHURCH STREET");
@@ -106,10 +107,22 @@ namespace HooliganManager.NewCity.EditorTools
             for (int i = 0; i < 3 && Wp15Popups.IsOpen; i++) { var x = Reach("Collect") ?? Reach("Claim") ?? Reach("Close"); if (!x) break; yield return Tap(Is(x, "Collect") ? "Collect" : Is(x, "Claim") ? "Claim" : "Close"); }
             yield return Shot("menu");
             if (Part == "crew") yield return Crew();
+            else if (Part == "shop") yield return DailyShop();
             else if (Part == "return") yield return Return();
             else if (Part == "home") yield return Home();
             else if (Part == "won") yield return Won();
             else yield return Away();
+        }
+
+        /// <summary>26 Dec: the developer could not claim the daily reward. A real press on the tile, the money, and no second claim.</summary>
+        static IEnumerator DailyShop()
+        {
+            D.PremiumGems = 120; yield return Tap("IconBtn_Shop"); yield return 1f; yield return Shot("shop"); int cash = D.Money;
+            yield return Tap("Btn_ClaimDaily"); Check(D.Money == cash + 100, $"the daily reward pays £100: {cash} -> {D.Money}"); Check(Wp15Popups.IsOpen, "the reward card is open"); yield return Shot("claimed");
+            yield return Tap("Collect"); yield return Shot("after"); Check(!Reach("Btn_ClaimDaily"), "no second claim on the same day"); Check(Seen("Claimed") && Seen("Next reward in"), "day 1 reads Claimed, the next one shows its time");
+            for (int i = 0; i < 4; i++) { string tab = new[] { "Offers", "Currency", "Items", "Daily" }[i]; yield return Tap(tab); if (i < 3) yield return Shot("tab" + i); }
+            var back = Pressables().FirstOrDefault(c => c.name.IndexOf("back", StringComparison.OrdinalIgnoreCase) >= 0 && Reach(c.name)); if (back) yield return Tap(back.name); yield return Shot("menu2");
+            yield return Tap("Play"); yield return Shot("modes");
         }
 
         static IEnumerator Recruit(string when)

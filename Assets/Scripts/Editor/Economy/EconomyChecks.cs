@@ -82,24 +82,24 @@ namespace HooliganManager.Frontend.EditorTools
 
             // ── 7-day login track ──
             int cash0 = d.Money;
-            Check(DailyRewardService.TryClaim(out var r1) && r1.currency == Currency.Cash && r1.amount == 1000 && d.Money == cash0 + 1000, "day 1 login pays £1,000");
+            Check(DailyRewardService.TryClaim(out var r1) && r1.currency == Currency.Cash && r1.amount == 100 && d.Money == cash0 + 100, "day 1 login pays £100");
             Check(!DailyRewardService.TryClaim(out _), "second claim the same day refused");
             clock += 24 * 3600 + 5;
             DailyRewardService.TryClaim(out _); clock += 24 * 3600 + 5;
             int sup0 = d.CitySupplies; cash0 = d.Money;
-            Check(DailyRewardService.TryClaim(out var r3) && r3.currency == Currency.Supplies && r3.amount == 3 && r3.bonusAmount == 500 && d.CitySupplies == sup0 + 3 && d.Money == cash0 + 500, "day 3 pays 3 supplies + £500");
+            Check(DailyRewardService.TryClaim(out var r3) && r3.currency == Currency.Supplies && r3.amount == 3 && r3.bonusAmount == 50 && d.CitySupplies == sup0 + 3 && d.Money == cash0 + 50, "day 3 pays 3 supplies + £50");
             Check(s.streak == 3 && s.totalClaims == 3, "streak and claim count saved", s.streak + "/" + s.totalClaims);
 
             // ── rewarded ads ──
             var cashOffer = AdOfferService.View("ad_cash");
-            Check(cashOffer.CanWatch && cashOffer.amount == 600, "ad_cash available, £600 at level 1", cashOffer.status + " " + cashOffer.amount);
+            Check(cashOffer.CanWatch && cashOffer.amount == 150, "ad_cash available, £150 at level 1", cashOffer.status + " " + cashOffer.amount);
             cash0 = d.Money;
             Check(AdOfferService.Request("ad_cash"), "request starts the ad");
             Complete(false);
             Check(d.Money == cash0 && AdOfferService.View("ad_cash").usedToday == 0, "cancelled ad grants nothing and uses no cap");
             Check(AdOfferService.Request("ad_cash"), "second attempt starts");
             Complete(true, 3);
-            Check(d.Money == cash0 + 600 && AdOfferService.View("ad_cash").usedToday == 1, "reward callback repeated 3 times grants once", "cash " + (d.Money - cash0));
+            Check(d.Money == cash0 + 150 && AdOfferService.View("ad_cash").usedToday == 1, "reward callback repeated 3 times grants once", "cash " + (d.Money - cash0));
             Check((AdOfferService.View("ad_cash").status == AdOfferStatus.GlobalCooldown || AdOfferService.View("ad_cash").status == AdOfferStatus.OfferCooldown) && !AdOfferService.Request("ad_cash"), "a cooldown (global 90 s or the offer cooldown, whichever is longer) blocks the next offer");
             clock += 700;
             Check(Watch("ad_cash") && Watch2("ad_cash", 0) == false, "second ad_cash granted after cooldown, immediate third blocked");

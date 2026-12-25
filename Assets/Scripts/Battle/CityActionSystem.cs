@@ -498,7 +498,7 @@ public sealed class CityActionSystem : MonoBehaviour
         target.Complete=true;
         SpawnExplosion(target.transform.position);
         foreach(var renderer in target.GetComponentsInChildren<Renderer>())renderer.enabled=false;
-        var d=GameManager.Data;int loot=250+Mathf.Clamp(d?.CurrentLevel??1,1,5)*75;
+        var d=GameManager.Data;int loot=100+Mathf.Clamp(d?.CurrentLevel??1,1,5)*20;
         if(d!=null)
         {
             d.Money+=loot;d.PoliceHeat=Mathf.Clamp(d.PoliceHeat+3,0,10);

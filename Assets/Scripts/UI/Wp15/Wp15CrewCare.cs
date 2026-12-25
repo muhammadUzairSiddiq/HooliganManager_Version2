@@ -175,8 +175,9 @@ namespace HooliganManager.UIKit.Wp15
             nextClock = 0f;
         }
 
-        void Update()
+        protected override void Update()
         {
+            base.Update();   // 25 Dec: without it Back only faded the page out; it stayed "open" and blocked every tap and the camera in the city
             if (tab == 0 || Time.unscaledTime < nextClock) return; nextClock = Time.unscaledTime + .5f;
             foreach (var a in ads) if (a.b) { var s = AdLabel(a.id); a.b.SetLabel(a.lead.Length > 0 ? a.lead + s.ToLowerInvariant() : s); }   // the wait counts down
             if (tab != 2 || clocks == null) return;

@@ -107,6 +107,21 @@ namespace HooliganManager.NewCity
         /// <summary>Walkers go faster when the crowd is on the move (towards the stadium, away from it).</summary>
         public static float WalkSpeedScale = 1f;
         public static int MeshPeopleCap = -1;
+        /// <summary>25 Dec: circles (x, z, radius squared) without background people. A Police call has to be readable at a glance: the people it is about never stand in a sea of scenery fans.</summary>
+        static readonly List<Vector3> keepClear = new List<Vector3>();
+        public static void KeepClear(Vector3 at, float radius) { if (keepClear.Count < 40) keepClear.Add(new Vector3(at.x, at.z, radius * radius)); }
+        public static void ClearNothing() => keepClear.Clear();
+        static bool Cleared(Vector3 p)
+        {
+            for (int i = 0; i < keepClear.Count; i++) { var c = keepClear[i]; float dx = c.x - p.x, dz = c.y - p.z; if (dx * dx + dz * dz < c.z) return true; }
+            return false;
+        }
+        /// <summary>Background people within a radius (to pick a quiet place).</summary>
+        public static int CountNear(Vector3 at, float radius)
+        {
+            int n = 0; foreach (var c in active) if (c) foreach (var b in c.buckets) foreach (var m in b.list) { float dx = m.m03 - at.x, dz = m.m23 - at.z; if (dx * dx + dz * dz < radius * radius) n++; }
+            return n;
+        }
         /// <summary>People drawn as meshes / as impostors in the last Update (perf report).</summary>
         public int LastMesh { get; private set; }
         public int LastImpostor { get; private set; }
@@ -153,7 +168,7 @@ namespace HooliganManager.NewCity
                 var list = buckets[b].list;
                 for (int i = 0; i < list.Count; i++)
                 {
-                    Vector3 p = list[i].GetColumn(3);
+                    Vector3 p = list[i].GetColumn(3); if (keepClear.Count > 0 && Cleared(p)) continue;
                     if (GeometryUtility.TestPlanesAABB(planes, new Bounds(p + Vector3.up * (Scale * .9f), size)))
                         candidates.Add(new Candidate { distance = (p - eye).sqrMagnitude, bucket = b, person = i });
                 }

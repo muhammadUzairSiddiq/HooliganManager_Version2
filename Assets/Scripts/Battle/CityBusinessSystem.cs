@@ -39,12 +39,12 @@ public static class CityBusinessLedger
     }
 
     public static readonly Definition[] Definitions = {
-        new Definition("burger", "BURGER TAKEAWAY", 90, 250, 2, 12),
-        new Definition("bakery", "CORNER BAKERY", 100, 280, 2, 14),
-        new Definition("pizza", "MATCHDAY PIZZA", 120, 350, 3, 16),
-        new Definition("pub", "SUPPORTERS PUB", 150, 420, 3, 20),
-        new Definition("cafe", "STREET CAFE", 90, 240, 2, 12),
-        new Definition("shop", "CONVENIENCE SHOP", 110, 320, 2, 16)
+        new Definition("burger", "BURGER TAKEAWAY", 90, 110, 2, 12),
+        new Definition("bakery", "CORNER BAKERY", 100, 120, 2, 14),
+        new Definition("pizza", "MATCHDAY PIZZA", 120, 150, 3, 16),
+        new Definition("pub", "SUPPORTERS PUB", 150, 160, 3, 20),
+        new Definition("cafe", "STREET CAFE", 90, 100, 2, 12),
+        new Definition("shop", "CONVENIENCE SHOP", 110, 140, 2, 16)
     };
     static readonly string[] AwayTypes={"burger","pizza","shop"};
     public static bool IsHomeId(string id)=>!string.IsNullOrEmpty(id)&&Definitions.Any(d=>d.id==id);
@@ -56,7 +56,7 @@ public static class CityBusinessLedger
         string district=CampaignMissions.Get(mission).destination.ToUpperInvariant();
         return AwayTypes.Select(type=>{
             var source=Definitions.First(d=>d.id==type);
-            return new Definition($"M{mission}:{type}",district+" · "+source.name,Mathf.RoundToInt(source.income*.8f),source.loot+(mission-1)*25,source.heat,source.controlSeconds+2);
+            return new Definition($"M{mission}:{type}",district+" · "+source.name,Mathf.RoundToInt(source.income*.8f),source.loot+(mission-1)*10,source.heat,source.controlSeconds+2);
         }).ToArray();
     }
     public static bool TryResolveDefinition(string id,out Definition definition)

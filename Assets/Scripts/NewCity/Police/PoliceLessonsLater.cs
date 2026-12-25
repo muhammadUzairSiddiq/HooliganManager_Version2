@@ -26,10 +26,10 @@ namespace HooliganManager.NewCity.Police
         };
 
         /// <summary>Story row of lesson 1-10: lessons 1-7 come from the shared table, 8-10 from <see cref="LaterStory"/>.</summary>
-        static StoryLines.Line StoryFor(int level) => level >= 8 ? LaterStory[Mathf.Clamp(level - 8, 0, 2)] : StoryLines.Get(PlayerProgression.Mode.Police, level);
+        internal static StoryLines.Line StoryFor(int level) => level >= 8 ? LaterStory[Mathf.Clamp(level - 8, 0, 2)] : StoryLines.Get(PlayerProgression.Mode.Police, level);
 
         /// <summary>Key point plus an offset in metres; falls back to the area centre when the point is missing.</summary>
-        static Vector3 PA(string id, float dx, float dz) => Snap(PoliceMode.Point(id, areaShift) + D(dx, dz));
+        static Vector3 PA(string id, float dx, float dz) => Street(PoliceMode.Point(id, areaShift) + D(dx, dz));
 
         /// <summary>
         /// 25 Dec: a spot near a baked key point that the units can really walk to. The wanted offset is tried first; if it is not on the NavMesh or no
@@ -68,7 +68,7 @@ namespace HooliganManager.NewCity.Police
             string bayA = level == 8 ? Ids.A7_PoliceBayQuay : level == 9 ? Ids.A8_PoliceBayWestgate : Ids.A5_PoliceBayParade;
             string bayB = level == 8 ? Ids.A7_PoliceBayDockGate : level == 9 ? Ids.A8_PoliceBaySouthgate : Ids.A5_PoliceBayWheel;
             op.ExitLane = PA(level == 8 ? Ids.A7_LaneNorth : level == 9 ? Ids.A8_LaneNorth : Ids.A5_LaneWest, 0, 0);
-            int slot = 0;
+            int slot = 0; if (level == 10) sea = PoliceOpenGround.Stretch(PA(Ids.A5_CornerPromenade, 0, 0), 17f, out seaDir);
             var bayFrom = PA(bayA, 0, 0);   // 25 Dec: every offset spot below is checked against the NavMesh path from this bay (Open)
             var mountedAt = level == 9 ? Open(PA(Ids.A8_CornerMarketCross, 0, 0), bayFrom, 12, 0) : Open(PA(bayB, 0, 0), bayFrom, 8, 4);
             SpawnForce(op, root, vans, r =>
@@ -76,8 +76,13 @@ namespace HooliganManager.NewCity.Police
                 if (r.unit == UnitType.Mounted) return (mountedAt, 90f);
                 if (r.letter == "K9" || r.unit == UnitType.Rapid || r.unit == UnitType.Traffic) return ((Vector3, float)?)null;
                 int i = slot++;
+                if (level == 8 && i < 3) return (ByGate(i), 0f);   // 25 Dec: each team starts just outside "its" gate (the walk from the bay took a minute and the fight was lost meanwhile)
+                if (level == 9 && i < 2) { var goal = PA(i == 0 ? Ids.A8_Square : Ids.A8_CornerMarketCross, 0, 0); return (PoliceOpenGround.Near(goal + (bayFrom - goal).normalized * 16f, goal, 16f), 0f); }
+                if (level == 10 && i < 3) return (Snap(sea + seaDir * (i == 0 ? -3f : i == 1 ? 3f : 0f) + (i == 2 ? Vector3.Cross(Vector3.up, seaDir) * 4f : Vector3.zero)), 0f);   // all in one picture
                 return (Open(PA(i % 2 == 0 ? bayA : bayB, 0, 0), bayFrom, 4 * (i / 2), -3), 0f);
             });
+            if (level == 8) while (op.Vans.Count(v => v && !v.Riot) < 2) { int n = op.Vans.Count(v => v && !v.Riot); op.Vans.Add(PoliceVanUnit.Spawn("Van " + (n + 1), false, PoliceOpenGround.Near(ByGate(n) + D(7, 0), ByGate(n), 14f), 90, root)); }   // both gates can be blocked with a van
+            if (level == 10 && !op.Vans.Any(v => v && !v.Riot)) op.Vans.Add(PoliceVanUnit.Spawn("Van 1", false, PoliceOpenGround.Near(sea + Vector3.Cross(Vector3.up, seaDir) * -16f, sea, 20f), 90, root));
             if (op.Vans.Count == 0) { var v = PoliceVanUnit.Spawn("Van 1", false, Open(PA(bayA, 0, 0), bayFrom, -10, 0), 90, root); op.Vans.Add(v); }
             var obj = op.AddObjective(mission.Brief);
             curLevel = level;
@@ -89,6 +94,15 @@ namespace HooliganManager.NewCity.Police
                 default: LaterSeafront(op, root, obj); break;
             }
             op.DebriefExtra += d => d.Add("STORY  " + LaterStory[level - 8].outro);
+        }
+
+        static Vector3 sea, seaDir;   // level 10: the open piece of the promenade the whole lesson happens on
+
+        /// <summary>Level 8: the open street just outside yard gate n.</summary>
+        static Vector3 ByGate(int n)
+        {
+            var yard = PA(Ids.A7_CornerContainerYard, 0, 0); var gate = PA(n == 0 ? Ids.A7_GateBonded : n == 1 ? Ids.A7_GateStadiumRoad : Ids.A7_GateDockGate, 0, 0);
+            var dir = gate - yard; dir.y = 0; return PoliceOpenGround.Near(gate + dir.normalized * 17f, gate, 16f);
         }
 
         static bool Covered(PoliceOperation op, Vector3 gate, float range = 10f) =>
@@ -104,6 +118,7 @@ namespace HooliganManager.NewCity.Police
             foreach (var gt in gates) if (!Reaches(yardFrom, gt)) Debug.LogWarning("[PoliceLater] L8 gate not reachable from the quay bay: " + gt);   // a baked gate the teams cannot walk to
             var a = SpawnGroup(op, root, "DOCK LADS", GroupSide.Home, 5, Open(yard, yardFrom, -3, 0), .6f, null, .25f);
             var b = SpawnGroup(op, root, "QUAY LADS", GroupSide.Away, 5, Open(yard, yardFrom, 3, 0), .6f, null, .25f);
+            stage = new LessonStage { A = a, B = b, At = yard, Places = gates };
             op.ObjectiveArrow("CONTAINER YARD · THREE GATES", () => { foreach (var g in gates) if (!Covered(op, g)) return g; return a ? a.Centre : yard; });
             op.StartCoroutine(Heat(op, a, b));
             float held = 0f, goneAt = -1f;
@@ -122,6 +137,11 @@ namespace HooliganManager.NewCity.Police
             var square = PA(Ids.A8_Square, 0, 0);
             var cross = PA(Ids.A8_CornerMarketCross, 0, 0);
             var dest = PA(Ids.A8_Extraction, 0, 0);   // the station road out of the old town
+            {   // 25 Dec: 45 m of that road are the lesson (the whole way took two minutes of watching)
+                var way = new UnityEngine.AI.NavMeshPath(); float left = 45f;
+                if (UnityEngine.AI.NavMesh.CalculatePath(Snap(square), Snap(dest), UnityEngine.AI.NavMesh.AllAreas, way))
+                    for (int i = 1; i < way.corners.Length; i++) { float d = Vector3.Distance(way.corners[i - 1], way.corners[i]); if (d >= left) { dest = Vector3.Lerp(way.corners[i - 1], way.corners[i], left / d); break; } left -= d; }
+            }
             var away = SpawnGroup(op, root, "AWAY FANS", GroupSide.Away, 8, square, .35f, null, .25f);
             foreach (var m in away.Members) if (m) m.Body.SetBoolOnce("Chanting", true);
             away.Hold = true;
@@ -131,6 +151,7 @@ namespace HooliganManager.NewCity.Police
             op.StartCoroutine(HeckleLater(op, lads, heckleAt));
             bool delivered = false; float deliveredAt = -1f, heldCross = 0f;
             op.OnEscortDelivered += g => { if (g == away) { delivered = true; deliveredAt = Time.time; } };
+            stage = new LessonStage { A = away, B = lads, At = square, Places = new[] { cross }, Delivered = () => delivered };
             op.ObjectiveArrow("AWAY FANS · CHURCH SQUARE", () => away ? away.Centre : square);
             op.AddMarker(away.Members[0].transform, "icon_people", "AWAY FANS", default, t => op.Issue(t, TeamTask.Escort, dest, away, null));
             op.StartCoroutine(Watch(op, obj, () =>
@@ -144,29 +165,32 @@ namespace HooliganManager.NewCity.Police
         /// <summary>The local lads drift toward the church square so the narrow lanes need a mounted unit at the cross.</summary>
         static IEnumerator HeckleLater(PoliceOperation op, CrowdGroup lads, Vector3 square)
         {
+            while (op && op.HoldReactions) yield return null;   // not while the guide explains
             yield return new WaitForSeconds(20f);
             if (op && !op.Finished && lads && lads.LiveCount > 0) lads.Go(square, false);
         }
 
         static void LaterSeafront(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
         {
-            var prom = PA(Ids.A5_CornerPromenade, 0, 0);
-            var arcade = SpawnGroup(op, root, "ARCADE FIRM", GroupSide.Firm, 6, PA(Ids.A5_CornerArcade, 0, 0), .55f, "Arcade boss*", .3f);
-            var beach = SpawnGroup(op, root, "BEACH FIRM", GroupSide.Away, 6, PA(Ids.A5_CornerBeach, 0, 0), .55f, "Beach boss*", .3f);
-            arcade.Go(prom, false); beach.Go(prom, false);
+            var prom = sea;   // 25 Dec: both firms face each other on one open piece of the promenade (they walked in from far away, over the lines)
+            var arcade = SpawnGroup(op, root, "ARCADE FIRM", GroupSide.Firm, 6, sea - seaDir * 15f, .55f, "Arcade boss", .3f);
+            var beach = SpawnGroup(op, root, "BEACH FIRM", GroupSide.Away, 6, sea + seaDir * 15f, .55f, "Beach boss", .3f);
+            arcade.Hold = beach.Hold = true;
+            stage = new LessonStage { A = arcade, B = beach, At = prom, Places = new[] { Snap(prom - seaDir * 7f), Snap(prom + seaDir * 7f) } };
             op.ObjectiveArrow("PROMENADE", () => prom);
             foreach (var g in new[] { arcade, beach })
             {
                 var boss = g.Ringleader; if (!boss) continue;
                 op.AddMarker(boss.transform, "icon_alert", "RINGLEADER", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, boss, false)));
             }
-            float kettle = 0f;
+            float kettle = 0f, bothAt = -1f;
             op.StartCoroutine(Watch(op, obj, () =>
             {
                 int lines = PoliceOperation.Lines.Count(l => l && l.Formed);
                 bool pen = lines >= 2 || (lines >= 1 && PoliceOperation.BlockVans.Count > 0);
                 if (pen) kettle += .4f;
-                return kettle > 8f && (op.Arrests >= 2 || kettle > 60f);   // a held kettle for 60 s ends it even when a boss slipped away
+                if (op.Arrests >= 2 && bothAt < 0f) bothAt = Time.time;
+                return bothAt > 0f && (kettle > 8f || Time.time - bothAt > 12f) || kettle > 90f;   // a held kettle for 60 s ends it even when a boss slipped away
             }, "Control", "", "", "Tap SEPARATE and draw a line across the promenade; do it twice. Then ARREST the two ringleaders.", () => op.Arrests < 2 && arcade && beach && arcade.LiveCount == 0 && beach.LiveCount == 0));
         }
     }

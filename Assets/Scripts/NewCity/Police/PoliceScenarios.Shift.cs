@@ -50,7 +50,7 @@ namespace HooliganManager.NewCity.Police
             var oCalls = op.AddObjective($"Respond to {goalCalls} calls"); var oArrest = op.AddObjective($"Arrest {goalArrests} offenders");
             var oOrder = op.AddObjective("Keep public order above 80%"); var oNext = op.AddObjective("", false);
             var calls = new List<ShiftCall>(); int raised = 0, answered = 0, lost = 0;
-            op.EvaluateAtEnd = o => o == oCalls ? answered >= goalCalls : o == oArrest ? op.Arrests >= goalArrests : o == oOrder ? op.PublicOrder >= 80f : o.Done;
+            op.EvaluateAtEnd = o => o == oCalls ? answered >= goalCalls : o == oArrest ? op.Arrests >= goalArrests : o == oOrder ? op.PublicOrder >= 80f : o == oNext ? lost == 0 : o.Done;   // 25 Dec: the live line is the bonus "lose no call" at the end (it never counted: grade A was out of reach)
 
             var spots = ShiftSpots(area, bay);
             op.Radio("Control", m != null ? m.Brief : "Quiet start. Patrol your area. Calls will come.");
@@ -89,6 +89,7 @@ namespace HooliganManager.NewCity.Police
 
             op.DebriefExtra += d =>
             {
+                oNext.Text = lost == 0 ? "Lose no call" : $"Lose no call  ({lost} lost)";
                 int unanswered = calls.Count(c => !c.Resolved);
                 d.Add($"SHIFT  calls {answered}/{raised} handled · {lost} escalated beyond control · {unanswered} still open at the end");
                 d.Add($"SHIFT  goals: calls {answered}/{goalCalls} · arrests {op.Arrests}/{goalArrests} · order {op.PublicOrder:0}% (target 80%)");
@@ -108,7 +109,7 @@ namespace HooliganManager.NewCity.Police
             float roll = SimRandom.Value * (1f + progress);
             string kind = roll < .45f ? "ARGUMENT" : roll < .8f ? "SHOPLIFTER" : roll < 1.2f ? "VANDALISM" : "FIRM GATHERING";
             if (m != null && m.Twist == PoliceCampaign.Twist.ExtraFirm && progress > .3f && !calls.Any(c => c.Kind == "FIRM GATHERING")) kind = "FIRM GATHERING";
-            var c0 = new ShiftCall { Kind = kind, Raised = Time.time, Place = spot.name.ToUpperInvariant(), At = Snap(spot.at) };
+            var c0 = new ShiftCall { Kind = kind, Raised = Time.time, Place = spot.name.ToUpperInvariant(), At = Street(spot.at) };
             c0.Deadline = Time.time + (kind == "SHOPLIFTER" ? 40f : kind == "FIRM GATHERING" ? 80f : 60f) / diff;
             switch (kind)
             {
@@ -118,7 +119,7 @@ namespace HooliganManager.NewCity.Police
                 case "SHOPLIFTER":
                     c0.Group = SpawnGroup(op, root, "SHOPLIFTER", GroupSide.Home, 1, c0.At, .9f);
                     c0.Runner = c0.Group.Members[0]; c0.Runner.ForcedMood = (int)PersonMood.Violent; c0.Runner.Current = CrowdPerson.State.Fleeing; c0.Runner.Nickname = "shoplifter";
-                    var away = Snap(FleePoint(c0.At, spots));
+                    var away = PoliceOpenGround.Run(c0.At, FleePoint(c0.At, spots) - c0.At, 60f);   // 25 Dec: on the open street, in view
                     c0.Runner.Body.Sprint(away);
                     op.Radio("Control", $"Shoplifter running from {spot.name}."); break;
                 case "VANDALISM":
@@ -141,11 +142,16 @@ namespace HooliganManager.NewCity.Police
             if (c.Marker != null) c.Marker.Done = true;
             var g = c.Group; var follow = c.Runner ? c.Runner.transform : g && g.Members.Count > 0 && g.Members[0] ? g.Members[0].transform : null;
             Action<PoliceTeam> send;
-            if (c.Kind == "ARGUMENT" && c.Stage == 0) send = t => { var p = g.Members.Where(x => x && x.Free).OrderByDescending(x => x.Temper).FirstOrDefault(); if (p) op.StartCoroutine(PoliceActions.Talk(op, t, p)); };
+            if (c.Kind == "ARGUMENT" && c.Stage == 0) send = t => { var p = g.Members.Where(x => x && x.Free).OrderByDescending(x => x.Temper).FirstOrDefault(); if (!p) return;
+                // 25 Dec: the whole team goes; one of them does the talking, the others stand by
+                var from = t.Centre; if (Vector3.Distance(from, c.At) > 12f) op.Issue(t, TeamTask.Move, c.At + (from - c.At).normalized * 6f, null, null);
+                op.StartCoroutine(PoliceActions.Talk(op, t, p)); };
             else if (c.Kind == "SHOPLIFTER" || c.Kind == "VANDALISM") send = t => { var p = g.Members.FirstOrDefault(x => x && x.Arrestable); if (p) op.StartCoroutine(PoliceActions.Arrest(op, t, p, false)); };
             else send = t => op.Issue(t, c.Stage > 0 || c.Kind != "FIRM GATHERING" ? TeamTask.Intervene : TeamTask.Intervene, c.At, g, null);
             string label = c.Stage == 0 ? c.Kind : c.Kind == "ARGUMENT" ? "FIGHT" : c.Kind == "FIRM GATHERING" ? "FIRM" : "BRAWL";
-            c.Marker = op.AddMarker(follow, c.Stage == 0 && c.Kind == "ARGUMENT" ? "icon_people" : "icon_alert", label, c.At, send);
+            c.Marker = op.AddMarker(follow, c.Stage == 0 && c.Kind == "ARGUMENT" ? "icon_people" : "icon_alert", label, c.At, send,
+                () => op.NearestFreeTeam(follow ? follow.position : c.At, t => c.Kind == "SHOPLIFTER" ? t.Unit == UnitType.Dog : t.Unit != UnitType.Mounted && t.Unit != UnitType.Dog)   // 25 Dec: dogs for runners, patrols for the rest (one dog team did the whole shift)
+                      ?? op.NearestFreeTeam(follow ? follow.position : c.At, t => t.Unit != UnitType.Mounted));
         }
 
         /// <summary>22 Dec: a finished call's people walk away after 20 s and the group is destroyed once nobody of it is in custody or near a police team
@@ -223,7 +229,7 @@ namespace HooliganManager.NewCity.Police
         public static CrowdPerson TutorialOffender(PoliceOperation op, Transform root)
         {
             var team = op.Teams.FirstOrDefault(t => t) ; var from = team ? team.Centre : V(0, 0);
-            var at = Snap(from + D(0, 22));
+            var at = Street(from + D(0, 22));
             var g = SpawnGroup(op, root, "TROUBLEMAKER", GroupSide.Home, 1, at, .85f, null, .1f);
             var p = g.Members[0]; p.ForcedMood = (int)PersonMood.Violent; p.Nickname = "troublemaker";
             op.Radio("Control", "Man causing trouble ahead of you, Alpha. Tap him.");

@@ -316,7 +316,7 @@ public class BattleManager : MonoBehaviour
             var cp = go.AddComponent<TerritoryControlPoint>();
             cp.zoneName = names[i % names.Length];
             cp.detectionRadius = 8f;
-            cp.moneyReward = 1500 + i * 500;
+            cp.moneyReward = Mathf.Min(200, 120 + i * 20);
             cp.reputationReward = 10 + i * 2;
             cp.heatGained = 2;
 
@@ -1750,7 +1750,7 @@ public class BattleManager : MonoBehaviour
     private void GrantGangWipeReward(string firmName)
     {
         int level = LevelSystem.Instance != null ? LevelSystem.Instance.CurrentLevel : 1;
-        int reward = 1500 + level * 250;
+        int reward = Mathf.Min(200, 100 + level * 20);   // 25 Dec developer: prizes stay at £100-200
         int repGain = 8 + level * 2;
         sessionMoneyEarned += reward;
         sessionReputationGained += repGain;

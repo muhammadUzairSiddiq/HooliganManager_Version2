@@ -11,7 +11,7 @@ namespace HooliganManager.NewCity.Police
     public static class PoliceStation
     {
         public enum Track { Cells, Garage, Training }
-        static readonly int[] Cost = { 1500, 3500, 7000 };
+        static readonly int[] Cost = { 300, 600, 1200 };
         static readonly int[] RankNeeded = { 0, 1, 2 };   // Constable, Sergeant, Inspector
 
         public static int Level(PoliceCareer c, Track t) => t == Track.Cells ? c.upCells : t == Track.Garage ? c.upGarage : c.upTraining;
@@ -56,65 +56,63 @@ namespace HooliganManager.NewCity.Police
 
         /// <summary>Arrest-time factor for <see cref="PoliceOperation.CuffSeconds"/>: 1.0, 0.9, 0.8, 0.7 by Training level.</summary>
         public static float CuffFactor(PoliceCareer c) => 1f - .1f * c.upTraining;
+        /// <summary>25 Dec: Garage 2 and 3 were sold without doing anything. Vans drive 20% / 40% faster.</summary>
+        public static float VanFactor(PoliceCareer c) => c.upGarage >= 3 ? 1.4f : c.upGarage >= 2 ? 1.2f : 1f;
     }
 }
 
 namespace HooliganManager.NewCity.Police
 {
+    using HooliganManager.UIKit.Wp15;
     using UnityEngine.UI;
 
-    /// <summary>The STATION sheet (opened from the report card): the three tracks, their level and a BUY button each. Built on demand, legacy uGUI like <see cref="PoliceHud"/>.</summary>
+    /// <summary>The STATION page (opened from the result): the three tracks, their level and one buy button each.
+    /// 25 Dec: new UI (it was the old grey sheet) and closing it brings the result back, so nobody is left in a finished mission.</summary>
     public sealed class PoliceStationPanel : MonoBehaviour
     {
-        PoliceCareer career; GameObject panel; readonly List<(Text t, Button b, Text bt, PoliceStation.Track track)> rows = new List<(Text, Button, Text, PoliceStation.Track)>(); Text head, msg;
+        PoliceCareer career; System.Action closed; RectTransform box;
 
-        public static PoliceStationPanel Show(PoliceCareer c, Transform parent)
+        public static PoliceStationPanel Show(PoliceCareer c, Transform parent, System.Action onClosed = null)
         {
-            var go = new GameObject("Police Station Panel"); go.transform.SetParent(parent, false);
-            var p = go.AddComponent<PoliceStationPanel>(); p.career = c; p.Build(); return p;
+            var go = new GameObject("WP15 Police station"); go.transform.SetParent(parent, false);
+            var p = go.AddComponent<PoliceStationPanel>(); p.career = c; p.closed = onClosed;
+            var safe = Wp15Ui.CanvasRoot("WP15 Police station canvas", go.transform, 30400, out _);
+            var dim = Wp15Ui.Dim(safe.parent); dim.transform.SetAsFirstSibling();
+            p.box = Wp15Ui.Panel("Station", safe, Wp15Anchor.Center, 0, 0, 1500, 900).rectTransform;
+            p.Refresh(null); return p;
         }
 
-        void Build()
+        void Refresh(string message)
         {
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            var cgo = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); cgo.transform.SetParent(transform, false);
-            var cv = cgo.GetComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay; cv.sortingOrder = 55;
-            var sc = cgo.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920, 1080); sc.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;   // 24 Dec: one 16:9 rule
-            panel = cgo; var bg = Make("Panel", cgo.transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(1100, 560), new Color(.04f, .06f, .08f, .96f));
-            head = Label(bg, font, 30, TextAnchor.UpperCenter, new Vector2(0, -16), new Vector2(1060, 44));
+            for (int i = box.childCount - 1; i >= 0; i--) { var old = box.GetChild(i); if (old.name.StartsWith("St_")) { old.SetParent(null); Destroy(old.gameObject); } }
+            var page = Wp15Ui.Rect("St_Page", box); Wp15Ui.Fill(page);
+            Wp15Ui.Text(page, "Police station", Wp15Anchor.TopLeft, 50, 34, 800, 80, 64, Color.white, true);
+            Wp15Ui.Text(page, message ?? "Upgrades stay for good.", Wp15Anchor.TopLeft, 50, 116, 900, 44, 30, Wp15Glass.Body);
+            Wp15Ui.Text(page, "\u00A3" + career.budget.ToString("N0"), Wp15Anchor.TopRight, 50, 34, 500, 80, 56, Wp15Glass.Gold, true, TMPro.TextAlignmentOptions.MidlineRight);
+            Wp15Ui.Text(page, career.rank, Wp15Anchor.TopRight, 50, 116, 500, 44, 30, Wp15Glass.Muted, false, TMPro.TextAlignmentOptions.MidlineRight);
+            string[] icons = { "cell", "van", "helmet" }, names = { "Cells", "Garage", "Training" };
             for (int i = 0; i < 3; i++)
             {
-                var tr = (PoliceStation.Track)i; float y = -90 - i * 110;
-                var t = Label(bg, font, 24, TextAnchor.MiddleLeft, new Vector2(-520, y), new Vector2(760, 90), new Vector2(.5f, 1));
-                var b = Make("Buy", bg, new Vector2(.5f, 1), new Vector2(380, y - 5), new Vector2(260, 80), new Color(.16f, .2f, .24f, 1f));
-                var bt = Label(b, font, 24, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(260, 80), new Vector2(.5f, .5f)); bt.text = "BUY";
-                var btn = b.gameObject.AddComponent<Button>(); btn.onClick.AddListener(() => { if (!PoliceStation.Buy(career, tr)) msg.text = PoliceStation.CannotBuy(career, tr) ?? ""; else msg.text = "UPGRADED"; Refresh(); });
-                rows.Add((t, btn, bt, tr));
+                var track = (PoliceStation.Track)i; int level = PoliceStation.Level(career, track); var why = PoliceStation.CannotBuy(career, track);
+                var row = Wp15Ui.Panel("Row_" + names[i], page, Wp15Anchor.TopLeft, 50, 190 + i * 180, 1400, 162).rectTransform;
+                Wp15Ui.Image("Icon", row, Wp15Anchor.Left, 24, 0, 110, 110, Wp15Atlas.Icon(icons[i]), Color.white).preserveAspect = true;
+                Wp15Ui.Text(row, names[i], Wp15Anchor.TopLeft, 160, 24, 420, 56, 44, Color.white, true);
+                Wp15Ui.Text(row, Effect(track, level), Wp15Anchor.TopLeft, 160, 86, 640, 42, 29, Wp15Glass.Body);
+                for (int k = 0; k < 3; k++) Wp15Ui.Image("Pip" + k, row, Wp15Anchor.Right, 380 + (2 - k) * 62, 0, 52, 22, Wp15Atlas.Get("pill"), k < level ? Wp15Theme.Hex(0x3FA2FF) : Wp15Theme.Current.track).type = Image.Type.Sliced;
+                var buy = Wp15Ui.Button(row, level >= 3 ? "Max" : why == "RANK TOO LOW" ? (level == 1 ? "Sergeant" : "Inspector") : "\u00A3" + PoliceStation.NextCost(career, track).ToString("N0"), why == "RANK TOO LOW" ? "lock" : null, Wp15Accent.Police, Wp15ButtonSize.Medium, Wp15Anchor.Right, 26, 0, 310);
+                buy.name = "Btn_Buy_" + names[i]; buy.Interactable = why == null; int n = i;
+                buy.Clicked += () => Refresh(PoliceStation.Buy(career, track) ? names[n] + " upgraded" : "Not enough money yet");
             }
-            msg = Label(bg, font, 24, TextAnchor.MiddleCenter, new Vector2(0, -430), new Vector2(1000, 40), new Vector2(.5f, 1));
-            var close = Make("Close", bg, new Vector2(.5f, 0), new Vector2(0, 16), new Vector2(240, 70), new Color(.16f, .2f, .24f, 1f));
-            Label(close, font, 26, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(240, 70), new Vector2(.5f, .5f)).text = "CLOSE";
-            close.gameObject.AddComponent<Button>().onClick.AddListener(() => Destroy(gameObject));
-            Refresh();
+            var back = Wp15Ui.Button(page, "Back", "back", Wp15Accent.Steel, Wp15ButtonSize.Medium, Wp15Anchor.Bottom, 0, 34, 360); back.name = "Btn_StationBack";
+            back.Clicked += () => { var after = closed; Destroy(gameObject); after?.Invoke(); };
         }
 
-        void Refresh()
+        /// <summary>What the next level brings (or what the full track gives), in one short line.</summary>
+        static string Effect(PoliceStation.Track t, int level)
         {
-            head.text = $"STATION · {career.rank} · budget £{career.budget:N0}";
-            foreach (var r in rows) { r.t.text = PoliceStation.Describe(career, r.track); r.bt.text = PoliceStation.Level(career, r.track) >= 3 ? "MAX" : "BUY £" + PoliceStation.NextCost(career, r.track).ToString("N0"); }
-        }
-
-        static RectTransform Make(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color c)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(parent, false);
-            var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = rt.pivot = anchor; rt.anchoredPosition = pos; rt.sizeDelta = size; go.GetComponent<Image>().color = c; return rt;
-        }
-
-        static Text Label(RectTransform parent, Font font, int size, TextAnchor align, Vector2 pos, Vector2 box, Vector2? anchor = null)
-        {
-            var go = new GameObject("Text", typeof(RectTransform), typeof(Text)); go.transform.SetParent(parent, false);
-            var a = anchor ?? new Vector2(.5f, 1); var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = rt.pivot = a; rt.anchoredPosition = pos; rt.sizeDelta = box;
-            var t = go.GetComponent<Text>(); t.font = font; t.fontSize = size; t.alignment = align; t.color = Color.white; t.raycastTarget = false; t.horizontalOverflow = HorizontalWrapMode.Wrap; return t;
+            if (t == PoliceStation.Track.Cells) return level >= 3 ? "10 prisoners fit" : $"Room for {4 + 2 * level} prisoners, next {6 + 2 * level}";
+            if (t == PoliceStation.Track.Garage) return level == 0 ? "Next: a third van" : level == 1 ? "Next: vans 20% faster" : level == 2 ? "Next: vans 40% faster" : "Three vans, 40% faster";
+            return level == 0 ? "Next: arrests 10% faster" : level == 1 ? "Next: 20% faster, riot gear" : level == 2 ? "Next: one more officer in every team" : "Fully trained";
         }
     }
 }

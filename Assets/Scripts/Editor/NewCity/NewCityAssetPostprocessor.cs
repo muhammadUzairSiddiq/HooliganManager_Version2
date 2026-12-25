@@ -42,7 +42,7 @@ sealed class NewCityAssetPostprocessor : AssetPostprocessor
         importer.meshCompression = ModelImporterMeshCompression.Low;
         importer.optimizeMeshPolygons = true;
         importer.optimizeMeshVertices = true;
-        importer.isReadable = false;
+        importer.isReadable = NormalizedPath.Contains("/Vehicles/");   // 25 Dec: vans and traffic cars are merged while the game runs; unreadable parts merge into an empty mesh (invisible van)
         importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
         importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
     }

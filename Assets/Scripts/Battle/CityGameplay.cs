@@ -680,8 +680,8 @@ public sealed class CityGameplay : MonoBehaviour
         if(remaining==0)
         {
             defending=false;var d=GameManager.Data;
-            if(!d.HomeDefenceCompleted){d.HomeDefenceCompleted=true;d.Money+=1500;d.Reputation+=5;GameManager.Save();}
-            PostEvent("HOME DEFENDED +£1,500 / +5 REP");
+            if(!d.HomeDefenceCompleted){d.HomeDefenceCompleted=true;d.Money+=200;d.Reputation+=5;GameManager.Save();}
+            PostEvent("HOME DEFENDED +£200 / +5 REP");
             // Mid-mission this is a feed line and a marker, not a screen; the mission-complete card still shows.
             if(!CheckCampaignCompletion())
                 AgentSelectionManager.CreateCommandMarker(Home,LandscapeUI.Green,"HQ SECURED");

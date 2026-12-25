@@ -48,6 +48,7 @@ namespace HooliganManager.UIKit.Wp15
             var widths = new float[n]; float row = 0f;
             for (int i = 0; i < n; i++) { widths[i] = Mathf.Clamp(150f + options[i].label.Length * 19f, 250f, 430f); row += widths[i] + (i > 0 ? 18f : 0f); }
             if (!wide && title.Length < 30 && title.IndexOf('<') < 0 && title.IndexOf('\n') < 0) title = title.ToUpperInvariant();   // a name on a card always reads the same way
+            title = System.Text.RegularExpressions.Regex.Replace(title, @" #\d+", "");   // "EAST END CREW #1": the number is only the game's own
             int lines = Mathf.Max(1, title.Split('\n').Length + title.Length / (wide ? 62 : 46));
             float titleH = wide ? Mathf.Clamp(lines * 42f, 60f, 230f) : Mathf.Clamp(lines * 40f, 64f, 124f);
             float w = Mathf.Clamp(Mathf.Max(row + 64f, wide ? 980f : 760f), 760f, 1840f), h = titleH + 96f + 62f;

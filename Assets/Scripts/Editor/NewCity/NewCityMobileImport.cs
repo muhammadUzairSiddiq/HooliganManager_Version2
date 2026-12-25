@@ -179,7 +179,7 @@ namespace HooliganManager.NewCity
                     else if (imp is ModelImporter mi)
                     {
                         mdlTotal++;
-                        if (RuntimeReadRisk(path)) { mdlSkipped++; notes.Add("model skipped (runtime-read risk): " + path); continue; }
+                        if (RuntimeReadRisk(path) || path.Contains("/Vehicles/")) { mdlSkipped++; notes.Add("model skipped (runtime-read risk): " + path); continue; }
                         bool needs = mi.isReadable || mi.meshCompression != ModelImporterMeshCompression.Medium
                             || mi.importCameras || mi.importLights;
                         if (needs)

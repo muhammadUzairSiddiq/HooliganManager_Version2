@@ -110,7 +110,7 @@ public static class CityOperationsLedger
             case CityOperationType.ObservePolice:d.CityIntel=Mathf.Min(10,d.CityIntel+1);d.PoliceHeat=Mathf.Max(0,d.PoliceHeat-2);break;
             case CityOperationType.PrepareTransport:d.TransportPrepared=true;break;
             case CityOperationType.FirstAid:d.CitySupplies=Mathf.Max(0,d.CitySupplies-1);break;
-            case CityOperationType.PrepareStadium:d.StadiumAccessPrepared=true;d.Reputation+=3;d.Money+=300;break;
+            case CityOperationType.PrepareStadium:d.StadiumAccessPrepared=true;d.Reputation+=3;d.Money+=150;break;
         }
         CampaignMissions.CompleteOperation(d,type);
         if(!d.CompletedCityOperations.Contains(type.ToString()))d.CompletedCityOperations.Add(type.ToString());
@@ -459,7 +459,7 @@ public sealed class CityOperationsSystem : MonoBehaviour
         CityOperationType.GatherSupplies=>"SUPPLIES +2",CityOperationType.CollectTickets=>"CREW TICKETS SECURED",
         CityOperationType.CommunityEvent=>"REP +2 / SOCIAL +2 / HEAT -1",CityOperationType.ObservePolice=>"INTEL +1 / HEAT -2",
         CityOperationType.PrepareTransport=>"TRANSPORT READY",CityOperationType.FirstAid=>"20 HP RESTORED",
-        CityOperationType.PrepareStadium=>"STADIUM READY / £300 / REP +3",_=>"COMPLETE"
+        CityOperationType.PrepareStadium=>"STADIUM READY / £150 / REP +3",_=>"COMPLETE"
     };
 }
 

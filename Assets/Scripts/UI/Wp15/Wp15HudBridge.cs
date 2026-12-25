@@ -198,11 +198,24 @@ namespace HooliganManager.UIKit.Wp15
             if (police) police.ShowCommands(false);
             int nt = hud.NextTarget();
             string next = nt == 0 ? "Next shift" : nt == op.MissionNo ? (op.Failed ? "Retry mission" : "Replay") : "Next mission";
+            if (op.MissionNo >= PoliceLessons.First && op.MissionNo < PoliceLessons.Last)
+            {   // 25 Dec: a first-time player gets one result and one button, not four
+                int n = op.MissionNo - PoliceLessons.First + 1;
+                if (!op.Failed && Wp15LevelBanner.TakeOver(hud.NextTap)) return true;
+                Wp15Result.Show(new Wp15ResultSpec
+                {
+                    victory = !op.Failed, mode = Wp15HudMode.Police, title = op.Failed ? "Try again" : "Level " + n + " complete", subtitle = op.Failed ? (n == 3 ? "He got away. One more go." : "Not yet. One more go.") : StoryLines.Outro(PlayerProgression.Mode.Police, n),
+                    stats = new[] { ("Public order", op.PublicOrder.ToString("0")), ("Arrests", op.Arrests.ToString()) },
+                    choices = new[] { new Wp15ResultChoice(op.Failed ? "Retry" : "Next level", Wp15Accent.Police, hud.NextTap, "police.report.next", "play") },
+                });
+                return true;
+            }
             Wp15Result.Show(new Wp15ResultSpec
             {
-                victory = !op.Failed, mode = Wp15HudMode.Police,
-                title = op.Failed ? "Operation failed" : "Shift complete",
-                subtitle = op.Failed ? "Public order reached 0" : op.Title + " \u00B7 grade " + op.Grade,
+                victory = !op.Failed && op.Grade != "D", mode = Wp15HudMode.Police,   // 25 Dec: a D had a gold cup, two stars and "Shift complete" while the next mission stayed shut
+                stars = op.Grade == "A" ? 3 : op.Grade == "B" ? 2 : 1,
+                title = op.Failed ? "Operation failed" : op.Grade == "D" ? "Not enough" : "Shift complete",
+                subtitle = op.Failed ? "Public order reached 0" : op.Grade == "D" ? "Grade D \u00B7 " + (op.PublicOrder < 40f ? "public order 40" : "one more goal") + " gives you a C" : op.Title + " \u00B7 grade " + op.Grade,
                 stats = new[]
                 {
                     ("Public order", op.PublicOrder.ToString("0")),
@@ -213,8 +226,8 @@ namespace HooliganManager.UIKit.Wp15
                 choices = new[]
                 {
                     new Wp15ResultChoice("Retry", Wp15Accent.Steel, () => PoliceMode.Retry(), "police.report.retry", "regroup"),
-                    new Wp15ResultChoice("Station", Wp15Accent.Steel, () => { if (op && op.Career != null) PoliceStationPanel.Show(op.Career, hud.transform); }, "police.report.station"),
-                    new Wp15ResultChoice("Continue", Wp15Accent.Steel, null, "police.report.continue"),
+                    new Wp15ResultChoice("Station", Wp15Accent.Steel, () => { if (op && op.Career != null) PoliceStationPanel.Show(op.Career, hud.transform, () => PoliceReport(hud, op)); }, "police.report.station"),
+                    new Wp15ResultChoice("Menu", Wp15Accent.Steel, () => { var s = UnityEngine.Object.FindFirstObjectByType<PoliceScreenHud>(); if (s) s.ExitToMenu(); }, "police.report.continue"),   // 25 Dec: "Continue" only closed the result and left the player in a finished mission
                     new Wp15ResultChoice(next, Wp15Accent.Police, hud.NextTap, "police.report.next", "play"),
                 },
             });

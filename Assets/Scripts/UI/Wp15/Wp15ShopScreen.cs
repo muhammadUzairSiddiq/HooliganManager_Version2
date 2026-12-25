@@ -149,7 +149,7 @@ namespace HooliganManager.UIKit.Wp15
         /// <summary>Login day tile: claimed = green glass (faded), today = gold glass + glow (tap to claim), later = plain glass, day 7 = gold edge.</summary>
         RectTransform Day(Transform parent, Wp15ShopCard d, int i)
         {
-            bool today = i == Source.LoginDayIndex && !d.owned, big = i == 6;
+            bool today = i == Source.LoginDayIndex && !d.owned && Source.LoginReady, next = i == Source.LoginDayIndex && !today && !d.owned, big = i == 6;
             Color fill = d.owned ? new Color(.16f, .78f, .43f, .22f) : today ? new Color(.95f, .71f, .27f, .42f) : new Color(1, 1, 1, .08f);
             var tile = Wp15Ui.Image("Day" + i, parent, Wp15Glass.Row, fill); tile.type = Image.Type.Sliced;
             var rt = tile.rectTransform;
@@ -164,7 +164,7 @@ namespace HooliganManager.UIKit.Wp15
                 var ring = Wp15Ui.Image("Ring", rt, Wp15Glass.Ring, d.owned ? new Color(.36f, .92f, .59f, .5f) : today ? Wp15Glass.Gold : new Color(.91f, .69f, .29f, .5f));
                 ring.type = Image.Type.Sliced; ring.pixelsPerUnitMultiplier = today ? 1.6f : 3f; Wp15Ui.Fill(ring.rectTransform); ring.raycastTarget = false;
             }
-            var eb = Wp15Ui.Text(rt, today ? "TODAY" : "DAY " + (i + 1), Wp15Anchor.Top, 0, 18, 220, 30, 23, d.owned ? Green : today || big ? Wp15Glass.Gold : Wp15Glass.Muted, false, TextAlignmentOptions.Center);
+            var eb = Wp15Ui.Text(rt, today ? "TODAY" : next ? "TOMORROW" : "DAY " + (i + 1), Wp15Anchor.Top, 0, 18, 220, 30, 23, d.owned ? Green : today || big ? Wp15Glass.Gold : Wp15Glass.Muted, false, TextAlignmentOptions.Center);
             eb.characterSpacing = 18; eb.fontStyle = FontStyles.Bold;
             Wp15Ui.Image("Icon", rt, Wp15Anchor.Center, 0, 4, 100, 100, Wp15Atlas.Get(d.sprite), Color.white).preserveAspect = true;
             // a combined reward ("+3 +£500"): main amount big, the extra on a small line under it
@@ -175,8 +175,11 @@ namespace HooliganManager.UIKit.Wp15
             mt.textWrappingMode = TextWrappingModes.NoWrap;
             if (extra != null) { var ex = Wp15Ui.Text(rt, extra, Wp15Anchor.Bottom, 0, 10, 220, 30, 24, Wp15Glass.GoldLight, true, TextAlignmentOptions.Center); ex.textWrappingMode = TextWrappingModes.NoWrap; }
             if (d.owned) { var cg = tile.gameObject.AddComponent<CanvasGroup>(); cg.alpha = .7f; }
-            if (today && Source.LoginReady)
-            {
+            if (today)
+            {   // 25 Dec: the tile did not take touches at all, so the daily reward could never be claimed
+                tile.raycastTarget = true; tile.name = "Btn_ClaimDaily"; mt.rectTransform.anchoredPosition += new Vector2(0, 48); if (extra != null) mt.rectTransform.anchoredPosition += new Vector2(0, 8);
+                if (tile.transform.Find("Icon") is RectTransform ic) { ic.sizeDelta = new Vector2(74, 74); ic.anchoredPosition = new Vector2(0, 30); }
+                var claim = Wp15Ui.Button(rt, "Claim", null, Wp15Accent.Firm, Wp15ButtonSize.Small, Wp15Anchor.Bottom, 0, 8, 176); { var cr = (RectTransform)claim.transform; cr.sizeDelta = new Vector2(176, 58); } claim.Clicked += () => Source.ClaimLogin();
                 var b = tile.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None;
                 b.onClick.AddListener(() => Source.ClaimLogin());
                 tile.gameObject.AddComponent<Wp15Breathe>().amount = .03f;
@@ -266,7 +269,8 @@ namespace HooliganManager.UIKit.Wp15
             float btnBottom = 36, subBottom = btnBottom + T.buttonHeight + 22, titleBottom = subBottom + (sub ? 44 : 0), iconBottom = titleBottom + 78;
             if (sub) Wp15Ui.Text(card.transform, c.subtitle, Wp15Anchor.Bottom, 0, subBottom, 400, 40, 33, Wp15Glass.Body, false, TextAlignmentOptions.Center).enableAutoSizing = true;
             var tt = Wp15Ui.Text(card.transform, c.title, Wp15Anchor.Bottom, 0, titleBottom, 400, 74, 70, T.text, true, TextAlignmentOptions.Center);
-            tt.enableAutoSizing = true; tt.fontSizeMin = 34; tt.textWrappingMode = TextWrappingModes.NoWrap;
+            tt.enableAutoSizing = true; tt.fontSizeMin = 28; tt.textWrappingMode = TextWrappingModes.NoWrap;
+            { var r = tt.rectTransform; float y = r.anchoredPosition.y; r.anchorMin = new Vector2(.05f, 0); r.anchorMax = new Vector2(.95f, 0); r.sizeDelta = new Vector2(0, 74); r.anchoredPosition = new Vector2(0, y); }   // five narrow cards: "+2 SUPPLIES" ran over the edge
             var iconBox = Wp15Ui.Rect("IconBox", card.transform); Wp15Ui.Fill(iconBox, 30, iconBottom, 30, 76);
             var icon = Wp15Ui.Image("Icon", iconBox, Wp15Atlas.Get(c.sprite), c.locked && !c.adButton ? new Color(1, 1, 1, .4f) : Color.white);
             Wp15Ui.Fill(icon.rectTransform); icon.preserveAspect = true;

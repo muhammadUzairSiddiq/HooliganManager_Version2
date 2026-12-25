@@ -29,3 +29,6 @@
 - [Designer + senior producer role (24 Dec)](hooligan-designer-producer-role.md) — Claude is game designer + senior producer, makes decisions itself; asks only for IDs, sign-ins, downloads/deletes
 - [Tutorial strict lock (25 Dec)](hooligan-tutorial-strict-lock.md) — only the shown step or Skip reacts; natural idle/walk; thin outlines
 - [Home first, then Away level 1 (25 Dec)](hooligan-home-then-away-crew-care.md) — never auto-move to a new mode; Crew page = recovery, power-ups, upgrades, some by reward ad
+- [Test safety and traps (25 Dec)](hooligan-test-safety-and-traps.md) — Police save is separate; no .cs edits in Play; combined meshes not in git; 8 GB RAM stalls
+- [Police: open street, camera, van (25 Dec)](hooligan-police-tutorial-open-street.md) — tasks in the open, camera follows officers, van leaves with prisoner, tutorials for all levels
+- [Prizes £100-200, client pictures (25 Dec)](hooligan-prizes-100-200.md) — no reward above £200; showcase = 4 clean shots with headings

@@ -225,6 +225,15 @@ public class CameraPanTouchOnly : MonoBehaviour
     void Update()
     {
         HandleWheel();
+        // 25 Dec (developer, first lesson seen from far away): anything that blocks world TAPS also froze the camera, so the lesson's own shot
+        // never arrived. While a lesson holds the screen the camera always finishes its shot; the player's fingers stay locked out.
+        if (HooliganManager.UIKit.Wp15.Wp15Ftue.Locked && !LiveMiniMap.IsExpanded)
+        {
+            _wheelGliding = false; if (lockRotationEveryFrame) LockIsometric();
+            var shot = _targetPosition; shot.y = Mathf.Clamp(shot.y, camMinHeight, camMaxHeight);
+            transform.position = Vector3.SmoothDamp(transform.position, shot, ref _velocity, _smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+            return;
+        }
         // Fullscreen town map owns input — do not move the main camera.
         if (LiveMiniMap.IsExpanded || AgentSelectionManager.BlocksWorldTap() || Time.timeScale == 0)
         {

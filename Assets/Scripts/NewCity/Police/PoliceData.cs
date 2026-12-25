@@ -58,7 +58,7 @@ namespace HooliganManager.NewCity.Police
         public int mission = 1;
         public string rank = "Constable";
         public int xp;
-        public int budget = 5000;
+        public int budget = 1000;
         public int cells = 4;
         public int cellsUsed;
         public int vans = 2;
@@ -92,14 +92,14 @@ namespace HooliganManager.NewCity.Police
             c.teams.Add(new TeamRecord { letter = "M", unit = UnitType.Mounted, size = 2 });
             c.teams.Add(new TeamRecord { letter = "K9", unit = UnitType.Dog, size = 2 });
             c.firms.Add(new FirmRecord { name = "Riverside", strength = 16 });
-            c.firms.Add(new FirmRecord { name = "Portgate*", strength = 14 });
+            c.firms.Add(new FirmRecord { name = "Portgate", strength = 14 });
             c.firms.Add(new FirmRecord { name = "North End", strength = 10 });
             return c;
         }
 
         public FirmRecord Firm(string name)
         {
-            foreach (var f in firms) if (f.name == name) return f;
+            foreach (var f in firms) { if (f.name != null && f.name.EndsWith("*")) f.name = f.name.TrimEnd('*'); if (f.name == name) return f; }   // 26 Dec: the star marked a working name and was readable in the game; older saves still have it
             var n = new FirmRecord { name = name, strength = 12 };
             firms.Add(n); return n;
         }

@@ -39,7 +39,7 @@ namespace HooliganManager.NewCity.Police
         {
             int cur = op.MissionNo; var c = op.Career;
             if (cur == 0) return 0;
-            if (cur >= PoliceLessons.First) { if (op.Failed || c == null) return cur; return c.lesson >= 7 && PoliceLessons.NextLater(c) == null ? 1 : PoliceLessons.First + c.lesson; }   // 23 Dec: next lesson, then the campaign
+            if (cur >= PoliceLessons.First) { if (op.Failed || c == null) return cur; return c.lesson >= 7 && PoliceLessons.NextLater(c) == null ? Mathf.Clamp(c.mission, 1, PoliceCampaign.All.Length) : PoliceLessons.First + c.lesson; }   // 23 Dec: next lesson, then the campaign
             if (c != null && !op.Failed && c.mission > cur) return cur + 1 > PoliceCampaign.All.Length ? 0 : cur + 1;
             return cur;
         }
@@ -157,7 +157,7 @@ namespace HooliganManager.NewCity.Police
             {
                 int idx = k;
                 var b = Button(crt, "", new Vector2(0, 0), new Vector2(16 + k * 280, 10), new Vector2(268, 96), () => ContextTap(idx), new Vector2(0, 0));
-                contextButtons.Add(b);
+                b.b.name = "Old_Context" + k; contextButtons.Add(b);
             }
 
             // toast + report
@@ -329,7 +329,9 @@ namespace HooliganManager.NewCity.Police
                 }
 
             bool showCtx = op.Ctx != PoliceOperation.Context.None && !op.Finished;
-            if (contextBar.activeSelf != showCtx) contextBar.SetActive(showCtx);
+            bool newBar = HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled; if (newBar && !context) context = HooliganManager.UIKit.Wp15.Wp15PoliceContext.Create(transform, i => ContextTap(i));
+            if (contextBar.activeSelf != (showCtx && !newBar)) contextBar.SetActive(showCtx && !newBar);
+            if (newBar && !showCtx) context.Show(false, null, null, null);
             if (showCtx)
             {
                 string[] labels; string read;
@@ -341,8 +343,14 @@ namespace HooliganManager.NewCity.Police
                     read = g ? $"{g.Title} ({g.LiveCount}) · {(g.Anger > .75f ? "ANGRY" : g.Anger > .45f ? "ROWDY" : "CALM")}" : "";
                 }
                 else { var m = op.CtxMarker; var s = m?.Suggest?.Invoke() ?? (m != null ? op.NearestFreeTeam(m.Position) : null); labels = new[] { "SEND" + (s ? " " + s.Letter : ""), "CLOSE", "" }; read = m?.Text ?? ""; }
-                Set(contextRead, read);
-                for (int k = 0; k < contextButtons.Count; k++)
+                if (newBar)
+                {
+                    if (op.Ctx == PoliceOperation.Context.Marker) { labels[0] = labels[0].Length > 5 ? "Send Team " + labels[0].Substring(5) : "No team free"; labels[1] = Nice(labels[1]); }
+                    else for (int k = 0; k < labels.Length; k++) labels[k] = Nice(labels[k].Split((char)10)[0]);
+                    context.Show(true, op.Ctx.ToString(), Nice(read), labels);
+                }
+                else Set(contextRead, read);
+                for (int k = 0; !newBar && k < contextButtons.Count; k++)
                 {
                     bool on = !string.IsNullOrEmpty(labels[k]);
                     if (contextButtons[k].b.gameObject.activeSelf != on) contextButtons[k].b.gameObject.SetActive(on);
@@ -369,6 +377,8 @@ namespace HooliganManager.NewCity.Police
         }
         bool reportShown;
 
+        HooliganManager.UIKit.Wp15.Wp15PoliceContext context;
+        static string Nice(string s) => string.IsNullOrEmpty(s) ? "" : s.Substring(0, 1) + s.Substring(1).ToLowerInvariant();
         string Best(CrowdGroup g, TeamTask task, string label)
         {
             var t = g ? op.BestFor(g, task) : null;

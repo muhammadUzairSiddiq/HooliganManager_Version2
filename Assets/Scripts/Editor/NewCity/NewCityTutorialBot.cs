@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using HooliganManager.NewCity.Police;
 using HooliganManager.UIKit.Wp15;
 using UnityEditor;
 using UnityEngine;
@@ -24,6 +25,7 @@ namespace HooliganManager.NewCity.EditorTools
     public static class NewCityTutorialBot
     {
         const string Key = "HM.TutorialBot", LastKey = "HM.TutorialBot.Last", Save = "Artifacts/NewCity/tutorial-save.json", Qa = "HM_QA_TUT_";
+        const string PoliceFile = "Artifacts/NewCity/tutorial-police-save.json";
         public const string Report = "Artifacts/NewCity/tutorial-play.txt", Shots = "Artifacts/NewCity/Captures/Tutorial/";
         static readonly NewCityPlayRunner runner;
         static readonly List<string> log = new List<string>(), errors = new List<string>();
@@ -32,15 +34,18 @@ namespace HooliganManager.NewCity.EditorTools
         static NewCityTutorialBot()
         {
             runner = new NewCityPlayRunner(Key, Run, Finish) { TimeoutSeconds = 560 };
-            if (SessionState.GetBool(Key, false)) SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Save);
+            if (SessionState.GetBool(Key, false)) { SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Save); PoliceSave.OverridePath = Path.GetFullPath(PoliceFile); }   // 25 Dec: the Police career has its own file and its own switch
         }
 
         public static bool Handles(string c) => c == "tutorial-play" || c.StartsWith("tutorial-play:");
         public static void Begin(string c)
         {
             SessionState.SetBool(Key + ".skip", c.EndsWith("skip")); if (c.EndsWith("skip")) c = "tutorial-play:1-1";   // presses "Skip tutorial" on the first step
+            bool police = c.StartsWith("tutorial-play:police"); SessionState.SetBool(Key + ".police", police); if (police) c = "tutorial-play:menu" + (c.Length > 20 ? c.Substring(20) : "1-3");   // tutorial-play:police1-3 = menu, Play, Police, lessons 1-3
+            bool menu = c.StartsWith("tutorial-play:menu"); SessionState.SetBool(Key + ".menu", menu); if (menu) c = "tutorial-play:" + (c.Length > 18 ? c.Substring(18) : "1-3");   // tutorial-play:menu1-3 = no save, through the main menu
+            runner.StartScenePath = menu ? "Assets/Scenes/MainMenu.unity" : null;
             SessionState.SetString(LastKey, c.Contains(":") ? c.Substring(c.IndexOf(':') + 1) : "1-5");
-            foreach (var p in new[] { Save, Save + ".police.json", Save + ".police.json.bak" }) if (File.Exists(p)) File.Delete(p);
+            foreach (var p in new[] { Save, Save + ".police.json", Save + ".police.json.bak", PoliceFile }) if (File.Exists(p)) File.Delete(p);
             Directory.CreateDirectory(Shots); foreach (var f in Directory.GetFiles(Shots, "*.png")) File.Delete(f);
             SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Save);
             var range = SessionState.GetString(LastKey, "1-5").Split('-'); int first = int.Parse(range[0]);
@@ -48,7 +53,7 @@ namespace HooliganManager.NewCity.EditorTools
             RecoveryProgression.Begin(d);
             for (int i = 0; i < RecoveryProgression.StarterCrew; i++) d.RecruitedAgents.Add(new AgentData("Level Member " + (i + 1), i));
             PlayerProgression.Ensure(d); d.ProgHooligan = first;
-            SaveDataInLocal.DataSave(d);
+            if (!menu) SaveDataInLocal.DataSave(d);
             runner.Begin();
         }
 
@@ -156,6 +161,125 @@ namespace HooliganManager.NewCity.EditorTools
             if (!BattleManager.instance || !CityGameplay.HomeMode) { leaks++; Say("LEAK the player was taken away from Home"); }
         }
 
+        /// <summary>The way a new player comes in: no save, main menu, a look at the Crew page and back, Play, Home.</summary>
+        static IEnumerator FromMenu(params string[] words)
+        {
+            t0 = Time.realtimeSinceStartup;
+            yield return NewCityPlayRunner.Until(() => UnityEngine.Object.FindFirstObjectByType<Wp15MainMenuScreen>(), 60); yield return 3f; Shot("menu"); yield return .4f;
+            if (words.Length == 0) words = new[] { "Collect", "Claim", "Crew", "IconBtn_Back", "Play|Start", "Home" };
+            foreach (var word in words)
+            {
+                Component b = null; float until = Time.realtimeSinceStartup + (word == "Collect" || word == "Claim" ? .5f : 6f);
+                while (!(b = UnityEngine.Object.FindObjectsByType<Wp15Button>(FindObjectsSortMode.None).Cast<Component>().Concat(UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)).FirstOrDefault(x => word.Split('|').Any(w => x.name.Equals(w, StringComparison.OrdinalIgnoreCase) || x.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text.StartsWith(w, StringComparison.OrdinalIgnoreCase)))
+                    && Top(Centre((RectTransform)x.transform)) is GameObject g && g.transform.IsChildOf(x.transform))) && Time.realtimeSinceStartup < until) yield return .15f;
+                if (!b) { Say("menu: no button " + word); if (word == "Play|Start" || word == "Home" || word == "Police") { leaks++; throw new Exception("menu: no button " + word); } continue; }
+                var at = Centre((RectTransform)b.transform); Say("menu tap " + word); yield return Press(at, at); yield return 1.5f; Shot("menu_" + word.Split('|')[0]); yield return .3f;
+            }
+        }
+        /// <summary>25 Dec: Police from the menu the way a new player plays it: only the hand's target is tapped. While officers work, the camera must keep them and
+        /// their man in the picture, and nobody may stand behind a building.</summary>
+        static IEnumerator Police(int first, int end)
+        {
+            if (PoliceSave.FilePath != Path.GetFullPath(PoliceFile)) { leaks++; Say("STOP the Police save is not isolated: " + PoliceSave.FilePath); yield break; }
+            HooliganManager.NewCity.Police.PoliceLessons.Force = true; for (int i = 1; i <= 10; i++) Wp15Ftue.ResetProgress("plevel" + i);
+            if (first > 1) { var c0 = HooliganManager.NewCity.Police.PoliceSave.Load(); c0.lesson = first - 1; HooliganManager.NewCity.Police.PoliceSave.Save(c0); }
+            Say("police save " + HooliganManager.NewCity.Police.PoliceSave.FilePath);
+            yield return FromMenu("Collect", "Claim", "Play|Start", "Police");
+            yield return NewCityPlayRunner.Until(() => PoliceMode.Op && PoliceMode.Op.Teams.Count > 0 && Wp15Ftue.Running, 200);
+            t0 = Time.realtimeSinceStartup; string stage = null; float vanShotAt = 0f, stageAt = 0f, shotAt = 0f, sampleAt = 0f, reportAt = -1f; bool shot = false; int tapsHere = 0, away = 0, behind = 0, looked = 0;
+            while (Time.realtimeSinceStartup - t0 < 300f)
+            {
+                float now = Time.realtimeSinceStartup; var op = PoliceMode.Op; if (!op) { yield return .1f; continue; }
+                int level = op.MissionNo - 100; var cam = Camera.main;
+                if (op.Finished)
+                {
+                    if (reportAt < 0f) { reportAt = now; Say($"LESSON {level} finished, failed {op.Failed}, saved {HooliganManager.NewCity.Police.PoliceSave.Load().lesson}"); if (op.Failed) leaks++; }
+                    if (now - reportAt < 2.5f) { yield return .1f; continue; }
+                    Shot("report_L" + level); yield return .4f; if (level >= end) break;
+                    var next = UnityEngine.Object.FindObjectsByType<Wp15Button>(FindObjectsSortMode.None).OrderByDescending(b => b.name.StartsWith("Btn_Next")).FirstOrDefault(b => b.name.StartsWith("Btn_Next") || b.name.StartsWith("Btn_Continue") || b.name.StartsWith("Btn_Retry")); if (!next) { leaks++; Say("LEAK the report has no Next button"); break; }
+                    var c = Centre((RectTransform)next.transform); Say("real tap " + PathOf(Top(c))); yield return Press(c, c); yield return NewCityPlayRunner.Until(() => PoliceMode.Op && !PoliceMode.Op.Finished, 60); reportAt = -1f; stage = null; continue;
+                }
+                var intro = UnityEngine.Object.FindFirstObjectByType<Wp15StoryIntro>();
+                if (intro)
+                {
+                    if (stage != "story") { stage = "story"; stageAt = now; shot = false; } if (!shot && now - stageAt > 1.6f) { shot = true; Shot("story"); }
+                    if (now - stageAt > 2.2f) { var b = intro.GetComponentsInChildren<Wp15Button>().FirstOrDefault(x => x.name == "Btn_Next" || x.name == "Btn_Continue"); if (b) Say("tap " + Click(Centre((RectTransform)b.transform))); stageAt = now; shot = false; }
+                    yield return .1f; continue;
+                }
+                var f = Wp15Ftue.Current; var step = f ? f.CurrentStep : null; var coach = f ? f.Coach : null; string line = coach && coach.BodyText ? coach.BodyText.text : "";
+                string st = step == null ? "L" + level + " no guide" : f.name + " step " + (f.StepIndex + 1) + "/" + f.StepCount + (f.Celebrating ? " done" : "") + " | " + step.Goal + " | " + line;
+                if (st != stage) { stage = st; stageAt = shotAt = now; shot = false; tapsHere = 0; Say("STAGE " + st); File.WriteAllLines(Report + ".live", log); }
+                var man = PoliceScenarios.Stage?.Man; var chase = op.ChasePoint;
+                if (man && man.Current == CrowdPerson.State.Escorted && now > vanShotAt && op.Vans.Any(v => v && !v.Gone && Vector3.Distance(v.transform.position, man.Position) < 11f))
+                {   // the hand-over at the van, close together in time: the van, its open doors, the man stepping in
+                    vanShotAt = now + .7f; var v = op.Vans.Where(x => x && !x.Gone).OrderBy(x => (x.transform.position - man.Position).sqrMagnitude).First();
+                    int shown = v.GetComponentsInChildren<MeshRenderer>().Count(r => r.enabled && r.GetComponent<MeshFilter>() && r.GetComponent<MeshFilter>().sharedMesh && r.GetComponent<MeshFilter>().sharedMesh.vertexCount > 200);
+                    if (shown == 0) { leaks++; Say("LEAK the van has no visible body"); }
+                    Say($"   van {(v.Driving ? "driving" : "parked")} doors open {v.DoorsOpen} bodies shown {shown}"); Shot("van");
+                }
+                if (now > sampleAt && cam && chase.HasValue)
+                {   // the running arrest: where are the officer and his man on the screen, and does a house stand in front of them
+                    sampleAt = now + .5f; looked++; var v = cam.WorldToViewportPoint(chase.Value); bool inside = v.z > 0f && v.x > .12f && v.x < .88f && v.y > .12f && v.y < .88f; if (!inside && cam && !(PoliceOperation.Groups.Where(g => g).SelectMany(g => g.Members).Any(p => p && p.Current == CrowdPerson.State.InVan))) away++;   // the van has gone with him: the view belongs to the officers then
+                   
+                    bool seen = !man || PoliceOpenGround.Seen(man.Position); if (!seen) behind++;
+                    Say($"   chase at {v.x:0.00},{v.y:0.00} seen {seen} man {(man ? man.Current + " " + man.Position.ToString("F0") : "-")}");
+                }
+                if (step == null || !coach || !coach.HasTarget)
+                {
+                    if (now - shotAt > 2.5f) { shotAt = now; Shot("watch_L" + level + "_" + (f ? f.StepIndex + 1 : 0)); }
+                    if (now - stageAt > (level == 7 && !f ? 170f : 90f)) { leaks++; Say("STOP stuck at " + st); Shot("stuck"); break; } yield return .1f; continue;
+                }
+                if (now - stageAt < 1.3f) { yield return .1f; continue; }
+                if (!shot)
+                {
+                    shot = true; CameraNear(step); var w = step.WorldTarget?.Invoke(); if (w.HasValue && step.Button == null && !PoliceOpenGround.Seen(w.Value)) { leaks++; Say("LEAK a building hides the place to tap " + w.Value); }
+                    Shot("tap_L" + level + "_" + (f.StepIndex + 1)); Wrong(coach.TargetScreenRect); yield return .2f;
+                }
+                if (++tapsHere > 6) { leaks++; Say("STOP taps did nothing at " + st); Shot("stuck"); break; }
+                { var at = coach.TargetScreenRect.center; Say("real tap " + PathOf(Top(at))); taps++; yield return Press(at, at); } yield return .8f;
+            }
+            if (away > 2 || behind > 2) leaks++; Say($"chase samples {looked}, off screen {away}, behind a building {behind}");
+        }
+        /// <summary>What stops the world camera and the world taps right now.</summary>
+        static string Blockers()
+        {
+            var l = new List<string>(); var pan = CameraPanTouchOnly.Instance;
+            void Add(string n, bool on) { if (on) l.Add(n); }
+            Add("camera off", pan && !pan.enabled); Add("old tutorial", GuidedCityTutorial.BlocksInput); Add("settings", GameFeedback.SettingsInputBlocked); Add("time 0", Time.timeScale == 0f); Add("big map", LiveMiniMap.IsExpanded);
+            Add("dispatch", PoliceCityMode.Instance && PoliceCityMode.Instance.IsDispatchOpen); Add("sheet", ModernCityHud.Instance && ModernCityHud.Instance.SheetOpen); Add("orders", ModernCityHud.Instance && ModernCityHud.Instance.OrdersOpen);
+            Add("result", HooliganManager.UIKit.ResultModal.IsOpen); Add("popup", GamePopup.AnyOpen); Add("crew page", Wp15CrewScreen.IsUp); Add("recruit panel", !Wp15CrewScreen.IsUp && RecruitPackagePanel.AnyOpen); Add("recruit talk", RecruitDialogBox.AnyOpen);
+            Add("mission panel", CityMissionHUD.MissionOpen); Add("development", CityDevelopmentSystem.Instance && CityDevelopmentSystem.Instance.IsOpen); Add("talk", NpcConversationUI.Instance && NpcConversationUI.Instance.IsConversationOpen);
+            Add("board", CityOperationsSystem.Instance && CityOperationsSystem.Instance.IsBoardOpen); Add("business", CityBusinessSystem.Instance && CityBusinessSystem.Instance.IsOpen); Add("commerce", CityCommerceSystem.Instance && CityCommerceSystem.Instance.IsOpen);
+            Add("strategy", MatchdayStrategySystem.Instance && MatchdayStrategySystem.Instance.IsOpen); Add("squad board", SquadBoard.Instance && SquadBoard.Instance.IsOpen);
+            return l.Count == 0 ? "none" : string.Join(", ", l);
+        }
+        /// <summary>25 Dec: what is drawn between the camera and the target (a roof over the people is what the developer complained about).</summary>
+        static string Hidden(Camera cam, Vector3 at)
+        {
+            var from = cam.transform.position; var to = at + Vector3.up * 1.2f; var dir = to - from; float len = dir.magnitude; var hits = new List<string>();
+            foreach (var mf in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+            {
+                var r = mf.GetComponent<MeshRenderer>(); if (!r || !r.enabled || !mf.sharedMesh || !r.bounds.IntersectRay(new Ray(from, dir / len), out float d) || d > len - 1.5f || r.bounds.size.y < 1.5f) continue;
+                var m = mf.sharedMesh; if (!m.isReadable) { hits.Add("?" + mf.name); continue; }
+                var a = mf.transform.InverseTransformPoint(from); var b = mf.transform.InverseTransformPoint(to); var ray = new Ray(a, b - a); float max = (b - a).magnitude; var v = m.vertices; var tr = m.triangles; bool hit = false;
+                for (int i = 0; i + 2 < tr.Length && !hit; i += 3)
+                {
+                    Vector3 p = v[tr[i]], e1 = v[tr[i + 1]] - p, e2 = v[tr[i + 2]] - p, h = Vector3.Cross(ray.direction, e2); float det = Vector3.Dot(e1, h); if (Mathf.Abs(det) < 1e-9f) continue;
+                    float f = 1f / det; var s = a - p; float u = f * Vector3.Dot(s, h); if (u < 0f || u > 1f) continue; var q = Vector3.Cross(s, e1); float w = f * Vector3.Dot(ray.direction, q); if (w < 0f || u + w > 1f) continue;
+                    float t = f * Vector3.Dot(e2, q); hit = t > .01f && t < max;
+                }
+                if (hit) { string n = mf.name; for (var x = mf.transform.parent; x && x.parent; x = x.parent) n = x.name + "/" + n; hits.Add(n + " at " + r.bounds.center.ToString("F0") + " size " + r.bounds.size.ToString("F0") + " scene " + mf.gameObject.scene.name); }
+            }
+            return $"at {at:F0} open ground {HooliganManager.NewCity.Police.PoliceOpenGround.Seen(at)}, drawn in front: {(hits.Count == 0 ? "nothing" : string.Join(", ", hits.Take(4)))}";
+        }
+        /// <summary>25 Dec: the lad to tap must be close enough to see: camera distance and its place on the screen, measured before every tap on the street.</summary>
+        static void CameraNear(Wp15FtueStep step)
+        {
+            var cam = Camera.main; var t = step.WorldTarget?.Invoke(); if (!cam || !t.HasValue) return; float d = Vector3.Distance(cam.transform.position, t.Value); var v = cam.WorldToViewportPoint(t.Value);
+            bool far = step.Zoom > 0f && d > step.Zoom * 1.4f; if (far) leaks++;
+            Say($"{(far ? "LEAK camera too far" : "camera")} {d:0} m (step asks {step.Zoom:0}), fov {cam.fieldOfView:0}, {Hidden(cam, t.Value)}, target at {v.x:0.00},{v.y:0.00}, blockers: {Blockers()}");
+        }
+
         static IEnumerator Run()
         {
             log.Clear(); errors.Clear(); last.Clear(); leaks = shots = taps = offNav = openFrames = wrongTries = 0; keepInput = InputSystem.settings.editorInputBehaviorInPlayMode; InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView; if (Mouse.current == null) InputSystem.AddDevice<Mouse>(); t0 = Time.realtimeSinceStartup;
@@ -163,7 +287,8 @@ namespace HooliganManager.NewCity.EditorTools
             Wp15Ftue.QaPrefix = Qa; for (int i = 1; i <= 7; i++) Wp15Ftue.ResetProgress("hlevel" + i);
             PlayerProgression.EditorRealGates = true; PlayerProgression.UnlockAll = false; GuidedCityTutorial.EditorExerciseTutorial = true;
             var range = SessionState.GetString(LastKey, "1-5").Split('-'); int first = int.Parse(range[0]), end = int.Parse(range[range.Length - 1]);
-            CityGameplay.HomeMode = true; NewCityHooligan.Begin(CityAreaId.A1_MarketStreet);
+            if (SessionState.GetBool(Key + ".police", false)) { yield return Police(first, end); yield break; }
+            if (SessionState.GetBool(Key + ".menu", false)) yield return FromMenu(); else { CityGameplay.HomeMode = true; NewCityHooligan.Begin(CityAreaId.A1_MarketStreet); }
             yield return NewCityPlayRunner.Until(() => BattleManager.instance && BattleManager.instance.BattleActive && AgentSelectionManager.instance && CityGameplay.Instance, 200);
             t0 = Time.realtimeSinceStartup; Say("city running, level " + PlayerProgression.Level(PlayerProgression.Mode.Hooligan));
             string stage = null; float stageAt = 0f; bool shot = false; int tapsHere = 0; float shotAt = 0f; float idleSince = Time.realtimeSinceStartup;
@@ -197,7 +322,7 @@ namespace HooliganManager.NewCity.EditorTools
                     yield return .1f; continue;
                 }
                 if (now - stageAt < 1.3f) { yield return .1f; continue; }
-                if (!shot) { shot = true; Shot("tap_L" + PlayerProgression.Level(PlayerProgression.Mode.Hooligan) + "_" + (f.StepIndex + 1)); if (!f.Free) { Wrong(coach.TargetScreenRect); yield return WrongForReal(coach.TargetScreenRect); } stageAt = now; yield return .3f; continue; }
+                if (!shot) { shot = true; CameraNear(step); Shot("tap_L" + PlayerProgression.Level(PlayerProgression.Mode.Hooligan) + "_" + (f.StepIndex + 1)); if (!f.Free) { Wrong(coach.TargetScreenRect); yield return WrongForReal(coach.TargetScreenRect); } stageAt = now; yield return .3f; continue; }
                 if (SessionState.GetBool(Key + ".skip", false))
                 {
                     var c2 = Centre((RectTransform)coach.SkipAllButton.transform); taps++; Say("real tap " + PathOf(Top(c2))); yield return Press(c2, c2); yield return 2.5f; Shot("skipped");
@@ -221,7 +346,7 @@ namespace HooliganManager.NewCity.EditorTools
         static void Finish(string error)
         {
             Application.logMessageReceived -= OnLog; Time.timeScale = 1f; InputSystem.settings.editorInputBehaviorInPlayMode = keepInput; Wp15Ftue.QaPrefix = null;
-            GuidedCityTutorial.EditorExerciseTutorial = false; PlayerProgression.EditorRealGates = false; PlayerProgression.UnlockAll = true; SaveDataInLocal.EditorSaveOverride = null;
+            GuidedCityTutorial.EditorExerciseTutorial = false; PlayerProgression.EditorRealGates = false; PlayerProgression.UnlockAll = true; SaveDataInLocal.EditorSaveOverride = null; PoliceSave.OverridePath = null; PoliceLessons.Force = null;
             int end = int.Parse(SessionState.GetString(LastKey, "1-5").Split('-').Last());
             var head = new List<string> { $"TUTORIAL PLAY  leaks {leaks} in {wrongTries} wrong taps/drags, open {openFrames}, taps {taps}, off-nav {offNav}, errors {errors.Count}, runner {(error ?? "ok")}  {DateTime.Now:s}", "Editor Play mode, isolated save, only the hand's target is tapped.", "" };
             File.WriteAllLines(Report, head.Concat(errors).Concat(log));

@@ -26,7 +26,11 @@ namespace HooliganManager.NewCity.Police
         {
             public Transform Follow; public Vector3 At; public string Icon, Text;
             public GameObject Pin, Ring; public Action<PoliceTeam> Send; public Func<PoliceTeam> Suggest; public bool Done;
-            public Vector3 Position => Follow ? Follow.position : At;
+            public Func<Vector3> Where; public Func<bool> Live;   // 25 Dec: a call on a whole group (it moves with the group and closes itself when that is handled)
+            public Vector3 Position => Where != null ? Where() : Follow ? Follow.position : At;
+            /// <summary>25 Dec: a call with a team on its way is no longer the NEXT call (it comes back after 30 s when nobody solved it).</summary>
+            public PoliceTeam Sent; public float SentAt;
+            public bool Waiting => !Done && Send != null && !(Sent && Sent.Available > 0 && Time.time - SentAt < 30f);
         }
         public enum Context { None, Person, Group, Marker }
 
@@ -108,7 +112,8 @@ namespace HooliganManager.NewCity.Police
         void Awake() { Instance = this; }
         void OnDestroy()
         {
-            if (Instance == this) Instance = null;
+            if (Instance && Instance != this) return;   // 25 Dec: the next operation is built before this one is gone (next level on the same streets): the lists are its own by now
+            Instance = null;
             foreach (var g in Groups.ToList()) if (g) Destroy(g.gameObject);
             Groups.Clear(); Lines.Clear(); BlockVans.Clear();
         }
@@ -138,7 +143,7 @@ namespace HooliganManager.NewCity.Police
         {
             Briefing.Clear();
             Briefing.Add($"{Card}");
-            foreach (var o in Objectives) Briefing.Add((o.Main ? "OBJECTIVE  " : "BONUS  ") + o.Text);
+            foreach (var o in Objectives) if (!string.IsNullOrEmpty(o.Text)) Briefing.Add((o.Main ? "OBJECTIVE  " : "BONUS  ") + o.Text);
             Briefing.Add("ON DUTY  " + string.Join(", ", Teams.Select(t => $"{t.CallSign} ({t.Strength})")));
             if (Career != null)
             {
@@ -196,7 +201,7 @@ namespace HooliganManager.NewCity.Police
             if (!g) return null;
             if (g.Title != null && g.Title.Contains("NORTH END")) return "North End";
             if (g.Side == GroupSide.Firm || g.Title != null && (g.Title.Contains("RIVERSIDE") || g.Title.Contains("QUAY"))) return "Riverside";
-            if (g.Side == GroupSide.Away) return "Portgate*";
+            if (g.Side == GroupSide.Away) return "Portgate";
             return null;
         }
 
@@ -237,12 +242,13 @@ namespace HooliganManager.NewCity.Police
             for (int i = Markers.Count - 1; i >= 0; i--)
             {
                 var m = Markers[i];
-                if (m.Done || m.Follow == null && m.At == Vector3.zero) { RemoveMarker(m); continue; }
+                if (m.Live != null && !m.Live()) m.Done = true;
+                if (m.Done || m.Where == null && m.Follow == null && m.At == Vector3.zero) { RemoveMarker(m); continue; }
                 var p = m.Position;
                 if (m.Pin) m.Pin.transform.position = p + Vector3.up * (2.8f * NewCityHooligan.DisplayScale);
                 if (m.Ring) m.Ring.transform.position = p + Vector3.up * .05f;
             }
-            if (Following && FollowTeam && CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(FollowTeam.Eye);
+            FollowCamera();
             NewCityHooligan.RefreshDisplayScale();
             if (Minute >= EndMinute)
             {   // 23 Dec: the clock never ends the shift while a prisoner is still being walked to the van (grace of 60 s, then it ends anyway)
@@ -281,10 +287,10 @@ namespace HooliganManager.NewCity.Police
                     if (!a || !b || !a.Hostile(b) || a.LiveCount == 0 || b.LiveCount == 0) continue;
                     var key = (a, b);
                     float d = Vector3.Distance(a.Centre, b.Centre);
-                    bool clash = d < Mathf.Max(7f, (a.Radius + b.Radius) * .8f) && !LineBetween(a.Centre, b.Centre) && !a.Dispersed && !b.Dispersed;
+                    bool clash = !Fights.Any(f => f.a && f.b && (f.a.Group == a && f.b.Group == b || f.a.Group == b && f.b.Group == a)) && d < Mathf.Max(7f, (a.Radius + b.Radius) * .8f) && !LineBetween(a.Centre, b.Centre) && !a.Dispersed && !b.Dispersed;
                     if (clash)
                     {
-                        if (clashes.Add(key)) { clashSince[key] = Time.time; FightsStarted++; Order(-8, $"clash: {a.Title} and {b.Title}"); Feed($"CLASH: {a.Title} v {b.Title}", "icon_alert"); AddMarker(null, "icon_alert", "CLASH", (a.Centre + b.Centre) * .5f); OnClash?.Invoke(a, b); }
+                        if (clashes.Add(key)) { clashSince[key] = Time.time; FightsStarted++; Order(-8, $"clash: {a.Title} and {b.Title}"); Feed($"CLASH: {a.Title} v {b.Title}", "icon_alert"); GroupCall("CLASH", "icon_alert", () => (a.Centre + b.Centre) * .5f, () => a && b && Clashing(a) && Clashing(b), t => HoldGroup(t, a), UnitType.Riot); OnClash?.Invoke(a, b); }
                         Order(-1f * dt, null);
                         a.Anger = Mathf.Min(1, a.Anger + .03f); b.Anger = Mathf.Min(1, b.Anger + .03f);
                         foreach (var m in a.Members.Concat(b.Members))
@@ -320,8 +326,19 @@ namespace HooliganManager.NewCity.Police
             }
             // vans: full ones leave (transport); in A3 the van books live at the custody door
             foreach (var v in Vans.ToList())
-                if (v && !v.Driving && !v.Gone && v.Count >= v.Capacity) SendVan(v);
+                if (v && !v.Driving && !v.Gone && (v.Count >= v.Capacity || v.Count > 0 && ReadyToLeave(v))) SendVan(v);
             Changed?.Invoke();
+        }
+
+        /// <summary>25 Dec developer: "once he is in the van it drives away". The van leaves by itself when its doors are shut and nobody else nearby is on the way to it.
+        /// (The replayed First Shift guide teaches SEND VAN, so there it waits for the button.)</summary>
+        bool ReadyToLeave(PoliceVanUnit v)
+        {
+            if (v.Escorts > 0 || v.DoorsOpen || v.BlockActive || Time.time - v.LoadedAt < 1.2f) return false;
+            var guide = HooliganManager.UIKit.Wp15.Wp15Ftue.Current; if (PoliceTutorial.Instance || guide && !guide.name.Contains("plevel")) return false;
+            foreach (var g in Groups) if (g) foreach (var m in g.Members)
+                if (m && (m.Current == CrowdPerson.State.Held || m.Current == CrowdPerson.State.Cuffed || m.Current == CrowdPerson.State.Escorted) && Vector3.Distance(m.Position, v.transform.position) < 40f) return false;
+            return true;
         }
 
         public event Action<CrowdGroup, CrowdGroup> OnClash;
@@ -363,7 +380,7 @@ namespace HooliganManager.NewCity.Police
         public void Order(float delta, string why)
         {
             if (Finished) return;
-            PublicOrder = Mathf.Clamp(PublicOrder + delta, 0f, 100f);
+            PublicOrder = Mathf.Clamp(PublicOrder + delta, HoldReactions && delta < 0f ? Mathf.Min(PublicOrder, 60f) : 0f, 100f);   // 25 Dec: nobody loses while the guide is still showing the taps
             if (why != null) Note($"order {(delta >= 0 ? "+" : "")}{delta:0} {why} -> {PublicOrder:0}");
             CheckEscalation();
             if (PublicOrder <= 0f) Finish(true);
@@ -484,6 +501,14 @@ namespace HooliganManager.NewCity.Police
             Note("marker " + text);
             return m;
         }
+        /// <summary>25 Dec: every big moment of a mission (the firm leaves the pub, the fan zone surges, the counter-protest...) is a call with one SEND tap,
+        /// not only an arrow: a first-time player answered every call he saw and still lost the order.</summary>
+        public Marker GroupCall(string text, string icon, Func<Vector3> at, Func<bool> live, Action<PoliceTeam> send, UnitType? best = null)
+        {
+            var m = AddMarker(null, icon, text, at(), send, best == null ? (Func<PoliceTeam>)null : () => NearestFreeTeam(at(), t => t.Unit == best.Value));
+            m.Where = at; m.Live = live; return m;
+        }
+
         void RemoveMarker(Marker m)
         {
             if (m.Pin) Destroy(m.Pin);
@@ -535,10 +560,9 @@ namespace HooliganManager.NewCity.Police
             bool canCall = Career == null || inUse < Career.vans + 2;
             if (v)
             {
-                if (!v.Driving && v.Escorts == 0 && bd > 14f)   // 12 s walk at 0.8 m/s at most
+                if (!v.Driving && v.Escorts == 0 && (bd > 14f || bd > 7f && !v.DoorsInView))   // 12 s walk at 0.8 m/s at most
                 {
-                    var near = p + (v.transform.position - p).normalized * 9f;
-                    if (NavMesh.SamplePosition(near, out var nh, 8f, NavMesh.AllAreas)) { StartCoroutine(v.DriveTo(nh.position, true)); Radio("Control", $"{v.Name} coming to you."); }
+                    StartCoroutine(v.ComeFor(p)); Radio("Control", $"{v.Name} coming to you.");
                     return v;
                 }
                 if (bd <= 35f || !canCall) return v;
@@ -546,9 +570,7 @@ namespace HooliganManager.NewCity.Police
             if (!canCall) return null;
             var nv = PoliceVanUnit.Spawn("Van " + (++vanSerial), false, ExitLane, 0, transform);
             Vans.Add(nv);
-            var stop = p + (ExitLane - p).normalized * 10f;
-            if (NavMesh.SamplePosition(stop, out var hit, 8f, NavMesh.AllAreas)) stop = hit.position;
-            StartCoroutine(nv.DriveTo(stop, true));
+            StartCoroutine(nv.ComeFor(p));
             Radio("Control", $"{nv.Name} on its way to you.");
             return nv;
         }
@@ -643,7 +665,7 @@ namespace HooliganManager.NewCity.Police
                 Debrief.Clear();
                 int inTransit = Vans.Where(v => v && !v.Gone).Sum(v => v.Count);
                 int budget0 = Career.budget, xp0 = Career.xp; string rank0 = Career.rank;
-                Career.budget += failed ? 0 : Mathf.RoundToInt(1000 * (Grade == "A" ? 1.5f : Grade == "B" ? 1.25f : Grade == "C" ? 1.1f : 1f)) + Booked * 50;
+                Career.budget += failed ? 0 : (Grade == "A" ? 200 : Grade == "B" ? 160 : Grade == "C" ? 130 : 100);
                 Career.AddXp(failed ? 20 : 100 + Arrests * 15 + (Grade == "A" ? 120 : Grade == "B" ? 60 : 0));
                 Career.checkpoint = failed ? Title : "";
                 Debrief.Add($"BUDGET  £{budget0:N0} -> £{Career.budget:N0}" + (failed ? " (no grant: failed)" : $" (grant, grade {Grade} bonus, £50 x {Booked} booked)"));
@@ -774,6 +796,7 @@ namespace HooliganManager.NewCity.Police
             if (!team) { Toast("NO TEAM FREE"); return; }
             if (action == "TALK" && team.Unit != UnitType.Foot)
             { Toast(team.Unit == UnitType.Dog ? "DOGS CANNOT TALK" : team.Unit == UnitType.Mounted ? "MOUNTED CANNOT TALK" : $"{team.CallSign.ToUpperInvariant()} · RIOT KIT IS NOT CALMING"); if (team.Unit != UnitType.Riot) return; }
+            orderFrame = Time.frameCount;
             if (action == "TALK") StartCoroutine(PoliceActions.Talk(this, team, p));
             else StartCoroutine(PoliceActions.Arrest(this, team, p, false));
             ShowOrder(team, p.Position);
@@ -803,7 +826,20 @@ namespace HooliganManager.NewCity.Police
             var team = BestFor(g, task);
             if (!team) { Toast("NO TEAM FREE"); return; }
             Note($"group action {task} on {g.Title} -> {team.CallSign}");
-            if (task == TeamTask.Separate)
+            if (task == TeamTask.Separate) HoldGroup(team, g);
+            else if (task == TeamTask.Escort)
+            {
+                if (EscortDestination.TryGetValue(g, out var dest)) Issue(team, TeamTask.Escort, dest, g, null);
+                else { PendingEscort = g; Selected = team; team.Select(true); PendingTask = TeamTask.Escort; Toast("TAP WHERE THEY MUST GO"); }
+            }
+            else Issue(team, TeamTask.Intervene, g.Centre, g, null);
+            Changed?.Invoke();
+        }
+
+        /// <summary>A barrier line in front of this group.</summary>
+        public void HoldGroup(PoliceTeam team, CrowdGroup g)
+        {
+            if (!team || !g) return;
             {   // the line goes on the street between this group and the nearest rival group (or ahead on its route)
                 var rival = Groups.Where(x => x && x != g && x.Hostile(g) && x.LiveCount > 0).OrderBy(x => (x.Centre - g.Centre).sqrMagnitude).FirstOrDefault();
                 Vector3 at;
@@ -812,13 +848,6 @@ namespace HooliganManager.NewCity.Police
                 else at = g.Centre + (team.Centre - g.Centre).normalized * 8f;
                 Issue(team, TeamTask.Separate, at, g, null);
             }
-            else if (task == TeamTask.Escort)
-            {
-                if (EscortDestination.TryGetValue(g, out var dest)) Issue(team, TeamTask.Escort, dest, g, null);
-                else { PendingEscort = g; Selected = team; team.Select(true); PendingTask = TeamTask.Escort; Toast("TAP WHERE THEY MUST GO"); }
-            }
-            else Issue(team, TeamTask.Intervene, g.Centre, g, null);
-            Changed?.Invoke();
         }
         /// <summary>Scenario-known destinations for ESCORT (the away fans to the East Gate...).</summary>
         public readonly Dictionary<CrowdGroup, Vector3> EscortDestination = new Dictionary<CrowdGroup, Vector3>();
@@ -872,6 +901,7 @@ namespace HooliganManager.NewCity.Police
             var rival = threat ?? Groups.Where(g => g && g.LiveCount > 0 && !g.Dispersed && (g.Side != GroupSide.Home || g.Anger > .3f)).OrderBy(g => (g.Centre - hit.position).sqrMagnitude).FirstOrDefault();
             var dir = rival ? rival.Centre - hit.position : hit.position - t.Centre; dir.y = 0;
             if (dir.sqrMagnitude < .01f) dir = Vector3.forward;
+            for (int i = 1; i <= 4 && v.Taken(hit.position); i++) if (NavMesh.SamplePosition(point + Vector3.Cross(Vector3.up, dir.normalized) * ((i % 2 == 0 ? -1 : 1) * 6.5f * ((i + 1) / 2)), out var free, 3f, NavMesh.AllAreas) && !v.Taken(free.position)) { hit = free; break; }   // beside the van that is there already
             Issue(t, TeamTask.Guard, hit.position + dir.normalized * -3f, null, null);   // the team holds just behind the van
             t.BlockVan = v;
             StartCoroutine(BlockRoutine(v, hit.position, dir.normalized, t));
@@ -898,6 +928,8 @@ namespace HooliganManager.NewCity.Police
             if (m == null) return;
             var team = (Selected && Selected.Available > 0 ? Selected : null) ?? m.Suggest?.Invoke() ?? NearestFreeTeam(m.Position, t => t.Unit != UnitType.Mounted);
             if (!team) { Toast("NO TEAM FREE"); return; }
+            orderFrame = Time.frameCount; m.Sent = team; m.SentAt = Time.time;
+            sentTeam = team; sentCall = m; sentFrom = Time.unscaledTime; sentEnd = -1f; sentOrder = orderFrame;   // the camera goes with the officers
             if (m.Send != null) m.Send(team); else Issue(team, TeamTask.Intervene, m.Position, null, null);
             ShowOrder(team, m.Position);
             Toast($"{team.CallSign.ToUpperInvariant()} · SENT");
@@ -909,7 +941,7 @@ namespace HooliganManager.NewCity.Police
             if (Selected && PendingTask != TeamTask.Standby)
             {
                 var t = Selected; var task = PendingTask;
-                PendingTask = TeamTask.Standby;
+                PendingTask = TeamTask.Standby; orderFrame = Time.frameCount;
                 if (task == TeamTask.Arrest) { var tp = person ?? NearestPerson(point, 8f); if (tp && tp.Arrestable) { Note("arrest armed on " + (tp.Nickname ?? tp.name)); StartCoroutine(PoliceActions.Arrest(this, t, tp, false)); Toast($"{t.CallSign.ToUpperInvariant()} · ARREST"); Changed?.Invoke(); } else Toast("TAP A PERSON TO ARREST"); return; }
                 if (task == TeamTask.Disperse && !group && person) group = person.Group;
                 if (task == TeamTask.Escort && PendingEscort) { var g = PendingEscort; PendingEscort = null; Issue(t, TeamTask.Escort, point, g, null); }
@@ -935,6 +967,81 @@ namespace HooliganManager.NewCity.Police
             Note("follow " + (Following ? t.CallSign : "off"));
             Changed?.Invoke();
         }
-        public void StopFollow() { if (Following) { Following = false; FollowTeam = null; Changed?.Invoke(); } }
+        public void StopFollow() { sentTeam = null; sentCall = null; chaseCop = null; chaseMan = null; if (Following) { Following = false; FollowTeam = null; Changed?.Invoke(); } }
+
+        // 25 Dec developer: "the camera stood on one officer while two others ran after him". The camera goes with the arrest the player ordered:
+        // the running officer and his man stay in the picture until the cuffs are on. A drag of the map gives the camera back at once.
+        // the same for SEND: the team runs to the call in view, then the team and the people of the call stay together in the picture
+        PoliceTeam sentTeam; Marker sentCall; float sentFrom, sentEnd = -1f; int sentOrder;
+        /// <summary>Where the camera goes with the team that was sent (null = nobody on the way).</summary>
+        public Vector3? SentPoint
+        {
+            get
+            {
+                if (!sentTeam || sentCall == null || sentTeam.Available == 0) return null;
+                Vector3 t = SentLead, c = sentCall.Position;
+                return Vector3.Distance(t, c) < 24f ? (t + c) * .5f : t + (c - t).normalized * 8f;
+            }
+        }
+        /// <summary>The officer of the sent team nearest to the call (TALK and ARREST send one or two men, the rest stay).</summary>
+        Vector3 SentLead { get { Vector3 c = sentCall.Position, best = sentTeam.Centre; float d = float.MaxValue; foreach (var o in sentTeam.Officers) if (o) { float x = (o.transform.position - c).sqrMagnitude; if (x < d) { d = x; best = o.transform.position; } } return best; } }
+        public PoliceTeam SentTeam => sentTeam;
+        PoliceTeam chaseTeam; PoliceBody chaseCop; CrowdPerson chaseMan; int orderFrame = -1, chaseOrder; float chaseEnd = -1f, chaseFrom;
+        /// <summary>Called by the arrest when its officers are chosen; only an arrest the player ordered (same frame) or one of the followed team takes the camera.</summary>
+        public void WatchArrest(PoliceTeam team, PoliceBody cop, CrowdPerson man)
+        {
+            if (Time.frameCount != orderFrame && !(sentTeam && sentTeam == team) && !(Following && FollowTeam == team)) return;
+            chaseTeam = team; chaseCop = cop; chaseMan = man; chaseEnd = -1f; chaseFrom = Time.unscaledTime; chaseOrder = orderFrame;
+        }
+        /// <summary>The middle of the running arrest (null = none): the tutorial camera and FOLLOW use the same point.</summary>
+        public Vector3? ChasePoint
+        {
+            get
+            {
+                if (!chaseCop || !chaseMan) return null;
+                Vector3 c = chaseCop.transform.position, m = chaseMan.Position;
+                if (chaseMan.Current >= CrowdPerson.State.Cuffed) return WithVan(m);   // on the way to the van: the man, then the man and the van
+                return Vector3.Distance(c, m) < 26f ? (c + m) * .5f : c + (m - c).normalized * 8f;   // far apart: with the officer, looking the way he runs
+            }
+        }
+        /// <summary>25 Dec: once the van is close, the picture holds the man and the van together, so the open doors are seen.</summary>
+        public Vector3 WithVan(Vector3 man)
+        {
+            PoliceVanUnit van = null; float best = 16f;
+            foreach (var v in Vans) { if (!v || v.Gone) continue; float d = Vector3.Distance(v.transform.position, man); if (d < best) { best = d; van = v; } }
+            return van ? Vector3.Lerp(man, van.transform.position, .5f) : man;
+        }
+        void FollowCamera()
+        {
+            var rig = CityCameraRig.Instance; if (!rig || HooliganManager.UIKit.Wp15.Wp15Ftue.Locked) return;   // a locked lesson has its own camera
+            // the whole arrest: the chase, the cuffs, the walk, the van's doors; two seconds later the camera goes back to the officers. A drag of the map, a new order or another team ends it at once
+            if (chaseMan && (rig.HandAt > chaseFrom || orderFrame != chaseOrder || Selected && Selected != chaseTeam || Time.unscaledTime - chaseFrom > 150f)) { chaseMan = null; chaseCop = null; }
+            if (chaseMan && chaseMan.Current >= CrowdPerson.State.InVan)
+            {
+                if (chaseEnd < 0f) chaseEnd = Time.unscaledTime;
+                float since = Time.unscaledTime - chaseEnd;
+                if (since < 2f) return;
+                if (since < 4.5f && chaseTeam) { rig.FollowTo(chaseTeam.Eye); return; }
+                chaseMan = null; chaseCop = null;
+            }
+            var chase = ChasePoint;
+            if (chase.HasValue && PendingTask == TeamTask.Standby && !(Following && FollowTeam && FollowTeam != chaseTeam))
+            {
+                if (rig.TargetDistance > 34f) rig.SetDistance(30f);
+                rig.FollowTo(chase.Value); return;
+            }
+            if (sentTeam && sentCall != null)
+            {
+                if (rig.HandAt > sentFrom || orderFrame != sentOrder || Selected && Selected != sentTeam || PendingTask != TeamTask.Standby || Time.unscaledTime - sentFrom > 60f || chaseMan) { sentTeam = null; sentCall = null; }
+                else
+                {
+                    if (sentEnd < 0f && (sentCall.Done || Vector3.Distance(SentLead, sentCall.Position) < 9f)) sentEnd = Time.unscaledTime;
+                    var go = SentPoint; if (go.HasValue) { if (rig.TargetDistance > 34f) rig.SetDistance(30f); rig.FollowTo(sentCall.Done ? SentLead : go.Value); }
+                    if (sentEnd > 0f && Time.unscaledTime - sentEnd > 5f) { sentTeam = null; sentCall = null; }
+                    return;
+                }
+            }
+            if (Following && FollowTeam) rig.FollowTo(FollowTeam.Eye);   // was FocusOn every frame: that restarts the glide each time, so the camera stood still
+        }
     }
 }

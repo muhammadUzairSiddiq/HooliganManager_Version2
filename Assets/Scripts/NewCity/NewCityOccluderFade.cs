@@ -75,25 +75,44 @@ namespace HooliganManager.NewCity
             {
                 nextTick = Time.unscaledTime + .12f;
                 if (Time.unscaledTime >= nextScan) { Scan(); nextScan = Time.unscaledTime + 6f; }
-                Targets();
-                Assign(open, eye, true, Max, Join); Assign(trees, eye, false, TreeMax, TreeJoin);
+                Targets(); InView(cam);
+                Assign(open, eye, true, Max, Join); Assign(trees, eye, false, TreeMax, TreeJoin, inView);
                 Cells(eye);
             }
             Shader.SetGlobalFloat(CountId, Grow(open, Radius, see)); Shader.SetGlobalVectorArray(SeeId, see);
             Shader.SetGlobalFloat(TreeCountId, Grow(trees, TreeRadius, tree)); Shader.SetGlobalVectorArray(TreeId, tree);
         }
 
-        void Assign(List<Window> list, Vector3 eye, bool onlyCovered, int max, float join)
+        /// <summary>26 Dec: 16 tree windows and up to 40 people. Handed out in list order the officers far away took them all and a chase on the screen ran under a closed crown.
+        /// Now only people in the picture count, those nearest to its middle first.</summary>
+        readonly List<Transform> inView = new List<Transform>();
+        readonly Dictionary<Transform, float> middle = new Dictionary<Transform, float>();
+        System.Comparison<Transform> nearer;
+        void InView(Camera cam)
         {
+            inView.Clear(); middle.Clear();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                var t = targets[i]; if (!t || middle.ContainsKey(t)) continue;
+                var v = cam.WorldToViewportPoint(t.position + Vector3.up); if (v.z <= 0f || v.x < -.08f || v.x > 1.08f || v.y < -.08f || v.y > 1.08f) continue;
+                middle[t] = (v.x - .5f) * (v.x - .5f) + (v.y - .5f) * (v.y - .5f); inView.Add(t);
+            }
+            if (nearer == null) nearer = (a, b) => middle[a].CompareTo(middle[b]);
+            inView.Sort(nearer);
+        }
+
+        void Assign(List<Window> list, Vector3 eye, bool onlyCovered, int max, float join, List<Transform> from = null)
+        {
+            var targets = from ?? this.targets; int given = 0;
             foreach (var w in list) w.covered = false;
-            for (int k = 0; k < targets.Count; k++)
+            for (int k = 0; k < targets.Count && given < max; k++)
             {
                 var p = targets[k].position; if (onlyCovered && !Covered(eye, p + Vector3.up * 1.1f)) continue;
                 Window mine = null, near = null;
                 foreach (var w in list) { if (w.who == targets[k]) mine = w; else if (w.covered && (w.at - p).sqrMagnitude < join * join) near = w; }
                 if (near != null) continue;          // a mate's window already shows him
                 if (mine == null) { if (list.Count >= max) continue; list.Add(mine = new Window { who = targets[k], at = p }); }
-                mine.covered = true;
+                mine.covered = true; given++;
             }
         }
         static int Grow(List<Window> list, float radius, Vector4[] to)
@@ -159,6 +178,9 @@ namespace HooliganManager.NewCity
             {
                 foreach (var t in op.Teams) if (t && t.Available > 0) foreach (var o in t.Officers) if (o && o.gameObject.activeInHierarchy) targets.Add(o.transform);
                 foreach (var v in op.Vans) if (v && !v.Gone) targets.Add(v.transform);
+                // 25 Dec: the man they are after counts as much as the officers: runner, wanted, violent, held or walked to the van
+                foreach (var g in PoliceOperation.Groups) if (g) foreach (var p in g.Members)
+                    if (p && p.gameObject.activeInHierarchy && targets.Count < 40 && (p.Current != CrowdPerson.State.Free && p.Current < CrowdPerson.State.InVan || p.Current == CrowdPerson.State.Free && (p.Ringleader || p.Mood == PersonMood.Violent))) targets.Add(p.transform);
             }
         }
 

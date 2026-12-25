@@ -20,6 +20,8 @@ namespace HooliganManager.NewCity.Police
         public int ForcedMood = -1;
         public bool Calmed;
         public bool Spotted;
+        /// <summary>25 Dec: he stands still until officers come for him, then he always runs (the shoplifter of lesson 3).</summary>
+        public bool Runs;
         public PersonMood Mood { get; private set; }
         public readonly List<string> Chain = new List<string>();
         WorldUIRing ring;

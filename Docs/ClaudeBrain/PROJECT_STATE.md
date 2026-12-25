@@ -3,6 +3,12 @@
 Last update: 20 Dec 2026, about 07:45 PKT. **Work stopped for the PC move; read `GLOBAL_HANDOFF.md` first** (the 20 Dec developer issues, what is done and what is pending). Update this file whenever state changes.
 
 
+## 26 Dec night: Police mode complete with tutorials L1-L10, one-tap calls, daily reward, prizes £100-200, client pictures (local commit, not pushed)
+Developer orders of 25 Dec evening: Police needs a real tutorial; everything on open street; camera follows the running officers; the van leaves with the prisoner; test all of Police. 25 Dec 23:55: client pictures, four shots each with headings; daily reward did not work; prizes only £100-200.
+Done and played in the editor. Evidence and open items: top entry of `Docs/Recovery/Implementation_Status.md`.
+Bridge commands: `tutorial-play:police<a>-<b>`, `police-mission:<1-8>`, `lessons-later`, `progression-police`, `journey:shop` (daily reward with a real press), `showcase:home|away|matchday|police<n>` (client pictures, `Captures/Showcase`), `seam-clean:report|strip`. Never two at once; all use isolated saves.
+Next: developer's own play test and phone test; draw calls in Police missions 2-4 (315-347, limit 250); balance of money by feel.
+
 ## 25 Dec evening: Home first, then Away level 1-5; trip page; Recovery / Power-ups / Upgrades (local commit, not pushed)
 Developer play test 18:45: 7/10. Orders: after L7 stay at Home and finish it, Away unlocks and starts at its own step 1; no old Away screen; recruit must work after a match; recovery, power-ups and upgrades on the Crew page, some of it by reward ad.
 Done and played in the editor (`journey:crew|return|home|away|won`). Code: `AwayTrips`, `CrewBoosts`, `Wp15AwayScreen`, `Wp15CrewCare`, `Wp15HooliganLevels` (L7 = Home goals, `Away1`), `NewCityHooligan.Retarget`.

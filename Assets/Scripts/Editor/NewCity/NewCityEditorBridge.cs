@@ -86,6 +86,8 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "wp6b-portraits") { WriteStatus(DateTime.Now.ToString("s") + " OK wp6b-portraits " + NewCityPortraits.Build()); return; }   // 22 Dec: squad-panel faces from the WP6b bodies
                 else if (command == "zoom-limits") NewCityZoomLimits.Begin();
                 else if (command == "wp10-stream") HooliganManager.NewCity.EditorTools.NewCityStreamDragCheck.Begin();
+                else if (NewCitySeamClean.Handles(command)) NewCitySeamClean.Run(command);   // 25 Dec: fake backdrop houses inside the neighbour area
+                else if (NewCityPoliceMissionBot.Handles(command)) NewCityPoliceMissionBot.Begin(command);   // 25 Dec: police-mission:1..8 (0 = endless shift)
                 else if (command == "wp10-a1") NewCityPolicePlaytest.Begin(CityAreaId.A1_MarketStreet);
                 else if (command == "wp10-a2") NewCityPolicePlaytest.Begin(CityAreaId.A2_StadiumQuarter);
                 else if (command == "wp10-a3") NewCityPolicePlaytest.Begin(CityAreaId.A3_CivicSquare);
@@ -175,6 +177,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "economy-wp16") HooliganManager.Frontend.EditorTools.EconomyChecks.Begin();   // 22 Dec WP16
                 else if (command == "shop-wp16") HooliganManager.Frontend.EditorTools.ShopChecks.Begin();   // 23 Dec WP16 shop/ads/IAP/login playtest
                 else if (command == "progression-hooligan") HooliganManager.Frontend.EditorTools.ProgressionChecks.Begin();   // 24 Dec progression levels L1-L3 from a brand-new save
+                else if (NewCityShowcase.Handles(command)) NewCityShowcase.Begin(command);   // 25 Dec: client pictures
                 else if (NewCitySqaBot.Handles(command)) NewCitySqaBot.Begin(command);   // 25 Dec: a minute of free play per mode, everyone checked against the buildings
                 else if (NewCityUiCrawler.Handles(command)) NewCityUiCrawler.Begin(command);   // 25 Dec: presses every button, names every old-looking graphic
                 else if (NewCityCampaignBot.Handles(command)) NewCityCampaignBot.Begin(command);   // 25 Dec: plays missions L8-L12

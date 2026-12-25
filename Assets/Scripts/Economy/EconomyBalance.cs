@@ -51,12 +51,12 @@ public sealed class EconomyBalanceTable : ScriptableObject
     [Range(0, 1)] public float dailyDoubleShare = .5f;
 
     [Header("Login track")]
-    [Range(0, .5f)] public float weekBonusPerWeek = .1f;
+    [Range(0, .5f)] public float weekBonusPerWeek = 0f;
     [Range(0, 10)] public int weekBonusMaxWeeks = 5;
 
     [Header("Gem exchange (strategic sink)")]
     public int exchangeGems = 10;
-    public int exchangeCash = 1000, exchangeSupplies = 5, exchangeIntel = 5;
+    public int exchangeCash = 200, exchangeSupplies = 5, exchangeIntel = 5;
     [Min(0)] public int exchangesPerWindow = 3;
 
     [Header("Limited offer")]
@@ -65,7 +65,7 @@ public sealed class EconomyBalanceTable : ScriptableObject
 
     public static List<AdOfferDef> DefaultAdOffers() => new List<AdOfferDef>
     {
-        new AdOfferDef { id = "ad_cash",     label = "COLLECTION MONEY", currency = Currency.Cash,     amount = 600, levelScale = .2f, dailyCap = 4, cooldownSeconds = 600 },
+        new AdOfferDef { id = "ad_cash",     label = "COLLECTION MONEY", currency = Currency.Cash,     amount = 150, levelScale = 0, dailyCap = 4, cooldownSeconds = 600 },
         new AdOfferDef { id = "ad_care",     label = "FIELD MEDIC",      currency = Currency.Cash,     amount = 1,   levelScale = 0,   dailyCap = 4, cooldownSeconds = 300, needsInjured = true, healsOne = true },
         new AdOfferDef { id = "ad_supplies", label = "SUPPLY RUN",       currency = Currency.Supplies, amount = 2,   levelScale = 0,   dailyCap = 2, cooldownSeconds = 1200 },
         new AdOfferDef { id = "ad_intel",    label = "STREET INTEL",     currency = Currency.Intel,    amount = 2,   levelScale = 0,   dailyCap = 2, cooldownSeconds = 1200 },

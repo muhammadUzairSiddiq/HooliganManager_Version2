@@ -18,11 +18,11 @@ public static class AwayTrips
 
     public static readonly Trip[] All =
     {
-        new Trip { no = 1, mission = 2, name = "Riverside", firm = "South City Firm", bot = "South City Firm", risk = "Low", police = "Low", line = "Your first trip. Big Ray shows you how it works.", fare = 0, reward = 5200, minCrew = 3, rivals = 6, strength = 10 },
-        new Trip { no = 2, mission = 3, chapter = 8, name = "North End", firm = "Bramley Boys", bot = "Northside Boys", risk = "Medium", police = "High", line = "Scout the estate, then clear the rec ground.", fare = 900, reward = 6800, minCrew = 3, rivals = 9, strength = 20 },
-        new Trip { no = 3, mission = 4, chapter = 9, name = "East Docks", firm = "Dock Rats", bot = "East End Crew", risk = "High", police = "Medium", line = "Split the crew and cover three entrances.", fare = 1100, reward = 8500, minCrew = 4, rivals = 13, strength = 32 },
-        new Trip { no = 4, mission = 5, chapter = 10, name = "Old Town", firm = "Old Town Elite", bot = "West Lions", risk = "Very high", police = "High", line = "Win the Shambles yard, then settle the square.", fare = 1400, reward = 12000, minCrew = 4, rivals = 17, strength = 42 },
-        new Trip { no = 5, chapter = 11, name = "Seafront", firm = "Prom Mob", bot = "", risk = "Very high", police = "Medium", line = "Hit the arcade, then run for the exit.", fare = 1700, reward = 1000, minCrew = 4, rivals = 17, strength = 42 },
+        new Trip { no = 1, mission = 2, name = "Riverside", firm = "South City Firm", bot = "South City Firm", risk = "Low", police = "Low", line = "Your first trip. Big Ray shows you how it works.", fare = 0, reward = 140, minCrew = 3, rivals = 6, strength = 10 },
+        new Trip { no = 2, mission = 3, chapter = 8, name = "North End", firm = "Bramley Boys", bot = "Northside Boys", risk = "Medium", police = "High", line = "Scout the estate, then clear the rec ground.", fare = 80, reward = 160, minCrew = 3, rivals = 9, strength = 20 },
+        new Trip { no = 3, mission = 4, chapter = 9, name = "East Docks", firm = "Dock Rats", bot = "East End Crew", risk = "High", police = "Medium", line = "Split the crew and cover three entrances.", fare = 100, reward = 180, minCrew = 4, rivals = 13, strength = 32 },
+        new Trip { no = 4, mission = 5, chapter = 10, name = "Old Town", firm = "Old Town Elite", bot = "West Lions", risk = "Very high", police = "High", line = "Win the Shambles yard, then settle the square.", fare = 120, reward = 200, minCrew = 4, rivals = 17, strength = 42 },
+        new Trip { no = 5, chapter = 11, name = "Seafront", firm = "Prom Mob", bot = "", risk = "Very high", police = "Medium", line = "Hit the arcade, then run for the exit.", fare = 150, reward = 200, minCrew = 4, rivals = 17, strength = 42 },
     };
     public static int Count => All.Length;
 

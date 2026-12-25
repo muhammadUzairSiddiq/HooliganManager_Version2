@@ -220,9 +220,10 @@ namespace HooliganManager.UIKit.Wp15
             said = now; hintAt = Time.unscaledTime + HintSeconds; BindTyper();
         }
 
-        static bool Comfortable(Vector3 p)
+        static bool Comfortable(Vector3 p, float zoom)
         {
-            var cam = Camera.main; if (!cam) return true; var v = cam.WorldToViewportPoint(p + Vector3.up);
+            var cam = Camera.main; if (!cam) return true; if (zoom > 0f && Vector3.Distance(cam.transform.position, p) > zoom * 1.35f) return false;   // too far away to see who is meant
+            var v = cam.WorldToViewportPoint(p + Vector3.up);
             return v.z > 0f && v.x > .24f && v.x < .88f && v.y > .22f && v.y < .66f && !(v.x > .70f && v.y < .38f);
         }
         float cutAt;
@@ -238,7 +239,7 @@ namespace HooliganManager.UIKit.Wp15
             var w = found == null && !coach.HasTarget && doneHold < 0f ? step.WorldTarget?.Invoke() : null;
             if (!w.HasValue && found == null && coach.HasTarget && doneHold < 0f)
             {   // 25 Dec: a target in a corner of the screen, under the menu button, the card or the map is no place to send a new player's finger
-                var t = step.WorldTarget?.Invoke(); if (t.HasValue && !Comfortable(t.Value)) w = t;
+                var t = step.WorldTarget?.Invoke(); if (t.HasValue && !Comfortable(t.Value, step.Zoom)) w = t;
             }
             if (w.HasValue) { if (Time.unscaledTime > cutAt) { cutAt = Time.unscaledTime + 1f; Focus(w.Value, step.Zoom); } return; }
             if (!coach.HasTarget || doneHold >= 0f)

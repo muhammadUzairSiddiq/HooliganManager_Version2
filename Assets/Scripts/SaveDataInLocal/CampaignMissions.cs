@@ -39,11 +39,11 @@ public static class CampaignMissions
 
     static readonly Mission[] Missions =
     {
-        new Mission(1,"TAKE BACK OUR END","HOME","Rival crews run your district. Build HQ, take their street corners for income, grow the firm, and hold your ground when Matchday raids come.",4000),
-        new Mission(2,"RIVERSIDE FIRST CONTACT","Riverside","Their ground now. Take one of their corners, beat their firms and get every traveller back to the arrival point.",5200),
-        new Mission(3,"NORTH END PRESSURE","North End","Heavy police. Take a corner, pick fights you can win, and regroup before the vans arrive.",6800),
-        new Mission(4,"EAST DOCKS LOCKDOWN","East Docks","Split the crew: hold two of their corners while others face the firms, then keep the route home open.",8500),
-        new Mission(5,"OLD TOWN FINAL","Old Town","The biggest firm in the league. Take two of their corners, beat four firms, bring everyone home.",12000)
+        new Mission(1,"TAKE BACK OUR END","HOME","Rival crews run your district. Build HQ, take their street corners for income, grow the firm, and hold your ground when Matchday raids come.",120),
+        new Mission(2,"RIVERSIDE FIRST CONTACT","Riverside","Their ground now. Take one of their corners, beat their firms and get every traveller back to the arrival point.",140),
+        new Mission(3,"NORTH END PRESSURE","North End","Heavy police. Take a corner, pick fights you can win, and regroup before the vans arrive.",160),
+        new Mission(4,"EAST DOCKS LOCKDOWN","East Docks","Split the crew: hold two of their corners while others face the firms, then keep the route home open.",180),
+        new Mission(5,"OLD TOWN FINAL","Old Town","The biggest firm in the league. Take two of their corners, beat four firms, bring everyone home.",200)
     };
 
     static readonly CityOperationType[] Operations =

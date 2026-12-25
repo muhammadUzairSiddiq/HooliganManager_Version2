@@ -58,7 +58,7 @@ namespace HooliganManager.NewCity.EditorTools
         {
             Application.logMessageReceived += Log; lines.Clear(); errors.Clear(); pass = fail = skip = 0;
             PoliceSave.OverridePath = Path.GetFullPath(Folder + "lessons-later-save.json"); SaveDataInLocal.EditorSaveOverride = Path.GetFullPath(Folder + "lessons-later-hooligan-save.json");
-            PoliceLessons.Force = true; Time.timeScale = 3f;
+            PoliceLessons.Force = true; HooliganManager.UIKit.Wp15.Wp15PoliceLevels.Off = true; Time.timeScale = 3f;
             yield return NewCityPlayRunner.Until(() => AreaLoader.Instance && CityCameraRig.Instance, 60);
             yield return NewCityPlayRunner.Until(() => !AreaLoader.Instance.IsLoading && AreaLoader.Instance.CurrentArea, 120);
             foreach (var m in PoliceLessons.Later)
@@ -80,8 +80,8 @@ namespace HooliganManager.NewCity.EditorTools
                 string[] titles = level == 8 ? new[] { "DOCK LADS", "QUAY LADS" } : level == 9 ? new[] { "AWAY FANS", "LOCAL LADS" } : new[] { "ARCADE FIRM", "BEACH FIRM" };
                 foreach (var t in titles) Check(PoliceOperation.Groups.Any(g => g && g.Title == t && g.LiveCount > 0), $"L{level} group {t} is on the street");
                 Check(Op.Objectives.Count == 1, $"L{level} one objective ({Op.Objectives.Count})");
-                yield return 25f;
-                Check(Op && !Op.Failed && !Op.Finished, $"L{level} still running after 25 s, not failed");
+                yield return 8f;   // 24 s of the game (3x): without any order the two groups do meet later
+                Check(Op && !Op.Failed && !Op.Finished, $"L{level} still running after 24 s of the game, not failed");
                 if (Op && !Op.Finished) Op.Finish(true);
                 yield return 2f;
             }

@@ -71,7 +71,9 @@ namespace HooliganManager.NewCity.Police
         {
             if (no == 0) { PoliceCampaign.SelectEndless(); RunPicked(Area == CityAreaId.None ? CityAreaId.A1_MarketStreet : Area, true); return true; }
             if (!PoliceCampaign.Select(no)) return false;
-            RunPicked(PoliceCampaign.Current.Area, true); return true;
+            // 25 Dec: from one lesson to the next on the same streets nothing has to load again (it took up to 50 s); the lesson's own people and vans go with its host object
+            bool sameStreets = Op && Op.MissionNo >= PoliceLessons.First && PoliceCampaign.Current.Lesson > 0 && PoliceCampaign.Current.Lesson <= 6;
+            RunPicked(PoliceCampaign.Current.Area, !sameStreets); return true;
         }
 
         public static void RunPicked(CityAreaId area, bool reload = false)
@@ -133,7 +135,7 @@ namespace HooliganManager.NewCity.Police
                 var op = host.AddComponent<PoliceOperation>();
                 op.Area = area.Id;
                 op.Career = PoliceSave.Load();
-                PoliceStation.Apply(op.Career); op.CuffSeconds *= PoliceStation.CuffFactor(op.Career);   // 22 Dec: station upgrades
+                PoliceStation.Apply(op.Career); op.CuffSeconds *= PoliceStation.CuffFactor(op.Career); PoliceVanUnit.SpeedFactor = PoliceStation.VanFactor(op.Career);   // 22 Dec: station upgrades
                 Op = op;
                 PoliceScenarios.Setup(op, area, host.transform);
                 Hud = host.AddComponent<PoliceHud>();
@@ -141,6 +143,7 @@ namespace HooliganManager.NewCity.Police
                 PoliceRenderBudget.Attach(op);   // 20 Dec: near-set shadows, blob shadows, baked-pose crowd beyond the near set
                 WorldUIBatcher.Ensure(host);      // 20 Dec: on-map labels drawn per material, not per label
                 op.Begin();
+                HooliganManager.UIKit.Wp15.Wp15PoliceLevels.Attach(op);   // 25 Dec: lessons 1-7 step by step (hand, one line, only the shown step reacts)
                 if (PoliceTutorial.Wanted(op)) { op.Beats.Clear(); PoliceTutorial.Attach(op, host.transform); }   // 22 Dec: first-time tutorial in mission 1 (the authored beats would bury the lesson)
                 Runs++;
             }
@@ -157,7 +160,7 @@ namespace HooliganManager.NewCity.Police
             tracked.Clear();
             if (host) Object.Destroy(host);
             host = null; Op = null; Hud = null;
-            PoliceOperation.Groups.Clear(); PoliceOperation.Lines.Clear();
+            PoliceOperation.Groups.Clear(); PoliceOperation.Lines.Clear(); CityCrowd.ClearNothing();
         }
 
         // ------------------------------------------------------------------ shared helpers

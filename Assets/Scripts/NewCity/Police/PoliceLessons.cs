@@ -14,7 +14,7 @@ namespace HooliganManager.NewCity.Police
     /// L4 two teams SEPARATE two small groups, L5 PATROL and GUARD, L6 (A2 matchday) DISPERSE and SUPPORT, L7 the Town Hall protest with every team and ESCORT.
     /// After L7 the normal campaign (dispatch, budget, cells) takes over. Locked orders are refused (<see cref="PoliceOperation.TaskLocked"/>),
     /// and a lesson only runs its own incidents, so nothing else (dispatches, budget pressure, extra incidents) happens early.
-    /// A career that already has progress (mission &gt; 1, a graded mission or the old tutorial done) is fully unlocked.
+    /// A career from before the lessons plays them first; its missions, money and rank stay as they are.
     /// Progress lives in <c>PoliceCareer.lesson</c> (levels finished); <see cref="Complete"/> / <see cref="Completed"/> are the only places that touch it.
     /// </summary>
     public static class PoliceLessons
@@ -72,13 +72,13 @@ namespace HooliganManager.NewCity.Police
 
         /// <summary>True while the career is still on the lesson ladder.</summary>
         public static bool Active(PoliceCareer c) =>
-            Enabled && c != null && c.lesson < 7 && c.mission <= 1 && !c.tutorialDone && !c.missionGrades.Any(g => !string.IsNullOrEmpty(g));
+            Enabled && c != null && c.lesson < 7;   // 25 Dec: an old career that never did the lessons gets them too (its missions, money and rank stay); Skip tutorial ends them at once
 
         public static int Completed(PoliceCareer c) => c == null ? 0 : c.lesson;
         public static void Complete(PoliceCareer c, int level)
         {
             if (c == null || level <= c.lesson) return;
-            c.lesson = Mathf.Clamp(level, 0, 10);
+            c.lesson = Mathf.Clamp(level, 0, 10); if (c.lesson >= 7) c.tutorialDone = true;   // the campaign never teaches the basics a second time
             try { for (int i = 0; i < 8 && PlayerProgression.Level(PlayerProgression.Mode.Police) <= c.lesson && PlayerProgression.CompleteLevel(PlayerProgression.Mode.Police); i++) { } }   // mirror into the shared progression (unlock events for the UI)
             catch (Exception e) { Debug.LogException(e); }
         }
@@ -131,7 +131,7 @@ namespace HooliganManager.NewCity.Police
         /// <summary>Builds the lesson of <paramref name="mission"/> (Mission.Lesson 1-7). L7 is the full Town Hall protest.</summary>
         static void Lesson(PoliceOperation op, CityArea area, Transform root, List<PoliceVanUnit> vans, PoliceCampaign.Mission mission)
         {
-            int level = mission.Lesson; curLevel = level;
+            int level = mission.Lesson; curLevel = level; stage = null;
             op.Allowed = PoliceLessons.Allowed(level);
             if (level >= 8) { LaterLesson(op, area, root, vans, mission); return; }
             if (level == 7)
@@ -162,12 +162,16 @@ namespace HooliganManager.NewCity.Police
             }
         }
 
+        /// <summary>25 Dec: who and what the lesson on the street is about (the step by step guide points at them).</summary>
+        public sealed class LessonStage { public CrowdGroup A, B; public CrowdPerson Man; public Vector3 At; public Vector3[] Places = new Vector3[0]; public Func<bool> Delivered; }
+        static LessonStage stage; public static LessonStage Stage => stage;
         static int curLevel;   // the lesson being built (its story lines come from StoryLines, the one global table)
         static IEnumerator Say(PoliceOperation op, float after, string who, string line)
         {
             var sl = curLevel > 0 ? StoryFor(curLevel) : default;   // 24 Dec: the intro is the table's; the how-to instruction is the toast hint
             if (!string.IsNullOrEmpty(sl.intro)) { who = string.IsNullOrEmpty(sl.speaker) ? who : sl.speaker; line = sl.intro; }
-            yield return new WaitForSeconds(after); if (op && !op.Finished) op.Radio(who, line, sl.portrait);
+            yield return new WaitForSeconds(after); if (HooliganManager.UIKit.Wp15.Wp15Ftue.Running && curLevel == 1) yield break;   // level 1 opens with the same line on the story card
+            if (op && !op.Finished) op.Radio(who, line, sl.portrait);
         }
 
         /// <summary>Waits for <paramref name="done"/>, says the closing line, then ends the shift as a success (the ONLY place a lesson is passed: a clock that runs out counts as a retry).
@@ -182,6 +186,7 @@ namespace HooliganManager.NewCity.Police
             while (op && !op.Finished && !done())
             {
                 if (lost != null && lost()) { op.OnOrder -= onOrder; op.Radio("Control", "We lost him. Reset and try that one again."); yield return new WaitForSeconds(3f); if (op && !op.Finished) op.Finish(true); yield break; }
+                if (HooliganManager.UIKit.Wp15.Wp15Ftue.Running) lastHint = Time.time;   // the guide is on screen: one voice at a time
                 if (hint != null && Time.time - Mathf.Max(lastOrder, lastHint) > 20f) { lastHint = Time.time; op.Radio("Control", hint); op.Toast(hint); }
                 yield return new WaitForSeconds(.4f);
             }
@@ -195,8 +200,8 @@ namespace HooliganManager.NewCity.Police
 
         static void Lesson1(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
         {
-            var at = Snap(P(Ids.A1_ShopPatels, -49, 8.5f) + D(0, -3));
-            var g = SpawnGroup(op, root, "SHOPKEEPER", GroupSide.Home, 1, at, 0f);
+            var at = Street(P(Ids.A1_ShopPatels, -49, 8.5f) + D(0, -3));
+            var g = SpawnGroup(op, root, "SHOPKEEPER", GroupSide.Protest /* his own clothes, not the green of the fans */, 1, at, 0f); stage = new LessonStage { A = g, At = g.Centre };
             op.StartCoroutine(Say(op, 1.5f, "Control", ""));
             op.ObjectiveArrow("MR PATEL · THE SHOP", () => g ? g.Centre : at);
             op.Urgent("MOVE TO MR PATEL", () => g ? g.Centre : at, () => !obj.Done, 5);
@@ -206,8 +211,8 @@ namespace HooliganManager.NewCity.Police
 
         static void Lesson2(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
         {
-            var at = Snap(P(Ids.A1_PubTheCrown, 12.5f, 8.5f) + D(0, -3));
-            var g = SpawnGroup(op, root, "ARGUMENT", GroupSide.Home, 2, at, .6f, null, .12f);
+            var at = Street(P(Ids.A1_PubTheCrown, 12.5f, 8.5f) + D(0, -3));
+            var g = SpawnGroup(op, root, "ARGUMENT", GroupSide.Home, 2, at, .6f, null, .12f); stage = new LessonStage { A = g, At = at };
             op.StartCoroutine(Say(op, 1.5f, "Control", ""));
             op.ObjectiveArrow("ARGUMENT · THE CROWN", () => g ? g.Centre : at);
             op.AddMarker(g.Members[0].transform, "icon_people", "ARGUMENT", default, t => op.Issue(t, TeamTask.Intervene, at, g, null));
@@ -218,26 +223,26 @@ namespace HooliganManager.NewCity.Police
         static void Lesson3(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
         {
             var g = SpawnGroup(op, root, "SHOPLIFTER", GroupSide.Home, 1, Snap(P(Ids.A1_ShopPatels, -49, 8.5f) + D(0, -3)), .9f);
-            var p = g.Members[0]; p.ForcedMood = (int)PersonMood.Violent; p.Current = CrowdPerson.State.Fleeing; p.Nickname = "shoplifter";
-            p.Body.Sprint(Snap(P(Ids.A1_LaneNorth, -62, 95)));
+            var p = g.Members[0]; p.ForcedMood = (int)PersonMood.Violent; p.Runs = true; p.Nickname = "shoplifter";   // 25 Dec: he stands on the pavement until they come for him, then runs along the open street (he used to run behind the houses at once)
+            stage = new LessonStage { A = g, Man = p, At = p.Position };
             op.StartCoroutine(Say(op, 1.5f, "Control", ""));
             op.AddMarker(p.transform, "icon_alert", "RUNNER", default, t => op.StartCoroutine(PoliceActions.Arrest(op, t, p, false)));
             op.ObjectiveArrow("RUNNER · PATEL'S", () => p ? p.Position : g.Centre);
             float arrested = -1f;
-            op.StartCoroutine(Watch(op, obj, () => { if (op.Arrests >= 1 && arrested < 0) arrested = Time.time; return op.Booked >= 1 || (arrested > 0 && Time.time - arrested > 40f); },
+            op.StartCoroutine(Watch(op, obj, () => { if (op.Arrests >= 1 && arrested < 0) arrested = Time.time; return op.Booked >= 1 || op.Vans.Any(v => v && v.Count > 0 && v.Driving && Time.time - v.LoadedAt > 6f) || (arrested > 0 && Time.time - arrested > 60f); },
                 "Control", "", "", "Tap Alpha, tap ARREST, then tap the runner. The van will come.", () => !p || Vector3.Distance(p.Position, g.Centre) > 120f));
         }
 
         static void Lesson4(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
         {
-            var cross = P(Ids.A1_CornerMarketCross, -8, -14);
-            var a = SpawnGroup(op, root, "LOCAL LADS", GroupSide.Home, 3, Snap(cross + D(-9, 0)), .5f, null, .2f);
-            var b = SpawnGroup(op, root, "RIVERSIDE LADS", GroupSide.Away /* 25 Dec: Firm and Home are friends in the same green, there was nobody to separate */, 3, Snap(cross + D(9, 0)), .5f, null, .2f);
+            var cross = PoliceOpenGround.Stretch(P(Ids.A1_CornerMarketCross, -8, -14), 9f, out var along, op.Teams.Count > 0 ? op.Teams[0].Centre : (Vector3?)null);   // 25 Dec: on the open road, face to face (one group stood in a walled yard)
+            var a = SpawnGroup(op, root, "LOCAL LADS", GroupSide.Home, 3, Snap(cross - along * 9f), .5f, null, .2f);
+            var b = SpawnGroup(op, root, "RIVERSIDE LADS", GroupSide.Away /* 25 Dec: Firm and Home are friends in the same green, there was nobody to separate */, 3, Snap(cross + along * 9f), .5f, null, .2f);
             op.StartCoroutine(Say(op, 1.5f, "Control", ""));
             op.ObjectiveArrow("MARKET CROSS", () => cross);
-            op.StartCoroutine(Heat(op, a, b));
+            op.StartCoroutine(Heat(op, a, b)); stage = new LessonStage { A = a, B = b, At = (a.Centre + b.Centre) * .5f };
             float held = -1f;
-            op.StartCoroutine(Watch(op, obj, () => { bool line = PoliceOperation.Lines.Any(l => l && l.Formed); if (line && held < 0) held = Time.time; if (!line) held = -1f; return held > 0 && Time.time - held > 8f; },
+            op.StartCoroutine(Watch(op, obj, () => { bool line = PoliceOperation.Lines.Any(l => l && l.Formed); if (line && held < 0) held = Time.time; if (!line) held = -1f; return held > 0 && Time.time - held > 5f; },
                 "Control", "", "", "Tap SEPARATE, then tap the ground between the two groups.", () => !a && !b));
         }
 
@@ -253,22 +258,29 @@ namespace HooliganManager.NewCity.Police
 
         static void Lesson5(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
         {
-            var crown = Snap(P(Ids.A1_PubTheCrown, 12.5f, 8.5f) + D(0, -3));
+            var crown = Street(P(Ids.A1_PubTheCrown, 12.5f, 8.5f) + D(0, -3)); stage = new LessonStage { At = crown };
             op.StartCoroutine(Say(op, 1.5f, "Control", ""));
             op.ObjectiveArrow("PATROL THE STREET", () => crown);
             float patrol = 0f, guard = 0f; bool lads = false;
             op.StartCoroutine(Watch(op, obj, () =>
             {
                 foreach (var t in op.Teams) if (t) { if (t.Task == TeamTask.Patrol) patrol += .4f; if (t.Task == TeamTask.Guard) guard += .4f; }
-                if (patrol > 8f && !lads) { lads = true; SpawnGroup(op, root, "ROWDY LADS", GroupSide.Home, 3, crown, .45f, null, .15f); op.Radio("Control", "Lads are gathering at the Crown. GUARD it, or BLOCK the road with the riot van."); }
-                return patrol > 8f && (guard > 8f || PoliceOperation.BlockVans.Count > 0);
+                if (patrol > 8f && !lads) { lads = true; stage.A = SpawnGroup(op, root, "ROWDY LADS", GroupSide.Home, 3, crown, .45f, null, .15f); op.Radio("Control", "Lads are gathering at the Crown. GUARD it, or BLOCK the road with the riot van."); }
+                return patrol > 8f && (guard > 5f || PoliceOperation.BlockVans.Count > 0);
             }, "Control", "", "", "Tap a team, tap PATROL, tap the street. Then GUARD the Crown."));
         }
 
         static void Lesson6(PoliceOperation op, Transform root, PoliceOperation.Objective obj)
         {
-            var fz = Snap(P(Ids.A2_FanZone, 0, 0));
-            var g = SpawnGroup(op, root, "RESTLESS FANS", GroupSide.Home, 6, fz, .5f, null, .18f);
+            var from = op.Teams.Count > 0 ? op.Teams[0].Centre : P(Ids.A2_FanZone, 0, 0); var fz = Street(P(Ids.A2_FanZone, 0, 0)); int fewest = int.MaxValue;
+            for (int i = 0; i < 12; i++)
+            {   // 25 Dec: 25 m from the officers, in the open, where the fewest background fans stand (it was in the middle of them and gone before the officers moved)
+                var c = PoliceOpenGround.Near(from + Quaternion.Euler(0, i * 30f, 0) * Vector3.forward * 25f, from, 6f); float d = Vector3.Distance(c, from);
+                if (d < 19f || d > 32f || !PoliceOpenGround.Open(c)) continue;
+                int people = CityCrowd.CountNear(c, 13f) + CityCrowd.CountNear((c + from) * .5f, 8f); if (people < fewest) { fewest = people; fz = c; }
+            }
+            CityCrowd.KeepClear(fz, 15f); CityCrowd.KeepClear((fz + from) * .5f, 9f);
+            var g = SpawnGroup(op, root, "RESTLESS FANS", GroupSide.Home, 6, fz, .5f, null, .18f); stage = new LessonStage { A = g, At = fz };
             op.StartCoroutine(Say(op, 1.5f, "Control", ""));
             op.ObjectiveArrow("FAN ZONE", () => g ? g.Centre : fz);
             float support = 0f, dispersedAt = -1f;
@@ -278,7 +290,7 @@ namespace HooliganManager.NewCity.Police
                 bool gone = !g || g.Dispersed || g.LiveCount == 0;
                 if (gone && dispersedAt < 0) dispersedAt = Time.time;
                 // SUPPORT only works while another team needs help, so it cannot be a hard requirement: 25 s after the group moved on the lesson ends anyway
-                return gone && (support > 5f || Time.time - dispersedAt > 25f);
+                return gone && (support > 5f || Time.time - dispersedAt > (HooliganManager.UIKit.Wp15.Wp15PoliceLevels.Off ? 25f : 3f));   // the guided player is not left waiting
             }, "Control", "", "", "Tap a team, tap DISPERSE, tap the group. Then SUPPORT with another team."));
         }
     }

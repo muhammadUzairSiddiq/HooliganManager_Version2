@@ -293,7 +293,7 @@ namespace HooliganManager.UIKit.Wp15
         RectTransform[] slot = new RectTransform[2]; CanvasGroup[] group = new CanvasGroup[2]; TextMeshProUGUI[] text = new TextMeshProUGUI[2]; Image[] icon = new Image[2];
         float[] born = { -100f, -100f };
         float urgentAt;
-        Func<bool> allowed; Action open;
+        Func<bool> allowed; Action open; TMP_Text heading;   // 25 Dec: the EVENT FEED heading steps aside while a line lies over it (the glass skin made the plate see-through, both texts mixed)
 
         public static Wp15FeedToasts Attach(RectTransform feedPanel, float headerHeight, float width, Func<bool> allowed, Action openLog)
         {
@@ -301,7 +301,7 @@ namespace HooliganManager.UIKit.Wp15
             float hh = Mathf.Max(36f, headerHeight);
             var root = Wp15SimpleHud.Rect("FeedToasts", feedPanel, 0, 0, width, hh);
             var t = root.gameObject.AddComponent<Wp15FeedToasts>();
-            t.allowed = allowed; t.open = openLog;
+            t.allowed = allowed; t.open = openLog; t.heading = feedPanel.Find("NewsToggle") is Transform h ? h.GetComponentInChildren<TMP_Text>(true) : null;
             for (int i = 0; i < 2; i++)
             {
                 var bg = Wp15SimpleHud.Img("Toast" + i, root, 0, i * (hh + 6), width, hh, Wp15Atlas.Get("pill"), Plate);
@@ -342,6 +342,7 @@ namespace HooliganManager.UIKit.Wp15
                 float a = i == 0 ? (!on || born[0] < 0f ? 0f : 1f) : 0f;   // 23 Dec HUD pass 2: collapsed feed = the latest line always shown (fresh lines bright), tap expands the log
                 if (Mathf.Abs(group[i].alpha - a) > .01f || (a == 0f && group[i].alpha != 0f)) { group[i].alpha = a; group[i].blocksRaycasts = a > .2f; }
             }
+            if (heading && heading.enabled == group[0].alpha > .2f) heading.enabled = group[0].alpha <= .2f;
         }
     }
 

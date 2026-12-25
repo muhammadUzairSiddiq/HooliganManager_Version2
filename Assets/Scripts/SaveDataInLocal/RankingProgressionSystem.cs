@@ -38,7 +38,7 @@ public static class RankingProgressionSystem
         if (newRanking < prev)
         {
             // Climbed — reward
-            int moneyBonus = (prev - newRanking) * 200;
+            int moneyBonus = System.Math.Min(200, (prev - newRanking) * 50);
             d.Money += moneyBonus;
             entries.Add($"🔵 Firm climbed to #{newRanking} — £{moneyBonus:N0} buzz money earned.");
         }

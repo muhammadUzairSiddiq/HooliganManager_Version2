@@ -57,8 +57,8 @@ namespace HooliganManager.NewCity.Police
             op.Toast($"{team.CallSign.ToUpperInvariant()} · 1 GOING (TALK)");
             p.Log("talk:approach");
             var prev = p.Current;
-            yield return Until(() => { if (!p || !p.Free) return true; o.Walk(p.Position + (o.transform.position - p.Position).normalized * 1.5f); return Vector3.Distance(o.transform.position, p.Position) < 2f; }, 25f);
-            if (!p || !p.Free) { team.Release(o); op.Unclaim(p); yield break; }
+            yield return Until(() => { if (!p || !p.Free) return true; var by = p.Position + (o.transform.position - p.Position).normalized * 1.5f; if (Vector3.Distance(o.transform.position, p.Position) > 14f) o.Sprint(by); else o.Walk(by); return Vector3.Distance(o.transform.position, p.Position) < 2f; }, 40f);   // 25 Dec: he runs to a call far away, walks up to the man
+            if (!p || !p.Free || Vector3.Distance(o.transform.position, p.Position) > 6f) { team.Release(o); op.Unclaim(p); yield break; }
             o.Stop(); p.Body.Stop(); p.Current = CrowdPerson.State.Talking;
             o.Face(p.Position); p.Body.Face(o.transform.position);
             o.IdleStyle(2); p.Body.IdleStyle(4);   // Idle_Talk / Idle_No (under the clips below)
@@ -103,15 +103,21 @@ namespace HooliganManager.NewCity.Police
             op.Toast($"{team.CallSign.ToUpperInvariant()} · {pair.Count} GOING (ARREST)");
             var a = pair[0]; var b = pair.Count > 1 ? pair[1] : null;
             PoliceBody dog = null;
+            op.WatchArrest(team, a, p);   // 25 Dec: the camera goes with the officers who run
 
             // 1. close in: two officers jog in from two sides; he may run (dogs chase)
             p.Log("1 close in");
-            if (!dogFirst && p.Mood == PersonMood.Violent && !p.Ringleader && p.Current == CrowdPerson.State.Free && SimRandom.Value < op.FleeChance)
+            if (!dogFirst && p.Mood == PersonMood.Violent && !p.Ringleader && p.Current == CrowdPerson.State.Free && (p.Runs || SimRandom.Value < op.FleeChance))
             {
                 p.Current = CrowdPerson.State.Fleeing;
-                var away = p.Position - a.transform.position; away.y = 0;
-                var runTo = p.Position + away.normalized * 28f;
-                if (NavMesh.SamplePosition(runTo, out var hit, 8f, NavMesh.AllAreas)) runTo = hit.position;
+                if (p.Runs)
+                {   // 25 Dec: he sees them coming at 9 m and only then runs, so the player sees the start of the chase
+                    p.Runs = false; p.Current = CrowdPerson.State.Free;
+                    yield return Until(() => { if (!p || !p.Arrestable) return true; a.Run(p.Position); if (b) b.Run(p.Position); return Vector3.Distance(a.transform.position, p.Position) < 9f; }, 30f);
+                    if (!p || !p.Arrestable) { op.Unclaim(p); Done(team, pair); yield break; }
+                    p.Current = CrowdPerson.State.Fleeing;
+                }
+                var runTo = PoliceOpenGround.Run(p.Position, p.Position - a.transform.position, 28f);   // 25 Dec: a straight stretch of open street, never behind a house
                 p.Body.Sprint(runTo); p.Body.SetBool("Fleeing", true); p.Log("fled");   // S14 run, looking back
                 op.AddMarker(p.transform, "icon_alert", "RUNNER");
                 op.Feed("Runner!", "icon_alert");
@@ -211,6 +217,7 @@ namespace HooliganManager.NewCity.Police
                     if (van.Gone) { van.Escorts--; var fresh = op.VanFor(p.Position); if (!fresh || fresh.Gone) { van = null; break; } van = fresh; van.Escorts++; recheck = Time.time + 15f; }
                     if (haveRepath && (van.RearPoint - repathRear).sqrMagnitude > 2f) haveRepath = false;   // 25 Dec: the van has moved since: that spot is no longer at its doors
                     var rear = haveRepath ? repath : van.RearPoint;
+                    if (van.Driving && Vector3.Distance(van.transform.position, p.Position) < 9f) { p.Body.Stop(); p.Body.PairSpeed(0f); a.SnapTo(p.Body); a.PairSpeed(0f); yield return null; continue; }   // 25 Dec: the van is turning in front of them: they wait, they do not walk into it
                     p.Body.WalkNow(rear, 1.2f);   // 24 Dec: 1.2 m/s (clips play at 1.5x, the limit): FAN ZONE 1 took 74 s at 0.8
                     a.SnapTo(p.Body);
                     a.PairSpeed(p.Body.Speed / .8f); p.Body.PairSpeed(p.Body.Speed / .8f);
@@ -247,8 +254,7 @@ namespace HooliganManager.NewCity.Police
                     if (!summoned && Time.time - tWalk > 6f && !van.Driving && van.Escorts <= 1 /* 25 Dec: two escorts called the same van back and forth and neither reached it */ && Vector3.Distance(van.transform.position, p.Position) > 12f)
                     {
                         summoned = true;
-                        var near = p.Position + (van.transform.position - p.Position).normalized * 6f;
-                        if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 6f, UnityEngine.AI.NavMesh.AllAreas)) op.StartCoroutine(van.DriveTo(nh.position, true));
+                        op.StartCoroutine(van.ComeFor(p.Position));
                     }
                     yield return null;
                 }
@@ -317,7 +323,7 @@ namespace HooliganManager.NewCity.Police
             // the van drives to the nearest point behind the line if the line is more than 60 m away
             if (Vector3.Distance(van.transform.position, line.Centre) > 60f)
             {
-                var stop = line.Centre - line.Front * 14f;
+                var stop = PoliceOpenGround.Near(line.Centre - line.Front * 14f, null, 20f);   // 25 Dec: not behind the houses
                 yield return van.DriveTo(stop, true);
             }
             yield return van.Doors(true);
@@ -364,6 +370,7 @@ namespace HooliganManager.NewCity.Police
             {
                 o.Face(at); o.Trigger("MX_Put_Down");   // O19 set it down (barrier to the world at frame ~170)
                 yield return new WaitForSeconds(2.1f);
+                if (!line) { if (barrier) Object.Destroy(barrier); team.Release(o); yield break; }   // 25 Dec: the line was lifted while he put it down; he stayed "busy" for the rest of the mission
                 if (barrier)
                 {
                     barrier.transform.SetParent(line.transform, true);
@@ -476,7 +483,8 @@ namespace HooliganManager.NewCity.Police
         void Merge(Transform m)
         {
             var parts = m.GetComponentsInChildren<MeshRenderer>().Where(r => !blues.Contains(r) && !(rearL && r.transform.IsChildOf(rearL)) && !(rearR && r.transform.IsChildOf(rearR))).ToList();
-            if (parts.Count < 2) return;
+            var lower = NewCityMeshMerge.LowerLods(m); parts.RemoveAll(lower.Contains);
+            if (parts.Count < 2 || !NewCityMeshMerge.Readable(parts)) return;   // 25 Dec: an unreadable van merged into an empty mesh: only its rear doors showed
             string key = (Riot ? "riot:" : "van:") + string.Join(",", parts.Select(r => r.name));
             if (!merged.TryGetValue(key, out var built))
             {
@@ -513,6 +521,8 @@ namespace HooliganManager.NewCity.Police
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = built.mats;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             foreach (var r in parts) r.enabled = false;
+            foreach (var r in lower) r.enabled = false;
+            foreach (var g in m.GetComponentsInChildren<LODGroup>()) g.enabled = false;
         }
 
         static Transform FindDeep(Transform t, string name)
@@ -527,7 +537,7 @@ namespace HooliganManager.NewCity.Police
         {
             get
             {
-                var p = transform.position - transform.forward * (3.4f * Mathf.Max(1f, NewCityHooligan.DisplayScale * .7f));
+                var p = (Driving && driveFace.HasValue ? driveTarget - driveFace.Value * RearGap : transform.position - transform.forward * RearGap);   // on its way: where the doors will be, so nobody walks towards a moving van
                 return NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas) ? hit.position : p;
             }
         }
@@ -634,16 +644,66 @@ namespace HooliganManager.NewCity.Police
         }
         static float Side(Vector3 a, Vector3 b, Vector3 p) => (b.x - a.x) * (p.z - a.z) - (b.z - a.z) * (p.x - a.x);
 
-        public void Load(CrowdPerson p) { if (!Cage.Contains(p)) Cage.Add(p); }
+        public float LoadedAt { get; private set; }
+        public void Load(CrowdPerson p) { if (!Cage.Contains(p)) Cage.Add(p); LoadedAt = Time.time; }
 
-        /// <summary>Kinematic drive along a NavMesh path at up to 9 m/s with lights.</summary>
-        public IEnumerator DriveTo(Vector3 target, bool withLights, float speed = 9f)
+        static float RearGap => 3.4f * Mathf.Max(1f, NewCityHooligan.DisplayScale * .7f);
+        Vector3? driveFace;
+
+        /// <summary>The rear doors point at the camera (its yaw never turns), so a hand-over at them is in plain view.</summary>
+        public bool DoorsInView => Vector3.Dot(transform.forward, Quaternion.Euler(0, CityCameraRig.Design.Yaw, 0) * Vector3.forward) > .2f;
+
+        /// <summary>25 Dec developer: "the van cannot be seen at the arrest, show its doors opening". The van comes to a prisoner and stops just past him,
+        /// along the street, with its rear doors towards him and towards the camera. Without room for that it stops beside him as before.</summary>
+        public IEnumerator ComeFor(Vector3 man)
         {
-            driveTarget = target; Parked = false; Driving = true; Lights(withLights);
+            var view = Quaternion.Euler(0, CityCameraRig.Design.Yaw, 0) * Vector3.forward; const int all = NavMesh.AllAreas;
+            float best = float.MaxValue; Vector3 stop = man, face = Vector3.zero, turn = man; var from = transform.position;
+            for (int i = 0; i < 4; i++)
+            {
+                var h = Quaternion.Euler(0, i * 90f, 0) * Vector3.forward; if (Vector3.Dot(h, view) < .2f) continue;
+                var side = new Vector3(h.z, 0, -h.x);
+                for (float ahead = RearGap + 3f; ahead <= RearGap + 9f; ahead += 2f)
+                    for (int l = -2; l <= 2; l++)
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            var at = man + h * ahead + side * (l * 1.6f); var t = at - h * 3f + side * (s * 3.2f);
+                            float cost = Vector3.Distance(from, t) * .2f + ahead + Mathf.Abs(l); if (cost >= best) continue;
+                            if (Taken(at) || !Street(at) || !Street(at + h * 2.8f) || !Street(at - h * 2.8f) || !Street(at - h * RearGap) || !Street(t) || !PoliceOpenGround.Seen(at - h * RearGap)) continue;
+                            if (NavMesh.Raycast(man, at - h * RearGap, out _, all) || NavMesh.Raycast(t, at, out _, all)) continue;
+                            best = cost; stop = at; face = h; turn = t;
+                        }
+            }
+            if (best < float.MaxValue)
+            {
+                var via = new List<Vector3>();
+                var past = turn - face * 7f;   // coming from behind him: drive by on the side, never through him
+                if (Vector3.Dot(from - man, face) < -4f && Street(past)) via.Add(past);
+                via.Add(turn);
+                return DriveTo(stop, true, 9f, via, face);
+            }
+            var near = man + (from - man).normalized * 7f; for (int i = 1; i < 8 && Taken(near); i++) near = man + Quaternion.Euler(0, i * 45f, 0) * (from - man).normalized * 7f;
+            return DriveTo(NavMesh.SamplePosition(near, out var hit, 8f, all) ? hit.position : near, true);
+        }
+        /// <summary>26 Dec: another van stands there or is on its way there (two vans stood inside each other at the fan zone).</summary>
+        public bool Taken(Vector3 at) { var op = PoliceMode.Op; if (!op) return false; foreach (var v in op.Vans) if (v && v != this && !v.Gone && ((v.Driving ? v.driveTarget : v.transform.position) - at).sqrMagnitude < 40f) return true; return false; }
+        static bool Street(Vector3 p) => NavMesh.SamplePosition(p, out var h, .8f, NavMesh.AllAreas) && h.position.y < PoliceMode.StreetY + PoliceMode.MaxAboveStreet;
+
+        /// <summary>Kinematic drive along a NavMesh path at up to 9 m/s with lights; optional points on the way and a heading to end with.</summary>
+        public static float SpeedFactor = 1f;   // the Garage track of the station
+        public IEnumerator DriveTo(Vector3 target, bool withLights, float speed = 9f, List<Vector3> via = null, Vector3? face = null)
+        {
+            speed *= SpeedFactor;
+            driveTarget = target; driveFace = face; Parked = false; Driving = true; Lights(withLights);
             var path = new NavMeshPath();
             var corners = new List<Vector3>();
-            if (NavMesh.CalculatePath(transform.position, target, NavMesh.AllAreas, path) && path.corners.Length > 1) corners.AddRange(path.corners.Skip(1));
-            else corners.Add(target);
+            var legs = via != null ? new List<Vector3>(via) : new List<Vector3>(); legs.Add(target); var at = transform.position;
+            foreach (var leg in legs)
+            {
+                if (NavMesh.CalculatePath(at, leg, NavMesh.AllAreas, path) && path.corners.Length > 1) corners.AddRange(path.corners.Skip(1));
+                else corners.Add(leg);
+                at = leg;
+            }
             float v = 0;
             foreach (var c in corners)
             {
@@ -664,7 +724,17 @@ namespace HooliganManager.NewCity.Police
                     yield return null;
                 }
             }
-            Driving = false; Parked = true; Lights(false);
+            if (face.HasValue)
+            {   // the last few degrees: roll on slowly until it stands along the street
+                var want = Quaternion.LookRotation(face.Value); float t0 = Time.time;
+                while (Quaternion.Angle(transform.rotation, want) > 1f && Time.time - t0 < 3f)
+                {
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, want, Time.deltaTime * 80f);
+                    transform.position += transform.forward * (.8f * Time.deltaTime);
+                    yield return null;
+                }
+            }
+            Driving = false; driveFace = null; Parked = true; Lights(false);
         }
 
         /// <summary>Transport (section 5 step 8): drive out with lights along the exit lane, then the prisoners count as

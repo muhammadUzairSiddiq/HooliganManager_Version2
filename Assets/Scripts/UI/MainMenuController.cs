@@ -149,7 +149,7 @@ public class MainMenuController : MonoBehaviour
             try { System.IO.File.Delete(HooliganManager.NewCity.Police.PoliceSave.FilePath); } catch { }
             HooliganManager.NewCity.Police.PoliceSave.Save(HooliganManager.NewCity.Police.PoliceSave.Load());
         }
-        HooliganManager.NewCity.Police.PoliceMode.Begin(HooliganManager.NewCity.CityAreaId.A1_MarketStreet);
+        HooliganManager.NewCity.Police.PoliceMode.Begin(HooliganManager.NewCity.Police.PoliceCampaign.StartArea());
     }
     // WP15 front-end entry points (Wp15Bootstrap)
     public bool Wp15SaveExists(bool police) => SaveExists(police ? Mode.Police : Mode.Hooligan);

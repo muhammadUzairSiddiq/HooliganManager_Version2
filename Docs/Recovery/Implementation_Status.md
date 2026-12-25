@@ -1,3 +1,42 @@
+# 25-26 Dec 2026 (night): Police mode complete with tutorials for all ten levels; one-tap calls; daily reward and prizes (editor evidence only)
+
+Source: the developer's orders of 25 Dec evening and night: "Police mode has no tutorial", suspects behind buildings, view blocked, camera stays on the officers who do not run, van must leave with the prisoner, "test all of Police mode and make all tutorials"; and "the daily reward does not work", prizes only £100-200, client pictures.
+
+| Area | Cause and change |
+| --- | --- |
+| Tutorials | Levels 1-10 have a locked step-by-step lesson (`Wp15PoliceLevels`, `PoliceLessons`): only the shown step or Skip reacts. L7 (town hall) 14 steps: deploy, then three calls (watch, tap the red pin, tap SEND, watch). L8-L10 rebuilt |
+| Everything on open street | `PoliceOpenGround`: a place is used only if the game camera sees it and it can be reached on foot. Suspects, groups, calls, van stops and march routes start and end there. The call FIRM in mission 7 waits until the group is in view |
+| Camera | Follows the officers who run and the arrest; back to the team when the van has left |
+| Van | Comes, doors open, prisoner in, drives off. Vans and traffic cars had no visible body in streamed areas (merged meshes): fixed |
+| Big missions | One tap answers a call: FIRM, FAN ZONE, COUNTER, RINGLEADER, ESCORT, NORTH END, CLASH have a pin with SEND. Before that most of missions 5-8 ended with grade D |
+| New UI | Station page, result page and the Send / Arrest / Talk bar (`Wp15PoliceContext`) in the new style; the old grey sheets are not shown any more. "Continue" on the result left the player in a finished mission: now Menu |
+| Rules that did nothing | Garage level 2/3 now really speeds up vans; an officer putting down a barrier stayed busy for ever; a scripted fight counted twice; grade D showed a trophy |
+| Area borders | Duplicate far-backdrop houses stood in the next area; hidden while the neighbour is loaded, and removed from the combined meshes |
+| Crew page (Home) | Camera and taps were frozen after closing the Crew page |
+| Daily reward | The TODAY tile took no touches, so it could never be claimed. It has a Claim button now; after the claim the next day reads TOMORROW instead of TODAY |
+| Prizes (developer) | Daily £100-200, ad cash £150, missions £120-200, beating a firm £120-200, corners £150-200, police shift £100-200. So that the game stays playable: trip fares £0-150, power-ups £200-300, station levels £300/600/1,200, a new Police career starts with £1,000. Unchanged: recruit £300, upgrades, heals, buildings, start money £5,000, real-money packs |
+
+| Trees over a chase | The leaves over a person go away for 16 people; the officers far away took all places, and with a low camera a leaf card is wider than the hole. Now the people nearest to the middle of the picture come first and near leaves are cut wider (`NewCityOccluderFade`, `HC_FoliagePass`). Seen before and after in mission 8 |
+| Vans | Two vans no longer park inside each other |
+| Names | The star of working names ("Portgate*", "Dazza*") and "#1" behind a firm's name were readable in the game; removed, older saves are cleaned on use |
+| Client pictures | Four pictures of four shots with headings: `Artifacts/NewCity/Captures/Showcase/Client/1_Menu, 2_Hooligan_Home, 3_Hooligan_Away, 4_Police` |
+| Mission 7 | The FLARE call came while the away fans walked behind the stadium: they start where the camera sees them and the call waits for that. "All fans in before kick-off" could not be won (145 m to walk in 45 seconds): the home fans start 40 m from the gate |
+
+Evidence, 26 Dec 00:41-01:20, editor Play mode, isolated saves, 0 console errors (`Artifacts/NewCity`):
+
+| Check | Result |
+| --- | --- |
+| `tutorial-play:police1-3`, `4-7` | All seven lessons finished. Lessons 8-10 passed on the evening of 25 Dec, before the last fixes; their logic is covered again by `lessons-later` |
+| `lessons-later` | 27 pass, 0 fail |
+| `police-mission` 5, 6, 7, 8 | 12/12 grade B, 12/12 B, 12/12 B, 11/11 B |
+| `wp10-a1..a4` | 37/0, 43/1, 43/1, 44/1. The three fails are the same: draw calls 315, 340 and 359 (limit 250). a1-a3 ran before the last fixes |
+| `progression-police`, `sqa:police` | 41/0; nobody inside a building, no holes in the ground |
+| `journey:shop` | Real press on Claim: £4,200 -> £4,300, no second claim on the same day |
+| `economy-wp16`, `shop-wp16` | 35 pass, 0 fail; 81 pass, 0 fail |
+
+Open: draw calls in Police missions 2-4; the balance of the lower prizes is only checked by numbers, not by days of play; no phone or tablet test (the developer does it).
+Mistakes made on the way: (1) an early tutorial test ran on the developer's own Police save; it was stopped, the file restored and compared (2,008 bytes, unchanged since 25 Dec 20:44). (2) `seam-clean:strip` changed the combined city meshes (`Assets/NewCity/Dressing/Combined`), which are not in git and had no backup; they can be built again with the bridge command `build`.
+
 # 25 Dec 2026 (evening): Home first, then Away with its own levels; new trip page; Recovery, Power-ups and Upgrades (editor evidence only)
 
 Source: the developer's play test of 25 Dec about 18:45 ("7/10, it was 0/10"): the old AWAY MODE screen, thrown into Away after L7, dead Recruit / free slot, no progress on a second play, Away shown as level 7; and the wish for a recovery section, power-ups, upgrades and rewards by ad.

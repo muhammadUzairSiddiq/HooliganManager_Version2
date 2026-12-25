@@ -12,7 +12,7 @@ public class TerritoryControlPoint : MonoBehaviour
     void OnEnable(){SceneRegistry<TerritoryControlPoint>.Add(this);}
     public string zoneName = "Local Pub";
     public float captureDuration = 12f;
-    public int moneyReward = 450;
+    public int moneyReward = 150;
     public int occupationTax = 300;
     public int reputationReward = 10;
     public int heatGained = 2;

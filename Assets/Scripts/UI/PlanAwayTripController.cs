@@ -28,20 +28,20 @@ public class PlanAwayTripController : MonoBehaviour
     [Header("Destinations")]
     public List<Destination> destinations = new List<Destination>
     {
-        new Destination { name="East Docks",  distanceKm=45, potentialReward=4200,
-            rivalStrength="HIGH", policePresence="MEDIUM", travelCost=1100,
+        new Destination { name="East Docks",  distanceKm=45, potentialReward=180,
+            rivalStrength="HIGH", policePresence="MEDIUM", travelCost=100,
             description="Rival firm active. Big payout if we smash them.",
             rivalFirmName="East End Crew" },
-        new Destination { name="North End",   distanceKm=70, potentialReward=3600,
-            rivalStrength="MEDIUM", policePresence="HIGH", travelCost=1400,
+        new Destination { name="North End",   distanceKm=70, potentialReward=160,
+            rivalStrength="MEDIUM", policePresence="HIGH", travelCost=80,
             description="Rough neighbourhood. Old rivalry.",
             rivalFirmName="Northside Boys" },
-        new Destination { name="Riverside",   distanceKm=58, potentialReward=3900,
-            rivalStrength="LOW", policePresence="LOW", travelCost=900,
+        new Destination { name="Riverside",   distanceKm=58, potentialReward=140,
+            rivalStrength="LOW", policePresence="LOW", travelCost=60,
             description="Easy trip, good warm-up for the lads.",
             rivalFirmName="South City Firm" },
-        new Destination { name="Old Town",    distanceKm=82, potentialReward=5100,
-            rivalStrength="VERY HIGH", policePresence="HIGH", travelCost=1700,
+        new Destination { name="Old Town",    distanceKm=82, potentialReward=200,
+            rivalStrength="VERY HIGH", policePresence="HIGH", travelCost=120,
             description="Hardest trip. Big reward if we pull it off.",
             rivalFirmName="West Lions" },
     };
@@ -158,7 +158,7 @@ public class PlanAwayTripController : MonoBehaviour
         if (bot != null)
         {
             float strengthRatio = Mathf.Clamp(bot.strength / 20f, 0.7f, 2.0f);
-            dynamicReward = (Mathf.RoundToInt(dest.potentialReward * strengthRatio) / 100) * 100;
+            dynamicReward = Mathf.Min(200, Mathf.RoundToInt(dest.potentialReward * strengthRatio) / 10 * 10);
         }
 
         if (detailNameText) detailNameText.text = $"MISSION {missionNumber:00}  ·  {dest.name.ToUpper()}";

@@ -47,10 +47,10 @@ public sealed class StreetTurfDirector : MonoBehaviour
 
     public const float EngageRadius = 12f, HoldRadius = 7f, CaptureSeconds = 6f, OccupySeconds = 15f;
     public const float IncomeEvery = 60f, RetakeMin = 150f, RetakeMax = 230f, RetakeTimeout = 100f;
-    public const int Income = 60, HomeCaptureCash = 150, AwayCaptureCash = 250, CaptureReputation = 3, RetakeBeatenCash = 50;
+    public const int Income = 60, HomeCaptureCash = 150, AwayCaptureCash = 200, CaptureReputation = 3, RetakeBeatenCash = 50;
     /// <summary>Warning before a retake crew arrives, and the extra income a corner pays while a member guards it.</summary>
     public const float WarnSeconds = 30f;
-    public const int GuardBonus = 30, DistrictCash = 300, DistrictReputation = 5;
+    public const int GuardBonus = 30, DistrictCash = 200, DistrictReputation = 5;
     const float ActivateRadius = 60f;
     static readonly int[] HomeSites = { 2, 6, 8 };
     static readonly string[] HomeNames = { "BARBER CORNER", "CHURCH STREET", "SEAFRONT" };

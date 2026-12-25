@@ -27,7 +27,7 @@ namespace HooliganManager.NewCity.Police
         {
             new Mission { No = 1, Title = "FIRST SHIFT",            Area = CityAreaId.A1_MarketStreet,     Kind = Kind.Story, Brief = "Your first day on Market Street. Learn the controls: calls, arrests, the van." },
             new Mission { No = 2, Title = "TOWN HALL PROTEST",      Area = CityAreaId.A3_CivicSquare,      Kind = Kind.Story, Brief = "A march and a counter-protest meet at the Town Hall. Keep them apart." },
-            new Mission { No = 3, Title = "FRIENDLY AT RIVERSIDE",  Area = CityAreaId.A2_StadiumQuarter,   Kind = Kind.Story, Brief = "Riverside v Portgate*. Two firms, one stadium, a barrier line to hold." },
+            new Mission { No = 3, Title = "FRIENDLY AT RIVERSIDE",  Area = CityAreaId.A2_StadiumQuarter,   Kind = Kind.Story, Brief = "Riverside v Portgate. Two firms, one stadium, a barrier line to hold." },
             new Mission { No = 4, Title = "THE AWAY TRAIN",         Area = CityAreaId.A4_RailwayStationYard, Kind = Kind.Story, Brief = "The away fans arrive by train. Escort them out without a clash." },
             new Mission { No = 5, Title = "LATE SHIFT ON THE HIGH STREET", Area = CityAreaId.A1_MarketStreet, Kind = Kind.Shift, Difficulty = 1.2f, CallGoal = 6, ArrestGoal = 2, Twist = Twist.ExtraFirm,
                           Brief = "Pubs are turning out. Calls come faster and a firm is gathering at the Market Cross." },
@@ -51,7 +51,9 @@ namespace HooliganManager.NewCity.Police
         {
             EndlessRequested = false; PoliceLessons.Replaying = false;
             var career = PoliceSave.Load();
-            var lesson = PoliceLessons.Next(career) ?? PoliceLessons.NextLater(career); if (lesson != null) return Current = lesson;   // 23 Dec: a new career starts on the lesson ladder
+            var lesson = PoliceLessons.Next(career) ?? PoliceLessons.NextLater(career);
+            if (lesson != null) FitOrders(lesson.Lesson);   // 25 Dec: the buttons always fit the lesson (a new Hooligan game used to set them back to level 1: no ARREST button in lesson 3)
+            if (lesson != null) return Current = lesson;   // 23 Dec: a new career starts on the lesson ladder
             // review 24 Dec: an old Police career (progress, but the shared progression of a brand-new Hooligan save sits on level 1) would keep its HUD pieces/orders locked: open them (no events, saved with the next save)
             if (PoliceLessons.Enabled && PlayerProgression.Level(PlayerProgression.Mode.Police) <= PlayerProgression.LevelCount(PlayerProgression.Mode.Police)) PlayerProgression.SetLevel(PlayerProgression.Mode.Police, PlayerProgression.LevelCount(PlayerProgression.Mode.Police) + 1);
             var next = Get(career.mission);
@@ -60,11 +62,25 @@ namespace HooliganManager.NewCity.Police
             return Current = All.FirstOrDefault(m => m.Area == area && m.Kind == Kind.Story && m.No <= 4);
         }
 
+        /// <summary>25 Dec: the order buttons always fit the lesson; from level 8 on every order is open (a new Hooligan game had closed ARREST in level 3 and DISPERSE in level 8 again).</summary>
+        static void FitOrders(int lesson)
+        {
+            int want = lesson <= 7 ? lesson : PlayerProgression.LevelCount(PlayerProgression.Mode.Police) + 1;
+            if (PlayerProgression.Level(PlayerProgression.Mode.Police) != want) PlayerProgression.SetLevel(PlayerProgression.Mode.Police, want);
+        }
+
+        /// <summary>25 Dec: where the menu starts Police: the area of the career's next lesson or mission (it always opened Market Street, so mission 1 came back for ever).</summary>
+        public static CityAreaId StartArea()
+        {
+            var c = PoliceSave.Load(); var m = PoliceLessons.Next(c) ?? PoliceLessons.NextLater(c) ?? Get(c.mission);
+            return m != null ? m.Area : CityAreaId.A1_MarketStreet;
+        }
+
         /// <summary>Play a specific mission (replay allowed for any mission up to the career's next one).</summary>
         public static bool Select(int no)
         {
             var career = PoliceSave.Load();
-            if (no >= PoliceLessons.First) { var lm = PoliceLessons.ByNo(no); if (lm == null || lm.Lesson - 1 > career.lesson) return false; EndlessRequested = false; Current = lm; return true; }
+            if (no >= PoliceLessons.First) { var lm = PoliceLessons.ByNo(no); if (lm == null || lm.Lesson - 1 > career.lesson) return false; EndlessRequested = false; Current = lm; FitOrders(lm.Lesson); return true; }
             var m = Get(no);
             if (m == null || no > career.mission) return false;
             EndlessRequested = false; Current = m; return true;

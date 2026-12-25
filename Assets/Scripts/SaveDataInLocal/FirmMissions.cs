@@ -15,11 +15,11 @@ public static class FirmMissions
     {
         if(d==null)return new Mission[0];
         if(tab==1)return new[] {
-            new Mission("day"+d.MatchDay+"crew","BRING IN NEW BLOOD","Recruit two new lads on the Crew page.",d.PendingFansGain+CrewRecruitment.JoinedToday(d),2,200,2),
-            new Mission("day"+d.MatchDay+"morale","KEEP THE FAITH","Rally at the pub. Maintain at least 75 morale.",d.FanMorale,75,250,1),
-            new Mission("day"+d.MatchDay+"funds","BUILD A WAR CHEST","Keep £6,000 available for your next trip.",d.Money,6000,300,1),
-            new Mission("day"+d.MatchDay+"training","SHARPEN THE CREW","Use the training area at least once this matchday.",d.LastTrainingMatchday==d.MatchDay?1:0,1,300,3),
-            new Mission("day"+d.MatchDay+"travel","KEEP THE CALENDAR MOVING","Complete at least one away-trip departure this matchday.",d.LastAwayTripMatchday==d.MatchDay?1:0,1,300,0) };
+            new Mission("day"+d.MatchDay+"crew","BRING IN NEW BLOOD","Recruit two new lads on the Crew page.",d.PendingFansGain+CrewRecruitment.JoinedToday(d),2,100,2),
+            new Mission("day"+d.MatchDay+"morale","KEEP THE FAITH","Rally at the pub. Maintain at least 75 morale.",d.FanMorale,75,100,1),
+            new Mission("day"+d.MatchDay+"funds","BUILD A WAR CHEST","Keep £3,000 available for your next trip.",d.Money,3000,100,1),
+            new Mission("day"+d.MatchDay+"training","SHARPEN THE CREW","Use the training area at least once this matchday.",d.LastTrainingMatchday==d.MatchDay?1:0,1,120,3),
+            new Mission("day"+d.MatchDay+"travel","KEEP THE CALENDAR MOVING","Complete at least one away-trip departure this matchday.",d.LastAwayTripMatchday==d.MatchDay?1:0,1,150,0) };
         CampaignMissions.Ensure(d);
         return Enumerable.Range(1,CampaignMissions.MissionCount).Select(number=>
         {
@@ -46,5 +46,5 @@ public static class FirmMissions
     }
     public static bool BonusReady(PlayerData d)=>d!=null && d.LandscapeBonusMatchday!=d.MatchDay && Get(d,1).All(m=>Claimed(d,m.id));
     public static bool ClaimBonus(PlayerData d)
-    { if(!BonusReady(d))return false;d.LandscapeBonusMatchday=d.MatchDay;d.Money+=750;return true; }
+    { if(!BonusReady(d))return false;d.LandscapeBonusMatchday=d.MatchDay;d.Money+=200;return true; }
 }

@@ -17,7 +17,9 @@ namespace HooliganManager.NewCity
         public static int Merge(Transform root, string key, System.Func<MeshRenderer, bool> keepApart = null)
         {
             var parts = root.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && (keepApart == null || !keepApart(r))).ToList();
-            if (parts.Count < 2) return 0;
+            // 25 Dec: only the nearest detail level goes into the merged body (all three used to lie inside each other); an unreadable mesh would merge into nothing, so then the model stays in parts
+            var lower = LowerLods(root); parts.RemoveAll(lower.Contains);
+            if (parts.Count < 2 || !Readable(parts)) return 0;
             key += ":" + parts.Count;
             if (!cache.TryGetValue(key, out var built))
             {
@@ -55,7 +57,35 @@ namespace HooliganManager.NewCity
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = built.mats;
             mr.shadowCastingMode = parts.Any(p => p.shadowCastingMode != ShadowCastingMode.Off) ? ShadowCastingMode.On : ShadowCastingMode.Off;
             foreach (var r in parts) r.enabled = false;
+            foreach (var r in lower) r.enabled = false;
+            foreach (var g in root.GetComponentsInChildren<LODGroup>()) g.enabled = false;
             return parts.Count;
+        }
+
+        /// <summary>Renderers that belong only to the lower detail levels (LOD1 and further).</summary>
+        public static HashSet<Renderer> LowerLods(Transform root)
+        {
+            var low = new HashSet<Renderer>(); var near = new HashSet<Renderer>();
+            foreach (var g in root.GetComponentsInChildren<LODGroup>())
+            {
+                var lods = g.GetLODs();
+                for (int i = 0; i < lods.Length; i++) foreach (var r in lods[i].renderers) if (r) (i == 0 ? near : low).Add(r);
+            }
+            low.ExceptWith(near);
+            return low;
+        }
+
+        static readonly HashSet<string> warned = new HashSet<string>();
+        public static bool Readable(List<MeshRenderer> parts)
+        {
+            foreach (var r in parts)
+            {
+                var f = r.GetComponent<MeshFilter>();
+                if (!f || !f.sharedMesh || f.sharedMesh.isReadable) continue;
+                if (warned.Add(f.sharedMesh.name)) Debug.LogWarning($"[NewCity] {f.sharedMesh.name} has Read/Write off: not merged, stays in parts");
+                return false;
+            }
+            return true;
         }
     }
 }

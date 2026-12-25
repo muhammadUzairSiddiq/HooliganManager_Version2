@@ -166,8 +166,9 @@ namespace HooliganManager.NewCity.Police
                 else                 bars[team] = (SquadBar(button.transform, 4, new Color(.36f, 1f, .32f)), SquadBar(button.transform, 10, new Color(1f, .68f, .1f)));   // 22 Dec (client ref 1/3): health and stamina bars on the squad card
             }
             // SELECT ALL: orders go to one team at a time in WP10, so it steps through the teams on duty
-            LandscapeUI.Button("SelectAll", squad, "SELECT ALL", 8, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38).onClick.AddListener(NextTeam);
-            LandscapeUI.Button("DeselectAll", squad, "DESELECT", ReferenceHudSkin.SquadWidth - 148, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38).onClick.AddListener(() => op.Deselect());
+            var all = LandscapeUI.Button("SelectAll", squad, "SELECT ALL", 8, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38); all.onClick.AddListener(NextTeam);
+            var none = LandscapeUI.Button("DeselectAll", squad, "DESELECT", ReferenceHudSkin.SquadWidth - 148, 900 - 12 - ReferenceHudSkin.SquadTop - 48, 140, 38); none.onClick.AddListener(() => op.Deselect());
+            if (op.Teams.Count < 2) { all.gameObject.SetActive(false); none.gameObject.SetActive(false); }   // 25 Dec: one team = nothing to step through
 
             BuildMinimap();
             FitToFrame();
@@ -395,7 +396,7 @@ namespace HooliganManager.NewCity.Police
 
         void Send()
         {
-            var m = op.Markers.FirstOrDefault(x => x != null && !x.Done && x.Send != null);
+            var m = op.Markers.FirstOrDefault(x => x != null && x.Waiting);
             if (m == null) { ShowMe(); return; }
             op.TapMarker(m); op.MarkerSend();
         }
@@ -407,7 +408,7 @@ namespace HooliganManager.NewCity.Police
             for (int k = 1; k <= op.Teams.Count; k++) { var t = op.Teams[(i + k) % op.Teams.Count]; if (t && t.Available > 0) { op.SelectTeam(t); return; } }
         }
 
-        void ExitToMenu()
+        public void ExitToMenu()
         {
             if (op.Career != null) PoliceSave.Save(op.Career);
             PoliceMode.End();
@@ -449,7 +450,7 @@ namespace HooliganManager.NewCity.Police
             RefreshNews();
             bool radio = Time.time < op.RadioUntil;
             if (radio) HooliganManager.UIKit.Wp15.Wp15UnlockCoach.Speak(op.RadioWho, op.RadioLine, op.RadioPortrait);   // 24 Dec: the line + speaker portrait in the coach slot (deduped, one message at a time)
-            var next = op.Markers.FirstOrDefault(x => x != null && !x.Done && x.Send != null);
+            var next = op.Markers.FirstOrDefault(x => x != null && x.Waiting);
             bool strip = op.Stage != PoliceOperation.Phase.Briefing && (radio || next != null || !string.IsNullOrEmpty(op.ObjectiveArrowText));   // 25 Dec: no empty bar behind the briefing card
             var coachRow = coachText.transform.parent; if (coachRow.localScale.x > .5f != strip) coachRow.localScale = strip ? Vector3.one : Vector3.zero;
             Set(coachText, radio ? $"<b>{op.RadioWho.ToUpperInvariant()}:</b> {op.RadioLine}" : next != null ? $"NEXT: {next.Text}" : op.ObjectiveArrowText ?? "");
