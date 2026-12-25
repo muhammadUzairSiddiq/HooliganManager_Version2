@@ -32,3 +32,4 @@
 - [Test safety and traps (25 Dec)](hooligan-test-safety-and-traps.md) — Police save is separate; no .cs edits in Play; combined meshes not in git; 8 GB RAM stalls
 - [Police: open street, camera, van (25 Dec)](hooligan-police-tutorial-open-street.md) — tasks in the open, camera follows officers, van leaves with prisoner, tutorials for all levels
 - [Prizes £100-200, client pictures (25 Dec)](hooligan-prizes-100-200.md) — no reward above £200; showcase = 4 clean shots with headings
+- [M3 complete, M4 scope (26 Dec)](hooligan-m3-complete-m4-scope.md) — M3 officially done; all new changes = M4: store setup, real IDs, SQA, fixes, client changes

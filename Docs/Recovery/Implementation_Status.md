@@ -1,3 +1,18 @@
+# 26 Dec 2026 (02:00): Milestone 3 declared complete by the developer; M3 build for the client; draw-call work stopped
+
+The developer declared M3 complete and builds the APK for the client himself. This is his decision, not the client's acceptance. Message to the client: `Docs/Delivery/Client_Message_M3_Complete_26Dec.md`. Every new change from here on is Milestone 4: store setup, real IDs (ads, purchases and login run in test mode), QA on phones, bug fixes, client changes, upload.
+
+| Area | Change | Evidence |
+| --- | --- | --- |
+| Police talk | An officer could go on talking to a person who had been taken away with his group (`MissingReferenceException`, seen once on 26 Dec 00:34). He now ends the talk (`PoliceActions.Talk`) | Compiled; NOT tested in Play |
+| Frame list tool | Editor only: `NewCityFrameList` writes every draw of one frame to `Artifacts/NewCity/frame-list-<area>.txt`. Runs in `wp10-aN` while the file `.utmp/frame-list` exists; the test then ends early | Lists of A4 and A2 written, 26 Dec 01:57-01:59 |
+
+Open, stopped on the developer's order: draw calls in Police missions 2-4 are unchanged at 315 / 340 / 359 (limit 250). What the A4 list shows and what to do in M4:
+- Screen UI 70 draws. The four team portraits alone take about 26 (one mask each), the panels and icons lie in about ten textures. Plan: one shared UI texture, portraits as one mesh without a mask.
+- Outlines 60 draws for 20 officers. Plan: the body writes the stencil itself, rim and silhouette in one pass where the depth texture exists. Written as a script, not applied and not tested.
+- City about 90 draws of small parts with many materials; needs a rebuild of the combined meshes.
+No phone or tablet test yet.
+
 # 25-26 Dec 2026 (night): Police mode complete with tutorials for all ten levels; one-tap calls; daily reward and prizes (editor evidence only)
 
 Source: the developer's orders of 25 Dec evening and night: "Police mode has no tutorial", suspects behind buildings, view blocked, camera stays on the officers who do not run, van must leave with the prisoner, "test all of Police mode and make all tutorials"; and "the daily reward does not work", prizes only £100-200, client pictures.

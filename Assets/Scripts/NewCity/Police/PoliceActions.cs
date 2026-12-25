@@ -68,6 +68,7 @@ namespace HooliganManager.NewCity.Police
             o.SetBool("Talking", true);            // O5b talking until it resolves
             yield return new WaitForSeconds(1.4f);
             o.SetBool("Talking", false);
+            if (!p) { o.IdleStyle(0); team.Release(o); yield break; }   // 26 Dec: he was taken away with his group while they talked
             bool riot = team.Unit == UnitType.Riot;
             if (p.Mood == PersonMood.Violent || riot && SimRandom.Value < .5f)
             {   // TALK fails on a violent man (and riot kit is not calming): he swings, it becomes an arrest

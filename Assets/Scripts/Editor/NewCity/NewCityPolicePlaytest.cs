@@ -320,6 +320,7 @@ namespace HooliganManager.NewCity.EditorTools
             var budget = Op.GetComponent<PoliceRenderBudget>(); var batcher = Op.GetComponent<WorldUIBatcher>();
             RoofCheck("after the first minutes");
             Check(lastShotDc <= 250, $"P19 Police view at the default zoom under 250 draw calls: {lastShotDc} (live meshes shadowed {budget?.Shadowed}, blob shadows {budget?.Blobs}, baked-pose crowd {budget?.Proxies}, world UI {batcher?.Pieces} pieces in {batcher?.Draws} draws; live because: {budget?.Reasons})");
+            if (File.Exists(NewCityFrameList.Flag)) { yield return NewCityFrameList.Dump(target.ToString()); yield break; }
             yield return Breakdown();
 
             // P22 (19 Dec developer rule): the old city screen UI panels in Police mode, bound to the operation

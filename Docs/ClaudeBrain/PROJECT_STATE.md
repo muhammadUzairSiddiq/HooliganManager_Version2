@@ -3,6 +3,10 @@
 Last update: 20 Dec 2026, about 07:45 PKT. **Work stopped for the PC move; read `GLOBAL_HANDOFF.md` first** (the 20 Dec developer issues, what is done and what is pending). Update this file whenever state changes.
 
 
+## 26 Dec 02:00: M3 complete (developer's decision), M4 starts
+The developer builds the M3 APK himself and sends it to the client with `Docs/Delivery/Client_Message_M3_Complete_26Dec.md`. All new changes = M4: store setup, real IDs, QA on phones, fixes, client changes, upload.
+Draw calls in Police missions 2-4 (315 / 340 / 359, limit 250) were stopped half way; plan in the top entry of `Docs/Recovery/Implementation_Status.md`. Pushed to GitHub on his order.
+
 ## 26 Dec night: Police mode complete with tutorials L1-L10, one-tap calls, daily reward, prizes £100-200, client pictures (local commit, not pushed)
 Developer orders of 25 Dec evening: Police needs a real tutorial; everything on open street; camera follows the running officers; the van leaves with the prisoner; test all of Police. 25 Dec 23:55: client pictures, four shots each with headings; daily reward did not work; prizes only £100-200.
 Done and played in the editor. Evidence and open items: top entry of `Docs/Recovery/Implementation_Status.md`.
