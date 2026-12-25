@@ -75,7 +75,19 @@ public class AgentController : MonoBehaviour
     // ── Internal ──────────────────────────────────────────────────────────
     private NavMeshAgent      _nav;
     private AgentAnimController _anim;      // ← code-driven animation helper
-    float nextPursuitRefresh, nextSpacingCheck;
+    float nextPursuitRefresh, nextSpacingCheck, nextCloserCheck;
+    EnemyController HostileWithin(float reach)
+    {
+        if (BattleManager.instance == null) return null;
+        EnemyController best = null; float nearest = reach * reach;
+        foreach (var e in BattleManager.instance.EnemyAgents)
+        {
+            if (!e || !e.IsAlive || !e.isHostile || e.firmName == "POLICE") continue;
+            float d = (e.transform.position - transform.position).sqrMagnitude;
+            if (d < nearest && !PoliceIntervention.BlocksCombat(this, e)) { nearest = d; best = e; }
+        }
+        return best;
+    }
     Vector3 pursuitAnchor, fightPush;
     private EnemyController   _target;
     bool defendingWithoutOrder;
@@ -145,7 +157,7 @@ public class AgentController : MonoBehaviour
             _wp12Ring.transform.localPosition = Vector3.up * .05f;
             NewCityHooligan.RegisterDisplay(_wp12Ring.transform, 1f);   // ring grows with the displayed body
             var ring = _wp12Ring.GetComponent<HooliganManager.NewCity.UI.WorldUIRing>();
-            if (ring) ring.Set(HooliganManager.NewCity.UI.WorldUITeam.Home, .62f);
+            if (ring) { ring.Set(HooliganManager.NewCity.UI.WorldUITeam.Home, .62f); ring.overrideColour = true; ring.colour = SelectedRing; ring.Rebuild(); }   // 25 Dec: green like the kit and the tutorial text
             _wp12Ring.SetActive(false);
         }
         else
@@ -664,7 +676,7 @@ public class AgentController : MonoBehaviour
         float guard = Data != null ? Mathf.Clamp(Data.Intelligence, 0, 8) * 0.03f : 0f;
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
         float hpBefore = CurrentHp;
-        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * Mathf.Clamp(FightPace, 0.2f, 1f) * GameplayTuning.FightScale);
+        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * (1f - guard) * Mathf.Clamp(FightPace, 0.2f, 1.6f) * GameplayTuning.FightScale);
         DamageTaken?.Invoke(this, hpBefore - CurrentHp, attacker);   // diagnostics hook (playtests: damage by attacker kind); no listener in normal play
         float lostHp = hpBefore - CurrentHp, maxHp = Mathf.Max(1f, Data != null ? Data.MaxHp : 100f); bool heavyBlow = lostHp >= maxHp * .18f;
         FightFeel.Hit(transform.position, lostHp, lostHp / maxHp, heavyBlow || (_hitsTaken + 1) % 4 == 0, true, GetHashCode());   // screen-space flash, sparks, tick, red vignette, hit-stop on a heavy blow
@@ -781,6 +793,8 @@ public class AgentController : MonoBehaviour
         else if (_nav && CurrentState == State.AutoAttacking)
             _nav.speed = Mathf.Max(GameplayTuning.Current.crewWalkSpeed, CurrentTravelSpeed * CityCharacterBudget.TravelPace(_target ? DistanceTo(_target.transform) : 0, true));
         float speed = _nav.enabled ? _nav.velocity.magnitude : 0f;
+        if (_anim != null) _anim.WalkOnly = CurrentState == State.MovingToPoint && !CrewMovementPreference.RunOnTap;
+        if (_wp12Ring && _wp12Ring.activeSelf != (IsSelected && CurrentState != State.AutoAttacking)) _wp12Ring.SetActive(IsSelected && CurrentState != State.AutoAttacking);   // no ring clutter in a fight: the outline shows who is who
         _anim?.Tick(speed / Mathf.Max(.1f, Data.Speed*CrewMovementPreference.SpeedMultiplier), CurrentState == State.AutoAttacking);
         if(speed>.4f&&Time.time>=_nextFootstep&&CityActivityStreaming.InView(transform.position,.02f))
         {
@@ -842,14 +856,21 @@ public class AgentController : MonoBehaviour
                     if (_target == null) { SetState(State.Idle); EndAssignment(); break; }
                 }
                 float dist = DistanceTo(_target.transform);
+                // 25 Dec: he walked on to his far target while others beat him up. Whoever stands in front of him comes first.
+                if (dist > 5f && Time.time >= nextCloserCheck)
+                {
+                    nextCloserCheck = Time.time + .3f;
+                    var closer = HostileWithin(4f);
+                    if (closer && closer != _target) { _target = closer; _nav.ResetPath(); dist = DistanceTo(closer.transform); }
+                }
                 if (dist > GameplayTuning.MeleeRange(Data.AttackRange))
                 {
                     fightPush = Vector3.zero;
                     _nav.stoppingDistance = .2f; // the slot already sits at arm's length
                     if (!_nav.pathPending && (!_nav.hasPath || Time.time >= nextPursuitRefresh &&
-                        (pursuitAnchor - _target.transform.position).sqrMagnitude > .36f))
+                        (pursuitAnchor - _target.transform.position).sqrMagnitude > CombatSpacing.RouteMoved(dist)))
                     {
-                        nextPursuitRefresh = Time.time + .25f;
+                        nextPursuitRefresh = Time.time + CombatSpacing.RouteEvery(dist);
                         pursuitAnchor = _target.transform.position;
                         _nav.SetDestination(CombatSpacing.ApproachPoint(transform, pursuitAnchor, GameplayTuning.MeleeRange(Data.AttackRange)));
                     }

@@ -19,6 +19,8 @@ namespace HooliganManager.UIKit.Wp15
         public const float CardWidth = 960, CardTopFallback = 104, CardBottomInset = 214, ArrowBottomBand = 300, CardRead = 330, CardDo = 190, CardCompact = 104, CardResult = 170;
 
         public Action PrimaryPressed, SecondaryPressed, SkipStepPressed, SkipAllPressed;
+        /// <summary>Block mode, tap inside the hole of a world target when the veil keeps the tap (letTargetThrough = false).</summary>
+        public Action WorldTapped;
         public TutorialGesture Gesture = TutorialGesture.Tap;
 
         public Canvas Canvas { get; private set; }
@@ -55,6 +57,7 @@ namespace HooliganManager.UIKit.Wp15
             var T = Wp15Theme.Current;
             var vrt = Wp15Ui.Rect("Veil", Root); Wp15Ui.Fill(vrt); vrt.SetAsFirstSibling();
             veil = vrt.gameObject.AddComponent<TutorialVeil>(); veil.color = new Color(T.ink0.r, T.ink0.g, T.ink0.b, veilAlpha); veil.raycastTarget = true;
+            vrt.gameObject.AddComponent<Wp15VeilTap>().Tapped = OnVeilTap;
 
             ring = Wp15Ui.Rect("Ring", Root); ring.anchorMin = ring.anchorMax = ring.pivot = new Vector2(.5f, .5f);
             ringImg = ring.gameObject.AddComponent<Image>(); ringImg.sprite = Wp15Atlas.Get("ring"); ringImg.color = T.reward; ringImg.raycastTarget = false;
@@ -130,6 +133,16 @@ namespace HooliganManager.UIKit.Wp15
             Secondary.gameObject.SetActive(false);
             ClearTarget();
         }
+
+        /// <summary>Locked tutorial: the tap landed on the veil. Inside the hole = the step's own action, anywhere else = the hand nudges.</summary>
+        void OnVeilTap(Vector2 screen)
+        {
+            Consume();
+            var r = Grow(TargetScreenRect, 12f * Mathf.Max(.01f, Canvas.scaleFactor));
+            if (HasTarget && !passThrough && r.Contains(screen)) { WorldTapped?.Invoke(); return; }
+            nudgeAt = Time.unscaledTime;
+        }
+        float nudgeAt = -9f;
 
         static void Fixed(RectTransform rt, float w, float h)
         {
@@ -370,6 +383,7 @@ namespace HooliganManager.UIKit.Wp15
                 PlaceHand(hand2, tip - new Vector2(gap, 0), bob, 18f); tip.x += gap;
             }
             PlaceHand(hand, tip, bob, -18f);
+            { float n = Mathf.Clamp01((Time.unscaledTime - nudgeAt) / .45f); hand.localScale = Vector3.one * (1f + .35f * Mathf.Sin(n * Mathf.PI)); }   // a tap in the wrong place: the hand grows once
         }
 
         void PlaceHand(RectTransform rt, Vector2 tip, float bob, float rot)
@@ -379,5 +393,12 @@ namespace HooliganManager.UIKit.Wp15
             rt.anchoredPosition = new Vector2(tip.x, tip.y + (fromAbove ? bob : -bob) - 6f);
             rt.localRotation = Quaternion.Euler(0, 0, rot + (fromAbove ? 180f : 0f));
         }
+    }
+
+    /// <summary>Reports taps that land on the coach veil (only while the veil blocks input).</summary>
+    public sealed class Wp15VeilTap : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
+    {
+        public Action<Vector2> Tapped;
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e) => Tapped?.Invoke(e.position);
     }
 }

@@ -21,7 +21,8 @@ public sealed class FirstSessionGuide:MonoBehaviour
     public Vector3 SuggestedStreetPoint=>streetPoint;
     public static bool TryLesson(PlayerData d,out Lesson lesson)
     {
-        lesson=default;if(GuidedCityTutorial.BlocksInput||d==null||!CityGameplay.HomeMode||!d.RecoveryGuidedStart||d.FirstSessionCoachHidden||PoliceCityMode.Active)return false;
+        lesson=default;if(!PlayerProgression.UnlockAll||HooliganManager.UIKit.Wp15.Wp15Ftue.Running)return false;   // 25 Dec: ONE guide only, the levels teach these lessons (UnlockAll = isolated playtests of this old guide)
+        if(GuidedCityTutorial.BlocksInput||d==null||!CityGameplay.HomeMode||!d.RecoveryGuidedStart||d.FirstSessionCoachHidden||PoliceCityMode.Active)return false;
         if(!d.LearnedSelection)lesson=new Lesson{step=1,title="1/6 · SELECT CREW",text="Tap a green member (or CREW, then SELECT).",button="OPEN CREW",target="CrewAccess"};
         else if(d.LearnedMoveOrders<2)lesson=new Lesson{step=2,title="2/6 · MOVE",text="Tap the marked street, then any other street.",button="SHOW STREET",target="SelectionCoach"};
         else if(!d.LearnedMultiSelection)lesson=new Lesson{step=3,title="3/6 · MAKE A GROUP",text="Tap a second member. Both get your next order.",button="ADD CREW",target="CrewAccess"};

@@ -1172,7 +1172,7 @@ public class BattleManager : MonoBehaviour
         var sourceNav=enemyAgentPrefab.GetComponent<NavMeshAgent>();
         var spawnFilter=new NavMeshQueryFilter{agentTypeID=sourceNav?sourceNav.agentTypeID:0,areaMask=sourceNav?sourceNav.areaMask:NavMesh.AllAreas};
         if(!NavMesh.SamplePosition(pos,out NavMeshHit hit,10f,spawnFilter)){CityActivityStreaming.ReleaseBody();return null;}
-        pos=hit.position;
+        pos=HooliganManager.NewCity.NavIntegrity.StreetSide(hit.position);
         var go = RivalBodyPool.Take(enemyAgentPrefab, pos, Quaternion.identity,role==MatchdayUnitRole.Police?"police":"supporter");
         if (go == null) {CityActivityStreaming.ReleaseBody();return null;}
         var ec = go.GetComponent<EnemyController>();
@@ -1216,7 +1216,7 @@ public class BattleManager : MonoBehaviour
     {
         if (enemyAgentPrefab == null) return null;
         if (NavMesh.SamplePosition(pos, out NavMeshHit hit, 8f, NavMesh.AllAreas))
-            pos = hit.position;
+            pos = HooliganManager.NewCity.NavIntegrity.StreetSide(hit.position);
         var go = RivalBodyPool.Take(enemyAgentPrefab, pos, Quaternion.identity);
         if (go == null) return null;
         var ec = go.GetComponent<EnemyController>();
@@ -1334,7 +1334,7 @@ public class BattleManager : MonoBehaviour
                 Vector3 pos = center + spread;
 
                 if (UnityEngine.AI.NavMesh.SamplePosition(pos, out UnityEngine.AI.NavMeshHit hit, 8f, UnityEngine.AI.NavMesh.AllAreas))
-                    pos = hit.position;
+                    pos = HooliganManager.NewCity.NavIntegrity.StreetSide(hit.position);
 
                 var go = RivalBodyPool.Take(enemyAgentPrefab, pos, Quaternion.identity);
                 if (go == null) continue;
@@ -1414,7 +1414,7 @@ public class BattleManager : MonoBehaviour
     {
         float angle = index * 120f * Mathf.Deg2Rad;
         Vector3 pos = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 1.3f;
-        if (NavMesh.SamplePosition(pos, out var hit, 6f, NavMesh.AllAreas)) pos = hit.position;
+        if (NavMesh.SamplePosition(pos, out var hit, 6f, NavMesh.AllAreas)) pos = HooliganManager.NewCity.NavIntegrity.StreetSide(hit.position);
         var nav = enemy.GetComponent<NavMeshAgent>();
         if (nav && nav.enabled && nav.isOnNavMesh) nav.Warp(pos);
         else enemy.transform.position = pos;
@@ -2060,8 +2060,9 @@ public class BattleManager : MonoBehaviour
             if (enemy.isHostile) { alreadyFighting = true; break; }
         if (!alreadyFighting) LivePoliceSystem.Instance?.NotifyFightStarted();
 
-        float pace = 1f / (1.65f + 0.2f * Mathf.Max(0, gangMembers.Count - 1));
-        pace = Mathf.Clamp(pace, 0.22f, 0.62f);
+        // 25 Dec: the pace went DOWN with the size of the firm, so 8 against 8 took over 6 minutes (measured: 1.5 HP/s of 640).
+        // Lads in a big fight wait for their turn, so each blow that lands counts more. Same factor on both sides: the odds do not change.
+        float pace = Mathf.Clamp(.28f + .165f * gangMembers.Count, .5f, 1.6f);
 
         foreach (var enemy in gangMembers)
         {
@@ -2074,6 +2075,8 @@ public class BattleManager : MonoBehaviour
                 float d = Vector3.SqrMagnitude(a.transform.position - enemy.transform.position);
                 if (d < best) { best = d; nearest = a; }
             }
+            enemy.LeaveYard();
+            enemy.CallOut(60f);   // both sides walk: a whole stadium block can lie between them (300 m round it)
             if (nearest != null) enemy.AlertToTarget(nearest);
             enemy.FightPace = pace;
         }

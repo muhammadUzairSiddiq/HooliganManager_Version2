@@ -23,7 +23,7 @@ public sealed class StadiumMatchdayControl : MonoBehaviour
         control.frame=WorldButtonLayer.Frame();
         control.pin=TutorialAnchor.Tag(LandscapeUI.Button("MatchdayPin",control.frame,
             stadium.AutomaticMatchdaysEnabled?"STADIUM":"MATCHDAY",0,0,210,48),"world.matchday");
-        CityMissionHUD.Style((RectTransform)control.pin.transform);
+        CityMissionHUD.Style((RectTransform)control.pin.transform);HooliganManager.UIKit.Wp15.Wp15ChoiceCard.SkinPin(control.pin,"trophy");
         control.pin.onClick.AddListener(control.Activate);
         return control;
     }

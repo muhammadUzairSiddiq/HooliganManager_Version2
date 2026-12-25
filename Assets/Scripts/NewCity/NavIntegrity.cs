@@ -47,6 +47,25 @@ namespace HooliganManager.NewCity
             return list;
         }
 
+        const int RoadMask = 1 << 3;   // the area the builder bakes the carriageway with (cost 3)
+        static NavMeshPath openPath;
+
+        /// <summary>
+        /// 25 Dec: the blocks have closed back yards with their own scrap of NavMesh. Whole firms were placed in them: nobody could reach
+        /// them, and they ran on the spot against the wall. Returns the point itself when it can reach the nearest road, else the pavement
+        /// beside that road. Cheap: from a yard the search ends inside the yard, from a street the road is a few metres away.
+        /// </summary>
+        public static Vector3 StreetSide(Vector3 point)
+        {
+            if (!NavMesh.SamplePosition(point, out var here, 10f, NavMesh.AllAreas)) return point;
+            if ((here.mask & RoadMask) != 0 || !NavMesh.SamplePosition(here.position, out var road, 45f, RoadMask)) return here.position;
+            openPath ??= new NavMeshPath();
+            if (NavMesh.CalculatePath(here.position, road.position, NavMesh.AllAreas, openPath) && openPath.status == NavMeshPathStatus.PathComplete) return here.position;
+            if (NavMesh.SamplePosition(road.position + (here.position - road.position).normalized * 2f, out var kerb, 2.5f, NavMesh.AllAreas & ~RoadMask)
+                && NavMesh.CalculatePath(kerb.position, road.position, NavMesh.AllAreas, openPath) && openPath.status == NavMeshPathStatus.PathComplete) return kerb.position;
+            return road.position;
+        }
+
         /// <summary>(a) Samples each solid's footprint (inset) on a 1.5 m grid; returns how many points have NavMesh under them.</summary>
         public static int NavMeshInside(List<Solid> solids, out int samples, out string worst, float inset = .7f)
         {

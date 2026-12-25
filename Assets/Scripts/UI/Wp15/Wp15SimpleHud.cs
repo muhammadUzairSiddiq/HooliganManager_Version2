@@ -209,6 +209,8 @@ namespace HooliganManager.UIKit.Wp15
                 c.keepIcon = Wp15SimpleHud.Img("KeepIcon", keep, 0, 0, 26, 26, Wp15Atlas.Icon("play"), Color.white).gameObject;
                 var k = (RectTransform)c.keepIcon.transform; k.anchorMin = k.anchorMax = k.pivot = new Vector2(.5f, .5f); k.anchoredPosition = Vector2.zero;
             }
+            rail.gameObject.AddComponent<RectMask2D>();   // 25 Dec: folded = nothing of the old header may stick out of the narrow column
+            Wp15HudGate.Gate(rail.gameObject, Wp15HudGate.Move, true);   // one message at a time: no goal column while the tutorial coaches
             c.Apply(true);
             return c;
         }
@@ -283,6 +285,7 @@ namespace HooliganManager.UIKit.Wp15
     public sealed class Wp15FeedToasts : MonoBehaviour
     {
         public static Wp15FeedToasts City, Police;
+        static Color Plate => new Color(Wp15SimpleHud.Ink.r, Wp15SimpleHud.Ink.g, Wp15SimpleHud.Ink.b, 1f);   // 25 Dec: solid, it lies over the EVENT FEED heading and the two texts mixed
         const float Hold = 3.5f, Fade = .5f;
         RectTransform[] slot = new RectTransform[2]; CanvasGroup[] group = new CanvasGroup[2]; TextMeshProUGUI[] text = new TextMeshProUGUI[2]; Image[] icon = new Image[2];
         float[] born = { -100f, -100f };
@@ -298,7 +301,7 @@ namespace HooliganManager.UIKit.Wp15
             t.allowed = allowed; t.open = openLog;
             for (int i = 0; i < 2; i++)
             {
-                var bg = Wp15SimpleHud.Img("Toast" + i, root, 0, i * (hh + 6), width, hh, Wp15Atlas.Get("pill"), Wp15SimpleHud.Ink);
+                var bg = Wp15SimpleHud.Img("Toast" + i, root, 0, i * (hh + 6), width, hh, Wp15Atlas.Get("pill"), Plate);
                 bg.type = Image.Type.Sliced; bg.raycastTarget = true;
                 var b = bg.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(() => t.open?.Invoke());
                 t.slot[i] = bg.rectTransform; t.group[i] = bg.gameObject.AddComponent<CanvasGroup>(); t.group[i].alpha = 0f; t.group[i].blocksRaycasts = false;
@@ -327,13 +330,13 @@ namespace HooliganManager.UIKit.Wp15
             if (urgentAt > 0f)
             {
                 var bg = slot[0] ? slot[0].GetComponent<Image>() : null; float k = (now - urgentAt) / .7f;
-                if (bg) bg.color = k >= 1f ? Wp15SimpleHud.Ink : Color.Lerp(Wp15SimpleHud.Bad, Wp15SimpleHud.Ink, k * k);
+                if (bg) bg.color = k >= 1f ? Plate : Color.Lerp(Wp15SimpleHud.Bad, Plate, k * k);
                 if (k >= 1f) urgentAt = 0f;
             }
             for (int i = 0; i < 2; i++)
             {
                 float age = now - born[i];
-                float a = i == 0 ? (!on || born[0] < 0f ? 0f : age < Hold ? 1f : .86f) : 0f;   // 23 Dec HUD pass 2: collapsed feed = the latest line always shown (fresh lines bright), tap expands the log
+                float a = i == 0 ? (!on || born[0] < 0f ? 0f : 1f) : 0f;   // 23 Dec HUD pass 2: collapsed feed = the latest line always shown (fresh lines bright), tap expands the log
                 if (Mathf.Abs(group[i].alpha - a) > .01f || (a == 0f && group[i].alpha != 0f)) { group[i].alpha = a; group[i].blocksRaycasts = a > .2f; }
             }
         }

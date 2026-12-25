@@ -88,7 +88,17 @@ namespace HooliganManager.NewCity
         void Awake()
         {
             Instance = this; home = gameObject.scene; CityStreamView.Active = true;
+            Underlay();
             if (!GetComponent<CityFarTick>()) gameObject.AddComponent<CityFarTick>();
+        }
+        /// <summary>25 Dec: one dark ground sheet far under the streets, so an area that is still loading shows asphalt instead of the blue clear colour of the camera.</summary>
+        void Underlay()
+        {
+            var shader = Shader.Find("HooliganCity/Lit"); if (!shader) return;
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = "Streaming underlay"; Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(new Vector3(0, -1.6f, 0), Quaternion.Euler(90, 0, 0)); go.transform.localScale = new Vector3(3000, 3000, 1);
+            var m = new Material(shader) { name = "Streaming underlay" }; m.SetColor("_BaseColor", new Color(.2f, .2f, .22f)); m.SetFloat("_Smoothness", .15f);
+            var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         void OnDestroy()
         {
@@ -132,7 +142,7 @@ namespace HooliganManager.NewCity
                 if (loaded.ContainsKey(id)) continue;
                 var g = CityWorldLayout.Ground(id);
                 if (!Held(id) && !CityWorldLayout.Contains(CityWorldLayout.Grow(g, Mathf.Max(preloadMetres, 150f)), focus)) continue;   // 24 Dec: the neighbour (core + visual) must be complete before it enters the view
-                float d = Vector2.Distance(g.center, new Vector2(focus.x, focus.z));
+                float d = new Vector2(Mathf.Max(0, Mathf.Abs(focus.x - g.center.x) - g.width * .5f), Mathf.Max(0, Mathf.Abs(focus.z - g.center.y) - g.height * .5f)).magnitude;   // 25 Dec: distance to its EDGE; by its centre a small far area came in before the big one next door
                 if (d < best) { best = d; want = id; }
             }
             if (want != CityAreaId.None) { StartCoroutine(LoadRoutine(want)); return; }

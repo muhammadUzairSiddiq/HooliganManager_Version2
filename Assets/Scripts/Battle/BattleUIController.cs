@@ -119,7 +119,7 @@ public class BattleUIController : MonoBehaviour
         }
 
         // Dynamically add off-screen indicator system
-        gameObject.AddComponent<OffscreenIndicatorManager>();
+        // 25 Dec: OffscreenIndicatorManager (white circles + metres) is replaced by the avatar chips of CrewTrackingSystem
     }
 
     void OnDestroy()

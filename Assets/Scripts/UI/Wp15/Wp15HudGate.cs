@@ -72,6 +72,7 @@ namespace HooliganManager.UIKit.Wp15
         {
             Unlocked?.Invoke(feature);
             Refresh?.Invoke();
+            if (!PlayerProgression.UnlockAll && (Wp15LevelBanner.Showing || Wp15Ftue.Running)) return;   // 25 Dec: the level banner already shows the unlock and the next lesson teaches it
             if (!quiet && Lines.TryGetValue(feature ?? "", out var line)) Wp15UnlockCoach.Say(line, feature);
         }
         static bool quiet;
@@ -140,7 +141,8 @@ namespace HooliganManager.UIKit.Wp15
         void Update()
         {
             if (!HideWhileCoach) return;
-            bool busy = Wp15HudGate.CoachBusy; if (busy == coachAway) return;
+            bool busy = Wp15HudGate.CoachBusy;
+            if (busy == coachAway) { if (!shown && group && group.alpha > 0f) { group.alpha = 0f; group.blocksRaycasts = group.interactable = false; } return; }   // a sheet that closes fades its neighbours back in: not this one
             coachAway = busy; Apply(false);
         }
 

@@ -560,7 +560,7 @@ namespace HooliganManager.NewCity.Police
 
         void AutoReact()
         {
-            var op = PoliceOperation.Instance; if (!op || op.Finished) return;
+            var op = PoliceOperation.Instance; if (!op || op.Finished || op.HoldReactions) return;
             var c = Centre;
             if (Unit == UnitType.Mounted)
                 foreach (var g in PoliceOperation.Groups) foreach (var m in g.Members)

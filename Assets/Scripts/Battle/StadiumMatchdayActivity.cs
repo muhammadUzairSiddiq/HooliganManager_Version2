@@ -1175,7 +1175,7 @@ public sealed class StadiumMatchdayActivity : MonoBehaviour
     static Vector3 Sample(Vector3 guess)
     {
         if (UnityEngine.AI.NavMesh.SamplePosition(guess, out var hit, 14f, UnityEngine.AI.NavMesh.AllAreas))
-            return hit.position;
+            return HooliganManager.NewCity.NavIntegrity.StreetSide(hit.position);   // never into a closed back yard
         return guess;
     }
 
@@ -1273,7 +1273,7 @@ public sealed class MatchdayMarch : MonoBehaviour
         Vector2 ring = Random.insideUnitCircle * Radius;
         Vector3 guess = Pocket + new Vector3(ring.x, 0f, ring.y);
         if (UnityEngine.AI.NavMesh.SamplePosition(guess, out var hit, 6f, UnityEngine.AI.NavMesh.AllAreas))
-            nav.SetDestination(hit.position);
+            nav.SetDestination(HooliganManager.NewCity.NavIntegrity.StreetSide(hit.position));
     }
 }
 

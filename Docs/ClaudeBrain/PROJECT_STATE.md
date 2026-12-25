@@ -2,6 +2,12 @@
 
 Last update: 20 Dec 2026, about 07:45 PKT. **Work stopped for the PC move; read `GLOBAL_HANDOFF.md` first** (the 20 Dec developer issues, what is done and what is pending). Update this file whenever state changes.
 
+
+## 25 Dec morning: tutorial + UI + fights round (done, local commit, not pushed)
+Developer order (9 screenshots): simple hand-holding tutorial, new UI everywhere, bigger people, normal walk/fight, no walking through buildings, in ALL modes and after the tutorial.
+Done and played in the editor: tutorial L1-L6, Home, Matchday, Away, Police. Details, evidence and open items: top entry of `Docs/Recovery/Implementation_Status.md`.
+Re-test with one bridge command each: `tutorial-play:1-3`, `tutorial-play:4-6`, `sqa:home`, `sqa:matchday`, `sqa:away`, `sqa:police` (about 60-90 s each; never two at once).
+Next: re-bake A2 NavMesh (corner house bay window), play L7+ campaign, developer's phone test, balance by feel.
 ## NIGHT PLAN 23 Dec (developer's order; the auto-resume runs at 02:05, 07:05 and 12:05 execute this)
 Goal by morning (at the latest after the 12:00 reset): a fully functional, client-ready build. Police mode and Hooligan
 mode 100% in the new city; new UI with Login, Shop, IAP, rewarded ads and the new Loading screen all working; gameplay

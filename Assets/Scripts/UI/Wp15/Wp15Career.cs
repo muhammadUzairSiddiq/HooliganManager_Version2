@@ -146,11 +146,11 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Backdrop.Create(root, new Color(.62f, .66f, .74f, 1f));
             var hit = Wp15Ui.Dim(root, true); hit.color = new Color(.02f, .03f, .07f, .55f); hit.transform.SetSiblingIndex(1);
             hit.gameObject.AddComponent<Button>().onClick.AddListener(b.Close);   // tap outside closes
-            var card = Wp15Ui.Panel("Card", safe, Wp15Anchor.Center, 0, 60, 1180, 780);
+            var card = Wp15Ui.Panel("Card", safe, Wp15Anchor.Center, 0, 70, 1180, 840);
             var crt = card.rectTransform;
-            var rays = Wp15Ui.Image("Rays", card.transform, Wp15Anchor.Top, 0, -470, 900, 900, Wp15Atlas.Get("rays"), new Color(1f, .84f, .47f, .3f));
+            var rays = Wp15Ui.Image("Rays", card.transform, Wp15Anchor.Top, 0, -520, 900, 900, Wp15Atlas.Get("rays"), new Color(1f, .84f, .47f, .3f));
             rays.raycastTarget = false; rays.transform.SetAsFirstSibling(); if (Application.isPlaying) rays.gameObject.AddComponent<Wp15Spin>().degreesPerSecond = 8f;
-            var halo = Wp15Ui.Image("Halo", card.transform, Wp15Anchor.Top, 0, -330, 620, 620, Wp15Atlas.Get("glow"), new Color(1f, .78f, .35f, .5f));
+            var halo = Wp15Ui.Image("Halo", card.transform, Wp15Anchor.Top, 0, -380, 620, 620, Wp15Atlas.Get("glow"), new Color(1f, .78f, .35f, .5f));
             halo.raycastTarget = false; halo.transform.SetSiblingIndex(1);
             var trophy = Wp15Ui.Image("Trophy", card.transform, Wp15Anchor.Top, 0, -250, 360, 360, Wp15Atlas.Icon("trophy"), Color.white);
             trophy.preserveAspect = true; trophy.raycastTarget = false;
@@ -158,11 +158,11 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Premium.Stars(card.transform, Wp15Anchor.Top, 0, 130, Mathf.Clamp(PlayerProgression.LastStars, 1, PlayerProgression.MaxStars), 3, 96);   // 25 Dec: the real rating of this run (LevelRating)
             var title = Wp15Ui.Text(card.transform, "Level " + level + " complete", Wp15Anchor.Top, 0, 240, 1080, 140, 120, Color.white, true, TextAlignmentOptions.Center);
             title.enableAutoSizing = true; title.fontSizeMin = 70; title.textWrappingMode = TextWrappingModes.NoWrap; Wp15Style.Title(title, policeMode);
-            { var why = Wp15Ui.Text(card.transform, LevelRating.Line(), Wp15Anchor.Top, 0, 322, 1100, 40, 26, Color.white, false, TextAlignmentOptions.Center); why.richText = true; why.enableAutoSizing = true; why.fontSizeMin = 16; why.textWrappingMode = TextWrappingModes.NoWrap; why.raycastTarget = false; }   // 25 Dec: a reason per star
+            { var why = Wp15Ui.Text(card.transform, LevelRating.Line(), Wp15Anchor.Top, 0, 384, 1100, 44, 30, Color.white, false, TextAlignmentOptions.Center); why.richText = true; why.enableAutoSizing = true; why.fontSizeMin = 16; why.textWrappingMode = TextWrappingModes.NoWrap; why.raycastTarget = false; }   // 25 Dec: a reason per star
             Wp15Career.UnlockAt(mode, level + 1, out var name, out var icon);
             if (!string.IsNullOrEmpty(name))
             {
-                var unlock = Wp15Ui.Panel("Unlock", card.transform, Wp15Anchor.Top, 0, 400, 820, 170);
+                var unlock = Wp15Ui.Panel("Unlock", card.transform, Wp15Anchor.Top, 0, 452, 820, 170);
                 var ug = Wp15Glass.Hairline(unlock.transform, .7f); Wp15Ui.FillWidth(ug.rectTransform, 30, 30, 0, 2);
                 var ib = Wp15Ui.Image("IconGlow", unlock.transform, Wp15Anchor.Left, 10, 0, 180, 180, Wp15Atlas.Get("glow"), new Color(acc.r, acc.g, acc.b, .45f)); ib.raycastTarget = false;
                 var ic = Wp15Ui.Image("Icon", unlock.transform, Wp15Anchor.Left, 30, 0, 140, 140, Wp15Atlas.Icon(icon), Color.white); ic.preserveAspect = true; ic.raycastTarget = false;

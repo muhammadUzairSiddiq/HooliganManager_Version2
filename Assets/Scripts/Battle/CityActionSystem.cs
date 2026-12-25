@@ -569,14 +569,14 @@ public sealed class CityActionSystem : MonoBehaviour
         taxiPin.SetAsFirstSibling();
         taxiPinLabel=button.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
         if(taxiPinLabel){taxiPinLabel.color=Color.white;taxiPinLabel.fontSize=20f;taxiPinLabel.fontSizeMin=16f;taxiPinLabel.fontSizeMax=22f;taxiPinLabel.overflowMode=TextOverflowModes.Overflow;}
-        CityMissionHUD.Style(taxiPin);
+        CityMissionHUD.Style(taxiPin); HooliganManager.UIKit.Wp15.Wp15ChoiceCard.SkinPin(button,"van");
         taxiPin.gameObject.SetActive(false);
 
         var exit=LandscapeUI.Button("TaxiExit",frame,"EXIT TAXI",0,0,168,40,"red");
         exit.onClick.AddListener(ExitTaxi);
         taxiExitPin=exit.transform as RectTransform;
         taxiExitPin.SetAsFirstSibling();
-        CityMissionHUD.Style(taxiExitPin);
+        CityMissionHUD.Style(taxiExitPin); HooliganManager.UIKit.Wp15.Wp15ChoiceCard.SkinPin(exit,"van");
         taxiExitPin.gameObject.SetActive(false);
 
         taxiDestPanel=LandscapeUI.Panel("TaxiDestinations",frame,540,70,520,760,true).gameObject;

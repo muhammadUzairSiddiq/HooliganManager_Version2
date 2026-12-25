@@ -62,6 +62,7 @@ namespace HooliganManager.UIKit.Wp15
                 if (c.gems > 0) EconomyService.Grant(Currency.Gems, c.gems, "campaign_l" + c.level);
                 var d = GameManager.Data; if (d != null && c.reputation > 0) d.Reputation += c.reputation;
             };
+            cfg.Free = true;   // 25 Dec: these are real missions, not lessons: no tap lock
             cfg.Finished = done => { if (PlayerProgression.CampaignStage() == c.level - 8) PlayerProgression.CompleteCampaignStage(done ? -1 : 1); };   // skipping still opens the next level: never stuck
             return cfg;
         }

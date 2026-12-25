@@ -119,7 +119,7 @@ public sealed class FightFeel : MonoBehaviour
         for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
         {
             float dx = (x / (n - 1f) - .5f) * 2f, dy = (y / (n - 1f) - .5f) * 2f; float d = Mathf.Sqrt(dx * dx * .85f + dy * dy);
-            tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.45f, 1.25f, d))));
+            tex.SetPixel(x, y, new Color(1, 1, 1, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.8f, 1.3f, d))));
         }
         tex.Apply(); return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(.5f, .5f));
     }
@@ -178,7 +178,7 @@ public sealed class FightFeel : MonoBehaviour
         }
         if (onCrew)
         {
-            float add = Mathf.Clamp(.16f + fraction * 1.2f, .16f, .55f); if (Reduced) add = Mathf.Min(add, .22f);
+            float add = Mathf.Clamp(.01f + fraction * .2f, .01f, .045f); if (Reduced) add = Mathf.Min(add, .025f);   // 25 Dec: a hint at the edge, never a red screen
             vigAlpha = Mathf.Max(vigAlpha, add);
         }
         if (heavy) HitStop();

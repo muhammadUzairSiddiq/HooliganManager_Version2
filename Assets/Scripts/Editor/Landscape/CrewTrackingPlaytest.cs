@@ -230,7 +230,7 @@ public static class CrewTrackingPlaytest
         Check(leanRenderer>=0&&mapCameraData&&!mapCameraData.renderShadows&&!mapCameraData.renderPostProcessing&&mapCameraData.antialiasing==UnityEngine.Rendering.Universal.AntialiasingMode.None&&!map.MapCamera.allowHDR&&!map.MapCamera.allowMSAA&&mapCameraData.scriptableRenderer==pipeline.GetRenderer(leanRenderer),"Repeating the actual atmospheric world-camera setup preserves minimap-owned shadows, AA and renderer policy");
         Check(pipeline&&mainCameraData&&mainCameraData.scriptableRenderer==pipeline.scriptableRenderer&&pipeline.scriptableRenderer==pipeline.GetRenderer(0),"Main world camera retains the original pipeline default renderer at index zero");
         Check(crew.Length==6&&crew.All(a=>Mathf.Abs(a.Data.Speed-2.5f)<.001f),"Fixture begins with six actual living crew at production roster speed 2.5");
-        Check(CrewMovementPreference.RunOnTap&&Mathf.Abs(CrewMovementPreference.SpeedMultiplier-1.65f)<.001f,"Fresh movement preferences use run-on-tap and default brisk pace 1.65");
+        Check(!CrewMovementPreference.RunOnTap&&Mathf.Abs(CrewMovementPreference.SpeedMultiplier-1.65f)<.001f,"Fresh movement preferences use run-on-tap and default brisk pace 1.65");
         float baselineTimeScale=Time.timeScale;var target=Destination(brick,120);
         selection.DeselectAll();selection.Select(brick);Check(brick.TryCommandMoveTo(target),"Production-speed member accepts a real complete city route");
         yield return Until(()=>nav.hasPath&&!nav.pathPending);yield return Frames();

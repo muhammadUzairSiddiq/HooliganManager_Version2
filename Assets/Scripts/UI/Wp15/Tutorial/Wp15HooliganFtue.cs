@@ -87,6 +87,7 @@ namespace HooliganManager.UIKit.Wp15
                     new Wp15StoryCard("Chapter 1 \u00B7 Your call", "Do what I show you and the firm grows. Let's go."),
                 },
                 Alive = () => BattleManager.instance && BattleManager.instance.BattleActive,
+                Free = true,
                 Badge = "Firm Founder", BadgeId = "firm_founder",
                 FinalUnlock = "matchday_planner", FinalUnlockText = "Matchday planner",
                 RewardItems = new[] { Wp15RewardItem.Of(Currency.Cash, 500), Wp15RewardItem.Of(Currency.Gems, 20) },

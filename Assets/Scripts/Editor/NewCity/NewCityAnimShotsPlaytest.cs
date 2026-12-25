@@ -15,6 +15,7 @@ namespace HooliganManager.NewCity.EditorTools
     /// Output: Artifacts/NewCity/Anims/anim-shots.txt (table, tile order) + anim-&lt;role&gt;.png contact sheets (tile 1 idle, 2 walk 1.4, 3 run 3.5, then actions).
     /// Slide limit used for PASS: 0.30 m/s walking, 0.45 m/s running (planted foot, world space); T-pose frames must be 0.
     /// </summary>
+    [UnityEditor.InitializeOnLoad]   // 25 Dec: without it the runner was never created after the Play-mode domain reload
     public static class NewCityAnimShotsPlaytest
     {
         const string Folder = "Artifacts/NewCity/Anims/";

@@ -37,6 +37,14 @@ public static class CombatSpacing
     public static float Gap => GameplayTuning.Current.fightSpacing * GameplayTuning.Current.characterScale;
 
     /// <summary>Melee slot around the target, rotated away from slots other fighters already hold.</summary>
+    /// <summary>25 Dec: a far target is followed with a new route every 1-2 s, not 4 times a second: round the stadium (300 m) the
+    /// route was never finished before the next one was asked for, so both sides stopped and turned round again and again.</summary>
+    public static float RouteEvery(float distance) => distance < 12f ? .25f : Mathf.Clamp(distance * .025f, .5f, 2.5f);
+    public static float RouteMoved(float distance) => distance < 12f ? .36f : distance * distance * .0036f;   // squared metres the target must have moved (6 % of the distance)
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void LongRoutes() => NavMesh.pathfindingIterationsPerFrame = Mathf.Max(NavMesh.pathfindingIterationsPerFrame, 250);
+
     public static Vector3 ApproachPoint(Transform self, Vector3 target, float reach)
     {
         if (!Enabled || !SlotsEnabled) return target;

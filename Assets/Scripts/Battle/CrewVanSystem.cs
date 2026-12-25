@@ -118,9 +118,9 @@ public sealed class CrewVanSystem : MonoBehaviour
         pin.SetAsFirstSibling();
         pinLabel = button.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
         if (pinLabel) { pinLabel.color = Color.white; pinLabel.fontSize = 20f; pinLabel.fontSizeMin = 16f; pinLabel.fontSizeMax = 22f; pinLabel.overflowMode = TextOverflowModes.Overflow; }
-        CityMissionHUD.Style(pin);
+        CityMissionHUD.Style(pin); HooliganManager.UIKit.Wp15.Wp15ChoiceCard.SkinPin(button,"van");
         var bg = button.targetGraphic as Image;
-        if (bg)
+        if (bg && !HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled)
         {
             var outline = bg.GetComponent<Outline>() ?? bg.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(.22f, .90f, 1f, .55f);

@@ -58,6 +58,7 @@ Shader "HooliganCity/Lit"
             #pragma fragment HCLitFragment
 
             #pragma shader_feature_local _NORMALMAP
+            #pragma multi_compile_local_fragment _ _SEETHROUGH
             #pragma shader_feature_local_fragment _MASKMAP
             #pragma shader_feature_local_fragment _EMISSION
 
@@ -126,12 +127,15 @@ Shader "HooliganCity/Lit"
             HLSLPROGRAM
             #pragma target 2.0
             #pragma vertex DepthOnlyVertex
-            #pragma fragment DepthOnlyFragment
+            #pragma fragment HCDepthOnlyFragment
+            #pragma multi_compile_local_fragment _ _SEETHROUGH
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #pragma multi_compile_instancing
 
             #include "HC_LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #include "HC_SeeThrough.hlsl"
+            half HCDepthOnlyFragment(Varyings input) : SV_TARGET { HCSeeThrough(input.positionCS); return DepthOnlyFragment(input); }
             ENDHLSL
         }
 
@@ -146,6 +150,7 @@ Shader "HooliganCity/Lit"
             #pragma target 2.0
             #pragma vertex DepthNormalsVertex
             #pragma fragment DepthNormalsFragment
+            #pragma multi_compile_local_fragment _ _SEETHROUGH
             #pragma shader_feature_local _NORMALMAP
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"

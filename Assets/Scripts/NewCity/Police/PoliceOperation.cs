@@ -37,6 +37,8 @@ namespace HooliganManager.NewCity.Police
         public int MissionNo; public float Difficulty = 1f;
         /// <summary>23 Dec lessons: no briefing card and no DEPLOY (the clock runs from the start); Allowed = the orders taught so far (null = all).</summary>
         public bool SkipBriefing, LessonPassed; public HashSet<TeamTask> Allowed;
+        /// <summary>25 Dec: the first tutorial gives every order itself; officers who ran off to talk or arrest on their own left nobody for the next step (it hung at SEPARATE).</summary>
+        public bool HoldReactions;
         public bool TaskLocked(TeamTask t) => Allowed != null && !Allowed.Contains(t);
         /// <summary>22 Dec: lets scenarios (city shift, matchday) add scorecard lines to the debrief before the career is saved.</summary>
         public event System.Action<System.Collections.Generic.List<string>> DebriefExtra;
@@ -124,6 +126,7 @@ namespace HooliganManager.NewCity.Police
             Note("begin " + Title);
             Stage = Phase.Briefing;
             BuildBriefing();
+            if (!SkipBriefing && Teams.Count > 0 && Teams[0] && CityCameraRig.Instance) CityCameraRig.Instance.FocusOn(Teams[0].Centre, true);   // 25 Dec: the shift opens on the player's own officers, not on an empty yard
             Note("briefing");
             if (SkipBriefing) { Stage = Phase.Live; started = Time.time; Minute = StartMinute; Note("live (lesson, no briefing)"); }   // 23 Dec: lessons start on the street
         }

@@ -150,8 +150,7 @@ public class GangArea : MonoBehaviour
 public sealed class GangScreenChoice : MonoBehaviour
 {
     public bool IsOpen { get; private set; }
-    RectTransform _fight, _move, _close, _frame;
-    Action _onFight, _onMove, _onClose;
+    Action _onClose;
 
     public void Show(Action onFight, Action onMove, Action onClose)
     {
@@ -160,71 +159,16 @@ public sealed class GangScreenChoice : MonoBehaviour
 
     public void Show(string title, Action onFight, Action onMove, Action onClose)
     {
-        _onFight = onFight;
-        _onMove = onMove;
-        _onClose = onClose;
-        Ensure();
-        if (!_frame || !_fight || !_move || !_close) return;
-        IsOpen = true;
-        SetVisible(true);
+        _onClose = onClose; IsOpen = true;
+        WorldChoiceBar.Present(transform, title, () => { IsOpen = false; _onClose?.Invoke(); },
+            ("FIGHT", new Color(0.72f, 0.14f, 0.14f), () => { IsOpen = false; onFight?.Invoke(); }),
+            ("MOVE ON", new Color(0.16f, 0.38f, 0.62f), () => { IsOpen = false; onMove?.Invoke(); }));
     }
 
     public void Hide()
     {
-        IsOpen = false;
-        SetVisible(false);
-    }
-
-    void Ensure()
-    {
-        if (_fight) return;
-        _frame = WorldButtonLayer.ChoiceFrame();
-        if (!_frame) return;
-        _fight = Make("Fight", "FIGHT", new Color(0.72f, 0.14f, 0.14f), () => _onFight?.Invoke());
-        _move = Make("MoveOn", "MOVE ON", new Color(0.16f, 0.38f, 0.62f), () => _onMove?.Invoke());
-        _close = Make("Close", "X", new Color(0.18f, 0.2f, 0.24f), () => _onClose?.Invoke());
-    }
-
-    RectTransform Make(string id, string caption, Color color, Action action)
-    {
-        var button = LandscapeUI.Button("Gang" + id, _frame, caption, 0, 0, caption == "X" ? 48 : 168, 48, "dark");
-        var image = button.targetGraphic as UnityEngine.UI.Image;
-        if (image) image.color = color;
-        button.onClick.AddListener(() => action?.Invoke());
-        var label = button.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
-        if (label) { label.color = Color.white; label.fontSize = caption == "X" ? 26 : 20; }
-        button.transform.SetAsLastSibling();
-        return button.transform as RectTransform;
-    }
-
-    void LateUpdate()
-    {
-        if (!IsOpen || !_frame || !Camera.main) return;
-        Vector3 projected = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 3.2f);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(_frame, projected, null, out var local);
-        float x = local.x - _frame.rect.xMin;
-        float y = _frame.rect.yMax - local.y;
-        bool visible = (!ModernCityHud.Instance||ModernCityHud.InspectWorld)&&projected.z > 0.1f;
-        SetVisible(visible);
-        if (!visible) return;
-        LandscapeUI.Place(_fight, x - 196, y - 24, 168, 48);
-        LandscapeUI.Place(_move, x - 20, y - 24, 168, 48);
-        LandscapeUI.Place(_close, x + 156, y - 24, 48, 48);
-        WorldButtonLayer.CoverChoice(new Rect(x - 204f, y - 28f, 416f, 56f));
-    }
-
-    void SetVisible(bool on)
-    {
-        if (_fight) _fight.gameObject.SetActive(on && IsOpen);
-        if (_move) _move.gameObject.SetActive(on && IsOpen);
-        if (_close) _close.gameObject.SetActive(on && IsOpen);
-    }
-
-    void OnDestroy()
-    {
-        if (_fight) Destroy(_fight.gameObject);
-        if (_move) Destroy(_move.gameObject);
-        if (_close) Destroy(_close.gameObject);
+        if (!IsOpen) return;
+        IsOpen = false; var bar = GetComponent<WorldChoiceBar>(); if (bar) bar.Hide();
     }
 }
 
@@ -270,8 +214,7 @@ public sealed class WorldChoiceBar : MonoBehaviour
     public float WideTitle;
     public static void DismissCurrent(){if(activeChoice)activeChoice.Close();}
     static WorldChoiceBar activeChoice;
-    RectTransform _frame, _title, _close, _backing;
-    readonly List<RectTransform> _buttons = new List<RectTransform>();
+    HooliganManager.UIKit.Wp15.Wp15ChoiceCard _card;
     bool _open;
     bool _allowClose = true;
     Action _onClose;
@@ -306,94 +249,36 @@ public sealed class WorldChoiceBar : MonoBehaviour
     void Build(string title, (string label, Color color, Action action)[] options)
     {
         Clear();
-        _frame = WorldButtonLayer.ChoiceFrame();
-        if (!_frame) return;
-        if (WideTitle > 0f)
+        _card = HooliganManager.UIKit.Wp15.Wp15ChoiceCard.Build(title, WideTitle > 0f, Face(), options, _allowClose);
+        for (int i = 0; i < _card.Buttons.Count; i++)
         {
-            // A multi-line card (e.g. the full-time scorecard) gets a dark backing so it reads over the city.
-            var backing = new GameObject("ChoiceBacking", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            backing.transform.SetParent(_frame, false);
-            var image = backing.GetComponent<UnityEngine.UI.Image>();
-            image.color = new Color(0.06f, 0.08f, 0.1f, 0.9f);
-            image.raycastTarget = false;
-            _backing = backing.GetComponent<RectTransform>();
-        }
-        var titleGo = new GameObject("ChoiceTitle", typeof(RectTransform));
-        titleGo.transform.SetParent(_frame, false);
-        var text = titleGo.AddComponent<TextMeshProUGUI>();
-        text.text = title.ToUpperInvariant();
-        text.alignment = TextAlignmentOptions.Center;
-        text.fontSize = 20f;
-        text.enableAutoSizing=true;text.fontSizeMin=15f;text.fontSizeMax=20f;
-        text.textWrappingMode=TextWrappingModes.Normal;
-        text.fontStyle = FontStyles.Bold;
-        text.color = Color.white;
-        text.raycastTarget = false;
-        _title = titleGo.GetComponent<RectTransform>();
-        int count = options == null ? 0 : Mathf.Min(options.Length, 4);
-        for (int i = 0; i < count; i++)
-        {
-            var option = options[i];
-            var button = LandscapeUI.Button("Choice" + i, _frame, option.label, 0, 0, 156, 48, "dark");
+            var option = options[i]; var button = _card.Buttons[i];
             if(option.label=="START PATROL")TutorialAnchor.Tag(button,"rts.patrolConfirm");
             if(option.label=="CANCEL")TutorialAnchor.Tag(button,"rts.choiceCancel");
             GetComponent<StadiumMatchdayControl>()?.TagChoice(button,i);
-            var image = button.targetGraphic as UnityEngine.UI.Image;
-            if (image) image.color = option.color;
             var act = option.action;
-            button.onClick.AddListener(() => { Hide(); act?.Invoke(); });
-            var label = button.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
-            if (label)
-            {
-                label.color = Color.white;
-                label.fontSize = 18f;
-                label.enableAutoSizing = true;
-                label.fontSizeMin = 11f;
-                label.fontSizeMax = 18f;
-            }
-            _buttons.Add(button.transform as RectTransform);
+            button.onClick.AddListener(() => { AgentSelectionManager.ConsumeUiPointer(); Hide(); act?.Invoke(); });
         }
-        if (_allowClose)
-        {
-            var close = LandscapeUI.Button("ChoiceClose", _frame, "X", 0, 0, 48, 48, "dark");
-            var closeImage = close.targetGraphic as UnityEngine.UI.Image;
-            if (closeImage) closeImage.color = new Color(0.18f, 0.2f, 0.24f);
-            close.onClick.AddListener(Close);
-            _close = close.transform as RectTransform;
-        }
+        if (_card.CloseButton) _card.CloseButton.onClick.AddListener(() => { AgentSelectionManager.ConsumeUiPointer(); Close(); });
         _open = true;
+    }
+
+    /// <summary>Who the card is about: a crew member's own avatar, else the firm / police emblem.</summary>
+    Sprite Face()
+    {
+        var member = GetComponentInParent<AgentController>();
+        if (member) { var own = UnitPortraits.For(member); if (own) return own; }
+        var person = GetComponentInParent<EnemyController>();
+        return person ? HooliganManager.UIKit.Wp15.Wp15Atlas.Icon(person.firmName == "POLICE" ? "helmet" : "user") : null;
     }
 
     void LateUpdate()
     {
-        if (!_open || !_frame || !Camera.main) return;
-        Vector3 projected = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 3.2f);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(_frame, projected, null, out var local);
-        float x = local.x - _frame.rect.xMin;
-        if (PriorityInteraction && projected.z > 0) x = Mathf.Clamp(x, 620f, _frame.rect.width - 350f);
-        float y = Mathf.Clamp(_frame.rect.yMax - local.y,285f,_frame.rect.height-155f);
-        bool visible = !HooliganManager.UIKit.ResultModal.IsOpen && (!AgentSelectionManager.BlocksWorldTap()||GuidedCityTutorial.AllowsWorldChoice) && projected.z > 0.1f && x > 80f && x < _frame.rect.width - 80f && y > 110f && y < _frame.rect.height - 70f;
+        if (!_open || !_card) return;
+        // Docked above the commands (never floats over the street), so it cannot slide under other panels or off the screen.
+        bool visible = !HooliganManager.UIKit.ResultModal.IsOpen && (!AgentSelectionManager.BlocksWorldTap()||GuidedCityTutorial.AllowsWorldChoice);
         SetOn(visible);
-        if (!visible) return;
-        float row = 156f * _buttons.Count + 8f * Mathf.Max(0, _buttons.Count - 1);
-        float start = Mathf.Clamp(x - (row + 56f) * 0.5f, 12f, Mathf.Max(12f, _frame.rect.width - row - 68f));
-        if (WideTitle > 0f)
-        {
-            float width = Mathf.Max(row + 56f, WideTitle), height = 104f;
-            float left = Mathf.Clamp(start + (row + 56f - width) * 0.5f, 12f, Mathf.Max(12f, _frame.rect.width - width - 12f));
-            if (_backing) LandscapeUI.Place(_backing, left - 8f, y - height - 40f, width + 16f, height + 76f);
-            if (_title) LandscapeUI.Place(_title, left, y - height - 32f, width, height);
-            for (int i = 0; i < _buttons.Count; i++)
-                LandscapeUI.Place(_buttons[i], start + i * 164f, y - 24f, 156f, 48f);
-            if (_close) LandscapeUI.Place(_close, start + row + 8f, y - 24f, 48f, 48f);
-            WorldButtonLayer.CoverChoice(new Rect(left - 8f, y - height - 40f, width + 16f, height + 76f));
-            return;
-        }
-        if (_title) LandscapeUI.Place(_title, start, y - 86f, row + 56f, 54f);
-        for (int i = 0; i < _buttons.Count; i++)
-            LandscapeUI.Place(_buttons[i], start + i * 164f, y - 24f, 156f, 48f);
-        if (_close) LandscapeUI.Place(_close, start + row + 8f, y - 24f, 48f, 48f);
-        WorldButtonLayer.CoverChoice(new Rect(start - 8f, y - 92f, row + 72f, 122f));
+        if (visible) WorldButtonLayer.CoverChoice(_card.CoverRect());
     }
 
     public void Hide() { _open = false; _onClose = null; SetOn(false); }
@@ -408,24 +293,15 @@ public sealed class WorldChoiceBar : MonoBehaviour
         callback?.Invoke();
     }
 
-    void SetOn(bool on)
-    {
-        if (_title) _title.gameObject.SetActive(on && _open);
-        if (_backing) _backing.gameObject.SetActive(on && _open);
-        if (_close) _close.gameObject.SetActive(on && _open);
-        foreach (var button in _buttons) if (button) button.gameObject.SetActive(on && _open);
-    }
+    void SetOn(bool on) { if (_card && _card.gameObject.activeSelf != (on && _open)) _card.gameObject.SetActive(on && _open); }
 
     void Clear()
     {
-        if (_title) Destroy(_title.gameObject);
-        if (_backing) Destroy(_backing.gameObject);
-        if (_close) Destroy(_close.gameObject);
-        foreach (var button in _buttons) if (button) Destroy(button.gameObject);
-        _buttons.Clear();
-        _title = _close = _backing = null;
+        if (_card) Destroy(_card.gameObject);
+        _card = null;
     }
 
+    void OnDisable() { SetOn(false); }
     void OnDestroy() { Clear(); }
 }
 
@@ -592,6 +468,7 @@ public sealed class WorldInteractBubble : MonoBehaviour
             var button=LandscapeUI.Button("WorldInteraction",_frame,caption,0,0,184,48,"dark");
             _pin=button.transform as RectTransform;
             _caption=button.GetComponentInChildren<TextMeshProUGUI>();
+            HooliganManager.UIKit.Wp15.Wp15ChoiceCard.SkinPin(button,"info");
             button.onClick.AddListener(Activate);
         }
         if(_caption)_caption.text=caption;

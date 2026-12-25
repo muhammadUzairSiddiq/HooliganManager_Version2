@@ -72,6 +72,7 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "wp9-away") NewCityHooliganPlaytest.Begin(false, CityAreaId.A4_RailwayStationYard);
                 else if (command == "wp9-fight") NewCityHooliganPlaytest.BeginWp13("fight");   // 23 Dec: A1 Home crew attacks a rival corner, 3 captures, damage + rout asserted
                 else if (command == "progression-police") NewCityPoliceProgressionPlaytest.Begin();   // 23 Dec: fresh isolated Police save, lessons 1-3
+                else if (command.StartsWith("clip-sheet:")) { WriteStatus(DateTime.Now.ToString("s") + " OK " + NewCityClipSheet.Run(command.Substring(11))); return; }   // 25 Dec: contact sheet of the clips on a real character
                 else if (command == "anim-shots") NewCityAnimShotsPlaytest.Begin();   // 24 Dec animation audit: each role idle / walk / run / actions at close zoom, foot slide + T-pose measured
                 else if (command == "lessons-later") NewCityPoliceLaterPlaytest.Begin();   // 24 Dec: Police lessons L8-L10 smoke (skips areas that are not live)
                 else if (command == "mounted-scale-check") NewCityHooliganPlaytest.BeginWp13("mounted-scale");   // 24 Dec: rider must scale with its horse at every zoom
@@ -172,8 +173,13 @@ namespace HooliganManager.NewCity.EditorTools
                 else if (command == "economy-wp16") HooliganManager.Frontend.EditorTools.EconomyChecks.Begin();   // 22 Dec WP16
                 else if (command == "shop-wp16") HooliganManager.Frontend.EditorTools.ShopChecks.Begin();   // 23 Dec WP16 shop/ads/IAP/login playtest
                 else if (command == "progression-hooligan") HooliganManager.Frontend.EditorTools.ProgressionChecks.Begin();   // 24 Dec progression levels L1-L3 from a brand-new save
+                else if (NewCitySqaBot.Handles(command)) NewCitySqaBot.Begin(command);   // 25 Dec: a minute of free play per mode, everyone checked against the buildings
+                else if (NewCityTutorialBot.Handles(command)) NewCityTutorialBot.Begin(command);   // 25 Dec: plays the levels by tapping only what the hand points at
                 else if (command == "progression-campaign") HooliganManager.Frontend.EditorTools.ProgressionChecks.CampaignDataCheck();   // 24 Dec campaign levels L8-L12 data check
                 else if (command == "music-profile") WriteStatus(DateTime.Now.ToString("s") + " OK music-profile " + HooliganManager.Audio.EditorTools.MusicProfileSetup.Build());
+                else if (command == "minimap-bake") WriteStatus(DateTime.Now.ToString("s") + " OK " + NewCityMinimapBake.Run());   // 25 Dec: the real city as one minimap picture
+                else if (command == "reflection-clean") WriteStatus(DateTime.Now.ToString("s") + " OK " + NewCityReflectionClean.Run());   // 25 Dec: fireflies out of the reflection cubemaps
+                else if (command == "car-audit") WriteStatus(DateTime.Now.ToString("s") + " OK " + NewCityCarAudit.Run());   // 25 Dec: do the wheels stand on the road?
                 else if (command == "lad-bodies") WriteStatus(DateTime.Now.ToString("s") + " OK " + LadBodyShots.Run());   // 24 Dec: all 50 crew street bodies on one sheet
                 else if (command == "portraits") WriteStatus(DateTime.Now.ToString("s") + " OK " + NewCityPortraitShots.Run());   // 24 Dec UI portraits from animation frames
                 else if (command == "reimport-audio") { HooliganManager.Frontend.EditorTools.AudioImportRules.Reimport(); WriteStatus(DateTime.Now.ToString("s") + " OK reimport-audio"); }   // 24 Dec: forced reimport with the import rules, then MusicPlaylistImport.Rebuild

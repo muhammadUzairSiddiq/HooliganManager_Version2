@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using HooliganManager.NewCity;
@@ -33,7 +34,7 @@ namespace HooliganManager.UIKit.Wp15
             if (d == null || PlayerProgression.UnlockAll) return false;
             if (PlayerProgression.IsComplete(PlayerProgression.Mode.Hooligan)) return TakeoverCampaign(d);   // basics done: rival-area campaign levels (only once their area is live)
             if (Wp15Ftue.Running) return true;                      // a level (or another FTUE) is on screen: the old tutorial stays off
-            if (Time.unscaledTime < nextTry) return true;
+            if (Time.unscaledTime < nextTry || Wp15LevelBanner.Showing || Wp15UnlockCoach.Showing) return true;   // one card at a time: banner first, then the next lesson
             var bm = BattleManager.instance;
             if (!bm || !bm.BattleActive || !AgentSelectionManager.instance || !CityGameplay.Instance) return true;
             nextTry = Time.unscaledTime + 1f;
@@ -52,15 +53,57 @@ namespace HooliganManager.UIKit.Wp15
         static bool CrewAtHome() => AgentSelectionManager.instance && CityGameplay.Instance && AgentSelectionManager.instance.SelectedAgents.Any(a => a && a.IsAlive && CityBusinessSystem.HorizontalDistance(a.transform.position, CityGameplay.Instance.Home) < 32f);
         static Vector3? Point(string id) { var p = CityPointRegistry.Get(id); return p ? p.transform.position : (Vector3?)null; }
 
-        static Vector3? StreetNear(Vector3 from, float distance)
+        /// <summary>A street point about <paramref name="distance"/> metres away that the crew can really walk to without a long way round.</summary>
+        static Vector3? StreetNear(Vector3 from, float distance, float startAngle = 20f)
         {
-            for (int i = 0; i < 8; i++)
+            Vector3? any = null; var path = new NavMeshPath();
+            // 25 Dec: start from where a lad really stands. The middle of the crew can lie inside a house, on a scrap of ground
+            // with no way out: no point was found and the step sat there without a hand (level 3 after the fight).
+            var middle = from; var lad = Living().OrderBy(a => (a.transform.position - middle).sqrMagnitude).FirstOrDefault();
+            if (lad && (lad.transform.position - middle).sqrMagnitude < 400f) from = lad.transform.position;
+            if (NavMesh.SamplePosition(from, out var start, 6f, NavMesh.AllAreas)) from = start.position;
+            for (int pass = 0; pass < 3; pass++)
+                for (int i = 0; i < 12; i++)
+                {
+                    float a = (i * 30f + startAngle) * Mathf.Deg2Rad;
+                    var p = from + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * distance * (pass == 0 ? 1f : pass == 1 ? .7f : 1.5f);
+                    if (!NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas) || !NavMesh.CalculatePath(from, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+                    any ??= hit.position;
+                    float len = 0f; for (int k = 1; k < path.corners.Length; k++) len += Vector3.Distance(path.corners[k - 1], path.corners[k]);
+                    if (len <= distance * 1.35f && (hit.position - from).sqrMagnitude > 36f) return hit.position;
+                }
+            return any;
+        }
+
+        static List<AgentController> Living() => BattleManager.instance ? BattleManager.instance.PlayerAgents.Where(a => a && a.IsAlive && a.gameObject.activeInHierarchy).ToList() : new List<AgentController>();
+        static Vector3? CrewCentre()
+        {
+            var l = Living(); if (l.Count == 0) return null;
+            var c = Vector3.zero; foreach (var a in l) c += a.transform.position; return c / l.Count;
+        }
+        static bool AllSelected(AgentSelectionManager sel) { var l = Living(); return l.Count > 0 && l.All(a => a.IsSelected); }
+        static RectTransform Hud(string id) => Wp15Ftue.FindButton(id);
+
+        /// <summary>One walk step: the hand is on the street, one tap sends the whole crew, the camera walks with them, done on arrival (25 s at most).</summary>
+        static Wp15FtueStep WalkStep(AgentSelectionManager sel, string goal, string tap, string result, Func<Vector3?> where)
+        {
+            Vector3? to = null; float sent = -1f, retry = 0f;
+            return new Wp15FtueStep
             {
-                float a = (i * 45f + 20f) * Mathf.Deg2Rad;
-                var p = from + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * distance;
-                if (NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas)) return hit.position;
-            }
-            return null;
+                Goal = goal, Result = result, WorldSize = 230f, Zoom = 27f,
+                Enter = () => { sent = -1f; if (!AllSelected(sel)) sel.SelectAll(false); to = where(); },
+                Say = () => sent < 0f ? tap : "They are on their way.",
+                WorldTarget = () => { if (sent < 0f && !to.HasValue && Time.unscaledTime > retry) { retry = Time.unscaledTime + 1f; to = where(); } return sent < 0f ? to : null; },   // never a step without a hand
+                CameraFocus = () => { var c = CrewCentre(); return c.HasValue && to.HasValue ? (c.Value + to.Value) * .5f : to; },
+                WorldTap = () =>
+                {
+                    if (!to.HasValue) return;
+                    sel.CommandSelectedMoveTo(to.Value);
+                    if (sel.LastAcceptedOrderCount > 0) sent = Time.unscaledTime; else to = CrewCentre().HasValue ? StreetNear(CrewCentre().Value, 10f, UnityEngine.Random.value * 360f) : to;
+                },
+                Follow = () => CrewCentre(),
+                Done = () => sent >= 0f && to.HasValue && (Living().Count(a => CityBusinessSystem.HorizontalDistance(a.transform.position, to.Value) < 7f) >= Mathf.Max(1, Living().Count - 1) || Time.unscaledTime - sent > 25f),
+            };
         }
 
         static Wp15Ftue.Config Cfg(int level, string chapter, string line, int count)
@@ -71,7 +114,7 @@ namespace HooliganManager.UIKit.Wp15
                 Id = IdOf(level), Accent = Wp15Accent.Firm, Light = true,
                 Speaker = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).speaker, Role = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).role + " \u00B7 " + (string.IsNullOrEmpty(d?.FirmName) ? "North City Crew" : d.FirmName),
                 Portrait = StoryLines.Get(PlayerProgression.Mode.Hooligan, level).portrait, KeyArt = "M2Presentation/MainMenuBackground",
-                Story = new[] { new Wp15StoryCard("Level " + level + " \u00B7 " + chapter, StoryLines.Intro(PlayerProgression.Mode.Hooligan, level)) },
+                Story = level > 1 ? null : new[] { new Wp15StoryCard("Level " + level + " \u00B7 " + chapter, StoryLines.Intro(PlayerProgression.Mode.Hooligan, level)) },   // 25 Dec: one story card at the very start; later levels go straight to the action
                 Alive = () => BattleManager.instance && BattleManager.instance.BattleActive,
                 Finished = completed => Finish(level, completed),
             };
@@ -111,52 +154,84 @@ namespace HooliganManager.UIKit.Wp15
             Wp15Ftue.Run(cfg).name = "WP15 FTUE " + IdOf(level);
         }
 
-        // ── L1: select the crew, move to the pub ─────────────────────────────
+        // ── L1: select one, let go, take the whole crew, walk to the pub ─────
         static Wp15Ftue.Config L1(AgentSelectionManager sel)
         {
-            var cfg = Cfg(1, "The lads", "The lads are waiting at the pub. Pick them up and walk them over.", 2);
+            var cfg = Cfg(1, "The lads", "The lads are waiting at the pub. Pick them up and walk them over.", 4);
+            Func<Vector3?> lead = () => Lead() ? Lead().transform.position + Vector3.up : (Vector3?)null;
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Select your crew", Instruction = "Tap a green member", Waiting = "Tap a green member",
-                Line = "Tap one of the lads. He's yours.", Result = "Ring under his feet: he's listening.",
-                Enter = () => sel.DeselectAll(),
-                WorldTarget = () => Lead() ? Lead().transform.position + Vector3.up : (Vector3?)null, WorldSize = 180f,
+                Goal = "Pick a lad", Instruction = "Tap your lad", Result = "Green ring: he follows your orders.",
+                Enter = () => { sel.DeselectAll(); HealCrew(); },
+                WorldTarget = lead, WorldSize = 190f, Zoom = 21f,
+                WorldTap = () => { if (Lead()) sel.Select(Lead()); },
                 Done = () => sel.SelectedAgents.Count > 0,
             });
-            Vector3? pub = null;
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Meet the lads", Instruction = "Tap the street by the pub", Gesture = TutorialGesture.Tap,
-                Line = "Tap the street outside the pub. They walk there.", Result = "Good lads. The firm's back together.",
-                Enter = () =>
-                {
-                    if (sel.SelectedAgents.Count == 0 && Lead()) sel.ToggleSelect(Lead());
-                    pub = Point(CityPointIds.A1_PubTheCrown) ?? (Lead() ? StreetNear(Lead().transform.position, 30f) : null);
-                },
-                WorldTarget = () => pub, WorldSize = 240f,
-                OnHint = () => Reselect(sel),
-                Done = () => pub.HasValue && sel.SelectedAgents.Any(a => a && a.IsAlive && CityBusinessSystem.HorizontalDistance(a.transform.position, pub.Value) < 10f),
+                Goal = "Let him go", Instruction = "Tap him again", Result = "Ring gone: he stays where he is.",
+                Enter = () => { if (sel.SelectedAgents.Count == 0 && Lead()) sel.Select(Lead()); },
+                WorldTarget = lead, WorldSize = 190f, Zoom = 21f,
+                WorldTap = () => sel.DeselectAll(),
+                Done = () => sel.SelectedAgents.Count == 0,
             });
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Take the whole crew", Instruction = "Tap SELECT ALL", Result = "That's your group. They move together.",
+                Enter = () => sel.DeselectAll(),
+                CameraFocus = () => CrewCentre(), Zoom = 25f,
+                Button = () => Hud("firm.selectAll"),
+                WorldTarget = () => Hud("firm.selectAll") ? null : lead(), WorldTap = () => sel.SelectAll(),
+                Done = () => AllSelected(sel),
+            });
+            cfg.Steps.Add(WalkStep(sel, "Move the crew", "Tap the street", "Good lads. The firm's back together.", () =>
+            {
+                var c = CrewCentre(); if (!c.HasValue) return null;
+                var pub = Point(CityPointIds.A1_PubTheCrown);
+                return pub.HasValue && CityBusinessSystem.HorizontalDistance(c.Value, pub.Value) < 30f && CityBusinessSystem.HorizontalDistance(c.Value, pub.Value) > 9f ? pub : StreetNear(c.Value, 14f);
+            }));
             return cfg;
         }
 
-        // ── L2: attack three rivals ──────────────────────────────────────────
+        // ── L2: attack three rivals (cannot be lost) ─────────────────────────
+        static bool l2Ordered; static float l2Nudge;
+        static Vector3? NearestRival()
+        {
+            var c = CrewCentre(); EnemyController best = null; float bd = float.MaxValue;
+            foreach (var r in rivals) if (r && r.IsAlive && r.gameObject.activeInHierarchy) { float d = c.HasValue ? (r.transform.position - c.Value).sqrMagnitude : 0f; if (d < bd) { bd = d; best = r; } }
+            return best ? best.transform.position + Vector3.up : (Vector3?)null;
+        }
+        static void AttackRivals(AgentSelectionManager sel)
+        {
+            if (!AllSelected(sel)) sel.SelectAll(false);
+            foreach (var r in rivals) if (r && r.IsAlive) r.isHostile = true;   // a lesson fight: no police call
+            var t = rivals.FirstOrDefault(r => r && r.IsAlive && r.gameObject.activeInHierarchy); if (t) sel.CommandSelectedAttackTarget(t);
+            l2Nudge = Time.unscaledTime + 6f;
+        }
         static Wp15Ftue.Config L2(AgentSelectionManager sel)
         {
             var cfg = Cfg(2, "Rivals", "East Town sent three lads to test us. Show them the door.", 1);
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Beat the rivals", Instruction = "Tap ATTACK, then a rival", Waiting = "Tap ATTACK, then a rival",
-                Line = "Order the attack. Select the crew, tap ATTACK, tap a rival.", Result = "They ran. The street saw it.",
-                Enter = () => { HealCrew(); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); SpawnRivals(3); l2Spawns = 1; l2Pending = 0f; },
-                OnHint = () => Reselect(sel),
+                Goal = "Beat the rivals", Result = "They ran. The street saw it.",
+                Enter = () => { HealCrew(); sel.SelectAll(false); l2Ordered = false; SpawnRivals(3); l2Spawns = 1; l2Pending = 0f; },
                 Exit = ClearRivals,
-                WorldTarget = () => RivalCentre(), WorldSize = 260f, Gesture = TutorialGesture.Tap,
-                Done = () => L2Watch(),
+                Zoom = 22f, WorldSize = 210f,
+                Say = () => l2Ordered ? "Your lads fight on their own. Watch!" : sel.PendingCommand == AgentSelectionManager.TargetCommand.Attack ? "Now tap a red rival" : "Tap ATTACK",
+                CameraFocus = () => { var a = CrewCentre(); var b = RivalCentre(); return a.HasValue && b.HasValue ? (a.Value + b.Value) * .5f : a; },
+                Button = () => l2Ordered || sel.PendingCommand == AgentSelectionManager.TargetCommand.Attack ? null : Hud("rts.cmd1"),
+                WorldTarget = () => l2Ordered ? null : NearestRival(),
+                WorldTap = () => { if (sel.PendingCommand != AgentSelectionManager.TargetCommand.Attack) sel.CommandSelectedAttack(); l2Ordered = true; AttackRivals(sel); },
+                Follow = () => { var a = CrewCentre(); var b = RivalCentre(); return a.HasValue && b.HasValue ? (a.Value + b.Value) * .5f : a; },
+                Done = () =>
+                {
+                    if (!l2Ordered && orders.ContainsKey("ATTACK")) { l2Ordered = true; l2Nudge = Time.unscaledTime + 6f; }
+                    if (l2Ordered && Time.unscaledTime > l2Nudge) AttackRivals(sel);   // a lad who lost his man is sent to the next one
+                    return L2Watch();
+                },
             });
             return cfg;
         }
-
 
         // ── soft-lock guards: no dead ends ───────────────────────────────────
         static void Reselect(AgentSelectionManager sel) { if (sel && sel.SelectedAgents.Count(a => a && a.IsAlive) == 0) { sel.DeselectAll(); sel.SelectAll(false); } }
@@ -189,7 +264,7 @@ namespace HooliganManager.UIKit.Wp15
             if (l2Pending > 0f)
             {
                 if (Time.unscaledTime < l2Pending) return false;
-                l2Pending = 0f; l2Spawns++; HealCrew(); SpawnRivals(3);
+                l2Pending = 0f; l2Spawns++; HealCrew(); l2Ordered = false; orders.Remove("ATTACK"); SpawnRivals(3);
             }
             if (rivals.Count == 0) { if (l2Spawns >= 4) return true; l2Pending = Time.unscaledTime + 2f; return false; }
             if (rivals.All(r => !r || !r.IsAlive || !r.gameObject.activeInHierarchy)) return true;   // beaten (or gone: the target despawned)
@@ -213,15 +288,16 @@ namespace HooliganManager.UIKit.Wp15
             for (int i = 0; i < 12; i++)
             {
                 float a = (i * 30f + 10f) * Mathf.Deg2Rad;
-                var p = from + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 22f;
+                var p = from + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 13f;
                 var path = new NavMeshPath();
                 if (NavMesh.SamplePosition(p, out var hit, 6f, NavMesh.AllAreas) && NavMesh.CalculatePath(from, hit.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete) { spot = hit.position; break; }
             }
             for (int i = 0; i < n; i++)
             {
-                var r = bm.SpawnMatchdayFighter(spot + new Vector3((i - 1) * 1.6f, 0, 0), "East Town", new Color(.78f, .14f, .12f), 45f, 3.5f, MatchdayUnitRole.RivalSupporter, "East Town \u00B7 scouts", true, true);
+                var r = bm.SpawnMatchdayFighter(spot + new Vector3((i - 1) * 1.6f, 0, 0), "East Town", new Color(.78f, .14f, .12f), 40f, 1f, MatchdayUnitRole.RivalSupporter, "East Town \u00B7 scouts", true, true);
                 if (!r) continue;
-                r.isHostile = true; r.AlertToTarget(lead);
+                r.isHostile = false;   // 25 Dec: they stand and wait until the player gives the order (they rushed the crew before the lesson was read)
+                { var look = lead.transform.position - r.transform.position; look.y = 0f; if (look.sqrMagnitude > .1f) r.transform.rotation = Quaternion.LookRotation(look); }
                 rivals.Add(r);
             }
         }
@@ -237,25 +313,32 @@ namespace HooliganManager.UIKit.Wp15
             rivals.Clear();
         }
 
-        // ── L3: guard one corner ─────────────────────────────────────────────
+        // ── L3: walk to a corner, then guard it ──────────────────────────────
         static Wp15Ftue.Config L3(AgentSelectionManager sel)
         {
-            var cfg = Cfg(3, "The corner", "A corner is only ours while someone stands on it. Hold it.", 1);
-            Vector3? corner = null; int hints = 0;
+            var cfg = Cfg(3, "The corner", "A corner is only ours while someone stands on it. Hold it.", 2);
+            Vector3? corner = null; float held = -1f;
+            Func<bool> aiming = () => RtsGestureController.Instance && RtsGestureController.Instance.Mode == RtsGestureController.InputMode.GuardArea;
+            Func<Vector3?> pick = () =>
+            {
+                if (corner.HasValue) return corner;
+                var c = CrewCentre(); if (!c.HasValue) return null;
+                var p = Point(CityPointIds.A1_CornerChurchStreet);
+                return corner = p.HasValue && CityBusinessSystem.HorizontalDistance(c.Value, p.Value) < 45f && CityBusinessSystem.HorizontalDistance(c.Value, p.Value) > 9f ? p : StreetNear(c.Value, 16f, 140f);
+            };
+            cfg.Steps.Add(WalkStep(sel, "Go to the corner", "Tap the corner", null, pick));
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Guard the corner", Instruction = "Tap GUARD, then the marked corner", Waiting = "Tap GUARD, then the corner",
-                Line = "Select the lads, tap the corner, choose GUARD.", Result = "They hold it. Nobody walks past.",
-                Enter = () =>
-                {
-                    orders.Remove("GUARD");
-                    if (sel.SelectedAgents.Count == 0) sel.SelectAll(false);
-                    corner = Point(CityPointIds.A1_CornerChurchStreet) ?? (Lead() ? StreetNear(Lead().transform.position, 25f) : null);
-                },
-                WorldTarget = () => corner, WorldSize = 240f,
-                OnHint = () => { hints++; Reselect(sel); },
-                // a guard order near the corner; after two idle hints any guard order counts (no dead end if the corner is awkward)
-                Done = () => orders.TryGetValue("GUARD", out var p) && (hints >= 2 || corner.HasValue && CityBusinessSystem.HorizontalDistance(p, corner.Value) < 30f),
+                Goal = "Guard the corner", Result = "They hold it. Nobody walks past.", WorldSize = 230f, Zoom = 25f,
+                Enter = () => { orders.Remove("GUARD"); held = -1f; if (!AllSelected(sel)) sel.SelectAll(false); pick(); },
+                Say = () => held >= 0f ? "They take their posts." : aiming() ? "Tap the corner" : "Tap GUARD",
+                Button = () => held >= 0f || aiming() ? null : Hud("rts.cmd2"),
+                WorldTarget = () => held >= 0f ? null : corner,
+                CameraFocus = () => corner,
+                WorldTap = () => { var g = RtsGestureController.Instance; if (!g || !corner.HasValue) return; if (!aiming()) g.BeginGuard(); if (!g.AcceptTargetPoint(corner.Value) && CrewCentre().HasValue) corner = CrewCentre(); },
+                Follow = () => CrewCentre(),
+                // the order is given: hold 2.5 s so the player sees them take their posts
+                Done = () => { if (!orders.ContainsKey("GUARD")) return false; if (held < 0f) held = Time.unscaledTime; return Time.unscaledTime - held > 2.5f; },
             });
             return cfg;
         }
@@ -263,33 +346,29 @@ namespace HooliganManager.UIKit.Wp15
         // ── L4: HQ + recruit one ─────────────────────────────────────────────
         static Wp15Ftue.Config L4(AgentSelectionManager sel)
         {
-            var cfg = Cfg(4, "Our place", "Every firm needs a front door. Build the HQ and take on a new lad.", 1);
-            int recruits0 = 0;
+            var cfg = Cfg(4, "Our place", "Every firm needs a front door. Build the HQ and take on a new lad.", 2);
+            int recruits0 = 0; Vector3? walkTo = null;
+            Func<bool> built = () => HomeTerritorySystem.Built(GameManager.Data, 0), building = () => HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.IsBuilding;
+            Func<Vector3?> home = () => CityGameplay.Instance ? CityGameplay.Instance.Home : (Vector3?)null;
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Build HQ, recruit one", Instruction = "HOME \u203A BUILD HQ \u203A RECRUIT ONE", Waiting = "Open HOME",
-                Line = "Open HOME, build the HQ, recruit one.", Result = "New face in the firm.",
-                Enter = () =>
-                {
-                    var d = GameManager.Data; recruits0 = d.RecruitedAgents.Count;
-                    int need = (HomeTerritorySystem.Built(d, 0) ? 0 : HomeTerritorySystem.Cost(d, 0)) + HomeTerritorySystem.RecruitCost(d);
-                    if (d.Money < need) EconomyService.Grant(Currency.Cash, need - d.Money, "level4_stake");   // a new firm cannot afford both: staked once
-                    if (sel.SelectedAgents.Count == 0) sel.SelectAll(false);
-                },
-                Button = () =>
-                {
-                    var data = GameManager.Data;
-                    if (!HomeTerritorySystem.Built(data, 0))
-                    {
-                        if (HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.IsBuilding) return null;
-                        return Wp15Ftue.FindButton("firm.build0") ?? Wp15Ftue.FindButton("firm.home");
-                    }
-                    if (!CrewAtHome()) return null;
-                    return Wp15Ftue.FindButton("firm.recruit") ?? Wp15Ftue.FindButton("firm.home");
-                },
-                WorldTarget = () => HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.IsBuilding ? (Vector3?)null : CityGameplay.Instance ? CityGameplay.Instance.Home : (Vector3?)null, WorldSize = 260f,
-                OnHint = TopUpCash,
-                Done = () => { if (GameManager.Data.RecruitedAgents.Count > recruits0) return true; TopUpCash(); return false; },
+                Goal = "Build your HQ", Result = "Our own front door.", Zoom = 30f,
+                Enter = () => { TopUpCash(); if (!AllSelected(sel)) sel.SelectAll(false); },
+                Say = () => building() ? "The lads build it. Watch them work." : Hud("firm.build0") ? "Tap BUILD" : "Tap HOOLIGAN MANAGER, top left",
+                Button = () => building() || built() ? null : Hud("firm.build0") ?? Hud("firm.home"),
+                Follow = () => home(), OnHint = TopUpCash,
+                Done = () => built(),
+            });
+            cfg.Steps.Add(new Wp15FtueStep
+            {
+                Goal = "Take on a new lad", Result = "New face in the firm.", Zoom = 25f, WorldSize = 230f,
+                Enter = () => { recruits0 = GameManager.Data.RecruitedAgents.Count; TopUpCash(); if (!AllSelected(sel)) sel.SelectAll(false); walkTo = null; },
+                Say = () => !CrewAtHome() ? "Tap your HQ: bring the crew home" : Hud("firm.recruit") ? "Tap RECRUIT" : "Tap HOOLIGAN MANAGER, top left",
+                Button = () => !CrewAtHome() ? null : Hud("firm.recruit") ?? Hud("firm.home"),
+                WorldTarget = () => CrewAtHome() || walkTo.HasValue ? null : home(),
+                WorldTap = () => { walkTo = home(); if (!AllSelected(sel)) sel.SelectAll(false); if (walkTo.HasValue) sel.CommandSelectedMoveTo(walkTo.Value); },
+                Follow = () => CrewCentre(), OnHint = () => { walkTo = null; TopUpCash(); },
+                Done = () => { if (GameManager.Data.RecruitedAgents.Count > recruits0) { ModernCityHud.Instance?.CloseSheet(); return true; } TopUpCash(); return false; },
             });
             return cfg;
         }
@@ -298,21 +377,39 @@ namespace HooliganManager.UIKit.Wp15
         static Wp15Ftue.Config L5(AgentSelectionManager sel)
         {
             var cfg = Cfg(5, "On the street", "Keep eyes on the streets. And know when to pull the lads back.", 2);
+            Vector3? a = null, b = null; float sent = -1f;
+            Func<RtsGestureController.InputMode> mode = () => RtsGestureController.Instance ? RtsGestureController.Instance.Mode : RtsGestureController.InputMode.Camera;
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Patrol a route", Instruction = "Tap PATROL, then point A and point B", Waiting = "Tap PATROL, then A and B",
-                Line = "Pick two points. The lads walk the route and watch it.", Result = "They walk it back and forth.",
-                Enter = () => { orders.Remove("PATROL"); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); },
-                OnHint = () => Reselect(sel),
-                Done = () => orders.ContainsKey("PATROL"),
+                Goal = "Patrol a route", Result = "They walk it back and forth.", WorldSize = 210f, Zoom = 30f,
+                Enter = () =>
+                {
+                    orders.Remove("PATROL"); sent = -1f; if (!AllSelected(sel)) sel.SelectAll(false);
+                    var c = CrewCentre(); if (c.HasValue) { a = StreetNear(c.Value, 8f, 20f) ?? c; b = StreetNear(a.Value, 14f, 200f) ?? StreetNear(a.Value, 10f, 90f); }
+                },
+                Say = () => sent >= 0f ? "Off they go." : mode() == RtsGestureController.InputMode.PatrolA ? "Tap the first point" : mode() == RtsGestureController.InputMode.PatrolB ? "Tap the second point"
+                    : mode() == RtsGestureController.InputMode.PatrolReady ? "Tap START PATROL" : "Tap PATROL",
+                Button = () => sent >= 0f ? null : mode() == RtsGestureController.InputMode.PatrolA || mode() == RtsGestureController.InputMode.PatrolB ? null
+                    : mode() == RtsGestureController.InputMode.PatrolReady ? Hud("rts.patrolConfirm") : Hud("rts.cmd3"),
+                WorldTarget = () => sent >= 0f ? null : mode() == RtsGestureController.InputMode.PatrolA ? a : mode() == RtsGestureController.InputMode.PatrolB ? b : null,
+                CameraFocus = () => a.HasValue && b.HasValue ? (a.Value + b.Value) * .5f : CrewCentre(),
+                WorldTap = () =>
+                {
+                    var g = RtsGestureController.Instance; if (!g) return;
+                    var p = mode() == RtsGestureController.InputMode.PatrolA ? a : b;
+                    if (p.HasValue && !g.AcceptTargetPoint(p.Value) && a.HasValue) b = StreetNear(a.Value, 12f, UnityEngine.Random.value * 360f);
+                },
+                Follow = () => sent >= 0f ? CrewCentre() : a.HasValue && b.HasValue ? (a.Value + b.Value) * .5f : CrewCentre(),
+                Done = () => { if (!orders.ContainsKey("PATROL")) return false; if (sent < 0f) sent = Time.unscaledTime; return Time.unscaledTime - sent > 4f; },
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Pull them back", Instruction = "Tap RETREAT", Waiting = "Tap RETREAT",
-                Line = "Trouble? Tap RETREAT and the lads run home.", Result = "Smart. A live firm is a strong firm.",
-                Enter = () => { orders.Remove("RETREAT"); if (sel.SelectedAgents.Count == 0) sel.SelectAll(false); },
-                OnHint = () => Reselect(sel),
-                Done = () => orders.ContainsKey("RETREAT"),
+                Goal = "Pull them back", Instruction = "Tap RETREAT", Result = "Smart. A live firm is a strong firm.", Zoom = 30f,
+                Enter = () => { orders.Remove("RETREAT"); sent = -1f; if (!AllSelected(sel)) sel.SelectAll(false); },
+                Say = () => sent >= 0f ? "Straight home." : "Tap RETREAT",
+                Button = () => sent >= 0f ? null : Hud("rts.cmd4"),
+                Follow = () => CrewCentre(),
+                Done = () => { if (!orders.ContainsKey("RETREAT")) return false; if (sent < 0f) sent = Time.unscaledTime; return Time.unscaledTime - sent > 3f; },
             });
             return cfg;
         }
@@ -321,13 +418,20 @@ namespace HooliganManager.UIKit.Wp15
         static Wp15Ftue.Config L6(AgentSelectionManager sel)
         {
             var cfg = Cfg(6, "Matchday", "Saturday. The lads want to be at the ground.", 1);
+            float next = 0f;
+            Func<bool> auto = () => StadiumMatchdayActivity.Instance && StadiumMatchdayActivity.Instance.AutomaticMatchdaysEnabled;
+            // 25 Dec: the match waits for an HQ. Who skipped level 4 has none and waited for ever: the guide now sends him there first.
+            // And the first match starts about 10 seconds after this level opens (it was up to 100).
+            Func<bool> noHq = () => StadiumMatchdayActivity.Instance && StadiumMatchdayActivity.Instance.WaitingForHeadquarters;
+            Func<bool> building = () => HomeTerritorySystem.Instance && HomeTerritorySystem.Instance.IsBuilding;
+            Action soon = () => { var d = GameManager.Data; if (d != null && d.MatchdayLastClosedDay == 0) d.HomeMatchdayWait = Mathf.Max(d.HomeMatchdayWait, StadiumMatchdayActivity.FirstMatchdayDelay - 10f); };
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Start the matchday", Instruction = "Tap MATCHDAY \u00B7 START", Waiting = "Tap MATCHDAY",
-                Line = "Open it at the stadium, read the plan and start it.", Result = "Fans in. Keep it small, keep it ours.",
-                Enter = () => { if (StadiumMatchdayControl.Instance) StadiumMatchdayControl.Instance.FocusTutorial(); },
-                Button = () => Wp15Ftue.FindButton("world.matchday.start") ?? Wp15Ftue.FindButton("world.matchday"),
-                OnHint = () => { if (StadiumMatchdayControl.Instance) StadiumMatchdayControl.Instance.FocusTutorial(); },
+                Goal = "Start the matchday", Result = "Fans in. Keep it small, keep it ours.", Free = true,   // the map stays open: a matchday can take a while to begin
+                Enter = () => { soon(); if (noHq()) { TopUpCash(); if (!AllSelected(sel)) sel.SelectAll(false); } else if (StadiumMatchdayControl.Instance) StadiumMatchdayControl.Instance.FocusTutorial(); },
+                Say = () => noHq() ? building() ? "The lads build your HQ. The match comes next." : Hud("firm.build0") ? "No match without an HQ. Tap BUILD" : "Build your HQ first: tap HOOLIGAN MANAGER" : auto() ? "The match starts soon. Watch the stadium." : Hud("world.matchday.start") ? "Tap START MATCHDAY" : "Tap MATCHDAY at the stadium",
+                Button = () => noHq() ? building() ? null : Hud("firm.build0") ?? Hud("firm.home") : auto() ? null : Hud("world.matchday.start") ?? Hud("world.matchday"),
+                OnHint = () => { if (noHq()) { TopUpCash(); return; } if (StadiumMatchdayControl.Instance && Time.unscaledTime > next) { next = Time.unscaledTime + 60f; StadiumMatchdayControl.Instance.FocusTutorial(); } },
                 Done = () => StadiumMatchdayActivity.Instance && StadiumMatchdayActivity.Instance.HasStarted,
             });
             return cfg;
@@ -338,12 +442,13 @@ namespace HooliganManager.UIKit.Wp15
         {
             var cfg = Cfg(7, "Away day", "Next stop: their ground. Plan the trip and take the lads.", 1);
             cfg.GrantRewards = () => { EconomyService.Grant(Currency.Cash, 500, "levels_complete"); EconomyService.Grant(Currency.Gems, 20, "levels_complete"); };
+            Func<bool> open = () => CampaignMissions.HomeCleared(GameManager.Data);
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Play the away day", Instruction = "HOME \u203A AWAY TRIPS \u203A PLAN TRIP", Waiting = "Open HOME",
-                Line = "Open HOME, pick AWAY TRIPS, plan the trip and go.", Result = "That's the firm. The whole city is open.",
+                Goal = "Play the away day", Result = "That's the firm. The whole city is open.", Free = true,
                 NeedsScene = false,   // the trip changes the scene; the level finishes on arrival at the away ground
-                Button = () => Wp15Ftue.FindButton("firm.home"),
+                Say = () => !open() ? "Finish the HOME goals on the left first" : Hud("firm.away") ? "Tap PLAN TRIP" : Hud("firm.home") ? "Tap HOOLIGAN MANAGER, top left" : "Pick the lads and go",
+                Button = () => !open() ? null : Hud("firm.away") ?? Hud("firm.home"),   // no hand while the Home chapter is still running: it pointed at HOME for the whole chapter
                 Done = () => !CityGameplay.HomeMode && BattleManager.instance && BattleManager.instance.BattleActive,
             });
             return cfg;

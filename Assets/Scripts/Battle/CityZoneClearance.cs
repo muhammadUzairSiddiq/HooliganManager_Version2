@@ -99,7 +99,7 @@ public static class CityZoneClearance
         if (zone.Mobility <= 0) return false;
         if (!NavMesh.SamplePosition(desired, out var hit, 14f, NavMesh.AllAreas) ||
             !CityActivityStreaming.TryStreetPoint(hit.position,out _,.5f)) return false;
-        Vector3 next = hit.position;
+        Vector3 next = HooliganManager.NewCity.NavIntegrity.StreetSide(hit.position);
         if ((next - zone.Transform.position).sqrMagnitude < .04f) return false;
         Vector3 old = zone.Transform.position;
         zone.Transform.position = next;
@@ -117,7 +117,7 @@ public static class CityZoneClearance
         {
             if (!enemy || !enemy.IsAlive || enemy.IsAmbientMatchdayUnit || enemy.firmName != gang.GangName) continue;
             Vector3 pos = enemy.transform.position + shift;
-            if (NavMesh.SamplePosition(pos, out var hit, 8f, NavMesh.AllAreas)) pos = hit.position;
+            if (NavMesh.SamplePosition(pos, out var hit, 8f, NavMesh.AllAreas)) pos = HooliganManager.NewCity.NavIntegrity.StreetSide(hit.position);
             var nav = enemy.GetComponent<NavMeshAgent>();
             if (nav && nav.enabled && nav.isOnNavMesh) nav.Warp(pos);
             else enemy.transform.position = pos;

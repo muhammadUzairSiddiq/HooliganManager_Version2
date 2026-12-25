@@ -1,0 +1,30 @@
+SQA police: people 13, samples 1662, people inside a building 0, ground holes 0, errors 0, runner ok  2026-12-25T10:17:14
+Editor Play mode, isolated save.
+
+INSIDE A BUILDING:
+OFF THE NAVMESH (> 1 m):
+   0.0  running police 
+   2.4  shot briefing
+   6.1  shot deployed
+   9.6  shot team
+  13.0  shot shift0
+  14.6  SEND
+  16.6  shot shift1
+  20.2  shot shift2
+  21.7  SEND
+  23.6  shot shift3
+  27.2  shot shift4
+  28.9  SEND
+  30.9  shot shift5
+  34.4  shot shift6
+  36.0  SEND
+  39.1  shot shift7
+  47.3  shot shift8
+  53.5  SEND
+  55.5  shot shift9
+  59.3  shot shift10
+  63.6  SEND
+  65.6  shot shift11
+  81.1  shot shift12
+  84.6  SEND
+  86.5  shot shift13

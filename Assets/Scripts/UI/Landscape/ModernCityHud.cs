@@ -263,7 +263,7 @@ public sealed class ModernCityHud : MonoBehaviour
         if(city&&city.IsDefendingHome)
             Row("DEFEND HEADQUARTERS",city.HomeDefenceStatus,"FOCUS HQ",()=>{CloseSheet();FocusHome();});
         else if(city&&CampaignMissions.HomeCleared(d)&&AwayReady(d))
-            Row("AWAY TRIPS","Pick travellers and the reserves who stay at Home.","PLAN TRIP",()=>{CloseSheet();legacy.OpenTripPlanner();});
+            TutorialAnchor.Tag(Row("AWAY TRIPS","Pick travellers and the reserves who stay at Home.","PLAN TRIP",()=>{CloseSheet();legacy.OpenTripPlanner();}),"firm.away");
         else if(city&&CampaignMissions.ReadyForHomeDefence(d))
             Row("DEFEND HEADQUARTERS","Rivals will approach your base. Use Guard to hold positions and Retreat to protect injured crew.",
                 "DEFEND",()=>{CloseSheet();city.BeginDefence();});

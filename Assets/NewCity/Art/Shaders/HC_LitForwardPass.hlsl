@@ -146,6 +146,7 @@ Varyings HCLitVertex(Attributes input)
     return output;
 }
 
+#include "HC_SeeThrough.hlsl"
 void HCLitFragment(
     Varyings input
     , out half4 outColor : SV_Target0
@@ -159,6 +160,7 @@ void HCLitFragment(
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);
 #endif
+    HCSeeThrough(input.positionCS);
 
     float2 uv = input.uv;
     SurfaceData s = (SurfaceData)0;

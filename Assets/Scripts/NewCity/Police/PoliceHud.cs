@@ -161,7 +161,7 @@ namespace HooliganManager.NewCity.Police
             }
 
             // toast + report
-            toastPanel = PanelAt("Toast", new Vector2(.5f, 0), new Vector2(0, 190), new Vector2(620, 52)).gameObject;
+            toastPanel = PanelAt("Toast", new Vector2(.5f, 0), new Vector2(0, 390), new Vector2(620, 52)).gameObject;
             toastText = Label((RectTransform)toastPanel.transform, "", 24, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(600, 52));
             // 23 Dec: the toast sits over the command tiles; it is a message, so taps go through it (ftue-police: ARREST / SEPARATE taps were blocked by Toast)
             foreach (var g in toastPanel.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
@@ -175,9 +175,9 @@ namespace HooliganManager.NewCity.Police
             reportPanel.SetActive(false);
 
             // 20 Dec: the briefing card (clock held until DEPLOY)
-            var brief = PanelAt("Briefing card", new Vector2(.5f, .5f), new Vector2(0, -20), new Vector2(900, 560));
+            var brief = PanelAt("Briefing card", new Vector2(.5f, .5f), new Vector2(0, 40), new Vector2(900, 440));
             briefPanel = brief.gameObject;
-            briefText = Label(brief, "", 22, TextAnchor.UpperLeft, new Vector2(28, -22), new Vector2(844, 410), new Vector2(0, 1));
+            briefText = Label(brief, "", 26, TextAnchor.UpperLeft, new Vector2(28, -22), new Vector2(844, 410), new Vector2(0, 1));
             Button(brief, "DEPLOY", new Vector2(.5f, 0), Vector2.zero + new Vector2(0, 22), new Vector2(320, 96), () => DeployTap(), new Vector2(.5f, 0));
             if (HooliganManager.UIKit.Wp15.Wp15HudBridge.Enabled)
             {   // 23 Dec coach redo: DEPLOY is a real WP15 primary button above the command tiles (the old one sat in a see-through card)

@@ -231,6 +231,24 @@ public sealed class AgentAnimController
         && FlatDistance(animator.transform.position, CityGameplay.Instance.Locations[1]) < PubRadius;
     public const float PubRadius = 9f;
 
+    /// <summary>25 Dec (developer: "one hits, the other reacts naturally"): real length, start offset (long wind-ups are cut in) and contact
+    /// frame of the Mixamo strikes, measured by the clip-sheet command; a strike plays through its contact and its recovery.</summary>
+    static bool MixamoStrike(string name, out float seconds, out float from, out float contact)
+    {
+        switch (name)
+        {
+            case "Punching": seconds = 1.0f; from = .08f; contact = .43f; return true;
+            case "Cross Punch": seconds = 1.9f; from = .55f; contact = 1.14f; return true;
+            case "Mma Kick": seconds = 1.55f; from = .16f; contact = .69f; return true;
+        }
+        seconds = from = contact = 0f; return false;
+    }
+    /// <summary>How long a reaction is shown before the body may swing again (rest of the clip blends out under the next pose).</summary>
+    const float LightReaction = .72f, HeavyReaction = .95f;
+    float reactLightFrom;
+    /// <summary>A MOVE order is walked (never the run clip); chases, retreats and routs still run. Set by AgentController before Tick.</summary>
+    public bool WalkOnly;
+
     public void Tick(float speed, bool isFighting = false)
     {
         if (terminal || !Ready) return;
@@ -255,14 +273,16 @@ public sealed class AgentAnimController
             float metres = worldSpeed / bodyScale;
             // 24 Dec animation audit: plain MX_Walk / MX_Run by the real speed (GaitBlend), never an idle-walk mix at low speed,
             // and the playback rate follows the ground speed so the feet do not skate.
-            gaitMoving = GaitBlend.Moving(metres, gaitMoving) && moving;
+            gaitMoving = GaitBlend.Moving(metres, gaitMoving) && moving && (!isFighting || metres > (gaitMoving ? .45f : .8f));   // a fighter shoved a few centimetres keeps his guard, no walk steps on the spot
             // turn in place (no authored turn clip): a standing body turning faster than 60 degrees per second steps round, the walk at a low rate
             if (!gaitMoving && yawRate > 60f && !fleeing && !isFighting && string.IsNullOrEmpty(IdleOverride)) turnUntil = Time.time + .3f;
             bool stepTurn = !gaitMoving && Time.time < turnUntil;
             animator.speed = gaitMoving ? GaitBlend.Rate(metres) : stepTurn ? GaitBlend.TurnRate : 1f;
-            animator.SetFloat(SpeedId, GaitBlend.Param(metres, gaitMoving || stepTurn), GaitBlend.Damp, Time.deltaTime);
+            bool walkOnly = WalkOnly && !fleeing && !isFighting;
+            if (walkOnly && gaitMoving) animator.speed = Mathf.Clamp(metres / GaitBlend.WalkRef, .55f, 1.75f);
+            animator.SetFloat(SpeedId, walkOnly && gaitMoving ? GaitBlend.WalkRef : GaitBlend.Param(metres, gaitMoving || stepTurn), GaitBlend.Damp, Time.deltaTime);
             moving = gaitMoving;
-            locomotion = moving ? (metres > GaitBlend.WalkTo ? 2 : 1) : 0;
+            locomotion = moving ? (metres > GaitBlend.WalkTo && !walkOnly ? 2 : 1) : 0;
             // WP13 S14: a beaten group or a RETREAT order runs looking back (in-place loop, rate follows the real speed)
             if (fleeing) { if (moving) fleeMoved = true; else if (fleeMoved || Time.time - fleeSince > 6f) fleeing = false; }
             bool flee = moving && ((fleeing && Time.time >= fleeFrom) || crew && crew.CurrentState == AgentController.State.Retreating) && Has("MX_Run_LookBack");
@@ -339,8 +359,7 @@ public sealed class AgentAnimController
         string requested = gesture ? gesture.RequestedState : null;
         bool cheering = requested == "Task Chant";
         bool supporter = enemy && enemy.IsAmbientMatchdayUnit && !enemy.isHostile;
-        // WP13 S1a: standing at the pub with no task, crew, friendly fans and locals drink
-        if (requested == null && !fighting && !police && (!enemy || !enemy.isHostile) && Has("MX_Drink") && AtPub()) return "MX_Drink";
+        // 25 Dec developer: a normal idle everywhere (the drinking pose at the pub looked like carrying something)
         // WP13 T2: no random gesture. Task Chant = Rallying (loop); ambient supporters stand in Idle; goal / kick-off / win
         // clips are played by their events through IdleOverride or CrossFadeTo.
         if (cheering && !police)
@@ -379,6 +398,11 @@ public sealed class AgentAnimController
             int index = System.Array.IndexOf(Strikes, strike) - 7;
             if (index >= 0 && index < legacyProfile.attackSeconds.Length) length = legacyProfile.attackSeconds[index];
         }
+        float from = 0f;
+        if (wp6 && MixamoStrike(strike, out float whole, out from, out float contactAtClip))
+        {   // stays inside the attack interval: the swing lands on its contact frame, then recovers to the guard
+            rate = strike == "Punching" ? 1.05f : 1.25f; length = whole - from; contactFraction = (contactAtClip - from) / length;
+        }
         float played = length / rate;
         if (contactFraction > 0)
             delay = Mathf.Clamp(played * contactFraction, .08f, Mathf.Max(.09f, played - .06f));
@@ -388,7 +412,7 @@ public sealed class AgentAnimController
         if (Ready)
         {
             animator.speed = rate;
-            CrossFade(strike, .065f, restart: true);
+            CrossFade(strike, .09f, restart: true, from);
         }
         return delay;
     }
@@ -422,13 +446,17 @@ public sealed class AgentAnimController
         if (reaction == null) reaction = AgentAnimParams.States.ReadyIdle;
         if (wp6 && strong && Has("Hit_Knockback")) reaction = "Hit_Knockback";   // WP6: heavy blow
         lastReaction = reaction;
-        visualLockedUntil = reactUntil = Time.time + (strong ? .53f : .29f);
+        bool longClip = wp6 && mixamoHits;
+        // a second light blow inside the first flinch does not restart it (five lads on one man froze him in the first frame)
+        if (longClip && !strong && Time.time < reactLightFrom) return interrupted;
+        if (longClip) reactLightFrom = Time.time + (strong ? HeavyReaction : .45f);
+        visualLockedUntil = reactUntil = Time.time + (longClip ? (strong ? HeavyReaction : LightReaction) : strong ? .53f : .29f);
         // A staggered fighter cannot swing straight back through its own reaction.
-        attackLockedUntil = Mathf.Max(attackLockedUntil, visualLockedUntil + .08f);
+        attackLockedUntil = Mathf.Max(attackLockedUntil, visualLockedUntil + .05f);
         if (Ready)
         {
-            animator.speed = strong ? 1.32f : 1f;
-            CrossFade(reaction, .06f, restart: true);
+            animator.speed = longClip ? (strong ? 1f : 1.3f) : strong ? 1.32f : 1f;
+            CrossFade(reaction, .07f, restart: true);
         }
         return interrupted;
     }
@@ -467,10 +495,10 @@ public sealed class AgentAnimController
 
     public void CrossFadeTo(string name, float fadeDuration = .15f) => CrossFade(name, fadeDuration, restart: true);
 
-    void CrossFade(string name, float duration, bool restart = false)
+    void CrossFade(string name, float duration, bool restart = false, float from = 0f)
     {
         if (!Ready || (!restart && state == name) || !Has(name)) return;
         state = name;
-        animator.CrossFadeInFixedTime(Animator.StringToHash(name), duration, 0, 0);
+        animator.CrossFadeInFixedTime(Animator.StringToHash(name), duration, 0, from);
     }
 }

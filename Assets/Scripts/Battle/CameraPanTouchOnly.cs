@@ -569,6 +569,20 @@ public class CameraPanTouchOnly : MonoBehaviour
         if(_camera&&_camera.orthographic)_camera.orthographicSize=_targetOrthoSize;
     }
 
+    /// <summary>25 Dec tutorial director: eased shot of a ground point from <paramref name="viewDistance"/> metres (0 = keep the zoom).
+    /// Safe to call every frame (follow) or once (cut to the next target).</summary>
+    public void TutorialShot(Vector3 worldPoint, float viewDistance)
+    {
+        ClearFollow(); _inertia = Vector3.zero; _smoothTime = .35f;
+        if (viewDistance > 0f)
+        {
+            float y = Mathf.Clamp(groundY + viewDistance * -transform.forward.y, camMinHeight, camMaxHeight);
+            var focus = FocusFromTarget(); float lift = (y - groundY) / Mathf.Max(.1f, -transform.forward.y);
+            _targetPosition = focus - transform.forward * lift; _targetPosition.y = y;
+        }
+        MoveFocus(worldPoint);
+    }
+
     private void MoveFocus(Vector3 worldPoint)
     {
         Vector3 currentFocus = FocusFromTarget();

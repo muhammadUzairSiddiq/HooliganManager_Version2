@@ -344,7 +344,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
             centre += lad.transform.position;
             counted++;
             var crew = NearestTraveller(lad.transform.position, EngageRadius);
-            if (!crew) { if (!lad.isHostile && Time.time - g.launchedAt > 8f) lad.TryBeginEscort(g.point, true); continue; }
+            if (!crew) { if (!lad.isHostile && !lad.CalledOut && Time.time - g.launchedAt > 8f) lad.TryBeginEscort(g.point, true); continue; }
             crewNear = true;
             if (!lad.isHostile && !PoliceIntervention.BlocksCombat(crew, lad))
             {
@@ -427,7 +427,7 @@ public sealed class AwayMatchdayDirector : MonoBehaviour
             var lad = g.lads[i];
             if (!lad || !lad.IsAlive || lad.LifeRevision != g.lives[i]) continue;
             lad.StandDown();
-            lad.TryBeginEscort(g.origin, false);
+            if (!lad.CalledOut) lad.TryBeginEscort(g.origin, false);
         }
         g.resolved = true;
         if (g.resolvedAt < 0) g.resolvedAt = Time.time;

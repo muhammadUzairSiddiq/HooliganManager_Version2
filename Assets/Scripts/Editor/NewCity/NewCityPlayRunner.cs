@@ -103,7 +103,9 @@ namespace HooliganManager.NewCity.EditorTools
         {
             if (finished) return;
             finished = true;
+            if (error != null) Debug.LogWarning("[PlayRunner] " + key + ": " + error);
             try { onFinish(error); }
+            catch (Exception e) { Debug.LogException(e); }
             finally { EditorApplication.isPlaying = false; }
         }
 

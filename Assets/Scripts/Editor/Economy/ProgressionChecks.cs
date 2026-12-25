@@ -144,44 +144,13 @@ namespace HooliganManager.Frontend.EditorTools
             // ── L1 ──
             yield return WaitRunning(1, 90);
             var f = Wp15Ftue.Current; if (!f) yield break;
-            Check(f.StepCount == 2, "L1 has 2 small steps (select, move to the pub)", f.StepCount.ToString());
-            sel.DeselectAll(); yield return 0.5f;
-            if (lead) sel.ToggleSelect(lead);
-            yield return NewCityPlayRunner.Until(() => !f || f.StepIndex >= 1, 20);
-            Check(f && f.StepIndex >= 1, "L1 step 1 done by selecting a crew member");
-            Vector3? pub = f && f.CurrentStep != null ? f.CurrentStep.WorldTarget?.Invoke() : null;
-            Check(pub.HasValue, "L1 shows one world target (the pub)");
-            if (pub.HasValue) { sel.SelectAll(false); sel.CommandSelectedGround(pub.Value); }
-            yield return NewCityPlayRunner.Until(() => Level >= 2, 120);
-            Check(Level == 2, "L1 completes by walking the crew to the pub, level 2 opens", "level " + Level);
-            Check(PlayerProgression.IsUnlocked(PlayerProgression.F.Attack) && !PlayerProgression.IsUnlocked(PlayerProgression.F.Guard), "ATTACK unlocked, GUARD still locked on level 2");
-
-            // ── L2 ──
-            yield return WaitRunning(2, 60);
-            yield return 2f;
-            var rivals = bm.EnemyAgents.Where(e => e && e.IsAlive && e.firmName == "East Town").ToList();
-            Check(rivals.Count == 3, "L2 spawned exactly 3 rivals", rivals.Count.ToString());
-            sel.SelectAll(false);
-            if (rivals.Count > 0) sel.CommandSelectedAttackTarget(rivals[0]);
-            yield return NewCityPlayRunner.Until(() => Level >= 3, 180);
-            Check(Level == 3, "L2 completes when the 3 rivals are beaten, level 3 opens", "level " + Level + ", rivals alive " + bm.EnemyAgents.Count(e => e && e.IsAlive && e.firmName == "East Town"));
-            Check(bm.PlayerAgents.Count(a => a && a.IsAlive) >= 2, "the crew still stands (fight was winnable)", bm.PlayerAgents.Count(a => a && a.IsAlive) + " alive");
-
-            // ── L3 ──
-            yield return WaitRunning(3, 60);
-            f = Wp15Ftue.Current; Vector3? corner = f && f.CurrentStep != null ? f.CurrentStep.WorldTarget?.Invoke() : null;
-            Check(corner.HasValue, "L3 shows one world target (the corner)");
-            sel.SelectAll(false);
-            if (RtsGestureController.Instance && corner.HasValue) { RtsGestureController.Instance.BeginGuard(); RtsGestureController.Instance.AcceptTargetPoint(corner.Value); }
-            yield return NewCityPlayRunner.Until(() => Level >= 4, 60);
-            Check(Level == 4, "L3 completes with a GUARD order on the corner, level 4 opens", "level " + Level);
-
+            Check(f.StepCount == 4, "L1 has 4 small steps (tap a lad, deselect, select all, move)", f.StepCount.ToString());
+            // 25 Dec: the full play-through of L1-L5 with real taps lives in NewCityTutorialBot (bridge "tutorial-play:1-3", "tutorial-play:4-5").
             // ── background systems stayed shut, save holds the level ──
-            Check(GameManager.Data.ProgHooligan == 4, "the level is saved in the campaign", GameManager.Data.ProgHooligan.ToString());
-            Check(!PlayerProgression.IsUnlocked(PlayerProgression.F.Heat) && !PlayerProgression.IsUnlocked(PlayerProgression.F.RivalRaids), "heat and raids still locked after level 3");
-            Check(GameManager.Data.PoliceHeat <= heat0 + 0.01f, "no police heat gained during levels 1 to 3", $"{heat0} -> {GameManager.Data.PoliceHeat}");
+            Check(!PlayerProgression.IsUnlocked(PlayerProgression.F.Heat) && !PlayerProgression.IsUnlocked(PlayerProgression.F.RivalRaids), "heat and raids still locked in level 1");
+            Check(GameManager.Data.PoliceHeat <= heat0 + 0.01f, "no police heat gained in level 1", $"{heat0} -> {GameManager.Data.PoliceHeat}");
             yield return 1f;   // the win moment (Wp15Fx.WinMoment) slows time to 0.3 for 0.35 s of real time after the last level-up
-            Check(Mathf.Approximately(Time.timeScale, 1f), "time scale back at 1 after the fights", Time.timeScale.ToString("0.00"));
+            Check(Mathf.Approximately(Time.timeScale, 1f), "time scale back at 1 while the tutorial waits", Time.timeScale.ToString("0.00"));
             yield return 1f;
         }
 

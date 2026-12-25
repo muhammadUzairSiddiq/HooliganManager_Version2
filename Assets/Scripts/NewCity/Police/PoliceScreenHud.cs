@@ -59,7 +59,7 @@ namespace HooliganManager.NewCity.Police
         public string Caption => caption ? caption.text : "";
         public string ShiftTitle => shiftTitle ? shiftTitle.text : "";
         public int TeamRows => rows.Count;
-        public bool MinimapReady => mapRt && feed && feed.texture == mapRt;
+        public bool MinimapReady => feed && feed.texture && (feed.texture == mapRt || feed.texture == CityMinimapPicture.Texture);
         public string[] PanelNames => frame ? new[] { "Top", "ShiftTasks", "NewsFeed", "Coach", "Transport", "Officers", "Minimap" }.Where(n => frame.Find(n)).ToArray() : new string[0];
 
         void Build()
@@ -292,6 +292,7 @@ namespace HooliganManager.NewCity.Police
             var heading = LandscapeUI.Text("MapHeading", mapFrame, "MINIMAP                         N", 8, 5, 294, 23, 14, LandscapeUI.White, true); heading.raycastTarget = false;
             LandscapeUI.Button("MapZoomIn", mapFrame, "+", 290, 36, 32, 32).onClick.AddListener(() => zoom = Mathf.Clamp(zoom * .8f, .35f, 1f));
             LandscapeUI.Button("MapZoomOut", mapFrame, "-", 290, 74, 32, 32).onClick.AddListener(() => zoom = Mathf.Clamp(zoom * 1.25f, .35f, 1f));
+            foreach (var n in new[] { "MapZoomIn", "MapZoomOut" }) { var t = mapFrame.Find(n)?.GetComponentInChildren<TextMeshProUGUI>(); if (t) { LandscapeUI.Place(t.rectTransform, 0, 0, 32, 32); t.enableAutoSizing = false; t.fontSize = 24; t.overflowMode = TextOverflowModes.Overflow; } }   // 25 Dec: the standard side margins left no room for the sign on a 32 px button
             StartCoroutine(RenderMapOnce());
         }
 
@@ -303,6 +304,9 @@ namespace HooliganManager.NewCity.Police
             var a = AreaLoader.Instance ? AreaLoader.Instance.CurrentArea : null;
             area = a ? a.CameraRect : new Rect(-120, -120, 240, 240);
             float aspect = 330f / 220f;
+            // 25 Dec: the same city picture as Home / Matchday; the live top-down shot below is only the fallback
+            for (int wait = 0; !CityMinimapPicture.Texture && wait < 300; wait++) yield return null;
+            if (CityMinimapPicture.Texture) { picture = true; feed.texture = CityMinimapPicture.Texture; yield break; }
             var c = area.center; float half = Mathf.Max(area.height * .5f, area.width * .5f / aspect) + 6f;
             area = new Rect(c.x - half * aspect, c.y - half, half * 2 * aspect, half * 2);
             mapRt = new RenderTexture(660, 440, 16, RenderTextureFormat.ARGB32) { name = "Police minimap" };
@@ -318,9 +322,11 @@ namespace HooliganManager.NewCity.Police
             feed.texture = mapRt; HooliganManager.UIKit.Wp15.Wp15MinimapLook.Lift(feed.rectTransform);   // 23 Dec: a little lighter
         }
 
+        bool picture;
         Vector2 MapPoint(Vector3 world)
         {
             var view = View();
+            if (picture) { var p = CityMinimapPicture.Plane(world); return new Vector2((p.x - view.xMin) / view.width * 330f, (p.y - view.yMin) / view.height * 220f); }
             float u = Mathf.InverseLerp(view.xMin, view.xMax, world.x), v = Mathf.InverseLerp(view.yMin, view.yMax, world.z);
             return new Vector2(u * 330f, v * 220f);
         }
@@ -328,6 +334,7 @@ namespace HooliganManager.NewCity.Police
         Rect View()
         {
             var focus = CityCameraRig.Instance ? CityCameraRig.Instance.Focus : new Vector3(area.center.x, 0, area.center.y);
+            if (picture) { var p = CityMinimapPicture.Plane(focus); float half = 95f * zoom; return new Rect(p.x - half * 1.5f, p.y - half, half * 3f, half * 2f); }
             float w = area.width * zoom, h = area.height * zoom;
             float x = Mathf.Clamp(focus.x - w * .5f, area.xMin, area.xMax - w), y = Mathf.Clamp(focus.z - h * .5f, area.yMin, area.yMax - h);
             return new Rect(x, y, w, h);
@@ -339,6 +346,7 @@ namespace HooliganManager.NewCity.Police
             RectTransformUtility.ScreenPointToLocalPointInRectangle(mapFrame, UnityEngine.InputSystem.Pointer.current != null ? UnityEngine.InputSystem.Pointer.current.position.ReadValue() : Vector2.zero, canvas.worldCamera, out var local);
             var r = mapFrame.rect; var view = View();
             var world = new Vector3(Mathf.Lerp(view.xMin, view.xMax, Mathf.InverseLerp(r.xMin, r.xMax, local.x)), 0, Mathf.Lerp(view.yMin, view.yMax, Mathf.InverseLerp(r.yMin, r.yMax, local.y)));
+            if (picture) world = CityMinimapPicture.Ground(new Vector2(world.x, world.z));
             op.StopFollow(); CityCameraRig.Instance.FocusOn(world);
         }
 
@@ -358,7 +366,7 @@ namespace HooliganManager.NewCity.Police
             if (!feed || area.width <= 0 || Time.unscaledTime < nextDots) return;
             nextDots = Time.unscaledTime + .2f;
             var view = View();
-            feed.uvRect = new Rect((view.xMin - area.xMin) / area.width, (view.yMin - area.yMin) / area.height, view.width / area.width, view.height / area.height);
+            feed.uvRect = picture ? CityMinimapPicture.Crop(view.center, view.height * .5f, 1.5f) : new Rect((view.xMin - area.xMin) / area.width, (view.yMin - area.yMin) / area.height, view.width / area.width, view.height / area.height);
             int n = 0;
             void Put(Vector3 world, Color c, float size)
             {
@@ -440,6 +448,8 @@ namespace HooliganManager.NewCity.Police
             bool radio = Time.time < op.RadioUntil;
             if (radio) HooliganManager.UIKit.Wp15.Wp15UnlockCoach.Speak(op.RadioWho, op.RadioLine, op.RadioPortrait);   // 24 Dec: the line + speaker portrait in the coach slot (deduped, one message at a time)
             var next = op.Markers.FirstOrDefault(x => x != null && !x.Done && x.Send != null);
+            bool strip = op.Stage != PoliceOperation.Phase.Briefing && (radio || next != null || !string.IsNullOrEmpty(op.ObjectiveArrowText));   // 25 Dec: no empty bar behind the briefing card
+            var coachRow = coachText.transform.parent; if (coachRow.localScale.x > .5f != strip) coachRow.localScale = strip ? Vector3.one : Vector3.zero;
             Set(coachText, radio ? $"<b>{op.RadioWho.ToUpperInvariant()}:</b> {op.RadioLine}" : next != null ? $"NEXT: {next.Text}" : op.ObjectiveArrowText ?? "");
             Set(coachLabel, next != null ? "SEND" : "SHOW ME");
             var c = op.Career;

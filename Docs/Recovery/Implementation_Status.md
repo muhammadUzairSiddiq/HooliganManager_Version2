@@ -1,3 +1,34 @@
+# 25 Dec 2026 (night to morning): tutorial rebuilt, one new UI in every mode, fights that work (editor evidence only)
+
+Source: the developer's 9 screenshots of the Hooligan tutorial ("0/10") and "fix it in all modes, also after the tutorial".
+
+| Area | What changed | Evidence (editor Play mode, isolated saves) |
+| --- | --- | --- |
+| Tutorial L1-L6 | One small order at a time; only the place under the hand can be tapped; text always matches the hand; popups hide the guide; camera brings the place to tap into view before it follows the crew; weak rivals, crew cannot die. L6 leads to the HQ when it was skipped and the first match starts after ~10 s | `tutorial-play:<first>-<last>` -> `Artifacts/NewCity/tutorial-play.txt`, captures `Captures/Tutorial` |
+| Bug: L3 without a hand | The camera followed the crew while the corner was off screen, so the step could not be finished (3 runs in a row) | fixed in `Wp15Ftue.FollowCamera`; L1-L3 end at level 4 again |
+| Police tutorial | Officers no longer start their own arrests during the lesson; "done" is saved also when the report opens | `ftue-police`: 7/7 steps; 1 FAIL left: the last small result card is replaced by the shift report |
+| Old world UI | FIGHT / PAY / MOVE ON / X, ENTER, TAP TO FIND, distance circles -> WP15 choice card, pins and small avatars with a count | `Captures/Sqa_<mode>` |
+| People | Bigger, outline, silhouette behind walls, round see-through window in the building that covers them (`HC_SeeThrough.hlsl`) | same captures |
+| Animations | Normal walk / idle only; one hits, the other reacts | tutorial and SQA runs |
+| FIGHT did nothing (Away) | Marching rivals stayed on "hold fire" for ever and walked on; now they turn and come (`EnemyController.CallOut`) | sqa:away |
+| Fights without end | 8 against 8 took over 6 minutes; blows count more in big fights, same factor for both sides (`BattleManager.AttackGang`) | sqa:away: 8 -> 4 rivals in ~21 s |
+| Lads did not hit back | A lad walked on to a far target while others beat him; the nearest attacker comes first (`AgentController.HostileWithin`) | sqa:matchday: before 0 damage in 20 s, now both sides |
+| Rivals in closed back yards | Whole firms stood on NavMesh scraps with no way out; `NavIntegrity.StreetSide` puts them on the street (spawn, turf, march, call-out) | sqa:matchday: 5 firms, 0 in a yard |
+| Long routes | A new route was asked 4 times a second and never finished; now by distance | sqa:matchday: both sides meet after ~40 s round the stadium |
+| Red screen, buzzing phone | The damage pulse fired 4 times a second; now one light pulse, vibration at most every 4 s | captures |
+| Overlaps | Command bar clear of the minimap on 16:9, map pins never on the tiles, solid event toast, level popup aligned | `ui-fit-audit`: 168 pass, 0 fail |
+| Tests | New `sqa:home|matchday|away|police` and `tutorial-play` bots | `NewCitySqaBot`, `NewCityTutorialBot` |
+
+Final round (25 Dec, 10:11-10:21, all after the last code change): `tutorial-play:1-3` and `4-6` complete, 0 wrong taps, 0 errors; `sqa:home`, `sqa:away`, `sqa:police` 0 people in buildings, 0 off the NavMesh, 0 errors; `progression-hooligan` 14/14; player compile android/ios dev/release 0 errors; editor compile OK. `sqa:matchday` (10:09) 0 errors. Not re-run: `wp9-*`, `perf`, `ftue-police` after the last fight changes.
+
+Open:
+- One corner house in A2 (`NB Terrace_3S_W5_Corner_Bay_R`, z -120): people brush 10-20 cm (at most 60 cm) into the bay window. Needs a NavMesh re-bake of A2.
+- L7 (away day) and later campaign levels were not played by the bot. Trees are not cut by the see-through window (the silhouette shows).
+- `HC_Lit` has one more keyword (`_SEETHROUGH`): more shader variants, watch build time and size.
+- Bigger-fight damage and matchday difficulty (8 against 9 is about even) need the developer's feel. No phone was used: nothing here is a device result.
+
+---
+
 # 24-25 Dec 2026: everything committed in the build-first round (status of each item)
 
 Rule used here: **"code done, not run"** = it compiles (player android/ios dev/release and editor, offline compile gates) and nothing more; no Play-mode run, no
@@ -3758,3 +3789,14 @@ the new Home/Police checks. Use isolated saves and stop other project editor
 instances first. Run RecoveryBuild.Android for the local review APK. The PDF
 build reads this status file so implementation evidence remains separate from
 proposed design.
+
+## 25 Dec (night): bigger people, city-picture minimap, car look and reflections (NOT committed)
+
+- People: `NewCityHooligan.DisplayMax` 1.3 -> 1.55 for everyone alike (scale 1.46 at the default play camera, was 1.25). `mounted-scale-check` 8/8 PASS.
+- Minimap (mockup approved by the developer): `CityMinimapPicture` + `Resources/NewCityMap/CityMinimap.png` replaces the live city render in the new city; old crew / rival / police icons kept. Re-bake: bridge `minimap-bake`, then `Docs/ClaudeBrain/tools/minimap-to-game.ps1`. Police HUD (`PoliceScreenHud`) uses the same picture: compiled only, NOT run.
+- Washed-out green/white look: the 16 baked reflection cubemaps held pixels up to 65504. Cleaned by bridge `reflection-clean`; the builder now cleans after each bake.
+- Blurry cars: runtime-merged meshes had no UV metrics, so texture streaming kept the lowest mip. Fixed in `NewCityMeshMerge` and `PoliceActions`.
+- Cars in the road: asphalt is at 0.02 m, traffic was at 0; traffic raised 0.025 m. Parked cars are unchanged (merged into the scene meshes).
+- `NewCityRenderCuller` hid moving cars by their START position; `CityTraffic` is now excluded. NOT confirmed: the close-up shots (`cars_play_home.png`) still show empty road at traffic car positions.
+- Evidence: `wp9-home` 66 PASS, 0 FAIL, 0 console errors (2026-12-25 00:53:21, editor). Not run after these changes: Police, Matchday, player compile, any phone.
+- Next: find why traffic cars are missing in the close-ups; check parked cars' wheels; run the Police check for its minimap; player compile.

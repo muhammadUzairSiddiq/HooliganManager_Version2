@@ -58,6 +58,7 @@ public static class LadLooks
             var tex = Resources.Load<Texture2D>($"LadLooks/T_Lad_{i:00}"); if (!tex) return;
             var src = skins[0].sharedMaterial;
             materials[i] = new Material(src) { name = src.name }; materials[i].SetTexture("_BaseMap", tex);
+            if (materials[i].HasProperty("_RimColor")) { materials[i].SetColor("_RimColor", new Color(.13f, .17f, .14f, 1f)); materials[i].SetFloat("_RimPower", .7f); }   // 25 Dec: the crew stays readable in the shade of a wall at dusk
         }
         foreach (var s in skins) s.sharedMaterial = materials[i];
 

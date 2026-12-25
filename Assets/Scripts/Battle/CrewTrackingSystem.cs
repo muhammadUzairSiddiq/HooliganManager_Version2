@@ -245,12 +245,32 @@ public sealed class CrewTrackingSystem:MonoBehaviour
         line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;line.receiveShadows=false;
         return line;
     }
+    // 25 Dec (developer: no "TAP TO FIND" labels, no white circles): a member off the screen is his own round avatar on the screen edge with a
+    // small arrow; tap it and the camera goes to him. Used by every city mode; the old portrait/distance badges are off.
+    const float Chip=62f;
+    readonly int[] chipCount=new int[5];readonly GameObject[] chipBadge=new GameObject[5];readonly TextMeshProUGUI[] chipText=new TextMeshProUGUI[5];
+    readonly Image[] chipFace=new Image[5];readonly RectTransform[] chipArrow=new RectTransform[5];readonly Image[] chipRing=new Image[5];
+    Button MakeChip(string name,int i)
+    {
+        var button=LandscapeUI.Button(name,frame,"",0,0,Chip,Chip,"dark");
+        var circle=HooliganManager.UIKit.Wp15.Wp15Atlas.Get("circle");
+        var bg=button.targetGraphic as Image;if(bg){bg.sprite=circle;bg.type=Image.Type.Simple;}
+        chipRing[i]=bg;
+        var mask=HooliganManager.UIKit.Wp15.Wp15SimpleHud.Img("Mask",button.transform,4,4,Chip-8,Chip-8,circle,new Color(.05f,.09f,.08f,1f));
+        mask.gameObject.AddComponent<Mask>().showMaskGraphic=true;mask.raycastTarget=false;
+        chipFace[i]=HooliganManager.UIKit.Wp15.Wp15SimpleHud.Img("Face",mask.transform,0,0,Chip-8,Chip-8,null,Color.white);chipFace[i].raycastTarget=false;chipFace[i].preserveAspect=true;
+        var arrow=HooliganManager.UIKit.Wp15.Wp15SimpleHud.Img("Arrow",button.transform,0,0,24,24,HooliganManager.UIKit.Wp15.Wp15Atlas.Icon("play"),Color.white);arrow.raycastTarget=false;
+        var badge=HooliganManager.UIKit.Wp15.Wp15SimpleHud.Img("Badge",button.transform,Chip-22,-4,26,26,circle,new Color(.05f,.09f,.08f,1f));badge.raycastTarget=false;chipBadge[i]=badge.gameObject;
+        chipText[i]=HooliganManager.UIKit.Wp15.Wp15SimpleHud.Label("Count",badge.transform,0,0,26,26,17,Color.white);chipText[i].alignment=TextAlignmentOptions.Center;
+        var a=chipArrow[i]=arrow.rectTransform;a.anchorMin=a.anchorMax=a.pivot=new Vector2(.5f,.5f);
+        return button;
+    }
     void EnsureIndicators()
     {
         if(!frame)return;
         for(int i=0;i<edges.Length;i++)if(!edges[i])
         {
-            int index=i;edges[i]=LandscapeUI.Button("CrewOffscreen"+i,frame,"",0,0,196,48,"dark");
+            int index=i;edges[i]=MakeChip("CrewOffscreen"+i,i);
             edges[i].onClick.AddListener(()=>{AgentSelectionManager.ConsumeUiPointer();FocusMember(edgeMembers[index]);});
         }
         if(trackingBar)return;
@@ -261,7 +281,7 @@ public sealed class CrewTrackingSystem:MonoBehaviour
     void UpdateIndicators()
     {
         EnsureIndicators();if(!frame||!Camera.main)return;
-        bool visible=!LiveMiniMap.IsExpanded&&!AgentSelectionManager.BlocksWorldTap();
+        bool visible=!LiveMiniMap.IsExpanded&&!AgentSelectionManager.BlocksWorldTap()&&!(HooliganManager.UIKit.Wp15.Wp15Ftue.Current&&!HooliganManager.UIKit.Wp15.Wp15Ftue.Current.Free)&&!HooliganManager.UIKit.Wp15.Wp15LevelBanner.Showing;
         foreach(var button in edges)if(button)button.gameObject.SetActive(false);
         VisibleEdgeCount=0;
         if(trackingBar)
@@ -278,8 +298,11 @@ public sealed class CrewTrackingSystem:MonoBehaviour
             var p=Camera.main.WorldToScreenPoint(WorldPosition(member)+Vector3.up*2f);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(frame,p,null,out var local);
             var screen=new Vector2(local.x-frame.rect.xMin,frame.rect.yMax-local.y);
-            var safe=new Rect(220,224,frame.rect.width-440,frame.rect.height-365);
-            if(p.z>0&&safe.Contains(screen))continue;
+            var safe=new Rect(276,126,frame.rect.width-276-80,frame.rect.height-126-HooliganManager.UIKit.Wp15.Wp15RtsHud.CommandsTop*.8334f-52f);   // clear of the squad column, the coach line and the command tiles
+            if(p.z>0&&p.x>0&&p.x<Screen.width&&p.y>0&&p.y<Screen.height)continue;   // on the screen: his outline and ring show him
+            // lads who stand together share one chip with a count
+            int near=-1;for(int k=0;k<VisibleEdgeCount;k++)if(edgeMembers[k]&&(WorldPosition(edgeMembers[k])-WorldPosition(member)).sqrMagnitude<400f){near=k;break;}
+            if(near>=0){chipCount[near]++;chipText[near].text=chipCount[near].ToString();chipBadge[near].SetActive(true);continue;}
             var center=safe.center;var direction=screen-center;if(p.z<=0)direction=-direction;
             if(direction.sqrMagnitude<.1f)direction=Vector2.down;
             float scale=Mathf.Min((safe.width*.5f)/Mathf.Max(.01f,Mathf.Abs(direction.x)),(safe.height*.5f)/Mathf.Max(.01f,Mathf.Abs(direction.y)));
@@ -290,20 +313,21 @@ public sealed class CrewTrackingSystem:MonoBehaviour
             {
                 int offset=attempt==0?0:(attempt+1)/2*(attempt%2==1?1:-1);
                 var candidate=edge;
-                if(verticalEdge)candidate.y=Mathf.Clamp(edge.y+offset*54,safe.yMin,safe.yMax);
-                else candidate.x=Mathf.Clamp(edge.x+offset*204,safe.xMin,safe.xMax);
-                var proposed=new Rect(candidate.x-100,candidate.y-26,200,52);
+                if(verticalEdge)candidate.y=Mathf.Clamp(edge.y+offset*(Chip+8),safe.yMin,safe.yMax);
+                else candidate.x=Mathf.Clamp(edge.x+offset*(Chip+8),safe.xMin,safe.xMax);
+                var proposed=new Rect(candidate.x-Chip*.5f-2,candidate.y-Chip*.5f-2,Chip+4,Chip+4);
                 if(TrackedMember&&proposed.Overlaps(new Rect(916,200,593,70)))continue;
                 bool overlaps=false;foreach(var placed in occupiedEdges)if(proposed.Overlaps(placed)){overlaps=true;break;}
                 if(overlaps)continue;area=proposed;found=true;break;
             }
             if(!found)continue;occupiedEdges.Add(area);
-            string arrow=Mathf.Abs(direction.x)>Mathf.Abs(direction.y)?(direction.x>0?">":"<"):(direction.y>0?"v":"^");
-            var button=edges[VisibleEdgeCount];edgeMembers[VisibleEdgeCount]=member;
-            var label=button.GetComponentInChildren<TextMeshProUGUI>();
-            label.text=arrow+" "+member.Data.AgentName.ToUpperInvariant()+" · "+Vector3.Distance(WorldPosition(member),CityActivityStreaming.GroundFocus(Camera.main)).ToString("0")+"m\nTAP TO FIND";
-            label.fontSize=15;label.color=MemberColor(member);
-            LandscapeUI.Place((RectTransform)button.transform,area.x+2,area.y+2,196,48);button.gameObject.SetActive(true);VisibleEdgeCount++;
+            int slot=VisibleEdgeCount;chipCount[slot]=1;chipBadge[slot].SetActive(false);var button=edges[slot];edgeMembers[slot]=member;
+            var face=ReferenceM2Presentation.PortraitOf(member);if(!face)face=HooliganManager.UIKit.Wp15.Wp15Atlas.Icon("user");
+            if(chipFace[slot].sprite!=face)chipFace[slot].sprite=face;
+            chipRing[slot].color=member.CurrentState==AgentController.State.AutoAttacking?new Color(1f,.3f,.22f):MemberColor(member);
+            float turn=Mathf.Atan2(-direction.y,direction.x);   // frame y runs down
+            chipArrow[slot].anchoredPosition=new Vector2(Mathf.Cos(turn),Mathf.Sin(turn))*(Chip*.5f+12f);chipArrow[slot].localRotation=Quaternion.Euler(0,0,turn*Mathf.Rad2Deg);
+            LandscapeUI.Place((RectTransform)button.transform,area.x+2,area.y+2,Chip,Chip);button.gameObject.SetActive(true);VisibleEdgeCount++;
         }
     }
 }

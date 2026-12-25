@@ -1,0 +1,191 @@
+TUTORIAL PLAY  leaks 0, taps 15, off-nav 0, errors 0, runner ok  2026-12-25T10:19:28
+Editor Play mode, isolated save, only the hand's target is tapped.
+
+   0.0  city running, level 4
+   0.0     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+   0.0     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+   0.0     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+   0.0     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+   0.0     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+   0.1  STAGE WP15 FTUE hlevel4 step 1 | Build your HQ | Tap HOOLIGAN MANAGER, top left
+   1.5  shot 01 tap_L4_1
+   1.8  tap LandscapeBattle/SafeArea/Landscape/CityTop/Base
+   2.8  STAGE WP15 FTUE hlevel4 step 1 | Build your HQ | Tap BUILD
+   4.2  shot 02 tap_L4_1
+   4.5  tap LandscapeBattle/SafeArea/Landscape/FocusedSheet/Contents/Viewport/Content/Row/Action
+   5.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.3 rate 1.75
+   5.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.2 rate 1.75
+   5.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.1 rate 1.75
+   5.6     crew PlayerAgent(Clone) MovingToPoint | Walking0.9 | moving v 3.1 rate 1.74
+   5.6     crew PlayerAgent(Clone) MovingToPoint | Walking0.9 | moving v 2.8 rate 1.57
+   5.6  STAGE WP15 FTUE hlevel4 step 1 | Build your HQ | The lads build it. Watch them work.
+   5.9     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.4 rate 1.75
+   5.9     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 2.8 rate 1.56
+   6.3     crew PlayerAgent(Clone) Idle | Idle0.2+Walking0.8 v 0.3 rate 1.00
+   6.6     crew PlayerAgent(Clone) Idle | Walking1.0 | moving v 2.1 rate 1.18
+   6.6     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+   7.0     crew PlayerAgent(Clone) Idle | Idle0.7+Walking0.3 v 0.1 rate 1.00
+   7.0     crew PlayerAgent(Clone) Idle | Idle0.6+Walking0.4 v 0.1 rate 1.00
+   7.3     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+   7.3     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+   8.2  shot 03 watch_0_L4
+  10.7  shot 04 watch_0_L4
+  13.3  shot 05 watch_0_L4
+  14.9  STAGE WP15 FTUE hlevel4 step 1 done | Build your HQ | Our own front door.
+  15.1     crew PlayerAgent(Clone) Idle | Walking1.0 v 0.4 rate 0.55
+  15.5     crew PlayerAgent(Clone) Idle | Walking1.0 | moving v 1.2 rate 0.66
+  15.5     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+  15.8     crew PlayerAgent(Clone) Idle | Idle0.9 v 0.0 rate 1.00
+  16.1     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+  16.1  STAGE WP15 FTUE hlevel4 step 2 | Take on a new lad | Tap HOOLIGAN MANAGER, top left
+  17.5  shot 06 tap_L4_2
+  17.8  tap LandscapeBattle/SafeArea/Landscape/CityTop/Base
+  18.8  STAGE WP15 FTUE hlevel4 step 2 | Take on a new lad | Tap RECRUIT
+  20.1  shot 07 tap_L4_2
+  20.5  tap LandscapeBattle/SafeArea/Landscape/FocusedSheet/Contents/Viewport/Content/Row/Action
+  22.4     crew PlayerAgent(Clone) Idle | Idle0.9 v 0.1 rate 1.00
+  22.4     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.1 rate 1.00
+  22.4  STAGE WP15 FTUE hlevel4 step 2 done | Take on a new lad | HQ's up. Now walk the streets.
+  23.3     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+  24.6  shot 08 banner
+  26.0  tap (world)
+  29.3  tap WP15 Level banner/SafeArea/Card/Btn_Continue
+  29.4  STAGE WP15 FTUE hlevel5 step 1 | Patrol a route | Tap PATROL
+  30.7  shot 09 tap_L5_1
+  33.6  tap (world)
+  34.6  tap WP15 Hooligan HUD/SafeArea/Commands/Command3
+  35.6  STAGE WP15 FTUE hlevel5 step 1 | Patrol a route | Tap the first point
+  36.9  shot 10 tap_L5_1
+  37.2  tap WP15 FTUE hlevel5/WP15 FTUE coach/Veil
+  38.2  STAGE WP15 FTUE hlevel5 step 1 | Patrol a route | Tap the second point
+  39.6  shot 11 tap_L5_1
+  39.9  tap WP15 FTUE hlevel5/WP15 FTUE coach/Veil
+  40.9  STAGE WP15 FTUE hlevel5 step 1 | Patrol a route | Tap START PATROL
+  42.3  shot 12 tap_L5_1
+  42.6  tap WP15 Choice/SafeArea/ChoiceCard/Choice0
+  43.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.4 rate 1.75
+  43.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.4 rate 1.75
+  43.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.4 rate 1.75
+  43.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.4 rate 1.75
+  43.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.4 rate 1.75
+  43.6     crew PlayerAgent(Clone) MovingToPoint | Walking1.0 | moving v 3.3 rate 1.75
+  43.6  STAGE WP15 FTUE hlevel5 step 1 | Patrol a route | Off they go.
+  46.2  shot 13 watch_0_L5
+  46.7  STAGE WP15 FTUE hlevel5 step 1 done | Patrol a route | They walk it back and forth.
+  47.9  STAGE WP15 FTUE hlevel5 step 2 | Pull them back | Tap RETREAT
+  49.2  shot 14 tap_L5_2
+  49.6  tap WP15 Hooligan HUD/SafeArea/Commands/Command4
+  50.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 2.4 rate 0.60
+  50.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 3.0 rate 0.69
+  50.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 3.4 rate 0.77
+  50.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 3.4 rate 0.76
+  50.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 1.6 rate 0.60
+  50.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 2.7 rate 0.63
+  50.6  STAGE WP15 FTUE hlevel5 step 2 | Pull them back | Straight home.
+  52.6  STAGE WP15 FTUE hlevel5 step 2 done | Pull them back | The streets know you. Saturday's coming.
+  53.5     crew PlayerAgent(Clone) Idle | Run_LookBack0.6 | moving v 1.7 rate 0.96
+  53.8     crew PlayerAgent(Clone) Idle | Idle0.8+Walking0.2 v 0.0 rate 1.00
+  54.1     crew PlayerAgent(Clone) Idle | Idle0.9 v 0.0 rate 1.00
+  54.4     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+  54.8     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.4 rate 0.60
+  55.1     crew PlayerAgent(Clone) Retreating |  | moving v 0.5 rate 0.60
+  55.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.9 rate 0.60
+  55.5  shot 15 banner
+  57.0  tap (world)
+  57.3     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  57.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  57.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.5 rate 0.60
+  58.3     crew PlayerAgent(Clone) Retreating | Run_LookBack0.5 v 0.1 rate 1.00
+  58.6     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.1 rate 1.00
+  58.9     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.4 rate 0.60
+  59.2     crew PlayerAgent(Clone) Idle | Idle1.0 | moving v 0.4 rate 1.00
+  59.2     crew PlayerAgent(Clone) Retreating | Walking0.3 | moving v 0.5 rate 0.60
+  59.2     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.6 rate 0.60
+  59.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  59.5     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.3 rate 1.00
+  59.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  59.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.4 rate 0.60
+  59.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  59.8     crew PlayerAgent(Clone) Idle | Run_LookBack0.8 v 0.4 rate 0.55
+  59.8     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.6 rate 0.60
+  60.1     crew PlayerAgent(Clone) Retreating | Idle0.9 v 0.1 rate 1.00
+  60.1     crew PlayerAgent(Clone) Retreating | Run_LookBack0.3 v 0.2 rate 1.00
+  60.1     crew PlayerAgent(Clone) Idle | Idle0.9 v 0.0 rate 1.00
+  60.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.4 rate 0.60
+  60.3  tap WP15 Level banner/SafeArea/Card/Btn_Continue
+  60.4  STAGE WP15 FTUE hlevel6 step 1 | Start the matchday | The match starts soon. Watch the stadium.
+  60.6     crew PlayerAgent(Clone) Retreating | Idle1.0 | moving v 0.5 rate 0.60
+  60.6     crew PlayerAgent(Clone) Retreating | Idle0.9 | moving v 0.5 rate 1.00
+  60.6     crew PlayerAgent(Clone) Idle | Idle1.0 v 0.0 rate 1.00
+  60.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.7 rate 0.60
+  61.7     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.2 rate 1.00
+  61.7     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.2 rate 1.00
+  61.7     crew PlayerAgent(Clone) Retreating | Idle0.9 v 0.1 rate 1.00
+  61.9     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  63.1     crew PlayerAgent(Clone) Retreating | Idle1.0 | moving v 0.7 rate 0.60
+  63.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.6 rate 0.60
+  63.1     crew PlayerAgent(Clone) Retreating | Idle0.9 | moving v 0.7 rate 0.60
+  63.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.7 rate 0.60
+  63.1  shot 16 watch_0_L6
+  63.4     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.2 rate 1.00
+  63.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.2 rate 1.00
+  63.4     crew PlayerAgent(Clone) Retreating | Idle0.9 v 0.2 rate 1.00
+  63.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.4 rate 0.60
+  65.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.5 rate 1.00
+  65.4     crew PlayerAgent(Clone) Retreating | Idle0.9 | moving v 0.5 rate 0.60
+  65.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.5 rate 1.00
+  65.6  shot 17 watch_0_L6
+  68.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 1.00
+  68.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 1.00
+  68.5  shot 18 watch_0_L6
+  68.8     crew PlayerAgent(Clone) Retreating | Idle1.0 | moving v 0.6 rate 0.60
+  68.8     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.7 rate 0.60
+  68.8     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.7 rate 0.60
+  69.1     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.3 rate 0.60
+  69.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.2 rate 1.00
+  69.1     crew PlayerAgent(Clone) Retreating | Idle0.9 v 0.2 rate 1.00
+  69.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  71.1  shot 19 watch_0_L6
+  74.0  shot 20 watch_0_L6
+  74.3     crew PlayerAgent(Clone) Retreating | Idle1.0 | moving v 0.7 rate 0.60
+  74.3     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.6 rate 0.60
+  74.3     crew PlayerAgent(Clone) Retreating | Idle0.9 | moving v 0.7 rate 0.60
+  74.3     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.5 rate 0.60
+  74.6     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.4 rate 0.60
+  74.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  74.6     crew PlayerAgent(Clone) Retreating | Idle0.9 v 0.2 rate 1.00
+  74.6     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.4 rate 0.60
+  75.2     crew PlayerAgent(Clone) Retreating | Idle1.0 | moving v 0.4 rate 0.60
+  75.2     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.4 rate 0.60
+  75.5     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.4 rate 0.60
+  75.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.7 rate 0.60
+  75.5     crew PlayerAgent(Clone) Idle | Idle0.9 v 0.3 rate 0.55
+  75.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  75.9     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.1 rate 1.00
+  76.2     crew PlayerAgent(Clone) Retreating | Idle1.0 | moving v 0.5 rate 0.60
+  76.2     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.5 rate 0.60
+  76.5     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.1 rate 1.00
+  76.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.2 rate 1.00
+  76.5  shot 21 watch_0_L6
+  76.7     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.5 rate 0.60
+  77.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.2 rate 1.00
+  78.2  STAGE WP15 FTUE hlevel6 step 1 done | Start the matchday | Good day's work. Next, we travel.
+  78.5     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.4 rate 0.60
+  78.8     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  79.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.4 rate 0.60
+  79.8     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  80.1     crew PlayerAgent(Clone) Retreating | Idle1.0 | moving v 0.5 rate 1.00
+  80.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.4 rate 0.60
+  80.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.4 rate 1.00
+  80.4     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.2 rate 1.00
+  80.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  80.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  80.8  shot 22 banner
+  81.1     crew PlayerAgent(Clone) Retreating | Idle1.0 | moving v 0.6 rate 0.60
+  81.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.7 rate 0.60
+  81.1     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 | moving v 0.7 rate 0.60
+  81.4     crew PlayerAgent(Clone) Retreating | Idle1.0 v 0.3 rate 0.60
+  81.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.3 rate 0.60
+  81.4     crew PlayerAgent(Clone) Retreating | Run_LookBack1.0 v 0.2 rate 1.00
+  81.5  tap WP15 Level banner/SafeArea/Card/Btn_Continue
+  81.6  level now 7

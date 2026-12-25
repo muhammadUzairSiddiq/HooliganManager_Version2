@@ -1,23 +1,30 @@
-UI FIT AUDIT (edit mode) 2026-12-24 13:39  sizes: 1920x1080, 2400x1080, 2340x1080, 2778x1284, 2048x1536, 2960x1440, 1600x720
-PASS  Login @ 1920x1080 [PRIMARY 16:9]  (1 warn)
-  warn  small button (70x70 px < 96): A Login/SafeArea/IconBtn_Settings
-PASS  Login @ 2400x1080  (2 warn)
+UI FIT AUDIT (edit mode) 2026-12-25 09:48  sizes: 1920x1080, 2400x1080, 2340x1080, 2778x1284, 2048x1536, 2960x1440, 1600x720
+PASS  Login @ 1920x1080 [PRIMARY 16:9]  (2 warn)
+  warn  small button (496x77 px < 96): A Login/SafeArea/Btn_Sign in with email
+  warn  small button (496x77 px < 96): A Login/SafeArea/Btn_Create account
+PASS  Login @ 2400x1080  (3 warn)
   warn  small button (560x99 px < 120): A Login/SafeArea/Btn_Play as guest
-  warn  small button (70x70 px < 120): A Login/SafeArea/IconBtn_Settings
-PASS  Login @ 2340x1080  (2 warn)
+  warn  small button (496x77 px < 120): A Login/SafeArea/Btn_Sign in with email
+  warn  small button (496x77 px < 120): A Login/SafeArea/Btn_Create account
+PASS  Login @ 2340x1080  (3 warn)
   warn  small button (560x99 px < 117): A Login/SafeArea/Btn_Play as guest
-  warn  small button (70x70 px < 117): A Login/SafeArea/IconBtn_Settings
-PASS  Login @ 2778x1284  (2 warn)
+  warn  small button (496x77 px < 117): A Login/SafeArea/Btn_Sign in with email
+  warn  small button (496x77 px < 117): A Login/SafeArea/Btn_Create account
+PASS  Login @ 2778x1284  (3 warn)
   warn  small button (666x118 px < 139): A Login/SafeArea/Btn_Play as guest
-  warn  small button (84x84 px < 139): A Login/SafeArea/IconBtn_Settings
-PASS  Login @ 2048x1536  (1 warn)
-  warn  small button (75x75 px < 102): A Login/SafeArea/IconBtn_Settings
-PASS  Login @ 2960x1440  (2 warn)
+  warn  small button (590x91 px < 139): A Login/SafeArea/Btn_Sign in with email
+  warn  small button (590x91 px < 139): A Login/SafeArea/Btn_Create account
+PASS  Login @ 2048x1536  (2 warn)
+  warn  small button (529x82 px < 102): A Login/SafeArea/Btn_Sign in with email
+  warn  small button (529x82 px < 102): A Login/SafeArea/Btn_Create account
+PASS  Login @ 2960x1440  (3 warn)
   warn  small button (747x132 px < 148): A Login/SafeArea/Btn_Play as guest
-  warn  small button (94x94 px < 148): A Login/SafeArea/IconBtn_Settings
-PASS  Login @ 1600x720  (2 warn)
+  warn  small button (661x102 px < 148): A Login/SafeArea/Btn_Sign in with email
+  warn  small button (661x102 px < 148): A Login/SafeArea/Btn_Create account
+PASS  Login @ 1600x720  (3 warn)
   warn  small button (373x66 px < 80): A Login/SafeArea/Btn_Play as guest
-  warn  small button (47x47 px < 80): A Login/SafeArea/IconBtn_Settings
+  warn  small button (331x51 px < 80): A Login/SafeArea/Btn_Sign in with email
+  warn  small button (331x51 px < 80): A Login/SafeArea/Btn_Create account
 PASS  GDPR @ 1920x1080 [PRIMARY 16:9]  (3 warn)
   warn  small button (1019x81 px < 96): GDPR Popup/SafeArea/Frame/Main/Accept
   warn  small button (498x69 px < 96): GDPR Popup/SafeArea/Frame/Main/Manage
@@ -46,404 +53,320 @@ PASS  GDPR @ 1600x720  (3 warn)
   warn  small button (672x53 px < 80): GDPR Popup/SafeArea/Frame/Main/Accept
   warn  small button (329x46 px < 80): GDPR Popup/SafeArea/Frame/Main/Manage
   warn  small button (329x46 px < 80): GDPR Popup/SafeArea/Frame/Main/Decline
-PASS  Main menu @ 1920x1080 [PRIMARY 16:9]  (7 warn)
+PASS  Main menu @ 1920x1080 [PRIMARY 16:9]  (5 warn)
   warn  small button (43x43 px < 96): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 96): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (70x70 px < 96): A MainMenu/SafeArea/IconBtn_Settings
-  warn  small button (93x93 px < 96): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 2400x1080  (8 warn)
+  warn  small button (77x77 px < 96): A MainMenu/SafeArea/IconBtn_Exit game
+PASS  Main menu @ 2400x1080  (10 warn)
   warn  small button (43x43 px < 120): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 120): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (70x70 px < 120): A MainMenu/SafeArea/IconBtn_Settings
-  warn  small button (93x93 px < 120): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 2340x1080  (8 warn)
+  warn  small button (112x112 px < 120): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
+PASS  Main menu @ 2340x1080  (10 warn)
   warn  small button (43x43 px < 117): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (43x43 px < 117): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (70x70 px < 117): A MainMenu/SafeArea/IconBtn_Settings
-  warn  small button (93x93 px < 117): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 2778x1284  (8 warn)
+  warn  small button (112x112 px < 117): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
+PASS  Main menu @ 2778x1284  (10 warn)
   warn  small button (51x51 px < 139): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (51x51 px < 139): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (84x84 px < 139): A MainMenu/SafeArea/IconBtn_Settings
-  warn  small button (110x110 px < 139): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 2048x1536  (7 warn)
+  warn  small button (133x133 px < 139): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
+PASS  Main menu @ 2048x1536  (5 warn)
   warn  small button (46x46 px < 102): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (46x46 px < 102): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (75x75 px < 102): A MainMenu/SafeArea/IconBtn_Settings
-  warn  small button (99x99 px < 102): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 2960x1440  (8 warn)
+  warn  small button (82x82 px < 102): A MainMenu/SafeArea/IconBtn_Exit game
+PASS  Main menu @ 2960x1440  (6 warn)
   warn  small button (58x58 px < 148): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (58x58 px < 148): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (94x94 px < 148): A MainMenu/SafeArea/IconBtn_Settings
-  warn  small button (124x124 px < 148): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Main menu @ 1600x720  (8 warn)
+  warn  small button (102x102 px < 148): A MainMenu/SafeArea/IconBtn_Exit game
+PASS  Main menu @ 1600x720  (10 warn)
   warn  small button (29x29 px < 80): A MainMenu/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
   warn  small button (29x29 px < 80): A MainMenu/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
   warn  small button (47x47 px < 80): A MainMenu/SafeArea/IconBtn_Settings
-  warn  small button (62x62 px < 80): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
-PASS  Mode select @ 1920x1080 [PRIMARY 16:9]  (8 warn)
-  warn  small button (70x70 px < 96): A ModeSelect/SafeArea/IconBtn_Back
+  warn  small button (75x75 px < 80): A MainMenu/SafeArea/Nav/Nav_Crew/IconBtn_Crew
+PASS  Mode select @ 1920x1080 [PRIMARY 16:9]  (3 warn)
+  warn  small button (88x88 px < 96): A ModeSelect/SafeArea/IconBtn_Back
   warn  small button (43x43 px < 96): A ModeSelect/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (43x43 px < 96): A ModeSelect/SafeArea/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (43x43 px < 96): A ModeSelect/SafeArea/CurrencyBar/Chip_intel/IconBtn_Add_intel
-PASS  Mode select @ 2400x1080  (8 warn)
-  warn  small button (70x70 px < 120): A ModeSelect/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 96): A ModeSelect/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+PASS  Mode select @ 2400x1080  (6 warn)
+  warn  small button (88x88 px < 120): A ModeSelect/SafeArea/IconBtn_Back
   warn  small button (43x43 px < 120): A ModeSelect/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (43x43 px < 120): A ModeSelect/SafeArea/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (43x43 px < 120): A ModeSelect/SafeArea/CurrencyBar/Chip_intel/IconBtn_Add_intel
-PASS  Mode select @ 2340x1080  (8 warn)
-  warn  small button (70x70 px < 117): A ModeSelect/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 120): A ModeSelect/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (480x99 px < 120): A ModeSelect/SafeArea/Mode_home/Card/Btn_Play
+PASS  Mode select @ 2340x1080  (6 warn)
+  warn  small button (88x88 px < 117): A ModeSelect/SafeArea/IconBtn_Back
   warn  small button (43x43 px < 117): A ModeSelect/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (43x43 px < 117): A ModeSelect/SafeArea/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (43x43 px < 117): A ModeSelect/SafeArea/CurrencyBar/Chip_intel/IconBtn_Add_intel
-PASS  Mode select @ 2778x1284  (8 warn)
-  warn  small button (84x84 px < 139): A ModeSelect/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 117): A ModeSelect/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (480x99 px < 117): A ModeSelect/SafeArea/Mode_home/Card/Btn_Play
+PASS  Mode select @ 2778x1284  (6 warn)
+  warn  small button (105x105 px < 139): A ModeSelect/SafeArea/IconBtn_Back
   warn  small button (51x51 px < 139): A ModeSelect/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (51x51 px < 139): A ModeSelect/SafeArea/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (51x51 px < 139): A ModeSelect/SafeArea/CurrencyBar/Chip_intel/IconBtn_Add_intel
-PASS  Mode select @ 2048x1536  (8 warn)
-  warn  small button (75x75 px < 102): A ModeSelect/SafeArea/IconBtn_Back
+  warn  small button (51x51 px < 139): A ModeSelect/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (571x118 px < 139): A ModeSelect/SafeArea/Mode_home/Card/Btn_Play
+PASS  Mode select @ 2048x1536  (3 warn)
+  warn  small button (94x94 px < 102): A ModeSelect/SafeArea/IconBtn_Back
   warn  small button (46x46 px < 102): A ModeSelect/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (46x46 px < 102): A ModeSelect/SafeArea/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (46x46 px < 102): A ModeSelect/SafeArea/CurrencyBar/Chip_intel/IconBtn_Add_intel
-PASS  Mode select @ 2960x1440  (8 warn)
-  warn  small button (94x94 px < 148): A ModeSelect/SafeArea/IconBtn_Back
+  warn  small button (46x46 px < 102): A ModeSelect/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+PASS  Mode select @ 2960x1440  (6 warn)
+  warn  small button (117x117 px < 148): A ModeSelect/SafeArea/IconBtn_Back
   warn  small button (58x58 px < 148): A ModeSelect/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (58x58 px < 148): A ModeSelect/SafeArea/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (58x58 px < 148): A ModeSelect/SafeArea/CurrencyBar/Chip_intel/IconBtn_Add_intel
-PASS  Mode select @ 1600x720  (8 warn)
-  warn  small button (47x47 px < 80): A ModeSelect/SafeArea/IconBtn_Back
+  warn  small button (58x58 px < 148): A ModeSelect/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (640x132 px < 148): A ModeSelect/SafeArea/Mode_home/Card/Btn_Play
+PASS  Mode select @ 1600x720  (6 warn)
+  warn  small button (59x59 px < 80): A ModeSelect/SafeArea/IconBtn_Back
   warn  small button (29x29 px < 80): A ModeSelect/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (29x29 px < 80): A ModeSelect/SafeArea/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (29x29 px < 80): A ModeSelect/SafeArea/CurrencyBar/Chip_intel/IconBtn_Add_intel
-PASS  Shop daily @ 1920x1080 [PRIMARY 16:9]  (10 warn)
-  warn  small button (70x70 px < 96): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop daily @ 2400x1080  (10 warn)
-  warn  small button (70x70 px < 120): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop daily @ 2340x1080  (10 warn)
-  warn  small button (70x70 px < 117): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop daily @ 2778x1284  (10 warn)
-  warn  small button (84x84 px < 139): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop daily @ 2048x1536  (10 warn)
-  warn  small button (75x75 px < 102): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop daily @ 2960x1440  (10 warn)
-  warn  small button (94x94 px < 148): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop daily @ 1600x720  (10 warn)
-  warn  small button (47x47 px < 80): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Currency
-FAIL  Shop gems @ 1920x1080 [PRIMARY 16:9]
-        text OFF SCREEN: Card_supplies_pack/Btn_TEST · £1.99/Face/Content/Text [457,-31 to 615,12]
-        text OFF SCREEN: Card_intel_pack/Btn_TEST · £1.99/Face/Content/Text [833,-31 to 991,12]
-        text OFF SCREEN: Card_x0/Btn_10/Face/Content/Text [1270,-31 to 1306,12]
-        text OFF SCREEN: Card_x1/Btn_10/Face/Content/Text [1646,-31 to 1682,12]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [376,-318 to 696,-292]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [376,-291 to 696,-256]
-        text OFF SCREEN: Card_x2/Btn_10/Face/Content/Text [518,-375 to 554,-332]
-        button OFF SCREEN: SafeArea/Content/Page/Card_supplies_pack/Btn_TEST · £1.99 [392,-41 to 680,16]
-        button OFF SCREEN: SafeArea/Content/Page/Card_intel_pack/Btn_TEST · £1.99 [768,-41 to 1056,16]
-        button OFF SCREEN: SafeArea/Content/Page/Card_x0/Btn_10 [1144,-41 to 1432,16]
-        ... 2 more
-  warn  small button (70x70 px < 96): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Currency
-FAIL  Shop gems @ 2400x1080
-        text outside the safe area: SafeArea/Content/Page/Card_supplies_pack/Text [460,37 to 780,62] safe [84,49 to 2316,1080]
-        text OFF SCREEN: Card_supplies_pack/Btn_TEST · £1.99/Face/Content/Text [541,-20 to 699,23]
-        text outside the safe area: SafeArea/Content/Page/Card_intel_pack/Text [836,37 to 1156,62] safe [84,49 to 2316,1080]
-        text OFF SCREEN: Card_intel_pack/Btn_TEST · £1.99/Face/Content/Text [917,-20 to 1075,23]
-        text outside the safe area: SafeArea/Content/Page/Card_x0/Text [1212,37 to 1532,62] safe [84,49 to 2316,1080]
-        text OFF SCREEN: Card_x0/Btn_10/Face/Content/Text [1354,-20 to 1390,23]
-        text outside the safe area: SafeArea/Content/Page/Card_x1/Text [1588,37 to 1908,62] safe [84,49 to 2316,1080]
-        text OFF SCREEN: Card_x1/Btn_10/Face/Content/Text [1730,-20 to 1766,23]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [460,-307 to 780,-282]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [460,-280 to 780,-245]
-        ... 6 more
-  warn  small button (70x70 px < 120): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Currency
-FAIL  Shop gems @ 2340x1080
-        text outside the safe area: SafeArea/Content/Page/Card_supplies_pack/Text [458,37 to 778,62] safe [82,49 to 2258,1080]
-        text OFF SCREEN: Card_supplies_pack/Btn_TEST · £1.99/Face/Content/Text [539,-20 to 697,23]
-        text outside the safe area: SafeArea/Content/Page/Card_intel_pack/Text [834,37 to 1154,62] safe [82,49 to 2258,1080]
-        text OFF SCREEN: Card_intel_pack/Btn_TEST · £1.99/Face/Content/Text [915,-20 to 1073,23]
-        text outside the safe area: SafeArea/Content/Page/Card_x0/Text [1210,37 to 1530,62] safe [82,49 to 2258,1080]
-        text OFF SCREEN: Card_x0/Btn_10/Face/Content/Text [1352,-20 to 1388,23]
-        text outside the safe area: SafeArea/Content/Page/Card_x1/Text [1586,37 to 1906,62] safe [82,49 to 2258,1080]
-        text OFF SCREEN: Card_x1/Btn_10/Face/Content/Text [1728,-20 to 1764,23]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [458,-307 to 778,-282]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [458,-280 to 778,-245]
-        ... 6 more
-  warn  small button (70x70 px < 117): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Currency
-FAIL  Shop gems @ 2778x1284
-        text outside the safe area: SafeArea/Content/Page/Card_supplies_pack/Text [544,44 to 925,74] safe [97,58 to 2681,1284]
-        text OFF SCREEN: Card_supplies_pack/Btn_TEST · £1.99/Face/Content/Text [641,-24 to 828,28]
-        text outside the safe area: SafeArea/Content/Page/Card_intel_pack/Text [991,44 to 1372,74] safe [97,58 to 2681,1284]
-        text OFF SCREEN: Card_intel_pack/Btn_TEST · £1.99/Face/Content/Text [1088,-24 to 1275,28]
-        text outside the safe area: SafeArea/Content/Page/Card_x0/Text [1438,44 to 1819,74] safe [97,58 to 2681,1284]
-        text OFF SCREEN: Card_x0/Btn_10/Face/Content/Text [1607,-24 to 1650,28]
-        text outside the safe area: SafeArea/Content/Page/Card_x1/Text [1885,44 to 2266,74] safe [97,58 to 2681,1284]
-        text OFF SCREEN: Card_x1/Btn_10/Face/Content/Text [2054,-24 to 2097,28]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [544,-365 to 925,-335]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [544,-333 to 925,-291]
-        ... 6 more
-  warn  small button (84x84 px < 139): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Currency
-FAIL  Shop gems @ 2048x1536
-        text OFF SCREEN: Card_x2/Btn_10/Face/Content/Text [553,-20 to 591,26]
-        button OFF SCREEN: SafeArea/Content/Page/Card_x2/Btn_10 [418,-31 to 725,31]
-  warn  small button (75x75 px < 102): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Currency
-FAIL  Shop gems @ 2960x1440
-        text outside the safe area: SafeArea/Content/Page/Card_supplies_pack/Text [605,49 to 1032,83] safe [104,65 to 2856,1440]
-        text OFF SCREEN: Card_supplies_pack/Btn_TEST · £1.99/Face/Content/Text [713,-27 to 923,31]
-        text outside the safe area: SafeArea/Content/Page/Card_intel_pack/Text [1106,49 to 1533,83] safe [104,65 to 2856,1440]
-        text OFF SCREEN: Card_intel_pack/Btn_TEST · £1.99/Face/Content/Text [1215,-27 to 1425,31]
-        text outside the safe area: SafeArea/Content/Page/Card_x0/Text [1608,49 to 2034,83] safe [104,65 to 2856,1440]
-        text OFF SCREEN: Card_x0/Btn_10/Face/Content/Text [1797,-27 to 1845,31]
-        text outside the safe area: SafeArea/Content/Page/Card_x1/Text [2109,49 to 2536,83] safe [104,65 to 2856,1440]
-        text OFF SCREEN: Card_x1/Btn_10/Face/Content/Text [2298,-27 to 2346,31]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [605,-410 to 1032,-375]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [605,-373 to 1032,-326]
-        ... 6 more
-  warn  small button (94x94 px < 148): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Currency
-FAIL  Shop gems @ 1600x720
-        text outside the safe area: SafeArea/Content/Page/Card_supplies_pack/Text [307,25 to 520,42] safe [56,32 to 1544,720]
-        text OFF SCREEN: Card_supplies_pack/Btn_TEST · £1.99/Face/Content/Text [361,-13 to 466,15]
-        text outside the safe area: SafeArea/Content/Page/Card_intel_pack/Text [557,25 to 771,42] safe [56,32 to 1544,720]
-        text OFF SCREEN: Card_intel_pack/Btn_TEST · £1.99/Face/Content/Text [612,-13 to 716,15]
-        text outside the safe area: SafeArea/Content/Page/Card_x0/Text [808,25 to 1021,42] safe [56,32 to 1544,720]
-        text OFF SCREEN: Card_x0/Btn_10/Face/Content/Text [903,-13 to 927,15]
-        text outside the safe area: SafeArea/Content/Page/Card_x1/Text [1059,25 to 1272,42] safe [56,32 to 1544,720]
-        text OFF SCREEN: Card_x1/Btn_10/Face/Content/Text [1153,-13 to 1177,15]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [307,-205 to 520,-188]
-        text OFF SCREEN: SafeArea/Content/Page/Card_x2/Text [307,-187 to 520,-163]
-        ... 6 more
-  warn  small button (47x47 px < 80): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop items @ 1920x1080 [PRIMARY 16:9]  (9 warn)
-  warn  small button (70x70 px < 96): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 96): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop items @ 2400x1080  (9 warn)
-  warn  small button (70x70 px < 120): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 120): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop items @ 2340x1080  (9 warn)
-  warn  small button (70x70 px < 117): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (288x83 px < 117): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop items @ 2778x1284  (9 warn)
-  warn  small button (84x84 px < 139): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (342x99 px < 139): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop items @ 2048x1536  (9 warn)
-  warn  small button (75x75 px < 102): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (307x89 px < 102): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop items @ 2960x1440  (9 warn)
-  warn  small button (94x94 px < 148): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (384x111 px < 148): WP15 Shop/SafeArea/Tabs/Btn_Currency
-PASS  Shop items @ 1600x720  (9 warn)
-  warn  small button (47x47 px < 80): WP15 Shop/SafeArea/IconBtn_Back
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Daily free
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Offers
-  warn  small button (192x55 px < 80): WP15 Shop/SafeArea/Tabs/Btn_Currency
+  warn  small button (29x29 px < 80): A ModeSelect/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (320x66 px < 80): A ModeSelect/SafeArea/Mode_home/Card/Btn_Play
+PASS  Shop daily @ 1920x1080 [PRIMARY 16:9]  (12 warn)
+  warn  small button (88x88 px < 96): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 96): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 96): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 96): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop daily @ 2400x1080  (12 warn)
+  warn  small button (88x88 px < 120): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 120): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 120): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 120): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop daily @ 2340x1080  (12 warn)
+  warn  small button (88x88 px < 117): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 117): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 117): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 117): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop daily @ 2778x1284  (12 warn)
+  warn  small button (105x105 px < 139): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (51x51 px < 139): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (51x51 px < 139): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (314x105 px < 139): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop daily @ 2048x1536  (12 warn)
+  warn  small button (94x94 px < 102): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (46x46 px < 102): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (46x46 px < 102): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (282x94 px < 102): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop daily @ 2960x1440  (12 warn)
+  warn  small button (117x117 px < 148): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (58x58 px < 148): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (58x58 px < 148): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (352x117 px < 148): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop daily @ 1600x720  (12 warn)
+  warn  small button (59x59 px < 80): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (29x29 px < 80): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (29x29 px < 80): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (176x59 px < 80): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop gems @ 1920x1080 [PRIMARY 16:9]  (8 warn)
+  warn  small button (88x88 px < 96): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 96): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 96): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 96): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop gems @ 2400x1080  (8 warn)
+  warn  small button (88x88 px < 120): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 120): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 120): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 120): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop gems @ 2340x1080  (8 warn)
+  warn  small button (88x88 px < 117): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 117): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 117): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 117): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop gems @ 2778x1284  (8 warn)
+  warn  small button (105x105 px < 139): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (51x51 px < 139): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (51x51 px < 139): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (314x105 px < 139): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop gems @ 2048x1536  (8 warn)
+  warn  small button (94x94 px < 102): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (46x46 px < 102): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (46x46 px < 102): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (282x94 px < 102): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop gems @ 2960x1440  (8 warn)
+  warn  small button (117x117 px < 148): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (58x58 px < 148): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (58x58 px < 148): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (352x117 px < 148): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop gems @ 1600x720  (8 warn)
+  warn  small button (59x59 px < 80): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (29x29 px < 80): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (29x29 px < 80): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (176x59 px < 80): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop items @ 1920x1080 [PRIMARY 16:9]  (8 warn)
+  warn  small button (88x88 px < 96): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 96): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 96): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 96): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop items @ 2400x1080  (8 warn)
+  warn  small button (88x88 px < 120): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 120): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 120): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 120): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop items @ 2340x1080  (8 warn)
+  warn  small button (88x88 px < 117): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (43x43 px < 117): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (43x43 px < 117): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (264x88 px < 117): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop items @ 2778x1284  (8 warn)
+  warn  small button (105x105 px < 139): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (51x51 px < 139): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (51x51 px < 139): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (314x105 px < 139): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop items @ 2048x1536  (8 warn)
+  warn  small button (94x94 px < 102): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (46x46 px < 102): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (46x46 px < 102): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (282x94 px < 102): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop items @ 2960x1440  (8 warn)
+  warn  small button (117x117 px < 148): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (58x58 px < 148): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (58x58 px < 148): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (352x117 px < 148): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
+PASS  Shop items @ 1600x720  (8 warn)
+  warn  small button (59x59 px < 80): WP15 Shop/SafeArea/IconBtn_Back
+  warn  small button (29x29 px < 80): WP15 Shop/SafeArea/CurrencyBar/Chip_cash/IconBtn_Add_cash
+  warn  small button (29x29 px < 80): WP15 Shop/SafeArea/CurrencyBar/Chip_gems/IconBtn_Add_gems
+  warn  small button (176x59 px < 80): WP15 Shop/SafeArea/Tabs/List/Btn_Daily
 PASS  Settings tab 0 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-PASS  Settings tab 0 @ 2400x1080  (8 warn)
+PASS  Settings tab 0 @ 2400x1080  (7 warn)
   warn  small button (70x70 px < 120): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 0 @ 2340x1080  (8 warn)
+PASS  Settings tab 0 @ 2340x1080  (7 warn)
   warn  small button (70x70 px < 117): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 0 @ 2778x1284  (8 warn)
+PASS  Settings tab 0 @ 2778x1284  (7 warn)
   warn  small button (84x84 px < 139): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
 PASS  Settings tab 0 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-PASS  Settings tab 0 @ 2960x1440  (8 warn)
+PASS  Settings tab 0 @ 2960x1440  (7 warn)
   warn  small button (94x94 px < 148): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 0 @ 1600x720  (8 warn)
+PASS  Settings tab 0 @ 1600x720  (7 warn)
   warn  small button (47x47 px < 80): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 1 @ 1920x1080 [PRIMARY 16:9]  (13 warn)
+PASS  Settings tab 1 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-  warn  small button (174x16 px < 96): Body/Row_Quality/Segmented/Options/Opt0
-  warn  small button (174x16 px < 96): Body/Row_Quality/Segmented/Options/Opt1
-  warn  small button (174x16 px < 96): Body/Row_Quality/Segmented/Options/Opt2
-PASS  Settings tab 1 @ 2400x1080  (20 warn)
+PASS  Settings tab 1 @ 2400x1080  (7 warn)
   warn  small button (70x70 px < 120): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 1 @ 2340x1080  (20 warn)
+PASS  Settings tab 1 @ 2340x1080  (7 warn)
   warn  small button (70x70 px < 117): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 1 @ 2778x1284  (20 warn)
+PASS  Settings tab 1 @ 2778x1284  (7 warn)
   warn  small button (84x84 px < 139): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 1 @ 2048x1536  (13 warn)
+PASS  Settings tab 1 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-  warn  small button (186x17 px < 102): Body/Row_Quality/Segmented/Options/Opt0
-  warn  small button (186x17 px < 102): Body/Row_Quality/Segmented/Options/Opt1
-  warn  small button (186x17 px < 102): Body/Row_Quality/Segmented/Options/Opt2
-PASS  Settings tab 1 @ 2960x1440  (20 warn)
+PASS  Settings tab 1 @ 2960x1440  (7 warn)
   warn  small button (94x94 px < 148): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 1 @ 1600x720  (20 warn)
+PASS  Settings tab 1 @ 1600x720  (7 warn)
   warn  small button (47x47 px < 80): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 2 @ 1920x1080 [PRIMARY 16:9]  (2 warn)
+PASS  Settings tab 2 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-  warn  small button (368x80 px < 96): Safe/Panel/Body/Row_Replay basics/Btn_Replay basics
-PASS  Settings tab 2 @ 2400x1080  (10 warn)
+PASS  Settings tab 2 @ 2400x1080  (7 warn)
   warn  small button (70x70 px < 120): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 2 @ 2340x1080  (10 warn)
+PASS  Settings tab 2 @ 2340x1080  (7 warn)
   warn  small button (70x70 px < 117): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 2 @ 2778x1284  (10 warn)
+PASS  Settings tab 2 @ 2778x1284  (7 warn)
   warn  small button (84x84 px < 139): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 2 @ 2048x1536  (2 warn)
+PASS  Settings tab 2 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-  warn  small button (393x85 px < 102): Safe/Panel/Body/Row_Replay basics/Btn_Replay basics
-PASS  Settings tab 2 @ 2960x1440  (10 warn)
+PASS  Settings tab 2 @ 2960x1440  (7 warn)
   warn  small button (94x94 px < 148): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 2 @ 1600x720  (10 warn)
+PASS  Settings tab 2 @ 1600x720  (7 warn)
   warn  small button (47x47 px < 80): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 3 @ 1920x1080 [PRIMARY 16:9]  (2 warn)
+PASS  Settings tab 3 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-  warn  small button (368x80 px < 96): Safe/Panel/Body/Row_Purchases/Btn_Restore purchases
-PASS  Settings tab 3 @ 2400x1080  (8 warn)
+PASS  Settings tab 3 @ 2400x1080  (7 warn)
   warn  small button (70x70 px < 120): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 3 @ 2340x1080  (8 warn)
+PASS  Settings tab 3 @ 2340x1080  (7 warn)
   warn  small button (70x70 px < 117): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 3 @ 2778x1284  (8 warn)
+PASS  Settings tab 3 @ 2778x1284  (7 warn)
   warn  small button (84x84 px < 139): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 3 @ 2048x1536  (2 warn)
+PASS  Settings tab 3 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-  warn  small button (393x85 px < 102): Safe/Panel/Body/Row_Purchases/Btn_Restore purchases
-PASS  Settings tab 3 @ 2960x1440  (8 warn)
+PASS  Settings tab 3 @ 2960x1440  (7 warn)
   warn  small button (94x94 px < 148): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 3 @ 1600x720  (8 warn)
+PASS  Settings tab 3 @ 1600x720  (7 warn)
   warn  small button (47x47 px < 80): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 4 @ 1920x1080 [PRIMARY 16:9]  (3 warn)
+PASS  Settings tab 4 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-  warn  small button (368x80 px < 96): Safe/Panel/Body/Row_Privacy policy/Btn_Read policy
-  warn  small button (368x80 px < 96): Safe/Panel/Body/Row_Consent screen/Btn_Review
-PASS  Settings tab 4 @ 2400x1080  (11 warn)
+PASS  Settings tab 4 @ 2400x1080  (7 warn)
   warn  small button (70x70 px < 120): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 120): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 4 @ 2340x1080  (11 warn)
+PASS  Settings tab 4 @ 2340x1080  (7 warn)
   warn  small button (70x70 px < 117): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (320x99 px < 117): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 4 @ 2778x1284  (11 warn)
+PASS  Settings tab 4 @ 2778x1284  (7 warn)
   warn  small button (84x84 px < 139): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (380x118 px < 139): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 4 @ 2048x1536  (3 warn)
+PASS  Settings tab 4 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
-  warn  small button (393x85 px < 102): Safe/Panel/Body/Row_Privacy policy/Btn_Read policy
-  warn  small button (393x85 px < 102): Safe/Panel/Body/Row_Consent screen/Btn_Review
-PASS  Settings tab 4 @ 2960x1440  (11 warn)
+PASS  Settings tab 4 @ 2960x1440  (7 warn)
   warn  small button (94x94 px < 148): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (427x132 px < 148): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Settings tab 4 @ 1600x720  (11 warn)
+PASS  Settings tab 4 @ 1600x720  (7 warn)
   warn  small button (47x47 px < 80): WP15 Popups/SettingsPopup/Safe/Panel/IconBtn_Close
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
@@ -477,419 +400,177 @@ PASS  Settings tab 5 @ 1600x720  (7 warn)
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Audio
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Graphics
   warn  small button (213x66 px < 80): SettingsPopup/Safe/Panel/Tabs/Btn_Controls
-PASS  Loading home @ 1920x1080 [PRIMARY 16:9]
-PASS  Loading home @ 2400x1080
-PASS  Loading home @ 2340x1080
-PASS  Loading home @ 2778x1284
-PASS  Loading home @ 2048x1536
-PASS  Loading home @ 2960x1440
-PASS  Loading home @ 1600x720
-PASS  Loading police @ 1920x1080 [PRIMARY 16:9]
-PASS  Loading police @ 2400x1080
-PASS  Loading police @ 2340x1080
-PASS  Loading police @ 2778x1284
-PASS  Loading police @ 2048x1536
-PASS  Loading police @ 2960x1440
-PASS  Loading police @ 1600x720
-FAIL  HUD Hooligan L1 @ 1920x1080 [PRIMARY 16:9]
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
+PASS  Loading home @ 1920x1080 [PRIMARY 16:9]  (1 warn)
+  warn  small button (120x42 px < 96): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading home @ 2400x1080  (1 warn)
+  warn  small button (120x42 px < 120): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading home @ 2340x1080  (1 warn)
+  warn  small button (120x42 px < 117): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading home @ 2778x1284  (1 warn)
+  warn  small button (143x49 px < 139): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading home @ 2048x1536  (1 warn)
+  warn  small button (128x44 px < 102): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading home @ 2960x1440  (1 warn)
+  warn  small button (160x55 px < 148): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading home @ 1600x720  (1 warn)
+  warn  small button (80x28 px < 80): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading police @ 1920x1080 [PRIMARY 16:9]  (1 warn)
+  warn  small button (120x42 px < 96): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading police @ 2400x1080  (1 warn)
+  warn  small button (120x42 px < 120): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading police @ 2340x1080  (1 warn)
+  warn  small button (120x42 px < 117): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading police @ 2778x1284  (1 warn)
+  warn  small button (143x49 px < 139): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading police @ 2048x1536  (1 warn)
+  warn  small button (128x44 px < 102): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading police @ 2960x1440  (1 warn)
+  warn  small button (160x55 px < 148): WP15 Loading/SafeArea/Btn_Home
+PASS  Loading police @ 1600x720  (1 warn)
+  warn  small button (80x28 px < 80): WP15 Loading/SafeArea/Btn_Home
+PASS  HUD Hooligan L1 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L1 @ 2400x1080
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
+PASS  HUD Hooligan L1 @ 2400x1080  (2 warn)
   warn  small button (70x70 px < 120): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard
-FAIL  HUD Hooligan L1 @ 2340x1080
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
+  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands/Button MOVE
+PASS  HUD Hooligan L1 @ 2340x1080  (1 warn)
   warn  small button (70x70 px < 117): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L1 @ 2778x1284
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (61x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (61x126 px)
+PASS  HUD Hooligan L1 @ 2778x1284  (1 warn)
   warn  small button (84x84 px < 139): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L1 @ 2048x1536
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (55x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (55x113 px)
+PASS  HUD Hooligan L1 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L1 @ 2960x1440
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (68x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (68x141 px)
+PASS  HUD Hooligan L1 @ 2960x1440  (1 warn)
   warn  small button (94x94 px < 148): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L1 @ 1600x720
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (34x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (34x70 px)
+PASS  HUD Hooligan L1 @ 1600x720  (2 warn)
   warn  small button (47x47 px < 80): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard
-FAIL  HUD Police L1 @ 1920x1080 [PRIMARY 16:9]
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button MOVE (19x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button MOVE (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button GUARD (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button GUARD (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button BLOCK (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button BLOCK (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button RETREAT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button RETREAT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (19x102 px)
+  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands/Button MOVE
+PASS  HUD Police L1 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Police HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Police L1 @ 2400x1080
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button MOVE (19x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button MOVE (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button GUARD (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button GUARD (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button BLOCK (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button BLOCK (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button RETREAT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button RETREAT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (19x102 px)
+PASS  HUD Police L1 @ 2400x1080  (6 warn)
   warn  small button (70x70 px < 120): WP15 Police HUD/SafeArea/IconBtn_Pause
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse
-FAIL  HUD Police L1 @ 2340x1080
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button MOVE (19x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button MOVE (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button GUARD (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button GUARD (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button BLOCK (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button BLOCK (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button RETREAT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button RETREAT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (19x102 px)
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button MOVE
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button GUARD
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button BLOCK
+PASS  HUD Police L1 @ 2340x1080  (6 warn)
   warn  small button (70x70 px < 117): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button GUARD
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button BLOCK
-FAIL  HUD Police L1 @ 2778x1284
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button MOVE (23x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button MOVE (84x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button GUARD (38x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button GUARD (68x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button BLOCK (53x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button BLOCK (53x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button RETREAT (68x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button RETREAT (38x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (84x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (23x122 px)
+PASS  HUD Police L1 @ 2778x1284  (6 warn)
   warn  small button (84x84 px < 139): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button GUARD
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button BLOCK
-FAIL  HUD Police L1 @ 2048x1536
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button MOVE (20x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button MOVE (75x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button GUARD (34x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button GUARD (61x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button BLOCK (48x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button BLOCK (48x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button RETREAT (61x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button RETREAT (34x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (75x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (20x109 px)
+PASS  HUD Police L1 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Police HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Police L1 @ 2960x1440
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button MOVE (26x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button MOVE (94x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button GUARD (43x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button GUARD (77x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button BLOCK (60x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button BLOCK (60x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button RETREAT (77x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button RETREAT (43x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (94x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (26x137 px)
+PASS  HUD Police L1 @ 2960x1440  (6 warn)
   warn  small button (94x94 px < 148): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button GUARD
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button BLOCK
-FAIL  HUD Police L1 @ 1600x720
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button MOVE (13x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button MOVE (47x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button GUARD (21x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button GUARD (38x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button BLOCK (30x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button BLOCK (30x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button RETREAT (38x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button RETREAT (21x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (47x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (13x68 px)
+PASS  HUD Police L1 @ 1600x720  (6 warn)
   warn  small button (47x47 px < 80): WP15 Police HUD/SafeArea/IconBtn_Pause
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse
-FAIL  HUD Hooligan L4 @ 1920x1080 [PRIMARY 16:9]
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (51x106 px)
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button MOVE
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button GUARD
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button BLOCK
+PASS  HUD Hooligan L4 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L4 @ 2400x1080
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (51x106 px)
+PASS  HUD Hooligan L4 @ 2400x1080  (4 warn)
   warn  small button (70x70 px < 120): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard
-FAIL  HUD Hooligan L4 @ 2340x1080
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (51x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (51x106 px)
+  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands/Button MOVE
+  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK
+  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands/Button GUARD
+PASS  HUD Hooligan L4 @ 2340x1080  (1 warn)
   warn  small button (70x70 px < 117): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L4 @ 2778x1284
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (61x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (61x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (61x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (61x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (61x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (61x126 px)
+PASS  HUD Hooligan L4 @ 2778x1284  (1 warn)
   warn  small button (84x84 px < 139): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L4 @ 2048x1536
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (55x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (55x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (55x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (55x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (55x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (55x113 px)
+PASS  HUD Hooligan L4 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L4 @ 2960x1440
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (68x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (68x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (68x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (68x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (68x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (68x141 px)
+PASS  HUD Hooligan L4 @ 2960x1440  (1 warn)
   warn  small button (94x94 px < 148): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L4 @ 1600x720
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (34x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (34x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (34x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (34x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (34x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (34x70 px)
+PASS  HUD Hooligan L4 @ 1600x720  (4 warn)
   warn  small button (47x47 px < 80): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard
-FAIL  HUD Police L4 @ 1920x1080 [PRIMARY 16:9]
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (102x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (102x102 px)
+  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands/Button MOVE
+  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK
+  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands/Button GUARD
+PASS  HUD Police L4 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Police HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Police L4 @ 2400x1080
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (102x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (102x102 px)
+PASS  HUD Police L4 @ 2400x1080  (9 warn)
   warn  small button (70x70 px < 120): WP15 Police HUD/SafeArea/IconBtn_Pause
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse
-FAIL  HUD Police L4 @ 2340x1080
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (102x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (102x102 px)
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button MOVE
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button ARREST
+PASS  HUD Police L4 @ 2340x1080  (9 warn)
   warn  small button (70x70 px < 117): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button ARREST
-FAIL  HUD Police L4 @ 2778x1284
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (122x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (122x122 px)
+PASS  HUD Police L4 @ 2778x1284  (9 warn)
   warn  small button (84x84 px < 139): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button ARREST
-FAIL  HUD Police L4 @ 2048x1536
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (109x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (109x109 px)
+PASS  HUD Police L4 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Police HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Police L4 @ 2960x1440
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (137x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (137x137 px)
+PASS  HUD Police L4 @ 2960x1440  (9 warn)
   warn  small button (94x94 px < 148): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button ARREST
-FAIL  HUD Police L4 @ 1600x720
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (68x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (68x68 px)
+PASS  HUD Police L4 @ 1600x720  (9 warn)
   warn  small button (47x47 px < 80): WP15 Police HUD/SafeArea/IconBtn_Pause
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse
-FAIL  HUD Hooligan L8 @ 1920x1080 [PRIMARY 16:9]
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button PATROL (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button RETREAT (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_special x WP15 Hooligan HUD/SafeArea/Commands/Button SPECIAL (115x106 px)
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button MOVE
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button ARREST
+PASS  HUD Hooligan L8 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L8 @ 2400x1080
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button PATROL (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button RETREAT (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_special x WP15 Hooligan HUD/SafeArea/Commands/Button SPECIAL (115x106 px)
+PASS  HUD Hooligan L8 @ 2400x1080  (7 warn)
   warn  small button (70x70 px < 120): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack
-  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard
-FAIL  HUD Hooligan L8 @ 2340x1080
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button PATROL (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button RETREAT (115x106 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_special x WP15 Hooligan HUD/SafeArea/Commands/Button SPECIAL (115x106 px)
+  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands/Button MOVE
+  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK
+  warn  small button (115x115 px < 120): WP15 Hooligan HUD/SafeArea/Commands/Button GUARD
+PASS  HUD Hooligan L8 @ 2340x1080  (1 warn)
   warn  small button (70x70 px < 117): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L8 @ 2778x1284
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (137x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (137x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (137x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button PATROL (137x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button RETREAT (137x126 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_special x WP15 Hooligan HUD/SafeArea/Commands/Button SPECIAL (137x126 px)
+PASS  HUD Hooligan L8 @ 2778x1284  (1 warn)
   warn  small button (84x84 px < 139): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L8 @ 2048x1536
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (123x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (123x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (123x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button PATROL (123x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button RETREAT (123x113 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_special x WP15 Hooligan HUD/SafeArea/Commands/Button SPECIAL (123x113 px)
+PASS  HUD Hooligan L8 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L8 @ 2960x1440
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (154x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (154x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (154x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button PATROL (154x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button RETREAT (154x141 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_special x WP15 Hooligan HUD/SafeArea/Commands/Button SPECIAL (154x141 px)
+PASS  HUD Hooligan L8 @ 2960x1440  (1 warn)
   warn  small button (94x94 px < 148): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Hooligan L8 @ 1600x720
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move x WP15 Hooligan HUD/SafeArea/Commands/Button MOVE (77x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack x WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK (77x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard x WP15 Hooligan HUD/SafeArea/Commands/Button GUARD (77x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_regroup x WP15 Hooligan HUD/SafeArea/Commands/Button PATROL (77x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_retreat x WP15 Hooligan HUD/SafeArea/Commands/Button RETREAT (77x70 px)
-        buttons overlap: WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_special x WP15 Hooligan HUD/SafeArea/Commands/Button SPECIAL (77x70 px)
+PASS  HUD Hooligan L8 @ 1600x720  (7 warn)
   warn  small button (47x47 px < 80): WP15 Hooligan HUD/SafeArea/IconBtn_Pause
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_move
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_attack
-  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands (old)/Cmd_guard
-FAIL  HUD Police L8 @ 1920x1080 [PRIMARY 16:9]
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button BLOCK (19x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button BLOCK (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button RETREAT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button ESCORT (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button ESCORT (19x102 px)
+  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands/Button MOVE
+  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands/Button ATTACK
+  warn  small button (77x77 px < 80): WP15 Hooligan HUD/SafeArea/Commands/Button GUARD
+PASS  HUD Police L8 @ 1920x1080 [PRIMARY 16:9]  (1 warn)
   warn  small button (70x70 px < 96): WP15 Police HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Police L8 @ 2400x1080
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button BLOCK (19x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button BLOCK (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button RETREAT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button ESCORT (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button ESCORT (19x102 px)
+PASS  HUD Police L8 @ 2400x1080  (12 warn)
   warn  small button (70x70 px < 120): WP15 Police HUD/SafeArea/IconBtn_Pause
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain
-  warn  small button (115x115 px < 120): WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse
-FAIL  HUD Police L8 @ 2340x1080
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button BLOCK (19x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button BLOCK (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button RETREAT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (45x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (58x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (32x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button ESCORT (70x102 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button ESCORT (19x102 px)
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button MOVE
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
+  warn  small button (102x102 px < 120): WP15 Police HUD/SafeArea/Commands/Button ARREST
+PASS  HUD Police L8 @ 2340x1080  (12 warn)
   warn  small button (70x70 px < 117): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
   warn  small button (102x102 px < 117): WP15 Police HUD/SafeArea/Commands/Button ARREST
-FAIL  HUD Police L8 @ 2778x1284
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button BLOCK (23x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button BLOCK (84x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button RETREAT (38x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (68x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (53x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (53x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (68x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (38x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button ESCORT (84x122 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button ESCORT (23x122 px)
+PASS  HUD Police L8 @ 2778x1284  (12 warn)
   warn  small button (84x84 px < 139): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
   warn  small button (122x122 px < 139): WP15 Police HUD/SafeArea/Commands/Button ARREST
-FAIL  HUD Police L8 @ 2048x1536
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button BLOCK (20x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button BLOCK (75x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button RETREAT (34x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (61x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (48x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (48x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (61x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (34x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button ESCORT (75x109 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button ESCORT (20x109 px)
+PASS  HUD Police L8 @ 2048x1536  (1 warn)
   warn  small button (75x75 px < 102): WP15 Police HUD/SafeArea/IconBtn_Pause
-FAIL  HUD Police L8 @ 2960x1440
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button BLOCK (26x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button BLOCK (94x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button RETREAT (43x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (77x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (60x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (60x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (77x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (43x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button ESCORT (94x137 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button ESCORT (26x137 px)
+PASS  HUD Police L8 @ 2960x1440  (12 warn)
   warn  small button (94x94 px < 148): WP15 Police HUD/SafeArea/IconBtn_Pause
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button MOVE
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
   warn  small button (137x137 px < 148): WP15 Police HUD/SafeArea/Commands/Button ARREST
-FAIL  HUD Police L8 @ 1600x720
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest x WP15 Police HUD/SafeArea/Commands/Button BLOCK (13x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button BLOCK (47x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain x WP15 Police HUD/SafeArea/Commands/Button RETREAT (21x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button RETREAT (38x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (30x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button DISPERSE (30x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_escort x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (38x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button SUPPORT (21x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_backup x WP15 Police HUD/SafeArea/Commands/Button ESCORT (47x68 px)
-        buttons overlap: WP15 Police HUD/SafeArea/Commands (old)/Cmd_special x WP15 Police HUD/SafeArea/Commands/Button ESCORT (13x68 px)
+PASS  HUD Police L8 @ 1600x720  (12 warn)
   warn  small button (47x47 px < 80): WP15 Police HUD/SafeArea/IconBtn_Pause
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_arrest
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_contain
-  warn  small button (77x77 px < 80): WP15 Police HUD/SafeArea/Commands (old)/Cmd_disperse
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button MOVE
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button INTERVENE
+  warn  small button (68x68 px < 80): WP15 Police HUD/SafeArea/Commands/Button ARREST
 PASS  Coach card @ 1920x1080 [PRIMARY 16:9]  (3 warn)
   warn  small button (160x58 px < 96): A Coach/SafeArea/CoachCard/Footer/Btn_Skip step
   warn  small button (208x58 px < 96): A Coach/SafeArea/CoachCard/Footer/Btn_Skip tutorial
@@ -919,48 +600,30 @@ PASS  Coach card @ 1600x720  (3 warn)
   warn  small button (139x38 px < 80): A Coach/SafeArea/CoachCard/Footer/Btn_Skip tutorial
   warn  small button (139x38 px < 80): A Coach/SafeArea/CoachCard/Footer/Btn_Got it
 PASS  Level banner @ 1920x1080 [PRIMARY 16:9]
-PASS  Level banner @ 2400x1080
-PASS  Level banner @ 2340x1080
-PASS  Level banner @ 2778x1284
+PASS  Level banner @ 2400x1080  (1 warn)
+  warn  small button (448x99 px < 120): WP15 Level banner/SafeArea/Card/Btn_Continue
+PASS  Level banner @ 2340x1080  (1 warn)
+  warn  small button (448x99 px < 117): WP15 Level banner/SafeArea/Card/Btn_Continue
+PASS  Level banner @ 2778x1284  (1 warn)
+  warn  small button (533x118 px < 139): WP15 Level banner/SafeArea/Card/Btn_Continue
 PASS  Level banner @ 2048x1536
-PASS  Level banner @ 2960x1440
-PASS  Level banner @ 1600x720
+PASS  Level banner @ 2960x1440  (1 warn)
+  warn  small button (597x132 px < 148): WP15 Level banner/SafeArea/Card/Btn_Continue
+PASS  Level banner @ 1600x720  (1 warn)
+  warn  small button (299x66 px < 80): WP15 Level banner/SafeArea/Card/Btn_Continue
 SKIP  Result victory: not buildable in edit mode (InvalidOperationException: The following game object is invoking the DontDestroyOnLoad method: Wp15Confetti. Notice that DontDestroyOnLoad can only be used in play mode and, as such, cannot be part of an editor script.)
-PASS  Result police @ 1920x1080 [PRIMARY 16:9]  (5 warn)
-  warn  small button (43x43 px < 96): ResultPopup/Safe/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (43x43 px < 96): ResultPopup/Safe/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (43x43 px < 96): ResultPopup/Safe/CurrencyBar/Chip_intel/IconBtn_Add_intel
-  warn  small button (43x43 px < 96): ResultPopup/Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems
-PASS  Result police @ 2400x1080  (5 warn)
-  warn  small button (43x43 px < 120): ResultPopup/Safe/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (43x43 px < 120): ResultPopup/Safe/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (43x43 px < 120): ResultPopup/Safe/CurrencyBar/Chip_intel/IconBtn_Add_intel
-  warn  small button (43x43 px < 120): ResultPopup/Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems
-PASS  Result police @ 2340x1080  (5 warn)
-  warn  small button (43x43 px < 117): ResultPopup/Safe/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (43x43 px < 117): ResultPopup/Safe/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (43x43 px < 117): ResultPopup/Safe/CurrencyBar/Chip_intel/IconBtn_Add_intel
-  warn  small button (43x43 px < 117): ResultPopup/Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems
-PASS  Result police @ 2778x1284  (5 warn)
-  warn  small button (51x51 px < 139): ResultPopup/Safe/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (51x51 px < 139): ResultPopup/Safe/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (51x51 px < 139): ResultPopup/Safe/CurrencyBar/Chip_intel/IconBtn_Add_intel
-  warn  small button (51x51 px < 139): ResultPopup/Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems
-PASS  Result police @ 2048x1536  (5 warn)
-  warn  small button (46x46 px < 102): ResultPopup/Safe/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (46x46 px < 102): ResultPopup/Safe/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (46x46 px < 102): ResultPopup/Safe/CurrencyBar/Chip_intel/IconBtn_Add_intel
-  warn  small button (46x46 px < 102): ResultPopup/Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems
-PASS  Result police @ 2960x1440  (5 warn)
-  warn  small button (58x58 px < 148): ResultPopup/Safe/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (58x58 px < 148): ResultPopup/Safe/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (58x58 px < 148): ResultPopup/Safe/CurrencyBar/Chip_intel/IconBtn_Add_intel
-  warn  small button (58x58 px < 148): ResultPopup/Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems
-PASS  Result police @ 1600x720  (5 warn)
-  warn  small button (29x29 px < 80): ResultPopup/Safe/CurrencyBar/Chip_cash/IconBtn_Add_cash
-  warn  small button (29x29 px < 80): ResultPopup/Safe/CurrencyBar/Chip_supplies/IconBtn_Add_supplies
-  warn  small button (29x29 px < 80): ResultPopup/Safe/CurrencyBar/Chip_intel/IconBtn_Add_intel
-  warn  small button (29x29 px < 80): ResultPopup/Safe/CurrencyBar/Chip_gems/IconBtn_Add_gems
+PASS  Result police @ 1920x1080 [PRIMARY 16:9]
+PASS  Result police @ 2400x1080  (1 warn)
+  warn  small button (944x99 px < 120): ResultScreen/Safe/Panel/Buttons/Btn_Continue
+PASS  Result police @ 2340x1080  (1 warn)
+  warn  small button (944x99 px < 117): ResultScreen/Safe/Panel/Buttons/Btn_Continue
+PASS  Result police @ 2778x1284  (1 warn)
+  warn  small button (1122x118 px < 139): ResultScreen/Safe/Panel/Buttons/Btn_Continue
+PASS  Result police @ 2048x1536
+PASS  Result police @ 2960x1440  (1 warn)
+  warn  small button (1259x132 px < 148): ResultScreen/Safe/Panel/Buttons/Btn_Continue
+PASS  Result police @ 1600x720  (1 warn)
+  warn  small button (629x66 px < 80): ResultScreen/Safe/Panel/Buttons/Btn_Continue
 
-PRIMARY 1920x1080 (16:9): 7 screen(s) FAIL
-RESULT: 119 pass / 49 fail / 1083 warn / 1 not buildable in edit mode (layout maths, not a device check)
+PRIMARY 1920x1080 (16:9): PASS
+RESULT: 168 pass / 0 fail / 777 warn / 1 not buildable in edit mode (layout maths, not a device check)

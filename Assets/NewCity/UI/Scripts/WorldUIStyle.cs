@@ -11,7 +11,7 @@ namespace HooliganManager.NewCity.UI
     {
         public static readonly Color Police = new Color(0.36f, 1f, 0.32f);      // green selection / own units
         public static readonly Color Home = new Color(1f, 0.24f, 0.2f);         // home crowd red
-        public static readonly Color Rival = new Color(0.3f, 0.56f, 1f);        // rival blue
+        public static readonly Color Rival = new Color(1f, 0.33f, 0.27f);        // 25 Dec: rivals are red everywhere (outline, minimap, tutorial text); blue is police
         public static readonly Color Neutral = new Color(0.92f, 0.94f, 0.96f);
         public static readonly Color Alert = new Color(1f, 0.16f, 0.12f);
         public static readonly Color Amber = new Color(1f, 0.68f, 0.1f);

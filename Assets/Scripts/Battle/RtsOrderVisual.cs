@@ -22,7 +22,9 @@ public sealed class RtsOrderVisual : MonoBehaviour
     public static void Attack(EnemyController target,IEnumerable<AgentController> members)
     {
         var visual=new GameObject("Attack target").AddComponent<RtsOrderVisual>();visual.crew=members.ToList();visual.attackTarget=target;
-        visual.transform.position=target.transform.position;Pin(visual.transform,target.transform.position,"ATTACK",LandscapeUI.Gold);
+        visual.transform.position=target.transform.position;
+        if(NewCityHooligan.Active){ZoneVolumeFactory.BuildFlatCircle(visual.transform,"Boundary",1.1f,.12f,new Color(1f,.25f,.2f,1f),true,4);return;}   // 25 Dec: one plain red ring under the man they go for
+        Pin(visual.transform,target.transform.position,"ATTACK",LandscapeUI.Gold);
     }
     public static int Scout(Vector3 point,IEnumerable<AgentController> members)
     {

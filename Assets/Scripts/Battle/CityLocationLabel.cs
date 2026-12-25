@@ -106,6 +106,7 @@ public static class WorldButtonLayer
 
     public static bool ChoiceCovers(Rect pin)
     {
+        var f = Frame(); if (f && HooliganManager.UIKit.Wp15.Wp15SimpleHud.Enabled && pin.yMax > f.rect.height - HooliganManager.UIKit.Wp15.Wp15RtsHud.CommandsTop * f.rect.height / 1080f - 4f && pin.xMax > f.rect.width * .24f && pin.xMin < f.rect.width) return true;   // 25 Dec: never on the command tiles or the minimap
         if (choiceFrameStamp < Time.frameCount - 1) return false;
         for (int i = 0; i < choiceCovers.Count; i++)
             if (choiceCovers[i].Overlaps(pin)) return true;

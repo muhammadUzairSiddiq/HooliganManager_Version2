@@ -158,7 +158,7 @@ namespace HooliganManager.UIKit.Wp15
         public void SetCommands(Wp15Command[] list, int perRow = 6, float tile = 144f)
         {
             if (commands != null) foreach (var c in commands) if (c) Destroy(c.gameObject);
-            var old = (RectTransform)Safe.Find("Commands"); if (old) { old.name = "Commands (old)"; Destroy(old.gameObject); }
+            var old = (RectTransform)Safe.Find("Commands"); if (old) { old.name = "Commands (old)"; old.gameObject.SetActive(false); if (Application.isPlaying) Destroy(old.gameObject); else DestroyImmediate(old.gameObject); }
             lastPerRow = perRow; lastTile = tile;
             int cols = Mathf.Clamp(Mathf.Min(perRow, list.Length), 1, 12), rowsN = Mathf.CeilToInt(list.Length / (float)cols);
             float step = tile + 16f, rowH = tile + 12f;
@@ -185,11 +185,25 @@ namespace HooliganManager.UIKit.Wp15
         public void FilterCommands(Func<int, bool> visible)
         {
             if (commands == null || commands.Length == 0) return;
+            lastFilter = visible; CancelInvoke(nameof(Reflow)); if (isActiveAndEnabled) Invoke(nameof(Reflow), 1.2f);   // the tiles' entry motion can put them back on their old spots (gap between MOVE and STOP)
+            Lay(visible);
+        }
+        /// <summary>Top edge of the command tiles (canvas units from the bottom): cards and edge avatars stay above it.</summary>
+        public static float CommandsTop = 180f;
+        const float MinimapReach = 665f;
+        Func<int, bool> lastFilter;
+        void Reflow() { if (lastFilter != null) Lay(lastFilter); }
+        void Lay(Func<int, bool> visible)
+        {
             var barRt = (RectTransform)Safe.Find("Commands"); if (!barRt) return;
             int n = 0; for (int i = 0; i < commands.Length; i++) if (commands[i] && visible(i)) n++;
             int cols = Mathf.Clamp(Mathf.Min(lastPerRow, Mathf.Max(1, n)), 1, 12), rowsN = Mathf.Max(1, Mathf.CeilToInt(n / (float)cols));
             float step = lastTile + 16f, rowH = lastTile + 12f;
             barRt.sizeDelta = new Vector2(cols * step, rowsN * rowH);
+            CommandsTop = 32f + rowsN * rowH;
+            // 25 Dec: on 16:9 the wide first row ran under the minimap: slide the bar left just enough (MinimapReach = its width + margin on this canvas)
+            float over = cols * step * .5f + MinimapReach - Safe.rect.width * .5f;
+            barRt.anchoredPosition = new Vector2(-Mathf.Max(0f, over), barRt.anchoredPosition.y);
             int j = 0;
             for (int i = 0; i < commands.Length; i++)
             {

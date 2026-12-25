@@ -20,7 +20,7 @@ namespace HooliganManager.UIKit.Wp15
         static Wp15Fx runner;
         Image flash, vignette; RectTransform bannerRt; Image bannerRibbon; TextMeshProUGUI bannerText; CanvasGroup bannerGroup;
         float flashStart = -10f, flashLife = .2f, flashPeak = .7f;
-        float vigStart = -10f, vigPeak;
+        float vigStart = -10f, vigPeak; static float lastBuzz = -10f;
         float slowEnd = -1f, slowPrevScale = 1f; bool slowActive;
         float bannerHideAt = -1f;
 
@@ -98,9 +98,12 @@ namespace HooliganManager.UIKit.Wp15
         {
             if (!Live) return; var r = R; if (!r) return;
             float now = Time.unscaledTime;
-            r.vigPeak = Mathf.Clamp(Mathf.Max(strength, now - r.vigStart < .5f ? r.vigPeak : 0f), .25f, .85f);
+            // 25 Dec: during a fight this fired 4 times a second: the whole screen stayed red and the phone kept buzzing.
+            // One light pulse, then a pause.
+            if (now - r.vigStart < 1.6f) return;
+            r.vigPeak = Mathf.Clamp(strength * .2f, .06f, .16f);
             r.vigStart = now; r.vignette.gameObject.SetActive(true);
-            Haptics.Medium();
+            if (now - lastBuzz > 4f) { lastBuzz = now; Haptics.Medium(); }
         }
 
         /// <summary>Scene-start banner: slams in, holds <paramref name="hold"/> s, slides out. Police = blue ribbon, Hooligan = green.</summary>

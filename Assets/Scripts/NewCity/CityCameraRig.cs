@@ -34,7 +34,8 @@ namespace HooliganManager.NewCity
             // frame never shows past its ground + backdrop ring (MaxFor).
             // 20 Dec developer: zoom-out cut again so about half as much city is on screen at once (ground area ~ distance^2:
             // 90 -> 60 m max is 44% of the old area; default 76 -> 54 m). Mobile draw calls, triangles and memory.
-            public const float Yaw = 45f, Fov = 40f, Default = 54f, Min = 26f, Max = 60f;
+            // 25 Dec developer (asked twice): characters bigger, the default view starts closer (54 -> 38 m) and zooms in to 16 m.
+            public const float Yaw = 45f, Fov = 40f, Default = 38f, Min = 16f, Max = 60f;
             public static readonly Vector3 Pitch = new Vector3(44f, 37f, 35f);
         }
 
@@ -133,6 +134,14 @@ namespace HooliganManager.NewCity
             point.y = 0; inertia = Vector3.zero;
             if (instant) { glideT = 1; focus = Clamp(point); ApplyPose(); return; }
             glideFrom = focus; glideTo = Clamp(point); glideT = 0;
+        }
+
+        Vector3 followVelocity;
+        /// <summary>25 Dec tutorial director: called every frame, eases the focus after a moving point (no restarted glide = no jerks).</summary>
+        public void FollowTo(Vector3 point, float smooth = .35f)
+        {
+            point.y = 0; glideT = 1; inertia = Vector3.zero;
+            focus = Vector3.SmoothDamp(focus, Clamp(point), ref followVelocity, smooth, Mathf.Infinity, Time.unscaledDeltaTime);
         }
 
         public void ResetZoom() { SetDistance(defaultDistance, true); }

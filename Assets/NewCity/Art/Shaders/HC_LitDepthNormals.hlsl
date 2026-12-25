@@ -37,6 +37,7 @@ Varyings DepthNormalsVertex(Attributes input)
     return o;
 }
 
+#include "HC_SeeThrough.hlsl"
 void DepthNormalsFragment(
     Varyings input
     , out half4 outNormalWS : SV_Target0
@@ -51,6 +52,7 @@ void DepthNormalsFragment(
     AlphaDiscard(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a, _Cutoff);
 #endif
     LODFadeCrossFade(input.positionCS);
+    HCSeeThrough(input.positionCS);
     outNormalWS = half4(PackNormalWSToTexture(NormalizeNormalPerPixel(input.normalWS)), 0.0);
 #ifdef _WRITE_RENDERING_LAYERS
     outRenderingLayers = EncodeMeshRenderingLayer();

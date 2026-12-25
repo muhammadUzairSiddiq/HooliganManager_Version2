@@ -210,6 +210,31 @@ public class EnemyController : MonoBehaviour
         isHostile = assignedCrew.Count > 0;
     }
     public Transform defenceObjective;
+    /// <summary>25 Dec: a firm the player calls out turns and fights; it used to keep marching at a pace the crew could not catch.</summary>
+    public void CallOut(float seconds) { calledOut = Time.time + seconds; arriving = false; if (firmName == "POLICE" || PoliceIntervention.HoldsRival(this)) return; if (escortActive) EndEscort(); if (holdFire) HoldFire(false); if (_nav && _nav.enabled && _nav.isOnNavMesh) _nav.isStopped = false; }   // the march left him on hold with nobody to release him
+    public bool CalledOut => Time.time < calledOut;
+    /// <summary>Safety net: standing in a closed back yard (no way out on foot) he is put on the pavement of the nearest street before the fight. Returns true when he was moved.</summary>
+    public bool LeaveYard()
+    {
+        if (!_nav || !_nav.enabled || !_nav.isOnNavMesh || PoliceIntervention.HoldsRival(this)) return false;
+        var open = HooliganManager.NewCity.NavIntegrity.StreetSide(transform.position);
+        if ((open - transform.position).sqrMagnitude < 4f) return false;
+        var side = UnityEngine.Random.insideUnitCircle * 2.5f;   // nine lads do not land on one spot
+        if (NavMesh.SamplePosition(open + new Vector3(side.x, 0f, side.y), out var free, 1.5f, NavMesh.AllAreas)) open = HooliganManager.NewCity.NavIntegrity.StreetSide(free.position);
+        return _nav.Warp(open);
+    }
+    /// <summary>Called out and walking to one lad with nobody near yet: he keeps that lad, else he turns round each time another lad is nearer in a straight line.</summary>
+    bool OnHisWay()
+    {
+        if (!CalledOut || !_targetPlayer || !_targetPlayer.IsAlive || BattleManager.instance == null) return false;
+        foreach (var lad in BattleManager.instance.PlayerAgents)
+            if (lad && lad.IsAlive && (lad.transform.position - transform.position).sqrMagnitude < 225f) return false;
+        return true;
+    }
+#if UNITY_EDITOR
+    public string DebugState => $"called {CalledOut} hostile {isHostile} aggro {_hasAggro} target {TargetTransform?.name} held {holdFire} escort {escortActive} sim {simulationActive} arriving {arriving} cine {_cinematicIdle} police {PoliceIntervention.HoldsRival(this)} role {MatchdayRole}";
+#endif
+    float calledOut = -1f;
     public MatchdayUnitRole MatchdayRole { get; private set; }
     public string MatchdayGroupName { get; private set; }
 
@@ -431,7 +456,7 @@ public class EnemyController : MonoBehaviour
             { arriving=false; SetGangCenter(rally); GenerateAmbientPatrolPoints(); }
             return;
         }
-        if(defenceObjective && _nav && _nav.enabled && _nav.isOnNavMesh)
+        if(defenceObjective && Time.time > calledOut && _nav && _nav.enabled && _nav.isOnNavMesh)
         {
             var nearby=BattleManager.instance?.GetNearestAgent(transform.position);
             if(!nearby || Vector3.Distance(nearby.transform.position,transform.position)>12)
@@ -507,7 +532,7 @@ public class EnemyController : MonoBehaviour
             
             if (isHostile)
             {
-                if (MatchdayRole != MatchdayUnitRole.None)
+                if (MatchdayRole != MatchdayUnitRole.None && !(CalledOut && MatchdayRole == MatchdayUnitRole.RivalSupporter))
                 {
                     UpdateMatchdayTarget();
                 }
@@ -573,17 +598,18 @@ public class EnemyController : MonoBehaviour
                             ClearTarget();
                         }
                     }
-                    else
+                    else if (!OnHisWay())
                     {
-                        var nearestPlayer = BattleManager.instance?.GetSpreadTarget(this, detectionRadius);
+                        float reach = CalledOut ? 160f : detectionRadius;   // called out from farther than he can see: he comes for the crew instead of walking on
+                        var nearestPlayer = BattleManager.instance?.GetSpreadTarget(this, reach);
                         if (nearestPlayer != null && nearestPlayer.IsAlive)
                         {
                             float distToPlayer = Vector3.Distance(transform.position, nearestPlayer.transform.position);
-                            if (distToPlayer <= detectionRadius)
+                            if (distToPlayer <= reach)
                             {
                                 SetTarget(nearestPlayer);
                             }
-                            else if (_hasAggro && distToPlayer > detectionRadius * 1.5f)
+                            else if (_hasAggro && distToPlayer > reach * 1.5f)
                             {
                                 ClearTarget();
                                 _nav.ResetPath();
@@ -677,9 +703,9 @@ public class EnemyController : MonoBehaviour
             fightPush = Vector3.zero;
             _nav.stoppingDistance = .2f; // the slot already sits at arm's length
             if (_nav.enabled && !_nav.pathPending && (!_nav.hasPath || Time.time >= nextPursuitRefresh &&
-                (pursuitAnchor - TargetTransform.position).sqrMagnitude > .36f))
+                (pursuitAnchor - TargetTransform.position).sqrMagnitude > CombatSpacing.RouteMoved(dist)))
             {
-                nextPursuitRefresh = Time.time + .25f;
+                nextPursuitRefresh = Time.time + CombatSpacing.RouteEvery(dist);
                 pursuitAnchor = TargetTransform.position;
                 _nav.SetDestination(CombatSpacing.ApproachPoint(transform, pursuitAnchor, GameplayTuning.MeleeRange(AttackRange)));
             }
@@ -821,7 +847,7 @@ public class EnemyController : MonoBehaviour
         if(attacker is AgentController)RivalSettlement.Break(firmName);
         if (amount > 0) StreetCombatPresentation.Hit(transform.position);
         float hpBeforeHit = CurrentHp;
-        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * Mathf.Clamp(FightPace, 0.2f, 1f) * GameplayTuning.FightScale);
+        CurrentHp = Mathf.Max(0, CurrentHp - Mathf.Max(0, amount) * Mathf.Clamp(FightPace, 0.2f, 1.6f) * GameplayTuning.FightScale);
         float lostHp = hpBeforeHit - CurrentHp; bool heavyBlow = lostHp >= Mathf.Max(1f, MaxHp) * .18f;
         FightFeel.Hit(transform.position, lostHp, lostHp / Mathf.Max(1f, MaxHp), heavyBlow || (_hitsTaken + 1) % 4 == 0, false, GetHashCode());
         healthBar?.SetHealth(CurrentHp, MaxHp);

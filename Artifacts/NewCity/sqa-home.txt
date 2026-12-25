@@ -1,0 +1,73 @@
+SQA home: people 59, samples 9225, people inside a building 0, ground holes 0, errors 0, runner ok  2026-12-25T10:12:55
+Editor Play mode, isolated save.
+
+INSIDE A BUILDING:
+OFF THE NAVMESH (> 1 m):
+   0.0  running home 1920x1080
+   2.4  shot start
+   7.2  shot walk
+  11.5  shot edge_avatars
+  13.0  nearest rival EAST END CREW 48 m
+  13.0    firm East End Crew None: 9 up, 0 in a closed yard at (-72, 0, -206)
+  13.0    firm West Lions None: 9 up, 0 in a closed yard at (-46, 0, -166)
+  13.0    firm Green Street Boys None: 9 up, 0 in a closed yard at (-112, 0, -208)
+  13.0    firm Northside Boys None: 9 up, 0 in a closed yard at (20, 0, -201)
+  13.0    firm South City Firm None: 9 up, 0 in a closed yard at (-113, 0, -210)
+  13.0    firm EAST END CREW RivalSupporter: 3 up, 0 in a closed yard at (2, 0, 4)
+  13.0    path mask -1 (-17, 0, -51) -> (1, 0, 2): True PathComplete 8 corners: (-17, 0, -51) (-17, 0, -50) (-15, 0, -50) (-15, 0, -49) (-3, 0, -29) (-3, 0, -22) (-4, 0, -8) (1, 0, 2)
+  13.0    path mask -1 (1, 0, 2) -> (-17, 0, -51): True PathComplete 8 corners: (1, 0, 2) (-1, 0, -7) (-3, 0, -17) (-3, 0, -29) (-15, 0, -49) (-15, 0, -50) (-17, 0, -50) (-17, 0, -51)
+  13.0    path mask -1 (-17, 0, -51) -> (1, 0, 2): True PathComplete 8 corners: (-17, 0, -51) (-17, 0, -50) (-15, 0, -50) (-15, 0, -49) (-3, 0, -29) (-3, 0, -22) (-4, 0, -8) (1, 0, 2)
+  13.0    path mask -1 (1, 0, 2) -> (-17, 0, -51): True PathComplete 8 corners: (1, 0, 2) (-1, 0, -7) (-3, 0, -17) (-3, 0, -29) (-15, 0, -49) (-15, 0, -50) (-17, 0, -50) (-17, 0, -51)
+  13.0    loaded Area A6 North End at (250, 0, 220), Area A1 Market Street at (0, 0, 0), Area A8 Old Town at (-220, 0, 0), Area A2 Stadium Quarter at (250, 0, 0), Area A7 East Docks at (250, 0, -220), Area A1 Market Street at (0, 0, 0), Area A3 Civic Square at (0, 0, 190), Area A4 Railway Station Yard at (0, 0, -180)
+  13.0     map z 010 ooo...........oooooo.................xxxxxxxxxxxxxxx...oooooo
+  13.0     map z 005 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooooo
+  13.1     map z 000 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooooo
+  13.1     map z -005 oooooooooooooooooooooooooooooooooo.....................oooooo
+  13.1     map z -010 ..............oooooo...................................oooooo
+  13.1     map z -015 ..............oooooo..............xxxxxxooooooooooooooooooooo
+  13.1     map z -020 .xxxxxxxxxx...oooooo...xxxxxxxx...ooooooooooooooooooooooooooo
+  13.2     map z -025 .xxxxxxxxxx...oooooo...xxxxxxxx...ooooooo...ooooooooooooooooo
+  13.2     map z -030 .xxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
+  13.2     map z -035 .xxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
+  13.2     map z -040 .xxxxxxxxxx...oooooo...xxxxxxxx......xxxxxxxxxxxxxxx...oooooo
+  13.3     map z -045 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
+  13.3     map z -050 ooooooooooooooooooooooooo.oooooooo...xxxxxxxxxxxxxxx...oooooo
+  13.3     map z -055 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooo..
+  13.3     map z -060 oooooooooooooooooooooooooooooooooo...xxxxxxxxxxxxxxx...oooo..
+  13.3     map z -065 oooooooooooooooooooooooooooooooooo.....................oooooo
+  13.3     map z -070 ..............oooooo...................................oooooo
+  13.3     map z -075 ..............oooooo..............oooooo....o.ooooooooooooooo
+  13.4     map z -080 xxxxxxxxxxx...oooooo...xxxxxxxx...ooooooooooooooooooooooooooo
+  13.4     map z -085 xxxxxxxxxxx...oooooo...xxxxxxxx...oo.ooo.ooo.oooo.o.ooooooooo
+  13.4     map z -090 xxxxxxxxxxx...oooooo...xxxxxxxx........................oooooo
+  13.4     map z -095 ..............oooooo...................................oooooo
+  13.4     map z -100 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
+  13.4     map z -105 ..............oooooo.................xxxxxxxxxxxxxxx...oooooo
+  13.5     map z -110 ooooooooooooooooooooooo.o.o....ooo...xxxxxxxxxxxxxxx...oooooo
+  13.5     map z -115 oooooooooooooooooooooooooooooooooo.....................oooooo
+  13.5     map z -120 ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
+  13.5     map z -125 ...............oooo...................................ooooooo
+  13.5     map z -130 ...............oooo...................................ooooooo
+  13.5    costs 1 1 2 3 1 1 1 1 on area 1
+  13.5     line (-17, 0, -51) (-17, 0, -51) area 1 PathComplete
+  13.5     line (-9, 0, -26) (-9, 0, -26) area 1 PathComplete
+  13.5     line (-1, 0, -2) (-1, 0, -2) area 8 PathComplete
+  15.3  shot choice_card
+  18.3  shot fight0
+  19.7    rival 19 m from the crew, speed 8.1, crew AutoAttacking speed 4.1, rivals up 3 | crew at (-6, 0, -35) to (-2, 0, -12) path PathComplete left Infinity, rival at (-4, 0, -8) to (-3, 0, -21) PathComplete | hp rivals 210/70 each, crew 480 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  21.4  shot fight1
+  24.3    rival 6 m from the crew, speed 4.6, crew AutoAttacking speed 4.1, rivals up 3 | crew at (-3, 0, -29) to (-2, 0, -12) path PathComplete left 22, rival at (-5, 0, -16) to (-2, 0, -16) PathComplete | hp rivals 207/70 each, crew 478 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  26.1  shot fight2
+  27.4    rival 2 m from the crew, speed 2.8, crew AutoAttacking speed 2.5, rivals up 3 | crew at (-2, 0, -24) to (-4, 0, -18) path PathComplete left 3, rival at (-3, 0, -18) to (-1, 0, -22) PathComplete | hp rivals 201/70 each, crew 475 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  29.2  shot fight3
+  30.4    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 3 | crew at (-3, 0, -21) to (-3, 0, -21) path PathComplete left 0, rival at (-3, 0, -20) to (-3, 0, -20) PathComplete | hp rivals 173/70 each, crew 472 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  32.1  shot fight4
+  33.4    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 3 | crew at (-4, 0, -21) to (-4, 0, -21) path PathComplete left 0, rival at (-3, 0, -20) to (-3, 0, -20) PathComplete | hp rivals 114/70 each, crew 472 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  35.2  shot fight5
+  36.5    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 3 | crew at (-4, 0, -21) to (-4, 0, -21) path PathComplete left 0, rival at (-3, 0, -20) to (-2, 0, -20) PathComplete | hp rivals 46/70 each, crew 472 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  38.2  shot fight6
+  39.6    rival 3 m from the crew, speed 0.0, crew AutoAttacking speed 0.0, rivals up 2 | crew at (-4, 0, -21) to (-4, 0, -21) path PathComplete left 0, rival at (-3, 0, -20) to (-3, 0, -20) PathComplete | hp rivals 12/70 each, crew 472 | called True hostile True aggro True target PlayerAgent(Clone) held False escort False sim True arriving False cine False police False role RivalSupporter
+  41.2  shot cross0
+  44.4  shot cross1
+  47.5  shot cross2
+  50.4  shot cross3

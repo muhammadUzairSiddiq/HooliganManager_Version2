@@ -45,6 +45,7 @@ namespace HooliganManager.UIKit.Wp15
             if (!Enabled || !op) return false;
             if (PlayerPrefs.GetInt(OldReplayKey, 0) == 1) Wp15Ftue.ResetProgress(Id);   // a replay always starts at step 1
 
+            op.HoldReactions = true;   // until the shift ends: every step finds the whole team free
             var orders = new List<TeamTask>();
             op.OnOrder += (t, task) => orders.Add(task);
             PoliceTeam teamA = null; CrowdGroup home = null, away = null; CrowdPerson offender = null;
@@ -77,7 +78,8 @@ namespace HooliganManager.UIKit.Wp15
 
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Teams", Instruction = "Tap DEPLOY, then TEAM A",
+                Goal = "Teams", Instruction = "Tap DEPLOY, then TEAM A", Zoom = 28f,
+                Say = () => op.Stage == PoliceOperation.Phase.Briefing ? "Tap DEPLOY" : "Tap TEAM A",
                 Line = "You don't steer officers one by one. You order teams. Deploy, then pick Team A.",
                 Result = "Team A is yours. Officers follow the team's order on their own.", Unlock = "team_cards",
                 // PoliceHud.cs:168 "Button DEPLOY" (briefing), PoliceScreenHud.cs:120 "TeamA".
@@ -87,7 +89,8 @@ namespace HooliganManager.UIKit.Wp15
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Patrol", Instruction = "PATROL, then tap the street",
+                Goal = "Patrol", Instruction = "PATROL, then tap the street", Zoom = 28f,
+                Say = () => !op.Selected ? "Tap TEAM A" : op.PendingTask == TeamTask.Patrol ? "Now tap the street" : "Tap PATROL",
                 Line = "A visible patrol calms the street. Tap PATROL, then tap where they should walk.",
                 Result = "They walk the beat until you change it. One arrow shows the objective.", Unlock = "patrol",
                 Enter = () => orders.Clear(),
@@ -99,7 +102,8 @@ namespace HooliganManager.UIKit.Wp15
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Intervene", Instruction = "Tap the call, then send Team A",
+                Goal = "Intervene", Instruction = "Tap the call, then send Team A", Zoom = 31f,
+                Say = () => !op.Selected ? "Tap TEAM A" : op.PendingTask == TeamTask.Intervene ? "Now tap the two groups" : "Tap INTERVENE",
                 Line = "Call coming in: two groups squaring up on the next street. Send Team A.",
                 Result = "On scene. Now keep them apart before it kicks off.", Unlock = "event_feed",
                 Enter = () =>
@@ -118,7 +122,8 @@ namespace HooliganManager.UIKit.Wp15
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Separate the groups", Instruction = "SEPARATE, then tap between them",
+                Goal = "Separate the groups", Instruction = "SEPARATE, then tap between them", Zoom = 28f,
+                Say = () => !op.Selected ? "Tap TEAM A" : op.PendingTask == TeamTask.Separate ? "Now tap between them" : "Tap SEPARATE",
                 Line = "They're squaring up. Tap SEPARATE, then tap between them. Team A forms a line and holds them apart.",
                 Result = "Line holds. Public order rises while nobody fights.", Unlock = "contain",
                 Enter = () => orders.Clear(),
@@ -128,29 +133,34 @@ namespace HooliganManager.UIKit.Wp15
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Arrest", Instruction = "ARREST, then tap the offender",
+                Goal = "Arrest", Instruction = "ARREST, then tap the offender", Zoom = 25f,
+                Say = () => offender && !offender.Arrestable ? "The team takes him down. Watch." : !op.Selected ? "Tap TEAM A" : op.PendingTask == TeamTask.Arrest ? "Now tap the offender" : "Tap ARREST",
+                Follow = () => offender ? offender.Position : (Vector3?)null,
                 Line = "One of them won't calm down. Tap ARREST, then tap him. Your team takes him down.",
                 Result = "Cuffed. Only arrest who you must: heavy hands anger the crowd.", Unlock = "arrest",
                 Enter = () => { arrests0 = op.Arrests; offender = PoliceScenarios.TutorialOffender(op, root); },
-                Button = () => op.Selected && offender && offender.Arrestable ? Wp15Ftue.FindButton("ARREST") : null,   // PoliceHud.cs:135; without a team the offender marker itself arrests (PoliceScenarios.Shift.cs:232)
-                WorldTarget = () => offender ? offender.Position + Vector3.up : (Vector3?)null, WorldSize = 170f,
+                Button = () => !offender || !offender.Arrestable ? null : !op.Selected ? Wp15Ftue.FindButton("TeamA") : op.PendingTask == TeamTask.Arrest ? null : Wp15Ftue.FindButton("ARREST"),   // PoliceHud.cs:135; without a team the offender marker itself arrests (PoliceScenarios.Shift.cs:232)
+                WorldTarget = () => offender && offender.Arrestable ? offender.Position + Vector3.up : (Vector3?)null, WorldSize = 190f,
                 Done = () => op.Arrests > arrests0 || (offender && offender.Current >= CrowdPerson.State.Cuffed),
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "Van", Instruction = "Escort to the van \u00B7 SEND VAN",
+                Goal = "Van", Instruction = "Escort to the van \u00B7 SEND VAN", Zoom = 27f,
+                Say = () => op.Vans.Any(v => v && v.Count > 0 && !v.Driving) ? "He is in. Tap SEND VAN" : "They walk him to the van. Watch.",
+                PointAtPrimary = () => op.Vans.Any(v => v && v.Count > 0 && !v.Driving),
+                Follow = () => offender ? offender.Position : (Vector3?)null,
                 Line = "Walk him to the van, then send it. He's booked at the station.",
                 Result = "Booked. Cells are limited: every arrest costs space.", Unlock = "vans",
                 Enter = () => booked0 = op.Booked + op.Bailed,
                 PrimaryLabel = "Send van",
                 Primary = () => { foreach (var v in op.Vans.ToList()) if (v && v.Count > 0 && !v.Driving) op.SendVan(v); },
                 // 23 Dec: spotlight the van he is walked to (the offender himself needs no tap here), then SEND VAN on the card
-                WorldTarget = () => { var van = op.Vans.FirstOrDefault(v => v && !v.Driving); return van ? van.transform.position + Vector3.up * 2f : offender ? offender.Position + Vector3.up : (Vector3?)null; }, WorldSize = 200f,
+                // 25 Dec: no ring on the van (it asked for a tap that did nothing): the camera follows the walk, then the hand points at SEND VAN
                 Done = () => op.Booked + op.Bailed > booked0 || (offender && offender.Current >= CrowdPerson.State.Booked),   // Book() bails instead when cells are full
             });
             cfg.Steps.Add(new Wp15FtueStep
             {
-                Goal = "End shift", Instruction = "END SHIFT \u00B7 read the report",
+                Goal = "End shift", Instruction = "Tap END SHIFT", PointAtPrimary = () => true,
                 Line = "That's the job. End the shift and read the report: it grades order, arrests and force.",
                 Result = "Shift over.", Unlock = "shift_report",
                 PrimaryLabel = "End shift",
