@@ -2,14 +2,14 @@
     "version": 2,
     "mission": 1,
     "rank": "Constable",
-    "xp": 220,
-    "budget": 6300,
+    "xp": 175,
+    "budget": 6350,
     "cells": 4,
-    "cellsUsed": 1,
+    "cellsUsed": 2,
     "vans": 2,
     "horses": 2,
-    "prisonersInTransit": 4,
-    "bookedTotal": 1,
+    "prisonersInTransit": 0,
+    "bookedTotal": 2,
     "bailedTotal": 0,
     "ringleadersBooked": 0,
     "intel": false,
@@ -76,12 +76,12 @@
             "operation": "TOWN HALL PROTEST",
             "area": "A3_CivicSquare",
             "grade": "B",
-            "publicOrder": 93,
-            "arrests": 4,
-            "booked": 1,
+            "publicOrder": 70,
+            "arrests": 1,
+            "booked": 2,
             "force": 0,
             "failed": false,
-            "when": "2026-12-24T12:29:34"
+            "when": "2026-12-25T19:41:53"
         }
     ]
 }

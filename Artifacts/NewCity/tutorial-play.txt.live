@@ -1,0 +1,125 @@
+   0.9  police save D:\HooliganManager_Version2\Artifacts\NewCity\tutorial-police-save.json
+   3.0  shot 01 menu
+   4.1  menu: no button Collect
+   4.1  menu tap Claim
+   5.9  shot 02 menu_Claim
+   6.2  menu tap Play|Start
+   7.9  shot 03 menu_Play
+   8.2  menu tap Police
+  10.7  shot 04 menu_Police
+   0.0  STAGE WP15 FTUE plevel3 step 1/7 | The call | That man robbed the shop.
+   2.0  STAGE WP15 FTUE plevel3 step 1/7 done | The call | That man robbed the shop.
+   2.1  STAGE WP15 FTUE plevel3 step 2/7 | Pick your team | Tap Team A
+   3.4  shot 05 tap_L3_2
+   3.6  real tap Police Mode (WP10)/PoliceCommandCanvas/Safe/Frame/Officers/OfficerRoster/Viewport/Content/TeamA
+   5.0  STAGE WP15 FTUE plevel3 step 3/7 | Arrest | Tap ARREST
+   6.4  shot 06 tap_L3_3
+   6.6  real tap WP15 Police HUD/SafeArea/Commands/Button ARREST
+   7.8  STAGE WP15 FTUE plevel3 step 4/7 | Arrest | Now tap the thief
+   9.3  camera 24 m (step asks 27), fov 40, at (-49, 1, 6) open ground True, drawn in front: nothing, target at 0.50,0.42, blockers: none
+   9.3  shot 07 tap_L3_4
+   9.4  real tap WP15 FTUE plevel3/WP15 FTUE coach/Veil
+  10.6  STAGE WP15 FTUE plevel3 step 5/7 | The chase | He runs! Your officers go after him.
+  10.6     chase at 0.50,0.50 seen True man Free (-49, 0, 6)
+  11.1     chase at 0.49,0.49 seen True man Free (-49, 0, 6)
+  11.7     chase at 0.49,0.49 seen True man Free (-49, 0, 6)
+  12.2     chase at 0.49,0.49 seen True man Free (-49, 0, 6)
+  12.8     chase at 0.49,0.49 seen True man Free (-49, 0, 6)
+  13.1  shot 08 watch_L3_5
+  13.3     chase at 0.49,0.49 seen True man Free (-49, 0, 6)
+  13.9     chase at 0.49,0.49 seen True man Free (-49, 0, 6)
+  14.4     chase at 0.49,0.49 seen True man Fleeing (-49, 0, 6)
+  15.0     chase at 0.46,0.47 seen True man Fleeing (-52, 0, 6)
+  15.5     chase at 0.46,0.46 seen True man Fleeing (-55, 0, 6)
+  15.6  shot 09 watch_L3_5
+  16.1     chase at 0.46,0.45 seen True man Fleeing (-58, 0, 5)
+  16.6     chase at 0.46,0.45 seen True man Fleeing (-62, 0, 5)
+  17.2     chase at 0.46,0.45 seen True man Fleeing (-65, 0, 5)
+  17.7     chase at 0.46,0.45 seen True man Fleeing (-68, 0, 4)
+  18.2  shot 10 watch_L3_5
+  18.3     chase at 0.46,0.45 seen True man Fleeing (-71, 0, 4)
+  18.8     chase at 0.46,0.45 seen True man Fleeing (-75, 0, 4)
+  19.4     chase at 0.47,0.47 seen True man Fleeing (-76, 0, 4)
+  19.9     chase at 0.48,0.48 seen True man Fleeing (-76, 0, 4)
+  20.4     chase at 0.48,0.48 seen True man Fleeing (-77, 0, 3)
+  20.7  shot 11 watch_L3_5
+  21.0     chase at 0.49,0.49 seen True man Fleeing (-78, 0, 3)
+  21.5     chase at 0.50,0.50 seen True man Fleeing (-78, 0, 3)
+  22.1     chase at 0.50,0.49 seen True man Fleeing (-78, 0, 3)
+  22.6     chase at 0.50,0.50 seen True man Held (-78, 0, 3)
+  23.2     chase at 0.50,0.50 seen True man Held (-78, 0, 3)
+  23.3  shot 12 watch_L3_5
+  23.7     chase at 0.50,0.50 seen True man Held (-78, 0, 3)
+  24.3     chase at 0.50,0.50 seen True man Held (-78, 0, 3)
+  24.8     chase at 0.50,0.50 seen True man Held (-78, 0, 3)
+  25.4     chase at 0.50,0.50 seen True man Held (-78, 0, 3)
+  25.8  shot 13 watch_L3_5
+  25.9     chase at 0.50,0.50 seen True man Held (-78, 0, 3)
+  26.5     chase at 0.50,0.50 seen True man Held (-78, 0, 3)
+  26.9  STAGE WP15 FTUE plevel3 step 5/7 done | The chase | Cuffed. Now to the van.
+  27.1     chase at 0.50,0.51 seen True man Cuffed (-78, 0, 3)
+  27.6     chase at 0.50,0.50 seen True man Cuffed (-78, 0, 3)
+  28.1  STAGE WP15 FTUE plevel3 step 6/7 | To the van | They walk him to the van.
+  28.2     chase at 0.50,0.50 seen True man Cuffed (-78, 0, 3)
+  28.7     chase at 0.50,0.50 seen True man Escorted (-78, 0, 3)
+  29.2     chase at 0.51,0.51 seen True man Escorted (-77, 0, 3)
+  29.8     chase at 0.51,0.51 seen True man Escorted (-77, 0, 3)
+  30.3     chase at 0.51,0.51 seen True man Escorted (-76, 0, 3)
+  30.7  shot 14 watch_L3_6
+  30.9     chase at 0.51,0.51 seen True man Escorted (-75, 0, 3)
+  31.4     chase at 0.50,0.51 seen True man Escorted (-75, 0, 3)
+  32.0     chase at 0.50,0.50 seen True man Escorted (-75, 0, 3)
+  32.5     chase at 0.50,0.50 seen True man Escorted (-75, 0, 3)
+  33.1     chase at 0.58,0.68 seen True man Escorted (-75, 0, 3)
+  33.2  shot 15 watch_L3_6
+  33.6     van driving doors open False bodies shown 1
+  33.6  shot 16 van
+  33.6     chase at 0.48,0.50 seen True man Escorted (-75, 0, 3)
+  34.2     chase at 0.47,0.47 seen True man Escorted (-75, 0, 3)
+  34.4     van driving doors open False bodies shown 1
+  34.4  shot 17 van
+  34.8     chase at 0.48,0.46 seen True man Escorted (-75, 0, 3)
+  35.2     van driving doors open False bodies shown 1
+  35.2  shot 18 van
+  35.3     chase at 0.51,0.48 seen True man Escorted (-75, 0, 3)
+  35.7  shot 19 watch_L3_6
+  35.9     chase at 0.52,0.51 seen True man Escorted (-75, 0, 3)
+  36.0     van parked doors open False bodies shown 1
+  36.0  shot 20 van
+  36.4     chase at 0.50,0.50 seen True man Escorted (-75, 0, 3)
+  36.7     van parked doors open True bodies shown 1
+  36.7  shot 21 van
+  36.9     chase at 0.50,0.50 seen True man Escorted (-75, 0, 3)
+  37.5     van parked doors open True bodies shown 1
+  37.5  shot 22 van
+  37.5     chase at 0.50,0.50 seen True man Escorted (-75, 0, 3)
+  38.0     chase at 0.50,0.50 seen True man Escorted (-75, 0, 3)
+  38.3     van parked doors open True bodies shown 1
+  38.3  shot 23 van
+  38.3  shot 24 watch_L3_6
+  38.6     chase at 0.50,0.50 seen True man Escorted (-75, 0, 3)
+  39.1     van parked doors open True bodies shown 1
+  39.1  shot 25 van
+  39.2     chase at 0.50,0.50 seen True man Escorted (-75, 0, 3)
+  39.3  STAGE WP15 FTUE plevel3 step 6/7 done | To the van | He is in the van. Clean arrest.
+  39.7     chase at 0.50,0.50 seen True man InVan (-75, 0, 3)
+  40.3     chase at 0.50,0.50 seen True man InVan (-75, 0, 3)
+  40.5  STAGE WP15 FTUE plevel3 step 7/7 | Job done | The van takes him to the station. Your officers stay on the street.
+  40.8     chase at 0.51,0.51 seen True man InVan (-75, 0, 3)
+  41.3     chase at 0.53,0.50 seen True man InVan (-75, 0, 3)
+  41.9     chase at 0.59,0.50 seen True man InVan (-75, 0, 3)
+  42.4     chase at 0.65,0.49 seen True man InVan (-75, 0, 3)
+  43.0     chase at 0.46,0.46 seen True man InVan (-75, 0, 3)
+  43.1  shot 26 watch_L3_7
+  43.5     chase at 0.45,0.42 seen True man InVan (-75, 0, 3)
+  44.0     chase at 0.17,-0.18 seen True man InVan (-75, 0, 3)
+  44.6     chase at 0.06,-0.38 seen True man InVan (-75, 0, 3)
+  45.2     chase at 0.01,-0.45 seen True man InVan (-75, 0, 3)
+  45.6  shot 27 watch_L3_7
+  45.7     chase at -0.02,-0.49 seen True man InVan (-75, 0, 3)
+  46.2     chase at -0.08,-0.56 seen True man InVan (-75, 0, 3)
+  46.8     chase at -0.12,-0.62 seen True man InVan (-75, 0, 3)
+  47.0  STAGE WP15 FTUE plevel3 step 7/7 done | Job done | The street is calm again.
+  47.3     chase at -0.18,-0.68 seen True man InVan (-75, 0, 3)
+  47.9     chase at -0.23,-0.75 seen True man InVan (-75, 0, 3)
+  48.2  STAGE L3 no guide

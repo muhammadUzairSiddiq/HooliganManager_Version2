@@ -1,0 +1,162 @@
+{
+    "version": 2,
+    "mission": 1,
+    "rank": "Inspector",
+    "xp": 1555,
+    "budget": 2400,
+    "cells": 4,
+    "cellsUsed": 0,
+    "vans": 2,
+    "horses": 2,
+    "prisonersInTransit": 1,
+    "bookedTotal": 0,
+    "bailedTotal": 0,
+    "ringleadersBooked": 0,
+    "intel": false,
+    "checkpoint": "",
+    "missionGrades": [],
+    "shiftsDone": 0,
+    "bestShiftScore": 0,
+    "upCells": 0,
+    "upGarage": 0,
+    "upTraining": 0,
+    "tutorialDone": true,
+    "lesson": 7,
+    "teams": [
+        {
+            "letter": "A",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "B",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "C",
+            "unit": 1,
+            "size": 6,
+            "injured": 0
+        },
+        {
+            "letter": "M",
+            "unit": 2,
+            "size": 2,
+            "injured": 0
+        },
+        {
+            "letter": "K9",
+            "unit": 3,
+            "size": 2,
+            "injured": 0
+        },
+        {
+            "letter": "R",
+            "unit": 4,
+            "size": 3,
+            "injured": 0
+        },
+        {
+            "letter": "T",
+            "unit": 5,
+            "size": 3,
+            "injured": 0
+        }
+    ],
+    "firms": [
+        {
+            "name": "Riverside",
+            "strength": 16
+        },
+        {
+            "name": "Portgate",
+            "strength": 14
+        },
+        {
+            "name": "North End",
+            "strength": 10
+        }
+    ],
+    "history": [
+        {
+            "operation": "FIRST DAY ON THE BEAT",
+            "area": "A1_MarketStreet",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 0,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T18:50:34"
+        },
+        {
+            "operation": "A WORD ON THE CORNER",
+            "area": "A1_MarketStreet",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 0,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T18:50:44"
+        },
+        {
+            "operation": "CAUGHT RED-HANDED",
+            "area": "A1_MarketStreet",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 1,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T18:51:00"
+        },
+        {
+            "operation": "KEEP THEM APART",
+            "area": "A1_MarketStreet",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 0,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T18:51:09"
+        },
+        {
+            "operation": "EYES ON THE STREET",
+            "area": "A1_MarketStreet",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 0,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T18:51:18"
+        },
+        {
+            "operation": "MATCHDAY MORNING",
+            "area": "A2_StadiumQuarter",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 0,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T18:51:41"
+        },
+        {
+            "operation": "TOWN HALL PROTEST",
+            "area": "A3_CivicSquare",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 0,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T18:51:51"
+        }
+    ]
+}

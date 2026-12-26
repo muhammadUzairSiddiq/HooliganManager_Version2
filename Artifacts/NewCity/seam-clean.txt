@@ -1,0 +1,9 @@
+SEAM CLEAN seam-clean:report
+A1_MarketStreet: ground (x:-120.00, y:-100.00, width:240.00, height:200.00), neighbours E True W True N True S True; ring renderers []; combined 627953 tris, outside E 0 W 0 N 0 S 0; to remove 0
+A2_StadiumQuarter: ground (x:120.00, y:-120.00, width:260.00, height:240.00), neighbours E False W True N True S True; ring renderers []; combined 718364 tris, outside E 10094 W 0 N 0 S 0; to remove 0
+A3_CivicSquare: ground (x:-100.00, y:100.00, width:200.00, height:180.00), neighbours E False W False N False S True; ring renderers []; combined 518578 tris, outside E 17037 W 17730 N 16386 S 0; to remove 0
+A4_RailwayStationYard: ground (x:-120.00, y:-260.00, width:240.00, height:160.00), neighbours E True W False N True S True; ring renderers []; combined 472313 tris, outside E 0 W 5375 N 0 S 0; to remove 0
+A5_Seafront: ground (x:-180.00, y:-400.00, width:300.00, height:140.00), neighbours E True W False N True S False; ring renderers []; combined 324014 tris, outside E 0 W 17665 N 0 S 11094; to remove 0
+A6_NorthEnd: ground (x:140.00, y:120.00, width:220.00, height:200.00), neighbours E False W False N False S True; ring renderers []; combined 585324 tris, outside E 24123 W 19428 N 18582 S 0; to remove 0
+A7_EastDocks: ground (x:120.00, y:-320.00, width:260.00, height:200.00), neighbours E False W True N True S False; ring renderers []; combined 267271 tris, outside E 14337 W 0 N 0 S 26625; to remove 0
+A8_OldTown: ground (x:-320.00, y:-90.00, width:200.00, height:180.00), neighbours E True W False N False S False; ring renderers []; combined 445172 tris, outside E 0 W 21549 N 16320 S 19608; to remove 0

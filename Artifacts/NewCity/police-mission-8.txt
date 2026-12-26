@@ -1,0 +1,53 @@
+POLICE MISSION 8: 0 FAIL, 11 PASS, console errors 0, runner ok  2026-12-26T01:14:52
+Editor Play mode, isolated save.
+   0.0  PASS mission 8 "CUP FINAL NIGHT" in A4_RailwayStationYard with 5 teams, 1 vans; no start error
+   2.0  shot briefing
+   2.5  shot play_1344
+   6.1  13:45 ARREST Portgate leader: 'ALPHA · 2 GOING (ARREST)'
+  15.8  13:56 SEND to ESCORT: 'ALPHA · SENT'
+  16.6  shot play_1357
+  20.0  13:57 SEND to FIRM: 'CHARLIE · SENT'
+  21.4  13:59 SEND to CLASH: 'CHARLIE · SENT'
+  21.6  shot van_doors
+  22.8  14:01 SEND to NORTH END: 'DOG 1 · SENT'
+  24.2  14:03 ARREST AWAY CORE 2: 'ALPHA · 2 GOING (ARREST)'
+  30.7  shot play_1411
+  32.7  14:13 ARREST AWAY CORE 3: 'ALPHA · 1 GOING (ARREST)'
+  41.1  14:24 SEND to FIRM: 'CHARLIE · SENT'
+  42.4  14:25 SEND to NORTH END: 'BRAVO · SENT'
+  44.7  shot play_1428
+  48.9  shot report
+  49.4  PASS the mission ends by itself at 14:30
+  49.4  PASS result: order 100, grade B, arrests 5, booked 3, bailed 0, goals 1/2: [x] Get the away fans to the stadium road: no clash | [ ] Keep the firms apart
+  49.4     13:56 order -8 clash: AWAY CORE and RIVERSIDE FIRM -> 92
+  49.4     13:59 order +10 escort delivered -> 96
+  49.4     14:00 order +2 talked down -> 95
+  49.4     14:01 order +2 talked down -> 94
+  49.4     14:02 order +5 clash ended -> 98
+  49.4     14:08 order +4 booked -> 100
+  49.4     14:12 order +2 talked down -> 100
+  49.4     14:14 order +2 talked down -> 100
+  49.4     14:14 order +2 talked down -> 100
+  49.4     14:20 order +2 talked down -> 100
+  49.4     14:20 order +2 talked down -> 100
+  49.4     14:21 order +2 talked down -> 100
+  49.4     14:21 order +2 talked down -> 100
+  49.4     14:22 order +2 talked down -> 100
+  49.4     14:22 order +6 AWAY FANS calmed -> 100
+  49.4     14:23 order +0 booked -> 100
+  49.4     14:23 order +4 booked -> 100
+  49.4     14:23 order +2 talked down -> 100
+  49.4     14:24 order +2 talked down -> 100
+  49.4     14:26 order +2 talked down -> 100
+  49.4     14:28 order +2 talked down -> 100
+  49.4     14:29 order +2 talked down -> 100
+  49.4  orders: 6 calls answered (ESCORT, FIRM, CLASH, NORTH END), 3 arrests ordered
+  49.4  PASS groups in view of the camera: 201/215 samples; hidden: RIVERSIDE FIRM (-41, 0, -205); RIVERSIDE FIRM (-39, 0, -204); RIVERSIDE FIRM (-37, 0, -203); RIVERSIDE FIRM (-24, 0, -197); RIVERSIDE FIRM (-22, 0, -196); RIVERSIDE FIRM (-21, 0, -196); RIVERSIDE FIRM (-21, 0, -195); RIVERSIDE FIRM (-19, 0, -194); AWAY CORE (-40, 0, -203); AWAY CORE (-37, 0, -202); NORTH END (64, 0, -167); NORTH END (64, 0, -168)
+  49.4  PASS every call stands on open ground
+  49.4  PASS the officers the player sent stay on the screen: 61/63 samples
+  49.4  PASS every van has a visible body
+  49.4  PASS the van drives off with the prisoner
+  49.4  PASS the result has a way on: Btn_Station, Btn_Retry, Btn_Next shift, Btn_Menu
+  50.6  shot station
+  51.0  PASS the station page is open
+  52.3  PASS Back brings the result back

@@ -1,0 +1,84 @@
+{
+    "version": 2,
+    "mission": 1,
+    "rank": "Constable",
+    "xp": 20,
+    "budget": 1000,
+    "cells": 4,
+    "cellsUsed": 0,
+    "vans": 2,
+    "horses": 2,
+    "prisonersInTransit": 1,
+    "bookedTotal": 0,
+    "bailedTotal": 0,
+    "ringleadersBooked": 0,
+    "intel": true,
+    "checkpoint": "HOLD THE PROMENADE",
+    "missionGrades": [],
+    "shiftsDone": 0,
+    "bestShiftScore": 0,
+    "upCells": 0,
+    "upGarage": 0,
+    "upTraining": 0,
+    "tutorialDone": false,
+    "lesson": 9,
+    "teams": [
+        {
+            "letter": "A",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "B",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "C",
+            "unit": 1,
+            "size": 6,
+            "injured": 0
+        },
+        {
+            "letter": "M",
+            "unit": 2,
+            "size": 2,
+            "injured": 0
+        },
+        {
+            "letter": "K9",
+            "unit": 3,
+            "size": 2,
+            "injured": 0
+        }
+    ],
+    "firms": [
+        {
+            "name": "Riverside",
+            "strength": 18
+        },
+        {
+            "name": "Portgate",
+            "strength": 16
+        },
+        {
+            "name": "North End",
+            "strength": 10
+        }
+    ],
+    "history": [
+        {
+            "operation": "HOLD THE PROMENADE",
+            "area": "A5_Seafront",
+            "grade": "D",
+            "publicOrder": 100,
+            "arrests": 1,
+            "booked": 0,
+            "force": 0,
+            "failed": true,
+            "when": "2026-12-26T01:04:12"
+        }
+    ]
+}

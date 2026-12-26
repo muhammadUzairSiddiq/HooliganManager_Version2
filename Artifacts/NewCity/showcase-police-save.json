@@ -1,0 +1,93 @@
+{
+    "version": 2,
+    "mission": 9,
+    "rank": "Constable",
+    "xp": 175,
+    "budget": 1160,
+    "cells": 4,
+    "cellsUsed": 1,
+    "vans": 2,
+    "horses": 2,
+    "prisonersInTransit": 0,
+    "bookedTotal": 1,
+    "bailedTotal": 0,
+    "ringleadersBooked": 1,
+    "intel": true,
+    "checkpoint": "",
+    "missionGrades": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "B"
+    ],
+    "shiftsDone": 0,
+    "bestShiftScore": 0,
+    "upCells": 0,
+    "upGarage": 0,
+    "upTraining": 0,
+    "tutorialDone": true,
+    "lesson": 10,
+    "teams": [
+        {
+            "letter": "A",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "B",
+            "unit": 0,
+            "size": 4,
+            "injured": 0
+        },
+        {
+            "letter": "C",
+            "unit": 1,
+            "size": 6,
+            "injured": 0
+        },
+        {
+            "letter": "M",
+            "unit": 2,
+            "size": 2,
+            "injured": 0
+        },
+        {
+            "letter": "K9",
+            "unit": 3,
+            "size": 2,
+            "injured": 0
+        }
+    ],
+    "firms": [
+        {
+            "name": "Riverside",
+            "strength": 16
+        },
+        {
+            "name": "Portgate",
+            "strength": 12
+        },
+        {
+            "name": "North End",
+            "strength": 10
+        }
+    ],
+    "history": [
+        {
+            "operation": "CUP FINAL NIGHT",
+            "area": "A4_RailwayStationYard",
+            "grade": "B",
+            "publicOrder": 82,
+            "arrests": 1,
+            "booked": 1,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T00:44:05"
+        }
+    ]
+}

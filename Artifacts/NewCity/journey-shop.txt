@@ -1,0 +1,23 @@
+JOURNEY shop: 4 passed, 0 failed, errors 0, runner ok  2026-12-26T00:19:56
+Editor Play mode, isolated save, real pointer presses.
+   5.0  tap IconBtn_Shop
+   5.3     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (116.00, 450.85), mice 1, selected none
+   7.9  tap Btn_ClaimDaily
+   9.2  PASS the daily reward pays £100: 4200 -> 4300
+   9.2  PASS the reward card is open
+   9.6  tap Collect
+   9.8     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (739.01, 204.38), mice 1, selected none
+  11.3  PASS no second claim on the same day
+  11.3  PASS day 1 reads Claimed, the next one shows its time
+  11.3  tap Offers
+  11.7     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (196.36, 747.88), mice 1, selected none
+  13.2  tap Currency
+  13.4     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (201.75, 650.08), mice 1, selected none
+  14.9  tap Items
+  15.1     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (199.54, 554.82), mice 1, selected none
+  16.7  tap Daily
+  16.9     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (200.72, 842.43), mice 1, selected none
+  18.0  tap IconBtn_Back
+  18.2     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (92.03, 996.00), mice 1, selected none
+  19.7  tap Play
+  19.9     no reaction to the press: focus True, event systems 1, module EventSystem (UnityEngine.InputSystem.UI.InputSystemUIInputModule), mouse (0.00, 0.00) of (1409.58, 99.66), mice 1, selected none

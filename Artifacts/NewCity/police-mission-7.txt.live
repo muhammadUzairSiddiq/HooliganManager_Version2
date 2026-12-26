@@ -1,0 +1,24 @@
+   0.0  PASS mission 7 "DERBY DAY" in A2_StadiumQuarter with 5 teams, 2 vans; no start error
+   2.4  shot briefing
+   4.9  shot play_1430
+  18.3  14:41 SEND to FIRM: 'CHARLIE · SENT'
+  19.0  shot play_1442
+  23.3  14:48 SEND to BARRIER: 'BRAVO · SENT'
+  24.2  shot van_doors
+  30.9  14:55 SEND to FLARE: 'DOG 1 · SENT'
+  33.0  shot play_1458
+  34.5  15:01 ARREST flare holder: 'DOG 1 · SENT'
+  43.1  15:18 SEND to FIRM: 'CHARLIE · SENT'
+  45.8  15:20 SEND to FIGHT: 'DOG 1 · SENT'
+  47.1  shot play_1521
+  53.3  15:32 SEND to CLASH: 'CHARLIE · SENT'
+  58.8  15:43 ARREST LATE AWAY FAN 1: 'DOG 1 · 1 GOING (ARREST)'
+  61.1  shot play_1548
+  68.7  16:00 SEND to FAN ZONE: 'DOG 1 · SENT'
+  70.0  16:02 SEND to CLASH: 'CHARLIE · SENT'
+  75.2  shot play_1612
+  80.0  16:22 ARREST FAN ZONE 1: 'DOG 1 · 1 GOING (ARREST)'
+  88.5  16:39 SEND to CLASH: 'CHARLIE · SENT'
+  89.2  shot play_1639
+  90.8  16:42 SEND to CLASH: 'CHARLIE · SENT'
+  94.0  16:48 ARREST AWAY FANS 1: 'DOG 1 · 1 GOING (ARREST)'

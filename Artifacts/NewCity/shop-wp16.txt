@@ -1,4 +1,4 @@
-SHOP WP16 PASS  (81 passed, 0 failed)  2026-12-25 19:46:15
+SHOP WP16 PASS  (81 passed, 0 failed)  2026-12-26 01:22:54
 Editor Play mode, isolated save Artifacts/NewCity/shop-save.json. Simulated ads / test purchases / offline PlayFab. Editor evidence only, no device claim.
 
 PASS reached MainMenu from Login  [MainMenu]
@@ -9,13 +9,13 @@ PASS isolated campaign, start purse 5000
 PASS editor simulation reports rewarded ads available
 PASS ad_cash available, counter 0/4  [Available 0/4]
 PASS fake TEST AD overlay shown during the ad
-PASS reward callback paid ad_cash  [+600]
+PASS reward callback paid ad_cash  [+150]
 PASS counter 1/4 and a cooldown is running  [OfferCooldown wait 600]
 PASS second ad is refused during the cooldown
 PASS ad_supplies paid  [+2]
 PASS ad_intel paid  [+2]
 PASS field medic offered while someone is injured
-PASS field medic fully heals the injured member  [63.37495/63.37495]
+PASS field medic fully heals the injured member  [73.5071/73.5071]
 PASS field medic hidden once everyone is fit
 PASS cancelled ad grants nothing and uses no counter
 PASS day-1 login claimed  [DAY 1]

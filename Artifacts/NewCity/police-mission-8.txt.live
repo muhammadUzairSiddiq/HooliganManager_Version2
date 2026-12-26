@@ -1,0 +1,15 @@
+   0.0  PASS mission 8 "CUP FINAL NIGHT" in A4_RailwayStationYard with 5 teams, 1 vans; no start error
+   2.0  shot briefing
+   2.5  shot play_1344
+   6.1  13:45 ARREST Portgate leader: 'ALPHA · 2 GOING (ARREST)'
+  15.8  13:56 SEND to ESCORT: 'ALPHA · SENT'
+  16.6  shot play_1357
+  20.0  13:57 SEND to FIRM: 'CHARLIE · SENT'
+  21.4  13:59 SEND to CLASH: 'CHARLIE · SENT'
+  21.6  shot van_doors
+  22.8  14:01 SEND to NORTH END: 'DOG 1 · SENT'
+  24.2  14:03 ARREST AWAY CORE 2: 'ALPHA · 2 GOING (ARREST)'
+  30.7  shot play_1411
+  32.7  14:13 ARREST AWAY CORE 3: 'ALPHA · 1 GOING (ARREST)'
+  41.1  14:24 SEND to FIRM: 'CHARLIE · SENT'
+  42.4  14:25 SEND to NORTH END: 'BRAVO · SENT'

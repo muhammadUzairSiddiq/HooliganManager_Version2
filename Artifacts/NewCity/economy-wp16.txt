@@ -1,17 +1,17 @@
-ECONOMY WP16 PASS  (35 passed, 0 failed)  2026-12-25 19:43:28
+ECONOMY WP16 PASS  (35 passed, 0 failed)  2026-12-26 01:21:59
 Editor Play mode, isolated save Artifacts/NewCity/economy-save.json. Editor evidence only, no device claim.
 
 PASS reached MainMenu  [MainMenu]
 PASS migration ran, nothing granted, start purse intact  [cash 5000]
-PASS day 1 login pays £1,000
+PASS day 1 login pays £100
 PASS second claim the same day refused
-PASS day 3 pays 3 supplies + £500
+PASS day 3 pays 3 supplies + £50
 PASS streak and claim count saved  [3/3]
-PASS ad_cash available, £600 at level 1  [Available 600]
+PASS ad_cash available, £150 at level 1  [Available 150]
 PASS request starts the ad
 PASS cancelled ad grants nothing and uses no cap
 PASS second attempt starts
-PASS reward callback repeated 3 times grants once  [cash 600]
+PASS reward callback repeated 3 times grants once  [cash 150]
 PASS a cooldown (global 90 s or the offer cooldown, whichever is longer) blocks the next offer
 PASS second ad_cash granted after cooldown, immediate third blocked
 PASS ad_cash capped at 4 a day  [4]
@@ -19,7 +19,7 @@ PASS 8 rewards used  [8]
 PASS global window cap reached  [OfferCapReached]
 PASS a new 24 h window reopens the caps
 PASS clock rewind blocks ads
-PASS double offer = half of the claim  [Available 500]
+PASS double offer = half of the claim  [Available 50]
 PASS double granted once per claim
 PASS reward for another save is refused and consumes nothing
 PASS gem exchange capped at 3 a window  [3]

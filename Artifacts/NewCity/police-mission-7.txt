@@ -1,0 +1,54 @@
+POLICE MISSION 7: 0 FAIL, 12 PASS, console errors 0, runner ok  2026-12-26T01:13:04
+Editor Play mode, isolated save.
+   0.0  PASS mission 7 "DERBY DAY" in A2_StadiumQuarter with 5 teams, 2 vans; no start error
+   2.4  shot briefing
+   4.9  shot play_1430
+  18.3  14:41 SEND to FIRM: 'CHARLIE · SENT'
+  19.0  shot play_1442
+  23.3  14:48 SEND to BARRIER: 'BRAVO · SENT'
+  24.2  shot van_doors
+  30.9  14:55 SEND to FLARE: 'DOG 1 · SENT'
+  33.0  shot play_1458
+  34.5  15:01 ARREST flare holder: 'DOG 1 · SENT'
+  43.1  15:18 SEND to FIRM: 'CHARLIE · SENT'
+  45.8  15:20 SEND to FIGHT: 'DOG 1 · SENT'
+  47.1  shot play_1521
+  53.3  15:32 SEND to CLASH: 'CHARLIE · SENT'
+  58.8  15:43 ARREST LATE AWAY FAN 1: 'DOG 1 · 1 GOING (ARREST)'
+  61.1  shot play_1548
+  68.7  16:00 SEND to FAN ZONE: 'DOG 1 · SENT'
+  70.0  16:02 SEND to CLASH: 'CHARLIE · SENT'
+  75.2  shot play_1612
+  80.0  16:22 ARREST FAN ZONE 1: 'DOG 1 · 1 GOING (ARREST)'
+  88.5  16:39 SEND to CLASH: 'CHARLIE · SENT'
+  89.2  shot play_1639
+  90.8  16:42 SEND to CLASH: 'CHARLIE · SENT'
+  94.0  16:48 ARREST AWAY FANS 1: 'DOG 1 · 1 GOING (ARREST)'
+ 104.6  shot report
+ 105.1  PASS the mission ends by itself at 16:50
+ 105.1  PASS result: order 75, grade B, arrests 5, booked 4, bailed 0, goals 3/3: [x] All fans in before kick-off, no gate closed | [x] Keep the firms apart | [x] No barrier line breached
+ 105.1     14:55 order -3 flare -> 97
+ 105.1     14:55 order -4 force: arrest of an amber person -> 93
+ 105.1     14:59 order +6 RIVERSIDE FIRM calmed -> 99
+ 105.1     15:15 order +2 barrier reset -> 100
+ 105.1     15:20 order -8 fight at the grill -> 92
+ 105.1     15:31 order +5 fight stopped -> 93
+ 105.1     15:32 order -8 clash: GRILL QUEUE and LATE AWAY FAN -> 85
+ 105.1     15:49 order +0 booked -> 83
+ 105.1     16:12 order +0 booked -> 83
+ 105.1     16:12 order +0 booked -> 83
+ 105.1     16:12 order +0 booked -> 83
+ 105.1     16:39 order -4 force: PUSH on a line -> 79
+ 105.1     16:42 order -8 clash: AWAY FANS and FAN ZONE -> 71
+ 105.1     16:42 order +5 clash ended -> 75
+ 105.1  orders: 10 calls answered (FIRM, BARRIER, FLARE, FIGHT, CLASH, FAN ZONE), 4 arrests ordered
+ 105.2  PASS groups in view of the camera: 335/377 samples; hidden: RIVERSIDE FIRM (202, 0, 89); RIVERSIDE FIRM (202, 0, 90); RIVERSIDE FIRM (202, 0, 91); RIVERSIDE FIRM (203, 0, 92); RIVERSIDE FIRM (203, 0, 93); RIVERSIDE FIRM (203, 0, 94)
+ 105.2  PASS every call stands on open ground
+ 105.2  PASS the officers the player sent stay on the screen: 77/81 samples
+ 105.2  PASS every van has a visible body
+ 105.2  PASS the van drives off with the prisoner
+ 105.2  PASS the result has a way on: Btn_Station, Btn_Next mission, Btn_Menu, Btn_Retry
+ 106.3  shot station
+ 107.8  PASS the station page is open
+ 109.0  PASS Back brings the result back
+ 109.0  PASS the career goes on to mission 8

@@ -1,0 +1,168 @@
+POLICE MISSION 5: 0 FAIL, 12 PASS, console errors 0, runner ok  2026-12-26T01:20:03
+Editor Play mode, isolated save.
+   0.0  PASS mission 5 "LATE SHIFT ON THE HIGH STREET" in A1_MarketStreet with 4 teams, 1 vans; no start error
+   2.3  shot briefing
+   2.8  shot play_1800
+  16.9  shot play_1804
+  27.2  shot van_doors
+  29.3  18:08 SEND to ARGUMENT: 'BRAVO · SENT'
+  31.0  shot play_1809
+  38.4  18:12 SEND to ARGUMENT: 'ALPHA · SENT'
+  45.0  shot play_1814
+  46.8  18:15 SEND to VANDALISM: 'ALPHA · SENT'
+  59.1  shot play_1819
+  62.8  18:21 SEND to VANDALISM: 'ALPHA · SENT'
+  71.2  18:24 SEND to VANDALISM: 'ALPHA · SENT'
+  73.2  shot play_1824
+  80.1  18:27 SEND to ARGUMENT: 'ALPHA · SENT'
+  86.3  18:29 SEND to FIRM GATHERING: 'BRAVO · SENT'
+  87.3  shot play_1830
+  93.7  18:32 SEND to ARGUMENT: 'BRAVO · SENT'
+ 101.4  shot play_1835
+ 101.7  18:35 SEND to VANDALISM: 'ALPHA · SENT'
+ 115.0  18:40 SEND to VANDALISM: 'ALPHA · SENT'
+ 115.4  shot play_1840
+ 123.4  18:43 SEND to VANDALISM: 'ALPHA · SENT'
+ 129.5  shot play_1845
+ 134.7  18:47 SEND to ARGUMENT: 'ALPHA · SENT'
+ 140.9  18:50 SEND to FIRM GATHERING: 'ALPHA · SENT'
+ 143.5  shot play_1851
+ 147.3  18:52 SEND to VANDALISM: 'ALPHA · SENT'
+ 155.7  18:55 SEND to FIRM GATHERING: 'ALPHA · SENT'
+ 157.6  shot play_1856
+ 159.2  18:57 SEND to ARGUMENT: 'ALPHA · SENT'
+ 165.1  18:59 SEND to FIRM GATHERING: 'ALPHA · SENT'
+ 170.9  19:01 SEND to FIRM GATHERING: 'BRAVO · SENT'
+ 171.6  shot play_1901
+ 176.6  19:03 SEND to ARGUMENT: 'BRAVO · SENT'
+ 182.0  19:05 SEND to VANDALISM: 'ALPHA · SENT'
+ 185.7  shot play_1906
+ 191.1  19:08 SEND to FIRM GATHERING: 'ALPHA · SENT'
+ 199.7  shot play_1911
+ 204.6  19:13 SEND to ARGUMENT: 'ALPHA · SENT'
+ 208.1  19:15 SEND to ARGUMENT: 'BRAVO · SENT'
+ 213.8  shot play_1916
+ 225.9  19:20 SEND to FIRM GATHERING: 'ALPHA · SENT'
+ 227.8  shot play_1921
+ 229.7  19:22 SEND to ARGUMENT: 'ALPHA · SENT'
+ 242.0  shot play_1926
+ 256.9  shot report
+ 257.4  PASS the mission ends by itself at 19:30
+ 257.4  PASS result: order 100, grade B, arrests 12, booked 4, bailed 8, goals 3/4: [x] Respond to 6 calls  (34/6) | [x] Arrest 2 offenders  (12/2) | [x] Keep public order above 80%  (100%) | [ ] Lose no call
+ 257.4     18:02 order +2 call handled -> 100
+ 257.4     18:02 order +1 quiet street -> 100
+ 257.4     18:05 order +1 quiet street -> 100
+ 257.4     18:05 order +2 call handled -> 100
+ 257.4     18:05 order -4 force: arrest of an amber person -> 96
+ 257.4     18:07 order +1 quiet street -> 97
+ 257.4     18:10 order +0 booked -> 97
+ 257.4     18:11 order +2 call handled -> 99
+ 257.4     18:11 order +1 quiet street -> 100
+ 257.4     18:12 order +2 talked down -> 100
+ 257.4     18:14 order +2 call handled -> 100
+ 257.4     18:14 order +1 quiet street -> 100
+ 257.4     18:14 order +2 talked down -> 100
+ 257.4     18:15 order +2 call handled -> 100
+ 257.4     18:17 order +1 quiet street -> 100
+ 257.4     18:18 order +2 call handled -> 100
+ 257.4     18:19 order -4 force: arrest of an amber person -> 96
+ 257.4     18:19 order +1 quiet street -> 97
+ 257.4     18:21 order +2 call handled -> 99
+ 257.4     18:22 order +1 quiet street -> 100
+ 257.4     18:22 order +0 booked -> 100
+ 257.4     18:24 order +2 call handled -> 100
+ 257.4     18:24 order +1 quiet street -> 100
+ 257.4     18:25 order +0 booked -> 100
+ 257.4     18:29 order +2 talked down -> 100
+ 257.4     18:29 order +2 call handled -> 100
+ 257.4     18:29 order +1 quiet street -> 100
+ 257.4     18:31 order +2 call handled -> 100
+ 257.4     18:31 order +1 quiet street -> 100
+ 257.4     18:32 order +0 booked -> 100
+ 257.4     18:33 order +2 talked down -> 100
+ 257.4     18:33 order +2 talked down -> 100
+ 257.4     18:33 order +2 call handled -> 100
+ 257.4     18:33 order +2 talked down -> 100
+ 257.4     18:33 order +2 talked down -> 100
+ 257.4     18:34 order +2 talked down -> 100
+ 257.4     18:34 order +2 talked down -> 100
+ 257.4     18:34 order +1 quiet street -> 100
+ 257.4     18:34 order +2 talked down -> 100
+ 257.4     18:34 order +2 talked down -> 100
+ 257.4     18:34 order +2 talked down -> 100
+ 257.4     18:37 order +2 call handled -> 100
+ 257.4     18:37 order +1 quiet street -> 100
+ 257.4     18:38 order +2 call handled -> 100
+ 257.4     18:40 order +1 quiet street -> 100
+ 257.4     18:41 order +2 call handled -> 100
+ 257.4     18:42 order +1 quiet street -> 100
+ 257.4     18:43 order +2 call handled -> 100
+ 257.4     18:45 order +2 call handled -> 100
+ 257.4     18:45 order +1 quiet street -> 100
+ 257.4     18:50 order +2 call handled -> 100
+ 257.4     18:51 order +2 talked down -> 100
+ 257.4     18:51 order +2 call handled -> 100
+ 257.4     18:51 order +1 quiet street -> 100
+ 257.4     18:51 order +2 talked down -> 100
+ 257.4     18:51 order +2 talked down -> 100
+ 257.4     18:52 order +2 talked down -> 100
+ 257.4     18:52 order +2 talked down -> 100
+ 257.4     18:52 order +2 talked down -> 100
+ 257.4     18:52 order +2 talked down -> 100
+ 257.4     18:53 order +2 talked down -> 100
+ 257.4     18:54 order +2 call handled -> 100
+ 257.4     18:54 order +1 quiet street -> 100
+ 257.4     18:56 order +2 call handled -> 100
+ 257.4     18:56 order +1 quiet street -> 100
+ 257.4     18:57 order +2 talked down -> 100
+ 257.4     18:57 order +2 talked down -> 100
+ 257.4     18:58 order +2 talked down -> 100
+ 257.4     18:58 order +2 call handled -> 100
+ 257.4     19:00 order +2 call handled -> 100
+ 257.4     19:00 order +1 quiet street -> 100
+ 257.4     19:02 order +2 call handled -> 100
+ 257.4     19:03 order +1 quiet street -> 100
+ 257.4     19:05 order +2 talked down -> 100
+ 257.4     19:06 order +2 call handled -> 100
+ 257.4     19:06 order +2 talked down -> 100
+ 257.4     19:06 order +2 call handled -> 100
+ 257.4     19:06 order +1 quiet street -> 100
+ 257.4     19:09 order +2 call handled -> 100
+ 257.4     19:09 order +1 quiet street -> 100
+ 257.4     19:09 order +2 call handled -> 100
+ 257.4     19:09 order -4 force: arrest of an amber person -> 96
+ 257.4     19:11 order +2 call handled -> 98
+ 257.4     19:11 order +1 quiet street -> 99
+ 257.4     19:15 order +2 call handled -> 100
+ 257.4     19:15 order +2 call handled -> 100
+ 257.4     19:15 order +1 quiet street -> 100
+ 257.4     19:15 order +2 talked down -> 100
+ 257.4     19:16 order +2 talked down -> 100
+ 257.4     19:16 order +2 talked down -> 100
+ 257.4     19:16 order +2 talked down -> 100
+ 257.4     19:16 order +2 talked down -> 100
+ 257.4     19:16 order +2 talked down -> 100
+ 257.4     19:16 order +2 call handled -> 100
+ 257.4     19:18 order +2 talked down -> 100
+ 257.4     19:18 order +1 quiet street -> 100
+ 257.4     19:18 order +2 call handled -> 100
+ 257.4     19:19 order -4 force: arrest of an amber person -> 96
+ 257.4     19:21 order +2 call handled -> 98
+ 257.4     19:22 order +1 quiet street -> 99
+ 257.4     19:23 order +2 talked down -> 100
+ 257.4     19:24 order +2 talked down -> 100
+ 257.4     19:24 order +2 call handled -> 100
+ 257.4     19:24 order +1 quiet street -> 100
+ 257.4     19:27 order +1 quiet street -> 100
+ 257.4     19:29 order +1 quiet street -> 100
+ 257.4  orders: 25 calls answered (ARGUMENT, VANDALISM, FIRM GATHERING), 0 arrests ordered
+ 257.4  PASS groups in view of the camera: 411/411 samples
+ 257.4  PASS every call stands on open ground
+ 257.4  PASS the officers the player sent stay on the screen: 312/316 samples
+ 257.4  PASS every van has a visible body
+ 257.4  PASS the van drives off with the prisoner
+ 257.5  PASS the result has a way on: Btn_Retry, Btn_Station, Btn_Next mission, Btn_Menu
+ 258.7  shot station
+ 259.1  PASS the station page is open
+ 260.3  PASS Back brings the result back
+ 260.3  PASS the career goes on to mission 6

@@ -1,30 +1,30 @@
-5:50:03 PM PASS L8: the career with 7 lessons done is offered CONTAINER YARD FIGHT
-5:50:03 PM running L8
-5:50:11 PM PASS L8 lesson 108 started in A7_EastDocks
-5:50:13 PM PASS L8 no briefing, the clock is live (Live)
-5:50:13 PM PASS L8 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
-5:50:13 PM PASS L8 every team has a position
-5:50:13 PM PASS L8 group DOCK LADS is on the street
-5:50:13 PM PASS L8 group QUAY LADS is on the street
-5:50:13 PM PASS L8 one objective (1)
-5:50:38 PM PASS L8 still running after 25 s, not failed
-5:50:41 PM PASS L9: the career with 8 lessons done is offered CHURCH SQUARE TO THE STATION
-5:50:41 PM running L9
-5:50:49 PM PASS L9 lesson 109 started in A8_OldTown
-5:50:51 PM PASS L9 no briefing, the clock is live (Live)
-5:50:51 PM PASS L9 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
-5:50:51 PM PASS L9 every team has a position
-5:50:51 PM PASS L9 group AWAY FANS is on the street
-5:50:51 PM PASS L9 group LOCAL LADS is on the street
-5:50:51 PM PASS L9 one objective (1)
-5:51:16 PM PASS L9 still running after 25 s, not failed
-5:51:18 PM PASS L10: the career with 9 lessons done is offered HOLD THE PROMENADE
-5:51:18 PM running L10
-5:51:25 PM PASS L10 lesson 110 started in A5_Seafront
-5:51:27 PM PASS L10 no briefing, the clock is live (Live)
-5:51:27 PM PASS L10 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
-5:51:27 PM PASS L10 every team has a position
-5:51:27 PM PASS L10 group ARCADE FIRM is on the street
-5:51:27 PM PASS L10 group BEACH FIRM is on the street
-5:51:27 PM PASS L10 one objective (1)
-5:51:52 PM PASS L10 still running after 25 s, not failed
+1:03:16 AM PASS L8: the career with 7 lessons done is offered CONTAINER YARD FIGHT
+1:03:16 AM running L8
+1:03:24 AM PASS L8 lesson 108 started in A7_EastDocks
+1:03:27 AM PASS L8 no briefing, the clock is live (Live)
+1:03:27 AM PASS L8 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
+1:03:27 AM PASS L8 every team has a position
+1:03:27 AM PASS L8 group DOCK LADS is on the street
+1:03:27 AM PASS L8 group QUAY LADS is on the street
+1:03:27 AM PASS L8 one objective (1)
+1:03:35 AM PASS L8 still running after 24 s of the game, not failed
+1:03:37 AM PASS L9: the career with 8 lessons done is offered CHURCH SQUARE TO THE STATION
+1:03:37 AM running L9
+1:03:43 AM PASS L9 lesson 109 started in A8_OldTown
+1:03:45 AM PASS L9 no briefing, the clock is live (Live)
+1:03:45 AM PASS L9 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
+1:03:45 AM PASS L9 every team has a position
+1:03:45 AM PASS L9 group AWAY FANS is on the street
+1:03:45 AM PASS L9 group LOCAL LADS is on the street
+1:03:45 AM PASS L9 one objective (1)
+1:03:53 AM PASS L9 still running after 24 s of the game, not failed
+1:03:55 AM PASS L10: the career with 9 lessons done is offered HOLD THE PROMENADE
+1:03:55 AM running L10
+1:04:02 AM PASS L10 lesson 110 started in A5_Seafront
+1:04:04 AM PASS L10 no briefing, the clock is live (Live)
+1:04:04 AM PASS L10 at least two teams spawned (4: A Foot, B Foot, C Riot, M Mounted)
+1:04:04 AM PASS L10 every team has a position
+1:04:04 AM PASS L10 group ARCADE FIRM is on the street
+1:04:04 AM PASS L10 group BEACH FIRM is on the street
+1:04:04 AM PASS L10 one objective (1)
+1:04:12 AM PASS L10 still running after 24 s of the game, not failed

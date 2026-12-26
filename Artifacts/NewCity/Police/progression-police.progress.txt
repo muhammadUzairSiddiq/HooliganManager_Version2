@@ -1,54 +1,54 @@
-5:46:08 PM PASS fresh career: the ladder starts at level 1
-5:46:19 PM waiting for lesson 1 (mission 101)
-5:46:19 PM PASS L1 lesson 101 started (area A1_MarketStreet)
-5:46:21 PM PASS L1 no briefing and no DEPLOY: the clock is live (Live)
-5:46:21 PM PASS L1 one team on the street (1: A 4)
-5:46:21 PM PASS L1 only MOVE is open (SEPARATE and PATROL refused: NOT YET: A LATER LESSON)
-5:46:21 PM PASS L1 the shopkeeper is on the street
-5:46:22 PM waiting for L1 to finish (moving the team to the shopkeeper)
-5:46:35 PM PASS L1 ended as a success after moving the team to the shopkeeper
-5:46:36 PM PASS L1 saved: 1 of 7 levels done
-5:46:37 PM waiting for lesson 2 (mission 102)
-5:46:45 PM PASS L2 lesson 102 started (area A1_MarketStreet)
-5:46:47 PM PASS L2 INTERVENE opened, ARREST still locked
-5:46:48 PM PASS L2 two locals are arguing
-5:46:48 PM waiting for L2 to finish (calming the argument)
-5:47:00 PM PASS L2 ended as a success after calming the argument
-5:47:01 PM PASS L2 saved: 2 of 7 levels done
-5:47:01 PM waiting for lesson 3 (mission 103)
-5:47:09 PM PASS L3 lesson 103 started (area A1_MarketStreet)
-5:47:11 PM PASS L3 a shoplifter runs from the shop
-5:47:11 PM waiting for L3 to finish (the arrest)
-5:47:38 PM PASS L3 ended as a success after the arrest
-5:47:39 PM PASS L3 saved: 3 of 7 levels done
-5:47:39 PM PASS L3 arrests 1, booked 0 (the van came by itself)
-5:47:39 PM PASS the ladder moves on to level 4 (KEEP THEM APART)
-5:47:39 PM waiting for lesson 4 (mission 104)
-5:47:47 PM PASS L4 lesson 104 started (area A1_MarketStreet)
-5:47:50 PM PASS L4 two teams (A, B)
-5:47:50 PM PASS L4 SEPARATE opened, PATROL still locked
-5:47:50 PM PASS L4 two hostile small groups
-5:47:50 PM PASS L4 the point between the groups is reachable on the NavMesh
-5:47:51 PM PASS L4 a SEPARATE order was accepted (2)
-5:47:51 PM waiting for L4 to finish (holding the line)
-5:48:02 PM PASS L4 ended as a success after holding the line
-5:48:03 PM PASS L4 saved: 4 of 7 levels done
-5:48:03 PM waiting for lesson 5 (mission 105)
-5:48:10 PM PASS L5 lesson 105 started (area A1_MarketStreet)
-5:48:13 PM PASS L5 three teams, PATROL/GUARD open, DISPERSE locked
-5:48:18 PM PASS L5 after the patrol the rowdy lads gather (no earlier incident)
-5:48:18 PM waiting for L5 to finish (patrol and guard)
-5:48:23 PM PASS L5 ended as a success after patrol and guard
-5:48:24 PM PASS L5 saved: 5 of 7 levels done
-5:48:25 PM waiting for lesson 6 (mission 106)
-5:48:32 PM PASS L6 lesson 106 started (area A2_StadiumQuarter)
-5:48:34 PM PASS L6 plays at the stadium (A2_StadiumQuarter)
-5:48:34 PM PASS L6 DISPERSE/SUPPORT open, ESCORT still locked
-5:48:34 PM PASS L6 a restless group by the fan zone
-5:48:35 PM waiting for L6 to finish (disperse and support)
-5:48:41 PM PASS L6 ended as a success after disperse and support
-5:48:43 PM PASS L6 saved: 6 of 7 levels done
-5:48:43 PM waiting for lesson 7 (mission 107)
-5:48:51 PM PASS L7 lesson 107 started (area A3_CivicSquare)
-5:48:53 PM PASS L7 every team on the street, nothing locked (7 teams)
-5:48:54 PM PASS L7 done: the ladder is over, the full campaign is open
+6:50:18 PM PASS fresh career: the ladder starts at level 1
+6:50:24 PM waiting for lesson 1 (mission 101)
+6:50:25 PM PASS L1 lesson 101 started (area A1_MarketStreet)
+6:50:27 PM PASS L1 no briefing and no DEPLOY: the clock is live (Live)
+6:50:27 PM PASS L1 one team on the street (1: A 4)
+6:50:27 PM PASS L1 only MOVE is open (SEPARATE and PATROL refused: NOT YET: A LATER LESSON)
+6:50:27 PM PASS L1 the shopkeeper is on the street
+6:50:27 PM waiting for L1 to finish (moving the team to the shopkeeper)
+6:50:34 PM PASS L1 ended as a success after moving the team to the shopkeeper
+6:50:35 PM PASS L1 saved: 1 of 7 levels done
+6:50:35 PM waiting for lesson 2 (mission 102)
+6:50:35 PM PASS L2 lesson 102 started (area A1_MarketStreet)
+6:50:37 PM PASS L2 INTERVENE opened, ARREST still locked
+6:50:37 PM PASS L2 two locals are arguing
+6:50:37 PM waiting for L2 to finish (calming the argument)
+6:50:44 PM PASS L2 ended as a success after calming the argument
+6:50:45 PM PASS L2 saved: 2 of 7 levels done
+6:50:46 PM waiting for lesson 3 (mission 103)
+6:50:46 PM PASS L3 lesson 103 started (area A1_MarketStreet)
+6:50:48 PM PASS L3 a shoplifter runs from the shop
+6:50:48 PM waiting for L3 to finish (the arrest)
+6:51:00 PM PASS L3 ended as a success after the arrest
+6:51:01 PM PASS L3 saved: 3 of 7 levels done
+6:51:01 PM PASS L3 arrests 1, booked 0 (the van came by itself)
+6:51:01 PM PASS the ladder moves on to level 4 (KEEP THEM APART)
+6:51:01 PM waiting for lesson 4 (mission 104)
+6:51:01 PM PASS L4 lesson 104 started (area A1_MarketStreet)
+6:51:03 PM PASS L4 two teams (A, B)
+6:51:03 PM PASS L4 SEPARATE opened, PATROL still locked
+6:51:03 PM PASS L4 two hostile small groups
+6:51:03 PM PASS L4 the point between the groups is reachable on the NavMesh
+6:51:04 PM PASS L4 a SEPARATE order was accepted (2)
+6:51:04 PM waiting for L4 to finish (holding the line)
+6:51:09 PM PASS L4 ended as a success after holding the line
+6:51:10 PM PASS L4 saved: 4 of 7 levels done
+6:51:11 PM waiting for lesson 5 (mission 105)
+6:51:11 PM PASS L5 lesson 105 started (area A1_MarketStreet)
+6:51:13 PM PASS L5 three teams, PATROL/GUARD open, DISPERSE locked
+6:51:15 PM PASS L5 after the patrol the rowdy lads gather (no earlier incident)
+6:51:15 PM waiting for L5 to finish (patrol and guard)
+6:51:18 PM PASS L5 ended as a success after patrol and guard
+6:51:19 PM PASS L5 saved: 5 of 7 levels done
+6:51:19 PM waiting for lesson 6 (mission 106)
+6:51:26 PM PASS L6 lesson 106 started (area A2_StadiumQuarter)
+6:51:28 PM PASS L6 plays at the stadium (A2_StadiumQuarter)
+6:51:28 PM PASS L6 DISPERSE/SUPPORT open, ESCORT still locked
+6:51:28 PM PASS L6 a restless group by the fan zone
+6:51:28 PM waiting for L6 to finish (disperse and support)
+6:51:41 PM PASS L6 ended as a success after disperse and support
+6:51:42 PM PASS L6 saved: 6 of 7 levels done
+6:51:42 PM waiting for lesson 7 (mission 107)
+6:51:49 PM PASS L7 lesson 107 started (area A3_CivicSquare)
+6:51:51 PM PASS L7 every team on the street, nothing locked (7 teams)
+6:51:52 PM PASS L7 done: the ladder is over, the full campaign is open

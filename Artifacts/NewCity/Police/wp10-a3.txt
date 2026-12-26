@@ -1,70 +1,71 @@
-WP10 POLICE PLAYTEST A3 2026-12-25 15:42:04  (editor Play mode, High tier, isolated police save, captureFramerate 30; no device claim)
+WP10 POLICE PLAYTEST A3 2026-12-25 23:40:22  (editor Play mode, High tier, isolated police save, captureFramerate 30; no device claim)
 RESULT 43 PASS / 1 FAIL, console errors 0
 PASS P1 police save round trip equals the input (Artifacts/NewCity/Police/wp10-save.json)
 PASS P17 briefing card first (objectives, force on duty, intel): 6 lines
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_briefing_2400x1080.png at 11:00: 1251k tris, 526 batches, 526 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_briefing_2400x1080.png at 11:00: 738k tris, 344 batches, 344 draw calls (game view, HUD on)
 PASS P17 clock held at 11:00 during the briefing
 PASS P17 DEPLOY closes the card and starts the clock (deployment)
 PASS P2 teams present: A Foot 4, B Foot 4, C Riot 6, M Mounted 2, K9 Dog 2
 PASS P2 every officer has his WP6b look (riot Police_Riot, handlers Police_Handler, foot Police_Foot, riders Police_Mounted; AC_Police, mounted AC_Horse + AC_Rider): Foot WP6b_Police_Foot x8, Riot WP6b_Police_Riot x6, Mounted WP6b_Police_Mounted x2, Dog WP6b_Police_Handler x2
-PASS P20 no old character at the start: 126 skinned people + 15 crowd pose sets are WP6b
+PASS P20 no old character at the start: 126 skinned people + 20 crowd pose sets are WP6b
 PASS P2 two police dogs from Police_Dog.fbx animate with the Playables mixer (2/2)
 PASS P2 all officers on the NavMesh
 PASS P2b no unit above the street at deployment (highest y 0.1 m, Alpha)
 PASS P2 vans live: Riot van 1 (driven in) at 87,182
 PASS P4 crowd groups at start: TOWN HALL PROTEST 14, COUNTER-PROTEST 10
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_start_force_2400x1080.png at 11:00: 1123k tris, 573 batches, 573 draw calls (game view, HUD on)
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_start_default_2400x1080.png at 11:00: 1226k tris, 533 batches, 533 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_start_force_2400x1080.png at 11:00: 645k tris, 374 batches, 374 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_start_default_2400x1080.png at 11:00: 707k tris, 340 batches, 340 draw calls (game view, HUD on)
 PASS P2b no unit above the street after the first minutes (highest y 0.1 m, Alpha)
-FAIL P19 Police view at the default zoom under 250 draw calls: 533 (live meshes shadowed 6, blob shadows 1, baked-pose crowd 0, world UI 14 pieces in 2 draws; live because: officer 7, selected 0, acting 0, violent 0, moving 0, no kit 0, near set 0)
-     budget breakdown at the default view: all: 384 dc / 706k; no world UI: 383 dc / 705k (22 renderers); no live vans: 384 dc / 706k (3 renderers); no characters (skinned): 338 dc / 568k (138 renderers); no other Police-mode renderers: 384 dc / 706k (2 renderers); characters cast no shadow: 374 dc / 676k (32 casters); no HUD canvas: 384 dc / 706k; no ambient CityCrowd: 376 dc / 698k; no shadows at all: 349 dc / 613k; no Traffic (moving, visual only): 382 dc / 702k; no Dusk light pools: 380 dc / 705k; no Signs: 384 dc / 706k; no Props: 384 dc / 706k; no Vehicles: 384 dc / 706k; no Trees: 384 dc / 706k; no Crowds: 376 dc / 698k
-PASS P22 old screen UI: panels Top, ShiftTasks, NewsFeed, Coach, Transport, Officers, Minimap (top, objectives rail, EVENT FEED, coach, transport, crew panel 5/5 teams, minimap area map rendered); caption POLICE · TOWN HALL PROTEST · 11:08 · <color=#5CFF52>PUBLIC ORDER 100</color>; the WP10 operation card / team cards hidden
-PASS P23 mounted unit real size (horse + rider 2.49 m = 2.50 m), rider seated under the horse, horse + rider always animate; foot ring radius .9
+FAIL P19 Police view at the default zoom under 250 draw calls: 340 (live meshes shadowed 6, blob shadows 2, baked-pose crowd 0, world UI 14 pieces in 2 draws; live because: officer 7, selected 0, acting 0, violent 0, moving 1, no kit 0, near set 0)
+     budget breakdown at the default view: all: 273 dc / 403k; no world UI: 276 dc / 414k (22 renderers); no live vans: 276 dc / 409k (3 renderers); no characters (skinned): 232 dc / 273k (138 renderers); no other Police-mode renderers: 283 dc / 426k (2 renderers); characters cast no shadow: 281 dc / 420k (40 casters); no HUD canvas: 300 dc / 477k; no ambient CityCrowd: 292 dc / 469k; no shadows at all: 279 dc / 430k; no SSAO (1): 317 dc / 545k; no passer-by outlines: 268 dc / 381k; no Traffic (moving, visual only): 324 dc / 556k; no Dusk light pools: 324 dc / 561k; no Signs: 328 dc / 561k; no Props: 325 dc / 561k; no Vehicles: 327 dc / 563k; no Trees: 327 dc / 563k; no Crowds: 315 dc / 550k
+PASS P22 old screen UI: panels Top, ShiftTasks, NewsFeed, Coach, Transport, Officers, Minimap (top, objectives rail, EVENT FEED, coach, transport, crew panel 5/5 teams, minimap area map rendered); caption POLICE · TOWN HALL PROTEST · 11:09 · <color=#5CFF52>PUBLIC ORDER 100</color>; the WP10 operation card / team cards hidden
+PASS P23 mounted unit real size (horse + rider 2.50 m = 2.50 m), rider seated under the horse, horse + rider always animate; foot ring radius .9
 PASS P3 tap on an officer selects his team (team Alpha)
-     11:08 C Separate at -30,182 -> ground -30,182; toast 'CHARLIE · 6 GOING'
-     11:08 A Patrol at -6,176 -> ground -6,176; toast 'ALPHA · 4 GOING'
-     11:08 B Patrol at 20,210 -> ground 20,210; toast 'BRAVO · 4 GOING'
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_mounted_walk_2400x1080.png at 11:10: 1367k tris, 508 batches, 508 draw calls (game view, HUD on)
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_van_doors_2400x1080.png at 11:16: 774k tris, 383 batches, 383 draw calls (game view, HUD on)
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_beat_marker_2400x1080.png at 11:18: 551k tris, 381 batches, 381 draw calls (game view, HUD on)
+     11:09 C Separate at -30,182 -> ground -30,182; toast 'CHARLIE · 6 GOING'
+     11:09 A Patrol at -6,176 -> ground -6,176; toast 'ALPHA · 4 GOING'
+     11:09 B Patrol at 20,210 -> ground 20,210; toast 'BRAVO · 4 GOING'
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_beat_marker_2400x1080.png at 11:10: 319k tris, 271 batches, 271 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_mounted_walk_2400x1080.png at 11:11: 770k tris, 295 batches, 295 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_van_doors_2400x1080.png at 11:17: 769k tris, 355 batches, 355 draw calls (game view, HUD on)
      11:19 ARREST bottle thrower (Violent); toast 'ALPHA · 2 GOING (ARREST)'
      11:29 ARREST Dazza* (Violent); toast 'BRAVO · 2 GOING (ARREST)'
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_arrest_cuff_2400x1080.png at 11:31: 1202k tris, 460 batches, 460 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_arrest_cuff_2400x1080.png at 11:31: 870k tris, 367 batches, 367 draw calls (game view, HUD on)
      11:40 TALK COUNTER-PROTEST 2 (Rowdy); toast 'ALPHA · 1 GOING (TALK)'
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_line_formed_2400x1080.png at 11:44: 1261k tris, 546 batches, 546 draw calls (game view, HUD on)
-     shot Artifacts/NewCity/Police/Captures/WP10_A3_end_report_2400x1080.png at 12:00: 1143k tris, 553 batches, 553 draw calls (game view, HUD on)
-PASS P23 the horse animates with its speed (NavMesh speed > 1 m/s never shows Horse_Idle; the rider's Ride_Idle runs faster with the gait): 88 moving samples Horse_Walk x81 at 1.3-3.5 m/s rider x1.16, Horse_WalkSlow x7 at 1.1-1.2 m/s rider x0.94; standing: Horse_Idle x47, Horse_WalkSlow x7
-PASS P22 EVENT FEED (old news feed panel) shows the operation feed: 12 rows (46 beats this operation); latest Booked in custody
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_line_formed_2400x1080.png at 11:45: 844k tris, 401 batches, 401 draw calls (game view, HUD on)
+     shot Artifacts/NewCity/Police/Captures/WP10_A3_end_report_2400x1080.png at 12:00: 439k tris, 309 batches, 309 draw calls (game view, HUD on)
+PASS P23 the horse animates with its speed (NavMesh speed > 1 m/s never shows Horse_Idle; the rider's Ride_Idle runs faster with the gait): 18 moving samples Horse_Walk x18 at 1.4-3.5 m/s rider x1.28; standing: Horse_Idle x124
+PASS P22 EVENT FEED (old news feed panel) shows the operation feed: 12 rows (56 beats this operation); latest Booked in custody
      beats fired: muster | briefing | deploy | march sets off | counter-group out of the bus station | bottle thrown | ringleader marked | counter pushes | march disperses | vans to custody | end
 PASS P12 every screenplay beat fired (11/11)
 PASS P3 orders through task bar / context bar / marker SEND: 4 + 0
-PASS P6 arrest chain close in > grab > down > cuff > up > walk in order, then van or still Escorted: 3 of 3 arrests to walk, 3 into the van, 0 escort(s) en route at the end, 0 stuck (TOWN HALL PROTEST 4 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van>9 booked], Dazza* [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van>9 booked], bottle thrower [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van>9 booked])
-     P6 van timing TOWN HALL PROTEST 4: walk to van 10.5 s
-     P6 van timing Dazza*: walk to van 2.1 s
-     P6 van timing bottle thrower: walk to van 16.1 s
-     P6 van Riot van 1: at -16,183, parked, cage 0/4, escorts 0, riot True
-     P6 van Van 2: at 71,200, parked, cage 0/4, escorts 0, riot False
-PASS P6 every escort reaches the van in under 60 s: 3 reached it, 0 slower than 60 s ()
+PASS P6 arrest chain close in > grab > down > cuff > up > walk in order, then van or still Escorted: 4 of 4 arrests to walk, 4 into the van, 0 escort(s) en route at the end, 0 stuck (TOWN HALL PROTEST 2 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van>9 booked], TOWN HALL PROTEST 4 [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van>9 booked], Dazza* [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van>9 booked], bottle thrower [1 close in>2 grab>3 down>4 cuff>5 up>6 walk>7 van>9 booked])
+     P6 van timing TOWN HALL PROTEST 2: walk to van 3.1 s
+     P6 van timing TOWN HALL PROTEST 4: walk to van 5.9 s
+     P6 van timing Dazza*: walk to van 7.8 s
+     P6 van timing bottle thrower: walk to van 15.0 s
+     P6 van Riot van 1: at -15,187, parked, cage 0/4, escorts 0, riot True
+     P6 van Van 2: at 70,200, parked, cage 0/4, escorts 0, riot False
+PASS P6 every escort reaches the van in under 60 s: 4 reached it, 0 slower than 60 s ()
 PASS P6 no escort needed the safety-net snap to the van doors (visible teleport is a FAIL): 0 snapped, stall trace: 
 PASS P6 cuffs visible on the suspect's wrist from the cuff step on
 PASS P6 suspect plays the paired chain S7-S12 (BL_Arrest_*_Suspect): @Arrest_Grab,@Arrest_Takedown,@Arrest_Cuff,@Arrest_Stand,@Arrest_Escort,@Arrest_Van
-PASS P6 officer plays the paired chain O10-O15 (BL_Arrest_*_Officer) on 3 officers: @Arrest_Grab,@Arrest_Takedown,@Arrest_Cuff,@Arrest_Stand,@Arrest_Escort,@Arrest_Van
-PASS P6 pair offset: officer at suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing, both in the same Arrest_ state: 180 samples, worst offset 0.000 m, state mismatches 0 
-PASS P6 left-hand IK on the cuffs during Cuff / Stand / Escort: 125 samples, gap officer LeftHand bone to the suspect's posed wrist bone (peak per 10 frames, LateUpdate) max 0.000 m, mean 0.000 m
-PASS P5 TALK: Idle_Talk + Point, he calms (or swings): TOWN HALL PROTEST 1 talk:calmed, TOWN HALL PROTEST 2 talk:calmed, TOWN HALL PROTEST 3 talk:calmed, TOWN HALL PROTEST 5 talk:calmed, TOWN HALL PROTEST 13 talk:calmed, COUNTER-PROTEST 2 talk:calmed, COUNTER-PROTEST 3 talk:calmed, COUNTER-PROTEST 4 talk:calmed
+PASS P6 officer plays the paired chain O10-O15 (BL_Arrest_*_Officer) on 4 officers: @Arrest_Grab,@Arrest_Takedown,@Arrest_Cuff,@Arrest_Stand,@Arrest_Escort,@Arrest_Van
+PASS P6 pair offset: officer at suspect.pos + suspect.rot * (0.42, 0, -0.20), same facing, both in the same Arrest_ state: 212 samples, worst offset 0.000 m, state mismatches 0 
+PASS P6 left-hand IK on the cuffs during Cuff / Stand / Escort: 145 samples, gap officer LeftHand bone to the suspect's posed wrist bone (peak per 10 frames, LateUpdate) max 0.007 m, mean 0.000 m
+PASS P5 TALK: Idle_Talk + Point, he calms (or swings): TOWN HALL PROTEST 1 talk:approach, TOWN HALL PROTEST 3 talk:calmed, TOWN HALL PROTEST 5 talk:calmed, TOWN HALL PROTEST 6 talk:calmed, TOWN HALL PROTEST 9 talk:calmed, COUNTER-PROTEST 2 talk:calmed, COUNTER-PROTEST 5 talk:calmed
 PASS P8 a police line formed (Charlie 26 m, barriers 6, bashes 4, stress 1.00, BREACHED)
 PASS P8 no path straight through the held line (path PathComplete, 2 corners)
 PASS P8 barriers carried from the van and planted, not spawned (6)
      line pressure answered: 4 bashes/pushes
      P10 ringleaders spotted: Dazza*
-PASS P7 live custody booking at the A3 custody door: booked 3, bail 0, arrests 3
-PASS P11 operation graded: B (Public Order 100, force 0, arrests 3, fights 1/1 stopped, objectives MISSED Keep the march and the counter-protest apart; met No barrier line breached; MISSED Book every prisoner at custody)
+PASS P7 live custody booking at the A3 custody door: booked 4, bail 0, arrests 4
+PASS P11 operation graded: B (Public Order 100, force 0, arrests 4, fights 1/1 stopped, objectives MISSED Keep the march and the counter-protest apart; met No barrier line breached; MISSED Book every prisoner at custody)
 PASS P17 flow briefing > deployment > live > debrief: 11:00 briefing > 11:00 deploy > 11:03 live (deployment window over) > 12:00 debrief BUDGET  £5,000 -> £6,250 (gran
      P17 escalation reached 0 CALM: 
-PASS P18 consequences written to the career: budget £6250, xp 205 Constable, mission 1, firms Riverside 16, Portgate* 14, North End 10, injured 0, intel True
-PASS P18 the debrief card lists the consequences: BUDGET  £5,000 -> £6,250 (grant, grade B bonus, £50 x 0 booked) / XP  0 -> 205  ·  Constable / INJURED  none / CUSTODY  booked 0, bailed 0, in vans to custody 3, cells 0/4 / NEXT  mission 1 / SCORECARD  incidents prevented 18 · arrests 3 · booked 0 · injuries 0 / SCORECARD  barrier lines formed 1 · breached 0 · barriers held 1 · grade B
-     P19 draw calls of every shot this run: max 573
-PASS P20 no old character at the debrief: 117 skinned people + 25 crowd pose sets are WP6b
+PASS P18 consequences written to the career: budget £6250, xp 220 Constable, mission 1, firms Riverside 16, Portgate* 14, North End 10, injured 0, intel True
+PASS P18 the debrief card lists the consequences: BUDGET  £5,000 -> £6,250 (grant, grade B bonus, £50 x 0 booked) / XP  0 -> 220  ·  Constable / INJURED  none / CUSTODY  booked 0, bailed 0, in vans to custody 4, cells 0/4 / NEXT  mission 1 / SCORECARD  incidents prevented 20 · arrests 4 · booked 0 · injuries 0 / SCORECARD  barrier lines formed 1 · breached 0 · barriers held 1 · grade B
+     P19 draw calls of every shot this run: max 401
+PASS P20 no old character at the debrief: 114 skinned people + 25 crowd pose sets are WP6b
 PASS P21 every action sent by the operation has its Animator parameter: all present
 PASS P21 every state of AC_Police and AC_Fan has its clip (none empty); actions used this run: @Arrest_Cuff @Arrest_Escort @Arrest_Grab @Arrest_Stand @Arrest_Takedown @Arrest_Van Arresting Benched Carrying Chanting Fall GetUp Hit_Knockback Injured Interact MX_Dismiss MX_Look_Around MX_Pick_Up MX_Put_Down MX_Salute PA_PoliceCalmPalms PA_PoliceRadio Point Punch_Cross Punch_Jab Pushing Shield Shield_Bash Surrender Talking Throw
 PASS P1 operation written to the isolated police save only
@@ -87,34 +88,38 @@ operation log:
   11:04 feed Protest march on Hall Street
   11:08 beat counter-group out of the bus station
   11:08 radio Control: Counter-group leaving the bus station. Twenty yards from trouble.
-  11:08 select Alpha
-  11:08 select Charlie
-  11:08 task armed Separate
-  11:08 toast CHARLIE · 6 GOING
-  11:08 order Charlie Separate -30,182
-  11:08 select Alpha
-  11:08 task armed Patrol
-  11:08 toast ALPHA · 4 GOING
-  11:08 order Alpha Patrol -6,176
-  11:08 select Mike 1
-  11:08 task armed Escort
-  11:08 feed Mike 1: escorting TOWN HALL PROTEST
-  11:08 toast MIKE 1 · 2 GOING
-  11:08 order Mike 1 Escort 81,179 TOWN HALL PROTEST
-  11:08 select Bravo
-  11:08 task armed Patrol
-  11:08 toast BRAVO · 4 GOING
-  11:08 order Bravo Patrol 20,210
+  11:08 marker COUNTER
+  11:09 select Alpha
+  11:09 select Charlie
+  11:09 task armed Separate
+  11:09 toast CHARLIE · 6 GOING
+  11:09 order Charlie Separate -30,182
+  11:09 select Alpha
+  11:09 task armed Patrol
+  11:09 toast ALPHA · 4 GOING
+  11:09 order Alpha Patrol -6,176
+  11:09 select Mike 1
+  11:09 task armed Escort
+  11:09 feed Mike 1: escorting TOWN HALL PROTEST
+  11:09 toast MIKE 1 · 2 GOING
+  11:09 order Mike 1 Escort 81,179 TOWN HALL PROTEST
+  11:09 select Bravo
+  11:09 task armed Patrol
+  11:09 toast BRAVO · 4 GOING
+  11:09 order Bravo Patrol 20,210
   11:18 beat bottle thrown
   11:18 order -3 bottle thrown -> 97
   11:18 radio Charlie: Bottle over from the counter lot.
   11:18 marker BOTTLE
   11:18 arrow BOTTLE THROWER · CIVIC SQUARE
+  11:18 order +10 escort delivered -> 100
+  11:18 feed Mike 1: TOWN HALL PROTEST delivered
   11:19 tap person bottle thrower Violent
   11:19 person action ARREST on bottle thrower
   11:19 toast ALPHA · 2 GOING (ARREST)
   11:28 beat ringleader marked
   11:28 radio Bronze: That's Dazza*. Lift him and the rest go home.
+  11:28 marker RINGLEADER
   11:28 arrow RINGLEADER · DAZZA*
   11:29 tap person Dazza* Violent
   11:29 person action ARREST on Dazza*
@@ -131,93 +136,109 @@ operation log:
   11:40 feed Bravo: one in cuffs (ringleader)
   11:40 radio Bronze: Good. Without him they've got nothing.
   11:41 feed Van 2: 1/4 in the cage
-  11:43 feed Van 2: 2/4 in the cage
+  11:42 order -8 clash: TOWN HALL PROTEST and COUNTER-PROTEST -> 92
+  11:42 feed CLASH: TOWN HALL PROTEST v COUNTER-PROTEST
+  11:42 marker CLASH
+  11:43 feed Alpha reacting: talking him down
+  11:43 toast ALPHA · 1 GOING (TALK)
+  11:43 feed Bravo reacting: arresting
+  11:43 toast BRAVO · 2 GOING (ARREST)
+  11:43 toast BRAVO · 1 GOING (TALK)
   11:44 feed Charlie: line formed
-  11:44 order -8 clash: TOWN HALL PROTEST and COUNTER-PROTEST -> 89
-  11:44 feed CLASH: TOWN HALL PROTEST v COUNTER-PROTEST
-  11:44 marker CLASH
-  11:44 feed Bravo reacting: talking him down
-  11:44 toast BRAVO · 1 GOING (TALK)
-  11:45 toast BRAVO · 1 GOING (TALK)
-  11:45 toast BRAVO · 2 GOING (ARREST)
-  11:48 order +2 talked down -> 85
+  11:46 feed Van 2: 2/4 in the cage
+  11:46 arrested TOWN HALL PROTEST 4 by Bravo
+  11:46 feed Bravo: one in cuffs
+  11:47 radio Control: Van 2 coming to you.
+  11:48 order +2 talked down -> 84
   11:48 feed Talked down
-  11:48 toast BRAVO · 1 GOING (TALK)
-  11:48 order +2 talked down -> 86
+  11:48 feed Alpha reacting: talking him down
+  11:48 toast ALPHA · 1 GOING (TALK)
+  11:48 order +2 talked down -> 85
   11:48 feed Talked down
   11:48 feed Bravo reacting: talking him down
   11:48 toast BRAVO · 1 GOING (TALK)
-  11:48 arrested TOWN HALL PROTEST 4 by Bravo
-  11:48 feed Bravo: one in cuffs
-  11:49 radio Control: Van 2 coming to you.
+  11:49 order +2 talked down -> 85
+  11:49 feed Talked down
+  11:49 toast ALPHA · 1 GOING (TALK)
+  11:49 order +2 talked down -> 86
+  11:49 feed Talked down
+  11:49 toast BRAVO · 1 GOING (TALK)
+  11:49 order +2 talked down -> 88
+  11:49 feed Talked down
   11:50 beat march disperses
   11:50 feed March heading home
   11:50 feed TOWN HALL PROTEST and COUNTER-PROTEST apart
-  11:50 order +5 clash ended -> 88
-  11:50 order +2 talked down -> 90
-  11:50 feed Talked down
-  11:50 order +2 talked down -> 92
-  11:50 feed Talked down
-  11:50 toast BRAVO · 1 GOING (TALK)
-  11:50 toast BRAVO · 1 GOING (TALK)
-  11:50 toast BRAVO · 1 GOING (TALK)
-  11:51 order +2 talked down -> 94
+  11:50 order +5 clash ended -> 93
+  11:50 toast ALPHA · 1 GOING (TALK)
+  11:50 toast BRAVO · 2 GOING (ARREST)
+  11:51 order +2 talked down -> 95
   11:51 feed Talked down
+  11:51 toast ALPHA · 1 GOING (TALK)
+  11:51 order +2 talked down -> 97
+  11:51 feed Talked down
+  11:51 feed Van 2: 3/4 in the cage
   11:51 toast BRAVO · 1 GOING (TALK)
-  11:51 order +2 talked down -> 96
+  11:51 order +2 talked down -> 99
   11:51 feed Talked down
-  11:52 toast BRAVO · 1 GOING (TALK)
-  11:52 order +6 TOWN HALL PROTEST calmed -> 100
-  11:52 feed TOWN HALL PROTEST calmed down
+  11:51 toast ALPHA · 1 GOING (TALK)
+  11:51 toast BRAVO · 1 GOING (TALK)
+  11:52 arrested TOWN HALL PROTEST 2 by Bravo
+  11:52 feed Bravo: one in cuffs
   11:52 order +2 talked down -> 100
   11:52 feed Talked down
   11:52 feed Bravo reacting: talking him down
   11:52 toast BRAVO · 1 GOING (TALK)
-  11:52 order +2 talked down -> 100
-  11:52 feed Talked down
+  11:53 order +6 TOWN HALL PROTEST calmed -> 100
+  11:53 feed TOWN HALL PROTEST calmed down
   11:53 order +2 talked down -> 100
   11:53 feed Talked down
+  11:53 feed Alpha reacting: talking him down
+  11:53 toast ALPHA · 1 GOING (TALK)
   11:53 toast BRAVO · 1 GOING (TALK)
   11:54 order +2 talked down -> 100
   11:54 feed Talked down
-  11:55 toast BRAVO · 1 GOING (TALK)
+  11:54 toast BRAVO · 1 GOING (TALK)
+  11:54 order +2 talked down -> 100
+  11:54 feed Talked down
   11:55 order +6 COUNTER-PROTEST calmed -> 100
   11:55 feed COUNTER-PROTEST calmed down
   11:55 order +2 talked down -> 100
   11:55 feed Talked down
-  11:55 toast BRAVO · 1 GOING (TALK)
-  11:55 feed Van 2: 3/4 in the cage
+  11:55 toast ALPHA · 1 GOING (TALK)
+  11:55 order +2 talked down -> 100
+  11:55 feed Talked down
+  11:56 feed Van 2: 4/4 in the cage
+  11:56 feed Van 2 leaving with 4
   11:56 order +2 talked down -> 100
   11:56 feed Talked down
-  11:56 feed Bravo reacting: talking him down
-  11:56 toast BRAVO · 1 GOING (TALK)
-  11:56 order +2 talked down -> 100
-  11:56 feed Talked down
-  11:56 toast BRAVO · 1 GOING (TALK)
+  11:56 feed Alpha reacting: talking him down
+  11:56 toast ALPHA · 1 GOING (TALK)
   11:57 order +2 talked down -> 100
   11:57 feed Talked down
-  11:57 order +2 talked down -> 100
-  11:57 feed Talked down
+  11:57 feed Bravo reacting: talking him down
+  11:57 toast BRAVO · 1 GOING (TALK)
   11:58 beat vans to custody
-  11:58 feed Van 2 leaving with 3
-  11:58 toast BRAVO · 1 GOING (TALK)
   11:58 order +2 talked down -> 100
   11:58 feed Talked down
-  11:58 toast BRAVO · 1 GOING (TALK)
+  11:58 toast ALPHA · 1 GOING (TALK)
+  11:58 order +2 talked down -> 100
+  11:58 feed Talked down
+  11:59 toast BRAVO · 1 GOING (TALK)
   11:59 order +2 talked down -> 100
   11:59 feed Talked down
-  11:59 toast BRAVO · 1 GOING (TALK)
+  11:59 toast ALPHA · 1 GOING (TALK)
   12:00 beat end
   12:00 finish grade B order 100 missed 1 force 0 failed False
-  12:00 debrief BUDGET  £5,000 -> £6,250 (grant, grade B bonus, £50 x 0 booked) | XP  0 -> 205  ·  Constable | INJURED  none | CUSTODY  booked 0, bailed 0, in vans to custody 3, cells 0/4 | NEXT  mission 1 | SCORECARD  incidents prevented 18 · arrests 3 · booked 0 · injuries 0 | SCORECARD  barrier lines formed 1 · breached 0 · barriers held 1 · grade B
+  12:00 debrief BUDGET  £5,000 -> £6,250 (grant, grade B bonus, £50 x 0 booked) | XP  0 -> 220  ·  Constable | INJURED  none | CUSTODY  booked 0, bailed 0, in vans to custody 4, cells 0/4 | NEXT  mission 1 | SCORECARD  incidents prevented 20 · arrests 4 · booked 0 · injuries 0 | SCORECARD  barrier lines formed 1 · breached 0 · barriers held 1 · grade B
   12:00 feed Talked down
   12:00 feed Talked down
   12:00 feed Charlie is exhausted: slower, weaker. Rest them (STANDBY / GUARD).
+  12:00 feed Alpha is exhausted: slower, weaker. Rest them (STANDBY / GUARD).
   12:00 feed Booked in custody
   12:00 feed LINE BREACHED: Charlie
   12:00 radio Charlie: We can't hold them!
-  12:00 feed Mike 1: TOWN HALL PROTEST delivered
   12:00 feed Charlie: officer down, falling back to the van
+  12:00 feed Booked in custody
   12:00 feed Booked in custody
   12:00 feed Charlie: officer back on duty
   12:00 feed Booked in custody

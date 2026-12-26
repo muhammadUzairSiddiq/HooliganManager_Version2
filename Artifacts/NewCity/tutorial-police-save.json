@@ -2,13 +2,13 @@
     "version": 2,
     "mission": 1,
     "rank": "Constable",
-    "xp": 0,
-    "budget": 5000,
+    "xp": 235,
+    "budget": 1200,
     "cells": 4,
     "cellsUsed": 0,
     "vans": 2,
     "horses": 2,
-    "prisonersInTransit": 0,
+    "prisonersInTransit": 1,
     "bookedTotal": 0,
     "bailedTotal": 0,
     "ringleadersBooked": 0,
@@ -21,7 +21,7 @@
     "upGarage": 0,
     "upTraining": 0,
     "tutorialDone": false,
-    "lesson": 0,
+    "lesson": 3,
     "teams": [
         {
             "letter": "A",
@@ -60,7 +60,7 @@
             "strength": 16
         },
         {
-            "name": "Portgate*",
+            "name": "Portgate",
             "strength": 14
         },
         {
@@ -68,5 +68,17 @@
             "strength": 10
         }
     ],
-    "history": []
+    "history": [
+        {
+            "operation": "CAUGHT RED-HANDED",
+            "area": "A1_MarketStreet",
+            "grade": "A",
+            "publicOrder": 100,
+            "arrests": 1,
+            "booked": 0,
+            "force": 0,
+            "failed": false,
+            "when": "2026-12-26T01:24:40"
+        }
+    ]
 }
