@@ -848,7 +848,7 @@ public static class NewCityHooligan
             if (!area || area.Presets == null || area.Presets.Length == 0) return;
             if (area.RenderAsset)
             {   // same render settings and AA as the city framework High tier (MSAA 4x, soft shadows, aniso); restored on exit
-                previousPipeline = UnityEngine.QualitySettings.renderPipeline; previousAniso = UnityEngine.QualitySettings.anisotropicFiltering; swappedPipeline = true;
+                previousPipeline = HooliganManager.NewCity.CityQualityTiers.ProjectPipeline(); previousAniso = UnityEngine.QualitySettings.anisotropicFiltering; swappedPipeline = true;
                 UnityEngine.QualitySettings.renderPipeline = area.RenderAsset;
                 UnityEngine.QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
             }

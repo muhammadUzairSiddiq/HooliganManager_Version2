@@ -345,7 +345,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 14695771}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 144753783}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 1790636988}
@@ -1152,21 +1152,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 124036178}
   m_CullTransparentMesh: 1
---- !u!115 &144753783
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: UiKitButtonState
-  m_Namespace: HooliganManager.UIKit
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &146542799
 GameObject:
   m_ObjectHideFlags: 0
@@ -2391,7 +2376,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 277861999}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &277862003
@@ -2403,7 +2388,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 277861999}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 144753783}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 788218070}
@@ -2550,7 +2535,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 280639053}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &280639056
@@ -2724,7 +2709,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 282399660}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &282399664
@@ -2736,7 +2721,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 282399660}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 144753783}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 2093106099}
@@ -3952,7 +3937,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 438506734}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 650404024}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 0}
@@ -3967,7 +3952,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 438506734}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1658450675}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 0}
@@ -3982,7 +3967,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 438506734}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 2077855724}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 0}
@@ -3997,7 +3982,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 438506734}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 144753783}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 1321986852}
@@ -4606,21 +4591,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1600, y: 900}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!115 &520381101
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: EdgeAnchored
-  m_Namespace: HooliganManager.UIKit
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &521630858
 GameObject:
   m_ObjectHideFlags: 0
@@ -4667,7 +4637,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 521630858}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &521630861
@@ -4732,7 +4702,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 523605669}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &537430424
@@ -5346,21 +5316,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 604399292}
   m_CullTransparentMesh: 1
---- !u!115 &650404024
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: UiKitButtonState
-  m_Namespace: HooliganManager.UIKit
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &664752970
 GameObject:
   m_ObjectHideFlags: 0
@@ -6267,7 +6222,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 768612865}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &768612868
@@ -7265,7 +7220,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 862138189}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &862138193
@@ -7277,7 +7232,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 862138189}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 144753783}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 1529964174}
@@ -8182,7 +8137,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 944261026}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &944261029
@@ -8993,7 +8948,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 986581303}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &986581307
@@ -9005,7 +8960,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 986581303}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 144753783}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 183510594}
@@ -9705,7 +9660,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1020967710}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &1020967714
@@ -9717,7 +9672,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1020967710}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 144753783}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 559213339}
@@ -10301,7 +10256,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1089419216}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &1089419219
@@ -10855,7 +10810,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1177819940}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 144753783}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 1519990154}
@@ -11092,7 +11047,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1180649943}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 650404024}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 251831530}
@@ -11954,7 +11909,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1266852038}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &1296551875
@@ -13582,7 +13537,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1528907550}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 650404024}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 1784439241}
@@ -14025,21 +13980,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1603725155}
   m_CullTransparentMesh: 1
---- !u!115 &1658450675
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: UiKitButtonState
-  m_Namespace: HooliganManager.UIKit
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &1658633552
 GameObject:
   m_ObjectHideFlags: 0
@@ -15499,7 +15439,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1921349327}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 650404024}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 912933745}
@@ -15861,21 +15801,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2070543503}
   m_CullTransparentMesh: 1
---- !u!115 &2077855724
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: UiKitButtonState
-  m_Namespace: HooliganManager.UIKit
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &2083117143
 GameObject:
   m_ObjectHideFlags: 0
@@ -15923,7 +15848,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2083117143}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 520381101}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &2083117146

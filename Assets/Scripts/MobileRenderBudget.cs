@@ -7,7 +7,7 @@ namespace HooliganManager
     /// <summary>
     /// 23 Dec (perf-lane): the mobile render budget per tier, in ONE place. MobileQualityTier.Apply calls Apply(tier, urp).
     /// Low: no shadows from point/spot lights, only the nearest 4 realtime lamp lights stay on, 24 fully meshed people, 60 % of the traffic cars, 2 skin weights.
-    /// Realtime lights that are baked (lightmapBakeType Baked) are never touched. Device builds only (the editor keeps the assets untouched).
+    /// Realtime lights that are baked (bakingOutput: Baked) are never touched. Device builds only (the editor keeps the assets untouched).
     /// </summary>
     public static class MobileRenderBudget
     {
@@ -52,6 +52,9 @@ namespace HooliganManager
                 var go = new GameObject("MobileLightLimiter"); DontDestroyOnLoad(go); instance = go.AddComponent<LightLimiter>();
             }
 
+            /// <summary>Light.lightmapBakeType exists only in the editor; bakingOutput is the player-safe source.</summary>
+            static bool IsBaked(Light l) { var o = l.bakingOutput; return o.isBaked && o.lightmapBakeType == LightmapBakeType.Baked; }
+
             void Update()
             {
                 if (Time.unscaledTime < nextRank) return; nextRank = Time.unscaledTime + .5f;
@@ -60,7 +63,7 @@ namespace HooliganManager
                 {
                     nextScan = Time.unscaledTime + 3f; lights.Clear();
                     foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                        if (l.type != LightType.Directional && l.lightmapBakeType != LightmapBakeType.Baked) lights.Add(l);
+                        if (l.type != LightType.Directional && !IsBaked(l)) lights.Add(l);
                 }
                 var p = NewCity.CityStreamView.Active ? NewCity.CityStreamView.Focus : cam.transform.position;
                 lights.RemoveAll(l => !l);

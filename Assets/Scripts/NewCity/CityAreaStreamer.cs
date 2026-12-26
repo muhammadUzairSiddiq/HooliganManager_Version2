@@ -140,7 +140,7 @@ namespace HooliganManager.NewCity
             CityAreaId want = CityAreaId.None; float best = float.MaxValue;
             foreach (CityAreaId id in StreamedIds())
             {
-                if (loaded.ContainsKey(id)) continue;
+                if (loaded.ContainsKey(id) || notInBuild.Contains(id)) continue;
                 var g = CityWorldLayout.Ground(id);
                 if (!Held(id) && !CityWorldLayout.Contains(CityWorldLayout.Grow(g, Mathf.Max(preloadMetres, 150f)), focus)) continue;   // 24 Dec: the neighbour (core + visual) must be complete before it enters the view
                 float d = new Vector2(Mathf.Max(0, Mathf.Abs(focus.x - g.center.x) - g.width * .5f), Mathf.Max(0, Mathf.Abs(focus.z - g.center.y) - g.height * .5f)).magnitude;   // 25 Dec: distance to its EDGE; by its centre a small far area came in before the big one next door
@@ -168,6 +168,8 @@ namespace HooliganManager.NewCity
         bool Held(CityAreaId id) => holds.TryGetValue(id, out var t) && t > Time.unscaledTime;
         /// <summary>True when the area is loaded and its seam links are cut (no load or unload in progress).</summary>
         public bool IsReady(CityAreaId id) => loaded.ContainsKey(id) && !busy;
+
+        readonly HashSet<CityAreaId> notInBuild = new HashSet<CityAreaId>();   // 26 Dec: a phone build without A5-A8 retried them five times a second; asked once now
 
         IEnumerable<CityAreaId> StreamedIds()
         {
@@ -258,7 +260,7 @@ namespace HooliganManager.NewCity
                 op = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(entry.ScenePath, new LoadSceneParameters(LoadSceneMode.Additive));
 #endif
             streamingScene = entry.Scene; deferred.Clear(); SceneManager.sceneLoaded += OnStreamSceneLoaded;
-            if (op == null) { Debug.LogWarning("[CityAreaStreamer] cannot stream " + entry.ScenePath + " (not in Build Settings?)"); }
+            if (op == null) { notInBuild.Add(id); Debug.LogWarning("[CityAreaStreamer] cannot stream " + entry.ScenePath + " (not in Build Settings?)"); }
             else
             {
                 float t0 = Time.realtimeSinceStartup;

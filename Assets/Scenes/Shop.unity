@@ -531,21 +531,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 593351721}
   m_CullTransparentMesh: 1
---- !u!115 &976637683
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: UiKitButtonState
-  m_Namespace: HooliganManager.UIKit
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &987650556
 GameObject:
   m_ObjectHideFlags: 0
@@ -1055,7 +1040,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1932633808}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 976637683}
+  m_Script: {fileID: 11500000, guid: be72bac14f4e47bc8a4761d693d902c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   skin: {fileID: 35721480}
@@ -1083,7 +1068,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1932633808}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1990785940}
+  m_Script: {fileID: 11500000, guid: 96de94e5c2154428b90920cbf47e51ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &1932633814
@@ -1180,21 +1165,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1932633808}
   m_CullTransparentMesh: 1
---- !u!115 &1990785940
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: EdgeAnchored
-  m_Namespace: HooliganManager.UIKit
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &2089516390
 GameObject:
   m_ObjectHideFlags: 0

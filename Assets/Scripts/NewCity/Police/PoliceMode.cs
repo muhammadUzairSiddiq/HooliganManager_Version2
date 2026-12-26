@@ -180,7 +180,9 @@ namespace HooliganManager.NewCity.Police
         public static Material FlatMaterial(Color c)
         {
             if (flats.TryGetValue(c, out var m) && m) return m;
-            var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            // 26 Dec: the phone build had no URP Unlit (nothing referenced it): this threw inside PutOnCuffs, the arrest stopped and no van came. Resources/ShaderKeep keeps
+            // the shader in every build; Sprites/Default is in "Always Included Shaders", so a missing shader can never stop an arrest again
+            var shader = Shader.Find("Universal Render Pipeline/Unlit"); if (!shader) shader = Shader.Find("Sprites/Default");
             m = new Material(shader) { name = "WP10 flat " + ColorUtility.ToHtmlStringRGB(c) };
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
             if (m.HasProperty("_Color")) m.SetColor("_Color", c);

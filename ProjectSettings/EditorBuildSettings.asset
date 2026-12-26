@@ -80,5 +80,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/NewCity/Scenes/Gameplay.unity
     guid: 4acaa6850cfbc0a43be9f0851f788d9a
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A5_Seafront.unity
+    guid: e0fbb74e8e62f97459c536654d344623
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A6_NorthEnd.unity
+    guid: 12dbdab3a90e87240a5dc6e9255f49b3
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A7_EastDocks.unity
+    guid: d09fc18eafa15224a92b1fb5edbc10ad
+  - enabled: 1
+    path: Assets/NewCity/Scenes/NewCity_A8_OldTown.unity
+    guid: caf698280ad2aa64ebab0012e79992a0
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

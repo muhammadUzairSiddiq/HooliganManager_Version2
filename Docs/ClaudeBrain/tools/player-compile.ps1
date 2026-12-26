@@ -13,7 +13,7 @@ if ($Head) {   # -Head: compile the committed tree (git HEAD) instead of the wor
     $real = $project; $exp = Join-Path $env:TEMP "hm-head-tree"
     if (Test-Path $exp) { cmd /c rmdir /s /q "$exp" | Out-Null }
     New-Item -ItemType Directory -Force $exp | Out-Null
-    $zip = Join-Path $env:TEMP "hm-head.zip"; git -C $real archive --format=zip -o $zip HEAD ":(glob)Assets/**/*.cs" ":(glob)Assets/**/*.asmdef"
+    $zip = Join-Path $env:TEMP "hm-head.zip"; git -C $real archive --format=zip -o $zip HEAD ":(glob)Assets/**/*.cs" ":(glob)Assets/**/*.asmdef" ":(glob)Assets/**/*.dll"
     Expand-Archive -Path $zip -DestinationPath $exp -Force
     cmd /c mklink /J "$exp\Library" "$real\Library" | Out-Null
     $project = $exp
@@ -29,7 +29,11 @@ $dotnet = Join-Path $UnityRoot "Data\DotNetSdk\dotnet.exe"
 $csc = Get-ChildItem (Join-Path $UnityRoot "Data\DotNetSdk\sdk") -Recurse -Filter csc.dll | Where-Object { $_.FullName -like "*Roslyn*bincore*" } | Select-Object -First 1
 if (-not (Test-Path $dotnet) -or -not $csc) { throw "Unity DotNetSdk/Roslyn not found under $UnityRoot (pass -UnityRoot)" }
 
-$rspSrc = Get-ChildItem "Library\Bee\artifacts" -Recurse -Filter "Assembly-CSharp.rsp" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+# Prefer a PLAYER rsp (its UnityEngine DLLs come from PlaybackEngines): the editor rsp references the editor UnityEngine, which hides editor-only members such as Light.lightmapBakeType
+$rspAll = Get-ChildItem "Library\Bee\artifacts\*\Assembly-CSharp.rsp" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending
+$rspSrc = $rspAll | Where-Object { Select-String -Path $_.FullName -Pattern "PlaybackEngines.*UnityEngine\.CoreModule\.dll" -Quiet } | Select-Object -First 1
+if (-not $rspSrc) { $rspSrc = $rspAll | Select-Object -First 1; if ($rspSrc) { Write-Host "WARNING: no player rsp found, using the editor one: editor-only UnityEngine members will NOT be caught (make one player build first)" } }
+if ($rspSrc) { Write-Host "references from: $($rspSrc.Directory.Name)" }
 if (-not $rspSrc) { throw "Assembly-CSharp.rsp not found in Library\Bee\artifacts (open the project in Unity once)" }
 
 # sources: all non-editor .cs, minus folders that own an asmdef (separate assemblies)
@@ -64,11 +68,12 @@ foreach ($set in $sets) {
     $rsp = Join-Path $tmp ($set.Name + ".rsp")
     $lines = @($base) + ($set.Defs | ForEach-Object { "-define:$_" }) + @("-out:`"" + (Join-Path $tmp ($set.Name + ".dll")).Replace("\", "/") + "`"") + ($sources | ForEach-Object { "`"$_`"" })
     Set-Content -Path $rsp -Value $lines -Encoding UTF8
-    $of = Join-Path $tmp ($set.Name + ".out.txt")
+    $of = Join-Path $tmp ($set.Name + ".out.txt"); $dll = Join-Path $tmp ($set.Name + ".dll"); Remove-Item $dll -Force -ErrorAction SilentlyContinue
     $p = Start-Process -FilePath $dotnet -ArgumentList @("`"" + $csc.FullName + "`"", "@`"$rsp`"", "-nologo") -NoNewWindow -PassThru -RedirectStandardOutput $of
     if (-not $p.WaitForExit(240000)) { Stop-Process -Id $p.Id -Force; Write-Host "TIMEOUT: csc killed after 240 s ($($set.Name))"; $total += 1; continue }
     $out = Get-Content $of -Raw
-    $errs = $out -split "`r?`n" | Where-Object { $_ -match ": error CS" } | Sort-Object -Unique
+    $errs = $out -split "`r?`n" | Where-Object { $_ -match "(^|: )error CS" } | Sort-Object -Unique
+    if (-not $errs -and -not (Test-Path $dll)) { $errs = @("error CS0000: the compiler wrote no assembly, see $of") }   # never report OK without a fresh DLL
     Write-Host ("== " + $set.Name + ": " + @($errs).Count + " error(s)")
     $byFile = $errs | Group-Object { ($_ -split "\(")[0].Replace("\", "/") }
     foreach ($g in $byFile) {
@@ -80,6 +85,12 @@ foreach ($set in $sets) {
 }
 } finally {
     if ($Head -and $exp) { Set-Location $env:TEMP; if (Test-Path "$exp\Library") { cmd /c rmdir "$exp\Library" | Out-Null }; if (Test-Path $exp) { cmd /c rmdir /s /q "$exp" | Out-Null }; Remove-Item $zip -Force -ErrorAction SilentlyContinue }
+}
+# Scenes and prefabs that embed a script (!u!115): the component's class has no .cs file of its own name. Works in the editor, crashes a device on scene load ("level2 is corrupted", 26 Dec)
+if (-not $Head) {
+    $bad = @(Get-ChildItem Assets -Recurse -Include *.unity, *.prefab | Select-String -Pattern '^--- !u!115 ' -List)
+    foreach ($b in $bad) { Write-Host ("  EMBEDDED SCRIPT in " + $b.Path.Substring($project.Length + 1) + ": give the class its own .cs file and relink it") }
+    $total += $bad.Count
 }
 if ($total -gt 0) { Write-Host "PLAYER COMPILE FAILED: $total error(s). Device builds would break."; exit 1 }
 Write-Host "PLAYER COMPILE OK: 0 errors in android/ios x dev/release."

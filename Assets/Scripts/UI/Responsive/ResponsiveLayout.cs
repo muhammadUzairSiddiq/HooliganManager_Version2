@@ -3,9 +3,6 @@ using UnityEngine.UI;
 
 namespace HooliganManager.UIKit
 {
-    /// <summary>Marks a RectTransform that ResponsiveLayout has already re-anchored (so it is never converted twice).</summary>
-    public sealed class EdgeAnchored : MonoBehaviour { }
-
     /// <summary>
     /// Responsive helpers for screens authored in the LandscapeUI 1600 x 900 top-left coordinate system.
     /// <see cref="CreateFrame"/> builds Canvas > "SafeArea" > "Frame" (LandscapeViewport: safe-area aware, uniform scale, the frame

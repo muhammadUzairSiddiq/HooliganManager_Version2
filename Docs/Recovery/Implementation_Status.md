@@ -1,3 +1,29 @@
+# 26 Dec 2026 (19:20): Police arrest without a van on the phone; areas A5-A8 missing from builds; build stopped by a destroyed URP asset
+
+| Area | Cause and change | Evidence |
+| --- | --- | --- |
+| Arrest stops, no van, controls stuck (0.3.15, phone) | No material in the build used URP Unlit, so `Shader.Find` gave null and `PoliceMode.FlatMaterial` threw inside `PutOnCuffs`; the arrest ended before the van call. `Resources/ShaderKeep` keeps the shader (opaque and transparent) in the build, and `FlatMaterial` falls back to `Sprites/Default`. The stuck controls are probably the tutorial lock waiting for the van step (not proven) | Phone log 18:44:04 shows the exception. `progression-police` in the editor: 41 pass, 0 fail. 0.3.17 build log lists the shader and both materials. Arrest and van on the phone: NOT yet tested |
+| Levels in A5-A8 | The four core scenes were not in Build Settings, and `CityAreaStreamer` asked for them again about five times a second. Added with the new bridge command `build-scenes`; `AreaScenesBuildGuard` stops a build that lacks one; the streamer asks once | Four scenes in the 0.3.17 build log. NOT played on the phone |
+| Build failed: `UniversalRenderPipelineAsset has been destroyed` | After Play, Quality Settings could still point to a destroyed runtime copy of the URP asset. Hosts now go back to the project asset (`CityQualityTiers.ProjectPipeline`); `RenderPipelineRestore` also checks after Play and before each build | Seen 18:54 after a Play test. 0.3.17 built with 0 errors, but after a script reload and with no Play run just before it, so the exact failing order is NOT repeated yet |
+
+Phone run of 0.3.17, 19:17-19:19: the developer played and then reported "sb thk he" (all fine); he did not name the van, and the log has no line that proves it. No exception or crash; Android records the end as "remove task" (swiped away from recent apps). Open for M4: slow on this phone, average frame 50-88 ms (about 11-20 FPS) against 47-69 ms in the first minute of 0.3.15; memory at exit 1.1 GB against 763 MB (different runs, A6-A8 now load).
+
+0.3.17 (20) is installed on the Galaxy A52 and reaches MainMenu. It also shows the build passes with AppLovin Quality Service off.
+# 26 Dec 2026 (18:30): start-up crash on Android fixed; first run of the M3 build on a phone (Galaxy A52, Android 14)
+
+| Area | Cause and change | Evidence |
+| --- | --- | --- |
+| Crash after Splash (`level2 is corrupted`, 0.3.13) | `EdgeAnchored` and `UiKitButtonState` had no .cs file of their own name, so Login, MainMenu and Shop stored the script inside the scene; a device cannot load that. Both classes have their own files now; 40 components relinked in the 3 scenes | 0.3.15 (18) on the phone: Login, MainMenu, Home gameplay reached; 13 minutes in one run (18:27-18:40), gameplay entered twice, areas A1-A4 loaded, no crash and no Unity errors in the log; memory about 808 MB in the first 2 minutes. Shop, Police, Matchday and Away NOT opened on the phone |
+| Guard | `player-compile.ps1` also fails when a scene or prefab embeds a script | Finds the 3 old scenes, passes the fixed ones |
+| Build and Run | AppLovin Quality Service failed the build because the SDK key is empty: `qualityServiceEnabled` is off. Turn it on again in M4 when the real key is set | Setting imported by Unity; NO build made after this change |
+
+Open: the first run paused on "Take a breather" shows a dark layer that does not reach the left and right edges on a 20:9 screen. `Shop/DailyRewards.asset` and `Shop/IapCatalog.asset` have no script link; the code uses its built-in defaults. An install over a build from the old PC fails (other debug signature): uninstall first, or make one permanent signing key in M4.
+# 26 Dec 2026 (evening): device build compile error fixed
+
+| Area | Change | Evidence |
+| --- | --- | --- |
+| Player build | `MobileRenderBudget` used `Light.lightmapBakeType`, which exists only in the editor, so the player build failed (CS1061). It now reads `Light.bakingOutput` | `player-compile.ps1`: 0 errors, Android/iOS x dev/release. No full build made after the fix, no phone test |
+| Compile gate | `player-compile.ps1` took the newest response file, often the editor's, and so could not see this error. It now prefers a player one and warns if there is none. It also counts errors without a file position, never says OK without a fresh DLL, and `-Head` includes plug-in DLLs | Old commit: fails with the same CS1061. Fixed files: passes |
 # 26 Dec 2026 (02:00): Milestone 3 declared complete by the developer; M3 build for the client; draw-call work stopped
 
 The developer declared M3 complete and builds the APK for the client himself. This is his decision, not the client's acceptance. Message to the client: `Docs/Delivery/Client_Message_M3_Complete_26Dec.md`. Every new change from here on is Milestone 4: store setup, real IDs (ads, purchases and login run in test mode), QA on phones, bug fixes, client changes, upload.

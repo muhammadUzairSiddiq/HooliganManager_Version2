@@ -287,6 +287,22 @@ MonoBehaviour:
     prefab: {fileID: 919132149155446097, guid: d412574fe87ead54bb833e7c0f672fa7, type: 3}
   - key: kit/Buildings/Upper_2F_W6_Render
     prefab: {fileID: 919132149155446097, guid: 5f450a4bde34c1f429d1deb54aef64b5, type: 3}
+  - key: kit/EastDocks/Docks_CargoShip
+    prefab: {fileID: 919132149155446097, guid: 40fbf3f224fee5f4a93c6af04ebc0606, type: 3}
+  - key: kit/EastDocks/Docks_Floodlight
+    prefab: {fileID: 919132149155446097, guid: caf5062fe6641eb44b154c5f408ed8d4, type: 3}
+  - key: kit/EastDocks/Docks_Forklift
+    prefab: {fileID: 919132149155446097, guid: ab4a1d28330292b4a905efcd743b5a81, type: 3}
+  - key: kit/EastDocks/Docks_Gatehouse
+    prefab: {fileID: 919132149155446097, guid: 62304cfee43ab4b48a2b8cffab89d997, type: 3}
+  - key: kit/EastDocks/Docks_MooringBollard
+    prefab: {fileID: 919132149155446097, guid: fd7a8fdbad8690f4d853a0a836d2cb07, type: 3}
+  - key: kit/EastDocks/Docks_PalletStack
+    prefab: {fileID: 919132149155446097, guid: a840f944924806d41a9dbb40159be3e5, type: 3}
+  - key: kit/EastDocks/Docks_RailWagon
+    prefab: {fileID: 919132149155446097, guid: bc5660cdc3de4f04c91ffac2a9ee2321, type: 3}
+  - key: kit/EastDocks/Docks_Tug
+    prefab: {fileID: 919132149155446097, guid: b16f89fe662a32f4199b9391b8072d86, type: 3}
   - key: kit/Nature/Bush_Round
     prefab: {fileID: 919132149155446097, guid: 9f6b7795e61fa5641ad8829bb610fbb5, type: 3}
   - key: kit/Nature/Hedge_Block
@@ -303,6 +319,50 @@ MonoBehaviour:
     prefab: {fileID: 919132149155446097, guid: 188d39502edbcea4eb97f4184bf522af, type: 3}
   - key: kit/Nature/Tree_Young
     prefab: {fileID: 919132149155446097, guid: 83e5e1db7a162c04693341daa6e4ac61, type: 3}
+  - key: kit/NorthEnd/NorthEnd_BinStore
+    prefab: {fileID: 919132149155446097, guid: 61e137f7603564e40aed73510f5cb968, type: 3}
+  - key: kit/NorthEnd/NorthEnd_BoardedHouse_W5
+    prefab: {fileID: 919132149155446097, guid: 18b4275a2b53c2345b726af0baddb582, type: 3}
+  - key: kit/NorthEnd/NorthEnd_BurntCar
+    prefab: {fileID: 919132149155446097, guid: 92cb1a0a61cfc914493d08dfd9107791, type: 3}
+  - key: kit/NorthEnd/NorthEnd_CarParkBays_6
+    prefab: {fileID: 919132149155446097, guid: 4c9ec4ddf73011f4f897875052c880fb, type: 3}
+  - key: kit/NorthEnd/NorthEnd_ChainLink_W5
+    prefab: {fileID: 919132149155446097, guid: b00253f174771bb438e2f9068843ba3d, type: 3}
+  - key: kit/NorthEnd/NorthEnd_CornerBookies
+    prefab: {fileID: 919132149155446097, guid: 2807d9a018d7d9c4bbc2c05e237178a9, type: 3}
+  - key: kit/NorthEnd/NorthEnd_EstateWall_W10
+    prefab: {fileID: 919132149155446097, guid: 45ac9bdbd1cdbdc4190ff3f394faca64, type: 3}
+  - key: kit/NorthEnd/NorthEnd_Goalposts
+    prefab: {fileID: 919132149155446097, guid: 842e91d2a2805f540ab625b314c8b76e, type: 3}
+  - key: kit/NorthEnd/NorthEnd_GraffitiDecal
+    prefab: {fileID: 919132149155446097, guid: 4be393d7c1d3c0c45beaebbfc6809b41, type: 3}
+  - key: kit/NorthEnd/NorthEnd_GraffitiDecal_Mix
+    prefab: {fileID: 919132149155446097, guid: a15f66e30ef332148b372ca91f3c3005, type: 3}
+  - key: kit/NorthEnd/NorthEnd_GraffitiDecal_Stencil
+    prefab: {fileID: 919132149155446097, guid: 49caf5f64b192ab49b6c14c312adee64, type: 3}
+  - key: kit/NorthEnd/NorthEnd_GraffitiDecal_Tags
+    prefab: {fileID: 919132149155446097, guid: b85cec9ff36230a4c96fae9dfd983dc6, type: 3}
+  - key: kit/NorthEnd/NorthEnd_GraffitiWall_W10
+    prefab: {fileID: 919132149155446097, guid: 352a4df40618e3844b17ad23df2b01d2, type: 3}
+  - key: kit/NorthEnd/NorthEnd_Playground
+    prefab: {fileID: 919132149155446097, guid: 8a25158dec7bbe24b9f4627cdaff36a6, type: 3}
+  - key: kit/NorthEnd/NorthEnd_SatelliteDish
+    prefab: {fileID: 919132149155446097, guid: e70eb912681759d44abb29a9077807eb, type: 3}
+  - key: kit/OldTown/OldTown_ChurchyardWall_W10
+    prefab: {fileID: 919132149155446097, guid: 76638b41db71b8648ab0975cd8937ba5, type: 3}
+  - key: kit/OldTown/OldTown_Church_StMarks
+    prefab: {fileID: 919132149155446097, guid: 418a3cb0ad2fdd843b3607b09f7c2fed, type: 3}
+  - key: kit/OldTown/OldTown_Gravestones
+    prefab: {fileID: 919132149155446097, guid: c91566b8dbc531049a032e7efd0afc69, type: 3}
+  - key: kit/OldTown/OldTown_Pub_Inn
+    prefab: {fileID: 919132149155446097, guid: c895ee1f30653b14f8dedbcf201805a4, type: 3}
+  - key: kit/OldTown/OldTown_StoneFront_W5_A
+    prefab: {fileID: 919132149155446097, guid: f215c81a36c7e2c4e9bd0871b53fc89c, type: 3}
+  - key: kit/OldTown/OldTown_StoneFront_W5_B
+    prefab: {fileID: 919132149155446097, guid: 1d73e33a90d83a8419fd43e15ca13972, type: 3}
+  - key: kit/OldTown/OldTown_StoneFront_W5_C
+    prefab: {fileID: 919132149155446097, guid: a642d675d80c12b4091b5becd1b24648, type: 3}
   - key: kit/PoliceExtra/Train_Regional_2Car
     prefab: {fileID: 919132149155446097, guid: 9288dc5f86b78714cb578c0c2fd52b6b, type: 3}
   - key: kit/PoliceStation/PoliceStation_Main
@@ -381,6 +441,22 @@ MonoBehaviour:
     prefab: {fileID: 919132149155446097, guid: 9eccb7ba9b5354a4593abfb2dabe1b8c, type: 3}
   - key: kit/Props/Turnstile
     prefab: {fileID: 919132149155446097, guid: 087d728177ca92b46a4bbb7c2f29f092, type: 3}
+  - key: kit/Seafront/Seafront_ChipKiosk
+    prefab: {fileID: 919132149155446097, guid: dcc752a141176804cbe2bca40cce6aaa, type: 3}
+  - key: kit/Seafront/Seafront_Deckchairs
+    prefab: {fileID: 919132149155446097, guid: fd8899ae8472460408a009853ea6979f, type: 3}
+  - key: kit/Seafront/Seafront_Hotel_W10_A
+    prefab: {fileID: 919132149155446097, guid: 0067d3962e97e664f9dbd419aea21ee5, type: 3}
+  - key: kit/Seafront/Seafront_Hotel_W10_B
+    prefab: {fileID: 919132149155446097, guid: df6e81fee05cd6a4cb849c903f292673, type: 3}
+  - key: kit/Seafront/Seafront_Hotel_W10_C
+    prefab: {fileID: 919132149155446097, guid: bea4e478c743533498d5ecfe8c94d438, type: 3}
+  - key: kit/Seafront/Seafront_PromShelter
+    prefab: {fileID: 919132149155446097, guid: cda7887e190693d47919a4e7dc1c9780, type: 3}
+  - key: kit/Seafront/Seafront_SeaWallCorner
+    prefab: {fileID: 919132149155446097, guid: a0fab08fae2c24c40aab4fd20a9246f5, type: 3}
+  - key: kit/Seafront/Seafront_WindbreakParasol
+    prefab: {fileID: 919132149155446097, guid: 2f35335853e1a9446b977e697f95ea63, type: 3}
   - key: kit/Stadium/Stadium_BannerHanger
     prefab: {fileID: 919132149155446097, guid: a962a2edc3774514f9e2fb912c9ab655, type: 3}
   - key: kit/Stadium/Stadium_ConcourseWall_W10

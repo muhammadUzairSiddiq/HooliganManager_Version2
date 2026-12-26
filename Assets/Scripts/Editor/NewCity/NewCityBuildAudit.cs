@@ -17,14 +17,31 @@ namespace HooliganManager.NewCity.EditorTools
     {
         const string Report = "Artifacts/NewCity/build-audit.txt";
 
-        public static bool Handles(string c) => c == "build-audit" || c == "build-audit:apply" || c == "build-android-dev" || c == "build-ios-xcode" || c == "build:windows-dev";
+        public static bool Handles(string c) => c == "build-audit" || c == "build-audit:apply" || c == "build-android-dev" || c == "build-ios-xcode" || c == "build:windows-dev" || c == "build-scenes";
 
         public static void Run(string command)
         {
-            if (command == "build-audit") Audit(false);
+            if (command == "build-scenes") AddAreaScenes();
+            else if (command == "build-audit") Audit(false);
             else if (command == "build-audit:apply") Audit(true);
             else if (command == "build:windows-dev") BuildWindows();
             else Build(command == "build-android-dev");
+        }
+
+        /// <summary>26 Dec: area scenes the game streams that a player build would not contain (the editor loads them by path, a phone cannot).</summary>
+        public static string[] MissingAreaScenes()
+        {
+            var have = new System.Collections.Generic.HashSet<string>(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path));
+            return CityAreaCatalog.All.Where(e => CityWorldLayout.Streamed(e.Id)).SelectMany(e => new[] { e.ScenePath, e.VisualPath }).Where(p => File.Exists(p) && !have.Contains(p)).ToArray();
+        }
+
+        static void AddAreaScenes()
+        {
+            var missing = MissingAreaScenes();
+            var list = EditorBuildSettings.scenes.Where(s => !missing.Contains(s.path)).ToList();
+            list.AddRange(missing.Select(p => new EditorBuildSettingsScene(p, true)));
+            EditorBuildSettings.scenes = list.ToArray(); AssetDatabase.SaveAssets();
+            Debug.Log("[BuildScenes] added " + missing.Length + ": " + string.Join(", ", missing));
         }
 
         static void Audit(bool apply)

@@ -66,6 +66,15 @@ namespace HooliganManager.NewCity
         AnisotropicFiltering previousAniso;
         bool captured;
 
+        static RenderPipelineAsset projectPipeline;
+        /// <summary>The pipeline to go back to: never a runtime copy of another host. 26 Dec: such a copy was remembered, destroyed and then put back, and the next build failed on it.</summary>
+        public static RenderPipelineAsset ProjectPipeline()
+        {
+            var now = QualitySettings.renderPipeline;
+            if (now && !now.name.EndsWith("(runtime)")) projectPipeline = now;
+            return projectPipeline;
+        }
+
         public void Configure(UniversalRenderPipelineAsset high, UniversalRenderPipelineAsset medium, CityLightingManager lights)
         { highAsset = high; mediumAsset = medium; lighting = lights; }
 
@@ -110,7 +119,7 @@ namespace HooliganManager.NewCity
             if (!asset) { Debug.LogWarning("[CityQualityTiers] Missing URP asset for " + tier, this); return; }
             if (!captured)
             {
-                previousPipeline = QualitySettings.renderPipeline;
+                previousPipeline = ProjectPipeline();
                 previousLodBias = QualitySettings.lodBias;
                 previousAniso = QualitySettings.anisotropicFiltering;
                 captured = true;
@@ -149,7 +158,8 @@ namespace HooliganManager.NewCity
             if (Instance == this) Instance = null;
             if (captured)
             {
-                QualitySettings.renderPipeline = previousPipeline;
+                var now = QualitySettings.renderPipeline;
+                if (!now || now == runtimeHigh || now == runtimeMedium) QualitySettings.renderPipeline = previousPipeline;   // a newer host may already have set its own
                 QualitySettings.anisotropicFiltering = previousAniso;
                 QualitySettings.lodBias = previousLodBias;
             }
